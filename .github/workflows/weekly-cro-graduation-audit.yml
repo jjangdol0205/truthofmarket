@@ -1,0 +1,54 @@
+name: Dream Company Weekly CRO Static Graduation & Circuit-Breaker Audit
+
+on:
+  # Every Sunday 03:15 KST (Saturday 18:15 UTC) — Public repo unlimited $0, 0% local PC load
+  schedule:
+    - cron: "15 18 * * 6"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Audit mode (audit_only | notify_if_ready | rehearsal)"
+        required: true
+        default: "audit_only"
+        type: choice
+        options:
+          - audit_only
+          - notify_if_ready
+          - rehearsal
+      min_days:
+        description: "Minimum active survival days for Static Graduation"
+        required: true
+        default: "14"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dreamcompany-weekly-cro-graduation
+  cancel-in-progress: false
+
+jobs:
+  graduation-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout orchestrator repo (shallow, public unlimited $0)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Phase 3 Static Graduation & 50K/80K Circuit-Breaker Audit
+        env:
+          WATCHDOG_ADMIN_TOKEN: ${{ secrets.WATCHDOG_ADMIN_TOKEN }}
+          HQ_TELEGRAM_BOT_TOKEN: ${{ secrets.HQ_TELEGRAM_BOT_TOKEN }}
+          HQ_TELEGRAM_CHAT_ID: ${{ secrets.HQ_TELEGRAM_CHAT_ID }}
+        run: |
+          RUN_MODE="${{ github.event.inputs.mode || 'notify_if_ready' }}"
+          MIN_DAYS="${{ github.event.inputs.min_days || '14' }}"
+          python -u -X utf8 cloud_automation/graduate_cro_winners.py --mode "$RUN_MODE" --min-days "$MIN_DAYS"

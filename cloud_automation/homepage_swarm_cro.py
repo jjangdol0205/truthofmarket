@@ -289,7 +289,13 @@ def send_telegram_alert(env: Dict[str, str], html_msg: str) -> bool:
     return status == 200 and bool(res.get("ok"))
 
 
-def record_watchdog_digest(env: Dict[str, str], div: str, summary: str, is_test: bool = False) -> bool:
+def record_watchdog_digest(
+    env: Dict[str, str],
+    div: str,
+    summary: str,
+    is_test: bool = False,
+    event_type: str = "homepage_swarm_cro",
+) -> bool:
     tok = str(env.get("WATCHDOG_ADMIN_TOKEN") or "").strip()
     if not tok:
         return False
@@ -300,7 +306,7 @@ def record_watchdog_digest(env: Dict[str, str], div: str, summary: str, is_test:
         payload={
             "action": "record",
             "div_code": div,
-            "event_type": "homepage_swarm_cro",
+            "event_type": event_type,
             "regex_violations": 0,
             "open_confessions": 0,
             "summary": summary[:255],
@@ -890,73 +896,119 @@ def run_swarm_for_division(div: str, mode: str, no_stagger: bool = False) -> Dic
     if not valid_cands:
         return {"div": div, "mode": mode, "outcome": "NO-OP", "reason": "stage1_sanctuary_rejected_all", "rejects": stage1_rejects, "calls": gemini.calls_used}
 
-    chosen = valid_cands[0]
+    # Stage 2: Candidate #1 -> Automatic Candidate #2 Fallback Retry (Strictly <= MAX_GEMINI_CALLS_PER_DIV = 3)
     ts = int(time.time())
-    exp_id = f"cro_{div.lower()}_{dt.datetime.now(dt.timezone.utc).strftime('%Y%m%d')}_{slot_id}_{ts % 10000}"
+    date_tag = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d")
+    chosen = valid_cands[0]
+    exp_id = ""
+    pw: Dict[str, Any] = {}
+    critic_res: Optional[Dict[str, Any]] = None
+    after_sc = 0.0
+    base_sc = 0.0
+    delta = 0.0
+    flaws: List[str] = []
+    critic_pass = False
+    candidates_tested = 0
+    retry_used = False
+    last_pw_errors: List[str] = []
 
-    # Stage candidate in D1/R2 (0% impact on real external visitors)
-    st_s, j_s = api_json(
-        f"{CENTRAL_API_BASE}/api/admin/cro/stage",
-        method="POST",
-        bearer=tok,
-        payload={
-            "div_code": div,
-            "exp_id": exp_id,
-            "zone_id": chosen_zone,
-            "slot_id": slot_id,
-            "proposed_text": chosen["proposed_text"],
-            "css_preset": chosen["css_preset"],
-            "hypothesis": chosen["hypothesis"],
-            "is_test": (mode == "dry_run"),
-        },
-    )
-    if st_s != 200 or not j_s.get("ok"):
-        return {"div": div, "mode": mode, "outcome": "NO-OP", "reason": f"stage_api_failed_{st_s}", "detail": j_s}
+    for cand_idx, cand in enumerate(valid_cands[:2]):
+        if cand_idx > 0 and gemini.calls_used >= MAX_GEMINI_CALLS_PER_DIV:
+            break
+        if cand_idx > 0:
+            retry_used = True
+        candidates_tested += 1
+        chosen = cand
+        cand_exp_id = f"cro_{div.lower()}_{date_tag}_{slot_id}_{(ts + cand_idx) % 10000}" + ("" if cand_idx == 0 else "_r2")
+        exp_id = cand_exp_id
 
-    # Stage 2: Playwright 390x844 + 1280x800 Live Preview Screenshots + Adversarial Visual Critic
-    with tempfile.TemporaryDirectory() as td:
-        pw = capture_and_verify_preview(div, exp_id, slot_id, chosen["proposed_text"], chosen["css_preset"], Path(td))
-        if not pw["ok"]:
-            if mode == "dry_run":
-                api_json(f"{CENTRAL_API_BASE}/api/admin/cro/rollback", method="POST", bearer=tok, payload={"div_code": div, "exp_id": exp_id, "zone_id": chosen_zone, "reason": "dry_run_pw_fail", "is_test": True, "cleanup_staging": True})
-            return {"div": div, "mode": mode, "outcome": "NO-OP", "reason": "playwright_mechanical_gate_failed", "errors": pw["errors"]}
-
-        critic_prompt = (
-            f"You are an adversarial, zero-sycophancy CRO Visual & UX Critic evaluating {div} ({spec['domain']}).\n"
-            f"Target slot: {chosen_zone}/{slot_id}. Hypothesis: {chosen['hypothesis']}\n"
-            f"You are given 4 live screenshots in order: 1) BEFORE mobile 390x844, 2) AFTER mobile 390x844, 3) BEFORE desktop 1280x800, 4) AFTER desktop 1280x800.\n"
-            f"Score strictly on 100 pts: (1) 3-sec clarity & hook 30pt, (2) mobile readability & above-the-fold balance 25pt, (3) click friction reduction 25pt, (4) brand trust & zero AI feel 20pt.\n"
-            f"Be harsh on the AFTER images (images 2 & 4): reject any clipping, awkward wrapping, verbosity, or weak lift.\n"
-            f"IMPORTANT: `fatal_flaws` MUST ONLY contain severe defects present in the AFTER images (images 2 & 4). NEVER place flaws from the BEFORE/baseline images in `fatal_flaws`. If the AFTER images have no severe defect, return `fatal_flaws: []`.\n"
-            f'Return STRICT JSON: {{"baseline_score":0,"after_score":0,"delta":0,"fatal_flaws":[],"verdict":"APPROVE|REJECT","critique":"short summary"}}'
+        st_s, j_s = api_json(
+            f"{CENTRAL_API_BASE}/api/admin/cro/stage",
+            method="POST",
+            bearer=tok,
+            payload={
+                "div_code": div,
+                "exp_id": cand_exp_id,
+                "zone_id": chosen_zone,
+                "slot_id": slot_id,
+                "proposed_text": chosen["proposed_text"],
+                "css_preset": chosen["css_preset"],
+                "hypothesis": chosen["hypothesis"],
+                "is_test": (mode == "dry_run"),
+            },
         )
-        critic_res = gemini.generate_json(
-            critic_prompt,
-            image_paths=[
-                Path(pw["shots"]["before_mobile"]),
-                Path(pw["shots"]["after_mobile"]),
-                Path(pw["shots"]["before_desktop"]),
-                Path(pw["shots"]["after_desktop"]),
-            ],
-        )
+        if st_s != 200 or not j_s.get("ok"):
+            last_pw_errors = [f"stage_api_failed_{st_s}"]
+            continue
 
-    if not critic_res:
-        return {"div": div, "mode": mode, "outcome": "NO-OP", "reason": "critic_unavailable", "calls": gemini.calls_used}
+        with tempfile.TemporaryDirectory() as td:
+            pw_cur = capture_and_verify_preview(div, cand_exp_id, slot_id, chosen["proposed_text"], chosen["css_preset"], Path(td))
+            pw = pw_cur
+            if not pw_cur["ok"]:
+                last_pw_errors = list(pw_cur.get("errors") or [])
+                api_json(
+                    f"{CENTRAL_API_BASE}/api/admin/cro/rollback",
+                    method="POST",
+                    bearer=tok,
+                    payload={"div_code": div, "exp_id": cand_exp_id, "zone_id": chosen_zone, "reason": "stage2_pw_fail_cleanup", "is_test": True, "cleanup_staging": True},
+                )
+                continue
 
-    after_sc = float(critic_res.get("after_score") or 0)
-    base_sc = float(critic_res.get("baseline_score") or 0)
-    delta = float(critic_res.get("delta") if critic_res.get("delta") is not None else (after_sc - base_sc))
-    flaws = list(critic_res.get("fatal_flaws") or [])
-    critic_pass = (after_sc >= CRITIC_PASS_SCORE) and (delta >= CRITIC_MIN_DELTA) and (len(flaws) == 0) and (str(critic_res.get("verdict") or "").upper() == "APPROVE")
+            critic_prompt = (
+                f"You are an adversarial, zero-sycophancy CRO Visual & UX Critic evaluating {div} ({spec['domain']}).\n"
+                f"Target slot: {chosen_zone}/{slot_id}. Hypothesis: {chosen['hypothesis']}\n"
+                f"You are given 4 live screenshots in order: 1) BEFORE mobile 390x844, 2) AFTER mobile 390x844, 3) BEFORE desktop 1280x800, 4) AFTER desktop 1280x800.\n"
+                f"Score strictly on 100 pts: (1) 3-sec clarity & hook 30pt, (2) mobile readability & above-the-fold balance 25pt, (3) click friction reduction 25pt, (4) brand trust & zero AI feel 20pt.\n"
+                f"Be harsh on the AFTER images (images 2 & 4): reject any clipping, awkward wrapping, verbosity, or weak lift.\n"
+                f"IMPORTANT: `fatal_flaws` MUST ONLY contain severe defects present in the AFTER images (images 2 & 4). NEVER place flaws from the BEFORE/baseline images in `fatal_flaws`. If the AFTER images have no severe defect, return `fatal_flaws: []`.\n"
+                f'Return STRICT JSON: {{"baseline_score":0,"after_score":0,"delta":0,"fatal_flaws":[],"verdict":"APPROVE|REJECT","critique":"short summary"}}'
+            )
+            critic_res = gemini.generate_json(
+                critic_prompt,
+                image_paths=[
+                    Path(pw_cur["shots"]["before_mobile"]),
+                    Path(pw_cur["shots"]["after_mobile"]),
+                    Path(pw_cur["shots"]["before_desktop"]),
+                    Path(pw_cur["shots"]["after_desktop"]),
+                ],
+            )
 
-    if mode == "dry_run":
-        # Clean up dry-run staging artifact cleanly (zero live visitor impact!)
+        if not critic_res:
+            continue
+
+        after_sc = float(critic_res.get("after_score") or 0)
+        base_sc = float(critic_res.get("baseline_score") or 0)
+        delta = float(critic_res.get("delta") if critic_res.get("delta") is not None else (after_sc - base_sc))
+        flaws = list(critic_res.get("fatal_flaws") or [])
+        critic_pass = (after_sc >= CRITIC_PASS_SCORE) and (delta >= CRITIC_MIN_DELTA) and (len(flaws) == 0) and (str(critic_res.get("verdict") or "").upper() == "APPROVE")
+
+        if critic_pass:
+            break
+
+        # Clean up rejected candidate staging artifact before optional Candidate #2 retry
         api_json(
             f"{CENTRAL_API_BASE}/api/admin/cro/rollback",
             method="POST",
             bearer=tok,
-            payload={"div_code": div, "exp_id": exp_id, "zone_id": chosen_zone, "reason": "dry_run_cleanup", "is_test": True, "cleanup_staging": True},
+            payload={"div_code": div, "exp_id": cand_exp_id, "zone_id": chosen_zone, "reason": "critic_reject_cleanup", "is_test": True, "cleanup_staging": True},
         )
+
+    if not pw or not pw.get("ok"):
+        if mode == "nightly":
+            record_watchdog_digest(env, div, f"{div} Playwright 기계 게이트 미달 ({','.join(last_pw_errors[:3])})", is_test=False, event_type="homepage_swarm_cro_fail")
+        return {"div": div, "mode": mode, "outcome": "NO-OP", "reason": "playwright_mechanical_gate_failed", "errors": last_pw_errors, "candidates_tested": candidates_tested, "retry_used": retry_used}
+
+    if not critic_res:
+        return {"div": div, "mode": mode, "outcome": "NO-OP", "reason": "critic_unavailable", "calls": gemini.calls_used, "candidates_tested": candidates_tested, "retry_used": retry_used}
+
+    if mode == "dry_run":
+        if critic_pass:
+            api_json(
+                f"{CENTRAL_API_BASE}/api/admin/cro/rollback",
+                method="POST",
+                bearer=tok,
+                payload={"div_code": div, "exp_id": exp_id, "zone_id": chosen_zone, "reason": "dry_run_cleanup", "is_test": True, "cleanup_staging": True},
+            )
         return {
             "div": div,
             "mode": "dry_run",
@@ -966,6 +1018,8 @@ def run_swarm_for_division(div: str, mode: str, no_stagger: bool = False) -> Dic
             "exp_id": exp_id,
             "current_text": cur_text[:90],
             "proposed_text": chosen["proposed_text"],
+            "candidates_tested": candidates_tested,
+            "retry_used": retry_used,
             "gemini_calls_used": gemini.calls_used,
             "gemini_model": gemini.last_model_used,
             "playwright_mobile_overflow": pw["after_mobile"]["overflowPx"],
@@ -975,11 +1029,14 @@ def run_swarm_for_division(div: str, mode: str, no_stagger: bool = False) -> Dic
         }
 
     if not critic_pass:
+        record_watchdog_digest(env, div, f"{div} {chosen_zone} 비평가 기준 미달({after_sc:.0f}점, Δ{delta:+.0f}p · 후보 {candidates_tested}건 검수)", is_test=False, event_type="homepage_swarm_cro_fail")
         return {
             "div": div,
             "mode": mode,
             "outcome": "NO-OP",
             "reason": "critic_below_threshold",
+            "candidates_tested": candidates_tested,
+            "retry_used": retry_used,
             "critic": {"baseline": base_sc, "after": after_sc, "delta": delta, "flaws": flaws},
             "gemini_calls_used": gemini.calls_used,
         }
