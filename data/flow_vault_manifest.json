@@ -1,6 +1,6 @@
 {
   "schema_version": "flow-vault-manifest-v1",
-  "updated_at_kst": "2026-11-28 12:54:27 KST",
+  "updated_at_kst": "2026-11-29 03:18:27 KST",
   "r2_bucket": "dreamcompany-flow-vault",
   "starting_credits": 18385,
   "remaining_credits": 0,
@@ -961,9 +961,9 @@
       "r2_bucket": "dreamcompany-flow-vault",
       "r2_key": "flow_vault/div_1/TOM_AB10_PROOF_B.mp4",
       "r2_synced": true,
-      "used_count": 1,
+      "used_count": 2,
       "downloaded_at_kst": "2026-11-22 09:42:26 KST",
-      "last_used_kst": "2026-11-24 02:16:43 KST"
+      "last_used_kst": "2026-11-29 03:18:27 KST"
     },
     {
       "clip_id": "KFG_Q01",
@@ -1345,8 +1345,9 @@
       "r2_bucket": "dreamcompany-flow-vault",
       "r2_key": "flow_vault/div_2/KFG_Q16.mp4",
       "r2_synced": true,
-      "used_count": 0,
-      "downloaded_at_kst": "2026-11-22 11:07:58 KST"
+      "used_count": 1,
+      "downloaded_at_kst": "2026-11-22 11:07:58 KST",
+      "last_used_kst": "2026-11-29 03:19:32 KST"
     },
     {
       "clip_id": "KFG_Q17",
@@ -2448,8 +2449,9 @@
       "r2_bucket": "dreamcompany-flow-vault",
       "r2_key": "flow_vault/div_3/GBA_Q22.mp4",
       "r2_synced": true,
-      "used_count": 0,
-      "downloaded_at_kst": "2026-11-22 14:22:17 KST"
+      "used_count": 1,
+      "downloaded_at_kst": "2026-11-22 14:22:17 KST",
+      "last_used_kst": "2026-11-29 03:20:17 KST"
     },
     {
       "clip_id": "GBA_Q23",
@@ -3829,9 +3831,9 @@
       "r2_bucket": "dreamcompany-flow-vault",
       "r2_key": "flow_vault/div_4/HERO_AB10_PROOF_B.mp4",
       "r2_synced": true,
-      "used_count": 1,
+      "used_count": 2,
       "downloaded_at_kst": "2026-11-24 01:01:16 KST",
-      "last_used_kst": "2026-11-24 04:15:10 KST"
+      "last_used_kst": "2026-11-29 03:20:54 KST"
     },
     {
       "clip_id": "HERO_Q02_4K",
@@ -4657,8 +4659,9 @@
       "r2_bucket": "dreamcompany-flow-vault",
       "r2_key": "flow_vault/div_5/KFK_AB04_CURIOSITY_B.mp4",
       "r2_synced": true,
-      "used_count": 0,
-      "downloaded_at_kst": "2026-11-24 11:14:03 KST"
+      "used_count": 1,
+      "downloaded_at_kst": "2026-11-24 11:14:03 KST",
+      "last_used_kst": "2026-11-29 03:21:19 KST"
     },
     {
       "clip_id": "KFK_AB05_SELF_A",
