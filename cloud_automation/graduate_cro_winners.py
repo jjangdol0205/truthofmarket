@@ -277,24 +277,33 @@ def run_rehearsal(env: Dict[str, str]) -> Dict[str, Any]:
     steps["2_winners_api_and_sanctuary"] = {"ok": True, "days_active": found[0].get("days_active"), "sanctuary_ok": sanc_ok}
 
     # 3. Verify local non-destructive HTML patch simulation in-memory (0 disk writes!)
-    tom_html_path = WORKSPACE_ROOT / "1사업부" / "index.html"
-    if tom_html_path.exists():
-        raw_html = tom_html_path.read_text(encoding="utf-8")
-        patched, ok_patch = patch_html_slot(raw_html, "id", "btnStartPwStepUp", "button", test_text)
-        assert ok_patch and test_text in patched, "In-memory HTML slot patch failed!"
-        steps["3_inmemory_html_patch_sim"] = {"ok": True, "disk_modified": False}
+    try:
+        tom_html_path = WORKSPACE_ROOT / "1사업부" / "index.html"
+        if tom_html_path.exists():
+            raw_html = tom_html_path.read_text(encoding="utf-8")
+            patched, ok_patch = patch_html_slot(raw_html, "id", "btnStartPwStepUp", "button", test_text)
+            assert ok_patch and html_lib.escape(test_text, quote=False) in patched, "In-memory HTML slot patch failed!"
+            steps["3_inmemory_html_patch_sim"] = {"ok": True, "disk_modified": False}
 
-    # 4. Call POST /api/admin/cro/graduate and verify R2 flush + clean live TOM HTML
-    t0 = time.perf_counter()
-    st4, j4 = api_json(
-        f"{CENTRAL_API_BASE}/api/admin/cro/graduate",
-        method="POST",
-        bearer=tok,
-        payload={"exp_id": exp_id, "commit_sha": "rehearsal_clean", "is_test": True},
-    )
-    grad_ms = int((time.perf_counter() - t0) * 1000)
-    assert st4 == 200 and j4.get("ok") and j4.get("status") == "graduated", f"Graduate API failed: {st4} {j4}"
-    assert not (j4.get("active_payload", {}).get("slots") or {}), f"Expected empty slots after graduation: {j4}"
+        # 4. Call POST /api/admin/cro/graduate and verify R2 flush + clean live TOM HTML
+        t0 = time.perf_counter()
+        st4, j4 = api_json(
+            f"{CENTRAL_API_BASE}/api/admin/cro/graduate",
+            method="POST",
+            bearer=tok,
+            payload={"exp_id": exp_id, "commit_sha": "rehearsal_clean", "is_test": True},
+        )
+        grad_ms = int((time.perf_counter() - t0) * 1000)
+        assert st4 == 200 and j4.get("ok") and j4.get("status") == "graduated", f"Graduate API failed: {st4} {j4}"
+        assert not (j4.get("active_payload", {}).get("slots") or {}), f"Expected empty slots after graduation: {j4}"
+    except Exception:
+        api_json(
+            f"{CENTRAL_API_BASE}/api/admin/cro/graduate",
+            method="POST",
+            bearer=tok,
+            payload={"exp_id": exp_id, "commit_sha": "rehearsal_cleanup", "is_test": True},
+        )
+        raise
 
     req_live = urllib.request.Request(
         f"https://truthofmarket.com/?nocache={ts + 5}",
