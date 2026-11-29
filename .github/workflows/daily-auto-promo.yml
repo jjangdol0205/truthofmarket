@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Run mode (daily | stage2_yt_reset | token_refresh | written_promo | ab_evolve | hill_climb | dry_run)"
+        description: "Run mode (daily | slot_a | slot_b | stage2_yt_reset | token_refresh | written_promo | ab_evolve | hill_climb | dry_run)"
         required: false
         default: "daily"
 
@@ -95,7 +95,16 @@ jobs:
           HQ_TELEGRAM_BOT_TOKEN: ${{ secrets.HQ_TELEGRAM_BOT_TOKEN }}
           HQ_TELEGRAM_CHAT_ID: ${{ secrets.HQ_TELEGRAM_CHAT_ID }}
         run: |
-          python -u -X utf8 cloud_automation/cloud_promo_runner.py
+          # Explicit schedule-based slot routing prevents GitHub Actions cron queue delays
+          # (e.g., 10:23 UTC / 19:23 KST delayed past midnight to 03:17 KST) from misrouting SLOT_B into SLOT_A!
+          TARGET_SLOT="AUTO"
+          if [ "${{ github.event.schedule }}" = "23 10 * * *" ] || [ "${{ github.event.inputs.mode }}" = "slot_b" ]; then
+            TARGET_SLOT="SLOT_B"
+          elif [ "${{ github.event.schedule }}" = "17 22 * * *" ] || [ "${{ github.event.inputs.mode }}" = "slot_a" ]; then
+            TARGET_SLOT="SLOT_A"
+          fi
+          echo "Resolved TARGET_SLOT=${TARGET_SLOT} (schedule=${{ github.event.schedule }}, mode=${{ github.event.inputs.mode }})"
+          python -u -X utf8 cloud_automation/cloud_promo_runner.py --slot "$TARGET_SLOT"
 
       - name: Run Stage 2 YouTube Reset, R2 5-Banner Sync, HERO Ep1 & Flagship MV (Post-Quota Priority #2)
         id: yt_stage2
@@ -160,9 +169,13 @@ jobs:
           IG_USER_ID_KFK: ${{ secrets.IG_USER_ID_KFK }}
         run: |
           DOW=$(TZ=Asia/Seoul date +%u)
-          HOUR=$(TZ=Asia/Seoul date +%H)
-          # Run SEO + Carousel in Morning Slot (or manual dispatch) so evening slot never double-posts carousels
-          if [ "$HOUR" -lt "14" ] || [ "${{ github.event.inputs.mode }}" = "written_promo" ]; then
+          # Run SEO + Carousel strictly on Morning Slot A cron (`17 22 * * *`) or manual `written_promo` dispatch,
+          # NEVER on Evening Slot B (`23 10 * * *`) even if GitHub Actions delays Slot B past midnight KST!
+          IS_MORNING_SLOT="false"
+          if [ "${{ github.event.schedule }}" = "17 22 * * *" ] || [ "${{ github.event.inputs.mode }}" = "written_promo" ]; then
+            IS_MORNING_SLOT="true"
+          fi
+          if [ "$IS_MORNING_SLOT" = "true" ]; then
             if [ "$DOW" = "1" ] || [ "$DOW" = "4" ] || [ "${{ github.event.inputs.mode }}" = "written_promo" ]; then
               python -u -X utf8 cloud_automation/written_promo_engine.py --publish-seo || true
               if [ -d "dist" ] && [ -n "$CLOUDFLARE_API_TOKEN" ]; then
@@ -241,7 +254,7 @@ jobs:
         run: |
           git config user.name "DreamCompany Cloud Bot"
           git config user.email "hello@truthofmarket.com"
-          git add data/promo_history.json data/message_matrix_5div.json data/flow_vault_manifest.json data/written_promo_ledger.json data/indexnow_config.json data/promo_learning_snapshot.json data/topic_hook_weights.json data/swarm_promo_experiments.json data/brand_series_signatures.json insights/ sitemap.xml rss.xml || true
+          git add data/promo_history.json data/message_matrix_5div.json data/flow_vault_manifest.json data/flow_clip_lru_state.json data/written_promo_ledger.json data/indexnow_config.json data/promo_learning_snapshot.json data/topic_hook_weights.json data/swarm_promo_experiments.json data/brand_series_signatures.json insights/ sitemap.xml rss.xml || true
           if ! git diff --cached --quiet; then
             git commit -m "chore(cloud-promo): update nonstop promo state, weights & flow_vault [skip ci]"
             git pull --rebase --autostash origin main || true

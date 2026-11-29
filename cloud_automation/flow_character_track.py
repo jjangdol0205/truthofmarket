@@ -59,6 +59,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.error
+import urllib.request
 from pathlib import Path
 from typing import Any, Dict, FrozenSet, List, Optional, Tuple
 
@@ -77,6 +79,7 @@ from promo_hard_gate import (  # noqa: E402
     build_clean_go_link,
     build_synced_srt,
     check_promo_hard_gate,
+    scrub_ai_slop,
     split_to_short_subtitle_lines,
 )
 from zero_ai_video_composer import (  # noqa: E402
@@ -92,6 +95,7 @@ from zero_ai_video_composer import (  # noqa: E402
 KST = dt.timezone(dt.timedelta(hours=9))
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_VAULT_ROOT = ROOT / "flow_vault"
+DEFAULT_R2_CACHE_VAULT_ROOT = Path(__file__).resolve().parent / ".cache" / "flow_vault"
 DEFAULT_LRU_STATE_PATH = ROOT / "data" / "flow_clip_lru_state.json"
 
 # ==============================================================================
@@ -236,6 +240,7 @@ def get_div_vault_paths(div: str, vault_root: Path = DEFAULT_VAULT_ROOT) -> Dict
         "base": base,
         "sheets_dir": base / "character_sheets",
         "clips_dir": base / "character_clips",
+        "clips_clean_dir": base / "character_clips_clean",
         "pip_dir": base / "character_pip",
         "manifest_path": base / "character_manifest.json",
     }
@@ -337,11 +342,11 @@ def strip_audio_to_clean_9x16(
         "-t", f"{max_duration_sec:.2f}",
         "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,format=yuv420p",
         "-an",
-        "-c:v", "libx264", "-preset", "fast", "-crf", "21",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
         "-movflags", "+faststart",
         str(dst_mp4),
     ]
-    r = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, timeout=180)
+    r = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, timeout=360)
     if r.returncode != 0 or not dst_mp4.exists():
         raise RuntimeError(f"strip_audio_to_clean_9x16 failed: {r.stderr[-260:]}")
     return assert_silent_video_stream(dst_mp4)
@@ -861,6 +866,78 @@ def extract_reel_cover_frame(
 
 
 # ==============================================================================
+# Cloud R2 Fail-Safe Hydration (Ubuntu GitHub Actions -> dreamcompany-flow-vault)
+# ==============================================================================
+def _fetch_r2_vault_object(
+    r2_key: str,
+    dest_path: Path,
+    min_bytes: int = 100,
+    bucket: str = "",
+) -> Optional[Path]:
+    """Downloads a single object from Cloudflare R2 `dreamcompany-flow-vault` with local cache reuse."""
+    if dest_path.exists() and dest_path.stat().st_size >= min_bytes:
+        return dest_path
+    acct = os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip()
+    tok = os.getenv("CLOUDFLARE_API_TOKEN", "").strip()
+    bkt = (bucket or os.getenv("R2_VAULT_BUCKET", "dreamcompany-flow-vault")).strip()
+    key_clean = str(r2_key or "").lstrip("/")
+    if not (acct and tok and bkt and key_clean):
+        return None
+    url = f"https://api.cloudflare.com/client/v4/accounts/{acct}/r2/buckets/{bkt}/objects/{key_clean}"
+    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {tok}"})
+    try:
+        with urllib.request.urlopen(req, timeout=45) as resp:
+            if resp.status != 200:
+                return None
+            data = resp.read()
+        if len(data) < min_bytes:
+            return None
+        dest_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = dest_path.with_suffix(dest_path.suffix + ".tmp")
+        tmp.write_bytes(data)
+        os.replace(tmp, dest_path)
+        return dest_path
+    except Exception:
+        return None
+
+
+def hydrate_flow_character_manifest_and_pip_from_r2(
+    div: str,
+    cache_vault_root: Path = DEFAULT_R2_CACHE_VAULT_ROOT,
+    bucket: str = "",
+) -> Optional[Dict[str, Any]]:
+    """
+    Hydrates `character_manifest.json` + circular `pip_avatar_png` from Cloudflare R2
+    (`flow_character_vault/div_5/...`) into `cloud_automation/.cache/flow_vault/` when
+    running on stateless GitHub Actions runners where local `flow_vault/` is absent.
+    """
+    div_u = div.upper()
+    vpaths = get_div_vault_paths(div_u, vault_root=cache_vault_root)
+    div_dir = vpaths["base"].name  # e.g., "div_5"
+    manifest_key = f"flow_character_vault/{div_dir}/character_manifest.json"
+    manifest_p = _fetch_r2_vault_object(manifest_key, vpaths["manifest_path"], min_bytes=50, bucket=bucket)
+    if not manifest_p or not manifest_p.exists():
+        return None
+    try:
+        manifest = json.loads(manifest_p.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+    pip_r2_key = str(manifest.get("pip_avatar_r2_key") or f"flow_character_vault/{div_dir}/pip/{div_u.lower()}_pip_150.png")
+    pip_rel = str(manifest.get("pip_avatar_png") or f"character_pip/{div_u.lower()}_pip_150.png")
+    pip_dest = Path(pip_rel) if Path(pip_rel).is_absolute() else (vpaths["base"] / pip_rel)
+    pip_p = _fetch_r2_vault_object(pip_r2_key, pip_dest, min_bytes=1000, bucket=bucket)
+    if not pip_p or not pip_p.exists():
+        return None
+    return {
+        "vpaths": vpaths,
+        "manifest": manifest,
+        "pip_png": pip_p,
+        "bucket": bucket,
+    }
+
+
+# ==============================================================================
 # Shield 7: Eligibility Gate & Graceful Fallback to SLOT_A Real-UI
 # ==============================================================================
 def check_flow_character_eligibility(
@@ -871,10 +948,14 @@ def check_flow_character_eligibility(
     lru_state_path: Path = DEFAULT_LRU_STATE_PATH,
     today_kst: Optional[dt.date] = None,
     persist_lru: bool = False,
+    allow_r2_hydrate: bool = True,
+    r2_cache_root: Path = DEFAULT_R2_CACHE_VAULT_ROOT,
 ) -> Dict[str, Any]:
     """
     Deterministically decides whether an upload slot runs `slot_b_flowchar` or falls
     back cleanly to `slot_a_realui` (Zero `SLOT_A` mutation, Zero fake faces, Zero crashes!).
+    Supports seamless Cloudflare R2 hydration (`dreamcompany-flow-vault/flow_character_vault/...`)
+    on stateless GitHub Actions runners when local `flow_vault/` is absent.
     """
     div_u = div.upper()
     slot_u = str(slot_id or "SLOT_A").upper()
@@ -908,17 +989,34 @@ def check_flow_character_eligibility(
     vpaths = get_div_vault_paths(div_u, vault_root=vault_root)
     manifest_p = vpaths["manifest_path"]
     clips_dir = vpaths["clips_dir"]
+    clips_clean_dir = vpaths["clips_clean_dir"]
+    hydrated_from_r2 = False
+    r2_bucket_used = ""
 
-    if not clips_dir.exists():
-        return _fallback("character_clips_dir_missing")
-
-    # Load manifest if present; also verify actual silent clip files exist on disk!
     manifest: Dict[str, Any] = {}
-    if manifest_p.exists():
+    pip_png: Optional[Path] = None
+
+    has_local_manifest = manifest_p.exists() and (clips_dir.exists() or clips_clean_dir.exists())
+    if has_local_manifest:
         try:
             manifest = json.loads(manifest_p.read_text(encoding="utf-8"))
         except Exception as exc:
             return _fallback(f"character_manifest_corrupt:{type(exc).__name__}")
+    elif allow_r2_hydrate:
+        hyd = hydrate_flow_character_manifest_and_pip_from_r2(div_u, cache_vault_root=r2_cache_root)
+        if hyd is not None:
+            vpaths = hyd["vpaths"]
+            manifest_p = vpaths["manifest_path"]
+            clips_dir = vpaths["clips_dir"]
+            clips_clean_dir = vpaths["clips_clean_dir"]
+            manifest = hyd["manifest"]
+            pip_png = hyd["pip_png"]
+            r2_bucket_used = str(hyd.get("bucket") or "")
+            hydrated_from_r2 = True
+        else:
+            return _fallback("character_clips_dir_missing")
+    else:
+        return _fallback("character_clips_dir_missing")
 
     valid_clips: List[Dict[str, Any]] = []
     for entry in manifest.get("clips") or []:
@@ -926,32 +1024,40 @@ def check_flow_character_eligibility(
             assert_visual_asset_identity_safe(div_u, entry)
         except IdentitySafetyError:
             continue
-        rel_or_abs = str(entry.get("clean_clip_path") or entry.get("local_path") or "")
-        cp = Path(rel_or_abs) if Path(rel_or_abs).is_absolute() else (vpaths["base"] / rel_or_abs)
-        if not cp.exists():
-            cp_alt = clips_dir / Path(rel_or_abs).name
-            cp = cp_alt if cp_alt.exists() else cp
-        if not cp.exists() or cp.stat().st_size < 20_000:
-            continue
         dur = float(entry.get("duration_sec") or 0.0)
         if dur and not (3.5 <= dur <= 8.5):
             continue
         if int(entry.get("audio_streams") or 0) != 0:
             continue
-        entry_copy = dict(entry)
-        entry_copy["_resolved_path"] = str(cp)
-        valid_clips.append(entry_copy)
+        rel_or_abs = str(entry.get("clean_clip_path") or entry.get("local_path") or "")
+        cp = Path(rel_or_abs) if Path(rel_or_abs).is_absolute() else (vpaths["base"] / rel_or_abs)
+        if not cp.exists():
+            for alt_dir in (clips_clean_dir, clips_dir):
+                cp_alt = alt_dir / Path(rel_or_abs).name
+                if cp_alt.exists():
+                    cp = cp_alt
+                    break
+        if cp.exists() and cp.stat().st_size >= 20_000:
+            entry_copy = dict(entry)
+            entry_copy["_resolved_path"] = str(cp)
+            valid_clips.append(entry_copy)
+        elif hydrated_from_r2 and str(entry.get("r2_key") or "").strip():
+            # On cloud R2 mode, register manifest-verified silent clip for on-demand R2 fetch after LRU selection!
+            entry_copy = dict(entry)
+            entry_copy["_resolved_path"] = str(cp)
+            entry_copy["_needs_r2_fetch"] = True
+            valid_clips.append(entry_copy)
 
     if not valid_clips:
         return _fallback("character_clips_empty_graceful_fallback")
 
-    # Resolve circular 150x150 PiP avatar PNG (from manifest or auto-build from character_sheets/)
-    pip_png: Optional[Path] = None
-    pip_rel = str(manifest.get("pip_avatar_png") or "")
-    if pip_rel:
-        cand_pip = Path(pip_rel) if Path(pip_rel).is_absolute() else (vpaths["base"] / pip_rel)
-        if cand_pip.exists() and cand_pip.stat().st_size > 1000:
-            pip_png = cand_pip
+    # Resolve circular 150x150 PiP avatar PNG (from R2 hydration, manifest, or auto-build from character_sheets/)
+    if pip_png is None:
+        pip_rel = str(manifest.get("pip_avatar_png") or "")
+        if pip_rel:
+            cand_pip = Path(pip_rel) if Path(pip_rel).is_absolute() else (vpaths["base"] / pip_rel)
+            if cand_pip.exists() and cand_pip.stat().st_size > 1000:
+                pip_png = cand_pip
 
     if pip_png is None and vpaths["sheets_dir"].exists():
         sheets = sorted(
@@ -979,15 +1085,28 @@ def check_flow_character_eligibility(
     if not chosen:
         return _fallback("lru_selection_empty")
 
+    chosen_path = Path(str(chosen["_resolved_path"]))
+    if chosen.get("_needs_r2_fetch") and (not chosen_path.exists() or chosen_path.stat().st_size < 20_000):
+        fetched_clip = _fetch_r2_vault_object(
+            str(chosen.get("r2_key") or ""),
+            chosen_path,
+            min_bytes=20_000,
+            bucket=r2_bucket_used,
+        )
+        if not fetched_clip or not fetched_clip.exists():
+            return _fallback("r2_character_clip_download_failed")
+        chosen_path = fetched_clip
+
     return {
         "eligible": True,
         "ab_track": "slot_b_flowchar",
         "flow_fallback_reason": "",
         "selected_clip": chosen,
-        "clip_path": Path(chosen["_resolved_path"]),
+        "clip_path": chosen_path,
         "pip_avatar_png": pip_png,
         "zoom_factor": compute_episode_micro_zoom(episode_key),
         "lru_meta": lru_meta,
+        "asset_source": "r2_hydrated" if hydrated_from_r2 else "local_vault",
     }
 
 
@@ -1026,6 +1145,14 @@ def compose_flow_character_short(
     div_u = div.upper()
     assert_zero_paid_video_api("local_flow_vault_master")
 
+    spoken_script, _ = scrub_ai_slop(spoken_script or "", lang=lang, max_em_dashes=0, is_html=False)
+    speech_bubble_text, _ = scrub_ai_slop(speech_bubble_text or "", lang=lang, max_em_dashes=0, is_html=False)
+    _sep = "、" if lang == "ja" else (", " if lang == "ko" else " - ")
+    if "—" in spoken_script:
+        spoken_script = re.sub(r"\s*—\s*", _sep, spoken_script).strip()
+    if "—" in speech_bubble_text:
+        speech_bubble_text = re.sub(r"\s*—\s*", _sep, speech_bubble_text).strip()
+
     ok_script, script_errs = check_promo_hard_gate(div_u, spoken_script, surface="youtube_desc")
     if not ok_script:
         raise ValueError(f"[SHIELD 6 HARD GATE BLOCKED SCRIPT] {div_u}: {script_errs}")
@@ -1058,7 +1185,7 @@ def compose_flow_character_short(
         voice_wav, timed_cues, total_dur = synthesize_chunked_speech_with_pauses(lines, voice_id, wdir / "tts", lang=lang)
         total_dur = min(56.0, max(13.0, total_dur))
         srt_text = build_synced_srt(timed_cues)
-        ok_srt, srt_errs = check_promo_hard_gate(div_u, srt_text, surface="srt", srt_text=srt_text)
+        ok_srt, srt_errs = check_promo_hard_gate(div_u, "", surface="srt", srt_text=srt_text)
         if not ok_srt:
             raise ValueError(f"[SHIELD 6 HARD GATE BLOCKED SRT] {div_u}: {srt_errs}")
 

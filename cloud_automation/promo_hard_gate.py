@@ -679,7 +679,9 @@ def check_promo_hard_gate(
     """
     div_u = div.upper()
     errors: List[str] = []
-    combined = f"{text or ''}\n{srt_text or ''}".strip()
+    t_s = (text or "").strip()
+    s_s = (srt_text or "").strip()
+    combined = t_s if (t_s and t_s == s_s) else f"{t_s}\n{s_s}".strip()
 
     if not combined:
         return False, ["empty_content"]
@@ -1076,11 +1078,14 @@ def pick_highlight_token(line: str, lang: str = "ko") -> str:
 
 
 def build_synced_srt(timed_cues: List[Tuple[float, float, str]]) -> str:
-    """Formats verified millisecond-synced .srt (strictly zero URLs / zero emojis)."""
+    """Formats verified millisecond-synced .srt (strictly zero URLs / zero emojis / zero excess em-dashes)."""
     blocks: List[str] = []
     idx = 1
     for t0, t1, txt in timed_cues:
         clean = _EMOJI_RE.sub("", re.sub(r"https?://\S+|#\S+", "", txt or "")).strip()
+        if "—" in clean:
+            _sep = "、" if re.search(r"[\u3040-\u30ff\u4e00-\u9fff]", clean) else ", "
+            clean = re.sub(r"\s*—\s*", _sep, clean).strip()
         if not clean:
             continue
         blocks.append(f"{idx}\n{_fmt_srt_ts(t0)} --> {_fmt_srt_ts(max(t0 + 0.3, t1))}\n{clean}\n")

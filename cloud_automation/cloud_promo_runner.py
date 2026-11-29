@@ -82,6 +82,7 @@ from flow_character_track import (  # noqa: E402
     check_flow_character_eligibility,
     compose_flow_character_short,
     extract_reel_cover_frame,
+    get_active_pilot_divs,
 )
 from taste_evaluator import (  # noqa: E402
     PASS_THRESHOLD as TASTE_PASS_THRESHOLD,
@@ -1280,24 +1281,40 @@ def publish_instagram_reel_via_r2(
     # Live cross-system Meta cap guard (prevents local PC daemon + GHA from ever exceeding 2/day or <8h gap!)
     try:
         mreq = urllib.request.Request(
-            f"https://graph.facebook.com/v21.0/{ig_uid}/media?fields=timestamp&limit=5&access_token={urllib.parse.quote(ig_tok)}"
+            f"https://graph.facebook.com/v21.0/{ig_uid}/media?fields=id,timestamp&limit=5&access_token={urllib.parse.quote(ig_tok)}"
         )
         with urllib.request.urlopen(mreq, timeout=15) as mr:
             recent = json.loads(mr.read().decode("utf-8")).get("data") or []
         now_utc = dt.datetime.now(dt.timezone.utc)
         last24 = 0
+        min_age_sec: Optional[float] = None
+        recent_media_id: Optional[str] = None
         for item in recent:
             ts_str = str(item.get("timestamp") or "")
             if not ts_str:
                 continue
             pub_dt = dt.datetime.fromisoformat(ts_str.replace("Z", "+00:00"))
             age_sec = (now_utc - pub_dt).total_seconds()
-            if age_sec < 7.5 * 3600:
-                return {"ok": False, "skipped": f"meta_live_8h_gap_guard(age={int(age_sec/60)}m)"}
+            if recent_media_id is None and item.get("id"):
+                recent_media_id = str(item.get("id"))
+            if min_age_sec is None or age_sec < min_age_sec:
+                min_age_sec = age_sec
             if age_sec < 24 * 3600:
                 last24 += 1
+        if min_age_sec is not None and min_age_sec < 7.5 * 3600:
+            return {
+                "ok": False,
+                "skipped": f"meta_live_8h_gap_guard(age={int(min_age_sec/60)}m)",
+                "live_recent_media_id": recent_media_id,
+                "live_count_24h": last24,
+            }
         if last24 >= 2:
-            return {"ok": False, "skipped": f"meta_live_2per24h_cap(count={last24})"}
+            return {
+                "ok": False,
+                "skipped": f"meta_live_2per24h_cap(count={last24})",
+                "live_recent_media_id": recent_media_id,
+                "live_count_24h": last24,
+            }
     except Exception:
         pass
 
@@ -1902,10 +1919,11 @@ def main() -> int:
     swarm_overlay_db = load_swarm_promo_overlay()
 
     # Build quota-safe idempotency sets:
-    # - Single GCP project (10k/day): max 1 Short/div/day (5 x 1,600 = 8,000u)
-    # - Dual GCP project (`YT_CLIENT_ID_2` set for HERO/KFK -> 20k/day): auto-unlocks 2 Shorts/div/day (10/day = SLOT_A + SLOT_B)!
+    # - Single GCP project (10k/day): max 1 Short/div/day for non-pilot divs + 2/day (SLOT_A + SLOT_B) for
+    #   active WIP=1 Flow pilot div (`KFK` -> 6 * 1,652 = 9,912 <= 10,000 units/day when SLOT_B omits SRT!).
+    # - Dual GCP project (`YT_CLIENT_ID_2` set for HERO/KFK -> 20k/day): unlocks 2 Shorts/div/day across all 5 divs!
     has_proj2 = bool(os.getenv("YT_CLIENT_ID_2", "").strip() and os.getenv("YT_CLIENT_SECRET_2", "").strip())
-    max_yt_per_div = 2 if has_proj2 else 1
+    active_pilot_divs = get_active_pilot_divs(today_kst=now_kst.date())
     yt_count_today: Dict[str, int] = {}
     yt_done_slot = set()
     for u in hist.get("uploads", []):
@@ -1918,7 +1936,7 @@ def main() -> int:
         for u in hist.get("uploads", [])
         if u.get("ig_media_id")
     }
-    # Rotate captions.insert (400 units each): HERO always gets .srt + 1 rotating peer (800 units total -> 9,055/10,000 safe cap!)
+    # Rotate captions.insert (400 units each): on dual project HERO + 1 partner; on single project skip SRT on SLOT_B so KFK SLOT_A+SLOT_B stays < 10k!
     non_hero_divs = ["TOM", "KFG", "GBA", "KFK"]
     srt_partner_today = non_hero_divs[doy % len(non_hero_divs)]
 
@@ -1928,7 +1946,8 @@ def main() -> int:
     for div in ["TOM", "KFG", "GBA", "HERO", "KFK"]:
         if len(planned) >= MAX_DAILY_YT_UPLOADS:
             break
-        yt_already = (yt_count_today.get(div, 0) >= max_yt_per_div) or ((today_str, slot_id, div) in yt_done_slot)
+        div_max_yt = 2 if (has_proj2 or div in active_pilot_divs) else 1
+        yt_already = (yt_count_today.get(div, 0) >= div_max_yt) or ((today_str, slot_id, div) in yt_done_slot)
         ig_already = (today_str, slot_id, div) in ig_done_slot
         if (not dry_run) and yt_already and ig_already:
             print(f"  [IDEMPOTENT SKIP] {div:4s} already published YT (today) & IG ({slot_id})", flush=True)
@@ -2246,6 +2265,11 @@ def main() -> int:
                             else build_natural_spoken_hook(div, title, slide_body, smh_fg_meta, either_or_q)
                         )
                     )
+                    _sp_lang = DIV_LANG_MAP.get(div, "en")
+                    spoken_script, _ = scrub_ai_slop(spoken_script or "", lang=_sp_lang, max_em_dashes=0, is_html=False)
+                    if "—" in spoken_script:
+                        _sp_sep = "、" if _sp_lang == "ja" else (", " if _sp_lang == "ko" else " - ")
+                        spoken_script = re.sub(r"\s*—\s*", _sp_sep, spoken_script).strip()
                     flow_render_meta: Optional[Dict[str, Any]] = None
                     if (
                         ab_track == "slot_b_flowchar"
@@ -2316,7 +2340,11 @@ def main() -> int:
                 if yt_already:
                     yt_res = {"ok": False, "skipped": "yt_daily_1per_div_already_done"}
                 else:
-                    do_srt = (div == "HERO") or (div == srt_partner_today)
+                    if has_proj2:
+                        do_srt = (div == "HERO") or (div == srt_partner_today)
+                    else:
+                        # Single 10k GCP project: preserve 1,652u headroom for KFK SLOT_B Flow pilot (6 * 1,652 = 9,912 <= 10,000)
+                        do_srt = (div == "HERO") and (slot_id == "SLOT_A") and (not active_pilot_divs)
                     yt_res = upload_youtube_short_v3(div, rendered_mp4, title, desc, srt_stub, pinned_comment, upload_srt=do_srt)
                 if ig_already:
                     ig_res = {"ok": False, "skipped": "ig_slot_already_done"}
@@ -2390,6 +2418,8 @@ def main() -> int:
             "yt_comment_ok": yt_res.get("comment_ok"),
             "yt_status": "ok" if yt_res.get("ok") else (yt_res.get("skipped") or ("quota" if yt_res.get("quota_exceeded") else yt_res.get("error") or yt_res.get("http_error"))),
             "ig_media_id": ig_res.get("media_id"),
+            "ig_live_recent_media_id": ig_res.get("live_recent_media_id"),
+            "ig_live_count_24h": ig_res.get("live_count_24h"),
             "ig_status": "ok" if ig_res.get("ok") else (ig_res.get("skipped") or ig_res.get("error") or ig_res.get("http_error")),
             **matrix_meta,
             **flow_bg_meta,
