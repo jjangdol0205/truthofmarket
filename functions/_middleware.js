@@ -80,7 +80,20 @@ async function fetchCroSlotConfig(div, previewId, bypassCache) {
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);
+  if (url.hostname.toLowerCase() === 'www.truthofmarket.com') {
+    return Response.redirect('https://truthofmarket.com' + url.pathname + url.search, 301);
+  }
   const p = url.pathname.toLowerCase();
+
+  // Consolidate legacy duplicate proof essays to canonical 2026-11-26 clean URL (301)
+  if (
+    p === '/insights/tom-s2-proof-2026-11-23' ||
+    p === '/insights/tom-s2-proof-2026-11-23.html' ||
+    p === '/insights/tom-s2-proof-2026-11-25' ||
+    p === '/insights/tom-s2-proof-2026-11-25.html'
+  ) {
+    return Response.redirect('https://truthofmarket.com/insights/tom-s2-proof-2026-11-26', 301);
+  }
 
   // Permanent 301 redirect from legacy /semi-fear-greed path to canonical /smh-fear-greed
   if (p === '/semi-fear-greed' || p === '/semi-fear-greed.html' || p === '/semi-fear-greed/') {

@@ -94,50 +94,29 @@ def load_json(path: Path, default):
 
 
 def update_llms_txt(semi: dict, stocks: list) -> str:
-    as_of = semi.get("date", datetime.now(timezone.utc).strftime("%Y-%m-%d"))
-    fg = semi.get("fg_score", 18.0)
-    regime = semi.get("regime_en", "Extreme Fear")
-    smh_c = semi.get("smh_close", 463.96)
-    smh_dd = semi.get("smh_dd_pct", -30.64)
-    xlv_c = semi.get("xlv_close", 184.80)
-    qqq_c = semi.get("qqq_close", 656.10)
+    """Delegate TOM /llms.txt generation to canonical GEO builder (preserves rich 5.4KB+ manifest; never downgrades to legacy 1.7KB stub)."""
+    as_of = str(semi.get("date") or datetime.now(timezone.utc).strftime("%Y-%m-%d"))
+    content = ""
+    try:
+        import sys as _sys
+        ca_dir = str(ROOT_DIR / "cloud_automation")
+        if ca_dir not in _sys.path:
+            _sys.path.insert(0, ca_dir)
+        from written_promo_engine import build_geo_llms_txt  # type: ignore
+        content = build_geo_llms_txt("TOM", date_str=as_of)
+    except Exception:
+        existing = ROOT_DIR / "llms.txt"
+        if existing.exists() and existing.stat().st_size >= 3000:
+            content = existing.read_text(encoding="utf-8")
 
-    free_tickers = [s for s in stocks if s.get("ticker") and s.get("ticker") != "LOCKED"]
+    if not content or len(content.encode("utf-8")) < 3000:
+        return as_of
 
-    lines = [
-        "# RightSideAlpha × SemiFearGreed (https://truthofmarket.com)",
-        "",
-        "> Institutional US Equity Post-Washout Right-Side Ignition (PW-RSI) Terminal & 7-Factor Semiconductor ($SMH × $XLV) Fear & Greed Index.",
-        f"> Live Daily Closing Snapshot as of {as_of} | 26.8-Year Empirical Backtest (2000–2026): PW-RSI 24.48% CAGR (349.3x vs QQQ 14.3x).",
-        "",
-        "## 1. Live Macro & Semiconductor Fear & Greed Snapshot",
-        f"- **As of Date**: {as_of}",
-        f"- **7-Factor Semiconductor Fear & Greed Score**: {fg}/100 ({regime})",
-        f"- **$SMH (VanEck Semiconductor ETF)**: ${smh_c} ({smh_dd}% off 52-week high)",
-        f"- **$XLV (Health Care Select Sector SPDR ETF)**: ${xlv_c}",
-        f"- **$QQQ (Invesco QQQ Trust)**: ${qqq_c}",
-        f"- **Active Barbell Allocation Directive**: {semi.get('historical_study_smh_ratio', 80)}% $SMH : {semi.get('historical_study_xlv_ratio', 20)}% $XLV Contrarian Barbell",
-        "- **Interactive SMH Fear & Greed Gauge**: https://truthofmarket.com/smh-fear-greed",
-        "- **Daily Editorial Quant Journal**: https://truthofmarket.com/insights/daily-us-quant-regime-brief",
-        "",
-        "## 2. Core Quantitative Rules & Editorial Research (/insights/ & /guides/)",
-        "- **Methodology Deep-Dive**: https://truthofmarket.com/insights/pw-rsi-right-side-breakout-methodology",
-        "- **$SMH:$XLV Barbell Study**: https://truthofmarket.com/insights/smh-xlv-80-20-barbell-drawdown-study",
-        "- **Drawdown Asymmetry & SGOV Math**: https://truthofmarket.com/insights/rule-1-minus-9-percent-stop-loss-math",
-        "- **Retirement Guides Hub**: https://truthofmarket.com/guides/",
-        "- **Research Archive**: https://truthofmarket.com/archive",
-        "",
-        "## 3. Core Sector Balance & Retirement Tools",
-        "- 4-Step Retirement Stress Test (SMH × XLV + SGOV): https://truthofmarket.com/",
-        "- Insights Archive: https://truthofmarket.com/insights/",
-        "- Live Telegram Quant Channel: https://t.me/truthofmarketss",
-    ]
-
-    content = "\n".join(lines) + "\n"
     for target in [
         ROOT_DIR / "llms.txt",
         ROOT_DIR / "dist" / "llms.txt",
         ROOT_DIR / "frontend" / "public" / "llms.txt",
+        ROOT_DIR / "frontend" / "dist" / "llms.txt",
     ]:
         try:
             target.parent.mkdir(parents=True, exist_ok=True)

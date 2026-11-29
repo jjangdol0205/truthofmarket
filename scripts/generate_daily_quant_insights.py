@@ -224,10 +224,10 @@ def _footer_legal_html() -> str:
       <div class="essay-footer-links">
         <a href="/">Historical Explorer</a> &middot;
         <a href="/insights/">All Essays</a> &middot;
-        <a href="/terms.html">Terms</a> &middot;
-        <a href="/privacy.html">Privacy</a> &middot;
-        <a href="/refund.html">14-Day Refund Policy</a> &middot;
-        <a href="/contact.html">Contact</a> &middot;
+        <a href="/terms">Terms</a> &middot;
+        <a href="/privacy">Privacy</a> &middot;
+        <a href="/refund">14-Day Refund Policy</a> &middot;
+        <a href="/contact">Contact</a> &middot;
         <a href="https://www.youtube.com/channel/UCbxWByxJntRqoweWy-4QnqA" target="_blank" rel="noopener">YouTube @TruthOfMarketUS</a> &middot;
         <a href="https://www.instagram.com/truthofmarket/" target="_blank" rel="noopener">Instagram @truthofmarket</a> &middot;
         <a href="mailto:hello@truthofmarket.com">hello@truthofmarket.com</a>
@@ -250,7 +250,8 @@ def _render_article_shell(
     body_html: str,
     faqs: List[Tuple[str, str]],
 ) -> str:
-    canonical_url = f"https://truthofmarket.com/insights/{slug}"
+    clean_slug = slug[:-5] if slug.endswith(".html") else slug
+    canonical_url = f"https://truthofmarket.com/insights/{clean_slug}"
     faq_entities = [
         {
             "@type": "Question",
@@ -957,7 +958,8 @@ def generate_all_quant_insights() -> Tuple[List[Tuple[str, str, str]], List[Dict
             faqs=sp["faqs"],
         )
         (insights_dir / sp["slug"]).write_text(html_out, encoding="utf-8")
-        full_url = f"https://truthofmarket.com/insights/{sp['slug']}"
+        clean_sp_slug = sp["slug"][:-5] if sp["slug"].endswith(".html") else sp["slug"]
+        full_url = f"https://truthofmarket.com/insights/{clean_sp_slug}"
         sitemap_entries.append((full_url, "0.93" if idx == 0 else "0.88", "daily", sp["date"]))
 
         if sp["slug"] not in seen_arch_slugs:
@@ -969,21 +971,34 @@ def generate_all_quant_insights() -> Tuple[List[Tuple[str, str, str]], List[Dict
                     "date": sp["date"],
                 }
             )
-            cards_html += f"""
+        cards_html += f"""
       <article class="hub-essay-item">
         <div class="hub-kicker">{html.escape(sp['cat'])} &middot; {html.escape(sp['date'])} &middot; {sp['mins']} min read</div>
-        <h2><a href="/insights/{sp['slug']}">{html.escape(sp['title'])}</a></h2>
+        <h2><a href="/insights/{clean_sp_slug}">{html.escape(sp['title'])}</a></h2>
         <p>{html.escape(sp['subtitle'])}</p>
-        <div class="hub-byline">By {html.escape(sp['author'])} &middot; <a href="/insights/{sp['slug']}">Read essay &rarr;</a></div>
+        <div class="hub-byline">By {html.escape(sp['author'])} &middot; <a href="/insights/{clean_sp_slug}">Read essay &rarr;</a></div>
       </article>"""
 
-    # Preserve additional standalone Stage-2 / pSEO insight HTML files in sitemap.xml
-    known_insight_slugs = {sp["slug"] for sp in all_specs} | {"index.html"}
+    # Preserve additional standalone Stage-2 / pSEO insight HTML files in sitemap.xml & /insights/ hub (0 orphans)
+    excluded_dup_slugs = {"index.html", "tom-s2-proof-2026-11-23.html", "tom-s2-proof-2026-11-25.html", "daily-us-quant-regime-brief.html"}
+    known_insight_slugs = {sp["slug"] for sp in all_specs} | excluded_dup_slugs
     for extra_f in sorted(insights_dir.glob("*.html")):
         if extra_f.name in known_insight_slugs:
             continue
         clean_slug = extra_f.name[:-5] if extra_f.name.endswith(".html") else extra_f.name
         sitemap_entries.append((f"https://truthofmarket.com/insights/{clean_slug}", "0.88", "weekly", as_of))
+        raw_ex = extra_f.read_text(encoding="utf-8", errors="ignore")
+        tm = re.search(r"<title>(.*?)</title>", raw_ex, flags=re.I | re.S)
+        dm = re.search(r'<meta\s+name=["\']description["\']\s+content=["\']([^"\']+)["\']', raw_ex, flags=re.I)
+        ex_title = html.unescape(re.sub(r"\s*\|\s*TruthOfMarket.*$", "", tm.group(1)).strip()) if tm else clean_slug.replace("-", " ").title()
+        ex_desc = html.unescape(dm.group(1).strip()) if dm else "Independent educational US ETF & retirement drawdown research note."
+        cards_html += f"""
+      <article class="hub-essay-item">
+        <div class="hub-kicker">RESEARCH NOTE &middot; {html.escape(as_of)}</div>
+        <h2><a href="/insights/{clean_slug}">{html.escape(ex_title)}</a></h2>
+        <p>{html.escape(ex_desc)}</p>
+        <div class="hub-byline">By Arthur Vance &middot; <a href="/insights/{clean_slug}">Read essay &rarr;</a></div>
+      </article>"""
 
     hub_html = f"""<!DOCTYPE html>
 <html lang="en" data-tom-theme="light" data-tom-font="18">

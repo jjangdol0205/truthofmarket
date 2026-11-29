@@ -1,3 +1,6 @@
+https://www.truthofmarket.com/* https://truthofmarket.com/:splat 301
+/insights/tom-s2-proof-2026-11-23 /insights/tom-s2-proof-2026-11-26 301
+/insights/tom-s2-proof-2026-11-25 /insights/tom-s2-proof-2026-11-26 301
 /semi-fear-greed /smh-fear-greed 301
 /semi-fear-greed.html /smh-fear-greed 301
 /api/health /static_api/health.json 200
@@ -10,4 +13,3 @@
 /api/semi/overview /static_api/semi_overview.json 200
 /api/semi/history /static_api/semi_history_1Y.json 200
 /data/semi_overview.json /static_api/semi_overview.json 200
-/* /index.html 200
