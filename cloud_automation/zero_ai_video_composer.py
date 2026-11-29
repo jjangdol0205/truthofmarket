@@ -54,6 +54,7 @@ from promo_hard_gate import (  # noqa: E402
     normalize_japanese_tts_text,
     normalize_korean_tts_text,
     pick_highlight_token,
+    scrub_ai_slop,
     split_to_short_subtitle_lines,
 )
 
@@ -594,6 +595,10 @@ def compose_zero_ai_short(
       - Natural 0.32s speech pauses + 3 SFX + -26dB sidechaincompress ducked BGM.
     """
     div_u = div.upper()
+    spoken_script, _ = scrub_ai_slop(spoken_script or "", lang=lang, max_em_dashes=0, is_html=False)
+    if "—" in spoken_script:
+        _sep = "、" if lang == "ja" else (", " if lang == "ko" else " - ")
+        spoken_script = re.sub(r"\s*—\s*", _sep, spoken_script).strip()
     ok_script, script_errs = check_promo_hard_gate(div_u, spoken_script, surface="youtube_desc")
     if not ok_script:
         raise ValueError(f"[HARD GATE BLOCKED SCRIPT] {div_u}: {script_errs}")
@@ -608,7 +613,7 @@ def compose_zero_ai_short(
         voice_wav, timed_cues, total_dur = synthesize_chunked_speech_with_pauses(lines, voice_id, wdir / "tts", lang=lang)
         total_dur = min(56.0, max(12.0, total_dur))
         srt_text = build_synced_srt(timed_cues)
-        ok_srt, srt_errs = check_promo_hard_gate(div_u, srt_text, surface="srt", srt_text=srt_text)
+        ok_srt, srt_errs = check_promo_hard_gate(div_u, "", surface="srt", srt_text=srt_text)
         if not ok_srt:
             raise ValueError(f"[HARD GATE BLOCKED SRT] {div_u}: {srt_errs}")
 

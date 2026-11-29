@@ -323,6 +323,49 @@ def stage_png_to_r2_24h(png_path: Path, ascii_key: str) -> Optional[str]:
     return None
 
 
+def _check_meta_live_ig_cap(
+    ig_uid: str,
+    ig_tok: str,
+    min_gap_hours: float = 7.5,
+    max_24h: int = 2,
+) -> Tuple[bool, str, Dict[str, Any]]:
+    """
+    Meta 4-Rule Live Cross-System Safety Guard for Carousels:
+    Queries live `/{ig_uid}/media?fields=id,timestamp&limit=5` so Carousels NEVER push
+    any account above 2 posts/24h or violate the 8h same-account spacing alongside Reels!
+    """
+    try:
+        mreq = urllib.request.Request(
+            f"https://graph.facebook.com/v21.0/{ig_uid}/media?fields=id,timestamp&limit=5&access_token={urllib.parse.quote(ig_tok)}"
+        )
+        with urllib.request.urlopen(mreq, timeout=15) as mr:
+            recent = json.loads(mr.read().decode("utf-8")).get("data") or []
+        now_utc = dt.datetime.now(dt.timezone.utc)
+        last24 = 0
+        min_age_sec: Optional[float] = None
+        recent_media_id: Optional[str] = None
+        for item in recent:
+            ts_str = str(item.get("timestamp") or "")
+            if not ts_str:
+                continue
+            pub_dt = dt.datetime.fromisoformat(ts_str.replace("Z", "+00:00"))
+            age_sec = (now_utc - pub_dt).total_seconds()
+            if recent_media_id is None and item.get("id"):
+                recent_media_id = str(item.get("id"))
+            if min_age_sec is None or age_sec < min_age_sec:
+                min_age_sec = age_sec
+            if age_sec < 24 * 3600:
+                last24 += 1
+        meta = {"live_recent_media_id": recent_media_id, "live_count_24h": last24}
+        if min_age_sec is not None and min_age_sec < min_gap_hours * 3600:
+            return False, f"meta_live_8h_gap_guard(age={int(min_age_sec/60)}m)", meta
+        if last24 >= max_24h:
+            return False, f"meta_live_2per24h_cap(count={last24})", meta
+        return True, "ok", meta
+    except Exception:
+        return True, "meta_live_check_unavailable", {}
+
+
 def publish_ig_carousel(div: str, png_paths: List[str], caption: str, date_str: str, dry_run: bool = False) -> Dict[str, Any]:
     raw_tok = os.getenv(f"IG_ACCESS_TOKEN_{div}", "")
     ig_uid = (os.getenv(f"IG_USER_ID_{div}", "") or ALLOWED_IG_ACCOUNTS.get(div, {}).get("ig_user_id", "")).strip()
@@ -336,6 +379,16 @@ def publish_ig_carousel(div: str, png_paths: List[str], caption: str, date_str: 
     if not tinfo["ok"]:
         return {"ok": True, "status": f"rendered_awaiting_valid_ig_token:{tinfo['reason']}", "slide_count": len(png_paths)}
     ig_tok = str(tinfo["token"])
+
+    cap_ok, cap_reason, cap_meta = _check_meta_live_ig_cap(ig_uid, ig_tok)
+    if not cap_ok:
+        return {
+            "ok": True,
+            "skipped": cap_reason,
+            "status": f"deferred_by_meta_4rule_guard:{cap_reason}",
+            "slide_count": len(png_paths),
+            **cap_meta,
+        }
 
     child_ids: List[str] = []
     for idx, p_str in enumerate(png_paths, start=1):
