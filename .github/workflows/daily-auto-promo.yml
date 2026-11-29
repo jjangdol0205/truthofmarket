@@ -177,10 +177,30 @@ jobs:
           PINTEREST_BOARD_ID_HERO: ${{ secrets.PINTEREST_BOARD_ID_HERO }}
           PINTEREST_ACCESS_TOKEN_KFK: ${{ secrets.PINTEREST_ACCESS_TOKEN_KFK }}
           PINTEREST_BOARD_ID_KFK: ${{ secrets.PINTEREST_BOARD_ID_KFK }}
+          BLUESKY_HANDLE_TOM: ${{ secrets.BLUESKY_HANDLE_TOM }}
+          BLUESKY_APP_PASSWORD_TOM: ${{ secrets.BLUESKY_APP_PASSWORD_TOM }}
+          BLUESKY_HANDLE_KFG: ${{ secrets.BLUESKY_HANDLE_KFG }}
+          BLUESKY_APP_PASSWORD_KFG: ${{ secrets.BLUESKY_APP_PASSWORD_KFG }}
+          BLUESKY_HANDLE_GBA: ${{ secrets.BLUESKY_HANDLE_GBA }}
+          BLUESKY_APP_PASSWORD_GBA: ${{ secrets.BLUESKY_APP_PASSWORD_GBA }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_API_KEY_TOM: ${{ secrets.X_API_KEY_TOM }}
+          X_API_SECRET_TOM: ${{ secrets.X_API_SECRET_TOM }}
+          X_ACCESS_TOKEN_TOM: ${{ secrets.X_ACCESS_TOKEN_TOM }}
+          X_ACCESS_SECRET_TOM: ${{ secrets.X_ACCESS_SECRET_TOM }}
+          X_API_KEY_KFG: ${{ secrets.X_API_KEY_KFG }}
+          X_API_SECRET_KFG: ${{ secrets.X_API_SECRET_KFG }}
+          X_ACCESS_TOKEN_KFG: ${{ secrets.X_ACCESS_TOKEN_KFG }}
+          X_ACCESS_SECRET_KFG: ${{ secrets.X_ACCESS_SECRET_KFG }}
+          X_API_KEY_GBA: ${{ secrets.X_API_KEY_GBA }}
+          X_API_SECRET_GBA: ${{ secrets.X_API_SECRET_GBA }}
+          X_ACCESS_TOKEN_GBA: ${{ secrets.X_ACCESS_TOKEN_GBA }}
+          X_ACCESS_SECRET_GBA: ${{ secrets.X_ACCESS_SECRET_GBA }}
         run: |
           DOW=$(TZ=Asia/Seoul date +%u)
-          # Run SEO + Carousel + Pinterest v5 (fail-open if secrets unset) strictly on Morning Slot A cron (`17 22 * * *`)
-          # or manual `written_promo` dispatch — NEVER on Evening Slot B (`23 10 * * *`) even if delayed past midnight KST!
+          # Run SEO + Carousel + Pinterest v5 + Bluesky/X Free API (all fail-open if secrets unset)
+          # strictly on Morning Slot A cron (`17 22 * * *`) or manual `written_promo` dispatch!
           IS_MORNING_SLOT="false"
           if [ "${{ github.event.schedule }}" = "17 22 * * *" ] || [ "${{ github.event.inputs.mode }}" = "written_promo" ]; then
             IS_MORNING_SLOT="true"
@@ -197,6 +217,7 @@ jobs:
               python -u -X utf8 cloud_automation/ig_carousel_publisher.py || true
               python -u -X utf8 cloud_automation/pinterest_official_publisher.py || true
             fi
+            python -u -X utf8 cloud_automation/bluesky_x_official_publisher.py || true
           fi
 
       - name: Run Weekly Hill-Climbing Weight Evolution (Sunday 23:10 KST — 48h Matured Anti-Goodhart 80/20)
