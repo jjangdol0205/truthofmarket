@@ -1,0 +1,469 @@
+{
+  "schema_version": "2026.11.29-flow-short-drama-bible-v1",
+  "purpose": "Single Source of Truth for 5-Division 100% Full-Flow Viral Short-Drama Visual Continuity, 5-Act Emotional Story Arcs, Human-Editor Pacing, and Anti-AI-Tell Hard Guards.",
+  "global_invariants": {
+    "flow_clips_strictly_silent_an": true,
+    "forbid_open_mouth_lip_sync": true,
+    "forbid_mid_video_ui_or_hud": true,
+    "forbid_radial_speedlines": true,
+    "max_subtitle_sync_drift_ms": 40,
+    "soft_cta_tail_sec": 3.0,
+    "external_paid_video_api_usd": 0,
+    "ffmpeg_threads": 2,
+    "ffmpeg_max_workers": 1,
+    "negative_ai_guards": [
+      "strictly no text, no letters, no numbers, no logos, no watermarks on screen",
+      "no talking to camera, no open-mouth lip-sync, no uncanny plastic skin",
+      "no deformed fingers, no warped faces, no grotesque 3D medical CGI",
+      "no HUD overlays, no cartoon speedlines, no split-screen website screenshots"
+    ]
+  },
+  "shot_grammar_5act": [
+    {
+      "act": 1,
+      "role": "hook_reaction",
+      "window_sec": [0.0, 3.0],
+      "camera_grammar": "35mm natural handheld cinema medium close-up, soft practical light, silent expressive glance or subtle pause (zero talking lip-sync)",
+      "transition_in": "none"
+    },
+    {
+      "act": 2,
+      "role": "friction_insert_ots",
+      "window_sec": [3.0, 9.0],
+      "camera_grammar": "50mm over-the-shoulder or tactile hands/object insert detail shot, shallow depth of field (eliminates cross-cut face drift)",
+      "transition_in": "xfade_dissolve_0.22s"
+    },
+    {
+      "act": 3,
+      "role": "turn_ambient_shift",
+      "window_sec": [9.0, 17.0],
+      "camera_grammar": "35mm gentle lateral dolly or natural light shift across the same room/setting, calm human action in warm practical light",
+      "transition_in": "xfade_fade_0.24s"
+    },
+    {
+      "act": 4,
+      "role": "payoff_warmth",
+      "window_sec": [17.0, 24.0],
+      "camera_grammar": "50mm warm two-shot or gentle candid smile in morning/golden light, anchored wardrobe and room color temperature",
+      "transition_in": "xfade_dissolve_0.24s"
+    },
+    {
+      "act": 5,
+      "role": "soft_close_wide",
+      "window_sec": [24.0, 28.0],
+      "camera_grammar": "24mm quiet wide scenic or calm sunlit room drift with uncluttered lower third for final 3.0s soft 1-line bridge",
+      "transition_in": "xfade_fade_0.26s"
+    }
+  ],
+  "divisions": {
+    "TOM": {
+      "div_num": "1사업부",
+      "lang": "en",
+      "site": "https://truthofmarket.com",
+      "short_domain": "truthofmarket.com",
+      "voice_id": "en-US-AndrewMultilingualNeural",
+      "tts_rate": "+0%",
+      "accent_rgb": [16, 185, 129],
+      "protagonist_anchor": "Bob & Linda (early-60s dignified American couple, navy knit cardigan and warm beige linen shirt)",
+      "anchored_art_style": "35mm Kodak Portra warm American home cinema, natural morning window light, walnut study & sunlit porch, zero glossy CGI",
+      "film_grade_vf": "eq=contrast=1.04:saturation=0.96:brightness=0.01,colorbalance=rs=0.02:gs=0.01:bs=-0.02,noise=alls=3:allf=t",
+      "editing_rhythm": {
+        "xfade_transition": "fade",
+        "xfade_duration_sec": 0.24,
+        "j_cut_lead_sec": 0.16,
+        "breath_pause_sec": 0.28,
+        "room_tone_db": -38.0,
+        "music_ducking_db": -26.0,
+        "soft_cta_tail_sec": 3.0
+      },
+      "soft_cta_line": "Free 60-sec retirement stress check via link in bio",
+      "stories": [
+        {
+          "story_id": "tom_drama_coffee_pause",
+          "title": "He Almost Sold His 401(k) At 6:15 AM — Then Checked One Quiet Rule",
+          "story_hook_badge": "6:15 AM · Retirement Diary",
+          "acts": [
+            {
+              "act": 1,
+              "spoken": "At six fifteen in the morning, Bob stared at red headlines and set his coffee cup down.",
+              "veo_prompt": "Vertical 9:16 35mm warm film cinema: early-60s American man in navy sweater pausing quietly at a sunlit walnut kitchen table, slowly setting down a ceramic coffee mug, calm pensive expression, zero lip-sync, zero text."
+            },
+            {
+              "act": 2,
+              "spoken": "Six months before retirement, one bad week made forty years of saving feel fragile.",
+              "veo_prompt": "Vertical 9:16 50mm over-the-shoulder tactile insert: weathered hands closing a simple paper notebook beside reading glasses on a warm oak desk, soft dawn light through curtains, zero text."
+            },
+            {
+              "act": 3,
+              "spoken": "Then Linda reminded him of their two-pillar plan: growth paired with defensive healthcare and two years of Treasury cash.",
+              "veo_prompt": "Vertical 9:16 35mm gentle dolly shot: early-60s American woman in beige linen pouring warm tea into two cups as morning sunlight brightens the calm living room, zero lip-sync, zero text."
+            },
+            {
+              "act": 4,
+              "spoken": "Because their bills were covered for twenty-four months, they did not have to sell a single share in panic.",
+              "veo_prompt": "Vertical 9:16 50mm warm candid two-shot: early-60s retired couple smiling softly together on a sunlit wooden porch with morning coffee, relaxed shoulders, natural film grain, zero text."
+            },
+            {
+              "act": 5,
+              "spoken": "Peace at sixty-five comes from structure, not staring at screens. Try the free check in our profile link.",
+              "veo_prompt": "Vertical 9:16 24mm peaceful golden sunrise glide over quiet tree-lined American porch and sunlit garden mist, calm open lower frame, zero text."
+            }
+          ]
+        },
+        {
+          "story_id": "tom_drama_porch_letter",
+          "title": "Why 70% Tech Felt Easy At 45, And Kept Him Awake At 64",
+          "story_hook_badge": "Quiet 401(k) Story",
+          "acts": [
+            {
+              "act": 1,
+              "spoken": "At forty-five, a thirty percent drop just meant waiting a few years.",
+              "veo_prompt": "Vertical 9:16 35mm warm cinema shot: dignified 64-year-old man looking thoughtfully out a rainy dusk window in a quiet home study, warm brass lamp behind him, zero lip-sync, zero text."
+            },
+            {
+              "act": 2,
+              "spoken": "At sixty-four, taking monthly withdrawals from a crashing account changes everything.",
+              "veo_prompt": "Vertical 9:16 50mm tactile hands close-up: turning off a glowing desk lamp and gently turning a smartphone face-down on a walnut table, calm atmospheric bokeh, zero text."
+            },
+            {
+              "act": 3,
+              "spoken": "Pairing semiconductor growth with steady healthcare and short-term Treasury cash cut the sleepless nights.",
+              "veo_prompt": "Vertical 9:16 35mm smooth lateral glide: morning sunbeams slowly illuminating a tidy oak dining table with fresh coffee and an open calendar, peaceful warmth, zero text."
+            },
+            {
+              "act": 4,
+              "spoken": "For the first time in years, Sunday evening felt quiet again.",
+              "veo_prompt": "Vertical 9:16 50mm golden hour two-shot: American couple in their early 60s walking calmly down a sunlit neighborhood path holding hands, gentle natural smile, zero text."
+            },
+            {
+              "act": 5,
+              "spoken": "See how your own balance holds up in sixty seconds through our top profile link.",
+              "veo_prompt": "Vertical 9:16 24mm tranquil golden dawn drift above calm coastal water and warm morning horizon, uncluttered lower third, zero text."
+            }
+          ]
+        }
+      ]
+    },
+    "KFG": {
+      "div_num": "2사업부",
+      "lang": "en",
+      "site": "https://kisfitglobal.com",
+      "short_domain": "kisfitglobal.com",
+      "voice_id": "en-US-AvaMultilingualNeural",
+      "tts_rate": "+0%",
+      "accent_rgb": [14, 165, 233],
+      "protagonist_anchor": "Mom & Leo (warm American mom in cream knit sweater & 8-year-old son in soft cotton pajamas)",
+      "anchored_art_style": "35mm warm ivory indie family cinema, soft daylight through linen curtains, wooden doorframe pencil marks, zero 3D CGI, zero glossy AI skin",
+      "film_grade_vf": "eq=contrast=1.03:saturation=0.98:brightness=0.02,colorbalance=rs=0.02:gs=0.01:bs=-0.01,noise=alls=3:allf=t",
+      "editing_rhythm": {
+        "xfade_transition": "dissolve",
+        "xfade_duration_sec": 0.22,
+        "j_cut_lead_sec": 0.15,
+        "breath_pause_sec": 0.26,
+        "room_tone_db": -38.0,
+        "music_ducking_db": -26.0,
+        "soft_cta_tail_sec": 3.0
+      },
+      "soft_cta_line": "Free 60-sec US CDC height check via link in bio",
+      "stories": [
+        {
+          "story_id": "kfg_drama_doorframe_mark",
+          "title": "She Noticed One Quiet Sign On The Doorframe At 9:45 PM",
+          "story_hook_badge": "Bedtime Story · Growth Window",
+          "acts": [
+            {
+              "act": 1,
+              "spoken": "Every six months, Mom stood Leo against the white doorframe and drew a tiny pencil line.",
+              "veo_prompt": "Vertical 9:16 35mm warm ivory family film: caring mother in cream sweater gently smoothing her 8-year-old son's hair by a sunlit wooden bedroom doorframe, quiet affectionate expression, zero lip-sync, zero text."
+            },
+            {
+              "act": 2,
+              "spoken": "This spring, the new pencil mark barely moved, and late tablet nights kept pushing bedtime past ten.",
+              "veo_prompt": "Vertical 9:16 50mm tactile detail shot: mother's hand softly placing a pencil on a wooden shelf beside a dim bedside lamp at dusk, warm shallow bokeh, zero text."
+            },
+            {
+              "act": 3,
+              "spoken": "Instead of buying pricey gummies, she changed just one thing: screens off at eight thirty and deep sleep by nine.",
+              "veo_prompt": "Vertical 9:16 35mm gentle tracking shot: mother gently switching off a bright bedside screen and tucking a soft linen blanket around a peacefully sleeping child in warm amber dim light, zero text."
+            },
+            {
+              "act": 4,
+              "spoken": "Those quiet early hours of deep rest before midnight are when healthy growing rhythms thrive.",
+              "veo_prompt": "Vertical 9:16 50mm golden morning cinema shot: 8-year-old boy stretching happily in morning sunlight while mother smiles warmly preparing breakfast in soft sunlit kitchen, zero text."
+            },
+            {
+              "act": 5,
+              "spoken": "Check where your child sits on the US CDC curve in sixty seconds through our profile link.",
+              "veo_prompt": "Vertical 9:16 24mm calm sunlit family bedroom window with soft white curtains swaying in morning breeze, clean open lower frame, zero text."
+            }
+          ]
+        },
+        {
+          "story_id": "kfg_drama_pediatric_90sec",
+          "title": "The 90-Second Checkup Left Her With One Quiet Question",
+          "story_hook_badge": "Parent Growth Note",
+          "acts": [
+            {
+              "act": 1,
+              "spoken": "The doctor smiled and said he looks totally fine, then walked out ninety seconds later.",
+              "veo_prompt": "Vertical 9:16 35mm natural indie cinema: thoughtful mother in warm cream cardigan sitting by a sunlit window holding a folded paper chart, calm reflective gaze, zero lip-sync, zero text."
+            },
+            {
+              "act": 2,
+              "spoken": "Driving home, Mom still wondered if his yearly growth pace was slowing down.",
+              "veo_prompt": "Vertical 9:16 50mm over-the-shoulder detail shot: soft afternoon sunlight across a wooden dining table with a tape measure and a child's school sneakers by the door, zero text."
+            },
+            {
+              "act": 3,
+              "spoken": "One height number alone rarely tells the whole story — tracking yearly pace and sleep rhythm does.",
+              "veo_prompt": "Vertical 9:16 35mm warm evening kitchen shot: mother placing a warm glass of milk and protein-rich dinner on a wooden table as golden light fades, calm family atmosphere, zero text."
+            },
+            {
+              "act": 4,
+              "spoken": "Once she tracked his steady rhythm each season, the late-night worry turned into calm confidence.",
+              "veo_prompt": "Vertical 9:16 50mm warm candid two-shot: mother and child laughing softly together in a sunlit backyard park in late afternoon golden light, zero text."
+            },
+            {
+              "act": 5,
+              "spoken": "Run our free ad-free US CDC height check anytime through the top link in our profile.",
+              "veo_prompt": "Vertical 9:16 24mm gentle wide shot of sunlit park trees and warm golden morning glow, uncluttered bottom third, zero text."
+            }
+          ]
+        }
+      ]
+    },
+    "GBA": {
+      "div_num": "3사업부",
+      "lang": "ja",
+      "site": "https://getbreakai.com/jp/",
+      "short_domain": "getbreakai.com/jp",
+      "voice_id": "ja-JP-KeitaNeural",
+      "tts_rate": "+0%",
+      "accent_rgb": [16, 185, 129],
+      "protagonist_anchor": "田中ご夫婦 (落ち着いた50代後半の日本人夫婦、ベージュのカーディガンと紺のシャツ)",
+      "anchored_art_style": "35mm quiet Japanese domestic cinema (Kore-eda style natural light), warm wooden living room, tatami study & morning green tea, low-saturation calm elegance, zero glossy CGI",
+      "film_grade_vf": "eq=contrast=1.03:saturation=0.92:brightness=0.01,colorbalance=rs=0.01:gs=0.01:bs=0.01,noise=alls=3:allf=t",
+      "editing_rhythm": {
+        "xfade_transition": "fade",
+        "xfade_duration_sec": 0.26,
+        "j_cut_lead_sec": 0.16,
+        "breath_pause_sec": 0.32,
+        "room_tone_db": -38.0,
+        "music_ducking_db": -26.0,
+        "soft_cta_tail_sec": 3.0
+      },
+      "soft_cta_line": "無料の30秒チェックはプロフィールリンクから",
+      "stories": [
+        {
+          "story_id": "gba_drama_phone_facedown",
+          "title": "暴落の夜、58歳の夫がスマホを静かに伏せた理由",
+          "story_hook_badge": "50代の静かな新NISA物語",
+          "acts": [
+            {
+              "act": 1,
+              "spoken": "相場が大きく荒れた夜、五十八歳の夫は画面を見つめたまま動けませんでした。",
+              "veo_prompt": "Vertical 9:16 35mm quiet Japanese film cinema: late-50s Japanese man in neat navy cardigan sitting at a warm wooden evening dining table, looking softly downward in thoughtful silence, warm amber lamp, zero lip-sync, zero text."
+            },
+            {
+              "act": 2,
+              "spoken": "せっかく始めた新NISA、このまま下がり続けたら老後はどうなるのだろう。",
+              "veo_prompt": "Vertical 9:16 50mm tactile close-up insert: calm hand gently turning a dark smartphone face-down beside a ceramic teacup on a smooth Japanese wooden table, soft shadow bokeh, zero text."
+            },
+            {
+              "act": 3,
+              "spoken": "けれど妻が淹れたお茶を前に、成長と守りの二本柱、そして個人向け国債のゆとりを思い出しました。",
+              "veo_prompt": "Vertical 9:16 35mm gentle lateral glide: late-50s Japanese woman in soft beige knit placing two warm ceramic cups of green tea on a tidy wooden table as gentle light warms the room, zero lip-sync, zero text."
+            },
+            {
+              "act": 4,
+              "spoken": "生活を守る安心のクッションがあると、嵐の夜もぐっすり眠れるのです。",
+              "veo_prompt": "Vertical 9:16 50mm warm Japanese morning cinema two-shot: late-50s Japanese couple smiling peacefully by a sunlit sliding shoji window sipping morning tea together, natural film grain, zero text."
+            },
+            {
+              "act": 5,
+              "spoken": "ご自身の安心バランスは、プロフィールのリンクから三十秒で無料確認できます。",
+              "veo_prompt": "Vertical 9:16 24mm serene Japanese morning sunlight drifting across a quiet wooden veranda and green garden leaves, clean lower third, zero text."
+            }
+          ]
+        },
+        {
+          "story_id": "gba_drama_morning_tea",
+          "title": "定期預金だけの不安が、朝の30秒で静かに変わった日",
+          "story_hook_badge": "老後資産のやさしい記録",
+          "acts": [
+            {
+              "act": 1,
+              "spoken": "物価が上がるたび、通帳を眺めるため息が増えていきました。",
+              "veo_prompt": "Vertical 9:16 35mm Japanese quiet domestic film: late-50s Japanese couple sitting quietly near a sunlit morning window in a tidy Tokyo apartment, soft contemplative atmosphere, zero lip-sync, zero text."
+            },
+            {
+              "act": 2,
+              "spoken": "かといって、値動きの激しい銘柄だけに全額を預ける勇気はありません。",
+              "veo_prompt": "Vertical 9:16 50mm over-the-shoulder tactile shot: neatly folded fountain pen resting on a cream paper notebook next to warm morning tea, gentle sunlight rays, zero text."
+            },
+            {
+              "act": 3,
+              "spoken": "大切なのは、成長枠とヘルスケアの守り、そして個人向け国債を無理なく分けることでした。",
+              "veo_prompt": "Vertical 9:16 35mm calm tracking shot: morning breeze gently moving white sheer curtains in a warm Japanese living room with wooden furniture, serene daylight, zero text."
+            },
+            {
+              "act": 4,
+              "spoken": "ルールが決まった朝、久しぶりに二人で穏やかに笑うことができました。",
+              "veo_prompt": "Vertical 9:16 50mm golden morning two-shot: late-50s Japanese couple walking peacefully along a sunlit tree-lined riverside path, relaxed gentle smiles, zero text."
+            },
+            {
+              "act": 5,
+              "spoken": "過去の二十五年データと無料チェックは、プロフィール上部のリンクからご覧ください。",
+              "veo_prompt": "Vertical 9:16 24mm peaceful golden sunrise over calm Japanese river and distant soft skyline, uncluttered lower third, zero text."
+            }
+          ]
+        }
+      ]
+    },
+    "HERO": {
+      "div_num": "4사업부",
+      "lang": "ko",
+      "site": "https://paradise-hero.com",
+      "short_domain": "paradise-hero.com",
+      "voice_id": "ko-KR-InJoonNeural",
+      "tts_rate": "-4%",
+      "accent_rgb": [110, 231, 183],
+      "protagonist_anchor": "가상 트로트 가수 백운호 (한국 감성 2D 일러스트·따뜻한 수채화 무대 조명 · 단정한 에메랄드/네이비 수트) & 5070 어머님 사연 가족",
+      "anchored_art_style": "Warm Korean emotional 2D painterly cinema & soft tungsten concert bokeh (strictly Korean 2D art aesthetic, ZERO Western 3D/Pixar, ZERO open-mouth lip-sync, ZERO real celebrity likeness)",
+      "film_grade_vf": "eq=contrast=1.04:saturation=1.02:brightness=0.01,colorbalance=rs=0.03:gs=0.01:bs=-0.02,noise=alls=2:allf=t",
+      "editing_rhythm": {
+        "xfade_transition": "dissolve",
+        "xfade_duration_sec": 0.28,
+        "j_cut_lead_sec": 0.18,
+        "breath_pause_sec": 0.42,
+        "room_tone_db": -38.0,
+        "music_ducking_db": -16.0,
+        "soft_cta_tail_sec": 3.0,
+        "min_vocal_highlight_sec": 13.0
+      },
+      "soft_cta_line": "6곡 무료 라디오와 아침 꽃카드는 프로필 링크에서",
+      "stories": [
+        {
+          "story_id": "hero_drama_apron_letter",
+          "title": "낡은 앞치마 주머니에서 꺼낸 어머님의 봄날 사연",
+          "story_hook_badge": "백운호 사연 사랑방",
+          "acts": [
+            {
+              "act": 1,
+              "spoken": "평생 식구들 밥상 차리느라 닳아버린 어머님 앞치마, 오늘따라 유난히 따뜻합니다.",
+              "veo_prompt": "Vertical 9:16 warm Korean 2D painterly cinema illustration: golden late afternoon sunlight softly illuminating a cozy Korean home kitchen table with a neatly folded cotton apron and warm barley tea, gentle nostalgic atmosphere, strictly Korean 2D art, zero western 3D, zero lip-sync, zero text."
+            },
+            {
+              "act": 2,
+              "spoken": "괜찮다 말씀하시면서도 창밖 봄바람에 잠시 눈시울 붉히시던 그 마음을 노래에 담았습니다.",
+              "veo_prompt": "Vertical 9:16 warm Korean 2D painterly close-up: gentle hands holding a handwritten cream paper letter near a sunlit window with drifting cherry blossom petals outside, soft golden bokeh, strictly Korean 2D art, zero text."
+            },
+            {
+              "act": 3,
+              "spoken": "오늘 밤, 가상 트로트 가수 백운호가 어머님께 바치는 따뜻한 봄날의 한 소절을 들려드립니다.",
+              "veo_prompt": "Vertical 9:16 warm Korean 2D painterly concert stage portrait: dignified original fictional male trot singer in neat emerald-navy suit standing warmly under soft golden tungsten bokeh lights, gentle serene closed-mouth smile and warm eye contact, strictly Korean 2D art, zero open-mouth lip-sync, zero western 3D, zero text."
+            },
+            {
+              "act": 4,
+              "spoken": "어머님, 오늘 하루도 참 고생 많으셨습니다. 마음 편히 쉬시는 밤 되세요.",
+              "veo_prompt": "Vertical 9:16 warm Korean 2D painterly stage wide glow: shimmering golden and emerald stage light particles drifting gently around calm warm spotlight rays, deeply comforting mood, strictly Korean 2D art, zero text."
+            },
+            {
+              "act": 5,
+              "spoken": "여섯 곡 완곡 무료 라디오와 아침 꽃카드는 프로필 링크 사랑방에서 바로 여실 수 있습니다.",
+              "veo_prompt": "Vertical 9:16 serene Korean 2D painterly dawn garden: soft spring blossoms glowing in warm morning sunrise mist, uncluttered lower frame, strictly Korean 2D art, zero text."
+            }
+          ]
+        }
+      ]
+    },
+    "KFK": {
+      "div_num": "5사업부",
+      "lang": "ko",
+      "site": "https://kidsfit.co.kr",
+      "short_domain": "kidsfit.co.kr",
+      "voice_id": "ko-KR-SunHiNeural",
+      "tts_rate": "+0%",
+      "accent_rgb": [234, 88, 12],
+      "protagonist_anchor": "도윤이네 (따뜻한 아이보리 니트를 입은 30대 후반 한국 엄마 & 초등 2학년 아들 도윤이)",
+      "anchored_art_style": "35mm warm Korean family drama cinema, cream & natural oak apartment interior, soft golden evening lamp & sunlit wooden doorway height marks, zero 3D CGI, zero glossy AI skin",
+      "film_grade_vf": "eq=contrast=1.03:saturation=0.98:brightness=0.02,colorbalance=rs=0.02:gs=0.01:bs=-0.01,noise=alls=3:allf=t",
+      "editing_rhythm": {
+        "xfade_transition": "dissolve",
+        "xfade_duration_sec": 0.22,
+        "j_cut_lead_sec": 0.15,
+        "breath_pause_sec": 0.28,
+        "room_tone_db": -38.0,
+        "music_ducking_db": -26.0,
+        "soft_cta_tail_sec": 3.0
+      },
+      "soft_cta_line": "광고 없는 1분 무료 예상키 진단은 프로필 링크에서",
+      "stories": [
+        {
+          "story_id": "kfk_drama_doorframe_evening",
+          "title": "밤 10시, 문틀 눈금 앞에서 엄마가 조용히 멈춘 이유",
+          "story_hook_badge": "도윤이네 성장 일기",
+          "acts": [
+            {
+              "act": 1,
+              "spoken": "친구들 옆에 선 우리 아이 뒷모습이 유난히 작아 보였던 날이 있었습니다.",
+              "veo_prompt": "Vertical 9:16 35mm warm Korean family drama cinema: caring Korean mother in soft ivory knit sweater pausing quietly beside a sunlit wooden living room doorframe, gentle loving gaze, natural skin texture, zero lip-sync, zero text."
+            },
+            {
+              "act": 2,
+              "spoken": "열 시가 넘어도 꺼지지 않는 방 불빛을 보며 엄마는 조용히 한숨을 쉬었습니다.",
+              "veo_prompt": "Vertical 9:16 50mm over-the-shoulder tactile detail shot: mother's hand softly placing a wooden pencil beside faint height marks on an ivory doorway frame in warm evening lamp light, shallow bokeh, zero text."
+            },
+            {
+              "act": 3,
+              "spoken": "비싼 걸 사주기 전에 딱 두 가지만 바꿨습니다. 아홉 시 반 소등과 저녁 단백질 한 접시였습니다.",
+              "veo_prompt": "Vertical 9:16 35mm gentle lateral dolly: mother dimming a warm bedside table lamp and tucking a soft linen quilt over a peacefully sleeping Korean elementary boy, cozy calm glow, zero lip-sync, zero text."
+            },
+            {
+              "act": 4,
+              "spoken": "밤사이 깊은 잠이 차곡차곡 쌓이자, 계절이 바뀔 때 문틀 눈금이 달라지기 시작했습니다.",
+              "veo_prompt": "Vertical 9:16 50mm warm Korean morning cinema two-shot: Korean mother and 8-year-old son smiling brightly together in morning sunlight by the living room window, natural candid warmth, zero text."
+            },
+            {
+              "act": 5,
+              "spoken": "우리 아이 지금 위치가 궁금하다면, 광고 없는 일 분 무료 진단을 프로필 링크에서 확인해 보세요.",
+              "veo_prompt": "Vertical 9:16 24mm peaceful sunlit Korean living room with sheer white curtains gently swaying in warm morning breeze, clean open lower frame, zero text."
+            }
+          ]
+        },
+        {
+          "story_id": "kfk_drama_morning_shoes",
+          "title": "작년에 산 운동화가 아직도 넉넉할 때 엄마가 먼저 확인한 것",
+          "story_hook_badge": "성장 골든타임 기록",
+          "acts": [
+            {
+              "act": 1,
+              "spoken": "현관에 놓인 아이 운동화가 일 년째 그대로 맞을 때, 엄마 마음은 덜컥 내려앉습니다.",
+              "veo_prompt": "Vertical 9:16 35mm warm Korean cinema shot: Korean mother kneeling gently by a sunlit apartment entryway looking thoughtfully at a neat pair of child sneakers, warm natural light, zero lip-sync, zero text."
+            },
+            {
+              "act": 2,
+              "spoken": "주변 말만 듣고 조급해지기 전에, 먼저 질병관리청 기준 연간 성장 속도를 차분히 살펴봤습니다.",
+              "veo_prompt": "Vertical 9:16 50mm tactile hands close-up: mother writing a neat height note in a cream paper diary beside a warm cup of tea on an oak dining table, soft morning light, zero text."
+            },
+            {
+              "act": 3,
+              "spoken": "숫자로 현재 위치를 알고 나니, 막연한 불안 대신 오늘 밤 지킬 수면과 자세 루틴이 보였습니다.",
+              "veo_prompt": "Vertical 9:16 35mm smooth tracking shot: mother preparing a warm balanced home-cooked breakfast on a natural wood dining table as morning sunlight streams across the room, zero text."
+            },
+            {
+              "act": 4,
+              "spoken": "조급함을 내려놓은 저녁 식탁이 아이에게는 가장 좋은 성장 환경이었습니다.",
+              "veo_prompt": "Vertical 9:16 50mm golden evening two-shot: Korean mother and child laughing warmly together over dinner in a softly lit cozy cream home dining room, zero text."
+            },
+            {
+              "act": 5,
+              "spoken": "우리 아이 일 분 무료 예상키와 뼈나이 시차 확인은 프로필 링크에서 바로 열어보실 수 있습니다.",
+              "veo_prompt": "Vertical 9:16 24mm tranquil warm morning light floating across a quiet wooden apartment balcony and soft sky, clean lower third, zero text."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

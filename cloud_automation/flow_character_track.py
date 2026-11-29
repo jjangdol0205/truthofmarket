@@ -965,9 +965,11 @@ def check_flow_character_eligibility(
         return {
             "eligible": False,
             "ab_track": "slot_a_realui",
+            "render_mode": "slot_a_realui",
             "flow_fallback_reason": reason,
             "selected_clip": None,
             "clip_path": None,
+            "drama_clips": [],
             "pip_avatar_png": None,
             "zoom_factor": 1.0,
             "lru_meta": {},
@@ -1097,17 +1099,89 @@ def check_flow_character_eligibility(
             return _fallback("r2_character_clip_download_failed")
         chosen_path = fetched_clip
 
+    # Collect up to 5 distinct verified silent clips for 5-Act Full-Flow Short-Drama (`slot_b_flow_drama`)
+    # Prefer clips sharing the exact same `art_style` as the anchor clip to prevent claymation/live-action mixing!
+    drama_clip_paths: List[Path] = [chosen_path]
+    chosen_id = str(chosen.get("clip_id") or chosen_path.name)
+    anchor_style = str(chosen.get("art_style") or "").strip().lower()
+    ordered_cands = sorted(
+        valid_clips,
+        key=lambda c: 0 if (anchor_style and str(c.get("art_style") or "").strip().lower() == anchor_style) else 1,
+    )
+    for cand in ordered_cands:
+        if len(drama_clip_paths) >= 5:
+            break
+        cid = str(cand.get("clip_id") or Path(str(cand.get("_resolved_path", ""))).name)
+        if cid == chosen_id:
+            continue
+        if anchor_style and str(cand.get("art_style") or "").strip().lower() not in ("", anchor_style):
+            continue
+        cp = Path(str(cand["_resolved_path"]))
+        if cand.get("_needs_r2_fetch") and (not cp.exists() or cp.stat().st_size < 20_000):
+            fetched_extra = _fetch_r2_vault_object(
+                str(cand.get("r2_key") or ""),
+                cp,
+                min_bytes=20_000,
+                bucket=r2_bucket_used,
+            )
+            if fetched_extra and fetched_extra.exists():
+                cp = fetched_extra
+            else:
+                continue
+        if cp.exists() and cp.stat().st_size >= 20_000 and cp not in drama_clip_paths:
+            drama_clip_paths.append(cp)
+
     return {
         "eligible": True,
         "ab_track": "slot_b_flowchar",
+        "render_mode": "slot_b_flow_drama",
         "flow_fallback_reason": "",
         "selected_clip": chosen,
         "clip_path": chosen_path,
+        "drama_clips": drama_clip_paths,
         "pip_avatar_png": pip_png,
         "zoom_factor": compute_episode_micro_zoom(episode_key),
         "lru_meta": lru_meta,
         "asset_source": "r2_hydrated" if hydrated_from_r2 else "local_vault",
     }
+
+
+def compose_flow_short_drama_short(
+    div: str,
+    lang: str,
+    voice_id: str,
+    flow_clips: List[Path],
+    out_mp4: Path,
+    episode_key: str,
+    act_scripts: Optional[List[str]] = None,
+    story_whisper_tag: Optional[str] = None,
+    soft_cta_line: Optional[str] = None,
+    hero_vocal_mp3: Optional[Path] = None,
+    story_index: Optional[int] = None,
+) -> Tuple[Path, float, str, Dict[str, Any]]:
+    """
+    Phase 3 Upgraded `SLOT_B` Composer (`render_mode = "slot_b_flow_drama"`):
+    100% Full-Flow Viral Short-Drama from start to finish (ZERO mid-video website UI,
+    ZERO HUD clutter, millisecond WordBoundary/RMS subtitle sync <= 40ms, smooth xfade
+    + J/L-cut audio + unified film grade & room tone, final 3.0s soft CTA ONLY).
+    Preserves `ab_track = "slot_b_flowchar"` for unbroken A/B telemetry & `/go/yt-b` tracking.
+    """
+    assert_zero_paid_video_api("local_flow_vault_master")
+    from short_drama_cinema_composer import compose_full_flow_short_drama  # noqa: E402
+
+    return compose_full_flow_short_drama(
+        div=div,
+        flow_clips=flow_clips,
+        out_mp4=out_mp4,
+        episode_key=episode_key,
+        act_scripts=act_scripts,
+        lang=lang,
+        voice_id=voice_id,
+        story_whisper_tag=story_whisper_tag,
+        soft_cta_line=soft_cta_line,
+        hero_vocal_mp3=hero_vocal_mp3,
+        story_index=story_index,
+    )
 
 
 # ==============================================================================

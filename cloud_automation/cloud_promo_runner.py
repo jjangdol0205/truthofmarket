@@ -81,6 +81,7 @@ from flow_character_track import (  # noqa: E402
     build_live_date_badge,
     check_flow_character_eligibility,
     compose_flow_character_short,
+    compose_flow_short_drama_short,
     extract_reel_cover_frame,
     get_active_pilot_divs,
 )
@@ -2248,14 +2249,14 @@ def main() -> int:
                         for ci, (a, b, l1, l2) in enumerate(hero_srt_cues, start=1)
                     )
             else:
-                # 2026-11-27 HARD GATE: 1·2·3·5사업부 Zero-AI-Tell Direct 0.0s Mobile Real-UI 30fps Pipeline!
-                # Zero unrelated raindrop/coffee/nature stock filler on Cut 0 — opens at 0.0s directly on mobile UI!
-                # + HTML motion chart + 2.5s cuts + 1-line safe-zone captions + Y=1100~1250 ending CTA + true .srt + SFX + -26dB BGM
+                # 2026-11-29 Dual-Track Protection:
+                # - SLOT_A (`07:17 KST`): 100% UNTOUCHED Direct 0.0s Mobile Real-UI 30fps Pipeline!
+                # - SLOT_B (`19:23 KST`): Upgraded to 100% Full-Flow Viral Short-Drama (`slot_b_flow_drama`)
+                #   with ZERO mid-video website UI, millisecond subtitle sync (<=40ms), smooth xfade + J/L-cut,
+                #   final 3.0s soft CTA ONLY, and graceful fail-safe fallback to SLOT_A if clips unavailable!
                 try:
                     ui_mp4 = WORK_DIR / f"{div}_{today_str}_{slot_id}.real_ui.mp4"
                     chart_mp4 = WORK_DIR / f"{div}_{today_str}_{slot_id}.chart.mp4"
-                    record_mobile_real_ui_clip(div, ui_mp4, duration_sec=12.0 if div == "TOM" else 11.0)
-                    record_html_motion_chart_clip(div, chart_mp4, aspect="9:16", duration_sec=4.5)
                     spoken_script = (
                         refined_spoken_override
                         if refined_spoken_override
@@ -2274,35 +2275,29 @@ def main() -> int:
                     if (
                         ab_track == "slot_b_flowchar"
                         and flow_elig["eligible"]
-                        and flow_elig["clip_path"]
-                        and flow_elig["pip_avatar_png"]
+                        and (flow_elig.get("drama_clips") or flow_elig.get("clip_path"))
                     ):
                         try:
-                            rendered_mp4, rendered_dur, srt_stub, flow_render_meta = compose_flow_character_short(
+                            drama_clips = [Path(p) for p in (flow_elig.get("drama_clips") or []) if p] or [Path(flow_elig["clip_path"])]
+                            rendered_mp4, rendered_dur, srt_stub, flow_render_meta = compose_flow_short_drama_short(
                                 div=div,
                                 lang=DIV_LANG_MAP.get(div, "ko"),
                                 voice_id=pt["voice_id"],
-                                spoken_script=spoken_script,
-                                speech_bubble_text=taste_speech_bubble,
-                                character_clip_mp4=Path(flow_elig["clip_path"]),
-                                pip_avatar_png=Path(flow_elig["pip_avatar_png"]),
-                                real_ui_mp4=ui_mp4,
-                                motion_chart_mp4=chart_mp4,
+                                flow_clips=drama_clips,
                                 out_mp4=out_mp4,
                                 episode_key=episode_key,
-                                live_badge_text=build_live_date_badge(div, now_kst=now_kst, smh_fg_meta=smh_fg_meta),
-                                zoom_factor=float(flow_elig["zoom_factor"]),
-                                now_kst=now_kst,
                             )
                         except Exception as flow_err:
                             # Graceful Fallback: NEVER crash or fake faces -> fall back seamlessly to proven SLOT_A 0.0s real-UI!
-                            flow_fallback_reason = f"flow_compose_err_fallback:{type(flow_err).__name__}:{str(flow_err)[:100]}"
+                            flow_fallback_reason = f"flow_drama_err_fallback:{type(flow_err).__name__}:{str(flow_err)[:100]}"
                             ab_track = "slot_a_realui"
                             matrix_meta["ab_track"] = ab_track
                             matrix_meta["utm_content_ab"] = append_ab_utm_suffix(utm_content, ab_track)
                             utm_yt = build_ab_go_link(div, "yt", ab_track)
                             utm_ig = build_ab_go_link(div, "ig", ab_track)
-                            print(f"  [FLOW GRACEFUL FALLBACK -> SLOT_A] {div}: {flow_fallback_reason}", flush=True)
+                            print(f"  [FLOW DRAMA GRACEFUL FALLBACK -> SLOT_A] {div}: {flow_fallback_reason}", flush=True)
+                            record_mobile_real_ui_clip(div, ui_mp4, duration_sec=12.0 if div == "TOM" else 11.0)
+                            record_html_motion_chart_clip(div, chart_mp4, aspect="9:16", duration_sec=4.5)
                             rendered_mp4, rendered_dur, srt_stub = compose_zero_ai_short(
                                 div=div,
                                 lang=DIV_LANG_MAP.get(div, "en"),
@@ -2315,6 +2310,8 @@ def main() -> int:
                                 top_live_banner=(tom_brief_pkg["top_live_banner"] if (div == "TOM" and tom_brief_pkg) else ""),
                             )
                     else:
+                        record_mobile_real_ui_clip(div, ui_mp4, duration_sec=12.0 if div == "TOM" else 11.0)
+                        record_html_motion_chart_clip(div, chart_mp4, aspect="9:16", duration_sec=4.5)
                         rendered_mp4, rendered_dur, srt_stub = compose_zero_ai_short(
                             div=div,
                             lang=DIV_LANG_MAP.get(div, "en"),
