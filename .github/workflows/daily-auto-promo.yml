@@ -167,10 +167,20 @@ jobs:
           IG_USER_ID_HERO: ${{ secrets.IG_USER_ID_HERO }}
           IG_ACCESS_TOKEN_KFK: ${{ secrets.IG_ACCESS_TOKEN_KFK }}
           IG_USER_ID_KFK: ${{ secrets.IG_USER_ID_KFK }}
+          PINTEREST_ACCESS_TOKEN_TOM: ${{ secrets.PINTEREST_ACCESS_TOKEN_TOM }}
+          PINTEREST_BOARD_ID_TOM: ${{ secrets.PINTEREST_BOARD_ID_TOM }}
+          PINTEREST_ACCESS_TOKEN_KFG: ${{ secrets.PINTEREST_ACCESS_TOKEN_KFG }}
+          PINTEREST_BOARD_ID_KFG: ${{ secrets.PINTEREST_BOARD_ID_KFG }}
+          PINTEREST_ACCESS_TOKEN_GBA: ${{ secrets.PINTEREST_ACCESS_TOKEN_GBA }}
+          PINTEREST_BOARD_ID_GBA: ${{ secrets.PINTEREST_BOARD_ID_GBA }}
+          PINTEREST_ACCESS_TOKEN_HERO: ${{ secrets.PINTEREST_ACCESS_TOKEN_HERO }}
+          PINTEREST_BOARD_ID_HERO: ${{ secrets.PINTEREST_BOARD_ID_HERO }}
+          PINTEREST_ACCESS_TOKEN_KFK: ${{ secrets.PINTEREST_ACCESS_TOKEN_KFK }}
+          PINTEREST_BOARD_ID_KFK: ${{ secrets.PINTEREST_BOARD_ID_KFK }}
         run: |
           DOW=$(TZ=Asia/Seoul date +%u)
-          # Run SEO + Carousel strictly on Morning Slot A cron (`17 22 * * *`) or manual `written_promo` dispatch,
-          # NEVER on Evening Slot B (`23 10 * * *`) even if GitHub Actions delays Slot B past midnight KST!
+          # Run SEO + Carousel + Pinterest v5 (fail-open if secrets unset) strictly on Morning Slot A cron (`17 22 * * *`)
+          # or manual `written_promo` dispatch — NEVER on Evening Slot B (`23 10 * * *`) even if delayed past midnight KST!
           IS_MORNING_SLOT="false"
           if [ "${{ github.event.schedule }}" = "17 22 * * *" ] || [ "${{ github.event.inputs.mode }}" = "written_promo" ]; then
             IS_MORNING_SLOT="true"
@@ -185,6 +195,7 @@ jobs:
             fi
             if [ "$DOW" = "1" ] || [ "$DOW" = "3" ] || [ "$DOW" = "5" ] || [ "${{ github.event.inputs.mode }}" = "written_promo" ]; then
               python -u -X utf8 cloud_automation/ig_carousel_publisher.py || true
+              python -u -X utf8 cloud_automation/pinterest_official_publisher.py || true
             fi
           fi
 
@@ -254,7 +265,7 @@ jobs:
         run: |
           git config user.name "DreamCompany Cloud Bot"
           git config user.email "hello@truthofmarket.com"
-          git add data/promo_history.json data/message_matrix_5div.json data/flow_vault_manifest.json data/flow_clip_lru_state.json data/written_promo_ledger.json data/indexnow_config.json data/promo_learning_snapshot.json data/topic_hook_weights.json data/swarm_promo_experiments.json data/brand_series_signatures.json insights/ sitemap.xml rss.xml || true
+          git add data/promo_history.json data/message_matrix_5div.json data/flow_vault_manifest.json data/flow_clip_lru_state.json data/written_promo_ledger.json data/pinterest_publish_ledger.json data/indexnow_config.json data/promo_learning_snapshot.json data/topic_hook_weights.json data/swarm_promo_experiments.json data/brand_series_signatures.json insights/ sitemap.xml rss.xml || true
           if ! git diff --cached --quiet; then
             git commit -m "chore(cloud-promo): update nonstop promo state, weights & flow_vault [skip ci]"
             git pull --rebase --autostash origin main || true
