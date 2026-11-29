@@ -1064,6 +1064,214 @@ def _refresh_yt_token(div: str) -> Optional[str]:
         return None
 
 
+_DEDUP_KNOWN_PREFIXES = (
+    "Live Check: ",
+    "Data View: ",
+    "2026 Brief: ",
+    "401(k) Stress Check: ",
+    "2000-2025 Chip Math: ",
+    "Retiree Cushion View: ",
+    "Calm Market Check: ",
+    "Treasury Buffer Math: ",
+    "Drawdown History: ",
+    "Morning Bell Data: ",
+    "25-Year ETF Study: ",
+    "Sequence Risk Check: ",
+    "Retirement Shield: ",
+    "CDC Check: ",
+    "Parent View: ",
+    "Growth Brief: ",
+    "US CDC Pace Check: ",
+    "Parent Growth View: ",
+    "Height Velocity Note: ",
+    "Family Chart Brief: ",
+    "Pediatric Prep Guide: ",
+    "6-Month Growth Check: ",
+    "【最新統計】",
+    "【新NISA確認】",
+    "【データ検証】",
+    "新NISA25年統計：",
+    "米国半導体データ確認：",
+    "老後防衛クッション比較：",
+    "50代資産守り記録：",
+    "下落耐性チェック：",
+    "最新恐怖指数メモ：",
+    "[무료 확인] ",
+    "[성장 체크] ",
+    "[핵심 비교] ",
+    "질병청 성장 체크 · ",
+    "우리 아이 키 점검 · ",
+    "뼈나이 시차 확인 · ",
+    "성장속도 핵심 비교 · ",
+    "부모 필수 성장 기록 · ",
+    "무료 예상키 체크 · ",
+    "Update: ",
+    "Check: ",
+    "Brief: ",
+)
+
+_DEDUP_ANGLE_PREFIXES: Dict[str, List[str]] = {
+    "TOM": [
+        "401(k) Stress Check: ",
+        "2000-2025 Chip Math: ",
+        "Retiree Cushion View: ",
+        "Calm Market Check: ",
+        "Treasury Buffer Math: ",
+        "Drawdown History: ",
+        "Morning Bell Data: ",
+        "25-Year ETF Study: ",
+        "Sequence Risk Check: ",
+        "Retirement Shield: ",
+    ],
+    "KFG": [
+        "US CDC Pace Check: ",
+        "Parent Growth View: ",
+        "Height Velocity Note: ",
+        "Family Chart Brief: ",
+        "Pediatric Prep Guide: ",
+        "6-Month Growth Check: ",
+    ],
+    "GBA": [
+        "新NISA25年統計：",
+        "米国半導体データ確認：",
+        "老後防衛クッション比較：",
+        "50代資産守り記録：",
+        "下落耐性チェック：",
+        "最新恐怖指数メモ：",
+    ],
+    "KFK": [
+        "질병청 성장 체크 · ",
+        "우리 아이 키 점검 · ",
+        "뼈나이 시차 확인 · ",
+        "성장속도 핵심 비교 · ",
+        "부모 필수 성장 기록 · ",
+        "무료 예상키 체크 · ",
+    ],
+}
+
+
+def _title_norm_prefix28(s: str) -> str:
+    return re.sub(r"#\S+|\s+", "", str(s or "")).lower()[:28]
+
+
+def _title_raw_prefix28(s: str) -> str:
+    return re.sub(r"\s+", " ", str(s or "")).strip().lower()[:28]
+
+
+def _title_template_prefix22(s: str) -> str:
+    no_tags = re.sub(r"#\S+", "", str(s or ""))
+    no_nums = re.sub(r"[\d.,%$+\-–—:/()\[\]{}|!?·'\"`~@#^*_=\s]+", "", no_tags).lower()
+    return no_nums[:22]
+
+
+def ensure_unique_yt_title(
+    div: str,
+    title: str,
+    recent_titles: List[str],
+    seed_key: str = "",
+    date_str: str = "",
+) -> str:
+    """
+    Prevents exact AND first-28-char prefix (plus score-jitter template prefix) collisions
+    against recent channel uploads & promo history. Preserves #Shorts / HERO hashtags and <= 95 chars.
+    """
+    div_u = str(div or "").upper()
+    orig = str(title or "").strip()
+    if not orig or not recent_titles:
+        return orig
+
+    recent_norm28 = {_title_norm_prefix28(rt) for rt in recent_titles if _title_norm_prefix28(rt)}
+    recent_raw28 = {_title_raw_prefix28(rt) for rt in recent_titles if _title_raw_prefix28(rt)}
+    recent_tpl22 = {
+        _title_template_prefix22(rt)
+        for rt in recent_titles
+        if len(_title_template_prefix22(rt)) >= 14
+    }
+
+    def _collides(cand: str) -> bool:
+        n28 = _title_norm_prefix28(cand)
+        r28 = _title_raw_prefix28(cand)
+        if n28 in recent_norm28 or r28 in recent_raw28:
+            return True
+        if div_u != "HERO":
+            t22 = _title_template_prefix22(cand)
+            if len(t22) >= 14 and t22 in recent_tpl22:
+                return True
+        return False
+
+    if not _collides(orig):
+        return orig
+
+    has_shorts_tag = "#shorts" in orig.lower()
+    base_no_tags = re.sub(r"\s*#\S+", "", orig).strip()
+    for kp in _DEDUP_KNOWN_PREFIXES:
+        if base_no_tags.startswith(kp):
+            base_no_tags = base_no_tags[len(kp):].strip()
+            break
+
+    seed_int = int(hashlib.md5(f"{div_u}:{seed_key}:{orig[:24]}".encode("utf-8")).hexdigest()[:8], 16)
+
+    if div_u == "HERO":
+        hero_variants = [
+            "하이라이트 무대",
+            "오늘의 헌정 클립",
+            "실황 감동 구간",
+            "바리톤 절정 무대",
+            "저녁 사랑방 무대",
+            "큰글씨 가사 무대",
+        ]
+        rotated = hero_variants[seed_int % len(hero_variants):] + hero_variants[:seed_int % len(hero_variants)]
+        if "〉" in base_no_tags:
+            head, tail = base_no_tags.split("〉", 1)
+            for hv in rotated:
+                cand = f"{head}〉 {hv} · {tail.strip()}"[:80].strip()
+                full = f"{cand} #백운호 #트로트"[:94]
+                if not _collides(full):
+                    return full
+        else:
+            for hv in rotated:
+                cand = f"{hv} · {base_no_tags}"[:80].strip()
+                full = f"{cand} #백운호 #트로트"[:94]
+                if not _collides(full):
+                    return full
+        mmdd = date_str[5:].replace("-", "/") if len(date_str) >= 10 else dt.datetime.now(KST).strftime("%m/%d")
+        return f"♪ {mmdd} 백운호 헌정 무대 · {base_no_tags}"[:80].strip() + " #백운호 #트로트"
+
+    alt_prefixes = list(_DEDUP_ANGLE_PREFIXES.get(div_u, ["Data View: ", "Quick Check: ", "History Brief: "]))
+    rot_idx = seed_int % len(alt_prefixes)
+    rotated_prefixes = alt_prefixes[rot_idx:] + alt_prefixes[:rot_idx]
+
+    def _finalize(body: str) -> str:
+        clean_b = re.sub(r"\s+", " ", body).strip()
+        if has_shorts_tag:
+            return f"{clean_b[:86].rstrip()} #Shorts"
+        return clean_b[:94].rstrip()
+
+    for pref in rotated_prefixes:
+        cand = _finalize(f"{pref}{base_no_tags}")
+        if not _collides(cand):
+            return cand
+
+    # Emergency deterministic date + index fallback (guarantees 0 prefix collision even if all angle prefixes used)
+    try:
+        d_obj = dt.date.fromisoformat(date_str[:10]) if date_str else dt.datetime.now(KST).date()
+    except Exception:
+        d_obj = dt.datetime.now(KST).date()
+    short_en = d_obj.strftime("%b %d").replace(" 0", " ")
+    short_num = d_obj.strftime("%m/%d")
+    fallback_nouns = {
+        "TOM": [f"{short_en} Data: ", f"{short_en} Note: ", f"{short_en} Math: ", f"{short_en} View: "],
+        "KFG": [f"{short_en} CDC: ", f"{short_en} Note: ", f"{short_en} Pace: ", f"{short_en} Chart: "],
+        "GBA": [f"{short_num}統計：", f"{short_num}確認：", f"{short_num}比較：", f"{short_num}記録："],
+        "KFK": [f"{short_num} 성장 체크 · ", f"{short_num} 키 점검 · ", f"{short_num} 핵심 기록 · "],
+    }.get(div_u, [f"{short_en} Note: ", f"{short_en} Check: "])
+    for fn in fallback_nouns:
+        cand = _finalize(f"{fn}{base_no_tags}")
+        if not _collides(cand):
+            return cand
+    return _finalize(f"{short_en} #{(seed_int % 89) + 11} {base_no_tags}")
+
+
 def upload_youtube_short_v3(
     div: str,
     mp4_path: Path,
@@ -1078,8 +1286,8 @@ def upload_youtube_short_v3(
     if not atok:
         return {"ok": False, "skipped": "missing_yt_oauth_secrets"}
 
-    # 1. Verify official channel against #5 Outbound Allowlist BEFORE uploading + check recent 10 titles for dedup!
-    recent_norm_titles = set()
+    # 1. Verify official channel against #5 Outbound Allowlist BEFORE uploading + check recent 25 titles for dedup!
+    recent_live_titles: List[str] = []
     try:
         creq = urllib.request.Request(
             "https://www.googleapis.com/youtube/v3/channels?part=id,contentDetails&mine=true",
@@ -1092,14 +1300,14 @@ def upload_youtube_short_v3(
         up_pl = ((citems[0].get("contentDetails") or {}).get("relatedPlaylists") or {}).get("uploads", "") if citems else ""
         if up_pl:
             preq = urllib.request.Request(
-                f"https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=10&playlistId={up_pl}",
+                f"https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=25&playlistId={up_pl}",
                 headers={"Authorization": f"Bearer {atok}"},
             )
             with urllib.request.urlopen(preq, timeout=15) as pr:
                 for pit in (json.loads(pr.read().decode("utf-8")).get("items") or []):
-                    rt = re.sub(r"#\S+|\s+", "", str((pit.get("snippet") or {}).get("title") or "")).lower()
-                    if rt:
-                        recent_norm_titles.add(rt[:28])
+                    raw_rt = str((pit.get("snippet") or {}).get("title") or "").strip()
+                    if raw_rt:
+                        recent_live_titles.append(raw_rt)
     except OutboundAllowlistError as oe:
         return {"ok": False, "blocked_by_allowlist": str(oe)}
     except urllib.error.HTTPError as e:
@@ -1110,46 +1318,25 @@ def upload_youtube_short_v3(
     except Exception as e:
         return {"ok": False, "error": str(e)}
 
-    # Deduplicate title against recent 10 channel uploads (differs within first 28 normalized chars too!)
-    def _norm28(s: str) -> str:
-        return re.sub(r"#\S+|\s+", "", str(s or "")).lower()[:28]
-
-    if _norm28(title) and _norm28(title) in recent_norm_titles:
-        base_no_tags = re.sub(r"\s*#\S+", "", title).strip()
-        if div == "HERO":
-            hero_variants = ["하이라이트 무대", "오늘의 헌정 클립", "실황 감동 구간", "바리톤 절정 무대"]
-            if "〉" in base_no_tags:
-                head, tail = base_no_tags.split("〉", 1)
-                for hv in hero_variants:
-                    cand = f"{head}〉 {hv} · {tail.strip()}"[:82]
-                    if _norm28(cand) not in recent_norm_titles:
-                        title = f"{cand} #백운호 #트로트"[:92]
-                        break
-            else:
-                for hv in hero_variants:
-                    cand = f"[{hv}] {base_no_tags}"[:82]
-                    if _norm28(cand) not in recent_norm_titles:
-                        title = f"{cand} #백운호 #트로트"[:92]
-                        break
-        else:
-            alt_prefixes = {
-                "TOM": ["Live Check: ", "Data View: ", "2026 Brief: "],
-                "KFG": ["CDC Check: ", "Parent View: ", "Growth Brief: "],
-                "GBA": ["【最新統計】", "【新NISA確認】", "【データ検証】"],
-                "KFK": ["[무료 확인] ", "[성장 체크] ", "[핵심 비교] "],
-            }.get(div, ["Update: ", "Check: ", "Brief: "])
-            for pref in alt_prefixes:
-                cand = f"{pref}{base_no_tags}"[:88]
-                if _norm28(cand) not in recent_norm_titles:
-                    title = cand
-                    break
+    # Deduplicate title against recent 25 channel uploads (exact + first-28-char prefix + score-jitter template prefix)
+    deduped_title = ensure_unique_yt_title(
+        div=div,
+        title=title,
+        recent_titles=recent_live_titles,
+        seed_key=f"{div}:{len(recent_live_titles)}:{dt.datetime.now(KST).strftime('%Y-%m-%d-%H')}",
+        date_str=dt.datetime.now(KST).strftime("%Y-%m-%d"),
+    )
+    if deduped_title != title:
+        print(f"  [YT TITLE DEDUP {div}] '{title[:48]}' -> '{deduped_title[:56]}'", flush=True)
+        title = deduped_title
 
     # 2. Initiate Resumable Video Upload (Zero GHA sleep! Uses `status.publishAt` golden-time ±17~43m jitter; ZERO unsupported API fields!)
     lang = DIV_LANG_MAP.get(div, "en")
     publish_at_iso = compute_yt_publish_at_iso(div, seed_key=title[:40])
+    final_yt_title = (f"{title[:88]} #Shorts" if "#shorts" not in title.lower() else title[:98])
     meta = strip_unsupported_yt_api_fields({
         "snippet": {
-            "title": (f"{title[:88]} #Shorts" if "#shorts" not in title.lower() else title[:98]),
+            "title": final_yt_title,
             "description": desc[:4900],
             "categoryId": "10" if div == "HERO" else "27",
             "defaultLanguage": lang,
@@ -1235,7 +1422,14 @@ def upload_youtube_short_v3(
     except Exception as ce:
         print(f"  [YT COMMENT WARN {div} {vid}] {ce}", flush=True)
 
-    return {"ok": True, "video_id": vid, "url": f"https://youtube.com/shorts/{vid}", "srt_ok": srt_ok, "comment_ok": cmt_ok}
+    return {
+        "ok": True,
+        "video_id": vid,
+        "url": f"https://youtube.com/shorts/{vid}",
+        "final_title": final_yt_title,
+        "srt_ok": srt_ok,
+        "comment_ok": cmt_ok,
+    }
 
 
 def send_hq_telegram_alert(text: str) -> None:
@@ -1502,7 +1696,8 @@ def build_tom_daily_smh_fg_briefing_package(
         px_parts.append(f"VIX {float(vix_px):.1f}")
     top_live_banner = " · ".join(px_parts)
 
-    # 0~3s Hook (strictly historical statistics — zero trade timing signals!)
+    # 0~3s Hook (strictly historical statistics — zero trade timing signals; rotates unique opening angles daily!)
+    angle_idx = abs(int(rot_q_seed or 0))
     if sc_val < 10.0:
         hook_spoken = (
             f"SMH Fear and Greed just hit {sc}, {lbl}, after yesterday's swing. "
@@ -1511,17 +1706,40 @@ def build_tom_daily_smh_fg_briefing_package(
             f"SMH Fear and Greed sits at {sc} out of 100 today, {dd} below its 52-week high. "
             f"Here is how a balanced cushion held up in past sub-10 shocks."
         )
+        slot_a_titles = [
+            f"SMH Fear & Greed Hits {sc} ({lbl}): What Happened Below 10 Since 2000 #Shorts",
+            f"Chips Down {dd} (SMH {sc}/100): How 24 Months of T-Bills Handled Past Crashes #Shorts",
+            f"Why 100% Tech Took 62 Months to Recover vs 17 Months Balanced (SMH {sc}) #Shorts",
+            f"Retiring Into a {dd} Chip Drop? SMH Gauge {sc}/100 Historical Stress Math #Shorts",
+            f"Healthcare XLV vs Chips at SMH {sc}/100 ({dd}): 25-Year Drawdown Check #Shorts",
+            f"Sub-10 Semiconductor Fear ({sc}/100): 2000, 2008 & 2022 Recovery Timeline #Shorts",
+            f"Protecting Your 401(k) at SMH {sc}/100 ({dd}): 2000-2025 Buffer Comparison #Shorts",
+        ]
+        slot_b_titles = [
+            f"SMH Gauge {sc}/100 ({dd}): SMH Solo vs SMH x XLV + SGOV Crash History #Shorts",
+            f"2000, 2008 & 2022 Chip Shocks: Why 24-Month SGOV Cash Changed Recovery (SMH {sc}) #Shorts",
+            f"62 Months vs 17 Months Recovery: SMH {sc}/100 ({dd}) Retirement Cushion Math #Shorts",
+            f"How Balanced ETFs Handled Sub-10 Chip Fear ({sc}/100, {dd} Off Peak) #Shorts",
+            f"Inside Today's 7-Factor SMH Score ({sc}/100, {dd}): Past Drawdown Stats #Shorts",
+        ]
         yt_title = (
-            f"SMH Fear & Greed Just Hit {sc} ({lbl}): What Happened Below 10 Since 2000 #Shorts"
+            slot_a_titles[angle_idx % len(slot_a_titles)]
             if not is_b else
-            f"SMH Gauge {sc}/100 ({dd}): SMH Solo vs SMH x XLV + SGOV Crash History #Shorts"
+            slot_b_titles[angle_idx % len(slot_b_titles)]
         )
     else:
         hook_spoken = (
             f"SMH Fear and Greed reads {sc}, {lbl}, after yesterday's close, {dd} from its peak. "
             f"Here is how 25 years of semiconductor swings compare to a balanced mix."
         )
-        yt_title = f"Daily SMH Fear & Greed: {sc}/100 ({lbl}, {dd}) | 2000-2025 History #Shorts"
+        calm_titles = [
+            f"Daily SMH Fear & Greed: {sc}/100 ({lbl}, {dd}) | 2000-2025 History #Shorts",
+            f"7-Factor Chip Gauge at {sc}/100 ({dd}): How Balanced Mixes Handled Past Swings #Shorts",
+            f"SMH vs Healthcare XLV at Gauge {sc}/100 ({lbl}): 25-Year Recovery Math #Shorts",
+            f"Retirement Cushion Check (SMH {sc}/100, {dd}): 2000-2025 Volatility Study #Shorts",
+            f"Beyond Daily Chip Headlines: SMH {sc}/100 ({lbl}) vs 24-Month T-Bill Buffer #Shorts",
+        ]
+        yt_title = calm_titles[angle_idx % len(calm_titles)]
 
     # 4~24s Real Close + 7-Factor Gauge + SMH solo vs SMH x XLV + SGOV historical comparison
     close_sentence = ""
@@ -2182,6 +2400,33 @@ def main() -> int:
                 desc = desc.replace("—", _sep)
                 srt_stub = srt_stub.replace("—", _sep)
 
+        # Pre-render anti-duplicate title guard against recent local promo history (last 25 uploads per div)
+        recent_hist_titles = [
+            str(u.get("title") or "").strip()
+            for u in hist.get("uploads", [])[-60:]
+            if str(u.get("div") or "").upper() == div and str(u.get("title") or "").strip()
+        ][-25:]
+        pre_dedup_title = title
+        title = ensure_unique_yt_title(
+            div=div,
+            title=title,
+            recent_titles=recent_hist_titles,
+            seed_key=f"{today_str}:{slot_id}:{tid}:{rot_q_seed}",
+            date_str=today_str,
+        )
+        if title != pre_dedup_title:
+            print(f"  [HIST TITLE DEDUP {div}] '{pre_dedup_title[:48]}' -> '{title[:56]}'", flush=True)
+            if pre_dedup_title in desc:
+                desc = desc.replace(pre_dedup_title, title, 1)
+            if pre_dedup_title in srt_stub:
+                srt_stub = srt_stub.replace(pre_dedup_title, title, 1)
+            if tom_brief_pkg and pre_dedup_title.replace("#Shorts", "").strip() in str(tom_brief_pkg.get("ig_caption") or ""):
+                tom_brief_pkg["ig_caption"] = str(tom_brief_pkg["ig_caption"]).replace(
+                    pre_dedup_title.replace("#Shorts", "").strip(),
+                    title.replace("#Shorts", "").strip(),
+                    1,
+                )
+
         ok_txt, errs = check_text_gate(div, title, desc, srt_stub, vocal_highlight_sec=vocal_highlight_sec)
         if not ok_txt:
             print(f"[AUTO-GATE BLOCKED] {div} {tid}: {errs}", flush=True)
@@ -2400,7 +2645,7 @@ def main() -> int:
             "div": div,
             "slot": slot_id,
             "topic_id": tid,
-            "title": title,
+            "title": yt_res.get("final_title") or title,
             "template_mode": pt["template_mode"],
             "voice_id": pt["voice_id"],
             "signature_space": pt["signature_space"],
