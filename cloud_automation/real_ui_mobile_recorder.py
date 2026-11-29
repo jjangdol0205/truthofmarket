@@ -176,6 +176,35 @@ def _assert_real_ui_auto_gate(page: Any, div: str, url: str) -> Dict[str, Any]:
     return info
 
 
+def _with_internal_check(url: str) -> str:
+    """Guarantees recorder visits NEVER pollute production D1 external UV/funnel tables."""
+    if "internal_check=1" in url:
+        return url
+    sep = "&" if "?" in url else "?"
+    return f"{url}{sep}internal_check=1"
+
+
+def _attach_zero_pollution_guards(ctx: Any) -> None:
+    try:
+        ctx.add_init_script("try { localStorage.setItem('dc_internal_exclude', '1'); } catch(e) {}")
+    except Exception:
+        pass
+    try:
+        ctx.route(
+            "**/api/analytics/event*",
+            lambda r: r.fulfill(status=200, content_type="application/json", body='{"ok":true,"ignored_internal":true,"recorder_blocked":true}'),
+        )
+    except Exception:
+        pass
+    try:
+        ctx.route(
+            "**/abacus.jasoncameron.dev/**",
+            lambda r: r.fulfill(status=200, content_type="application/json", body='{"value":0}'),
+        )
+    except Exception:
+        pass
+
+
 def record_mobile_real_ui_clip(
     div: str,
     out_mp4: Path,
@@ -190,7 +219,7 @@ def record_mobile_real_ui_clip(
 
     div_u = div.upper()
     spec = DIV_REAL_UI_SPEC[div_u]
-    url = spec["primary_url"]
+    url = _with_internal_check(spec["primary_url"])
 
     with tempfile.TemporaryDirectory(prefix=f"dc_ui_{div_u}_") as tmp:
         tmp_dir = Path(tmp)
@@ -203,7 +232,9 @@ def record_mobile_real_ui_clip(
                 record_video_dir=str(tmp_dir),
                 record_video_size={"width": 390, "height": 844},
                 locale="ja-JP" if div_u == "GBA" else ("ko-KR" if div_u == "KFK" else "en-US"),
+                extra_http_headers={"X-Internal-Test": "1"},
             )
+            _attach_zero_pollution_guards(ctx)
             page = ctx.new_page()
             page.goto(url, wait_until="networkidle", timeout=30000)
             page.wait_for_timeout(1200)
@@ -355,7 +386,7 @@ def record_longform_16x9_walkthrough(
 
     div_u = div.upper()
     spec = DIV_REAL_UI_SPEC[div_u]
-    url = url_override or spec["primary_url"]
+    url = _with_internal_check(url_override or spec["primary_url"])
 
     with tempfile.TemporaryDirectory(prefix=f"dc_lf_{div_u}_") as tmp:
         tmp_dir = Path(tmp)
@@ -368,7 +399,9 @@ def record_longform_16x9_walkthrough(
                 record_video_dir=str(tmp_dir),
                 record_video_size={"width": 1280, "height": 720},
                 locale="ja-JP" if div_u == "GBA" else ("ko-KR" if div_u == "KFK" else "en-US"),
+                extra_http_headers={"X-Internal-Test": "1"},
             )
+            _attach_zero_pollution_guards(ctx)
             page = ctx.new_page()
             page.goto(url, wait_until="networkidle", timeout=30000)
             page.wait_for_timeout(1200)
