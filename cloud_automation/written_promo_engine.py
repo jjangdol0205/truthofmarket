@@ -30,6 +30,7 @@ from pathlib import Path
 import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -74,6 +75,213 @@ X_PAID_API_FORBIDDEN = True  # Paid X API ($0.20/post with link) permanently exc
 UNOFFICIAL_SCRAPER_FORBIDDEN = True  # Official IndexNow + Meta Graph APIs ONLY
 
 DEFAULT_INDEXNOW_KEY = "dc7a91e4f28b4c6ea513d809b7c2f418"
+WEBSUB_HUB_URL = "https://pubsubhubbub.appspot.com/"
+
+# 5-Division Official Live RSS Feeds (HTTP 200 verified) for Zero-Login WebSub Real-Time Ping
+DIV_RSS_FEEDS: Dict[str, str] = {
+    "TOM": "https://truthofmarket.com/rss.xml",
+    "KFG": "https://kisfitglobal.com/rss.xml",
+    "GBA": "https://getbreakai.com/jp/rss.xml",
+    "HERO": "https://paradise-hero.com/rss.xml",
+    "KFK": "https://kidsfit.co.kr/rss.xml",
+}
+
+# 5-Division Official Live `/llms.txt` AI-Search Discovery Endpoints (HTTP 200 verified)
+DIV_LLMS_TXT_URLS: Dict[str, str] = {
+    "TOM": "https://truthofmarket.com/llms.txt",
+    "KFG": "https://kisfitglobal.com/llms.txt",
+    "GBA": "https://getbreakai.com/llms.txt",
+    "HERO": "https://paradise-hero.com/llms.txt",
+    "KFK": "https://kidsfit.co.kr/llms.txt",
+}
+
+# 5-Division Live December Seasonal Free Tool URLs (HTTP 200 verified 2026-11-29)
+DIV_DECEMBER_TOOL_URLS: Dict[str, Dict[str, str]] = {
+    "TOM": {
+        "url": "https://truthofmarket.com/tools/rmd-sgov-buffer",
+        "label": "Open the Free 2026 Year-End RMD & 24-Month SGOV Buffer Calculator",
+    },
+    "KFG": {
+        "url": "https://kisfitglobal.com/tools/winter-growth-check",
+        "label": "Open the Free Winter Break US CDC Growth Velocity & Bedtime Drift Check",
+    },
+    "GBA": {
+        "url": "https://getbreakai.com/jp/tools/nisa-year-end",
+        "label": "無料・新NISA 12月 年間360万円枠 駆け込み点検ツールを開く",
+    },
+    "HERO": {
+        "url": "https://paradise-hero.com/winter-cards",
+        "label": "12/22 동지 · 2027 정미년 백운호 큰글씨 겨울 아침 꽃카드 3초 무료 만들기",
+    },
+    "KFK": {
+        "url": "https://kidsfit.co.kr/tools/school-ready-growth",
+        "label": "겨울방학 키성장 골든타임 · 초등 입학 전 뼈나이 시차(Δt) 무료 점검 열기",
+    },
+}
+
+# December High-Intent Search Topic Bank (prioritized automatically Nov 28 - Dec 31, zero banned words, Zero-Hangul EN/JA, KFK 0 affiliates)
+DECEMBER_SEASONAL_TOPICS: Dict[str, List[Dict[str, str]]] = {
+    "TOM": [
+        {
+            "id": "TOM_DEC_RMD_SGOV",
+            "hook_type": "loss",
+            "headline": "2026 Year-End RMD & 24-Month SGOV Cash Buffer: Avoid Forced December Share Sales",
+            "challenger": "Tax-Loss Season Retirement Math: Why a 24-Month Treasury Buffer Protects SMH x XLV",
+            "lead": (
+                "Every December, retirees over 70 face the same calendar squeeze: taking a Required Minimum Distribution "
+                "or rebalancing before December 31 while semiconductor stocks swing sharply. Pulling cash straight out of a down month "
+                "locks in sequence risk that can shorten portfolio longevity by years."
+            ),
+            "seasonal_note": (
+                "Before year-end brokerage cutoffs arrive, separate your 2027 living bills and upcoming RMD cash inside short-term "
+                "US Treasury liquidity (SGOV) while keeping your long-term SMH x XLV core calmly balanced. "
+                "Use our free year-end RMD and 24-month SGOV buffer tool below to run the 2000-2025 historical math in 30 seconds."
+            ),
+        },
+        {
+            "id": "TOM_DEC_TAXLOS_BALANCE",
+            "hook_type": "proof",
+            "headline": "Tax-Loss Season SMH x XLV Calm Math: 25-Year December Rebalancing Discipline",
+            "challenger": "2026 Year-End 401(k) & IRA Checklist: Ring-Fencing 24 Months of Safe SGOV Cash",
+            "lead": (
+                "Year-end headlines turn loud in December as investors rush to harvest losses and chase hot sectors before New Year's Eve. "
+                "Historical 2000-2025 data shows calm semi-annual rebalancing between growth (SMH) and healthcare ballast (XLV), "
+                "backed by a 24-month Treasury cushion, consistently reduced crisis drawdowns without daily screen stress."
+            ),
+            "seasonal_note": (
+                "Review your 401(k) and IRA tax-location split once this December, confirm 24 months of baseline household bills sit safely "
+                "outside equities, and preview our free 2-page 2000-2025 historical workbook before January opens."
+            ),
+        },
+    ],
+    "KFG": [
+        {
+            "id": "KFG_DEC_WINTER_VELOCITY",
+            "hook_type": "curiosity",
+            "headline": "Winter Break Growth Velocity Check: How Holiday Bedtime Drift Affects US CDC Pace",
+            "challenger": "Two Weeks of Late Holiday Bedtimes? Free US CDC Winter Break Growth Check for Parents",
+            "lead": (
+                "During winter break, school alarms disappear and bedtime quietly slides past 10:30 PM for two full weeks. "
+                "While a single late movie night is harmless, sustained sleep drift paired with late-night holiday sweets "
+                "blunts early slow-wave sleep right when parents want steady annual height velocity."
+            ),
+            "seasonal_note": (
+                "Use winter break as a calm reset: take one barefoot morning hallway measurement before New Year's Day, "
+                "check your child's annualized US CDC inches-per-year pace, and restore a 9:30 PM lights-out rhythm before school resumes."
+            ),
+        },
+        {
+            "id": "KFG_DEC_HOLIDAY_BEDTIME",
+            "hook_type": "self",
+            "headline": "December Parent Height Log: Spotting Pre-Spurt Velocity Changes on US CDC Charts",
+            "challenger": "Holiday Bedtime Drift & Winter Break Growth Check: 3 Calm Habits Before January",
+            "lead": (
+                "Most families only check height once a year at an autumn or spring checkup, missing subtle pace changes across winter. "
+                "Comparing your child's December morning barefoot height against last winter reveals true yearly inches gained "
+                "on official US CDC 2-18 curves in sixty seconds with zero supplement ads."
+            ),
+            "seasonal_note": (
+                "Run our free Winter Break Growth Velocity & Holiday Bedtime Drift Check below to spot your child's top home habit "
+                "lever before January classes start."
+            ),
+        },
+    ],
+    "GBA": [
+        {
+            "id": "GBA_DEC_NISA_360M",
+            "hook_type": "loss",
+            "headline": "新NISA 12月 年間360万円枠 駆け込み点検と暴落耐性（2000〜2025年過去統計）",
+            "challenger": "50代・60代の12月新NISA点検：無理な駆け込み投資を避ける2年分安全クッション統計",
+            "lead": (
+                "12月に入ると「今年の非課税枠360万円を使い切らないと損」という焦りが一気に広がります。"
+                "しかし2000〜2025年の過去25年統計を確認すると、年末の高値圏で生活防衛資金まで一括投入したケースほど、"
+                "翌年の急落局面で狼狽売りにつながるリスクが高まることが分かっています。"
+            ),
+            "seasonal_note": (
+                "今年の残り枠を埋める前に、まず向こう2年分の生活費を個人向け国債（変動10年）等で別枠管理できているか確認しましょう。"
+                "下の無料「新NISA 12月 年間360万円枠 駆け込み点検ツール」で過去統計に基づく暴落耐性を30秒で確かめられます（教育統計情報・投資助言ではありません）。"
+            ),
+        },
+        {
+            "id": "GBA_DEC_CRASH_RESILIENCE",
+            "hook_type": "proof",
+            "headline": "年末の老後資産点検：新NISA 12月残り枠とSMH×XLV＋個人向け国債の過去25年比較",
+            "challenger": "新NISA 12月 駆け込み前に確認したい3つの数字（年間360万円枠・生涯1,200万円・安全資産）",
+            "lead": (
+                "定年を見据えた50代・60代の年末点検で大切なのは、今年の枠を無理に100%埋めることではなく、"
+                "相場が-30%揺れても夜ぐっすり眠れる配分になっているかを数字で確かめることです。"
+            ),
+            "seasonal_note": (
+                "成長投資枠（上限1,200万円）と安全資産のバランスを紙1枚に整理し、落ち着いた気持ちで新しい年を迎えましょう。"
+            ),
+        },
+    ],
+    "HERO": [
+        {
+            "id": "HERO_DEC_DONGJI_2027",
+            "hook_type": "self",
+            "headline": "12/22 동지와 2027 정미년 새해 인사: 백운호 큰글씨 아침 꽃카드·효도 라디오 사랑방",
+            "challenger": "밤이 가장 긴 동짓날 저녁, 백운호 대표곡과 큰글씨 새해 꽃카드로 전하는 따뜻한 안부",
+            "lead": (
+                "1년 중 밤이 가장 긴 12월 22일 동지가 다가오면 거실 불빛이 유난히 일찍 켜지고, "
+                "멀리 사는 자식들과 오래된 친구들의 안부가 더욱 그리워집니다. "
+                "올해 동지와 다가오는 2027년 정미년 새해에는 작은 글씨 때문에 눈 찡그리지 마시고 "
+                "백운호 큰글씨 겨울 꽃카드와 14분 효도 라디오로 따뜻한 마음을 나눠 보세요."
+            ),
+            "seasonal_note": (
+                "회원가입이나 비용 부담 전혀 없이 평생 100% 무료로 3초 만에 동지·연말·2027 정미년 새해 꽃카드를 만들고 "
+                "가족 단톡방에 바로 보낼 수 있습니다. 화·금·일 저녁 6시 백운호 사연 라디오도 편하게 들어보세요."
+            ),
+        },
+        {
+            "id": "HERO_DEC_YEAREND_RADIO",
+            "hook_type": "curiosity",
+            "headline": "2027 정미년 맞이 백운호 큰글씨 아침 꽃카드 무료 만들기 & 동지 저녁 효도 라디오",
+            "challenger": "12월 동지·연말 가족 안부, 돋보기 없이 3초 만에 보내는 백운호 큰글씨 겨울 꽃카드",
+            "lead": (
+                "한 해를 조용히 정리하는 12월 저녁, 따뜻한 팥죽 한 그릇과 잔잔한 76 BPM 바리톤 트로트 한 곡이면 "
+                "긴 겨울밤의 적적함이 금세 온기로 바뀝니다. 어머님·아버님을 위한 큰글씨 겨울 꽃카드와 사연 사랑방이 "
+                "올겨울에도 활짝 열려 있습니다."
+            ),
+            "seasonal_note": (
+                "아래 큰 버튼을 한 번만 누르시면 동지·크리스마스·2027 정미년 새해 안부카드를 3초 만에 무료로 저장하고 "
+                "백운호 6대 대표곡을 중간 광고 없이 바로 감상하실 수 있습니다."
+            ),
+        },
+    ],
+    "KFK": [
+        {
+            "id": "KFK_DEC_WINTER_GOLDENTIME",
+            "hook_type": "loss",
+            "headline": "겨울방학 키성장 골든타임 & 초등 입학 전 뼈나이 시차(Δt) 1분 무료 점검",
+            "challenger": "겨울방학 늦잠이 키 성장 속도를 늦출까? 초등 입학 전 질병관리청 기준 3가지 체크",
+            "lead": (
+                "12월 겨울방학이 시작되면 학기 중보다 취침 시간이 1시간 이상 늦어지고 실내 활동만 늘어나기 쉽습니다. "
+                "특히 초등학교 입학을 앞둔 6~8세와 초등 고학년 시기는 겨울방학 6~8주의 수면·단백질·점프 루틴만 바로잡아도 "
+                "다음 학기 연간 성장속도(cm/년) 곡선이 눈에 띄게 달라집니다."
+            ),
+            "seasonal_note": (
+                "상업성 영양제나 제휴 광고 없이 질병관리청 공식 성장도표와 뼈나이 시차(Δt) 보정만으로 우리 아이 겨울방학 "
+                "성장 병목을 1분 만에 확인해 보세요. 아래 초등 입학 전·겨울방학 무료 점검 도구가 바로 열립니다."
+            ),
+        },
+        {
+            "id": "KFK_DEC_SCHOOL_READY",
+            "hook_type": "proof",
+            "headline": "초등 입학 전 뼈나이 시차(Δt) & 겨울방학 키성장 루틴: 질병관리청 데이터 기준 점검표",
+            "challenger": "겨울방학 8주 키성장 골든타임, 비싼 영양제 대신 먼저 확인할 수면·단백질·연간 성장속도",
+            "lead": (
+                "내년 3월 초등학교 입학과 새 학년을 앞두고 우리 아이 키가 또래보다 작은 건 아닌지 걱정하시는 부모님이 많습니다. "
+                "단 한 번의 키 숫자보다 지난 1년 성장속도(cm/년)와 뼈나이 경과 시차(Δt)를 정확히 확인하는 것이 "
+                "겨울방학 골든타임 관리의 첫걸음입니다."
+            ),
+            "seasonal_note": (
+                "제휴 상품 노출 0건! 아래 겨울방학·초등 입학 전 무료 성장 점검 도구로 우리 아이 또래 백분위와 "
+                "오늘 밤 바로 적용할 핵심 습관 1가지를 먼저 확인해 보세요."
+            ),
+        },
+    ],
+}
 
 AI_CLICHE_BANNED = (
     "란 무엇인가",
@@ -468,7 +676,22 @@ def select_article_ab_pair(matrix_db: Dict[str, Any], div: str, week_seed: int =
     return arm_a, arm_b
 
 
-def _pass1_lock_seo_outline(div_u: str, matrix_db: Dict[str, Any], date_str: str, week_seed: int = 0) -> Dict[str, Any]:
+def is_december_seasonal_window(date_str: str) -> bool:
+    """Returns True for late-Nov / December peak seasonal search window (Nov 28 - Dec 31)."""
+    m = re.match(r"^\d{4}-(\d{2})-(\d{2})$", str(date_str or "").strip())
+    if not m:
+        return False
+    mm, dd = int(m.group(1)), int(m.group(2))
+    return mm == 12 or (mm == 11 and dd >= 28)
+
+
+def _pass1_lock_seo_outline(
+    div_u: str,
+    matrix_db: Dict[str, Any],
+    date_str: str,
+    week_seed: int = 0,
+    seasonal_mode: str = "auto",
+) -> Dict[str, Any]:
     """Pass 1: Lock primary verified numbers, single thesis, scene hook, and Clean URL canonical."""
     wcfg = DIV_WEB_CONFIG[div_u]
     d_obj = matrix_db["divisions"][div_u]
@@ -476,9 +699,24 @@ def _pass1_lock_seo_outline(div_u: str, matrix_db: Dict[str, Any], date_str: str
     deep = DIVISION_DEEP_DATA[div_u]
     arm_a, arm_b = select_article_ab_pair(matrix_db, div_u, week_seed=week_seed)
 
-    headline = str(arm_a["hook_line"]).strip()
-    challenger_headline = str(arm_b["hook_line"]).strip()
-    matrix_id = str(arm_a["id"])
+    use_dec = (seasonal_mode == "december") or (seasonal_mode == "auto" and is_december_seasonal_window(date_str))
+    dec_pool = DECEMBER_SEASONAL_TOPICS.get(div_u) or []
+    seasonal_topic: Optional[Dict[str, str]] = None
+    if use_dec and dec_pool:
+        seasonal_topic = dec_pool[week_seed % len(dec_pool)]
+        headline = str(seasonal_topic["headline"]).strip()
+        challenger_headline = str(seasonal_topic["challenger"]).strip()
+        matrix_id = str(seasonal_topic["id"]).strip()
+        arm_a = dict(arm_a)
+        arm_a["id"] = matrix_id
+        arm_a["hook_type"] = seasonal_topic.get("hook_type") or arm_a.get("hook_type", "proof")
+        arm_a["hook_line"] = headline
+        arm_a["slide_script_body"] = str(seasonal_topic["lead"]).strip()
+    else:
+        headline = str(arm_a["hook_line"]).strip()
+        challenger_headline = str(arm_b["hook_line"]).strip()
+        matrix_id = str(arm_a["id"])
+
     slug = _slugify(div_u, matrix_id, date_str)
     clean_slug = slug[:-5] if slug.endswith(".html") else slug
     canonical_url = to_clean_url(f"{wcfg['base_url']}{wcfg['article_url_prefix']}{clean_slug}")
@@ -499,6 +737,7 @@ def _pass1_lock_seo_outline(div_u: str, matrix_db: Dict[str, Any], date_str: str
         "canonical_url": canonical_url,
         "date_str": date_str,
         "locked_evidence_rows": len(deep["table_rows"]),
+        "seasonal_topic": seasonal_topic,
     }
 
 
@@ -527,10 +766,16 @@ def _pass3_wash_and_verify_seo(
     return washed_html, plain_text, ok, errs, scrub_report
 
 
-def build_seo_article_html(div: str, matrix_db: Dict[str, Any], date_str: str, week_seed: int = 0) -> Dict[str, Any]:
+def build_seo_article_html(
+    div: str,
+    matrix_db: Dict[str, Any],
+    date_str: str,
+    week_seed: int = 0,
+    seasonal_mode: str = "auto",
+) -> Dict[str, Any]:
     div_u = div.upper()
     # Pass 1: Lock verified evidence numbers, outline & Clean URL
-    outline = _pass1_lock_seo_outline(div_u, matrix_db, date_str=date_str, week_seed=week_seed)
+    outline = _pass1_lock_seo_outline(div_u, matrix_db, date_str=date_str, week_seed=week_seed, seasonal_mode=seasonal_mode)
     wcfg = outline["wcfg"]
     sb = outline["sb"]
     deep = outline["deep"]
@@ -543,6 +788,7 @@ def build_seo_article_html(div: str, matrix_db: Dict[str, Any], date_str: str, w
     utm_b = outline["utm_b"]
     slug = outline["slug"]
     canonical_url = outline["canonical_url"]
+    seasonal_topic = outline.get("seasonal_topic")
 
     # Pass 2: Compose complete Slippery-Slide HTML draft
     esc = _html.escape
@@ -610,12 +856,28 @@ def build_seo_article_html(div: str, matrix_db: Dict[str, Any], date_str: str, w
         return "\n".join(f"<p>{esc(p.strip())}</p>" for p in txt.strip().split("\n\n") if p.strip())
 
     p3 = sb["problem_3layers"]
+    seasonal_box_html = ""
+    if seasonal_topic and DIV_DECEMBER_TOOL_URLS.get(div_u):
+        dec_tool = DIV_DECEMBER_TOOL_URLS[div_u]
+        dec_url = f"{dec_tool['url']}?utm_source=seo&utm_medium=seo_article&utm_content={utm_a}"
+        seasonal_kicker = (
+            "December Seasonal Check" if wcfg["lang"] == "en"
+            else ("12月・年末シーズン点検" if wcfg["lang"] == "ja" else "12월 시즌 핵심 무료 점검")
+        )
+        seasonal_box_html = (
+            f'<aside class="inline-cta">'
+            f'<p class="cta-kicker">{esc(seasonal_kicker)}</p>'
+            f'<p>{esc(seasonal_topic["seasonal_note"])}</p>'
+            f'<div class="cta-row"><a class="btn-primary" href="{esc(dec_url)}">{esc(dec_tool["label"])} &rarr;</a></div>'
+            f'</aside>'
+        )
     empathy_html = (
         f'<section class="empathy-lead">'
         f'<p class="hook-lead">{esc(arm_a["slide_script_body"])}</p>'
         f'<p>{esc(p3["external"])} {esc(p3["internal"])}</p>'
         f'<p><strong>{esc(p3["philosophical"])}</strong></p>'
         f'</section>'
+        f'{seasonal_box_html}'
     )
 
     contrast_title = (
@@ -747,7 +1009,7 @@ def build_seo_article_html(div: str, matrix_db: Dict[str, Any], date_str: str, w
   <script>
     (function(){{
       try{{
-        var _sp0=new URLSearchParams(location.search||'');var _ic=_sp0.get('internal_check'),_od=_sp0.get('owner_device'),_hs=(location.protocol==='https:'?'; Secure':'');if(_ic==='0'||_od==='0'){{try{{localStorage.removeItem('dc_internal_exclude');}}catch(_r){{}}try{{document.cookie='dc_internal_exclude=; Max-Age=0; Path=/; SameSite=Lax'+_hs;}}catch(_r){{}}}}else if(_ic==='1'||_od==='1'){{try{{localStorage.setItem('dc_internal_exclude','1');}}catch(_w){{}}try{{document.cookie='dc_internal_exclude=1; Max-Age=31536000; Path=/; SameSite=Lax'+_hs;}}catch(_w){{}}return;}}try{{if(localStorage.getItem('dc_internal_exclude')==='1')return;}}catch(_l){{}}try{{if(/(?:^|;\s*)dc_internal_exclude=1(?:;|$)/.test(document.cookie||''))return;}}catch(_c){{}}if(_sp0.get('internal_test')==='1'||_sp0.get('smoke_test')==='1'){{try{{sessionStorage.setItem('dc_internal_test','1');}}catch(_s){{}}return;}}try{{if(sessionStorage.getItem('dc_internal_test')==='1')return;}}catch(_s){{}}if(navigator.webdriver===true||/HeadlessChrome|Playwright|Puppeteer|Selenium|LiveAudit|Watchdog|GitHub-Actions/i.test(navigator.userAgent||''))return;
+        var _sp0=new URLSearchParams(location.search||'');var _ic=_sp0.get('internal_check'),_od=_sp0.get('owner_device'),_hs=(location.protocol==='https:'?'; Secure':'');if(_ic==='0'||_od==='0'){{try{{localStorage.removeItem('dc_internal_exclude');}}catch(_r){{}}try{{document.cookie='dc_internal_exclude=; Max-Age=0; Path=/; SameSite=Lax'+_hs;}}catch(_r){{}}}}else if(_ic==='1'||_od==='1'){{try{{localStorage.setItem('dc_internal_exclude','1');}}catch(_w){{}}try{{document.cookie='dc_internal_exclude=1; Max-Age=31536000; Path=/; SameSite=Lax'+_hs;}}catch(_w){{}}return;}}try{{if(localStorage.getItem('dc_internal_exclude')==='1')return;}}catch(_l){{}}try{{if(/(?:^|;\\s*)dc_internal_exclude=1(?:;|$)/.test(document.cookie||''))return;}}catch(_c){{}}if(_sp0.get('internal_test')==='1'||_sp0.get('smoke_test')==='1'){{try{{sessionStorage.setItem('dc_internal_test','1');}}catch(_s){{}}return;}}try{{if(sessionStorage.getItem('dc_internal_test')==='1')return;}}catch(_s){{}}if(navigator.webdriver===true||/HeadlessChrome|Playwright|Puppeteer|Selenium|LiveAudit|Watchdog|GitHub-Actions/i.test(navigator.userAgent||''))return;
         var sp=new URLSearchParams(location.search);
         var uc=sp.get('utm_content')||'{esc(utm_a)}';
         fetch('https://api.truthofmarket.com/api/analytics/event',{{
@@ -782,6 +1044,8 @@ def build_seo_article_html(div: str, matrix_db: Dict[str, Any], date_str: str, w
         "visible_chars": len(plain_text),
         "html": washed_html,
         "date_str": date_str,
+        "seasonal_december": bool(seasonal_topic),
+        "seasonal_tool_url": (DIV_DECEMBER_TOOL_URLS.get(div_u) or {}).get("url", ""),
         "pipeline_3pass": {
             "pass1_locked_evidence_rows": outline["locked_evidence_rows"],
             "pass2_draft_composed": True,
@@ -864,14 +1128,107 @@ def ping_indexnow(host: str, urls: List[str], key: str, dry_run: bool = False) -
     return {"ok": ok, "host": host, "results": results, "keyLocation": payload["keyLocation"]}
 
 
-def publish_seo_batch(divs: List[str], date_str: str, week_seed: int = 0, write_files: bool = True, send_ping: bool = False) -> Dict[str, Any]:
+def ping_websub_all_5div(dry_run: bool = False, hub_url: str = WEBSUB_HUB_URL) -> Dict[str, Any]:
+    """
+    Official W3C WebSub (PubSubHubbub) Real-Time RSS Discovery Ping for ALL 5 divisions:
+      - Sends standard `hub.mode=publish&hub.url=<feed_url>` POST to `https://pubsubhubbub.appspot.com/`.
+      - Cost: `$0` | Accounts/Tokens Required: `0` | Suspension Risk: `0%`.
+    """
+    results: Dict[str, Any] = {}
+    ok_count = 0
+    for div_u, feed_url in DIV_RSS_FEEDS.items():
+        if dry_run:
+            results[div_u] = {"ok": True, "dry_run": True, "hub": hub_url, "feed_url": feed_url, "status": 204}
+            ok_count += 1
+            continue
+        body = urllib.parse.urlencode({"hub.mode": "publish", "hub.url": feed_url}).encode("utf-8")
+        req = urllib.request.Request(
+            hub_url,
+            data=body,
+            headers={
+                "Content-Type": "application/x-www-form-urlencoded",
+                "User-Agent": "DreamCompany-WebSub/1.0",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=15) as r:
+                st = int(r.status)
+                is_ok = st in (200, 202, 204)
+                results[div_u] = {"ok": is_ok, "hub": hub_url, "feed_url": feed_url, "status": st}
+                if is_ok:
+                    ok_count += 1
+        except urllib.error.HTTPError as e:
+            results[div_u] = {"ok": False, "hub": hub_url, "feed_url": feed_url, "status": int(e.code)}
+        except Exception as e:
+            results[div_u] = {"ok": False, "hub": hub_url, "feed_url": feed_url, "error": str(e)[:120]}
+    return {
+        "ok": ok_count == len(DIV_RSS_FEEDS),
+        "hub": hub_url,
+        "succeeded": ok_count,
+        "total": len(DIV_RSS_FEEDS),
+        "divisions": results,
+    }
+
+
+def build_5div_indexnow_url_map(extra_urls_by_div: Optional[Dict[str, List[str]]] = None) -> Dict[str, List[str]]:
+    """Builds deduplicated 5-div IndexNow URL batches including live December tools, `/llms.txt`, and `/rss.xml`."""
+    out: Dict[str, List[str]] = {}
+    for div_u, wcfg in DIV_WEB_CONFIG.items():
+        urls: List[str] = []
+        base_home = f"{wcfg['base_url']}/jp/" if div_u == "GBA" else f"{wcfg['base_url']}/"
+        dec_u = (DIV_DECEMBER_TOOL_URLS.get(div_u) or {}).get("url", "")
+        llms_u = DIV_LLMS_TXT_URLS.get(div_u, "")
+        rss_u = DIV_RSS_FEEDS.get(div_u, "")
+        for cand in [base_home, dec_u, llms_u, rss_u] + list((extra_urls_by_div or {}).get(div_u) or []):
+            c = str(cand or "").strip()
+            if c and c not in urls:
+                urls.append(c)
+        out[div_u] = urls
+    return out
+
+
+def ping_indexnow_all_5div(
+    key: str = "",
+    extra_urls_by_div: Optional[Dict[str, List[str]]] = None,
+    dry_run: bool = False,
+) -> Dict[str, Any]:
+    """Submits unified 5-division IndexNow pings (homepage + December seasonal tools + `/llms.txt` + `/rss.xml` + new articles)."""
+    idx_key = (key or ensure_indexnow_key()).strip()
+    url_map = build_5div_indexnow_url_map(extra_urls_by_div=extra_urls_by_div)
+    per_div: Dict[str, Any] = {}
+    ok_count = 0
+    for div_u, urls in url_map.items():
+        host = DIV_WEB_CONFIG[div_u]["host"]
+        res = ping_indexnow(host, urls, idx_key, dry_run=dry_run)
+        per_div[div_u] = {**res, "url_count": len(urls), "urls": urls}
+        if res.get("ok"):
+            ok_count += 1
+    return {
+        "ok": ok_count == len(url_map),
+        "indexnow_key": idx_key,
+        "succeeded": ok_count,
+        "total": len(url_map),
+        "divisions": per_div,
+    }
+
+
+def publish_seo_batch(
+    divs: List[str],
+    date_str: str,
+    week_seed: int = 0,
+    write_files: bool = True,
+    send_ping: bool = False,
+    seasonal_mode: str = "auto",
+) -> Dict[str, Any]:
     matrix_db = json.loads(MATRIX_PATH.read_text(encoding="utf-8"))
     key = ensure_indexnow_key()
     ledger = json.loads(LEDGER_PATH.read_text(encoding="utf-8")) if LEDGER_PATH.exists() else {"articles": [], "updated_at_kst": ""}
     published = []
+    extra_urls_by_div: Dict[str, List[str]] = {}
 
     for div in divs:
-        art = build_seo_article_html(div, matrix_db, date_str=date_str, week_seed=week_seed)
+        art = build_seo_article_html(div, matrix_db, date_str=date_str, week_seed=week_seed, seasonal_mode=seasonal_mode)
         if not art["ok"]:
             raise RuntimeError(f"Auto-Gate blocked {div} SEO article: {art['errors']}")
         wcfg = DIV_WEB_CONFIG[div]
@@ -892,7 +1249,10 @@ def publish_seo_batch(divs: List[str], date_str: str, week_seed: int = 0, write_
                     art["canonical_url"], art["headline_a"],
                     art["headline_b"], date_str,
                 )
-        ping_res = ping_indexnow(wcfg["host"], [art["canonical_url"]], key, dry_run=(not send_ping))
+        extra_urls_by_div.setdefault(div, []).append(art["canonical_url"])
+        dec_tool_url = (DIV_DECEMBER_TOOL_URLS.get(div) or {}).get("url", "")
+        ping_urls = [art["canonical_url"]] + ([dec_tool_url] if dec_tool_url else []) + [DIV_LLMS_TXT_URLS[div]]
+        ping_res = ping_indexnow(wcfg["host"], ping_urls, key, dry_run=(not send_ping))
         rec = {
             "division": div,
             "slug": art["slug"],
@@ -907,6 +1267,8 @@ def publish_seo_batch(divs: List[str], date_str: str, week_seed: int = 0, write_
             "utm_content_a": art["utm_content_a"],
             "utm_content_b": art["utm_content_b"],
             "visible_chars": art["visible_chars"],
+            "seasonal_december": art.get("seasonal_december", False),
+            "seasonal_tool_url": dec_tool_url,
             "written_paths": written_paths,
             "indexnow": ping_res,
             "winner_swapped": False,
@@ -916,12 +1278,14 @@ def publish_seo_batch(divs: List[str], date_str: str, week_seed: int = 0, write_
         ledger["articles"] = [a for a in ledger.get("articles", []) if a.get("canonical_url") != rec["canonical_url"]]
         ledger["articles"].append(rec)
 
+    websub_res = ping_websub_all_5div(dry_run=(not send_ping)) if send_ping else {"ok": True, "dry_run": True}
+
     if write_files:
         ledger["updated_at_kst"] = dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S KST")
         LEDGER_PATH.parent.mkdir(parents=True, exist_ok=True)
         LEDGER_PATH.write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    return {"ok": True, "indexnow_key": key, "published_count": len(published), "articles": published}
+    return {"ok": True, "indexnow_key": key, "published_count": len(published), "articles": published, "websub": websub_res}
 
 
 # ==============================================================================
@@ -1103,10 +1467,12 @@ def _fetch_d1_written_metrics(acct: str, tok: str) -> Dict[str, Dict[str, int]]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Dream Company 365-Day Written Promotion Engine (SEO + IndexNow + A/B Headline Evolver)")
+    parser = argparse.ArgumentParser(description="Dream Company 365-Day Written Promotion Engine (SEO + IndexNow + WebSub + A/B Headline Evolver)")
     parser.add_argument("--publish-seo", action="store_true", help="Generate & write 2,000+ char Slippery-Slide SEO articles for all 5 divisions")
-    parser.add_argument("--ping-indexnow", action="store_true", help="Send live IndexNow ping to Bing & Naver Search Advisor")
+    parser.add_argument("--ping-indexnow", action="store_true", help="Send live 5-div IndexNow (Dec tools + /llms.txt) + WebSub RSS ping")
+    parser.add_argument("--ping-websub", action="store_true", help="Send live W3C WebSub (PubSubHubbub) RSS ping for all 5 divisions")
     parser.add_argument("--evolve-ab", action="store_true", help="Run weekly single-variable written headline A/B evolution")
+    parser.add_argument("--seasonal", choices=["auto", "december", "evergreen"], default="auto", help="Seasonal topic selection mode")
     parser.add_argument("--dry-run", action="store_true", help="Validate without modifying disk or pinging external endpoints")
     parser.add_argument("--date", type=str, default="", help="Override YYYY-MM-DD date")
     args = parser.parse_args()
@@ -1114,24 +1480,37 @@ def main() -> int:
     today = args.date or dt.datetime.now(KST).strftime("%Y-%m-%d")
     week_seed = dt.datetime.now(KST).isocalendar().week
 
-    if args.publish_seo or (not args.evolve_ab):
+    ping_only = (args.ping_indexnow or args.ping_websub) and (not args.publish_seo) and (not args.evolve_ab)
+    if args.publish_seo or (not args.evolve_ab and not ping_only):
         res = publish_seo_batch(
             ["TOM", "KFG", "GBA", "HERO", "KFK"],
             date_str=today,
             week_seed=week_seed,
             write_files=(not args.dry_run),
             send_ping=(args.ping_indexnow and not args.dry_run),
+            seasonal_mode=args.seasonal,
         )
         print(json.dumps({
             "ok": res["ok"],
             "indexnow_key": res["indexnow_key"],
             "published_count": res["published_count"],
-            "articles": [{k: a[k] for k in ("division", "slug", "canonical_url", "visible_chars", "headline_a", "headline_b", "utm_content_a", "utm_content_b", "indexnow")} for a in res["articles"]],
+            "websub": res.get("websub"),
+            "articles": [{k: a[k] for k in ("division", "slug", "canonical_url", "visible_chars", "seasonal_december", "seasonal_tool_url", "headline_a", "headline_b", "utm_content_a", "utm_content_b", "indexnow")} for a in res["articles"]],
         }, ensure_ascii=False, indent=2))
+    elif ping_only:
+        out_ping: Dict[str, Any] = {"ok": True, "date": today, "dry_run": args.dry_run}
+        if args.ping_indexnow:
+            out_ping["indexnow_5div"] = ping_indexnow_all_5div(dry_run=args.dry_run)
+        if args.ping_indexnow or args.ping_websub:
+            out_ping["websub_5div"] = ping_websub_all_5div(dry_run=args.dry_run)
+        print(json.dumps(out_ping, ensure_ascii=False, indent=2))
 
     if args.evolve_ab:
         ev = run_written_ab_evolution(save=(not args.dry_run), ping_on_swap=(args.ping_indexnow and not args.dry_run))
         print(json.dumps(ev, ensure_ascii=False, indent=2))
+        if args.ping_indexnow:
+            ws = ping_websub_all_5div(dry_run=args.dry_run)
+            print(json.dumps({"websub_5div": ws}, ensure_ascii=False, indent=2))
     return 0
 
 
