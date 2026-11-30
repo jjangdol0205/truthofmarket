@@ -70,6 +70,8 @@ from promo_hard_gate import (  # noqa: E402
     build_ig_caption_with_line1_cta,
     check_hero_lyric_sync_catalog_gate,
     check_promo_hard_gate,
+    check_textbook_opening_gate,
+    check_youtube_release_3gates,
     compute_yt_publish_at_iso,
     normalize_japanese_tts_text,
     normalize_korean_tts_text,
@@ -235,11 +237,11 @@ DIV_CONFIGS: Dict[str, Dict[str, Any]] = {
         "forbidden_domains": ["kisfitglobal.com", "getbreakai.com", "paradise-hero.com", "kidsfit.co.kr"],
         "open_loop_cta": "📊 Today's Free SMH Fear & Greed Gauge (7 Factors, Updated Daily):",
         "topics": [
-            ("tom_fg_5_score", "SMH Fear & Greed Index Just Dropped to 5/100 — What 2008 & 2022 Data Showed Next"),
-            ("tom_1m_crash_510k", "Retiring With $1M? How One -50% Crash Turns It Into $510K — And the 2-ETF Buffer"),
-            ("tom_70pct_tech_65", "Why 70% Tech Exposure Feels Great at 45, and Terrifying at 65 (2000–2025 Numbers)"),
-            ("tom_6040_vs_smhxlv", "Traditional 60/40 vs SMH × XLV + SGOV: 25 Years of Real Drawdown Recovery Months"),
-            ("tom_40_tickers_1gauge", "Stop Checking 40 Tickers Every Morning — Check 1 Free Semiconductor Fear & Greed Gauge"),
+            ("tom_age62_withdrawal_loss", "At 62, Taking Withdrawals During a -36% Chip Drop Cuts 9 Years Off Your Nest Egg"),
+            ("tom_1m_crash_510k", "Retiring With $1M? How One -50% Crash Turns It Into $510K (2000-2025 Math)"),
+            ("tom_70pct_tech_65", "Why 70% Tech Felt Easy at 45, and Kept Retirees Awake at 65 (62 vs 17 Mo)"),
+            ("tom_fg_sub10_history", "SMH Fear & Greed Below 10 (-34% Off Peak): How 24 Months of T-Bills Held Up"),
+            ("tom_sweep_001_drag", "Your Broker Sweep Pays 0.01% on Idle IRA Cash: $10 a Year on $100,000"),
         ],
     },
     "KFG": {
@@ -252,11 +254,11 @@ DIV_CONFIGS: Dict[str, Dict[str, Any]] = {
         "forbidden_domains": ["truthofmarket.com", "getbreakai.com", "paradise-hero.com", "kidsfit.co.kr", "iherb.com", "amazon.com"],
         "open_loop_cta": "📏 Free 60-Second US CDC Height Percentile Check (No Email Wall, Zero Supplement Ads):",
         "topics": [
-            ("kfg_90sec_pediatric", "Your Pediatrician Spent 90 Seconds on the Height Chart — The 1 Number Parents Miss"),
-            ("kfg_stop_averaging", "Stop Just Averaging Mom & Dad's Height — How US CDC 2000 Curves Actually Track Growth"),
-            ("kfg_dry_lips_rhythm", "Waking Up With Dry Lips? How Open-Mouth Sleep Quietly Disrupts Night Growth Rhythm"),
-            ("kfg_bone_age_6mo", "Got a Wrist Bone-Age X-Ray 6 Months Ago? Why That Number Has Already Shifted Today"),
-            ("kfg_calm_60sec_check", "One Calm 60-Second US CDC Height Percentile Check — Zero Supplement Ads, Zero Email Wall"),
+            ("kfg_2yr_after_first_period", "Most Girls Reach Final Height 2 Years After First Period (~Age 14): 1 Check Tonight"),
+            ("kfg_puberty_bone_18mo", "During Puberty, Bone Age Can Jump 18 Months Inside Just 12 Calendar Months"),
+            ("kfg_bone_age_6mo_shift", "Got a Wrist Bone-Age X-Ray 6 Months Ago? Why That Number Already Shifted Today"),
+            ("kfg_wall_heel_10sec", "Parents of Kids Ages 6 to 12: Try This 10-Second Barefoot Wall Check Tonight"),
+            ("kfg_930pm_lights_out", "Why 9:30 PM vs 10:30 PM Bedtime Changes School-Age Annual Growth Inches"),
         ],
     },
     "GBA": {
@@ -269,10 +271,10 @@ DIV_CONFIGS: Dict[str, Dict[str, Any]] = {
         "forbidden_domains": ["truthofmarket.com", "kisfitglobal.com", "paradise-hero.com", "kidsfit.co.kr"],
         "open_loop_cta": "📊 毎日の無料チェック｜米国半導体・恐怖と強欲指数（7指標）:",
         "topics": [
+            ("gba_2000m_inflation_400m", "退職金2,000万円を銀行預金に眠らせると年2.2%インフレで10年後に約400万円目減り"),
             ("gba_nisa_1200m_law", "新NISA 1,800万円に米国ETFをそのまま入れると600万円分が法律上入らない事実"),
+            ("gba_50s_yen_crash_gap", "50代の新NISAで「株安×円高」が同時に来た年、取り崩し額がどれだけ縮むか実測"),
             ("gba_nisa_10pct_us_tax", "新NISAでも米国ETFの配当に10%の米国税がかかる事実、ご存じですか？"),
-            ("gba_smh_fg_5pts", "本日の米国半導体・恐怖と強欲指数は5点（極度の恐怖）— 過去25年の統計データで確認"),
-            ("gba_crash_night_sleep", "暴落の夜にスマホを閉じられる50〜70代の共通点は、2本の柱＋個人向け国債でした"),
             ("gba_1000m_kokusai", "1,000万円を定期預金に置く前に、個人向け国債（変動10年）との手取り差を30秒で確認"),
         ],
     },
@@ -286,11 +288,11 @@ DIV_CONFIGS: Dict[str, Dict[str, Any]] = {
         "forbidden_domains": ["truthofmarket.com", "kisfitglobal.com", "getbreakai.com", "kidsfit.co.kr"],
         "open_loop_cta": "🎵 백운호 6곡 완곡 무료 듣기 & 연속 사연 사랑방 (가입 없음) · 💐 무료 아침 안부카드:",
         "topics": [
+            ("hero_dawn_station_mother", "새벽 정거장 손 흔드시던 우리 엄마가 그리울 때 — 백운호 〈고향역 첫차〉"),
+            ("hero_drawer_letter_10yr", "어머니 부엌 서랍 속 편지를 10년 만에 열어본 큰아들의 답장 — 백운호 〈항구의 등불〉"),
+            ("hero_40yr_lunchbox_father", "새벽 4시 반 첫차 타며 40년 가족을 지킨 아버님의 낡은 도시락 가방"),
             ("hero_10pm_livingroom", "어머님, 오늘 하루도 애쓰셨지요? 밤 10시 텅 빈 거실에 백운호 첫 소절만 틀어두세요"),
-            ("hero_morning_card_free", "내일 아침 단톡방에 글자 대신 백운호 꽃그림 아침 안부카드 1장 보내보세요 (평생 무료)"),
-            ("hero_70yr_kitchen_pt1", "칠십 평생 내 이름 잊고 살던 어머님이 부엌에서 접어둔 편지 한 장 — 1부 끝, 다음 화 결말은?"),
-            ("hero_26px_6songs_radio", "로그인도 가입도 없이 26px 큰글씨로 매일 듣는 백운호 6곡 완곡 라디오 사랑방"),
-            ("hero_daily_3_items", "주방 설거지·침대 머리맡·거실 장시간 청취용 — 어머님 일상 상황별 맞춤 추천템 3가지"),
+            ("hero_apron_spring_memory", "꽃무늬 앞치마에 남몰래 눈물 닦으시던 어머님 이름 석 자를 오늘 불러드립니다"),
         ],
     },
     "KFK": {
@@ -303,11 +305,11 @@ DIV_CONFIGS: Dict[str, Dict[str, Any]] = {
         "forbidden_domains": ["truthofmarket.com", "kisfitglobal.com", "getbreakai.com", "paradise-hero.com", "coupang.com", "cshop.naver.com"],
         "open_loop_cta": "📏 1분 무료 질병관리청 예상키·뼈나이 시차 진단 (이메일 없이 즉시 확인 · 광고 0건):",
         "topics": [
+            ("kfk_desk_height_shift", "키가 안 크는 줄 알았던 초등학생, 책상 높이만 바꿨더니 벌어진 변화"),
+            ("kfk_wall_heel_10sec", "초등 3~5학년 부모님만 오늘 밤 꼭 확인하세요: 벽 뒤꿈치 10초 테스트"),
             ("kfk_bone_age_6mo_old", "6개월 전 찍은 우리 아이 뼈나이, 오늘 기준으론 이미 반년 더 늙었습니다"),
             ("kfk_8cm_early_close", "1년에 8cm 컸다고 안심했다가 성장판 일찍 닫히는 아이의 공통 신호 3가지"),
-            ("kfk_mouth_breathe_2chk", "잘 때 입 벌리고 자는 아이, 밤사이 성장호르몬이 새는 이유와 2가지 체크법"),
-            ("kfk_clinic_3_questions", "성장클리닉 10만 원 내고 나와서 후회 안 하는 소아과 질문 3가지"),
-            ("kfk_exact_days_bone_dt", "네이버 키 계산기엔 없는 '태어난 일수 보간 + 뼈나이 시차' 1분 무료 확인법 (광고 없음)"),
+            ("kfk_mouth_breathe_2chk", "아침마다 입술이 바짝 마르고 물부터 찾는 초등 아이, 오늘 밤 30분 뒤에 확인하세요"),
         ],
     },
 }
@@ -380,6 +382,10 @@ def check_text_gate(div: str, title: str, desc: str, srt_text: str, vocal_highli
     combined = f"{title}\n{desc}\n{srt_text}"
     if len(title.strip()) < 12 or title.strip() == "0":
         errors.append("invalid_or_zero_title")
+    # P1-1 Textbook-Definition Opening Regex Auto-Gate (blocks encyclopedia-style 2-view hooks!)
+    ok_tb, tb_errs = check_textbook_opening_gate(title)
+    if not ok_tb:
+        errors.extend(tb_errs)
     # 2026-11-25 Shared Fail-Closed Hard Gate (KO/EN/JA clichés + Polar/Whop + bot UTM leak + SRT check)
     ok_hg, hg_errs = check_promo_hard_gate(div, f"{title}\n{desc}", surface="youtube_desc", srt_text=srt_text)
     if not ok_hg:
@@ -1333,6 +1339,20 @@ def upload_youtube_short_v3(
     # 2. Initiate Resumable Video Upload (Zero GHA sleep! Uses `status.publishAt` golden-time ±17~43m jitter; ZERO unsupported API fields!)
     lang = DIV_LANG_MAP.get(div, "en")
     publish_at_iso = compute_yt_publish_at_iso(div, seed_key=title[:40])
+    # P1-1 Fail-Closed 3-Gate Release Enforcement:
+    # (a) Official .srt ALWAYS required (`upload_srt=True`, zero ASR-only!)
+    # (b) First comment clean `/go/yt*` blue link mandatory
+    # (c) `status.publishAt` random staggered future UTC (`sleep 0s`)
+    ok_3g, g3_errs = check_youtube_release_3gates(
+        div=div,
+        srt_text=srt_text,
+        pinned_comment=pinned_comment,
+        publish_at_iso=publish_at_iso,
+        require_publish_at=True,
+        upload_srt=bool(upload_srt),
+    )
+    if not ok_3g:
+        return {"ok": False, "blocked_by_p1_3gates": g3_errs}
     final_yt_title = (f"{title[:88]} #Shorts" if "#shorts" not in title.lower() else title[:98])
     meta = strip_unsupported_yt_api_fields({
         "snippet": {
@@ -2599,11 +2619,8 @@ def main() -> int:
                 if yt_already:
                     yt_res = {"ok": False, "skipped": "yt_daily_1per_div_already_done"}
                 else:
-                    if has_proj2:
-                        do_srt = (div == "HERO") or (div == srt_partner_today)
-                    else:
-                        # Single 10k GCP project: preserve 1,652u headroom for KFK SLOT_B Flow pilot (6 * 1,652 = 9,912 <= 10,000)
-                        do_srt = (div == "HERO") and (slot_id == "SLOT_A") and (not active_pilot_divs)
+                    # P1-1 Hard Mandate: Official synchronized .srt upload is 100% MANDATORY on EVERY Short (ZERO ASR-only!)
+                    do_srt = True
                     yt_res = upload_youtube_short_v3(div, rendered_mp4, title, desc, srt_stub, pinned_comment, upload_srt=do_srt)
                 if ig_already:
                     ig_res = {"ok": False, "skipped": "ig_slot_already_done"}

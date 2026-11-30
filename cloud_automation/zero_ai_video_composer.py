@@ -51,6 +51,7 @@ from promo_hard_gate import (  # noqa: E402
     build_clean_go_link,
     build_synced_srt,
     check_promo_hard_gate,
+    check_textbook_opening_gate,
     normalize_japanese_tts_text,
     normalize_korean_tts_text,
     pick_highlight_token,
@@ -625,6 +626,9 @@ def compose_zero_ai_short(
     if "—" in spoken_script:
         _sep = "、" if lang == "ja" else (", " if lang == "ko" else " - ")
         spoken_script = re.sub(r"\s*—\s*", _sep, spoken_script).strip()
+    ok_tb, tb_errs = check_textbook_opening_gate(spoken_script)
+    if not ok_tb:
+        raise ValueError(f"[P1-1 TEXTBOOK OPENING BLOCKED] {div_u}: {tb_errs}")
     ok_script, script_errs = check_promo_hard_gate(div_u, spoken_script, surface="youtube_desc")
     if not ok_script:
         raise ValueError(f"[HARD GATE BLOCKED SCRIPT] {div_u}: {script_errs}")

@@ -51,6 +51,7 @@ from promo_hard_gate import (  # noqa: E402
     build_clean_go_link,
     build_clean_social_comment,
     check_promo_hard_gate,
+    check_youtube_release_3gates,
     strip_unsupported_yt_api_fields,
 )
 from real_ui_mobile_recorder import (  # noqa: E402
@@ -507,6 +508,11 @@ def upload_longform_to_youtube(
     ok_hg, errs = check_promo_hard_gate(div, f"{spec['yt_title']}\n{desc}", surface="youtube_desc", srt_text=srt_text)
     if not ok_hg:
         raise ValueError(f"[HARD GATE BLOCKED LONGFORM UPLOAD] {div}: {errs}")
+    ok_3g, g3_errs = check_youtube_release_3gates(
+        div=div, srt_text=srt_text, pinned_comment=comment_txt, require_publish_at=False, upload_srt=True
+    )
+    if not ok_3g:
+        raise ValueError(f"[P1-1 3-GATE BLOCKED LONGFORM UPLOAD] {div}: {g3_errs}")
 
     atok = _refresh_yt_token(div, env)
     if not atok:

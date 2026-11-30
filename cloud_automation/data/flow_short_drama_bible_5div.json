@@ -11,6 +11,17 @@
     "external_paid_video_api_usd": 0,
     "ffmpeg_threads": 2,
     "ffmpeg_max_workers": 1,
+    "forbid_textbook_definition_opening": true,
+    "require_official_srt_upload": true,
+    "require_go_yt_first_comment": true,
+    "require_publish_at_staggered_zero_sleep": true,
+    "empirical_high_ctr_winners_20261130": {
+      "TOM": "Concrete age/retirement timing + loss-aversion drawdown math (e.g. Age 62 -36% drop, 62 vs 17 recovery months)",
+      "KFG": "Concrete puberty/number milestone (e.g. Most girls reach final height 2 years after first period ~Age 14 [69v vs 5v milk])",
+      "GBA": "Concrete yen/NISA legal cap + inflation loss math (e.g. 2,000万円 inflation -400万円, 1,200万円 growth cap)",
+      "HERO": "Specific hometown/family memory & emotion (e.g. Dawn station mother waving [1,300v vs 29v plain stage])",
+      "KFK": "Concrete home action/environment shift (e.g. Elementary desk height adjustment [488v vs 2v textbook definition])"
+    },
     "negative_ai_guards": [
       "strictly no text, no letters, no numbers, no logos, no watermarks on screen",
       "no talking to camera, no open-mouth lip-sync, no uncanny plastic skin",
