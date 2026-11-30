@@ -29,12 +29,14 @@ from typing import Any, Dict, List, Optional, Tuple
 KST = dt.timezone(dt.timedelta(hours=9))
 UTC = dt.timezone.utc
 
-# Explicit Out-of-Scope Guardrail Flags (docs/HQ_5DIV_PROMO_BREAKTHROUGH_20261125.md)
-PINTEREST_API_ENABLED = False
+# Explicit Out-of-Scope & P1-5C Global Pinterest Guardrail Flags
+PINTEREST_API_ENABLED = True  # Strictly Global 1/2/3 ONLY (KR 4/5 hard-blocked!)
+PINTEREST_GLOBAL_ALLOWED_DIVS: Tuple[str, ...] = ("TOM", "KFG", "GBA")
+PINTEREST_FORBIDDEN_KR_DIVS: Tuple[str, ...] = ("HERO", "KFK")
 NAVER_MANUAL_AND_BOT_FROZEN = True
 X_PAID_API_FORBIDDEN = True
 GHA_SLEEP_JITTER_FORBIDDEN = True
-YT_UNSUPPORTED_API_FIELDS = ("containsSyntheticMedia", "relatedVideo", "related_video")
+YT_UNSUPPORTED_API_FIELDS = ("relatedVideo", "related_video")
 
 # Clean Short Redirect Endpoints (/go/yt, /go/yt-a, /go/yt-b, /go/yt-fg, /go/yt-fg-a, /go/ig, /go/ig-b)
 # Live probe verified (2026-11-27 18:21 KST post-2ee4e4b):
@@ -229,6 +231,99 @@ AI_SLOP_STRUCTURE_REGEXES: Tuple[Tuple[str, str, int], ...] = (
     ("ja_not_just_but", r"単なる[^。！？\n]{1,35}?ではなく", 0),
     ("ko_mechanical_triad", r"첫째[\s,:].{1,250}둘째[\s,:].{1,250}셋째[\s,:]", re.DOTALL),
 )
+
+# 1c. P1-1 Textbook-Definition Opening Sentence Ban (Fail-Closed Regex Auto-Gate)
+# Eliminates low-CTR encyclopedia openings (e.g., 2-view "질병관리청 표준 성장도표 기준..." / "What is ...? By definition...")
+TEXTBOOK_DEFINITION_OPENING_REGEXES: Tuple[Tuple[str, str, int], ...] = (
+    ("ko_textbook_standard_opening", r"^(?:질병관리청\s*표준\s*성장도표\s*기준|표준\s*성장도표에\s*따르면|의학적으로\s*[가-힣A-Za-z0-9\s]{1,18}(?:은|는|이란))", 0),
+    ("ko_textbook_what_is_def", r"^[가-힣A-Za-z0-9\s]{1,22}(?:이란|란)\s*(?:무엇인가|무엇일까요|무엇인지|의학적으로|일반적으로|정의됩니다|말합니다)", 0),
+    ("ko_textbook_concept_def", r"^[가-힣A-Za-z0-9\s]{1,20}의\s*(?:정의|개념|원리|의미)(?:는|란)\b", 0),
+    ("ko_textbook_today_lecture", r"^오늘은\s+[가-힣A-Za-z0-9\s]{1,28}(?:에\s*대해|을|를)\s*(?:알아보|정리해|설명해|공부해)", 0),
+    ("en_textbook_what_is_def", r"^(?:what\s+is\s+[a-z0-9\s\-]{2,52}\?|[a-z0-9\s\-]{2,32}\s+is\s+defined\s+as\b|the\s+definition\s+of\b|by\s+definition,|in\s+general,|medically\s+speaking,)", re.IGNORECASE),
+    ("en_textbook_cdc_standard", r"^(?:according\s+to\s+(?:standard|official)\s+(?:us\s+)?(?:cdc|reference|growth)\s+(?:tables|charts|guidelines)\s*,?\s*(?:normal|healthy|typical)|us\s+cdc\s+reference\s+tables\s+show\s+healthy\s+kids)", re.IGNORECASE),
+    ("en_textbook_today_lecture", r"^(?:today\s+we(?:'ll|\s+will)\s+(?:discuss|explain|explore|learn\s+about)|in\s+this\s+video\s+we\s+will\s+(?:define|explain))", re.IGNORECASE),
+    ("ja_textbook_what_is_def", r"^(?:[ぁ-んァ-ヶ一-龯A-Za-z0-9]{1,18}(?:とは|というのは)(?:何か|何でしょうか|一般的に|定義され|意味します)|一般的な定義として)", 0),
+    ("ja_textbook_today_lecture", r"^(?:本日は|今回は)[ぁ-んァ-ヶ一-龯A-Za-z0-9]{1,24}(?:について|の基本を)(?:ご紹介|解説|紹介|説明)します", 0),
+)
+
+_SRT_TS_LINE_RE = re.compile(r"\d{2}:\d{2}:\d{2},\d{3}\s*-->\s*\d{2}:\d{2}:\d{2},\d{3}")
+_RFC3339_UTC_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
+
+
+def check_textbook_opening_gate(text: str) -> Tuple[bool, List[str]]:
+    """
+    Fail-Closed P1-1 Auto-Gate: Blocks textbook-definition / encyclopedia first sentences
+    in titles, hooks, and spoken scripts so every opening uses concrete behavior, emotion, or loss-aversion numbers.
+    """
+    raw = str(text or "").strip()
+    if not raw:
+        return True, []
+    first_line = raw.splitlines()[0].strip()
+    # Strip leading decorative emojis / brackets / quotes
+    lead = re.sub(r'^[\s"\'「『【\[\(·•\-—♪📏📊🎵]+', "", first_line).strip()
+    errs: List[str] = []
+    for code, pat, flags in TEXTBOOK_DEFINITION_OPENING_REGEXES:
+        if re.search(pat, lead, flags=flags):
+            errs.append(f"textbook_definition_opening:{code}")
+    return len(errs) == 0, errs
+
+
+def check_youtube_release_3gates(
+    div: str,
+    srt_text: str,
+    pinned_comment: str,
+    publish_at_iso: str = "",
+    require_publish_at: bool = True,
+    upload_srt: bool = True,
+    now_utc: Optional[dt.datetime] = None,
+) -> Tuple[bool, List[str]]:
+    """
+    P1-1 Mandatory 3-Gate Fail-Closed YouTube Release Validator:
+      (a) Synchronized official `.srt` caption upload mandatory (`upload_srt=True`, zero ASR-only!)
+      (b) First pinned comment MUST carry the division's clean `/go/yt*` blue link (zero raw UTM/bot tags)
+      (c) `status.publishAt` random staggered future RFC3339 UTC timestamp (`sleep 0s`) when `require_publish_at=True`.
+    """
+    div_u = str(div or "").upper()
+    errors: List[str] = []
+
+    # Gate (a): Official .srt mandatory
+    if not upload_srt:
+        errors.append("gate_a_official_srt_upload_disabled_asr_only_forbidden")
+    s_clean = str(srt_text or "").strip()
+    if not s_clean or not _SRT_TS_LINE_RE.search(s_clean):
+        errors.append("gate_a_missing_or_unsynced_official_srt")
+    else:
+        ok_srt, srt_errs = check_promo_hard_gate(div_u, "", surface="srt", srt_text=s_clean)
+        if not ok_srt:
+            errors.extend(f"gate_a_{e}" for e in srt_errs)
+
+    # Gate (b): First comment clean /go/yt* link mandatory
+    cmt = str(pinned_comment or "").strip()
+    expected_host = (DIV_GO_LINKS.get(div_u) or {}).get("host", "")
+    expected_prefix = f"https://{expected_host}/go/yt" if expected_host else "/go/yt"
+    if not cmt or expected_prefix not in cmt:
+        errors.append(f"gate_b_missing_clean_go_yt_comment_link({expected_prefix})")
+    else:
+        ok_cmt, cmt_errs = check_promo_hard_gate(div_u, cmt, surface="youtube_comment")
+        if not ok_cmt:
+            errors.extend(f"gate_b_{e}" for e in cmt_errs)
+
+    # Gate (c): status.publishAt staggered future UTC (sleep 0s)
+    if require_publish_at:
+        p_iso = str(publish_at_iso or "").strip()
+        if not _RFC3339_UTC_RE.match(p_iso):
+            errors.append("gate_c_invalid_or_missing_publish_at_iso")
+        else:
+            try:
+                pub_dt = dt.datetime.strptime(p_iso, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
+                ref_now = now_utc or dt.datetime.now(UTC)
+                if pub_dt < (ref_now + dt.timedelta(minutes=5)):
+                    errors.append("gate_c_publish_at_not_staggered_in_future")
+            except Exception:
+                errors.append("gate_c_unparseable_publish_at_iso")
+
+    return len(errors) == 0, errors
+
 
 # 2. Global + Division Banned Terms (Polar / Whop / Legal / Brand Guardrails)
 GLOBAL_BANNED_REGEXES: Tuple[Tuple[str, str], ...] = (
@@ -692,6 +787,14 @@ def check_promo_hard_gate(
         for e in slop_errs:
             if e not in errors:
                 errors.append(e)
+
+    # 1b. P1-1 Textbook-Definition Opening Ban on titles, hooks, and spoken scripts
+    if surface in ("youtube_title", "youtube_script", "youtube_hook", "short_script"):
+        tb_ok, tb_errs = check_textbook_opening_gate(t_s)
+        if not tb_ok:
+            for e in tb_errs:
+                if e not in errors:
+                    errors.append(e)
 
     # 2. Global + Division Banned Terms
     for code, pat in GLOBAL_BANNED_REGEXES:

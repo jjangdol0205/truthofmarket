@@ -168,16 +168,13 @@ jobs:
           IG_USER_ID_HERO: ${{ secrets.IG_USER_ID_HERO }}
           IG_ACCESS_TOKEN_KFK: ${{ secrets.IG_ACCESS_TOKEN_KFK }}
           IG_USER_ID_KFK: ${{ secrets.IG_USER_ID_KFK }}
-          PINTEREST_ACCESS_TOKEN_TOM: ${{ secrets.PINTEREST_ACCESS_TOKEN_TOM }}
-          PINTEREST_BOARD_ID_TOM: ${{ secrets.PINTEREST_BOARD_ID_TOM }}
-          PINTEREST_ACCESS_TOKEN_KFG: ${{ secrets.PINTEREST_ACCESS_TOKEN_KFG }}
-          PINTEREST_BOARD_ID_KFG: ${{ secrets.PINTEREST_BOARD_ID_KFG }}
-          PINTEREST_ACCESS_TOKEN_GBA: ${{ secrets.PINTEREST_ACCESS_TOKEN_GBA }}
-          PINTEREST_BOARD_ID_GBA: ${{ secrets.PINTEREST_BOARD_ID_GBA }}
-          PINTEREST_ACCESS_TOKEN_HERO: ${{ secrets.PINTEREST_ACCESS_TOKEN_HERO }}
-          PINTEREST_BOARD_ID_HERO: ${{ secrets.PINTEREST_BOARD_ID_HERO }}
-          PINTEREST_ACCESS_TOKEN_KFK: ${{ secrets.PINTEREST_ACCESS_TOKEN_KFK }}
-          PINTEREST_BOARD_ID_KFK: ${{ secrets.PINTEREST_BOARD_ID_KFK }}
+          PINTEREST_GLOBAL_APP_ID: ${{ secrets.PINTEREST_GLOBAL_APP_ID }}
+          PINTEREST_KFG_ACCESS_TOKEN: ${{ secrets.PINTEREST_KFG_ACCESS_TOKEN || secrets.PINTEREST_ACCESS_TOKEN_KFG }}
+          PINTEREST_KFG_BOARD_ID: ${{ secrets.PINTEREST_KFG_BOARD_ID || secrets.PINTEREST_BOARD_ID_KFG }}
+          PINTEREST_TOM_ACCESS_TOKEN: ${{ secrets.PINTEREST_TOM_ACCESS_TOKEN || secrets.PINTEREST_ACCESS_TOKEN_TOM }}
+          PINTEREST_TOM_BOARD_ID: ${{ secrets.PINTEREST_TOM_BOARD_ID || secrets.PINTEREST_BOARD_ID_TOM }}
+          PINTEREST_GBA_ACCESS_TOKEN: ${{ secrets.PINTEREST_GBA_ACCESS_TOKEN || secrets.PINTEREST_ACCESS_TOKEN_GBA }}
+          PINTEREST_GBA_BOARD_ID: ${{ secrets.PINTEREST_GBA_BOARD_ID || secrets.PINTEREST_BOARD_ID_GBA }}
           BLUESKY_HANDLE_TOM: ${{ secrets.BLUESKY_HANDLE_TOM }}
           BLUESKY_APP_PASSWORD_TOM: ${{ secrets.BLUESKY_APP_PASSWORD_TOM }}
           BLUESKY_HANDLE_KFG: ${{ secrets.BLUESKY_HANDLE_KFG }}
@@ -216,8 +213,9 @@ jobs:
             fi
             if [ "$DOW" = "1" ] || [ "$DOW" = "3" ] || [ "$DOW" = "5" ] || [ "${{ github.event.inputs.mode }}" = "written_promo" ]; then
               python -u -X utf8 cloud_automation/ig_carousel_publisher.py || true
-              python -u -X utf8 cloud_automation/pinterest_official_publisher.py || true
             fi
+            # Global 1/2/3 ONLY Pinterest v5 (1~2 pins/day, KR 4/5 hard-blocked; sleep 0s)
+            python -u -X utf8 cloud_automation/pinterest_global_v5_publisher.py --divs KFG,TOM,GBA || true
             python -u -X utf8 cloud_automation/bluesky_x_official_publisher.py || true
           fi
 

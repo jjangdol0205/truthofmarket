@@ -73,18 +73,17 @@ PINTEREST_API_V5_PINS_URL = "https://api.pinterest.com/v5/pins"
 PIN_WIDTH = 1000
 PIN_HEIGHT = 1500
 MAX_PINS_PER_DIV_PER_DAY = 1
-DIVISION_ORDER: Tuple[str, ...] = ("TOM", "KFG", "GBA", "HERO", "KFK")
+DIVISION_ORDER: Tuple[str, ...] = ("TOM", "KFG", "GBA")
+FORBIDDEN_KR_PINTEREST_DIVS: Tuple[str, ...] = ("HERO", "KFK")
 
 PIN_OUT_DIR = ROOT / "data" / "pinterest_renders"
 PIN_LEDGER_PATH = ROOT / "data" / "pinterest_publish_ledger.json"
 
-# Existing live HTTP 302 `/go/pin` endpoints (verified 5/5 HTTP 302 -> D1 go_clicks slug='pin', ZERO web edits!)
+# Existing live HTTP 302 `/go/pin` endpoints (Global 1·2·3 ONLY — KR 4·5 HERO/KFK hard-blocked!)
 DIV_PIN_LINKS: Dict[str, str] = {
     "TOM": "https://truthofmarket.com/go/pin",
     "KFG": "https://kisfitglobal.com/go/pin",
     "GBA": "https://getbreakai.com/go/pin",
-    "HERO": "https://paradise-hero.com/go/pin",
-    "KFK": "https://kidsfit.co.kr/go/pin",
 }
 
 PIN_PALETTES: Dict[str, Dict[str, Tuple[int, int, int]]] = {
@@ -204,8 +203,12 @@ def build_pin_spec(
     week_seed: int = 0,
     matrix_db: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Builds a Hard-Gate verified Pinterest API v5 Pin specification for `div`."""
+    """Builds a Hard-Gate verified Pinterest API v5 Pin specification for Global `div` (TOM/KFG/GBA ONLY)."""
     div_u = div.upper()
+    if div_u in FORBIDDEN_KR_PINTEREST_DIVS or div_u not in DIVISION_ORDER:
+        raise PermissionError(
+            f"[PINTEREST_GLOBAL_ONLY_BLOCKED] Division '{div_u}' is permanently excluded from Pinterest (Global 1·2·3 TOM/KFG/GBA ONLY)."
+        )
     wcfg = DIV_WEB_CONFIG[div_u]
     lang = wcfg["lang"]
     deep = DIVISION_DEEP_DATA[div_u]
@@ -378,6 +381,10 @@ def publish_pin_v5(
     - Conservative rate cap: max `1` Pin / division / KST day.
     """
     div_u = div.upper()
+    if div_u in FORBIDDEN_KR_PINTEREST_DIVS or div_u not in DIVISION_ORDER:
+        raise PermissionError(
+            f"[PINTEREST_GLOBAL_ONLY_BLOCKED] Division '{div_u}' is permanently excluded from Pinterest (Global 1·2·3 TOM/KFG/GBA ONLY)."
+        )
     date_str = spec["date"]
     ledger = load_pin_ledger(ledger_path)
 
