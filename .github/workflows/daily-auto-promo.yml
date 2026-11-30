@@ -53,7 +53,8 @@ jobs:
 
       - name: Install lightweight dependencies, FFmpeg & Playwright Chromium (30fps Real-UI)
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-cjk > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-cjk fontconfig > /dev/null
+          fc-cache -f && fc-list :lang=ko | head -n 3 && fc-list :lang=ja | head -n 3
           python -m pip install --upgrade pip -q
           pip install -q -r cloud_automation/requirements.txt
           playwright install chromium

@@ -1565,8 +1565,9 @@ _SMH_FG_CACHE: Optional[Dict[str, Any]] = None
 
 def fetch_live_smh_fg_snapshot() -> Optional[Dict[str, Any]]:
     """
-    Fetches live daily SMH Fear & Greed Index from https://truthofmarket.com/data/smh_fg_latest.json
-    (browser User-Agent required by edge WAF) with clean local dist/data fallback.
+    Single SSOT Reader (P0-5A): Fetches live daily SMH Fear & Greed Index strictly from
+    https://truthofmarket.com/data/smh_fg_latest.json (no-cache + browser UA), falling back
+    ONLY to the freshest local `/data/smh_fg_latest.json` copy if live edge is unreachable.
     """
     global _SMH_FG_CACHE
     if _SMH_FG_CACHE is not None:
@@ -1575,26 +1576,42 @@ def fetch_live_smh_fg_snapshot() -> Optional[Dict[str, Any]]:
     raw: Optional[Dict[str, Any]] = None
     try:
         req = urllib.request.Request(
-            f"https://truthofmarket.com/data/smh_fg_latest.json?nc={int(time.time())}",
+            f"https://truthofmarket.com/data/smh_fg_latest.json?nocache={int(time.time())}",
             headers={
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36",
                 "Accept": "application/json",
+                "Cache-Control": "no-cache",
+                "Pragma": "no-cache",
             },
         )
         with urllib.request.urlopen(req, timeout=12) as r:
-            raw = json.loads(r.read().decode("utf-8"))
+            live_obj = json.loads(r.read().decode("utf-8"))
+            if isinstance(live_obj, dict) and live_obj.get("score") is not None:
+                raw = live_obj
     except Exception:
-        for cand in (
-            ROOT / "dist" / "data" / "smh_fg_latest.json",
-            ROOT / "data" / "smh_fg_latest.json",
-            Path(r"D:\드림컴퍼니\1사업부\dist\data\smh_fg_latest.json"),
-        ):
-            if cand.exists():
-                try:
-                    raw = json.loads(cand.read_text(encoding="utf-8"))
-                    break
-                except Exception:
-                    pass
+        raw = None
+
+    # Compare against local canonical /data/smh_fg_latest.json SSOT so we NEVER regress to a stale copy
+    best_local: Optional[Dict[str, Any]] = None
+    for cand in (
+        ROOT / "data" / "smh_fg_latest.json",
+        ROOT / "dist" / "data" / "smh_fg_latest.json",
+        Path(r"D:\드림컴퍼니\1사업부\data\smh_fg_latest.json"),
+        Path(r"D:\드림컴퍼니\1사업부\dist\data\smh_fg_latest.json"),
+    ):
+        if cand.exists():
+            try:
+                obj = json.loads(cand.read_text(encoding="utf-8"))
+                if isinstance(obj, dict) and obj.get("score") is not None:
+                    if best_local is None or str(obj.get("as_of_date") or "") > str(best_local.get("as_of_date") or ""):
+                        best_local = obj
+            except Exception:
+                pass
+    if raw is None or (
+        best_local is not None
+        and str(best_local.get("as_of_date") or "") > str(raw.get("as_of_date") or "")
+    ):
+        raw = best_local
 
     if not raw or raw.get("score") is None:
         _SMH_FG_CACHE = {}
