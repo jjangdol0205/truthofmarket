@@ -191,10 +191,12 @@
       if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return true;
       var vh = window.innerHeight || 800;
       var sel = DIV === 'HERO'
-        ? 'footer, .whop-checkout-button, [data-play-episode], [data-play-flagship-ep1], #btn-studio-stage-play, .baek-studio-big-play-btn, #sticky-radio-player.is-playing, .senior-btn'
-        : 'footer, .whop-checkout-button, [data-tom-paid-plan], #btn-one-tap-premium-suite, #btn-one-tap-six-month-pass, a[href*="latpeed.com"], a[href*="buy.polar.sh"], a[href*="whop.com/checkout"], #sticky-radio-player.is-playing';
+        ? 'footer, .whop-checkout-button, [data-play-episode], [data-play-flagship-ep1], [data-play-flagship-ep2], #btn-studio-stage-play, .baek-studio-big-play-btn, #sticky-radio-player.is-playing, .senior-btn'
+        : (DIV === 'TOM'
+            ? 'footer, #pricing .whop-checkout-button, #pricing [data-tom-paid-plan], #pricing a[href*="whop.com/checkout"]'
+            : 'footer, .whop-checkout-button, [data-tom-paid-plan], #btn-one-tap-premium-suite, #btn-one-tap-six-month-pass, a[href*="latpeed.com"], a[href*="buy.polar.sh"], a[href*="whop.com/checkout"], #sticky-radio-player.is-playing');
       var nodes = document.querySelectorAll(sel);
-      var safeZone = DIV === 'HERO' ? 168 : 96;
+      var safeZone = DIV === 'HERO' ? 168 : (DIV === 'TOM' ? 60 : 88);
       for (var i = 0; i < nodes.length; i++) {
         var el = nodes[i];
         if (!el || el.offsetParent === null) continue;
@@ -208,7 +210,8 @@
 
     function updateBarVisibility() {
       var y = window.pageYOffset || document.documentElement.scrollTop || 0;
-      var show = y > 360 && !isAnyObstructedElementInView();
+      var threshold = DIV === 'TOM' ? 320 : 360;
+      var show = y >= threshold && !isAnyObstructedElementInView();
       bar.classList.toggle('is-visible', show);
     }
 
