@@ -1,0 +1,32 @@
+{
+  "schema_version": "hyperframes-pilot-ab-v1",
+  "updated_at_kst": "2026-11-30 16:49:00 KST",
+  "experiments": [
+    {
+      "experiment_id": "kfk_hyperframes_pilot_20261130",
+      "division": "KFK",
+      "channel_handle": "@kidsfit01",
+      "channel_id": "UCZb2uBYNLfld4CkQl0CvWLQ",
+      "format_tag": "hyperframes_motion_v1",
+      "eval_window_days": 7,
+      "published_at_kst": "2026-11-30T16:48:35+09:00",
+      "eval_ready_at_kst": "2026-12-07T16:48:35+09:00",
+      "longform": {
+        "pilot_video_id": "hqPLcYKikPk",
+        "pilot_url": "https://youtu.be/hqPLcYKikPk",
+        "pilot_duration_sec": 224.4,
+        "baseline_video_id": "1E83G6oazUo",
+        "baseline_label": "KFK Static Flagship Longform (2026-11-30)"
+      },
+      "shorts": {
+        "pilot_video_id": "zo7uHlOp-wg",
+        "pilot_url": "https://youtu.be/zo7uHlOp-wg",
+        "pilot_duration_sec": 36.5,
+        "baseline_format": "static_slot_a_shorts_14d_avg"
+      },
+      "d1_go_slugs": ["yt", "yt-sample"],
+      "metrics_tracked": ["avd_pct", "views", "go_yt_web_ctr"],
+      "stage2_expansion_gate": "Expand to Div 1 (TOM after 12/08) -> Div 2 (KFG) -> Div 3 (GBA) ONLY if PILOT_WIN_EXPAND_STAGE2 at >= 7.0d; Div 4 (HERO) permanently excluded."
+    }
+  ]
+}

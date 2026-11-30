@@ -71,6 +71,12 @@ ROOT = Path(__file__).resolve().parent.parent
 
 WEIGHTS_PATH_LOCAL = ROOT / "data" / "topic_hook_weights.json"
 WEIGHTS_PATH_DIV1 = Path(r"D:\드림컴퍼니\1사업부\data\topic_hook_weights.json")
+HYPERFRAMES_PILOT_AB_REGISTRY_CANDS: Tuple[Path, ...] = (
+    Path(r"D:\드림컴퍼니\shorts_automation_hq\pilot\hyperframes\data\hyperframes_pilot_ab_registry.json"),
+    ROOT / "data" / "hyperframes_pilot_ab_registry.json",
+    Path(r"D:\드림컴퍼니\1사업부\data\hyperframes_pilot_ab_registry.json"),
+)
+HYPERFRAMES_PILOT_EVAL_DAYS = 7.0
 
 # ==============================================================================
 # Core Constants & Anti-Goodhart / Diversity Quotas
@@ -644,6 +650,13 @@ def run_weekly_hill_climb(
     archived_loser_text = " · ".join(archived_or_demoted_highlights[:3]) if archived_or_demoted_highlights else "하위권 2주 누적 관찰 중"
     one_line_summary = f"[🧬 자가 진화] 승자(2.0x): {', '.join(ordered_highlights[:3])} | 조정: {archived_loser_text}"
 
+    # Evaluate any registered 7-day HyperFrames Motion vs Static A/B pilot experiments (read-only registry)
+    hf_pilot_ab = evaluate_hyperframes_pilot_7d_ab(
+        items=items,
+        go_by_div=go_by_div,
+        now_kst=now_kst,
+    )
+
     weights_payload: Dict[str, Any] = {
         "schema_version": "hill-climber-weights-v1",
         "generated_at_kst": now_kst.strftime("%Y-%m-%d %H:%M:%S KST"),
@@ -660,6 +673,7 @@ def run_weekly_hill_climb(
             "protected_sanctuaries": ["pricing", "html_value_ladders", "disclaimers", "promo_hard_gate_banned_words"],
         },
         "collection_meta": collect_meta,
+        "hyperframes_pilot_ab": hf_pilot_ab,
         "latest_summary": {
             "run_at_kst": now_kst.strftime("%Y-%m-%d %H:%M:%S KST"),
             "top_winner_text": top_winner_text,
@@ -723,6 +737,164 @@ def _sync_summary_to_watchdog_d1(one_line_summary: str) -> bool:
             return resp.status == 200
     except Exception:
         return False
+
+
+def load_hyperframes_pilot_registry(registry_path: Optional[Path] = None) -> Dict[str, Any]:
+    """Loads read-only HyperFrames 7-day A/B pilot registry (never modifies protected sanctuaries)."""
+    cands = (registry_path,) if registry_path else HYPERFRAMES_PILOT_AB_REGISTRY_CANDS
+    for p in cands:
+        if p and p.exists():
+            try:
+                data = json.loads(p.read_text(encoding="utf-8"))
+                if isinstance(data, dict):
+                    data.setdefault("experiments", [])
+                    data["_loaded_from"] = str(p)
+                    return data
+            except Exception:
+                continue
+    return {"schema_version": "hyperframes-pilot-ab-v1", "experiments": [], "_loaded_from": None}
+
+
+def evaluate_hyperframes_pilot_7d_ab(
+    items: List[Dict[str, Any]],
+    go_by_div: Dict[str, Any],
+    now_kst: Optional[dt.datetime] = None,
+    registry_path: Optional[Path] = None,
+    metrics_override: Optional[Dict[str, Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
+    """
+    Compares registered HyperFrames motion pilots (Longform + Shorts) against existing
+    static baselines after `eval_window_days` (default 7.0 days) across the 3 SSOT KPIs:
+      1. `avd_pct` (Average View Duration %)
+      2. `views` (Total Views)
+      3. `go_yt_web_ctr` (External D1 `/go/yt` + `/go/yt-sample` Click-Through Rate)
+    Strictly returns `MATURING_WAIT_7D` before Day 7 so early noise never biases promotion.
+    """
+    reg = load_hyperframes_pilot_registry(registry_path)
+    exps = list(reg.get("experiments") or [])
+    if not exps:
+        return {"enabled": False, "registry_path": reg.get("_loaded_from"), "experiments": []}
+
+    now = now_kst or dt.datetime.now(KST)
+    by_id: Dict[str, Dict[str, Any]] = {
+        str(it.get("content_id") or ""): dict(it) for it in items if it.get("content_id")
+    }
+    if metrics_override:
+        for vid, ov in metrics_override.items():
+            cur = dict(by_id.get(vid) or {"content_id": vid})
+            cur.update(ov)
+            by_id[vid] = cur
+
+    results: List[Dict[str, Any]] = []
+    for exp in exps:
+        div = str(exp.get("division") or "KFK").upper()
+        eval_days = float(exp.get("eval_window_days") or HYPERFRAMES_PILOT_EVAL_DAYS)
+        pub_raw = str(exp.get("published_at_kst") or "").strip()
+        try:
+            pub_dt = dt.datetime.fromisoformat(pub_raw)
+            if pub_dt.tzinfo is None:
+                pub_dt = pub_dt.replace(tzinfo=KST)
+        except Exception:
+            pub_dt = now
+        elapsed_days = round(max(0.0, (now - pub_dt).total_seconds() / 86400.0), 2)
+        matured_7d = elapsed_days >= eval_days
+
+        lf_cfg = exp.get("longform") or {}
+        sh_cfg = exp.get("shorts") or {}
+        lf_pid = str(lf_cfg.get("pilot_video_id") or "")
+        lf_bid = str(lf_cfg.get("baseline_video_id") or "")
+        sh_pid = str(sh_cfg.get("pilot_video_id") or "")
+
+        # Gather D1 pure external /go/yt clicks for this division (internal owner checks already excluded in D1)
+        div_go = go_by_div.get(div) or {}
+        by_slug = div_go.get("by_slug") or {}
+        ext_go_yt_clicks = int(by_slug.get("yt") or 0) + int(by_slug.get("yt-sample") or 0)
+        if ext_go_yt_clicks == 0:
+            ext_go_yt_clicks = int(div_go.get("total_clicks") or 0)
+
+        def _extract_metrics(vid: str, fallback_views: Optional[float] = None, fallback_avd: Optional[float] = None, fallback_ctr: Optional[float] = None) -> Dict[str, Any]:
+            rec = by_id.get(vid) or {}
+            views = int(rec["views"]) if "views" in rec and rec["views"] is not None else (int(round(fallback_views)) if fallback_views is not None else 0)
+            avd = float(rec["avd_pct"]) if "avd_pct" in rec and rec["avd_pct"] is not None else fallback_avd
+            if "go_yt_web_ctr" in rec and rec["go_yt_web_ctr"] is not None:
+                web_ctr = round(float(rec["go_yt_web_ctr"]), 4)
+            elif "go_yt_clicks" in rec and rec["go_yt_clicks"] is not None:
+                web_ctr = round(float(rec["go_yt_clicks"]) / max(1, views), 4)
+            elif fallback_ctr is not None:
+                web_ctr = round(float(fallback_ctr), 4)
+            else:
+                web_ctr = round(ext_go_yt_clicks / max(1, views), 4) if views > 0 else 0.0
+            return {"video_id": vid, "views": views, "avd_pct": avd, "go_yt_web_ctr": web_ctr}
+
+        # Static Shorts baseline average from non-pilot KFK Shorts in 14d window
+        static_shorts = [
+            it for it in items
+            if str(it.get("div_code") or "").upper() == div
+            and str(it.get("platform") or "") == "youtube_shorts"
+            and str(it.get("content_id") or "") not in (lf_pid, sh_pid)
+        ]
+        sh_base_views = (sum(int(x.get("views") or 0) for x in static_shorts) / len(static_shorts)) if static_shorts else 0.0
+        sh_base_avds = [float(x["avd_pct"]) for x in static_shorts if x.get("avd_pct") is not None]
+        sh_base_avd = (sum(sh_base_avds) / len(sh_base_avds)) if sh_base_avds else None
+
+        lf_pilot = _extract_metrics(lf_pid)
+        lf_base = _extract_metrics(lf_bid)
+        sh_pilot = _extract_metrics(sh_pid)
+        sh_base = _extract_metrics(
+            str(sh_cfg.get("baseline_video_id") or "static_14d_avg"),
+            fallback_views=sh_base_views,
+            fallback_avd=sh_base_avd,
+        )
+
+        # Compute 3-metric scorecard when matured >= 7 days
+        pilot_wins = 0
+        base_wins = 0
+        compared_metrics: List[str] = []
+        for p_m, b_m in ((lf_pilot, lf_base), (sh_pilot, sh_base)):
+            if p_m["views"] > b_m["views"]:
+                pilot_wins += 1
+            elif b_m["views"] > p_m["views"]:
+                base_wins += 1
+            compared_metrics.append("views")
+
+            if p_m["avd_pct"] is not None and b_m["avd_pct"] is not None:
+                if p_m["avd_pct"] > b_m["avd_pct"]:
+                    pilot_wins += 1
+                elif b_m["avd_pct"] > p_m["avd_pct"]:
+                    base_wins += 1
+                compared_metrics.append("avd_pct")
+
+            if p_m["go_yt_web_ctr"] > b_m["go_yt_web_ctr"]:
+                pilot_wins += 1
+            elif b_m["go_yt_web_ctr"] > p_m["go_yt_web_ctr"]:
+                base_wins += 1
+            compared_metrics.append("go_yt_web_ctr")
+
+        if not matured_7d:
+            verdict = "MATURING_WAIT_7D"
+        elif pilot_wins > base_wins:
+            verdict = "PILOT_WIN_EXPAND_STAGE2"
+        elif base_wins > pilot_wins:
+            verdict = "BASELINE_WIN_KEEP_STATIC"
+        else:
+            verdict = "INCONCLUSIVE_TIE"
+
+        results.append({
+            "experiment_id": exp.get("experiment_id"),
+            "division": div,
+            "format_tag": exp.get("format_tag", "hyperframes_motion_v1"),
+            "published_at_kst": pub_raw,
+            "eval_window_days": eval_days,
+            "elapsed_days": elapsed_days,
+            "matured_7d": matured_7d,
+            "verdict": verdict,
+            "scorecard": {"pilot_metric_wins": pilot_wins, "baseline_metric_wins": base_wins, "metrics": compared_metrics},
+            "d1_external_go_yt_clicks_14d": ext_go_yt_clicks,
+            "longform": {"pilot": lf_pilot, "baseline": lf_base},
+            "shorts": {"pilot": sh_pilot, "baseline": sh_base},
+        })
+
+    return {"enabled": True, "registry_path": reg.get("_loaded_from"), "experiments": results}
 
 
 def run_governance_sanctuary_unit_tests() -> None:
