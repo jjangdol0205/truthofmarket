@@ -315,6 +315,17 @@
         window.openKfgMemberModal('restore');
         return true;
       }
+      var kfgBtn = document.querySelector('[data-csp-act="kfg-open-member-modal"][data-csp-arg="restore"], .kfg-masthead-link');
+      if (kfgBtn) { kfgBtn.click(); }
+      var km = document.getElementById('kfg-member-modal');
+      if (km) {
+        km.style.display = 'flex';
+        km.style.visibility = 'visible';
+        km.style.opacity = '1';
+        km.classList.add('is-open');
+        km.setAttribute('aria-hidden', 'false');
+        return true;
+      }
     } else if (DIV === 'GBA') {
       if (typeof window.openPwRestoreModalJp === 'function') {
         window.openPwRestoreModalJp();
@@ -516,7 +527,38 @@
     }
   }
 
+  function isElVisible(el) {
+    if (!el || el.hidden) return false;
+    try {
+      var cs = window.getComputedStyle(el);
+      if (!cs || cs.display === 'none' || cs.visibility === 'hidden') return false;
+      if (el.offsetParent !== null) return true;
+      var rect = el.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function wantsFeedbackTab() {
+    try {
+      var sp = new URLSearchParams((window.location && window.location.search) || '');
+      var hash = String((window.location && window.location.hash) || '').toLowerCase();
+      return hash === '#feedback' || sp.get('tab') === 'feedback';
+    } catch (_) {
+      return false;
+    }
+  }
+
   function tryAttachToUnlockedVault(initialTab) {
+    var existing = document.getElementById('dcVaultTabHub');
+    if (existing && isElVisible(existing)) {
+      if (initialTab) {
+        var btn = existing.querySelector('[data-vw-tab="' + initialTab + '"]');
+        if (btn) btn.click();
+      }
+      return existing.parentNode;
+    }
     var map = {
       TOM: ['#tomPaidScreen4Vault'],
       KFG: ['#kfg-screen-3-unlocked-dossier', '#kfg-unlocked-dossier-content'],
@@ -526,8 +568,9 @@
     var sels = map[DIV] || [];
     for (var i = 0; i < sels.length; i++) {
       var el = document.querySelector(sels[i]);
-      if (el) {
-        buildVaultShell(el, initialTab);
+      if (el && isElVisible(el)) {
+        if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+        buildVaultShell(el, initialTab || (wantsFeedbackTab() ? 'feedback' : 'pdf'));
         return el;
       }
     }
@@ -537,7 +580,6 @@
   function handleDirectVaultRoute() {
     var path = String((window.location && window.location.pathname) || '').toLowerCase();
     var sp = new URLSearchParams((window.location && window.location.search) || '');
-    var hash = String((window.location && window.location.hash) || '').toLowerCase();
     var isVaultRoute =
       path === '/vault' ||
       path === '/vault/' ||
@@ -546,7 +588,7 @@
       sp.get('open_vault') === '1' ||
       (document.body && document.body.getAttribute('data-auto-open-vault') === '1');
 
-    var wantFeedbackTab = hash === '#feedback' || sp.get('tab') === 'feedback';
+    var wantFeedbackTab = wantsFeedbackTab();
     if (!isVaultRoute && !wantFeedbackTab) return;
 
     var mainEl = document.querySelector('main') || document.body;
@@ -569,9 +611,13 @@
 
     var vr = getVaultRecord();
     var isPreviewChrome = isInternalOrBot() && sp.get('vault_preview') === '1';
-    if (vr || isPreviewChrome) {
+    if (isPreviewChrome) {
       var anchor = document.getElementById('dcVaultDirectEntryBanner');
-      if (isPreviewChrome && anchor && anchor.parentNode && !document.getElementById('dcVaultTabHub')) {
+      var existingHub = document.getElementById('dcVaultTabHub');
+      if (existingHub && !isElVisible(existingHub) && existingHub.parentNode) {
+        existingHub.parentNode.removeChild(existingHub);
+      }
+      if (anchor && anchor.parentNode && !document.getElementById('dcVaultTabHub')) {
         var previewWrap = document.createElement('div');
         previewWrap.id = 'dcVaultPreviewContainer';
         previewWrap.style.cssText = 'max-width:860px;margin:0 auto 20px;padding:0 16px;';
@@ -580,6 +626,8 @@
       } else {
         tryAttachToUnlockedVault(wantFeedbackTab ? 'feedback' : 'pdf');
       }
+    } else if (vr) {
+      tryAttachToUnlockedVault(wantFeedbackTab ? 'feedback' : 'pdf');
     } else if (isVaultRoute) {
       setTimeout(function () {
         openExistingRestoreModal();
@@ -589,14 +637,14 @@
 
   function boot() {
     injectStyles();
-    tryAttachToUnlockedVault(null);
     handleDirectVaultRoute();
+    tryAttachToUnlockedVault(wantsFeedbackTab() ? 'feedback' : null);
     var timer = null;
     var obs = new MutationObserver(function () {
       if (timer) return;
       timer = setTimeout(function () {
         timer = null;
-        tryAttachToUnlockedVault(null);
+        tryAttachToUnlockedVault(wantsFeedbackTab() ? 'feedback' : null);
       }, 240);
     });
     if (document.body) {
