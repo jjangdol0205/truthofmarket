@@ -203,9 +203,10 @@ FLAGSHIP_SPECS: Dict[str, Dict[str, Any]] = {
         "thumb_accent": (212, 175, 55),
         "pdf_url": "https://getbreakai.com/jp/downloads/gba_jp_sample_2p.pdf",
         "pdf_local_cands": [
+            ROOT.parent / "3사업부" / "jp" / "downloads" / "gba_jp_sample_2p.pdf",
+            ROOT.parent / "3사업부" / "dist" / "jp" / "downloads" / "gba_jp_sample_2p.pdf",
+            ROOT.parent / "3사업부" / "cf_dist" / "jp" / "downloads" / "gba_jp_sample_2p.pdf",
             ROOT / "3사업부" / "jp" / "downloads" / "gba_jp_sample_2p.pdf",
-            ROOT / "3사업부" / "dist" / "jp" / "downloads" / "gba_jp_sample_2p.pdf",
-            ROOT / "3사업부" / "cf_dist" / "jp" / "downloads" / "gba_jp_sample_2p.pdf",
         ],
         "chapters": [
             {
@@ -259,9 +260,10 @@ FLAGSHIP_SPECS: Dict[str, Dict[str, Any]] = {
         "thumb_accent": (27, 67, 50),
         "pdf_url": "https://kidsfit.co.kr/kfk_sample_2p.pdf",
         "pdf_local_cands": [
+            ROOT.parent / "5사업부" / "assets" / "downloads" / "kfk_sample_2p.pdf",
+            ROOT.parent / "5사업부" / "kfk_sample_2p.pdf",
+            ROOT.parent / "5사업부" / "dist" / "kfk_sample_2p.pdf",
             ROOT / "5사업부" / "assets" / "downloads" / "kfk_sample_2p.pdf",
-            ROOT / "5사업부" / "kfk_sample_2p.pdf",
-            ROOT / "5사업부" / "dist" / "kfk_sample_2p.pdf",
         ],
         "chapters": [
             {
@@ -308,14 +310,14 @@ FLAGSHIP_SPECS: Dict[str, Dict[str, Any]] = {
 
 def _load_env() -> Dict[str, str]:
     env: Dict[str, str] = {}
-    ep = ROOT / ".env"
-    if ep.exists():
-        for line in ep.read_text(encoding="utf-8", errors="ignore").splitlines():
-            line = line.strip()
-            if not line or line.startswith("#") or "=" not in line:
-                continue
-            k, v = line.split("=", 1)
-            env[k.strip()] = v.strip().strip('"').strip("'")
+    for ep in (ROOT.parent / ".env", ROOT / ".env"):
+        if ep.exists():
+            for line in ep.read_text(encoding="utf-8", errors="ignore").splitlines():
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                k, v = line.split("=", 1)
+                env.setdefault(k.strip(), v.strip().strip('"').strip("'"))
     return env
 
 
@@ -461,13 +463,26 @@ def upload_longform_to_youtube(
     sample_go = build_clean_go_link(div, "yt_sample")
     comment_txt = build_clean_social_comment(div, index_seed=0, is_longform=True)
 
+    chap_file = mp4_path.with_suffix(".chapters.json")
+    chap_timings: List[Dict[str, Any]] = []
+    if chap_file.exists():
+        try:
+            chap_timings = json.loads(chap_file.read_text(encoding="utf-8"))
+        except Exception:
+            chap_timings = []
+
+    def _fmt_ch_lines(bullet: str) -> str:
+        if chap_timings and len(chap_timings) >= 3 and chap_timings[0].get("mmss") == "00:00":
+            return "\n".join(f"{c['mmss']} {c['badge']}" for c in chap_timings)
+        return "\n".join(f"{bullet}{c['badge']}" for c in spec["chapters"])
+
     if lang == "en":
         desc = (
             f"{spec['yt_title']}\n\n"
             f"Run the free interactive check (clickable link): {go_url}\n"
             f"Preview the free 2-page sample PDF: {sample_go}\n\n"
             f"Chapters:\n"
-            + "\n".join(f"- {c['badge']}" for c in spec["chapters"])
+            + _fmt_ch_lines("- ")
             + "\n\nEducational public-data reference only."
         )
     elif lang == "ja":
@@ -476,7 +491,7 @@ def upload_longform_to_youtube(
             f"無料実画面ツール＆本日の指数はこちら: {go_url}\n"
             f"無料2ページ過去25年サンプルPDF: {sample_go}\n\n"
             f"チャプター:\n"
-            + "\n".join(f"・{c['badge']}" for c in spec["chapters"])
+            + _fmt_ch_lines("・")
             + "\n\n※過去統計に基づく教育・情報提供のみを目的としています。"
         )
     else:
@@ -485,7 +500,7 @@ def upload_longform_to_youtube(
             f"광고 없는 1분 무료 질병관리청 진단 바로가기: {go_url}\n"
             f"결제 전 미리 보는 2페이지 무료 샘플 PDF: {sample_go}\n\n"
             f"목차:\n"
-            + "\n".join(f"- {c['badge']}" for c in spec["chapters"])
+            + _fmt_ch_lines("- ")
             + "\n\n상업성 영양제 제휴 광고 0건 · 질병관리청 공식 성장도표 기반 교육 참고 자료입니다."
         )
 
@@ -647,12 +662,13 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--divs", default="KFG,TOM,GBA,KFK", help="Comma-separated divisions (KFG priority #1!)")
     ap.add_argument("--no-upload", action="store_true")
+    ap.add_argument("--force", action="store_true", help="Force re-render/re-upload even if ledger already has an entry")
     args = ap.parse_args()
 
     ledger = json.loads(LEDGER_PATH.read_text(encoding="utf-8")) if LEDGER_PATH.exists() else {"videos": {}}
     divs = [d.strip().upper() for d in args.divs.split(",") if d.strip()]
     for d in divs:
-        if ledger.get("videos", {}).get(d, {}).get("youtube", {}).get("ok") and not args.no_upload:
+        if ledger.get("videos", {}).get(d, {}).get("youtube", {}).get("ok") and not args.no_upload and not args.force:
             print(f"=== [{d}] Already uploaded flagship longform: {ledger['videos'][d]['youtube']['url']} -> skipping ===", flush=True)
             continue
         try:

@@ -106,15 +106,22 @@ def _pick_font(lang: str, size: int) -> ImageFont.FreeTypeFont:
     if lang == "ko":
         cands = [
             r"C:\Windows\Fonts\malgunbd.ttf",
+            r"C:\Windows\Fonts\NotoSansKR-VF.ttf",
+            r"C:\Windows\Fonts\malgun.ttf",
             "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+            "/usr/share/fonts/opentype/noto/NotoSansCJKkr-Bold.otf",
             "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc",
+            "/usr/share/fonts/noto-cjk/NotoSansCJK-Bold.ttc",
         ]
     elif lang == "ja":
         cands = [
             r"C:\Windows\Fonts\YuGothB.ttc",
             r"C:\Windows\Fonts\meiryob.ttc",
+            r"C:\Windows\Fonts\msgothic.ttc",
             "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+            "/usr/share/fonts/opentype/noto/NotoSansCJKjp-Bold.otf",
             "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc",
+            "/usr/share/fonts/noto-cjk/NotoSansCJK-Bold.ttc",
         ]
     else:
         cands = [
@@ -129,6 +136,17 @@ def _pick_font(lang: str, size: int) -> ImageFont.FreeTypeFont:
                 return ImageFont.truetype(fp, size=size)
             except Exception:
                 continue
+    # Linux fontconfig fallback for CJK so we NEVER silently fall back to ASCII-only bitmap font (□ tofu!)
+    if lang in ("ko", "ja") and shutil.which("fc-match"):
+        try:
+            q = f":lang={lang}:weight=bold"
+            matched = subprocess.check_output(["fc-match", "-f", "%{file}", q], stderr=subprocess.DEVNULL, text=True, timeout=5).strip()
+            if matched and Path(matched).exists():
+                return ImageFont.truetype(matched, size=size)
+        except Exception:
+            pass
+    if lang in ("ko", "ja"):
+        raise RuntimeError(f"[CJK FONT HARD GATE] No valid {lang.upper()} TrueType/OpenType font found; refusing to render □ tofu!")
     return ImageFont.load_default()
 
 
@@ -475,13 +493,21 @@ def render_single_line_subtitle_png(
     if is_vert and show_ending_cta:
         draw_safezone_ending_cta_box(draw, div, lang, width=width, height=height)
     elif footer_go_url and not is_vert:
-        f_go = _pick_font("en", 24)
+        # P0-5B CJK Tofu Fix: ALWAYS use `_pick_font(lang, ...)` (NOT `"en"`) so KO/JA chapter badges render crisp with ZERO □ tofu!
+        go_sz = 26
+        f_go = _pick_font(lang, go_sz)
+        while go_sz >= 18:
+            f_go = _pick_font(lang, go_sz)
+            gbb = draw.textbbox((0, 0), footer_go_url, font=f_go)
+            if (gbb[2] - gbb[0] + 40) <= (width - 120):
+                break
+            go_sz -= 2
         gbb = draw.textbbox((0, 0), footer_go_url, font=f_go)
-        gw, gh = gbb[2] - gbb[0] + 34, gbb[3] - gbb[1] + 16
+        gw, gh = gbb[2] - gbb[0] + 40, gbb[3] - gbb[1] + 20
         gx = (width - gw) // 2
-        gy = 42
-        draw.rounded_rectangle([gx, gy, gx + gw, gy + gh], radius=14, fill=(10, 26, 20, 220), outline=(*accent_rgb, 210), width=2)
-        draw.text((gx + 17, gy + 8 - gbb[1]), footer_go_url, font=f_go, fill=(*accent_rgb, 255))
+        gy = 38
+        draw.rounded_rectangle([gx, gy, gx + gw, gy + gh], radius=14, fill=(10, 26, 20, 224), outline=(*accent_rgb, 215), width=2)
+        draw.text((gx + 20, gy + 10 - gbb[1]), footer_go_url, font=f_go, fill=(*accent_rgb, 255))
 
     out_png.parent.mkdir(parents=True, exist_ok=True)
     img.save(out_png)
@@ -739,6 +765,7 @@ def compose_flagship_longform_16x9(
         wdir = Path(tmp)
         all_srt_cues: List[Tuple[float, float, str]] = []
         chap_mp4s: List[Path] = []
+        chapter_timings: List[Dict[str, Any]] = []
         global_t = 0.0
 
         for idx, ch in enumerate(chapters):
@@ -750,6 +777,12 @@ def compose_flagship_longform_16x9(
             lines = split_to_short_subtitle_lines(script, lang=lang)
             ch_dir = wdir / f"ch{idx:02d}"
             voice_wav, cues, ch_dur = synthesize_chunked_speech_with_pauses(lines, voice_id, ch_dir / "tts", lang=lang)
+            start_sec = int(round(global_t)) if idx > 0 else 0
+            chapter_timings.append({
+                "start_sec": round(global_t, 2),
+                "mmss": f"{start_sec // 60:02d}:{start_sec % 60:02d}",
+                "badge": str(ch.get("badge") or f"Chapter {idx+1}"),
+            })
             for t0, t1, txt in cues:
                 all_srt_cues.append((global_t + t0, global_t + t1, txt))
 
@@ -803,6 +836,10 @@ def compose_flagship_longform_16x9(
             [ffmpeg, "-y", "-threads", "2", "-f", "concat", "-safe", "0", "-i", str(concat_txt),
              "-c", "copy", "-movflags", "+faststart", str(out_mp4)],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=180,
+        )
+        # Save exact clickable chapter timings sidecar (`00:00`...) alongside rendered MP4
+        out_mp4.with_suffix(".chapters.json").write_text(
+            json.dumps(chapter_timings, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
 
     srt_text = build_synced_srt(all_srt_cues)
