@@ -3,6 +3,8 @@
   "include": [
     "/",
     "/index.html",
+    "/vault/*",
+    "/vault",
     "/about",
     "/about.html",
     "/terms",
