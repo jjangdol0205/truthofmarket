@@ -535,9 +535,22 @@ return window.__tomSubmitSubstackSubscribe(event, this, '2026-11-16-us-quant-reg
       var div = (el && el.getAttribute("data-share-div")) || "TOM";
       var mode = String((el && el.getAttribute("data-share-mode")) || "native_or_copy").toLowerCase();
       var rawUrl = (el && el.getAttribute("data-share-url")) || (window.location ? window.location.origin + window.location.pathname : "");
-      var url = (window.DreamCompanyCRM && typeof window.DreamCompanyCRM.buildReferralShareUrl === "function")
-        ? window.DreamCompanyCRM.buildReferralShareUrl(rawUrl)
-        : rawUrl;
+      var url = rawUrl;
+      if (typeof window.__dcBuildCleanShareUrl === "function") {
+        url = window.__dcBuildCleanShareUrl(rawUrl);
+      } else {
+        url = (window.DreamCompanyCRM && typeof window.DreamCompanyCRM.buildReferralShareUrl === "function")
+          ? window.DreamCompanyCRM.buildReferralShareUrl(rawUrl)
+          : rawUrl;
+        try {
+          var parsedShare = new URL(url, window.location ? window.location.origin : "https://truthofmarket.com");
+          ["internal_check", "owner_device", "internal_test", "smoke_test", "nocache"].forEach(function (k) {
+            parsedShare.searchParams.delete(k);
+          });
+          url = parsedShare.toString();
+        } catch (_) {}
+      }
+      if (el) el.setAttribute("data-last-share-url", url);
       var title = (el && el.getAttribute("data-share-title")) || document.title || "";
       var text = (el && el.getAttribute("data-share-text")) || title;
       var ownVid = (window.DreamCompanyCRM && typeof window.DreamCompanyCRM.getOrCreateVisitorProfile === "function")
@@ -546,49 +559,65 @@ return window.__tomSubmitSubstackSubscribe(event, this, '2026-11-16-us-quant-reg
       if (window.DreamCompanyCRM && typeof window.DreamCompanyCRM.trackFunnelEvent === "function") {
         try { window.DreamCompanyCRM.trackFunnelEvent(div, "share_click", { ref_code: ownVid, event_meta: mode }); } catch (_) {}
       }
-      function flashLabel(msg) {
+      function showShareToast(msg) {
         if (!el) return;
         var orig = el.getAttribute("data-orig-label") || el.textContent;
         el.setAttribute("data-orig-label", orig);
         el.textContent = msg;
-        setTimeout(function () { el.textContent = orig; }, 2200);
+        var toastId = el.getAttribute("data-share-toast-id");
+        var toastEl = toastId ? document.getElementById(toastId) : null;
+        if (!toastEl && el.parentElement) {
+          toastEl = el.parentElement.querySelector(".dc-inline-share-toast");
+          if (!toastEl) {
+            toastEl = document.createElement("span");
+            toastEl.className = "dc-inline-share-toast";
+            toastEl.setAttribute("role", "status");
+            toastEl.setAttribute("aria-live", "polite");
+            toastEl.style.cssText = "display:inline-block;margin-left:8px;padding:6px 12px;border-radius:6px;background:#ECFDF5;border:1px solid #6EE7B7;color:#065F46;font-size:0.84rem;font-weight:700;";
+            el.parentElement.appendChild(toastEl);
+          }
+        }
+        if (toastEl) {
+          toastEl.textContent = msg;
+          toastEl.style.display = "inline-block";
+        }
+        setTimeout(function () { el.textContent = orig; }, 2600);
+      }
+      function legacyCopy() {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = url;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          return true;
+        } catch (_) {
+          return false;
+        }
       }
       function copyUrl(doneMsg) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(url).then(function () { flashLabel(doneMsg); }).catch(function () {
-            try {
-              var ta = document.createElement("textarea");
-              ta.value = url;
-              ta.setAttribute("readonly", "");
-              ta.style.position = "fixed";
-              ta.style.opacity = "0";
-              document.body.appendChild(ta);
-              ta.select();
-              document.execCommand("copy");
-              document.body.removeChild(ta);
-              flashLabel(doneMsg);
-            } catch (_) {}
+          navigator.clipboard.writeText(url).then(function () {
+            showShareToast(doneMsg);
+          }).catch(function () {
+            legacyCopy();
+            showShareToast(doneMsg);
           });
         } else {
-          try {
-            var ta2 = document.createElement("textarea");
-            ta2.value = url;
-            ta2.setAttribute("readonly", "");
-            ta2.style.position = "fixed";
-            ta2.style.opacity = "0";
-            document.body.appendChild(ta2);
-            ta2.select();
-            document.execCommand("copy");
-            document.body.removeChild(ta2);
-            flashLabel(doneMsg);
-          } catch (_) {}
+          legacyCopy();
+          showShareToast(doneMsg);
         }
       }
       var copiedDefault = div === "GBA"
         ? "\u30ea\u30f3\u30af\u3092\u30b3\u30d4\u30fc\u3057\u307e\u3057\u305f \u2713"
         : ((div === "KFK" || div === "HERO")
           ? "\ub9c1\ud06c\uac00 \ubcf5\uc0ac\ub418\uc5c8\uc2b5\ub2c8\ub2e4 \u2713"
-          : "Link Copied \u2014 Ready to Share \u2713");
+          : "Link Copied \u2713");
       if (mode === "line") {
         var lineUrl = "https://social-plugins.line.me/lineit/share?url=" + encodeURIComponent(url);
         window.open(lineUrl, "_blank", "noopener,noreferrer");
@@ -612,8 +641,10 @@ return window.__tomSubmitSubstackSubscribe(event, this, '2026-11-16-us-quant-reg
         return;
       }
       if (mode === "kakao") {
-        if (navigator.share) {
-          navigator.share({ title: title, text: text, url: url }).catch(function () {
+        if (navigator.share && /Mobi|Android|iPhone|iPad/i.test((navigator && navigator.userAgent) || "")) {
+          navigator.share({ title: title, text: text, url: url }).then(function () {
+            showShareToast("\uce74\ud1a1 \uacf5\uc720 \ub9c1\ud06c \ubcf5\uc0ac\ub428 \u2713");
+          }).catch(function () {
             copyUrl("\uce74\ud1a1 \uacf5\uc720 \ub9c1\ud06c \ubcf5\uc0ac\ub428 \u2713");
           });
           return;
@@ -621,8 +652,13 @@ return window.__tomSubmitSubstackSubscribe(event, this, '2026-11-16-us-quant-reg
         copyUrl("\uce74\ud1a1 \uacf5\uc720 \ub9c1\ud06c \ubcf5\uc0ac\ub428 \u2713");
         return;
       }
-      if (navigator.share) {
-        navigator.share({ title: title, text: text, url: url }).catch(function () {});
+      var isMobileShare = /Mobi|Android|iPhone|iPad/i.test((navigator && navigator.userAgent) || "");
+      if (isMobileShare && navigator.share) {
+        navigator.share({ title: title, text: text, url: url }).then(function () {
+          showShareToast(copiedDefault);
+        }).catch(function () {
+          copyUrl(copiedDefault);
+        });
         return;
       }
       copyUrl(copiedDefault);

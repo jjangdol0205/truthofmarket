@@ -332,6 +332,12 @@
   function trackFunnelEvent(div, eventName, extra) {
     if (isInternalOrBotTraffic()) return Promise.resolve({ ok: true, skipped: 'internal_test' });
     try {
+      if (div && typeof div === 'object') {
+        var objArg = div;
+        extra = objArg;
+        div = objArg.div_code || objArg.div || objArg.division || detectDivFromHost();
+        eventName = objArg.event_name || objArg.event_type || objArg.event || 'landing_view';
+      }
       var d = String(div || detectDivFromHost()).toUpperCase();
       var utm = captureUtmParams();
       var prof = getOrCreateVisitorProfile();

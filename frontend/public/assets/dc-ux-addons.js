@@ -43,7 +43,6 @@
   }
   isInternalOrBotTraffic();
 
-
   function detectDiv() {
     var host = String((window.location && window.location.hostname) || '').toLowerCase();
     var path = String((window.location && window.location.pathname) || '').toLowerCase();
@@ -82,8 +81,9 @@
       '.dc-pill-btn{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:9px 15px;border-radius:999px;font-weight:700;font-size:0.86rem;text-decoration:none;cursor:pointer;border:none;font-family:inherit;}' +
       '.dc-pill-primary{background:#FAF7F2;color:#0F2C22;}' +
       '.dc-pill-secondary{background:transparent;color:#ECFDF5;border:1px solid rgba(236,253,245,0.45);}' +
-      '.dc-pill-bar.is-hero{bottom:74px;padding:10px 14px;}' +
-      '.dc-pill-bar.is-hero .dc-pill-btn{font-size:1.06rem;padding:12px 18px;min-height:48px;}' +
+      '.dc-pill-bar.is-hero{left:auto;right:16px;bottom:72px;transform:translateY(120px);padding:8px 12px;}' +
+      '.dc-pill-bar.is-hero.is-visible{transform:translateY(0);}' +
+      '.dc-pill-bar.is-hero .dc-pill-btn{font-size:1rem;padding:10px 16px;min-height:46px;}' +
       '.dc-addon-box{background:#FFFFFF;border:1px solid #E5E0D5;border-radius:14px;padding:20px;margin:20px 0;color:#111827;text-align:left;}' +
       '.dc-addon-box.is-opening{margin-top:30px;background:#FFFEFC;}' +
       '.dc-addon-kicker{font-size:0.74rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#0F2C22;margin-bottom:6px;}' +
@@ -146,7 +146,7 @@
         pLabel: '🎵 \ubc31\uc6b4\ud638 6\uace1 \ubb34\ub8cc \ub4e3\uae30',
         pHref: '/stream',
         sLabel: '💐 \uce74\ud1a1 \ubb34\ub8cc \uc548\ubd80\uce74\ub4dc',
-        sHref: '/vip.html',
+        sHref: '/vip',
         sBlank: false
       },
       KFK: {
@@ -190,13 +190,16 @@
       var ae = document.activeElement;
       if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return true;
       var vh = window.innerHeight || 800;
-      var sel = 'footer, .whop-checkout-button, [data-tom-paid-plan], #btn-one-tap-premium-suite, #btn-one-tap-six-month-pass, a[href*="latpeed.com"], a[href*="buy.polar.sh"], a[href*="whop.com/checkout"], #sticky-radio-player.is-playing';
+      var sel = DIV === 'HERO'
+        ? 'footer, .whop-checkout-button, [data-play-episode], [data-play-flagship-ep1], #btn-studio-stage-play, .baek-studio-big-play-btn, #sticky-radio-player.is-playing, .senior-btn'
+        : 'footer, .whop-checkout-button, [data-tom-paid-plan], #btn-one-tap-premium-suite, #btn-one-tap-six-month-pass, a[href*="latpeed.com"], a[href*="buy.polar.sh"], a[href*="whop.com/checkout"], #sticky-radio-player.is-playing';
       var nodes = document.querySelectorAll(sel);
+      var safeZone = DIV === 'HERO' ? 168 : 96;
       for (var i = 0; i < nodes.length; i++) {
         var el = nodes[i];
         if (!el || el.offsetParent === null) continue;
         var r = el.getBoundingClientRect();
-        if (r.height > 10 && r.bottom > vh - 96 && r.top < vh) {
+        if (r.height > 10 && r.bottom > vh - safeZone && r.top < vh) {
           return true;
         }
       }
@@ -647,11 +650,11 @@
         shareText: 'Check today\'s live SMH Semiconductor Fear & Greed Index and 24-month Treasury crash study:'
       },
       KFG: {
-        anchors: ['#kfg-partial-baseline-summary', '#kfg-screen-3-result', '#kfg-result-screen'],
+        anchors: ['#kfg-screen-3-result', '#kfg-result-screen', '#kfg-partial-baseline-summary'],
         title: 'Share Result Card with Partner',
         sub: 'Send our US CDC height percentile & bone-age summary link to your co-parent in 1 tap.',
         btn: 'Share Result Card with Partner',
-        copied: 'Clean partner share link copied! Paste in Messages or email.',
+        copied: 'Partner Share Link Copied \u2713',
         url: 'https://kisfitglobal.com/',
         shareTitle: 'US CDC Bone-Age & Adult Height Check | KISFIT Studio',
         shareText: 'Let\'s review our child\'s US CDC height percentile and growth window together:'
@@ -730,24 +733,46 @@
           window.DreamCompanyCRM.trackFunnelEvent(DIV, 'share_click', { event_meta: 'result_og_share_card' });
         }
         function showToast(msg) {
-          if (!toastEl) return;
-          toastEl.textContent = msg;
-          toastEl.style.display = 'block';
+          if (toastEl) {
+            toastEl.textContent = msg;
+            toastEl.style.display = 'block';
+          }
+          var origLabel = shareBtn.getAttribute('data-orig-label') || shareBtn.textContent;
+          shareBtn.setAttribute('data-orig-label', origLabel);
+          shareBtn.textContent = msg;
+          setTimeout(function () { shareBtn.textContent = origLabel; }, 2600);
         }
-        if (navigator.share) {
+        function copyWithFallback() {
+          function legacyCopy() {
+            try {
+              var ta = document.createElement('textarea');
+              ta.value = cleanUrl;
+              ta.setAttribute('readonly', '');
+              ta.style.position = 'fixed';
+              ta.style.left = '-9999px';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand('copy');
+              document.body.removeChild(ta);
+            } catch (_lc) {}
+            showToast(sc.copied);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(cleanUrl).then(function () {
+              showToast(sc.copied);
+            }).catch(legacyCopy);
+          } else {
+            legacyCopy();
+          }
+        }
+        var isMobileUa = /Mobi|Android|iPhone|iPad/i.test(String((navigator && navigator.userAgent) || ''));
+        if (isMobileUa && navigator.share) {
           navigator.share({ title: sc.shareTitle, text: sc.shareText, url: cleanUrl }).then(function () {
             showToast(sc.copied);
-          }).catch(function () {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(cleanUrl).then(function () { showToast(sc.copied); }).catch(function () { showToast(cleanUrl); });
-            } else {
-              showToast(cleanUrl);
-            }
-          });
-        } else if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(cleanUrl).then(function () { showToast(sc.copied); }).catch(function () { showToast(cleanUrl); });
+          }).catch(copyWithFallback);
         } else {
-          showToast(cleanUrl);
+          copyWithFallback();
         }
       });
     }

@@ -132,6 +132,28 @@
       dateEl.textContent = (lang === 'ja' ? '米国市場終値基準：' : 'As of US market close: ') + (d.as_of_date || '--');
     }
 
+    // Keep top Direct Answer Summary & <title> 100% locked to single SSOT /data/smh_fg_latest.json
+    var pricesTop = d.prices || {};
+    var smhStr = typeof pricesTop.SMH === 'number' ? '$' + Number(pricesTop.SMH).toFixed(2) : '';
+    var xlvStr = typeof pricesTop.XLV === 'number' ? '$' + Number(pricesTop.XLV).toFixed(2) : '';
+    var snippetStrong = document.querySelector('.dc-snippet-answer p strong');
+    if (snippetStrong && d.as_of_date) {
+      if (lang === 'ja') {
+        snippetStrong.textContent =
+          '米国市場終値（' + d.as_of_date + '）時点のSMH恐怖と強欲指数は ' + score.toFixed(1) + '/100（' + label +
+          (smhStr && xlvStr ? '、SMH ' + smhStr + ' / XLV ' + xlvStr : '') +
+          '）です。過去25年（2000〜2025年）の統計では、成長（SMH）×守り（XLV）に2年分の安全クッションを組み合わせることで急落時の回復期間短縮に寄与しました。';
+      } else {
+        snippetStrong.textContent =
+          'As of ' + d.as_of_date + ' US market close, the SMH Fear & Greed Index stands at ' + score.toFixed(1) + '/100 (' + label +
+          (smhStr && xlvStr ? ', SMH ' + smhStr + ' vs XLV ' + xlvStr : '') +
+          '). Historical 2000-2025 drawdowns show pairing semiconductor growth with healthcare ballast and a 24-month SGOV cash buffer cut severe retirement drawdowns nearly in half.';
+      }
+    }
+    if (lang === 'en' && d.as_of_date) {
+      document.title = 'SMH Fear & Greed Index Today (' + score.toFixed(1) + '/100 ' + label + ') | Truth of Market';
+    }
+
     var cmp = d.comparisons || {};
     var prices = d.prices || {};
     var statsEl = document.getElementById('smhFgCompareRow');
