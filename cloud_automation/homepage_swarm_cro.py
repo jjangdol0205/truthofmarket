@@ -77,6 +77,8 @@ ROLLBACK_BAYES_PROB = 0.90
 CRITIC_PASS_SCORE = 85
 CRITIC_MIN_DELTA = 3
 CRITIC_RETRY_FLOOR = 75
+HEALTHY_BASELINE_FLOOR = 88.0
+RECENT_REJECT_WINDOW_HOURS = 96
 
 # Zone Cooldowns (Days)
 ZONE_COOLDOWNS_DAYS: Dict[str, int] = {
@@ -96,6 +98,7 @@ DIV_SPECS: Dict[str, Dict[str, Any]] = {
         "min_cta_height": 44,
         "brand_brief": "Calm independent educational US ETF research (SMH x XLV + SGOV 2000-2025 historical statistics). Strictly non-advisory, zero hype, zero emojis.",
         "persona": "US 55-70 retirees/pre-retirees protecting nest eggs from market crashes & 0.01% broker sweep cash drag.",
+        "slot_guidance": "Keep calm institutional authority and retain retirement/crash/SMH-XLV or 30s proof cue; keep cta_primary concise (<=58 chars, <=11 words) for crisp 390px mobile fit; zero hype/emojis.",
         "seo_h1_regex": r"(?:retirement|crash|smh|xlv|market|growth)",
         "required_sanctuary_ids": ["tom-retirement-architect", "tom-passwordless-club-signup", "btnStartPwStepUp"],
         "zones": {
@@ -118,12 +121,14 @@ DIV_SPECS: Dict[str, Dict[str, Any]] = {
         "min_cta_height": 44,
         "brand_brief": "Warm boutique US CDC pediatric height reference atelier (zero supplement ads, non-medical educational reference, zero emojis).",
         "persona": "US parents of ages 4-14 wondering about height percentile, parents' height range, and 25% daily sleep/habit runway.",
+        "slot_guidance": "Keep warm boutique US CDC authority; on cta_primary preserve a concrete action verb (Check/See/Get) + 'US CDC' + 'Free' in <=56 chars & <=10 words for crisp 390px mobile fit (NEVER vague filler like 'Understand' or 'Journey'); on hero_h1 deliver a punchy 3-sec parent hook preserving height/child/CDC/growth keyword in <=16 words.",
         "seo_h1_regex": r"(?:height|child|cdc|growth)",
         "required_sanctuary_ids": ["kfg-screen-0-letter", "kfg-bone-age-interpreter", "btn-kfg-begin-atelier-top"],
         "zones": {
             "zone_1_hero": {"slot_id": "hero_h1", "selector": "#kfg-founding-letter-heading", "max_len": 120, "max_words": 18},
             "zone_2_cta": {"slot_id": "cta_primary", "selector": "#btn-kfg-begin-atelier-top", "max_len": 64, "max_words": 11},
-            "zone_3_gate": {"slot_id": "gate_sub", "selector": "#kfg-sample-above-cta", "max_len": 160, "max_words": 28},
+            # #kfg-sample-above-cta wraps <a href="/assets/downloads/kfg_sample_2p.pdf"> — disable auto_rotate to never overwrite the PDF link.
+            "zone_3_gate": {"slot_id": "gate_sub", "selector": "#kfg-sample-above-cta", "max_len": 160, "max_words": 28, "auto_rotate": False},
             "zone_4_density": {"slot_id": "density", "selector": "body", "presets": ["cro-pad-compact", "cro-pad-airy"]},
         },
         "rehearsal_slot": {
@@ -140,6 +145,7 @@ DIV_SPECS: Dict[str, Dict[str, Any]] = {
         "min_cta_height": 44,
         "brand_brief": "Calm Japanese independent educational Shin-NISA research (SMH x XLV + JGB/SGOV 2000-2025 statistics). Non-advisory, zero hype, zero Telegram.",
         "persona": "Japanese 50-70s Shin-NISA households worried about US dividend 10% tax, crash drawdowns, and retirement defense.",
+        "slot_guidance": "Keep calm Japanese Shin-NISA authority (老後/新NISA/暴落/米国配当課税); crisp scannable Japanese within max_len; zero Hangul, zero Telegram, zero hype.",
         "seo_h1_regex": r"(?:老後|新NISA|SMH|資産|二つの柱)",
         "required_sanctuary_ids": ["gba-retirement-architect-jp", "gba-jp-passwordless-signup", "btnStartPwStepUpJp"],
         "zones": {
@@ -162,6 +168,7 @@ DIV_SPECS: Dict[str, Dict[str, Any]] = {
         "min_cta_height": 60,
         "brand_brief": "Warm 50-70s Korean trot radio lounge featuring original virtual singer Baek Woon-ho (백운호). Respectful warm tone, zero real singer names.",
         "persona": "50-70s Korean mothers/fathers enjoying comforting baritone trot music, life stories, and free Kakao greeting cards.",
+        "slot_guidance": "Respectful, warm, crystal-clear 50-70s Korean senior readability; on cta_primary keep an obvious one-tap audio cue ('▶' or '1터치') + '백운호' + '노래·사연' or '라디오' in <=32 chars; on hero_h1 keep '백운호'/'라디오'/'트로트'/'사랑방' in <=42 chars; zero real singer names.",
         "seo_h1_regex": r"(?:백운호|라디오|트로트|사랑방)",
         "required_sanctuary_ids": ["hero-main-heading", "btn-hero-radio-now", "hero-family-lounge", "hero-passwordless-club-card"],
         "zones": {
@@ -184,6 +191,7 @@ DIV_SPECS: Dict[str, Dict[str, Any]] = {
         "min_cta_height": 44,
         "brand_brief": "Warm boutique Korean KDCA pediatric growth atelier (zero emojis, zero commercial ads, zero affiliates, calm editorial voice).",
         "persona": "Korean parents of ages 4-12 worried about height percentile, bone-age lag, sleep rhythm, and golden-time growth.",
+        "slot_guidance": "Warm boutique Korean KDCA editorial voice preserving '질병관리청'/'뼈나이'/'예상키'/'성장' clarity; crisp mobile readability; zero emojis, zero commercial/discount/affiliate words.",
         "seo_h1_regex": r"(?:예상키|질병관리청|뼈나이|성장)",
         "required_sanctuary_ids": ["kfk-peer-growth-editorial", "quiz-section", "kfk-bone-age-interpreter", "btn-start-atelier-hero"],
         "zones": {
@@ -775,6 +783,116 @@ def run_rehearsal_promote_rollback(div: str, env: Dict[str, str]) -> Dict[str, A
 
 
 # ==============================================================================
+# Agent 1 Zone Rotation & Healthy Baseline Preservation Helpers
+# ==============================================================================
+def collect_recent_zone_rejects(
+    cro_state: Dict[str, Any],
+    now_utc: Optional[dt.datetime] = None,
+    window_hours: int = RECENT_REJECT_WINDOW_HOURS,
+) -> Tuple[Dict[str, int], Dict[str, List[str]]]:
+    """Count distinct UTC days with unpromoted non-test rollbacks per zone in the recent window,
+    and collect recently rejected texts per zone so the proposer never recycles failed copy."""
+    now_u = now_utc or dt.datetime.now(dt.timezone.utc)
+    cutoff = now_u - dt.timedelta(hours=window_hours)
+    reject_days: Dict[str, set] = {}
+    rejected_texts: Dict[str, List[str]] = {}
+    promoted_zones: set = set()
+
+    recent = list(cro_state.get("recent_experiments") or [])
+    recent.sort(key=lambda r: str(r.get("created_at") or ""), reverse=True)
+
+    for exp in recent:
+        if exp.get("is_test"):
+            continue
+        z = str(exp.get("zone_id") or "")
+        if not z:
+            continue
+        st = str(exp.get("status") or "").lower()
+        if st in ("active", "graduated"):
+            promoted_zones.add(z)
+            continue
+        if z in promoted_zones:
+            continue
+        ts_raw = str(exp.get("created_at") or exp.get("rolled_back_at") or "")
+        try:
+            ts_dt = dt.datetime.fromisoformat(ts_raw.replace("Z", "+00:00"))
+        except Exception:
+            continue
+        if ts_dt < cutoff:
+            continue
+        if st == "rolled_back":
+            reject_days.setdefault(z, set()).add(ts_dt.strftime("%Y-%m-%d"))
+            pt = str(exp.get("proposed_text") or "").strip()
+            if pt and pt not in rejected_texts.setdefault(z, []):
+                rejected_texts[z].append(pt)
+
+    return {z: len(days) for z, days in reject_days.items()}, rejected_texts
+
+
+def select_target_zone(
+    div: str,
+    cro_state: Dict[str, Any],
+    weakest_stage: str,
+    now_utc: Optional[dt.datetime] = None,
+) -> Tuple[Optional[str], Dict[str, Any]]:
+    now_u = now_utc or dt.datetime.now(dt.timezone.utc)
+    spec = DIV_SPECS[div]
+    locked_zones = set()
+    for row in (cro_state.get("slot_state") or []):
+        cd = str(row.get("cooldown_until") or "")
+        if cd:
+            try:
+                if dt.datetime.fromisoformat(cd.replace("Z", "+00:00")) > now_u:
+                    locked_zones.add(str(row.get("zone_id")))
+            except Exception:
+                pass
+
+    priority_order = (
+        ["zone_2_cta", "zone_1_hero", "zone_4_density", "zone_3_gate"]
+        if weakest_stage in ("acquisition", "activation")
+        else ["zone_3_gate", "zone_2_cta", "zone_4_density", "zone_1_hero"]
+    )
+    eligible = [
+        z for z in priority_order
+        if z not in locked_zones and spec["zones"].get(z, {}).get("auto_rotate", True)
+    ]
+    if not eligible:
+        return None, {"locked_zones": sorted(locked_zones), "eligible_ordered": [], "reject_days": {}, "rejected_texts": []}
+
+    reject_days, rejected_texts = collect_recent_zone_rejects(cro_state, now_utc=now_u)
+    ordered = sorted(eligible, key=lambda z: (reject_days.get(z, 0), priority_order.index(z)))
+    chosen = ordered[0]
+    return chosen, {
+        "locked_zones": sorted(locked_zones),
+        "eligible_ordered": ordered,
+        "reject_days": reject_days,
+        "rejected_texts": rejected_texts.get(chosen, [])[:4],
+    }
+
+
+def classify_critic_noop_event(
+    div: str,
+    chosen_zone: str,
+    base_sc: float,
+    after_sc: float,
+    delta: float,
+    flaws: List[str],
+    candidates_tested: int,
+) -> Tuple[str, str]:
+    """Distinguish healthy baseline preservation (strong live page >= 88, zero fatal flaws,
+    solid candidate >= 75) from true operational/prompt failures."""
+    if base_sc >= HEALTHY_BASELINE_FLOOR and len(flaws) == 0 and after_sc >= CRITIC_RETRY_FLOOR:
+        return (
+            "homepage_swarm_cro_noop_healthy",
+            f"{div} {chosen_zone} 현행 우위 유지(현행 {base_sc:.0f}점 vs 후보 {after_sc:.0f}점, Δ{delta:+.0f}p · 후보 {candidates_tested}건 검수)",
+        )
+    return (
+        "homepage_swarm_cro_fail",
+        f"{div} {chosen_zone} 비평가 기준 미달(현행 {base_sc:.0f}점→{after_sc:.0f}점, Δ{delta:+.0f}p · 후보 {candidates_tested}건 검수)",
+    )
+
+
+# ==============================================================================
 # Full Swarm Cycle (dry_run | nightly)
 # ==============================================================================
 def run_swarm_for_division(div: str, mode: str, no_stagger: bool = False) -> Dict[str, Any]:
@@ -796,30 +914,13 @@ def run_swarm_for_division(div: str, mode: str, no_stagger: bool = False) -> Dic
     _, aarrr = api_json(f"{CENTRAL_API_BASE}/api/admin/aarrr-summary?days=14", bearer=tok)
     rollback_events = evaluate_rollback_for_active_experiments(div, cro_state, aarrr, env, dry_run=(mode == "dry_run"))
 
-    # Agent 1 (CRO Analyst — 0 LLM calls): Pick 1 unlocked zone respecting 3-7d cooldown
-    now_u = dt.datetime.now(dt.timezone.utc)
-    locked_zones = set()
-    for row in (cro_state.get("slot_state") or []):
-        cd = str(row.get("cooldown_until") or "")
-        if cd:
-            try:
-                if dt.datetime.fromisoformat(cd.replace("Z", "+00:00")) > now_u:
-                    locked_zones.add(str(row.get("zone_id")))
-            except Exception:
-                pass
-
+    # Agent 1 (CRO Analyst — 0 LLM calls): Pick 1 unlocked zone respecting 3-7d cooldown & recent-reject rotation
     div_aarrr = (aarrr.get("divisions") or {}).get(div) or {}
     weakest = str(((div_aarrr.get("bottleneck") or {}).get("weakest_stage")) or "activation")
-    priority_order = (
-        ["zone_2_cta", "zone_1_hero", "zone_4_density", "zone_3_gate"]
-        if weakest in ("acquisition", "activation")
-        else ["zone_3_gate", "zone_2_cta", "zone_4_density", "zone_1_hero"]
-    )
-    unlocked = [z for z in priority_order if z not in locked_zones]
-    if not unlocked:
-        return {"div": div, "mode": mode, "outcome": "NO-OP", "reason": "all_zones_in_cooldown", "rollbacks": rollback_events}
+    chosen_zone, zone_meta = select_target_zone(div, cro_state, weakest)
+    if not chosen_zone:
+        return {"div": div, "mode": mode, "outcome": "NO-OP", "reason": "all_zones_in_cooldown", "zone_meta": zone_meta, "rollbacks": rollback_events}
 
-    chosen_zone = unlocked[0]
     zspec = spec["zones"][chosen_zone]
     slot_id = zspec["slot_id"]
 
@@ -829,13 +930,13 @@ def run_swarm_for_division(div: str, mode: str, no_stagger: bool = False) -> Dic
         req = urllib.request.Request(spec["url"], headers={"User-Agent": "DC-Analyst/1.0"})
         with urllib.request.urlopen(req, timeout=15) as resp:
             raw_html = resp.read().decode("utf-8", errors="replace")
-        if slot_id == "hero_h1":
-            m = re.search(r"<h1[^>]*>(.*?)</h1>", raw_html, flags=re.I | re.S)
-            cur_text = re.sub(r"<[^>]+>", " ", m.group(1)).strip() if m else ""
-        elif zspec["selector"].startswith("#"):
+        if zspec["selector"].startswith("#"):
             tid = zspec["selector"][1:]
             m = re.search(rf'<(?P<tag>button|a|h1|h2|h3|p|div|span)\b[^>]*\bid=["\']{re.escape(tid)}["\'][^>]*>(.*?)</(?P=tag)>', raw_html, flags=re.I | re.S)
             cur_text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", m.group(2))).strip() if m else ""
+        elif slot_id == "hero_h1":
+            m = re.search(r"<h1[^>]*>(.*?)</h1>", raw_html, flags=re.I | re.S)
+            cur_text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", m.group(1))).strip() if m else ""
         import html as _html_lib
         cur_text = _html_lib.unescape(cur_text)
     except Exception:
@@ -843,17 +944,26 @@ def run_swarm_for_division(div: str, mode: str, no_stagger: bool = False) -> Dic
 
     # Agent 2 (Copy & UX Proposer — Gemini API, 1 call)
     gemini = GeminiBudgetClient(gemini_key, max_calls=MAX_GEMINI_CALLS_PER_DIV)
+    word_limit_note = f", max_words={zspec.get('max_words')} (STRICT — count every space-separated token including arrows)" if spec["lang"] == "en" and zspec.get("max_words") else ""
+    seo_h1_note = f"\nSEO H1 requirement (STRICT): MUST match regex {spec['seo_h1_regex']}." if slot_id == "hero_h1" else ""
+    reject_avoid_note = (
+        f"\nDo NOT repeat or closely paraphrase these recently rejected attempts: {json.dumps(zone_meta['rejected_texts'], ensure_ascii=False)}"
+        if zone_meta.get("rejected_texts")
+        else ""
+    )
     prop_prompt = (
         f"You are a senior B2C Conversion Rate Optimization copywriter for {div} ({spec['domain']}).\n"
         f"Brand brief: {spec['brand_brief']}\n"
         f"Target persona: {spec['persona']}\n"
+        f"Division copy guardrails: {spec.get('slot_guidance', '')}\n"
         f"Language strictly required: {spec['lang']} (forbid_hangul={spec['forbid_hangul']}).\n"
         f"Weakest AARRR stage: {weakest}. Target Zone: {chosen_zone} (slot_id={slot_id}).\n"
         f"Current live text: {cur_text!r}\n"
-        f"Hard constraints: max_len={zspec.get('max_len', 80)}, plain text ONLY (no HTML tags, NEVER use ASCII '->' or '<' or '>' — use Unicode '→' or plain text, no emojis on TOM/KFG/GBA/KFK, no AI clichés, no prices/checkout links).\n"
+        f"Hard constraints: max_len={zspec.get('max_len', 80)}{word_limit_note}, plain text ONLY (no HTML tags, NEVER use ASCII '->' or '<' or '>' — use Unicode '→' or plain text, no emojis on TOM/KFG/GBA/KFK, no AI clichés, no prices/checkout links).{seo_h1_note}{reject_avoid_note}\n"
+        f"Goal: Produce 3 distinct, sharper, scannable candidates that measurably beat the current live text on 3-second clarity, concrete value proof, and mobile scannability (390px viewport, crisp line wrap, zero fluff) WITHOUT losing core trust/action cues.\n"
         f"If slot_id=='density', propose css_preset from ['cro-pad-compact','cro-pad-airy'].\n"
         f"Return STRICT JSON with keys:\n"
-        f'{{"tier":"minor_slot","candidates":[{{"proposed_text":"...","css_preset":"","hypothesis":"..."}},{{"proposed_text":"...","css_preset":"","hypothesis":"..."}}],'
+        f'{{"tier":"minor_slot","candidates":[{{"proposed_text":"...","css_preset":"","hypothesis":"..."}},{{"proposed_text":"...","css_preset":"","hypothesis":"..."}},{{"proposed_text":"...","css_preset":"","hypothesis":"..."}}],'
         f'"optional_major_proposal":null}}\n'
         f"Only populate optional_major_proposal if a major structural layout/tool change is strongly warranted (with title, problem_evidence, proposed_structure, expected_lift, risk_note)."
     )
@@ -911,6 +1021,7 @@ def run_swarm_for_division(div: str, mode: str, no_stagger: bool = False) -> Dic
     candidates_tested = 0
     retry_used = False
     last_pw_errors: List[str] = []
+    best_attempt: Optional[Dict[str, Any]] = None
 
     for cand_idx, cand in enumerate(valid_cands[:2]):
         if cand_idx > 0 and gemini.calls_used >= MAX_GEMINI_CALLS_PER_DIV:
@@ -918,9 +1029,7 @@ def run_swarm_for_division(div: str, mode: str, no_stagger: bool = False) -> Dic
         if cand_idx > 0:
             retry_used = True
         candidates_tested += 1
-        chosen = cand
         cand_exp_id = f"cro_{div.lower()}_{date_tag}_{slot_id}_{(ts + cand_idx) % 10000}" + ("" if cand_idx == 0 else "_r2")
-        exp_id = cand_exp_id
 
         st_s, j_s = api_json(
             f"{CENTRAL_API_BASE}/api/admin/cro/stage",
@@ -931,9 +1040,9 @@ def run_swarm_for_division(div: str, mode: str, no_stagger: bool = False) -> Dic
                 "exp_id": cand_exp_id,
                 "zone_id": chosen_zone,
                 "slot_id": slot_id,
-                "proposed_text": chosen["proposed_text"],
-                "css_preset": chosen["css_preset"],
-                "hypothesis": chosen["hypothesis"],
+                "proposed_text": cand["proposed_text"],
+                "css_preset": cand["css_preset"],
+                "hypothesis": cand["hypothesis"],
                 "is_test": (mode == "dry_run"),
             },
         )
@@ -942,9 +1051,10 @@ def run_swarm_for_division(div: str, mode: str, no_stagger: bool = False) -> Dic
             continue
 
         with tempfile.TemporaryDirectory() as td:
-            pw_cur = capture_and_verify_preview(div, cand_exp_id, slot_id, chosen["proposed_text"], chosen["css_preset"], Path(td))
-            pw = pw_cur
+            pw_cur = capture_and_verify_preview(div, cand_exp_id, slot_id, cand["proposed_text"], cand["css_preset"], Path(td))
             if not pw_cur["ok"]:
+                if not best_attempt:
+                    pw = pw_cur
                 last_pw_errors = list(pw_cur.get("errors") or [])
                 api_json(
                     f"{CENTRAL_API_BASE}/api/admin/cro/rollback",
@@ -954,16 +1064,24 @@ def run_swarm_for_division(div: str, mode: str, no_stagger: bool = False) -> Dic
                 )
                 continue
 
+            slot_diff_note = (
+                f"BEFORE density: default | AFTER density preset: {cand['css_preset']!r}"
+                if slot_id == "density"
+                else f"BEFORE live slot text: {cur_text!r}\nAFTER proposed slot text: {cand['proposed_text']!r}"
+            )
             critic_prompt = (
                 f"You are an adversarial, zero-sycophancy CRO Visual & UX Critic evaluating {div} ({spec['domain']}).\n"
-                f"Target slot: {chosen_zone}/{slot_id}. Hypothesis: {chosen['hypothesis']}\n"
+                f"Target slot: {chosen_zone}/{slot_id}. Hypothesis: {cand['hypothesis']}\n"
+                f"{slot_diff_note}\n"
                 f"You are given 4 live screenshots in order: 1) BEFORE mobile 390x844, 2) AFTER mobile 390x844, 3) BEFORE desktop 1280x800, 4) AFTER desktop 1280x800.\n"
-                f"Score strictly on 100 pts: (1) 3-sec clarity & hook 30pt, (2) mobile readability & above-the-fold balance 25pt, (3) click friction reduction 25pt, (4) brand trust & zero AI feel 20pt.\n"
-                f"Be harsh on the AFTER images (images 2 & 4): reject any clipping, awkward wrapping, verbosity, or weak lift.\n"
+                f"Score BOTH BEFORE (images 1 & 3) and AFTER (images 2 & 4) on the EXACT SAME strict, calibrated 100-pt rubric:\n"
+                f"  (1) 3-sec clarity & hook 30pt, (2) mobile readability & above-the-fold balance 25pt, (3) click friction reduction 25pt, (4) brand trust & zero AI feel 20pt.\n"
+                f"Calibration anchor (CRITICAL — do NOT default baseline_score to 95+): 70-79 = serviceable with friction/verbosity; 80-85 = solid live baseline with clear room for sharper 3-sec punch or cleaner mobile scan; 86-91 = strong high-converting craft; 92-95 = rare near-perfection (reserve >=92 ONLY if virtually unimprovable).\n"
+                f"Judge BEFORE and AFTER symmetrically without status-quo or novelty bias: reject AFTER if it introduces clipping, overflow, awkward extra line wraps, lost trust/action cues, verbosity, or cosmetic-only lift (delta < +3). Approve ONLY when AFTER measurably improves clarity, scannability, or click intent over BEFORE (after_score >= {CRITIC_PASS_SCORE}, delta >= +{CRITIC_MIN_DELTA}, fatal_flaws = []).\n"
                 f"IMPORTANT: `fatal_flaws` MUST ONLY contain severe defects present in the AFTER images (images 2 & 4). NEVER place flaws from the BEFORE/baseline images in `fatal_flaws`. If the AFTER images have no severe defect, return `fatal_flaws: []`.\n"
                 f'Return STRICT JSON: {{"baseline_score":0,"after_score":0,"delta":0,"fatal_flaws":[],"verdict":"APPROVE|REJECT","critique":"short summary"}}'
             )
-            critic_res = gemini.generate_json(
+            cur_critic = gemini.generate_json(
                 critic_prompt,
                 image_paths=[
                     Path(pw_cur["shots"]["before_mobile"]),
@@ -973,16 +1091,39 @@ def run_swarm_for_division(div: str, mode: str, no_stagger: bool = False) -> Dic
                 ],
             )
 
-        if not critic_res:
+        if not cur_critic:
+            if not best_attempt:
+                pw = pw_cur
+            api_json(
+                f"{CENTRAL_API_BASE}/api/admin/cro/rollback",
+                method="POST",
+                bearer=tok,
+                payload={"div_code": div, "exp_id": cand_exp_id, "zone_id": chosen_zone, "reason": "critic_unavailable_cleanup", "is_test": True, "cleanup_staging": True},
+            )
             continue
 
-        after_sc = float(critic_res.get("after_score") or 0)
-        base_sc = float(critic_res.get("baseline_score") or 0)
-        delta = float(critic_res.get("delta") if critic_res.get("delta") is not None else (after_sc - base_sc))
-        flaws = list(critic_res.get("fatal_flaws") or [])
-        critic_pass = (after_sc >= CRITIC_PASS_SCORE) and (delta >= CRITIC_MIN_DELTA) and (len(flaws) == 0) and (str(critic_res.get("verdict") or "").upper() == "APPROVE")
+        cur_after = float(cur_critic.get("after_score") or 0)
+        cur_base = float(cur_critic.get("baseline_score") or 0)
+        cur_delta = round(cur_after - cur_base, 2)
+        cur_flaws = list(cur_critic.get("fatal_flaws") or [])
+        cur_pass = (cur_after >= CRITIC_PASS_SCORE) and (cur_delta >= CRITIC_MIN_DELTA) and (len(cur_flaws) == 0) and (str(cur_critic.get("verdict") or "").upper() == "APPROVE")
 
-        if critic_pass:
+        cand_rank = (1 if cur_pass else 0, 1 if len(cur_flaws) == 0 else 0, cur_after, cur_delta)
+        if best_attempt is None or cand_rank > best_attempt["rank"]:
+            best_attempt = {
+                "rank": cand_rank,
+                "chosen": cand,
+                "exp_id": cand_exp_id,
+                "pw": pw_cur,
+                "critic_res": cur_critic,
+                "after_sc": cur_after,
+                "base_sc": cur_base,
+                "delta": cur_delta,
+                "flaws": cur_flaws,
+                "critic_pass": cur_pass,
+            }
+
+        if cur_pass:
             break
 
         # Clean up rejected candidate staging artifact before optional Candidate #2 retry
@@ -992,6 +1133,17 @@ def run_swarm_for_division(div: str, mode: str, no_stagger: bool = False) -> Dic
             bearer=tok,
             payload={"div_code": div, "exp_id": cand_exp_id, "zone_id": chosen_zone, "reason": "critic_reject_cleanup", "is_test": True, "cleanup_staging": True},
         )
+
+    if best_attempt is not None:
+        chosen = best_attempt["chosen"]
+        exp_id = best_attempt["exp_id"]
+        pw = best_attempt["pw"]
+        critic_res = best_attempt["critic_res"]
+        after_sc = best_attempt["after_sc"]
+        base_sc = best_attempt["base_sc"]
+        delta = best_attempt["delta"]
+        flaws = best_attempt["flaws"]
+        critic_pass = best_attempt["critic_pass"]
 
     if not pw or not pw.get("ok"):
         if mode == "nightly":
@@ -1009,15 +1161,18 @@ def run_swarm_for_division(div: str, mode: str, no_stagger: bool = False) -> Dic
                 bearer=tok,
                 payload={"div_code": div, "exp_id": exp_id, "zone_id": chosen_zone, "reason": "dry_run_cleanup", "is_test": True, "cleanup_staging": True},
             )
+        noop_evt, _ = classify_critic_noop_event(div, chosen_zone, base_sc, after_sc, delta, flaws, candidates_tested)
         return {
             "div": div,
             "mode": "dry_run",
-            "outcome": "DRY_RUN_PASS" if critic_pass else "DRY_RUN_NOOP_CRITIC_REJECT",
+            "outcome": "DRY_RUN_PASS" if critic_pass else ("DRY_RUN_NOOP_HEALTHY" if noop_evt == "homepage_swarm_cro_noop_healthy" else "DRY_RUN_NOOP_CRITIC_REJECT"),
             "zone_id": chosen_zone,
             "slot_id": slot_id,
+            "zone_rotation": {"eligible_ordered": zone_meta.get("eligible_ordered"), "reject_days": zone_meta.get("reject_days")},
             "exp_id": exp_id,
             "current_text": cur_text[:90],
             "proposed_text": chosen["proposed_text"],
+            "valid_candidates_count": len(valid_cands),
             "candidates_tested": candidates_tested,
             "retry_used": retry_used,
             "gemini_calls_used": gemini.calls_used,
@@ -1029,12 +1184,16 @@ def run_swarm_for_division(div: str, mode: str, no_stagger: bool = False) -> Dic
         }
 
     if not critic_pass:
-        record_watchdog_digest(env, div, f"{div} {chosen_zone} 비평가 기준 미달({after_sc:.0f}점, Δ{delta:+.0f}p · 후보 {candidates_tested}건 검수)", is_test=False, event_type="homepage_swarm_cro_fail")
+        noop_evt, noop_summary = classify_critic_noop_event(div, chosen_zone, base_sc, after_sc, delta, flaws, candidates_tested)
+        record_watchdog_digest(env, div, noop_summary, is_test=False, event_type=noop_evt)
         return {
             "div": div,
             "mode": mode,
             "outcome": "NO-OP",
-            "reason": "critic_below_threshold",
+            "reason": "healthy_baseline_preserved" if noop_evt == "homepage_swarm_cro_noop_healthy" else "critic_below_threshold",
+            "event_type": noop_evt,
+            "zone_id": chosen_zone,
+            "zone_rotation": {"eligible_ordered": zone_meta.get("eligible_ordered"), "reject_days": zone_meta.get("reject_days")},
             "candidates_tested": candidates_tested,
             "retry_used": retry_used,
             "critic": {"baseline": base_sc, "after": after_sc, "delta": delta, "flaws": flaws},
