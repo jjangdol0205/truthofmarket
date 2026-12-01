@@ -195,6 +195,16 @@ jobs:
           X_API_SECRET_GBA: ${{ secrets.X_API_SECRET_GBA }}
           X_ACCESS_TOKEN_GBA: ${{ secrets.X_ACCESS_TOKEN_GBA }}
           X_ACCESS_SECRET_GBA: ${{ secrets.X_ACCESS_SECRET_GBA }}
+          WATCHDOG_ADMIN_TOKEN: ${{ secrets.WATCHDOG_ADMIN_TOKEN }}
+          X_OAUTH2_CLIENT_ID_TOM: ${{ secrets.X_OAUTH2_CLIENT_ID_TOM }}
+          X_OAUTH2_CLIENT_SECRET_TOM: ${{ secrets.X_OAUTH2_CLIENT_SECRET_TOM }}
+          X_OAUTH2_REFRESH_TOKEN_TOM: ${{ secrets.X_OAUTH2_REFRESH_TOKEN_TOM }}
+          X_OAUTH2_CLIENT_ID_KFG: ${{ secrets.X_OAUTH2_CLIENT_ID_KFG }}
+          X_OAUTH2_CLIENT_SECRET_KFG: ${{ secrets.X_OAUTH2_CLIENT_SECRET_KFG }}
+          X_OAUTH2_REFRESH_TOKEN_KFG: ${{ secrets.X_OAUTH2_REFRESH_TOKEN_KFG }}
+          X_OAUTH2_CLIENT_ID_GBA: ${{ secrets.X_OAUTH2_CLIENT_ID_GBA }}
+          X_OAUTH2_CLIENT_SECRET_GBA: ${{ secrets.X_OAUTH2_CLIENT_SECRET_GBA }}
+          X_OAUTH2_REFRESH_TOKEN_GBA: ${{ secrets.X_OAUTH2_REFRESH_TOKEN_GBA }}
         run: |
           DOW=$(TZ=Asia/Seoul date +%u)
           # Run SEO + Carousel + Pinterest v5 + Bluesky/X Free API (all fail-open if secrets unset)
@@ -285,7 +295,7 @@ jobs:
         run: |
           git config user.name "DreamCompany Cloud Bot"
           git config user.email "hello@truthofmarket.com"
-          git add data/promo_history.json data/message_matrix_5div.json data/flow_vault_manifest.json data/flow_clip_lru_state.json data/written_promo_ledger.json data/pinterest_publish_ledger.json data/indexnow_config.json data/promo_learning_snapshot.json data/topic_hook_weights.json data/swarm_promo_experiments.json data/brand_series_signatures.json insights/ sitemap.xml rss.xml || true
+          git add data/promo_history.json data/message_matrix_5div.json data/flow_vault_manifest.json data/flow_clip_lru_state.json data/written_promo_ledger.json data/pinterest_publish_ledger.json data/social_bsky_x_publish_ledger.json data/indexnow_config.json data/promo_learning_snapshot.json data/topic_hook_weights.json data/swarm_promo_experiments.json data/brand_series_signatures.json insights/ sitemap.xml rss.xml || true
           if ! git diff --cached --quiet; then
             git commit -m "chore(cloud-promo): update nonstop promo state, weights & flow_vault [skip ci]"
             git pull --rebase --autostash origin main || true
