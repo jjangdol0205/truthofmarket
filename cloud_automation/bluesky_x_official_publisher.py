@@ -79,6 +79,8 @@ BLUESKY_PDS_BASE = "https://bsky.social"
 BLUESKY_CREATE_SESSION_URL = f"{BLUESKY_PDS_BASE}/xrpc/com.atproto.server.createSession"
 BLUESKY_CREATE_RECORD_URL = f"{BLUESKY_PDS_BASE}/xrpc/com.atproto.repo.createRecord"
 X_API_V2_TWEETS_URL = "https://api.x.com/2/tweets"
+X_OAUTH2_TOKEN_URL = "https://api.x.com/2/oauth2/token"
+HQ_OAUTH_VAULT_URL = "https://api.truthofmarket.com/api/admin/oauth-tokens"
 
 MAX_POSTS_PER_DIV_PER_PLATFORM_PER_DAY = 1
 COOLDOWN_HOURS_ON_429_403 = 24
@@ -270,6 +272,94 @@ def build_x_oauth1_header(
 
     header_parts = [f'{_rfc5849_encode(k)}="{_rfc5849_encode(v)}"' for k, v in sorted(oauth_params.items())]
     return "OAuth " + ", ".join(header_parts)
+
+
+def fetch_d1_oauth2_refresh_token(div: str, provider: str = "x_oauth2") -> Optional[str]:
+    """Reads encrypted X OAuth 2.0 refresh token from HQ D1 vault (Fail-Open on missing admin token/error)."""
+    div_u = str(div or "").upper().strip()
+    admin_tok = os.getenv("WATCHDOG_ADMIN_TOKEN", "").strip()
+    if not admin_tok or div_u not in ALLOWED_GLOBAL_SOCIAL_DIVS:
+        return None
+    qs = urllib.parse.urlencode({"provider": provider, "div": div_u})
+    req = urllib.request.Request(
+        f"{HQ_OAUTH_VAULT_URL}?{qs}",
+        headers={
+            "Authorization": f"Bearer {admin_tok}",
+            "User-Agent": "DreamCompany-XOfficialV2/1.0",
+        },
+        method="GET",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            data = json.loads(r.read().decode("utf-8", errors="replace"))
+        if data.get("ok") and data.get("has_token") and data.get("refresh_token"):
+            tok = str(data["refresh_token"]).strip()
+            return tok or None
+    except Exception as exc:
+        print(f"[X_OAUTH2_VAULT_GET_WARN] div={div_u} err={type(exc).__name__}", file=sys.stderr, flush=True)
+    return None
+
+
+def store_d1_oauth2_refresh_token(
+    div: str,
+    refresh_token: str,
+    provider: str = "x_oauth2",
+    note: str = "x_oauth2_post_rotation",
+) -> Tuple[bool, str]:
+    """Persists rotated one-time X OAuth 2.0 refresh token to encrypted HQ D1 vault (NEVER logs raw token)."""
+    div_u = str(div or "").upper().strip()
+    admin_tok = os.getenv("WATCHDOG_ADMIN_TOKEN", "").strip()
+    rt_clean = str(refresh_token or "").strip()
+    if not admin_tok or div_u not in ALLOWED_GLOBAL_SOCIAL_DIVS or not rt_clean:
+        return False, "vault_store_skipped_missing_admin_or_div"
+    payload = json.dumps({
+        "provider": provider,
+        "div_code": div_u,
+        "refresh_token": rt_clean,
+        "note": note,
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        HQ_OAUTH_VAULT_URL,
+        data=payload,
+        headers={
+            "Authorization": f"Bearer {admin_tok}",
+            "Content-Type": "application/json",
+            "User-Agent": "DreamCompany-XOfficialV2/1.0",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            data = json.loads(r.read().decode("utf-8", errors="replace"))
+        if data.get("ok") and data.get("stored"):
+            return True, f"stored_rotation_{data.get('rotation_count', '?')}"
+        print(f"[X_OAUTH2_VAULT_STORE_WARN] div={div_u} status=not_stored", file=sys.stderr, flush=True)
+        return False, "vault_response_not_stored"
+    except Exception as exc:
+        print(f"[X_OAUTH2_VAULT_STORE_WARN] div={div_u} err={type(exc).__name__}", file=sys.stderr, flush=True)
+        return False, f"vault_store_err:{type(exc).__name__}"
+
+
+def refresh_x_oauth2_access_token(client_id: str, client_secret: str, refresh_token: str) -> Dict[str, Any]:
+    """Exchanges an X OAuth 2.0 refresh token for a fresh access_token + rotated refresh_token (stdlib only)."""
+    basic = base64.b64encode(f"{client_id}:{client_secret}".encode("utf-8")).decode("ascii")
+    body = urllib.parse.urlencode({
+        "grant_type": "refresh_token",
+        "refresh_token": refresh_token,
+        "client_id": client_id,
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        X_OAUTH2_TOKEN_URL,
+        data=body,
+        headers={
+            "Authorization": f"Basic {basic}",
+            "Content-Type": "application/x-www-form-urlencoded",
+            "User-Agent": "DreamCompany-XOfficialV2/1.0",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        return json.loads(resp.read().decode("utf-8", errors="replace"))
 
 
 # ==============================================================================
@@ -517,10 +607,52 @@ def publish_x_post(
     api_secret = (os.getenv(f"X_API_SECRET_{div_u}", "") or os.getenv("X_API_SECRET", "")).strip()
     access_token = os.getenv(f"X_ACCESS_TOKEN_{div_u}", "").strip()
     access_secret = os.getenv(f"X_ACCESS_SECRET_{div_u}", "").strip()
-    if not (api_key and api_secret and access_token and access_secret):
-        return {"ok": True, "skipped": "awaiting_official_x_oauth1_secrets", "division": div_u, "platform": "x"}
 
-    auth_header = build_x_oauth1_header("POST", X_API_V2_TWEETS_URL, api_key, api_secret, access_token, access_secret)
+    auth_mode = ""
+    auth_header = ""
+    rotation_status = ""
+
+    # Priority 1: OAuth 1.0a (preserves existing TOM flow 100% untouched)
+    if api_key and api_secret and access_token and access_secret:
+        auth_mode = "oauth1a"
+        auth_header = build_x_oauth1_header("POST", X_API_V2_TWEETS_URL, api_key, api_secret, access_token, access_secret)
+    else:
+        # Priority 2: OAuth 2.0 with encrypted D1 refresh-token rotation (GBA & future KFG)
+        oauth2_cid = os.getenv(f"X_OAUTH2_CLIENT_ID_{div_u}", "").strip()
+        oauth2_csec = os.getenv(f"X_OAUTH2_CLIENT_SECRET_{div_u}", "").strip()
+        if not (oauth2_cid and oauth2_csec):
+            return {"ok": True, "skipped": "awaiting_official_x_oauth_secrets", "division": div_u, "platform": "x"}
+
+        d1_rt = fetch_d1_oauth2_refresh_token(div_u)
+        env_rt = os.getenv(f"X_OAUTH2_REFRESH_TOKEN_{div_u}", "").strip()
+        use_rt = d1_rt or env_rt
+        if not use_rt:
+            return {"ok": True, "skipped": "awaiting_official_x_oauth2_refresh_token", "division": div_u, "platform": "x"}
+
+        try:
+            tok_resp = refresh_x_oauth2_access_token(oauth2_cid, oauth2_csec, use_rt)
+        except urllib.error.HTTPError as e:
+            err_txt = e.read().decode("utf-8", errors="replace")[:200]
+            if int(e.code) in (403, 429):
+                until = set_cooldown_24h(ledger, div_u, "x", f"OAUTH2_HTTP_{e.code}:{err_txt}", now_kst=now_kst)
+                save_social_ledger(ledger, ledger_path)
+                return {"ok": True, "skipped": f"cooldown_triggered_oauth2_http_{e.code}_until:{until}", "division": div_u, "platform": "x"}
+            return {"ok": False, "auth_mode": "oauth2_bearer", "http_error": int(e.code), "body": err_txt, "division": div_u, "platform": "x"}
+        except Exception as exc:
+            return {"ok": False, "auth_mode": "oauth2_bearer", "error": f"{type(exc).__name__}: {str(exc)[:180]}", "division": div_u, "platform": "x"}
+
+        # CRITICAL: Persist rotated one-time refresh_token to encrypted D1 BEFORE tweeting!
+        new_rt = str(tok_resp.get("refresh_token") or "").strip()
+        if new_rt:
+            stored_ok, stored_msg = store_d1_oauth2_refresh_token(div_u, new_rt, note="x_oauth2_post_rotation")
+            rotation_status = stored_msg if stored_ok else f"warn:{stored_msg}"
+
+        bearer = str(tok_resp.get("access_token") or "").strip()
+        if not bearer:
+            return {"ok": False, "auth_mode": "oauth2_bearer", "error": "x_oauth2_missing_access_token", "rotation_status": rotation_status, "division": div_u, "platform": "x"}
+        auth_mode = "oauth2_bearer"
+        auth_header = f"Bearer {bearer}"
+
     req = urllib.request.Request(
         X_API_V2_TWEETS_URL,
         data=json.dumps({"text": spec["text"]}, ensure_ascii=False).encode("utf-8"),
@@ -538,6 +670,7 @@ def publish_x_post(
         ledger.setdefault("posts", []).append({
             "division": div_u,
             "platform": "x",
+            "auth_mode": auth_mode,
             "date": date_str,
             "topic_id": spec["topic_id"],
             "tweet_id": tweet_id,
@@ -547,16 +680,36 @@ def publish_x_post(
         })
         ledger["posts"] = ledger["posts"][-300:]
         save_social_ledger(ledger, ledger_path)
-        return {"ok": True, "status": "published_live", "division": div_u, "platform": "x", "tweet_id": tweet_id, "link": spec["link"]}
+        out_res: Dict[str, Any] = {
+            "ok": True,
+            "status": "published_live",
+            "auth_mode": auth_mode,
+            "division": div_u,
+            "platform": "x",
+            "tweet_id": tweet_id,
+            "link": spec["link"],
+        }
+        if rotation_status:
+            out_res["rotation_status"] = rotation_status
+        return out_res
     except urllib.error.HTTPError as e:
         err_txt = e.read().decode("utf-8", errors="replace")[:200]
         if int(e.code) in (403, 429):
             until = set_cooldown_24h(ledger, div_u, "x", f"HTTP_{e.code}:{err_txt}", now_kst=now_kst)
             save_social_ledger(ledger, ledger_path)
-            return {"ok": True, "skipped": f"cooldown_triggered_http_{e.code}_until:{until}", "division": div_u, "platform": "x"}
-        return {"ok": False, "http_error": int(e.code), "body": err_txt, "division": div_u, "platform": "x"}
+            res_cd: Dict[str, Any] = {
+                "ok": True,
+                "skipped": f"cooldown_triggered_http_{e.code}_until:{until}",
+                "auth_mode": auth_mode,
+                "division": div_u,
+                "platform": "x",
+            }
+            if rotation_status:
+                res_cd["rotation_status"] = rotation_status
+            return res_cd
+        return {"ok": False, "auth_mode": auth_mode, "rotation_status": rotation_status, "http_error": int(e.code), "body": err_txt, "division": div_u, "platform": "x"}
     except Exception as exc:
-        return {"ok": False, "error": f"{type(exc).__name__}: {str(exc)[:180]}", "division": div_u, "platform": "x"}
+        return {"ok": False, "auth_mode": auth_mode, "rotation_status": rotation_status, "error": f"{type(exc).__name__}: {str(exc)[:180]}", "division": div_u, "platform": "x"}
 
 
 def run_global_3div_social_batch(
