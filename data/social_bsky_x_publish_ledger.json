@@ -1,0 +1,37 @@
+{
+  "schema_version": "bsky-x-ledger-v1",
+  "posts": [
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "date": "2026-12-03",
+      "topic_id": "TOM_DEC_TAXLOS_BALANCE",
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n3pc3aqrbh2t",
+      "link": "https://truthofmarket.com/go/bsky",
+      "status": "published_live",
+      "published_at_kst": "2026-12-03T02:31:13.257078+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "date": "2026-12-03",
+      "topic_id": "KFG_DEC_HOLIDAY_BEDTIME",
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n3pc3bpthf26",
+      "link": "https://kisfitglobal.com/go/bsky",
+      "status": "published_live",
+      "published_at_kst": "2026-12-03T02:31:14.285282+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "date": "2026-12-03",
+      "topic_id": "GBA_DEC_CRASH_RESILIENCE",
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n3pc3ci4nn2p",
+      "link": "https://getbreakai.com/go/bsky",
+      "status": "published_live",
+      "published_at_kst": "2026-12-03T02:31:15.078071+09:00"
+    }
+  ],
+  "cooldowns": {},
+  "updated_at_kst": "2026-12-03 02:31:15 KST"
+}
