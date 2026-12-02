@@ -1,0 +1,15 @@
+{
+  "schema_version": "flow-lru-v1",
+  "divisions": {
+    "KFK": {
+      "recent_queue": [
+        "KFK_kfk_01_doorframe"
+      ],
+      "use_counts": {
+        "KFK_kfk_01_doorframe": 1
+      },
+      "last_episode_key": "KFK_2026-12-02_SLOT_B_KFK_S1_SELF"
+    }
+  },
+  "updated_at_kst": "2026-12-02 17:14:25 KST"
+}
