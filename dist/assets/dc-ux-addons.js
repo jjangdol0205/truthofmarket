@@ -76,42 +76,40 @@
     var st = document.createElement('style');
     st.id = 'dcUxAddonsStyle';
     st.textContent =
-      '.dc-pill-bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%) translateY(120px);z-index:8800;display:flex;align-items:center;justify-content:center;gap:8px;padding:7px 9px;border-radius:999px;background:rgba(15,44,34,0.96);color:#FAF7F2;box-shadow:0 2px 6px rgba(15,44,34,0.14),0 12px 32px rgba(15,44,34,0.24);border:1px solid rgba(250,247,242,0.18);transition-property:transform,opacity;transition-duration:220ms;transition-timing-function:cubic-bezier(0.22,1,0.36,1);opacity:0;pointer-events:none;max-width:calc(100vw - 20px);box-sizing:border-box;}' +
+      '.dc-pill-bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%) translateY(120px);z-index:8800;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;background:rgba(15,44,34,0.96);color:#FAF7F2;box-shadow:0 12px 32px rgba(15,44,34,0.28);border:1px solid rgba(250,247,242,0.22);transition:transform 0.28s ease,opacity 0.28s ease;opacity:0;pointer-events:none;max-width:calc(100vw - 24px);}' +
       '.dc-pill-bar.is-visible{transform:translateX(-50%) translateY(0);opacity:1;pointer-events:auto;}' +
-      '.dc-pill-btn{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;min-height:44px;padding:10px 16px;border-radius:999px;font-weight:700;font-size:0.875rem;line-height:1.25;text-decoration:none;cursor:pointer;border:none;font-family:inherit;transition-property:transform,background-color,border-color,opacity;transition-duration:180ms;transition-timing-function:cubic-bezier(0.22,1,0.36,1);}' +
-      '.dc-pill-btn:active{transform:scale(0.97);}' +
+      '.dc-pill-btn{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:9px 15px;border-radius:999px;font-weight:700;font-size:0.86rem;text-decoration:none;cursor:pointer;border:none;font-family:inherit;}' +
       '.dc-pill-primary{background:#FAF7F2;color:#0F2C22;}' +
-      '.dc-pill-secondary{background:transparent;color:#ECFDF5;border:1px solid rgba(236,253,245,0.42);}' +
-      '.dc-pill-bar.is-hero{left:12px;right:12px;bottom:68px;width:calc(100vw - 24px);max-width:560px;margin:0 auto;transform:translateY(120px);padding:8px;border-radius:16px;gap:8px;justify-content:space-between;}' +
+      '.dc-pill-secondary{background:transparent;color:#ECFDF5;border:1px solid rgba(236,253,245,0.45);}' +
+      '.dc-pill-bar.is-hero{left:auto;right:16px;bottom:72px;transform:translateY(120px);padding:8px 12px;}' +
       '.dc-pill-bar.is-hero.is-visible{transform:translateY(0);}' +
-      '.dc-pill-bar.is-hero .dc-pill-btn{flex:1 1 0;min-width:0;font-size:20px;padding:12px 10px;min-height:56px;border-radius:10px;line-height:1.2;text-align:center;}' +
-      '.dc-addon-box{background:#FFFFFF;border:1px solid rgba(15,23,42,0.1);border-radius:16px;padding:20px;margin:22px 0;color:#111827;text-align:left;box-shadow:0 1px 2px rgba(15,44,34,0.03),0 8px 24px rgba(15,44,34,0.05);}' +
+      '.dc-pill-bar.is-hero .dc-pill-btn{font-size:1rem;padding:10px 16px;min-height:46px;}' +
+      '.dc-addon-box{background:#FFFFFF;border:1px solid #E5E0D5;border-radius:14px;padding:20px;margin:20px 0;color:#111827;text-align:left;}' +
       '.dc-addon-box.is-opening{margin-top:30px;background:#FFFEFC;}' +
-      '.dc-addon-kicker{font-size:0.875rem;font-weight:700;letter-spacing:0.03em;color:#0F2C22;margin-bottom:6px;}' +
-      '.dc-addon-title{font-size:1.125rem;font-weight:800;color:#0F2C22;margin:0 0 14px;line-height:1.4;text-wrap:balance;}' +
+      '.dc-addon-kicker{font-size:0.74rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#0F2C22;margin-bottom:6px;}' +
+      '.dc-addon-title{font-size:1.08rem;font-weight:800;color:#0F2C22;margin:0 0 12px;line-height:1.4;}' +
       '.dc-deliv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;}' +
-      '.dc-deliv-card{background:#FAF7F2;border:1px solid rgba(44,39,36,0.1);border-radius:10px;padding:14px 16px;}' +
-      '.dc-deliv-num{display:inline-block;font-size:0.875rem;font-weight:700;color:#0F2C22;background:#DCFCE7;padding:3px 10px;border-radius:999px;margin-bottom:8px;font-variant-numeric:tabular-nums;}' +
-      '.dc-deliv-h{font-size:1rem;font-weight:700;color:#111827;margin:0 0 6px;line-height:1.45;text-wrap:balance;}' +
-      '.dc-deliv-p{font-size:0.9375rem;color:#4B5563;margin:0;line-height:1.62;text-wrap:pretty;}' +
-      '.dc-faq-wrap{margin-top:18px;padding-top:16px;border-top:1px solid rgba(44,39,36,0.1);}' +
-      '.dc-faq-item{border-top:1px solid rgba(44,39,36,0.08);padding:10px 0;}' +
+      '.dc-deliv-card{background:#FAF7F2;border:1px solid #E5E0D5;border-radius:10px;padding:13px 14px;}' +
+      '.dc-deliv-num{display:inline-block;font-size:0.74rem;font-weight:800;color:#0F2C22;background:#DCFCE7;padding:2px 8px;border-radius:999px;margin-bottom:6px;}' +
+      '.dc-deliv-h{font-size:0.93rem;font-weight:800;color:#111827;margin:0 0 4px;line-height:1.4;}' +
+      '.dc-deliv-p{font-size:0.84rem;color:#4B5563;margin:0;line-height:1.55;}' +
+      '.dc-faq-wrap{margin-top:18px;padding-top:16px;border-top:1px solid #ECE7DC;}' +
+      '.dc-faq-item{border-top:1px solid #ECE7DC;padding:10px 0;}' +
       '.dc-faq-item:first-of-type{border-top:none;padding-top:2px;}' +
-      '.dc-faq-item summary{cursor:pointer;font-weight:700;font-size:1rem;min-height:44px;color:#0F2C22;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;}' +
+      '.dc-faq-item summary{cursor:pointer;font-weight:700;font-size:0.92rem;color:#0F2C22;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;}' +
       '.dc-faq-item summary::-webkit-details-marker{display:none;}' +
-      '.dc-faq-item summary::after{content:"+";font-weight:800;font-size:1.125rem;color:#0F2C22;flex-shrink:0;}' +
+      '.dc-faq-item summary::after{content:"+";font-weight:800;font-size:1.1rem;color:#0F2C22;flex-shrink:0;}' +
       '.dc-faq-item[open] summary::after{content:"-";}' +
-      '.dc-faq-a{font-size:0.9375rem;color:#374151;margin:8px 0 4px;line-height:1.68;text-wrap:pretty;}' +
-      '.dc-policy-box{margin-top:14px;padding:14px 16px;border-radius:10px;background:#F8FAFC;border:1px solid rgba(15,23,42,0.09);font-size:0.875rem;color:#334155;line-height:1.65;text-wrap:pretty;}' +
+      '.dc-faq-a{font-size:0.86rem;color:#374151;margin:8px 0 2px;line-height:1.65;}' +
+      '.dc-policy-box{margin-top:14px;padding:12px 14px;border-radius:10px;background:#F8FAFC;border:1px solid #E2E8F0;font-size:0.82rem;color:#334155;line-height:1.6;}' +
       '.dc-review-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px;}' +
-      '.dc-review-card{background:#FAF7F2;border:1px solid rgba(44,39,36,0.1);border-radius:10px;padding:14px;font-size:0.9375rem;color:#1F2937;line-height:1.6;}' +
-      '.dc-vault-ribbon{background:#FEF3C7;border:1px solid #F59E0B;color:#78350F;border-radius:10px;padding:10px 14px;font-size:0.875rem;font-weight:700;margin-bottom:14px;display:flex;align-items:center;justify-content:center;text-align:center;}' +
-      '.dc-stage3-badge{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;font-size:0.875rem;font-weight:700;border:1.5px solid currentColor;margin:8px 0 6px;line-height:1.35;}' +
+      '.dc-review-card{background:#FAF7F2;border:1px solid #E5E0D5;border-radius:10px;padding:12px;font-size:0.86rem;color:#1F2937;}' +
+      '.dc-vault-ribbon{background:#FEF3C7;border:1px solid #F59E0B;color:#78350F;border-radius:8px;padding:8px 14px;font-size:0.82rem;font-weight:700;margin-bottom:14px;display:flex;align-items:center;justify-content:center;text-align:center;}' +
+      '.dc-stage3-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;font-size:0.84rem;font-weight:800;border:1.5px solid currentColor;margin:8px 0 6px;line-height:1.35;}' +
       '.dc-stage3-green{color:#065F46;background:#ECFDF5;}' +
       '.dc-stage3-amber{color:#92400E;background:#FFFBEB;}' +
       '.dc-stage3-terra{color:#9A3412;background:#FFF7ED;}' +
-      '@media(max-width:560px){.dc-pill-bar{gap:6px;padding:6px 8px;}.dc-pill-btn{font-size:0.875rem;padding:10px 13px;min-height:44px;}.dc-pill-bar.is-hero .dc-pill-btn{font-size:20px;padding:12px 8px;min-height:56px;}.dc-addon-box{padding:16px 15px;}}' +
-      '@media(prefers-reduced-motion:reduce){.dc-pill-bar,.dc-pill-btn{transition-duration:0.01ms !important;}}';
+      '@media(max-width:560px){.dc-pill-btn{font-size:0.78rem;padding:8px 12px;}.dc-addon-box{padding:15px 14px;}}';
     document.head.appendChild(st);
   }
 
@@ -123,39 +121,39 @@
     if (document.getElementById('dcFloatingPillBar')) return;
     var cfgMap = {
       TOM: {
-        pLabel: 'SMH F&G Gauge',
+        pLabel: 'SMH Fear & Greed Gauge',
         pHref: '/smh-fear-greed?utm_source=floating_pill&utm_medium=web',
-        sLabel: '2p Sample PDF',
+        sLabel: 'Free 2p Sample PDF',
         sHref: '/assets/downloads/tom_sample_2p.pdf',
         sBlank: true
       },
       KFG: {
-        pLabel: 'Free CDC Check',
+        pLabel: 'Free 60s US CDC Check',
         pHref: '#top',
         pScroll: true,
-        sLabel: '2p Sample PDF',
+        sLabel: 'Free 2p Sample PDF',
         sHref: '/assets/downloads/kfg_sample_2p.pdf',
         sBlank: true
       },
       GBA: {
-        pLabel: 'SMH\u6050\u6016\u6307\u6570',
+        pLabel: 'SMH恐怖と強欲指数',
         pHref: '/jp/smh-fear-greed?utm_source=floating_pill&utm_medium=web',
-        sLabel: '\u7121\u65992p PDF',
+        sLabel: '無料2pサンプルPDF',
         sHref: '/jp/downloads/gba_jp_sample_2p.pdf',
         sBlank: true
       },
       HERO: {
-        pLabel: '\ubc31\uc6b4\ud638 \ub178\ub798 \ub4e3\uae30',
+        pLabel: '🎵 \ubc31\uc6b4\ud638 6\uace1 \ubb34\ub8cc \ub4e3\uae30',
         pHref: '/stream',
-        sLabel: '\uc544\uce68 \uc548\ubd80 \uaf43\uce74\ub4dc',
+        sLabel: '💐 \uce74\ud1a1 \ubb34\ub8cc \uc548\ubd80\uce74\ub4dc',
         sHref: '/vip',
         sBlank: false
       },
       KFK: {
-        pLabel: '1\ubd84 \ubb34\ub8cc \uc9c4\ub2e8',
+        pLabel: '\uac00\uc785 \uc5c6\ub294 60\ucd08 \ubb34\ub8cc \uc9c4\ub2e8',
         pHref: '#top',
         pScroll: true,
-        sLabel: '2p \uc0d8\ud50c PDF',
+        sLabel: '2p \ubb34\ub8cc \uc0d8\ud50c PDF',
         sHref: '/assets/downloads/kfk_sample_2p.pdf',
         sBlank: true
       }
@@ -193,12 +191,10 @@
       if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return true;
       var vh = window.innerHeight || 800;
       var sel = DIV === 'HERO'
-        ? 'footer, .whop-checkout-button, [data-play-episode], [data-play-flagship-ep1], [data-play-flagship-ep2], #btn-studio-stage-play, .baek-studio-big-play-btn, #sticky-radio-player.is-playing, .senior-btn'
-        : (DIV === 'TOM'
-            ? 'footer, #pricing .whop-checkout-button, #pricing [data-tom-paid-plan], #pricing a[href*="whop.com/checkout"]'
-            : 'footer, .whop-checkout-button, [data-tom-paid-plan], #btn-one-tap-premium-suite, #btn-one-tap-six-month-pass, a[href*="latpeed.com"], a[href*="buy.polar.sh"], a[href*="whop.com/checkout"], #sticky-radio-player.is-playing');
+        ? 'footer, .whop-checkout-button, [data-play-episode], [data-play-flagship-ep1], #btn-studio-stage-play, .baek-studio-big-play-btn, #sticky-radio-player.is-playing, .senior-btn'
+        : 'footer, .whop-checkout-button, [data-tom-paid-plan], #btn-one-tap-premium-suite, #btn-one-tap-six-month-pass, a[href*="latpeed.com"], a[href*="buy.polar.sh"], a[href*="whop.com/checkout"], #sticky-radio-player.is-playing';
       var nodes = document.querySelectorAll(sel);
-      var safeZone = DIV === 'HERO' ? 168 : (DIV === 'TOM' ? 60 : 88);
+      var safeZone = DIV === 'HERO' ? 168 : 96;
       for (var i = 0; i < nodes.length; i++) {
         var el = nodes[i];
         if (!el || el.offsetParent === null) continue;
@@ -212,8 +208,7 @@
 
     function updateBarVisibility() {
       var y = window.pageYOffset || document.documentElement.scrollTop || 0;
-      var threshold = DIV === 'TOM' ? 320 : 360;
-      var show = y >= threshold && !isAnyObstructedElementInView();
+      var show = y > 360 && !isAnyObstructedElementInView();
       bar.classList.toggle('is-visible', show);
     }
 
@@ -607,7 +602,7 @@
     try {
       var base = String(rawUrl || (window.location ? (window.location.origin + window.location.pathname) : '')).trim();
       var u = new URL(base);
-      ['internal_check', 'owner_device', 'internal_test', 'smoke_test', 'nocache', 'utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) {
+      ['internal_check', 'owner_device', 'internal_test', 'smoke_test', 'nocache'].forEach(function (k) {
         u.searchParams.delete(k);
       });
       if (extraParams && typeof extraParams === 'object') {
@@ -629,8 +624,9 @@
           }
         }
       } catch (_v) {}
-      var shortRef = String(vid || '').replace(/[^a-zA-Z0-9]/g, '').slice(-8);
-      if (shortRef) u.searchParams.set('ref', shortRef);
+      if (vid) u.searchParams.set('ref', vid);
+      if (!u.searchParams.get('utm_source')) u.searchParams.set('utm_source', 'referral');
+      if (!u.searchParams.get('utm_medium')) u.searchParams.set('utm_medium', 'share');
       return u.toString();
     } catch (_e) {
       return String(rawUrl || '');
@@ -645,54 +641,54 @@
     var SHARE_CFG = {
       TOM: {
         anchors: ['#pwScreen3', '#smhFgApp .fg-hero-card'],
-        title: 'Share This Check with Family',
-        sub: 'Send a clean link to your spouse or a friend (no signup needed).',
-        btn: 'Share with Family',
-        copied: 'Link copied. Paste it into a text or email anytime.',
+        title: "Share Today's SMH Fear & Greed Snapshot Card",
+        sub: 'Send a clean 1-tap snapshot link to your spouse or family (zero login wall).',
+        btn: 'Share Snapshot Card',
+        copied: 'Snapshot referral link copied! Share via text or email.',
         url: 'https://truthofmarket.com/smh-fear-greed',
-        shareTitle: 'Truth of Market — 1-Minute Retirement Crash Check',
-        shareText: 'Found a simple 1-minute retirement crash check — thought you might like seeing how our numbers hold up.'
+        shareTitle: 'SMH Fear & Greed Snapshot | Truth of Market',
+        shareText: 'Check today\'s live SMH Semiconductor Fear & Greed Index and 24-month Treasury crash study:'
       },
       KFG: {
         anchors: ['#kfg-screen-3-result', '#kfg-result-screen', '#kfg-partial-baseline-summary'],
-        title: 'Send to Your Partner',
-        sub: 'Share this quick US CDC height check link with your partner or family.',
-        btn: 'Share with Partner',
-        copied: 'Link copied. Ready to paste in a text.',
+        title: 'Share Result Card with Partner',
+        sub: 'Send our US CDC height percentile & bone-age summary link to your co-parent in 1 tap.',
+        btn: 'Share Result Card with Partner',
+        copied: 'Partner Share Link Copied \u2713',
         url: 'https://kisfitglobal.com/',
-        shareTitle: "KISFIT — Check Your Child's Growth Curve in 1 Minute",
-        shareText: "Just checked our child's height curve on this free 1-minute CDC chart — thought we could look at it together."
+        shareTitle: 'US CDC Bone-Age & Adult Height Check | KISFIT Studio',
+        shareText: 'Let\'s review our child\'s US CDC height percentile and growth window together:'
       },
       GBA: {
         anchors: ['#pwFreeBaselineSummaryJp', '#smhFgApp .fg-hero-card', '#gbaMorningClubJp'],
-        title: '\u3054\u5bb6\u65cf\u3084\u3054\u53cb\u4eba\u306b\u5171\u6709\u3059\u308b',
-        sub: 'LINE\u3084\u30e1\u30fc\u30eb\u3067\u305d\u306e\u307e\u307e\u9001\u308c\u307e\u3059\uff08\u767b\u9332\u4e0d\u8981\uff09\u3002',
-        btn: '\u30ea\u30f3\u30af\u3092\u5171\u6709\u3059\u308b',
-        copied: '\u30ea\u30f3\u30af\u3092\u30b3\u30d4\u30fc\u3057\u307e\u3057\u305f\u3002LINE\u3084\u30e1\u30fc\u30eb\u306b\u305d\u306e\u307e\u307e\u8cbc\u308c\u307e\u3059\u3002',
+        title: '\u672c\u65e5\u306eSMH\u6050\u6016\u6307\u6570\u30b9\u30ca\u30c3\u30d7\u30b7\u30e7\u30c3\u30c8\u3092\u5171\u6709',
+        sub: 'LINE\u3084\u30e1\u30fc\u30eb\u3067\u3054\u5bb6\u65cf\u306b1\u30bf\u30c3\u30d7\u5171\u6709\u3067\u304d\u307e\u3059\uff08\u767b\u9332\u4e0d\u8981\uff09\u3002',
+        btn: 'SMH\u6050\u6016\u6307\u6570\u30ab\u30fc\u30c9\u3092\u5171\u6709',
+        copied: '\u5171\u6709\u30ea\u30f3\u30af\u3092\u30b3\u30d4\u30fc\u3057\u307e\u3057\u305f\uff01LINE\u3084\u30e1\u30fc\u30eb\u306b\u8cbc\u308a\u4ed8\u3051\u3066\u9001\u308c\u307e\u3059\u3002',
         url: 'https://getbreakai.com/jp/smh-fear-greed',
-        shareTitle: 'GetBreakAI\uff5c\u65b0NISA\u30fb\u8001\u5f8c\u8cc7\u91d1\u306e\u66b4\u843d\u8010\u6027\u30921\u5206\u3067\u7121\u6599\u78ba\u8a8d',
-        shareText: '\u65b0NISA\u306e\u66b4\u843d\u30b7\u30df\u30e5\u30ec\u30fc\u30b7\u30e7\u30f3\u30011\u5206\u3067\u7121\u6599\u3067\u898b\u3089\u308c\u305f\u304b\u3089\u5171\u6709\u3059\u308b\u306d\u3002\u6642\u9593\u3042\u308b\u3068\u304d\u306b\u898b\u3066\u307f\u3066\u3002'
+        shareTitle: '\u7c73\u56fd\u534a\u5c0e\u4f53SMH \u6050\u6016\u3068\u5f37\u6b32\u6307\u6570 | GetBreakAI',
+        shareText: '\u672c\u65e5\u306eSMH\u6050\u6016\u6307\u6570\u3068\u65b0NISA 25\u5e74\u7d71\u8a08\u3092\u3054\u78ba\u8a8d\u304f\u3060\u3055\u3044\uff1a'
       },
       HERO: {
         anchors: ['#hero-radio-section', '#main-content .highlight-card', '#main-content'],
-        title: '\uac00\uc871\u00b7\uc9c0\uc778\uc5d0\uac8c \ub178\ub798\uc640 \uaf43\uce74\ub4dc \ubcf4\ub0b4\uae30',
-        sub: '\ubc1b\uc73c\uc2dc\ub294 \ubd84\uc774 \ub204\ub974\uba74 \uaca8\uc6b8 \uc548\ubd80 \uaf43\uce74\ub4dc\uc640 \ubc31\uc6b4\ud638 \ub178\ub798\uac00 \ubc14\ub85c \uc5f4\ub9bd\ub2c8\ub2e4.',
-        btn: '\uce74\ud1a1\u00b7\ubb38\uc790\ub85c \uc548\ubd80 \uaf43\uce74\ub4dc \ubcf4\ub0b4\uae30',
-        copied: '\uc8fc\uc18c\uac00 \ubcf5\uc0ac\ub418\uc5c8\uc2b5\ub2c8\ub2e4. \uce74\uce74\uc624\ud1a1\uc774\ub098 \ubb38\uc790\uc5d0 \ubd99\uc5ec\ub123\uc5b4 \ubcf4\ub0b4\ubcf4\uc138\uc694.',
+        title: '\uce74\uce74\uc624\ud1a1\u00b7\ubb38\uc790\ub85c \ub178\ub798\uc640 \uaf43\uce74\ub4dc \ud568\uaed8 \ubcf4\ub0b4\uae30',
+        sub: '\ubc1b\ub294 \ubd84\uc774 \ub9c1\ud06c\ub97c \ub204\ub974\uba74 \uac00\uc0c1 \ud2b8\ub85c\ud2b8 \uac00\uc218 \ubc31\uc6b4\ud638 \ub178\ub798 \ud50c\ub808\uc774\uc5b4\uc640 \uaca8\uc6b8 \uaf43\uce74\ub4dc\uac00 \ubc14\ub85c \uc5f4\ub9bd\ub2c8\ub2e4.',
+        btn: '\uce74\uce74\uc624\ud1a1\u00b7\ubb38\uc790\ub85c \ub178\ub798\uc640 \uaf43\uce74\ub4dc \ud568\uaed8 \ubcf4\ub0b4\uae30',
+        copied: '\ub178\ub798+\uaf43\uce74\ub4dc \ub9c1\ud06c\uac00 \ubcf5\uc0ac\ub418\uc5c8\uc2b5\ub2c8\ub2e4! \uce74\uce74\uc624\ud1a1\uc774\ub098 \ubb38\uc790\uc5d0 \ubd99\uc5ec\ub123\uc5b4 \ubcf4\ub0b4\uc138\uc694.',
         url: 'https://paradise-hero.com/winter-cards?card=dongji&play=1',
-        shareTitle: '\uaca8\uc6b8 \uc548\ubd80 \uaf43\uce74\ub4dc\uc640 \ub530\ub73b\ud55c \ub178\ub798 \ud55c \uace1',
-        shareText: '\ub0a0\uc774 \ub9ce\uc774 \uc300\uc300\ud574\uc84c\ub124\uc694. \ub530\ub73b\ud55c \uaca8\uc6b8 \uaf43\uce74\ub4dc\ub791 \ub4e3\uae30 \uc88b\uc740 \ub178\ub798 \ud55c \uace1 \uac19\uc774 \ubcf4\ub0b4\ub4dc\ub824\uc694. \uc624\ub298\ub3c4 \ud3c9\uc548\ud55c \ud558\ub8e8 \ubcf4\ub0b4\uc138\uc694.',
+        shareTitle: '\ubc31\uc6b4\ud638 \ub178\ub798\uc640 \uaca8\uc6b8 \uc548\ubd80 \uaf43\uce74\ub4dc | \uae40\uc324\uc758\uc601\uc6c5\ub77c\ub514\uc624',
+        shareText: '\ub530\ub73b\ud55c \uaca8\uc6b8 \uaf43\uce74\ub4dc\uc640 \ubc31\uc6b4\ud638 \ubb34\ub8cc \ub178\ub798\ub97c \ubcf4\ub0b4\ub4dc\ub9bd\ub2c8\ub2e4:',
         isHero: true
       },
       KFK: {
         anchors: ['#kfk-free-summary-card', '#kfk-result-screen', '#result-screen'],
-        title: '\ubc30\uc6b0\uc790\u00b7\uac00\uc871\uc5d0\uac8c \uacf5\uc720\ud558\uae30',
-        sub: '\uc6b0\ub9ac \uc544\uc774 \ub610\ub798 \ud0a4\uc640 \uc608\uc0c1\ud0a4 \ud655\uc778 \ub9c1\ud06c\ub97c \uce74\ud1a1\uc774\ub098 \ubb38\uc790\ub85c \ubc14\ub85c \ubcf4\ub0bc \uc218 \uc788\uc5b4\uc694.',
-        btn: '\uce74\ud1a1\u00b7\ubb38\uc790\ub85c \uacf5\uc720\ud558\uae30',
-        copied: '\ub9c1\ud06c\uac00 \ubcf5\uc0ac\ub418\uc5c8\uc2b5\ub2c8\ub2e4. \uce74\ud1a1\uc774\ub098 \ubb38\uc790\uc5d0 \ubc14\ub85c \ubd99\uc5ec\ub123\uc5b4 \ubcf4\ub0b4\uc138\uc694.',
+        title: '\uc544\uc774 \uc544\ube60\u00b7\uc5c4\ub9c8\uc5d0\uac8c \uc608\uc0c1\ud0a4 \uacb0\uacfc \uce74\ub4dc \ubcf4\ub0b4\uae30',
+        sub: '\ubf08\ub098\uc774 \uc2dc\ucc28(\u0394t) \ubcf4\uc815 \uacb0\uacfc\uc640 \ub610\ub798 \ubc31\ubd84\uc704 \ub9c1\ud06c\ub97c \ubc30\uc6b0\uc790\uc5d0\uac8c 1\ud130\uce58\ub85c \uacf5\uc720\ud558\uc138\uc694.',
+        btn: '\uc544\ube60\u00b7\uc5c4\ub9c8\uc5d0\uac8c \uacb0\uacfc \uce74\ub4dc \ubcf4\ub0b4\uae30',
+        copied: '\uc608\uc0c1\ud0a4 \uacb0\uacfc \uacf5\uc720 \ub9c1\ud06c\uac00 \ubcf5\uc0ac\ub418\uc5c8\uc2b5\ub2c8\ub2e4! \uce74\ud1a1\uc5d0 \ubc14\ub85c \ubd99\uc5ec\ub123\uc5b4 \ubcf4\ub0b4\uc138\uc694.',
         url: 'https://kidsfit.co.kr/',
-        shareTitle: '\ud0a4\uc988\ud54f \u2014 \uc6b0\ub9ac \uc544\uc774 \uc608\uc0c1\ud0a4\u00b7\ub610\ub798 \ubc31\ubd84\uc704 1\ubd84 \ud655\uc778',
-        shareText: '\ubc29\uae08 \uc6b0\ub9ac \uc544\uc774 \ub610\ub798 \ud0a4\ub791 \uc608\uc0c1\ud0a4 \ud655\uc778\ud574 \ubd24\ub294\ub370 1\ubd84\uc774\uba74 \ub418\uace0 \uae54\ub054\ud558\ub354\ub77c. \ud55c\ubc88 \uac19\uc774 \ubd10\ubd10'
+        shareTitle: '\ud0a4\uc988\ud54f \uc608\uc0c1\ud0a4 \uacb0\uacfc \uce74\ub4dc | KDCA 2017 \uc18c\uc544\uc131\uc7a5',
+        shareText: '\uc6b0\ub9ac \uc544\uc774 KDCA \ud0a4 \ubc31\ubd84\uc704\uc640 \ubf08\ub098\uc774 \uc2dc\ucc28 \uc810\uac80 \uacb0\uacfc\ub97c \ud568\uaed8 \ud655\uc778\ud574 \ubd10\uc694:'
       }
     };
 
@@ -711,11 +707,11 @@
       ? 'background:#0E2820;color:#FFFFFF;border:3px solid #D4AF37;border-radius:16px;padding:18px 20px;margin:0 0 18px;text-align:left;'
       : 'background:#0F2C22;color:#FFFFFF;border:1px solid #1E4638;border-radius:14px;padding:16px 18px;margin:0 0 18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;text-align:left;';
 
-    var titleStyle = sc.isHero ? 'font-size:22px;font-weight:900;color:#FDE68A;margin:0 0 8px;line-height:1.35;' : 'font-size:1.0625rem;font-weight:800;color:#FAF7F2;margin:0 0 4px;line-height:1.4;';
-    var subStyle = sc.isHero ? 'font-size:20px;color:#ECFDF5;margin:0 0 14px;line-height:1.6;' : 'font-size:0.875rem;color:#D1FAE5;margin:0;line-height:1.55;';
+    var titleStyle = sc.isHero ? 'font-size:22px;font-weight:900;color:#FDE68A;margin:0 0 6px;' : 'font-size:1rem;font-weight:800;color:#FAF7F2;margin:0 0 4px;';
+    var subStyle = sc.isHero ? 'font-size:19px;color:#ECFDF5;margin:0 0 14px;line-height:1.55;' : 'font-size:0.84rem;color:#D1FAE5;margin:0;';
     var btnStyle = sc.isHero
-      ? 'width:100%;min-height:60px;font-size:20px;font-weight:900;background:#FDE68A;color:#0E2820;border:none;border-radius:12px;cursor:pointer;padding:12px 18px;'
-      : 'min-height:46px;font-size:0.9375rem;font-weight:800;background:#F59E0B;color:#111827;border:none;border-radius:10px;cursor:pointer;padding:10px 18px;white-space:nowrap;';
+      ? 'width:100%;min-height:62px;font-size:21px;font-weight:900;background:#FDE68A;color:#0E2820;border:none;border-radius:12px;cursor:pointer;padding:12px 18px;'
+      : 'min-height:46px;font-size:0.92rem;font-weight:800;background:#F59E0B;color:#111827;border:none;border-radius:10px;cursor:pointer;padding:10px 18px;white-space:nowrap;';
 
     card.innerHTML =
       '<div style="flex:1 1 240px;">' +
@@ -723,7 +719,7 @@
         '<p style="' + subStyle + '">' + esc(sc.sub) + '</p>' +
       '</div>' +
       '<button type="button" id="dcOneTouchShareBtn" style="' + btnStyle + '">' + esc(sc.btn) + '</button>' +
-      '<div id="dcShareToast" role="status" aria-live="polite" style="display:none;width:100%;margin-top:8px;padding:10px 12px;border-radius:8px;background:#ECFDF5;color:#065F46;font-weight:700;font-size:' + (sc.isHero ? '20px' : '0.875rem') + ';"></div>';
+      '<div id="dcShareToast" role="status" aria-live="polite" style="display:none;width:100%;margin-top:8px;padding:10px 12px;border-radius:8px;background:#ECFDF5;color:#065F46;font-weight:700;font-size:' + (sc.isHero ? '19px' : '0.86rem') + ';"></div>';
 
     host.insertBefore(card, host.firstChild);
 
