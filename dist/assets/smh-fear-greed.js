@@ -152,6 +152,8 @@
     }
     if (lang === 'en' && d.as_of_date) {
       document.title = 'SMH Fear & Greed Index Today (' + score.toFixed(1) + '/100 ' + label + ') | Truth of Market';
+    } else if (lang === 'ja' && d.as_of_date) {
+      document.title = '米国半導体SMH 恐怖と強欲指数（本日 ' + score.toFixed(1) + '/100 ' + label + '） | GetBreakAI';
     }
 
     var cmp = d.comparisons || {};

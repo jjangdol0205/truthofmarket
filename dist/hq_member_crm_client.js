@@ -328,8 +328,17 @@
     }
   }
 
+  var _lastCheckoutClickByDiv = {};
+  var _funnelDebugLog = (global.__dcFunnelLog = Array.isArray(global.__dcFunnelLog) ? global.__dcFunnelLog : []);
+
+  function _recordFunnelDebug(entry) {
+    try {
+      _funnelDebugLog.push(entry);
+      if (_funnelDebugLog.length > 60) _funnelDebugLog.shift();
+    } catch (_) {}
+  }
+
   function trackFunnelEvent(div, eventName, extra) {
-    if (isInternalOrBotTraffic()) return Promise.resolve({ ok: true, skipped: 'internal_test' });
     try {
       if (div && typeof div === 'object') {
         var objArg = div;
@@ -338,12 +347,45 @@
         eventName = objArg.event_name || objArg.event_type || objArg.event || 'landing_view';
       }
       var d = String(div || detectDivFromHost()).toUpperCase();
+      var evName = String(eventName || 'landing_view');
+      var nowMs = Date.now();
+      var isInternal = isInternalOrBotTraffic();
+
+      // 400ms per-division debounce for checkout_click to prevent duplicate PG click telemetry
+      if (evName === 'checkout_click') {
+        var prevMs = Number(_lastCheckoutClickByDiv[d] || 0);
+        if (prevMs && (nowMs - prevMs) < 400) {
+          _recordFunnelDebug({
+            div_code: d,
+            event_name: evName,
+            event_meta: String((extra && extra.event_meta) || ''),
+            debounced: true,
+            skipped_internal: isInternal,
+            ts: nowMs
+          });
+          return Promise.resolve({ ok: true, debounced: true });
+        }
+        _lastCheckoutClickByDiv[d] = nowMs;
+      }
+
+      if (isInternal) {
+        _recordFunnelDebug({
+          div_code: d,
+          event_name: evName,
+          event_meta: String((extra && extra.event_meta) || ''),
+          debounced: false,
+          skipped_internal: true,
+          ts: nowMs
+        });
+        return Promise.resolve({ ok: true, skipped: 'internal_test' });
+      }
+
       var utm = captureUtmParams();
       var prof = getOrCreateVisitorProfile();
       var isQa = (extra && typeof extra.is_qa !== 'undefined') ? Boolean(extra.is_qa) : detectIsQaOrBot();
       var payload = {
         div_code: d,
-        event_name: String(eventName || 'landing_view'),
+        event_name: evName,
         utm_source: utm.utm_source || (extra && extra.utm_source) || '',
         utm_medium: utm.utm_medium || (extra && extra.utm_medium) || '',
         utm_campaign: utm.utm_campaign || (extra && extra.utm_campaign) || '',
@@ -365,6 +407,14 @@
         })(),
         is_qa: isQa ? 1 : 0
       };
+      _recordFunnelDebug({
+        div_code: d,
+        event_name: evName,
+        event_meta: payload.event_meta,
+        debounced: false,
+        skipped_internal: false,
+        ts: nowMs
+      });
       if (typeof global.gtag === 'function') {
         try { global.gtag('event', payload.event_name, { division: d, utm_source: payload.utm_source, utm_campaign: payload.utm_campaign, event_meta: payload.event_meta }); } catch (_) {}
       }
@@ -502,7 +552,7 @@
 
     var nowIso = new Date().toISOString();
     var _vp = getOrCreateVisitorProfile();
-    var _qa = detectIsQaOrBot();
+    var _qa = Boolean(isInternalOrBotTraffic() || detectIsQaOrBot() || (opts && opts.is_qa));
     var payload = {
       div_code: div,
       div: div,
@@ -511,7 +561,7 @@
       segment: segment,
       visitor_id: _vp.visitor_id,
       ref_code: _vp.referred_by,
-      is_qa: _qa ? 1 : 0,
+      is_qa: _qa,
       metadata: {
         message: message,
         lang: lang,
@@ -519,7 +569,7 @@
         visitor_id: _vp.visitor_id,
         referred_by: _vp.referred_by,
         referrer_host: getReferrerHost(),
-        is_qa: _qa ? 1 : 0,
+        is_qa: _qa,
         source_url: (global.location && global.location.href) ? global.location.href : '',
         client_ts: nowIso
       }
@@ -930,9 +980,9 @@
       + '<div class="dc-sat-vote-bar" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:' + (isHero ? '18px 20px' : '12px 16px') + ';border:1px solid rgba(120,120,120,0.24);border-radius:10px;margin-top:14px;font-size:' + fontPx + ';">'
       + '  <span class="dc-sat-prompt" style="font-weight:600;">' + labels.prompt + '</span>'
       + '  <div class="dc-sat-actions" style="display:flex;flex-wrap:wrap;gap:8px;">'
-      + '    <button type="button" data-dc-vote="up" style="cursor:pointer;padding:' + padBtn + ';border-radius:8px;border:1px solid rgba(16,185,129,0.45);background:rgba(16,185,129,0.10);color:inherit;font-weight:700;font-size:' + fontPx + ';">[+] ' + labels.up + '</button>'
-      + '    <button type="button" data-dc-vote="neutral" style="cursor:pointer;padding:' + padBtn + ';border-radius:8px;border:1px solid rgba(148,163,184,0.45);background:transparent;color:inherit;font-weight:600;font-size:' + fontPx + ';">[=] ' + labels.neutral + '</button>'
-      + '    <button type="button" data-dc-vote="down" style="cursor:pointer;padding:' + padBtn + ';border-radius:8px;border:1px solid rgba(239,68,68,0.38);background:transparent;color:inherit;font-weight:600;font-size:' + fontPx + ';">[-] ' + labels.down + '</button>'
+      + '    <button type="button" data-dc-vote="up" aria-label="' + labels.up + '" style="cursor:pointer;padding:' + padBtn + ';border-radius:8px;border:1px solid rgba(16,185,129,0.45);background:rgba(16,185,129,0.10);color:inherit;font-weight:700;font-size:' + fontPx + ';">[+] ' + labels.up + '</button>'
+      + '    <button type="button" data-dc-vote="neutral" aria-label="' + labels.neutral + '" style="cursor:pointer;padding:' + padBtn + ';border-radius:8px;border:1px solid rgba(148,163,184,0.45);background:transparent;color:inherit;font-weight:600;font-size:' + fontPx + ';">[=] ' + labels.neutral + '</button>'
+      + '    <button type="button" data-dc-vote="down" aria-label="' + labels.down + '" style="cursor:pointer;padding:' + padBtn + ';border-radius:8px;border:1px solid rgba(239,68,68,0.38);background:transparent;color:inherit;font-weight:600;font-size:' + fontPx + ';">[-] ' + labels.down + '</button>'
       + '  </div>'
       + '</div>';
 
@@ -944,8 +994,8 @@
           submitSatisfactionVote({ div: div, vote: v, context: contextKey, email: opts && opts.email });
           var wrap = el.querySelector('.dc-sat-vote-bar');
           if (v === 'up' && !isHero && wrap) {
-            var askTxt = div === 'KFK' ? '\ub3c4\uc6c0\uc774 \ub418\uc168\ub2e4\uba74 \ud55c \uc904 \uc18c\uac10\uc744 \ub0a8\uaca8 \uc8fc\uc138\uc694 (\uc120\ud0dd · \uc775\uba85/\ub2c9\ub124\uc784):' : (div === 'GBA' ? 'よろしければ一言ご感想をお聞かせください（任意・匿名可）：' : 'Optional: share a 1-line voluntary reflection (verified members only):');
-            var btnLbl = div === 'KFK' ? '\uc18c\uac10 \uc800\uc7a5' : (div === 'GBA' ? '送信' : 'Save Note');
+            var askTxt = div === 'KFK' ? '\ub3c4\uc6c0\uc774 \ub418\uc168\ub2e4\uba74 \ud55c \uc904 \uc18c\uac10\uc744 \ub0a8\uaca8 \uc8fc\uc138\uc694 (\uc120\ud0dd \u00b7 \uc775\uba85/\ub2c9\ub124\uc784):' : (div === 'GBA' ? '\u3088\u308d\u3057\u3051\u308c\u3070\u4e00\u8a00\u3054\u611f\u60f3\u3092\u304a\u805e\u304b\u305b\u304f\u3060\u3055\u3044\uff08\u4efb\u610f\u30fb\u533f\u540d\u53ef\uff09\uff1a' : 'Optional: share a 1-line voluntary reflection (verified members only):');
+            var btnLbl = div === 'KFK' ? '\uc18c\uac10 \uc800\uc7a5' : (div === 'GBA' ? '\u9001\u4fe1' : 'Save Note');
             wrap.innerHTML = '<div style="width:100%;"><div style="font-weight:700;margin-bottom:6px;">' + askTxt + '</div><div style="display:flex;flex-wrap:wrap;gap:6px;"><input type="text" class="dc-sat-nick" maxlength="32" placeholder="Nickname" style="flex:0 1 130px;padding:7px 9px;border:1px solid #CBD5E1;border-radius:6px;font-size:13px;"><input type="text" class="dc-sat-comment-box" maxlength="220" placeholder="..." style="flex:1 1 200px;padding:7px 9px;border:1px solid #CBD5E1;border-radius:6px;font-size:13px;"><button type="button" class="dc-sat-send-btn" style="padding:7px 14px;border-radius:6px;border:none;background:#0F2C22;color:#FFF;font-weight:700;cursor:pointer;">' + btnLbl + '</button></div></div>';
             var sBtn = wrap.querySelector('.dc-sat-send-btn');
             if (sBtn) sBtn.addEventListener('click', function () {
@@ -1019,7 +1069,7 @@
     ].sort(function (a, b) { return a.score - b.score; });
     var verdict = delta <= 0
       ? ('Height held steady at ' + (curH / 2.54).toFixed(1) + ' in (' + curH.toFixed(1) + ' cm) this 30-day cycle; childhood growth naturally happens in pulses. Keep morning wall measurements consistent.')
-      : ('30-day gain of +' + deltaIn.toFixed(2) + ' in (+' + delta.toFixed(2) + ' cm) — annualized pace of ~' + annInYr.toFixed(1) + ' in/yr (' + annVel.toFixed(1) + ' cm/yr) vs. US CDC age-' + age + ' reference of ' + targetInYr.toFixed(1) + ' in/yr.');
+      : ('30-day gain of +' + deltaIn.toFixed(2) + ' in (+' + delta.toFixed(2) + ' cm) \u2014 annualized pace of ~' + annInYr.toFixed(1) + ' in/yr (' + annVel.toFixed(1) + ' cm/yr) vs. US CDC age-' + age + ' reference of ' + targetInYr.toFixed(1) + ' in/yr.');
     return {
       ok: true,
       prev_height_cm: prevH,
@@ -1266,6 +1316,157 @@
 
       setTimeout(flushPendingQueue, 1500);
 
+      // Automatic read_complete recovery (1x/session per path):
+      // Triggered on (a) scroll depth >= 70% + dwell >= 10s (or short page >= 10s), OR (b) diagnosis result screen visibility.
+      (function setupAutoReadComplete() {
+        try {
+          var pathSlug = String((global.location && global.location.pathname) || '/').replace(/[^A-Za-z0-9_\-\/]/g, '').slice(0, 64) || '/';
+          var rcSessionKey = 'dc_read_complete_' + div + '_' + pathSlug;
+          if (sessionStorage.getItem(rcSessionKey) === '1') return;
+
+          var rcFired = false;
+          var pageLoadMs = Date.now();
+          var maxScrollRatio = 0;
+          var rcTimer = null;
+          var rcObserver = null;
+
+          function fireReadComplete(reason) {
+            if (rcFired) return;
+            rcFired = true;
+            try { sessionStorage.setItem(rcSessionKey, '1'); } catch (_) {}
+            global.__dcReadCompleteFired = { div: div, reason: String(reason || 'scroll_dwell'), path: pathSlug, ts: Date.now() };
+            trackFunnelEvent(div, 'read_complete', { event_meta: String(reason || 'scroll_dwell') });
+            if (rcTimer) { clearInterval(rcTimer); rcTimer = null; }
+            if (rcObserver) { try { rcObserver.disconnect(); } catch (_) {} rcObserver = null; }
+            try { global.removeEventListener('scroll', onRcScroll); } catch (_) {}
+          }
+
+          function isElemVisible(el) {
+            if (!el || el.hidden) return false;
+            try {
+              var cs = global.getComputedStyle ? global.getComputedStyle(el) : null;
+              if (cs && (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0')) return false;
+              var rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+              return Boolean(rect && rect.height > 20 && rect.width > 20);
+            } catch (_) {
+              return false;
+            }
+          }
+
+          function checkResultScreenVisible() {
+            if (rcFired || !global.document) return false;
+            var sels = [
+              '#pwScreen2',
+              '#pwScreen2Jp',
+              '[data-pw-screen="2"]',
+              '#kfg-screen-2-email-gate',
+              '#kfg-mini-preview-box',
+              '#kfk-results-atelier-screen.is-active',
+              '#kfk-results-atelier-screen'
+            ];
+            for (var i = 0; i < sels.length; i++) {
+              var el = global.document.querySelector(sels[i]);
+              if (el && isElemVisible(el)) {
+                fireReadComplete('result_view');
+                return true;
+              }
+            }
+            return false;
+          }
+
+          function measureScrollRatio() {
+            try {
+              var docEl = global.document && global.document.documentElement;
+              var bodyEl = global.document && global.document.body;
+              var docH = Math.max(
+                docEl ? docEl.scrollHeight : 0,
+                bodyEl ? bodyEl.scrollHeight : 0,
+                global.innerHeight || 1
+              );
+              var winH = global.innerHeight || 800;
+              var scrollY = global.scrollY || global.pageYOffset || (docEl ? docEl.scrollTop : 0) || 0;
+              var ratio = (scrollY + winH) / Math.max(docH, 1);
+              if (ratio > maxScrollRatio) maxScrollRatio = ratio;
+              return { ratio: maxScrollRatio, isShortPage: docH <= winH * 1.18 };
+            } catch (_) {
+              return { ratio: 0, isShortPage: false };
+            }
+          }
+
+          function checkScrollAndDwell() {
+            if (rcFired) return;
+            if (checkResultScreenVisible()) return;
+            var st = measureScrollRatio();
+            var dwellMs = Date.now() - pageLoadMs;
+            if (dwellMs >= 10000 && (st.ratio >= 0.70 || st.isShortPage)) {
+              fireReadComplete(st.ratio >= 0.70 ? 'scroll70_dwell10s' : 'shortpage_dwell10s');
+            }
+          }
+
+          function onRcScroll() {
+            checkScrollAndDwell();
+          }
+
+          global.addEventListener('scroll', onRcScroll, { passive: true });
+          rcTimer = setInterval(checkScrollAndDwell, 2000);
+          setTimeout(checkScrollAndDwell, 10200);
+
+          if (typeof MutationObserver === 'function' && global.document && global.document.body) {
+            rcObserver = new MutationObserver(function () {
+              checkResultScreenVisible();
+            });
+            rcObserver.observe(global.document.body, {
+              subtree: true,
+              attributes: true,
+              attributeFilter: ['style', 'class', 'hidden']
+            });
+          }
+          if (global.document && global.document.addEventListener) {
+            global.document.addEventListener('click', function () {
+              if (!rcFired) setTimeout(checkResultScreenVisible, 220);
+            }, true);
+          }
+          setTimeout(checkResultScreenVisible, 600);
+        } catch (_) {}
+      })();
+
+      // HERO Division Radio 5m30s (330s) Cumulative Audio Retention Event (1x/session)
+      if (div === 'HERO') {
+        (function setupHeroRadio5m30s() {
+          try {
+            var rKey = 'dc_hero_radio_5m30s';
+            if (sessionStorage.getItem(rKey) === '1') return;
+            var audioEl = global.document && global.document.getElementById('baek-studio-audio');
+            if (!audioEl) return;
+            var playedSec = 0;
+            var lastCur = Number(audioEl.currentTime || 0);
+            var radioFired = false;
+            global.__dcHeroAudioPlayedSec = 0;
+            audioEl.addEventListener('play', function () {
+              lastCur = Number(audioEl.currentTime || 0);
+            });
+            audioEl.addEventListener('seeking', function () {
+              lastCur = Number(audioEl.currentTime || 0);
+            });
+            audioEl.addEventListener('timeupdate', function () {
+              if (radioFired) return;
+              var cur = Number(audioEl.currentTime || 0);
+              var dt = cur - lastCur;
+              lastCur = cur;
+              if (dt > 0 && dt <= 2.5) {
+                playedSec += dt;
+                global.__dcHeroAudioPlayedSec = Math.round(playedSec * 10) / 10;
+                if (playedSec >= 330) {
+                  radioFired = true;
+                  try { sessionStorage.setItem(rKey, '1'); } catch (_) {}
+                  trackFunnelEvent('HERO', 'radio_5m30s', { event_meta: 'audio_330s' });
+                }
+              }
+            });
+          } catch (_) {}
+        })();
+      }
+
       if (global.document && global.document.addEventListener) {
         global.document.addEventListener('click', function (ev) {
           var a = ev.target && ev.target.closest ? ev.target.closest('a,button') : null;
@@ -1288,7 +1489,7 @@
             } catch (_) {}
             return;
           }
-          // 3. HERO Affiliate Store Click (distinct Revenue event — covers Naver CShop, BrandConnect & Coupang)
+          // 3. HERO Affiliate Store Click (distinct Revenue event - covers Naver CShop, BrandConnect & Coupang)
           if (/cshop\.naver\.com|brandconnect\.naver\.com|coupang\.com/i.test(href)) {
             var affMeta = /brandconnect\.naver\.com/i.test(href) ? 'naver_brandconnect' : (/naver/i.test(href) ? 'naver_cshop' : 'coupang');
             trackFunnelEvent(div, 'affiliate_click', { event_meta: affMeta });

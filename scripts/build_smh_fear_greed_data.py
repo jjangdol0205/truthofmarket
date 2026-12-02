@@ -12,6 +12,7 @@ import io
 import json
 import math
 import pathlib
+import re
 import sys
 import urllib.request
 from datetime import datetime, timezone
@@ -341,19 +342,178 @@ def compute_payload() -> dict:
     }
 
 
+def _zone_badge_colors(score: float) -> tuple[str, str]:
+    if score < 25:
+        return ("#991B1B", "#FEE2E2")
+    if score < 45:
+        return ("#C2410C", "#FFEDD5")
+    if score <= 55:
+        return ("#475569", "#F1F5F9")
+    if score <= 75:
+        return ("#15803D", "#DCFCE7")
+    return ("#065F46", "#D1FAE5")
+
+
+def sync_static_smh_fg_html(payload: dict) -> None:
+    as_of = str(payload["as_of_date"])
+    score = float(payload["score"])
+    score_1f = f"{score:.1f}"
+    label_en = str(payload["label_en"])
+    label_ja = str(payload["label_ja"])
+    smh_p = float(payload["prices"]["SMH"])
+    xlv_p = float(payload["prices"]["XLV"])
+    fg_color, fg_bg = _zone_badge_colors(score)
+
+    cwd = pathlib.Path.cwd()
+    tom_roots = [pathlib.Path(r"D:\드림컴퍼니\1사업부"), cwd]
+    gba_roots = [pathlib.Path(r"D:\드림컴퍼니\3사업부"), cwd]
+
+    def _update_file(path: pathlib.Path, updater) -> None:
+        if not path.is_file():
+            return
+        try:
+            orig = path.read_text(encoding="utf-8")
+            updated = updater(orig)
+            if updated != orig:
+                path.write_text(updated, encoding="utf-8")
+                print(f"[SYNC-HTML] {path} -> {as_of} {score_1f}/100 ({label_en})")
+        except Exception as exc:
+            print(f"[WARN] Failed static HTML sync for {path}: {exc}")
+
+    def _upd_tom_fg(html: str) -> str:
+        html = re.sub(
+            r"<title>SMH Fear &amp; Greed Index Today \([^<]*\) \| Truth of Market</title>",
+            f"<title>SMH Fear &amp; Greed Index Today ({score_1f}/100 {label_en}) | Truth of Market</title>",
+            html,
+            count=1,
+        )
+        html = re.sub(
+            r'As of \d{4}-\d{2}-\d{2} US market close, the SMH Fear (?:&amp;|&) Greed Index stands at [\d.]+/100 \([^)]+\)',
+            lambda m: (
+                f"As of {as_of} US market close, the SMH Fear "
+                + ("&amp;" if "&amp;" in m.group(0) else "&")
+                + f" Greed Index stands at {score_1f}/100 ({label_en}, SMH ${smh_p:.2f} vs XLV ${xlv_p:.2f})"
+            ),
+            html,
+        )
+        return html
+
+    def _upd_tom_index(html: str) -> str:
+        html = re.sub(
+            r'(<span id="tomLiveTempText"[^>]*>)[^<]*(</span>)',
+            rf'\g<1>Data As Of: {as_of} &middot; SMH Fear &amp; Greed: {score_1f} / 100 ({label_en}) &rarr;\g<2>',
+            html,
+        )
+        html = re.sub(
+            r'(<span id="tomMiniFgDate"[^>]*>)[^<]*(</span>)',
+            rf'\g<1>US Close {as_of}\g<2>',
+            html,
+        )
+        html = re.sub(
+            r'(<strong id="tomMiniFgScore"[^>]*color:)[^;"]+(;[^>]*>)[^<]*(</strong>)',
+            rf'\g<1>{fg_color}\g<2>{score_1f} / 100\g<3>',
+            html,
+        )
+        html = re.sub(
+            r'(<span id="tomMiniFgLabel"[^>]*background:)[^;"]+(;color:)[^;"]+(;[^>]*>)[^<]*(</span>)',
+            rf'\g<1>{fg_bg}\g<2>{fg_color}\g<3>{label_en}\g<4>',
+            html,
+        )
+        html = re.sub(
+            r'(<span id="tomMiniFgPrice"[^>]*>)[^<]*(</span>)',
+            rf'\g<1>SMH ${smh_p:.2f} &middot; XLV ${xlv_p:.2f}\g<2>',
+            html,
+        )
+        html = re.sub(
+            r'(<span id="tomMiniFgMarker"[^>]*left:)[\d.]+%(;)',
+            rf'\g<1>{score_1f}%\g<2>',
+            html,
+        )
+        return html
+
+    def _upd_gba_fg(html: str) -> str:
+        html = re.sub(
+            r"<title>米国半導体SMH 恐怖と強欲指数（本日 [^<]*） \| GetBreakAI</title>",
+            f"<title>米国半導体SMH 恐怖と強欲指数（本日 {score_1f}/100 {label_ja}） | GetBreakAI</title>",
+            html,
+            count=1,
+        )
+        html = re.sub(
+            r"本日の米国半導体SMH 恐怖と強欲指数（\d{4}-\d{2}-\d{2}）は何点ですか？",
+            f"本日の米国半導体SMH 恐怖と強欲指数（{as_of}）は何点ですか？",
+            html,
+        )
+        html = re.sub(
+            r"米国市場クローズ（\d{4}-\d{2}-\d{2}）時点のSMH恐怖と強欲指数は [\d.]+/100（[^）]+）です。",
+            f"米国市場クローズ（{as_of}）時点のSMH恐怖と強欲指数は {score_1f}/100（{label_ja}・SMH ${smh_p:.2f} / XLV ${xlv_p:.2f}）です。",
+            html,
+        )
+        return html
+
+    def _upd_gba_index(html: str) -> str:
+        html = re.sub(
+            r'(<span id="gbaLiveTempTextJp"[^>]*>)[^<]*(</span>)',
+            rf'\g<1>最新データ基準日：{as_of} ・ 市場温度指数：{score_1f} / 100（{label_ja}）\g<2>',
+            html,
+        )
+        return html
+
+    seen = set()
+    for r in tom_roots:
+        for rel in ("smh-fear-greed.html", "dist/smh-fear-greed.html", "frontend/dist/smh-fear-greed.html"):
+            p = r / rel
+            if p.is_file():
+                rp = str(p.resolve())
+                if rp not in seen:
+                    seen.add(rp)
+                    _update_file(p, _upd_tom_fg)
+        for rel in ("index.html", "dist/index.html", "frontend/dist/index.html"):
+            p = r / rel
+            if p.is_file():
+                rp = str(p.resolve())
+                if rp not in seen:
+                    seen.add(rp)
+                    _update_file(p, _upd_tom_index)
+
+    for r in gba_roots:
+        for rel in ("jp/smh-fear-greed.html", "dist/jp/smh-fear-greed.html", "cf_dist/jp/smh-fear-greed.html"):
+            p = r / rel
+            if p.is_file():
+                rp = str(p.resolve())
+                if rp not in seen:
+                    seen.add(rp)
+                    _update_file(p, _upd_gba_fg)
+        for rel in ("jp/index.html", "dist/jp/index.html", "cf_dist/jp/index.html"):
+            p = r / rel
+            if p.is_file():
+                rp = str(p.resolve())
+                if rp not in seen:
+                    seen.add(rp)
+                    _update_file(p, _upd_gba_index)
+
+
 def main():
     payload = compute_payload()
     text = json.dumps(payload, ensure_ascii=False, indent=2)
     targets = [
         pathlib.Path(r"D:\드림컴퍼니\1사업부\dist\data\smh_fg_latest.json"),
         pathlib.Path(r"D:\드림컴퍼니\1사업부\data\smh_fg_latest.json"),
+        pathlib.Path(r"D:\드림컴퍼니\1사업부\frontend\public\data\smh_fg_latest.json"),
+        pathlib.Path(r"D:\드림컴퍼니\1사업부\public\data\smh_fg_latest.json"),
         pathlib.Path(r"D:\드림컴퍼니\3사업부\cf_dist\data\smh_fg_latest.json"),
+        pathlib.Path(r"D:\드림컴퍼니\3사업부\dist\data\smh_fg_latest.json"),
         pathlib.Path(r"D:\드림컴퍼니\3사업부\data\smh_fg_latest.json"),
     ]
     # Also support running inside a single repo (e.g. GitHub Actions for 1사업부 or 3사업부)
     cwd = pathlib.Path.cwd()
+    if (cwd / "smh-fear-greed.html").exists() or (cwd / "jp" / "smh-fear-greed.html").exists():
+        targets.append(cwd / "data" / "smh_fg_latest.json")
     if (cwd / "dist").exists():
         targets.append(cwd / "dist" / "data" / "smh_fg_latest.json")
+    if (cwd / "frontend" / "public").exists():
+        targets.append(cwd / "frontend" / "public" / "data" / "smh_fg_latest.json")
+    if (cwd / "public").exists():
+        targets.append(cwd / "public" / "data" / "smh_fg_latest.json")
     if (cwd / "cf_dist").exists():
         targets.append(cwd / "cf_dist" / "data" / "smh_fg_latest.json")
 
@@ -366,6 +526,8 @@ def main():
                 t.write_text(text, encoding="utf-8")
                 written.add(rt)
                 print(f"[WROTE] {t} ({len(text)}B)")
+
+    sync_static_smh_fg_html(payload)
 
     print(
         f"[OK] SMH Fear & Greed as_of={payload['as_of_date']} score={payload['score']} "
