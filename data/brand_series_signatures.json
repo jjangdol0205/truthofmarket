@@ -1,13 +1,13 @@
 {
   "schema_version": "brand-series-signatures-v1",
-  "updated_at_kst": "2026-12-02 17:16:33 KST",
+  "updated_at_kst": "2026-12-03 02:30:55 KST",
   "maturation_protection_until": "2026-12-12",
   "divisions": {
     "TOM": {
       "lang": "en",
       "series": "SMH 0-100 Daily Calm Check",
       "ep_fmt": "Ep.{n}",
-      "next_episode": 2,
+      "next_episode": 3,
       "tagline": "Calm 2-Pillar Retirement Math (SMH x XLV + SGOV) — No Brokerage Login, Zero Hype.",
       "club": "Morning Bell Club (truthofmarket.com/go/yt)"
     },

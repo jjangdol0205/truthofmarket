@@ -1,6 +1,6 @@
 {
   "schema_version": "stage4-v1",
-  "last_run_kst": "2026-12-02T17:06:22.166466+09:00",
+  "last_run_kst": "2026-12-03T02:27:29.641819+09:00",
   "uploads": [
     {
       "div": "TOM",
@@ -1802,7 +1802,7 @@
       "rendered_duration_sec": 56.0,
       "yt_video_id": "mjUrqPjjKAE",
       "yt_srt_ok": true,
-      "yt_comment_ok": false,
+      "yt_comment_ok": true,
       "yt_status": "ok",
       "ig_media_id": "18125986249985580",
       "ig_live_recent_media_id": null,
@@ -2048,6 +2048,61 @@
       "hero_radio_day": false,
       "date": "2026-12-02",
       "status": "published_live_yt_ig"
+    },
+    {
+      "div": "TOM",
+      "slot": "SLOT_A",
+      "topic_id": "tom_fg_sub10_history",
+      "title": "Why 100% Tech Took 62 Months to Recover vs 17 Months Balanced (SMH 6.8) #Shorts",
+      "template_mode": "3stage_real_ui_combined",
+      "voice_id": "en-US-AndrewMultilingualNeural",
+      "signature_space": "Calm evening wood study desk with warm brass lamp",
+      "hud_safe_y_min": 1420,
+      "pinned_comment": "Live 0-100 SMH Fear & Greed Gauge (updated daily, free): https://truthofmarket.com/go/yt-fg-a\n2000-2025 Stress-Test & Free 2p Sample PDF: https://truthofmarket.com/go/yt-sample\n\nDo you rebalance on fixed calendar dates or only when weights drift far apart?",
+      "srt_gate_passed": true,
+      "hero_vocal_track": null,
+      "hero_vocal_highlight_sec": null,
+      "rendered_duration_sec": 56.0,
+      "yt_video_id": "1Ban5yL2AmI",
+      "yt_srt_ok": true,
+      "yt_comment_ok": false,
+      "yt_status": "ok",
+      "ig_media_id": "18586510990072944",
+      "ig_live_recent_media_id": null,
+      "ig_live_count_24h": null,
+      "ig_status": "ok",
+      "matrix_id": "TOM_S1_PROOF",
+      "stage": 1,
+      "hook_type": "proof",
+      "utm_content": "TOM_S1_PROOF_v1",
+      "ab_arm": "B",
+      "ab_track": "slot_a_realui",
+      "utm_content_ab": "TOM_S1_PROOF_v1_slot_a_realui",
+      "flow_clip_id": "TOM_AB04_CURIOSITY_B",
+      "flow_r2_key": "flow_vault/div_1/TOM_AB04_CURIOSITY_B.mp4",
+      "flow_resolution": "1080p",
+      "flow_aspect_ratio": "9:16",
+      "flow_source": "flow_vault_r2_master",
+      "smh_fg_score": 6.8,
+      "smh_fg_as_of": "2026-12-02",
+      "smh_fg_dd52w": "-31.7%",
+      "utm_yt": "https://truthofmarket.com/go/yt-a",
+      "utm_ig": "https://truthofmarket.com/go/ig",
+      "flow_fallback_reason": "slot_a_realui_protected",
+      "flow_character_clip_id": null,
+      "flow_zoom_factor": null,
+      "ig_thumb_offset_ms": 500,
+      "taste_score": 100,
+      "taste_initial_score": 100,
+      "taste_passed": true,
+      "taste_retries": 0,
+      "taste_low_score_warn": false,
+      "speech_bubble": "Why 100% Tech Took 62 Months",
+      "hill_climb_quota_mode": "exploit_80",
+      "swarm_exp_id": null,
+      "hero_radio_day": false,
+      "date": "2026-12-03",
+      "status": "published_live_yt_ig"
     }
   ],
   "lyria_weekly_calls": [],
@@ -2068,7 +2123,7 @@
   },
   "ig_last_publish_ts": {
     "KFG": 1796199035.399458,
-    "TOM": 1796198950.9644654,
+    "TOM": 1796232655.0192084,
     "GBA": 1796199197.7571297,
     "HERO": 1796199264.556368,
     "KFK": 1796199393.2304382
@@ -2077,5 +2132,9 @@
   "hero_ep1_14m09s_synced_20261123": true,
   "hero_flagship_mv_01_video_id": "wzb1IxqDRPA",
   "hero_flagship_mv_01_synced": true,
-  "stage2_yt_audit_20261123_completed": true
+  "stage2_yt_audit_20261123_completed": true,
+  "yt_commented_vids": {
+    "mjUrqPjjKAE": "2026-12-03T02:27:30.640447+09:00",
+    "zLUL56XXSgE": "2026-12-03T02:27:31.115290+09:00"
+  }
 }
