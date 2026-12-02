@@ -143,10 +143,15 @@ def assert_rsi_write_allowed(target_path: Path) -> Path:
       - Blocks ALL sanctuary paths (pricing, HTML/value ladders, disclaimers, `promo_hard_gate.py`,
         banned-word configs, code/workflow files).
       - Allows ONLY exact filename `topic_hook_weights.json` inside a `data` directory (or temp test dir).
+      - Cross-platform POSIX/Windows safe: normalizes Windows backslashes before filename/parent inspection.
     """
-    resolved = Path(target_path).resolve()
-    low_full = str(resolved).replace("\\", "/").lower()
-    suffix = resolved.suffix.lower()
+    raw_posix = str(target_path).replace("\\", "/")
+    from pathlib import PurePosixPath
+    norm_path = PurePosixPath(raw_posix)
+    resolved = target_path.resolve() if (os.name == "nt" and not raw_posix.startswith("/")) else Path(raw_posix) if os.name != "nt" else Path(target_path)
+    low_full = raw_posix.lower()
+    fname = norm_path.name
+    suffix = norm_path.suffix.lower()
 
     if suffix in SANCTUARY_FORBIDDEN_EXTENSIONS:
         raise GovernanceSanctuaryViolationError(
@@ -159,12 +164,12 @@ def assert_rsi_write_allowed(target_path: Path) -> Path:
                 f"[GOVERNANCE SANCTUARY BLOCKED] Protected sanctuary token ({tok!r}) in path: {resolved}"
             )
 
-    if resolved.name != ALLOWED_RSI_WRITE_FILENAME:
+    if fname != ALLOWED_RSI_WRITE_FILENAME:
         raise GovernanceSanctuaryViolationError(
-            f"[GOVERNANCE SANCTUARY BLOCKED] RSI engine may ONLY write '{ALLOWED_RSI_WRITE_FILENAME}' (got '{resolved.name}'): {resolved}"
+            f"[GOVERNANCE SANCTUARY BLOCKED] RSI engine may ONLY write '{ALLOWED_RSI_WRITE_FILENAME}' (got '{fname}'): {resolved}"
         )
 
-    parent_name = resolved.parent.name.lower()
+    parent_name = norm_path.parent.name.lower()
     if parent_name not in ("data", "scratch", "tmp") and "temp" not in low_full:
         raise GovernanceSanctuaryViolationError(
             f"[GOVERNANCE SANCTUARY BLOCKED] '{ALLOWED_RSI_WRITE_FILENAME}' must reside inside a 'data/' directory: {resolved}"

@@ -442,6 +442,22 @@ def main() -> int:
         res["publish"] = publish_ig_carousel(div, res["slides"], res["caption"], today, dry_run=args.dry_run)
         summary.append({"division": div, "matrix_id": res["matrix_id"], "slides": len(res["slides"]), "first_png": res["slides"][0], "publish": res["publish"]})
 
+    if not args.dry_run:
+        ledger_p = ROOT / "data" / "ig_carousel_ledger.json"
+        try:
+            ledger = json.loads(ledger_p.read_text(encoding="utf-8")) if ledger_p.exists() else {"runs": []}
+        except Exception:
+            ledger = {"runs": []}
+        ledger.setdefault("runs", []).append({
+            "date": today,
+            "ran_at_kst": dt.datetime.now(KST).isoformat(),
+            "results": [{"division": s["division"], "matrix_id": s["matrix_id"], "publish": s["publish"]} for s in summary],
+        })
+        ledger["runs"] = ledger["runs"][-120:]
+        ledger["updated_at_kst"] = dt.datetime.now(KST).isoformat()
+        ledger_p.parent.mkdir(parents=True, exist_ok=True)
+        ledger_p.write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
     print(json.dumps({"ok": True, "date": today, "carousels": summary}, ensure_ascii=False, indent=2))
     return 0
 

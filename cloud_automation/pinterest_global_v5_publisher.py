@@ -257,8 +257,45 @@ def build_global_pin_spec(div: str, date_str: str = "", variant_idx: int = 0) ->
                 ),
                 "alt_text": "US CDC 2000 child stature velocity chart and wrist bone-age Delta-t time lag visual comparison for parents.",
             },
+            {
+                "topic_id": "kfg_7_everyday_habits_height",
+                "title": "7 Small Everyday Habits Quietly Costing Your Child's Height (Before Buying $80 Gummies)",
+                "subtitle": "Mouth breathing, 9:30 PM tablets, dangling desk feet, and over 24 oz milk before dinner.",
+                "description": (
+                    "Before spending $80 on height gummies, check 7 quiet bedtime and mealtime habits: nighttime mouth breathing, "
+                    "bedroom screens, dangling chair feet, over 24 oz milk crowding dinner iron, weekend sleep jetlag, bedtime sugar, and outdated wrist X-rays.\n\n"
+                    f"Free 60-Second US CDC Height & Bone-Age Check (Zero Ads): {link}\n\n"
+                    "Independent educational parenting reference based on public US CDC 2000 tables. Not medical advice."
+                ),
+                "alt_text": "Minimalist fridge checklist of 7 everyday sleep, posture, and nutrition habits supporting child growth pace.",
+            },
+            {
+                "topic_id": "kfg_milk_24oz_iron_dinner",
+                "title": "Why Over 24 oz of Plain Milk Daily Can Crowd Out Dinner Iron and Protein for Ages 6-12",
+                "subtitle": "Two small cups leave room for eggs, fish, lean meat, and leafy greens at dinner.",
+                "description": (
+                    "Milk feels wholesome, yet giant refills right before dinner fill small stomachs and crowd out iron- and protein-rich meals. "
+                    "Compare your child's exact-age standing height against public US CDC 2000 charts in 60 seconds with zero supplement ads.\n\n"
+                    f"Free US CDC Standing-Height Percentile Tool: {link}\n\n"
+                    "Educational reference for adult parents (18+) based on public US CDC 2000 tables."
+                ),
+                "alt_text": "Parenting nutrition infographic showing milk cup limits and US CDC 2000 child height percentile pacing.",
+            },
+            {
+                "topic_id": "kfg_weekend_sleep_jetlag_45m",
+                "title": "Weekend Sleep Jetlag: Staying Up 2 Hours Late Acts Like Crossing 2 Time Zones Weekly",
+                "subtitle": "Keeping weekend wake-ups within 45 minutes protects deep early-night recovery.",
+                "description": (
+                    "Shifting Friday and Saturday bedtime by 2 hours pushes deep slow-wave sleep back into mid-week. "
+                    "Track monthly barefoot morning height alongside sleep timing with our free US CDC 2000 height check.\n\n"
+                    f"Free 60-Second US CDC Growth Pace Check: {link}\n\n"
+                    "Independent educational parenting guide based on public US CDC 2000 reference data. Not medical advice."
+                ),
+                "alt_text": "Child sleep rhythm and US CDC annual height velocity chart comparing weekday vs weekend wake schedules.",
+            },
         ]
-        v = variants[variant_idx % len(variants)]
+        eff_idx = (dt.datetime.now(KST).timetuple().tm_yday if variant_idx < 0 else variant_idx) % len(variants)
+        v = variants[eff_idx]
         lang = "en"
     elif div_u == "TOM":
         variants = [
@@ -286,8 +323,33 @@ def build_global_pin_spec(div: str, date_str: str = "", variant_idx: int = 0) ->
                 ),
                 "alt_text": "2000 to 2025 historical crash recovery bar chart comparing 100 percent tech, classic 60/40, and SMH plus XLV with 24-month SGOV cash cushion.",
             },
+            {
+                "topic_id": "tom_001_sweep_cash_drag",
+                "title": "Idle 0.01% Broker Sweep Cash Pays $10/Yr on $100,000 While Inflation Erodes Retirement",
+                "subtitle": "7 quiet 401(k) & IRA leaks retirees age 55-70 overlook before rebalancing.",
+                "description": (
+                    "Leaving $100,000 in a default 0.01% broker sweep earns $10 a year while living costs climb. "
+                    "Compare short-term US Treasury (SGOV) cash cushions alongside 2000-2025 SMH x XLV historical balance data in 30 seconds.\n\n"
+                    f"Free Live 0-100 SMH Gauge & 25-Year Stress-Test: {link}\n\n"
+                    "Independent historical market data only (2000-2025). Not personalized investment advice."
+                ),
+                "alt_text": "Retirement cash drag and 24-month Treasury liquidity comparison chart for age 55 to 75 households.",
+            },
+            {
+                "topic_id": "tom_930am_spread_limit_orders",
+                "title": "Why Rushed 9:30 AM Opening-Bell Market Orders Quietly Drain Retirement Rebalances",
+                "subtitle": "Waiting 30 minutes and using plain limit orders reduces opening volatility slippage.",
+                "description": (
+                    "Bid-ask spreads peak in the first 5 minutes after the 9:30 AM bell. Waiting 30 minutes and checking the daily 0-100 SMH Fear & Greed gauge "
+                    "helps retirees rebalance calmly using 2000-2025 historical context.\n\n"
+                    f"Free Live 0-100 SMH Gauge & 2-Page Sample PDF: {link}\n\n"
+                    "Educational public ETF statistics only. Not investment advice."
+                ),
+                "alt_text": "Calm retirement rebalancing checklist with 9:30 AM limit-order discipline and SMH Fear and Greed gauge.",
+            },
         ]
-        v = variants[variant_idx % len(variants)]
+        eff_idx = (dt.datetime.now(KST).timetuple().tm_yday if variant_idx < 0 else variant_idx) % len(variants)
+        v = variants[eff_idx]
         lang = "en"
     else:  # GBA (Pure Japanese, Zero-Hangul)
         variants = [
@@ -315,8 +377,33 @@ def build_global_pin_spec(div: str, date_str: str = "", variant_idx: int = 0) ->
                 ),
                 "alt_text": "新NISA成長投資枠1200万円と過去25年暴落回復期間を比較したGetBreakAI日本の統計インフォグラフィック。",
             },
+            {
+                "topic_id": "gba_7_quiet_nisa_habits",
+                "title": "50代・60代の老後資金を静かに削る7つの新NISA習慣（成長投資枠240万円を動かす前に確認）",
+                "subtitle": "待機資金放置・暴落時の取り崩し・単一テーマ偏重を25年統計で整理。",
+                "description": (
+                    "新NISAの成長投資枠240万円を動かす前に確認したい7つの習慣：待機現金放置、夜の狼狽売り、単一セクター偏重、"
+                    "寄り付き直後の成行注文、生活費24か月クッション不足、口座配置ミス、統計無視。\n\n"
+                    f"毎日無料・米国半導体 恐怖と強欲指数＆25年統計: {link}\n\n"
+                    "※2000〜2025年の公開市場データに基づく教育情報であり投資助言ではありません。"
+                ),
+                "alt_text": "50代60代向け新NISA老後資金を守る7つの習慣チェックリストと25年回復統計。",
+            },
+            {
+                "topic_id": "gba_24mo_jgb_cushion_sequence",
+                "title": "暴落相場で株を売って生活費を作らないための『24か月安全クッション』25年検証",
+                "subtitle": "個人向け国債クッション×成長・防衛バランス配分の回復月数データ。",
+                "description": (
+                    "退職後に下落相場で株式を取り崩すと資産寿命が大きく縮みます。24か月分の生活費クッションを別枠で確保し、"
+                    "SMH×XLVの過去25年下落幅と回復期間を30秒で確認できます。\n\n"
+                    f"無料30秒・新NISA暴落耐性チェック: {link}\n\n"
+                    "※公開統計データに基づく教育資料であり投資助言ではありません。"
+                ),
+                "alt_text": "24か月安全資金クッションと米国セクター25年回復データの比較図解。",
+            },
         ]
-        v = variants[variant_idx % len(variants)]
+        eff_idx = (dt.datetime.now(KST).timetuple().tm_yday if variant_idx < 0 else variant_idx) % len(variants)
+        v = variants[eff_idx]
         lang = "ja"
 
     clean_title, _ = scrub_ai_slop(v["title"], lang=lang, max_em_dashes=0, is_html=False)
@@ -787,6 +874,16 @@ def publish_global_pin_v5(
     if not re.fullmatch(r"\d+", board_id):
         return {"ok": True, "skipped": "invalid_numeric_board_id", "division": div_u, "link": spec["link"]}
 
+    now_kst = dt.datetime.now(KST)
+    cd_map = ledger.setdefault("cooldowns", {})
+    cd_until = str((cd_map.get(div_u) or {}).get("until_kst") or "")
+    if cd_until and not dry_run:
+        try:
+            if now_kst < dt.datetime.fromisoformat(cd_until):
+                return {"ok": True, "skipped": f"pinterest_cooldown_active_until:{cd_until}", "division": div_u}
+        except Exception:
+            pass
+
     payload = build_v5_pin_payload(spec, board_id=board_id, png_path=png_path)
     req = urllib.request.Request(
         PINTEREST_API_V5_PINS_URL,
@@ -811,14 +908,26 @@ def publish_global_pin_v5(
             "link": spec["link"],
             "title": spec["title"],
             "status": "published_v5_live",
-            "published_at_kst": dt.datetime.now(KST).isoformat(),
+            "published_at_kst": now_kst.isoformat(),
         }
         ledger.setdefault("pins", []).append(rec)
         ledger["pins"] = ledger["pins"][-300:]
         save_pin_ledger(ledger, ledger_path)
         return {"ok": True, "status": "published_v5_live", "pin_id": pin_id, "division": div_u, "link": spec["link"]}
     except urllib.error.HTTPError as e:
-        return {"ok": False, "http_error": int(e.code), "body": e.read().decode("utf-8", errors="replace")[:240], "division": div_u}
+        err_body = e.read().decode("utf-8", errors="replace")[:240]
+        if int(e.code) in (401, 403, 429):
+            until_iso = (now_kst + dt.timedelta(hours=24)).isoformat()
+            cd_map[div_u] = {"until_kst": until_iso, "reason": f"HTTP_{e.code}:{err_body[:120]}"}
+            save_pin_ledger(ledger, ledger_path)
+            return {
+                "ok": True,
+                "skipped": f"pinterest_cooldown_http_{e.code}_until:{until_iso}",
+                "http_error": int(e.code),
+                "body": err_body,
+                "division": div_u,
+            }
+        return {"ok": False, "http_error": int(e.code), "body": err_body, "division": div_u}
     except Exception as exc:
         return {"ok": False, "error": f"{type(exc).__name__}: {str(exc)[:180]}", "division": div_u}
 
@@ -826,15 +935,14 @@ def publish_global_pin_v5(
 def run_global_pinterest_batch(
     divs: Tuple[str, ...] = GLOBAL_DIVISION_ORDER,
     date_str: str = "",
-    variant_idx: int = 0,
+    variant_idx: int = -1,
     dry_run: bool = False,
     out_dir: Path = PIN_OUT_DIR,
     ledger_path: Path = PIN_LEDGER_PATH,
 ) -> Dict[str, Any]:
     """
     Runs Global 1·2·3 Pinterest batch (ZERO sleep!).
-    If `PINTEREST_ROLLOUT_STAGE` is unset or `pioneer_kfg` and `not dry_run`, prioritizes KFG first
-    and skips TOM/GBA unless their OAuth tokens are explicitly added after 1-week spam-free check.
+    If `variant_idx < 0` (default), rotates daily by `day_of_year` so zero duplicate pins occur.
     """
     today = date_str or dt.datetime.now(KST).strftime("%Y-%m-%d")
     results: List[Dict[str, Any]] = []
@@ -853,7 +961,7 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--divs", type=str, default="KFG,TOM,GBA")
     ap.add_argument("--date", type=str, default="")
-    ap.add_argument("--variant", type=int, default=0)
+    ap.add_argument("--variant", type=int, default=-1)
     ap.add_argument("--out-dir", type=str, default="")
     args = ap.parse_args()
 

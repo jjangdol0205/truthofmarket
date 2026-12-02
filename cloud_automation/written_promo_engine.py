@@ -66,6 +66,7 @@ def to_clean_url(url: str) -> str:
 
 KST = dt.timezone(dt.timedelta(hours=9))
 ROOT = Path(__file__).resolve().parent.parent
+WORKSPACE_ROOT = ROOT.parent if (ROOT.name == "1사업부" or (ROOT.parent / "2사업부").exists()) else ROOT
 MATRIX_PATH = ROOT / "data" / "message_matrix_5div.json"
 INDEXNOW_CFG_PATH = ROOT / "data" / "indexnow_config.json"
 LEDGER_PATH = ROOT / "data" / "written_promo_ledger.json"
@@ -307,7 +308,7 @@ DIV_WEB_CONFIG: Dict[str, Dict[str, Any]] = {
         "host": "truthofmarket.com",
         "base_url": "https://truthofmarket.com",
         "article_url_prefix": "/insights/",
-        "local_roots": [ROOT / "1사업부", ROOT / "1사업부" / "dist"],
+        "local_roots": ([ROOT, ROOT / "dist"] if (ROOT / "index.html").exists() else [WORKSPACE_ROOT / "1사업부", WORKSPACE_ROOT / "1사업부" / "dist"]),
         "article_rel_dir": "insights",
         "lang": "en",
         "brand": "Truth of Market",
@@ -324,7 +325,7 @@ DIV_WEB_CONFIG: Dict[str, Dict[str, Any]] = {
         "host": "kisfitglobal.com",
         "base_url": "https://kisfitglobal.com",
         "article_url_prefix": "/qna/",
-        "local_roots": [ROOT / "2사업부" / ".gh-pages-kisfitglobal", ROOT / "2사업부" / "dist", ROOT / "2사업부" / "dist-global", ROOT / "2사업부"],
+        "local_roots": [WORKSPACE_ROOT / "2사업부" / ".gh-pages-kisfitglobal", WORKSPACE_ROOT / "2사업부" / "dist", WORKSPACE_ROOT / "2사업부" / "dist-global", WORKSPACE_ROOT / "2사업부"],
         "article_rel_dir": "qna",
         "lang": "en",
         "brand": "KISFIT Studio",
@@ -341,7 +342,7 @@ DIV_WEB_CONFIG: Dict[str, Dict[str, Any]] = {
         "host": "getbreakai.com",
         "base_url": "https://getbreakai.com",
         "article_url_prefix": "/jp/column/",
-        "local_roots": [ROOT / "3사업부", ROOT / "3사업부" / "dist", ROOT / "3사업부" / "cf_dist"],
+        "local_roots": [WORKSPACE_ROOT / "3사업부", WORKSPACE_ROOT / "3사업부" / "dist", WORKSPACE_ROOT / "3사업부" / "cf_dist"],
         "article_rel_dir": "jp/column",
         "lang": "ja",
         "brand": "GetBreakAI 日本",
@@ -358,7 +359,7 @@ DIV_WEB_CONFIG: Dict[str, Dict[str, Any]] = {
         "host": "paradise-hero.com",
         "base_url": "https://paradise-hero.com",
         "article_url_prefix": "/story/",
-        "local_roots": [ROOT / "4사업부", ROOT / "4사업부" / "cf_dist"],
+        "local_roots": [WORKSPACE_ROOT / "4사업부", WORKSPACE_ROOT / "4사업부" / "cf_dist"],
         "article_rel_dir": "story",
         "lang": "ko",
         "brand": "김쌤의영웅라디오 · 백운호 사랑방",
@@ -378,7 +379,7 @@ DIV_WEB_CONFIG: Dict[str, Dict[str, Any]] = {
         "host": "kidsfit.co.kr",
         "base_url": "https://kidsfit.co.kr",
         "article_url_prefix": "/qna/",
-        "local_roots": [ROOT / "5사업부", ROOT / "5사업부" / "dist"],
+        "local_roots": [WORKSPACE_ROOT / "5사업부", WORKSPACE_ROOT / "5사업부" / "dist"],
         "article_rel_dir": "qna",
         "lang": "ko",
         "brand": "키즈핏 성장 아틀리에",
@@ -1172,7 +1173,15 @@ def ping_websub_all_5div(dry_run: bool = False, hub_url: str = WEBSUB_HUB_URL) -
 
 
 def build_5div_indexnow_url_map(extra_urls_by_div: Optional[Dict[str, List[str]]] = None) -> Dict[str, List[str]]:
-    """Builds deduplicated 5-div IndexNow URL batches including live December tools, `/llms.txt`, and `/rss.xml`."""
+    """Builds deduplicated 5-div IndexNow URL batches including live December tools, `/llms.txt`, `/rss.xml`, and pSEO guides."""
+    manifest_urls: Dict[str, List[str]] = {}
+    for mp in (WORKSPACE_ROOT / "data" / "pseo_20261125_manifest.json", ROOT / "data" / "pseo_20261125_manifest.json"):
+        if mp.exists():
+            try:
+                manifest_urls = (json.loads(mp.read_text(encoding="utf-8")).get("urls") or {})
+                break
+            except Exception:
+                pass
     out: Dict[str, List[str]] = {}
     for div_u, wcfg in DIV_WEB_CONFIG.items():
         urls: List[str] = []
@@ -1181,7 +1190,8 @@ def build_5div_indexnow_url_map(extra_urls_by_div: Optional[Dict[str, List[str]]
         llms_u = DIV_LLMS_TXT_URLS.get(div_u, "")
         llms_extra = ["https://getbreakai.com/jp/llms.txt"] if div_u == "GBA" else []
         rss_u = DIV_RSS_FEEDS.get(div_u, "")
-        for cand in [base_home, dec_u, llms_u, *llms_extra, rss_u] + list((extra_urls_by_div or {}).get(div_u) or []):
+        pseo_list = list(manifest_urls.get(div_u) or [])
+        for cand in [base_home, dec_u, llms_u, *llms_extra, rss_u] + pseo_list + list((extra_urls_by_div or {}).get(div_u) or []):
             c = str(cand or "").strip()
             if c and c not in urls:
                 urls.append(c)
@@ -1250,9 +1260,11 @@ def publish_seo_batch(
                     art["canonical_url"], art["headline_a"],
                     art["headline_b"], date_str,
                 )
-        extra_urls_by_div.setdefault(div, []).append(art["canonical_url"])
+        # Never submit ghost canonical URLs to IndexNow when write_files=True wrote 0 HTML files!
+        if (not write_files) or written_paths:
+            extra_urls_by_div.setdefault(div, []).append(art["canonical_url"])
         dec_tool_url = (DIV_DECEMBER_TOOL_URLS.get(div) or {}).get("url", "")
-        ping_urls = [art["canonical_url"]] + ([dec_tool_url] if dec_tool_url else []) + [DIV_LLMS_TXT_URLS[div]]
+        ping_urls = ([art["canonical_url"]] if ((not write_files) or written_paths) else []) + ([dec_tool_url] if dec_tool_url else []) + [DIV_LLMS_TXT_URLS[div]]
         ping_res = ping_indexnow(wcfg["host"], ping_urls, key, dry_run=(not send_ping))
         rec = {
             "division": div,
