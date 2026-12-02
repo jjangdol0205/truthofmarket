@@ -4,7 +4,7 @@
   function buildCleanShareUrl(rawUrl, extraParams) {
     var base = String(rawUrl || (window.location.origin + window.location.pathname));
     var u = new URL(base);
-    ['internal_check', 'owner_device', 'internal_test', 'smoke_test', 'nocache'].forEach(function (k) {
+    ['internal_check', 'owner_device', 'internal_test', 'smoke_test', 'nocache', 'utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) {
       u.searchParams.delete(k);
     });
     if (extraParams && typeof extraParams === 'object') {
@@ -26,9 +26,8 @@
         }
       }
     } catch (_) {}
-    if (vid) u.searchParams.set('ref', vid);
-    if (!u.searchParams.get('utm_source')) u.searchParams.set('utm_source', 'referral');
-    if (!u.searchParams.get('utm_medium')) u.searchParams.set('utm_medium', 'share');
+    var shortRef = String(vid || '').replace(/[^a-zA-Z0-9]/g, '').slice(-8);
+    if (shortRef) u.searchParams.set('ref', shortRef);
     return u.toString();
   }
   window.__dcBuildCleanShareUrl = buildCleanShareUrl;
@@ -109,11 +108,11 @@
         var rmdTxt = (document.getElementById('outRmdAnnual') || {}).textContent || '';
         triggerOneTouchShare(
           'TOM',
-          '2026 Year-End RMD & SGOV Cash Buffer Simulator | Truth of Market',
-          '2026 IRS Pub 590-B RMD check (' + rmdTxt + ') + 24-month Treasury liquidity buffer:',
+          '2026 RMD & Cash Buffer Check | Truth of Market',
+          'Found a quick 2026 RMD and cash buffer check (' + rmdTxt + ') — thought it might help with our year-end planning.',
           'https://truthofmarket.com/tools/rmd-sgov-buffer',
           document.getElementById('tomSeasonalShareToast'),
-          'Clean referral link copied! Share with your spouse or family.'
+          'Link copied. Ready to paste in a text or email.'
         );
       });
     }

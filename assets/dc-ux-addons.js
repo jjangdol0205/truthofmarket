@@ -605,7 +605,7 @@
     try {
       var base = String(rawUrl || (window.location ? (window.location.origin + window.location.pathname) : '')).trim();
       var u = new URL(base);
-      ['internal_check', 'owner_device', 'internal_test', 'smoke_test', 'nocache'].forEach(function (k) {
+      ['internal_check', 'owner_device', 'internal_test', 'smoke_test', 'nocache', 'utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) {
         u.searchParams.delete(k);
       });
       if (extraParams && typeof extraParams === 'object') {
@@ -627,9 +627,8 @@
           }
         }
       } catch (_v) {}
-      if (vid) u.searchParams.set('ref', vid);
-      if (!u.searchParams.get('utm_source')) u.searchParams.set('utm_source', 'referral');
-      if (!u.searchParams.get('utm_medium')) u.searchParams.set('utm_medium', 'share');
+      var shortRef = String(vid || '').replace(/[^a-zA-Z0-9]/g, '').slice(-8);
+      if (shortRef) u.searchParams.set('ref', shortRef);
       return u.toString();
     } catch (_e) {
       return String(rawUrl || '');
@@ -644,54 +643,54 @@
     var SHARE_CFG = {
       TOM: {
         anchors: ['#pwScreen3', '#smhFgApp .fg-hero-card'],
-        title: "Share Today's SMH Fear & Greed Snapshot Card",
-        sub: 'Send a clean 1-tap snapshot link to your spouse or family (zero login wall).',
-        btn: 'Share Snapshot Card',
-        copied: 'Snapshot referral link copied! Share via text or email.',
+        title: 'Share This Check with Family',
+        sub: 'Send a clean link to your spouse or a friend (no signup needed).',
+        btn: 'Share with Family',
+        copied: 'Link copied. Paste it into a text or email anytime.',
         url: 'https://truthofmarket.com/smh-fear-greed',
-        shareTitle: 'SMH Fear & Greed Snapshot | Truth of Market',
-        shareText: 'Check today\'s live SMH Semiconductor Fear & Greed Index and 24-month Treasury crash study:'
+        shareTitle: 'Truth of Market — 1-Minute Retirement Crash Check',
+        shareText: 'Found a simple 1-minute retirement crash check — thought you might like seeing how our numbers hold up.'
       },
       KFG: {
         anchors: ['#kfg-screen-3-result', '#kfg-result-screen', '#kfg-partial-baseline-summary'],
-        title: 'Share Result Card with Partner',
-        sub: 'Send our US CDC height percentile & bone-age summary link to your co-parent in 1 tap.',
-        btn: 'Share Result Card with Partner',
-        copied: 'Partner Share Link Copied \u2713',
+        title: 'Send to Your Partner',
+        sub: 'Share this quick US CDC height check link with your partner or family.',
+        btn: 'Share with Partner',
+        copied: 'Link copied. Ready to paste in a text.',
         url: 'https://kisfitglobal.com/',
-        shareTitle: 'US CDC Bone-Age & Adult Height Check | KISFIT Studio',
-        shareText: 'Let\'s review our child\'s US CDC height percentile and growth window together:'
+        shareTitle: "KISFIT — Check Your Child's Growth Curve in 1 Minute",
+        shareText: "Just checked our child's height curve on this free 1-minute CDC chart — thought we could look at it together."
       },
       GBA: {
         anchors: ['#pwFreeBaselineSummaryJp', '#smhFgApp .fg-hero-card', '#gbaMorningClubJp'],
-        title: '\u672c\u65e5\u306eSMH\u6050\u6016\u6307\u6570\u30b9\u30ca\u30c3\u30d7\u30b7\u30e7\u30c3\u30c8\u3092\u5171\u6709',
-        sub: 'LINE\u3084\u30e1\u30fc\u30eb\u3067\u3054\u5bb6\u65cf\u306b1\u30bf\u30c3\u30d7\u5171\u6709\u3067\u304d\u307e\u3059\uff08\u767b\u9332\u4e0d\u8981\uff09\u3002',
-        btn: 'SMH\u6050\u6016\u6307\u6570\u30ab\u30fc\u30c9\u3092\u5171\u6709',
-        copied: '\u5171\u6709\u30ea\u30f3\u30af\u3092\u30b3\u30d4\u30fc\u3057\u307e\u3057\u305f\uff01LINE\u3084\u30e1\u30fc\u30eb\u306b\u8cbc\u308a\u4ed8\u3051\u3066\u9001\u308c\u307e\u3059\u3002',
+        title: '\u3054\u5bb6\u65cf\u3084\u3054\u53cb\u4eba\u306b\u5171\u6709\u3059\u308b',
+        sub: 'LINE\u3084\u30e1\u30fc\u30eb\u3067\u305d\u306e\u307e\u307e\u9001\u308c\u307e\u3059\uff08\u767b\u9332\u4e0d\u8981\uff09\u3002',
+        btn: '\u30ea\u30f3\u30af\u3092\u5171\u6709\u3059\u308b',
+        copied: '\u30ea\u30f3\u30af\u3092\u30b3\u30d4\u30fc\u3057\u307e\u3057\u305f\u3002LINE\u3084\u30e1\u30fc\u30eb\u306b\u305d\u306e\u307e\u307e\u8cbc\u308c\u307e\u3059\u3002',
         url: 'https://getbreakai.com/jp/smh-fear-greed',
-        shareTitle: '\u7c73\u56fd\u534a\u5c0e\u4f53SMH \u6050\u6016\u3068\u5f37\u6b32\u6307\u6570 | GetBreakAI',
-        shareText: '\u672c\u65e5\u306eSMH\u6050\u6016\u6307\u6570\u3068\u65b0NISA 25\u5e74\u7d71\u8a08\u3092\u3054\u78ba\u8a8d\u304f\u3060\u3055\u3044\uff1a'
+        shareTitle: 'GetBreakAI\uff5c\u65b0NISA\u30fb\u8001\u5f8c\u8cc7\u91d1\u306e\u66b4\u843d\u8010\u6027\u30921\u5206\u3067\u7121\u6599\u78ba\u8a8d',
+        shareText: '\u65b0NISA\u306e\u66b4\u843d\u30b7\u30df\u30e5\u30ec\u30fc\u30b7\u30e7\u30f3\u30011\u5206\u3067\u7121\u6599\u3067\u898b\u3089\u308c\u305f\u304b\u3089\u5171\u6709\u3059\u308b\u306d\u3002\u6642\u9593\u3042\u308b\u3068\u304d\u306b\u898b\u3066\u307f\u3066\u3002'
       },
       HERO: {
         anchors: ['#hero-radio-section', '#main-content .highlight-card', '#main-content'],
-        title: '\uce74\uce74\uc624\ud1a1\u00b7\ubb38\uc790\ub85c \ub178\ub798\uc640 \uaf43\uce74\ub4dc \ud568\uaed8 \ubcf4\ub0b4\uae30',
-        sub: '\ubc1b\ub294 \ubd84\uc774 \ub9c1\ud06c\ub97c \ub204\ub974\uba74 \uac00\uc0c1 \ud2b8\ub85c\ud2b8 \uac00\uc218 \ubc31\uc6b4\ud638 \ub178\ub798 \ud50c\ub808\uc774\uc5b4\uc640 \uaca8\uc6b8 \uaf43\uce74\ub4dc\uac00 \ubc14\ub85c \uc5f4\ub9bd\ub2c8\ub2e4.',
-        btn: '\uce74\uce74\uc624\ud1a1\u00b7\ubb38\uc790\ub85c \ub178\ub798\uc640 \uaf43\uce74\ub4dc \ud568\uaed8 \ubcf4\ub0b4\uae30',
-        copied: '\ub178\ub798+\uaf43\uce74\ub4dc \ub9c1\ud06c\uac00 \ubcf5\uc0ac\ub418\uc5c8\uc2b5\ub2c8\ub2e4! \uce74\uce74\uc624\ud1a1\uc774\ub098 \ubb38\uc790\uc5d0 \ubd99\uc5ec\ub123\uc5b4 \ubcf4\ub0b4\uc138\uc694.',
+        title: '\uac00\uc871\u00b7\uc9c0\uc778\uc5d0\uac8c \ub178\ub798\uc640 \uaf43\uce74\ub4dc \ubcf4\ub0b4\uae30',
+        sub: '\ubc1b\uc73c\uc2dc\ub294 \ubd84\uc774 \ub204\ub974\uba74 \uaca8\uc6b8 \uc548\ubd80 \uaf43\uce74\ub4dc\uc640 \ubc31\uc6b4\ud638 \ub178\ub798\uac00 \ubc14\ub85c \uc5f4\ub9bd\ub2c8\ub2e4.',
+        btn: '\uce74\ud1a1\u00b7\ubb38\uc790\ub85c \uc548\ubd80 \uaf43\uce74\ub4dc \ubcf4\ub0b4\uae30',
+        copied: '\uc8fc\uc18c\uac00 \ubcf5\uc0ac\ub418\uc5c8\uc2b5\ub2c8\ub2e4. \uce74\uce74\uc624\ud1a1\uc774\ub098 \ubb38\uc790\uc5d0 \ubd99\uc5ec\ub123\uc5b4 \ubcf4\ub0b4\ubcf4\uc138\uc694.',
         url: 'https://paradise-hero.com/winter-cards?card=dongji&play=1',
-        shareTitle: '\ubc31\uc6b4\ud638 \ub178\ub798\uc640 \uaca8\uc6b8 \uc548\ubd80 \uaf43\uce74\ub4dc | \uae40\uc324\uc758\uc601\uc6c5\ub77c\ub514\uc624',
-        shareText: '\ub530\ub73b\ud55c \uaca8\uc6b8 \uaf43\uce74\ub4dc\uc640 \ubc31\uc6b4\ud638 \ubb34\ub8cc \ub178\ub798\ub97c \ubcf4\ub0b4\ub4dc\ub9bd\ub2c8\ub2e4:',
+        shareTitle: '\uaca8\uc6b8 \uc548\ubd80 \uaf43\uce74\ub4dc\uc640 \ub530\ub73b\ud55c \ub178\ub798 \ud55c \uace1',
+        shareText: '\ub0a0\uc774 \ub9ce\uc774 \uc300\uc300\ud574\uc84c\ub124\uc694. \ub530\ub73b\ud55c \uaca8\uc6b8 \uaf43\uce74\ub4dc\ub791 \ub4e3\uae30 \uc88b\uc740 \ub178\ub798 \ud55c \uace1 \uac19\uc774 \ubcf4\ub0b4\ub4dc\ub824\uc694. \uc624\ub298\ub3c4 \ud3c9\uc548\ud55c \ud558\ub8e8 \ubcf4\ub0b4\uc138\uc694.',
         isHero: true
       },
       KFK: {
         anchors: ['#kfk-free-summary-card', '#kfk-result-screen', '#result-screen'],
-        title: '\uc544\uc774 \uc544\ube60\u00b7\uc5c4\ub9c8\uc5d0\uac8c \uc608\uc0c1\ud0a4 \uacb0\uacfc \uce74\ub4dc \ubcf4\ub0b4\uae30',
-        sub: '\ubf08\ub098\uc774 \uc2dc\ucc28(\u0394t) \ubcf4\uc815 \uacb0\uacfc\uc640 \ub610\ub798 \ubc31\ubd84\uc704 \ub9c1\ud06c\ub97c \ubc30\uc6b0\uc790\uc5d0\uac8c 1\ud130\uce58\ub85c \uacf5\uc720\ud558\uc138\uc694.',
-        btn: '\uc544\ube60\u00b7\uc5c4\ub9c8\uc5d0\uac8c \uacb0\uacfc \uce74\ub4dc \ubcf4\ub0b4\uae30',
-        copied: '\uc608\uc0c1\ud0a4 \uacb0\uacfc \uacf5\uc720 \ub9c1\ud06c\uac00 \ubcf5\uc0ac\ub418\uc5c8\uc2b5\ub2c8\ub2e4! \uce74\ud1a1\uc5d0 \ubc14\ub85c \ubd99\uc5ec\ub123\uc5b4 \ubcf4\ub0b4\uc138\uc694.',
+        title: '\ubc30\uc6b0\uc790\u00b7\uac00\uc871\uc5d0\uac8c \uacf5\uc720\ud558\uae30',
+        sub: '\uc6b0\ub9ac \uc544\uc774 \ub610\ub798 \ud0a4\uc640 \uc608\uc0c1\ud0a4 \ud655\uc778 \ub9c1\ud06c\ub97c \uce74\ud1a1\uc774\ub098 \ubb38\uc790\ub85c \ubc14\ub85c \ubcf4\ub0bc \uc218 \uc788\uc5b4\uc694.',
+        btn: '\uce74\ud1a1\u00b7\ubb38\uc790\ub85c \uacf5\uc720\ud558\uae30',
+        copied: '\ub9c1\ud06c\uac00 \ubcf5\uc0ac\ub418\uc5c8\uc2b5\ub2c8\ub2e4. \uce74\ud1a1\uc774\ub098 \ubb38\uc790\uc5d0 \ubc14\ub85c \ubd99\uc5ec\ub123\uc5b4 \ubcf4\ub0b4\uc138\uc694.',
         url: 'https://kidsfit.co.kr/',
-        shareTitle: '\ud0a4\uc988\ud54f \uc608\uc0c1\ud0a4 \uacb0\uacfc \uce74\ub4dc | KDCA 2017 \uc18c\uc544\uc131\uc7a5',
-        shareText: '\uc6b0\ub9ac \uc544\uc774 KDCA \ud0a4 \ubc31\ubd84\uc704\uc640 \ubf08\ub098\uc774 \uc2dc\ucc28 \uc810\uac80 \uacb0\uacfc\ub97c \ud568\uaed8 \ud655\uc778\ud574 \ubd10\uc694:'
+        shareTitle: '\ud0a4\uc988\ud54f \u2014 \uc6b0\ub9ac \uc544\uc774 \uc608\uc0c1\ud0a4\u00b7\ub610\ub798 \ubc31\ubd84\uc704 1\ubd84 \ud655\uc778',
+        shareText: '\ubc29\uae08 \uc6b0\ub9ac \uc544\uc774 \ub610\ub798 \ud0a4\ub791 \uc608\uc0c1\ud0a4 \ud655\uc778\ud574 \ubd24\ub294\ub370 1\ubd84\uc774\uba74 \ub418\uace0 \uae54\ub054\ud558\ub354\ub77c. \ud55c\ubc88 \uac19\uc774 \ubd10\ubd10'
       }
     };
 
