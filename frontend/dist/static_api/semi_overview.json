@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-01",
-  "fg_score": 18.7,
+  "date": "2026-12-02",
+  "fg_score": 13.0,
   "regime_code": "EXTREME_FEAR",
   "regime_en": "Extreme Fear",
   "regime_jp": "極度の恐怖",
@@ -8,17 +8,17 @@
   "action_headline_en": "HISTORICAL EXTREME-FEAR REGIME STUDY (80% SMH : 20% XLV CASE)",
   "action_headline_jp": "極度の恐怖局面・過去統計ケーススタディ (80% SMH : 20% XLV)",
   "action_headline_kr": "HISTORICAL EXTREME-FEAR REGIME STUDY (80% SMH : 20% XLV CASE)",
-  "action_detail_en": "Semiconductor sentiment stands in Extreme Fear (18.7/100) with $SMH -30.17% from its 52-week high. In our 2000–2025 historical statistical workbook, periods below -20% drawdown corresponded to the 80% $SMH / 20% $XLV historical study cohort.",
-  "action_detail_jp": "半導体センチメントは極度の恐怖 (18.7/100)、$SMHは52週高値から -30.17% の水準にあります。2000–2025年の過去統計ワークブック上、-20%超の調整局面における 80% $SMH : 20% $XLV 統計比較ケースに該当します。",
-  "action_detail_kr": "Semiconductor sentiment stands in Extreme Fear (18.7/100) with $SMH -30.17% from its 52-week high. In our 2000–2025 historical statistical workbook, periods below -20% drawdown corresponded to the 80% $SMH / 20% $XLV historical study cohort.",
-  "smh_close": 467.13,
-  "xlv_close": 180.79,
-  "qqq_close": 670.01,
-  "usdkrw": 1327.34,
-  "smh_dd_pct": -30.17,
-  "smh_rsi": 47.1,
+  "action_detail_en": "Semiconductor sentiment stands in Extreme Fear (13.0/100) with $SMH -31.92% from its 52-week high. In our 2000–2025 historical statistical workbook, periods below -20% drawdown corresponded to the 80% $SMH / 20% $XLV historical study cohort.",
+  "action_detail_jp": "半導体センチメントは極度の恐怖 (13.0/100)、$SMHは52週高値から -31.92% の水準にあります。2000–2025年の過去統計ワークブック上、-20%超の調整局面における 80% $SMH : 20% $XLV 統計比較ケースに該当します。",
+  "action_detail_kr": "Semiconductor sentiment stands in Extreme Fear (13.0/100) with $SMH -31.92% from its 52-week high. In our 2000–2025 historical statistical workbook, periods below -20% drawdown corresponded to the 80% $SMH / 20% $XLV historical study cohort.",
+  "smh_close": 455.42,
+  "xlv_close": 183.84,
+  "qqq_close": 666.26,
+  "usdkrw": 1325.46,
+  "smh_dd_pct": -31.92,
+  "smh_rsi": 44.9,
   "vol_ann_pct": 94.3,
-  "natural_smh_weight_pct": 58.0,
+  "natural_smh_weight_pct": 58.1,
   "comparisons": [
     {
       "key": "prev_close",
@@ -74,9 +74,9 @@
       "id": "f1_momentum",
       "order": 1,
       "weight_pct": 20,
-      "score": 11.5,
-      "raw_value": -16.94,
-      "raw_display": "-16.94% vs 125D MA",
+      "score": 7.2,
+      "raw_value": -18.82,
+      "raw_display": "-18.82% vs 125D MA",
       "regime_code": "EXTREME_FEAR",
       "regime_en": "Extreme Fear",
       "regime_jp": "極度の恐怖",
@@ -87,11 +87,10 @@
       "subtitle_en": "$SMH vs. 125-Day Moving Average",
       "subtitle_jp": "$SMH 125日移動平均線からの乖離率",
       "subtitle_kr": "$SMH vs. 125-Day Moving Average",
-      "desc_en": "$SMH is trading -16.94% relative to its 125-day moving average. When $SMH drops below its 6-month trendline, institutional momentum flips to Fear, historically marking high-probability accumulation zones.",
-      "desc_jp": "$SMHは125日移動平均線に対して -16.94% に位置しています。6ヶ月トレンドラインを下回ると機関投資家のモメンタムは「恐怖」領域に入り、長期的な仕込み好機を示唆します。",
-      "desc_kr": "$SMH is trading -16.94% relative to its 125-day moving average. When $SMH drops below its 6-month trendline, institutional momentum flips to Fear, historically marking high-probability accumulation zones.",
+      "desc_en": "$SMH is trading -18.82% relative to its 125-day moving average. When $SMH drops below its 6-month trendline, institutional momentum flips to Fear, historically marking high-probability accumulation zones.",
+      "desc_jp": "$SMHは125日移動平均線に対して -18.82% に位置しています。6ヶ月トレンドラインを下回ると機関投資家のモメンタムは「恐怖」領域に入り、長期的な仕込み好機を示唆します。",
+      "desc_kr": "$SMH is trading -18.82% relative to its 125-day moving average. When $SMH drops below its 6-month trendline, institutional momentum flips to Fear, historically marking high-probability accumulation zones.",
       "sparkline": [
-        41.7,
         41.9,
         39.9,
         32.5,
@@ -150,10 +149,10 @@
         2.0,
         2.0,
         3.8,
-        11.5
+        11.5,
+        7.2
       ],
       "sparkline_dates": [
-        "2026-08-25",
         "2026-08-26",
         "2026-08-27",
         "2026-08-28",
@@ -212,16 +211,17 @@
         "2026-11-25",
         "2026-11-27",
         "2026-11-30",
-        "2026-12-01"
+        "2026-12-01",
+        "2026-12-02"
       ]
     },
     {
       "id": "f2_drawdown",
       "order": 2,
       "weight_pct": 20,
-      "score": 11.3,
-      "raw_value": -30.17,
-      "raw_display": "-30.17% off 52W High",
+      "score": 6.1,
+      "raw_value": -31.92,
+      "raw_display": "-31.92% off 52W High",
       "regime_code": "EXTREME_FEAR",
       "regime_en": "Extreme Fear",
       "regime_jp": "極度の恐怖",
@@ -232,11 +232,10 @@
       "subtitle_en": "$SMH Drawdown vs. -20% Contrarian Trigger",
       "subtitle_jp": "$SMH 52週高値比ドローダウン (-20%逆張り基準)",
       "subtitle_kr": "$SMH Drawdown vs. -20% Contrarian Trigger",
-      "desc_en": "$SMH is -30.17% below its rolling 252-day high. In our 2000–2025 historical statistical study, drawdowns beyond -20% mark deep-compression observation windows.",
-      "desc_jp": "$SMHは過去52週高値から -30.17% 下落しています。2000–2025年の過去統計研究における深押し局面の観測指標です。",
-      "desc_kr": "$SMH is -30.17% below its rolling 252-day high. In our 2000–2025 historical statistical study, drawdowns beyond -20% mark deep-compression observation windows.",
+      "desc_en": "$SMH is -31.92% below its rolling 252-day high. In our 2000–2025 historical statistical study, drawdowns beyond -20% mark deep-compression observation windows.",
+      "desc_jp": "$SMHは過去52週高値から -31.92% 下落しています。2000–2025年の過去統計研究における深押し局面の観測指標です。",
+      "desc_kr": "$SMH is -31.92% below its rolling 252-day high. In our 2000–2025 historical statistical study, drawdowns beyond -20% mark deep-compression observation windows.",
       "sparkline": [
-        25.6,
         26.3,
         25.4,
         20.8,
@@ -295,10 +294,10 @@
         2.0,
         2.0,
         3.4,
-        11.3
+        11.3,
+        6.1
       ],
       "sparkline_dates": [
-        "2026-08-25",
         "2026-08-26",
         "2026-08-27",
         "2026-08-28",
@@ -357,31 +356,31 @@
         "2026-11-25",
         "2026-11-27",
         "2026-11-30",
-        "2026-12-01"
+        "2026-12-01",
+        "2026-12-02"
       ]
     },
     {
       "id": "f3_safehaven",
       "order": 3,
       "weight_pct": 15,
-      "score": 34.9,
-      "raw_value": -6.04,
-      "raw_display": "-6.04%p (20D Spread)",
-      "regime_code": "FEAR",
-      "regime_en": "Fear",
-      "regime_jp": "恐怖",
-      "regime_kr": "Fear",
+      "score": 19.8,
+      "raw_value": -12.07,
+      "raw_display": "-12.07%p (20D Spread)",
+      "regime_code": "EXTREME_FEAR",
+      "regime_en": "Extreme Fear",
+      "regime_jp": "極度の恐怖",
+      "regime_kr": "Extreme Fear",
       "title_en": "Safe-Haven Demand Spread",
       "title_jp": "逃避資金スプレッド ($SMH vs $XLV 20日差)",
       "title_kr": "Safe-Haven Demand Spread",
       "subtitle_en": "20-Day Return Difference: $SMH minus $XLV",
       "subtitle_jp": "過去20営業日の収益率格差 ($SMH - $XLV)",
       "subtitle_kr": "20-Day Return Difference: $SMH minus $XLV",
-      "desc_en": "Over the past 20 trading days, $SMH relative return versus Healthcare ($XLV) is -6.04%p, illustrating how non-cyclical healthcare buffers sector dispersion.",
-      "desc_jp": "直近20営業日で$SMHはディフェンシブなヘルスケア($XLV)に対して -6.04%p のスプレッドを記録しています。",
-      "desc_kr": "Over the past 20 trading days, $SMH relative return versus Healthcare ($XLV) is -6.04%p, illustrating how non-cyclical healthcare buffers sector dispersion.",
+      "desc_en": "Over the past 20 trading days, $SMH relative return versus Healthcare ($XLV) is -12.07%p, illustrating how non-cyclical healthcare buffers sector dispersion.",
+      "desc_jp": "直近20営業日で$SMHはディフェンシブなヘルスケア($XLV)に対して -12.07%p のスプレッドを記録しています。",
+      "desc_kr": "Over the past 20 trading days, $SMH relative return versus Healthcare ($XLV) is -12.07%p, illustrating how non-cyclical healthcare buffers sector dispersion.",
       "sparkline": [
-        7.1,
         12.8,
         16.2,
         17.3,
@@ -440,10 +439,10 @@
         2.0,
         2.0,
         17.1,
-        34.9
+        34.9,
+        19.8
       ],
       "sparkline_dates": [
-        "2026-08-25",
         "2026-08-26",
         "2026-08-27",
         "2026-08-28",
@@ -502,16 +501,17 @@
         "2026-11-25",
         "2026-11-27",
         "2026-11-30",
-        "2026-12-01"
+        "2026-12-01",
+        "2026-12-02"
       ]
     },
     {
       "id": "f4_rsi",
       "order": 4,
       "weight_pct": 15,
-      "score": 43.4,
-      "raw_value": 47.1,
-      "raw_display": "RSI 47.1 / 100",
+      "score": 38.4,
+      "raw_value": 44.9,
+      "raw_display": "RSI 44.9 / 100",
       "regime_code": "FEAR",
       "regime_en": "Fear",
       "regime_jp": "恐怖",
@@ -522,11 +522,10 @@
       "subtitle_en": "70% $SMH RSI-14 + 30% Barbell Index RSI-14",
       "subtitle_jp": "70% $SMH RSI + 30% ポートフォリオRSI ブレンド",
       "subtitle_kr": "70% $SMH RSI-14 + 30% Barbell Index RSI-14",
-      "desc_en": "Blended 14-day Relative Strength Index stands at 47.1. Readings below 42 reflect short-term momentum compression across semiconductor constituents.",
-      "desc_jp": "14日加重RSIは 47.1 です。42以下の水準は半導体セクターの短期モメンタム低下を示します。",
-      "desc_kr": "Blended 14-day Relative Strength Index stands at 47.1. Readings below 42 reflect short-term momentum compression across semiconductor constituents.",
+      "desc_en": "Blended 14-day Relative Strength Index stands at 44.9. Readings below 42 reflect short-term momentum compression across semiconductor constituents.",
+      "desc_jp": "14日加重RSIは 44.9 です。42以下の水準は半導体セクターの短期モメンタム低下を示します。",
+      "desc_kr": "Blended 14-day Relative Strength Index stands at 44.9. Readings below 42 reflect short-term momentum compression across semiconductor constituents.",
       "sparkline": [
-        36.8,
         37.0,
         36.2,
         27.4,
@@ -585,10 +584,10 @@
         20.2,
         29.8,
         34.5,
-        43.4
+        43.4,
+        38.4
       ],
       "sparkline_dates": [
-        "2026-08-25",
         "2026-08-26",
         "2026-08-27",
         "2026-08-28",
@@ -647,7 +646,8 @@
         "2026-11-25",
         "2026-11-27",
         "2026-11-30",
-        "2026-12-01"
+        "2026-12-01",
+        "2026-12-02"
       ]
     },
     {
@@ -671,7 +671,6 @@
       "desc_jp": "$SMHの20日年率ボラティリティは 94.3% です。$XLVを組み合わせた過去検証では全体の変動幅が抑制されました。",
       "desc_kr": "$SMH 20-day annualized volatility is 94.3%. Pairing Healthcare ($XLV) alongside $SMH historically dampened blended portfolio variance by ~30%.",
       "sparkline": [
-        47.6,
         47.8,
         49.8,
         49.5,
@@ -730,10 +729,10 @@
         2.0,
         2.0,
         2.0,
+        2.0,
         2.0
       ],
       "sparkline_dates": [
-        "2026-08-25",
         "2026-08-26",
         "2026-08-27",
         "2026-08-28",
@@ -792,16 +791,17 @@
         "2026-11-25",
         "2026-11-27",
         "2026-11-30",
-        "2026-12-01"
+        "2026-12-01",
+        "2026-12-02"
       ]
     },
     {
       "id": "f6_leadership",
       "order": 6,
       "weight_pct": 10,
-      "score": 19.7,
-      "raw_value": -10.9,
-      "raw_display": "-10.90% vs QQQ (60D)",
+      "score": 12.6,
+      "raw_value": -13.47,
+      "raw_display": "-13.47% vs QQQ (60D)",
       "regime_code": "EXTREME_FEAR",
       "regime_en": "Extreme Fear",
       "regime_jp": "極度の恐怖",
@@ -812,11 +812,10 @@
       "subtitle_en": "60-Day Relative Alpha: $SMH vs. $QQQ",
       "subtitle_jp": "$SMH 対 $QQQ 60営業日相対パフォーマンス",
       "subtitle_kr": "60-Day Relative Alpha: $SMH vs. $QQQ",
-      "desc_en": "Over the past 60 trading days, $SMH relative performance against $QQQ is -10.90%.",
-      "desc_jp": "過去60営業日の対$QQQ相対スプレッドは -10.90% です。",
-      "desc_kr": "Over the past 60 trading days, $SMH relative performance against $QQQ is -10.90%.",
+      "desc_en": "Over the past 60 trading days, $SMH relative performance against $QQQ is -13.47%.",
+      "desc_jp": "過去60営業日の対$QQQ相対スプレッドは -13.47% です。",
+      "desc_kr": "Over the past 60 trading days, $SMH relative performance against $QQQ is -13.47%.",
       "sparkline": [
-        25.5,
         20.0,
         20.6,
         16.5,
@@ -875,10 +874,10 @@
         16.1,
         16.8,
         20.8,
-        19.7
+        19.7,
+        12.6
       ],
       "sparkline_dates": [
-        "2026-08-25",
         "2026-08-26",
         "2026-08-27",
         "2026-08-28",
@@ -937,7 +936,8 @@
         "2026-11-25",
         "2026-11-27",
         "2026-11-30",
-        "2026-12-01"
+        "2026-12-01",
+        "2026-12-02"
       ]
     },
     {
@@ -945,8 +945,8 @@
       "order": 7,
       "weight_pct": 10,
       "score": 2.0,
-      "raw_value": 58.0,
-      "raw_display": "58.0% SMH (-12.00%p)",
+      "raw_value": 58.1,
+      "raw_display": "58.1% SMH (-11.90%p)",
       "regime_code": "EXTREME_FEAR",
       "regime_en": "Extreme Fear",
       "regime_jp": "極度の恐怖",
@@ -957,11 +957,10 @@
       "subtitle_en": "6-Month Unrebalanced $SMH Weight vs. 70% Target",
       "subtitle_jp": "6ヶ月無調整時の$SMH自然比重 (基準70.0%との差)",
       "subtitle_kr": "6-Month Unrebalanced $SMH Weight vs. 70% Target",
-      "desc_en": "An unadjusted 70:30 historical study mix from 6 months ago stands at 58.0% $SMH (-12.00%p drift).",
-      "desc_jp": "6ヶ月前の70:30基準モデルに対する現在の$SMH自然比重は 58.0% (-12.00%p) です。",
-      "desc_kr": "An unadjusted 70:30 historical study mix from 6 months ago stands at 58.0% $SMH (-12.00%p drift).",
+      "desc_en": "An unadjusted 70:30 historical study mix from 6 months ago stands at 58.1% $SMH (-11.90%p drift).",
+      "desc_jp": "6ヶ月前の70:30基準モデルに対する現在の$SMH自然比重は 58.1% (-11.90%p) です。",
+      "desc_kr": "An unadjusted 70:30 historical study mix from 6 months ago stands at 58.1% $SMH (-11.90%p drift).",
       "sparkline": [
-        54.3,
         59.2,
         53.0,
         51.4,
@@ -1020,10 +1019,10 @@
         2.0,
         2.0,
         2.0,
+        2.0,
         2.0
       ],
       "sparkline_dates": [
-        "2026-08-25",
         "2026-08-26",
         "2026-08-27",
         "2026-08-28",
@@ -1082,7 +1081,8 @@
         "2026-11-25",
         "2026-11-27",
         "2026-11-30",
-        "2026-12-01"
+        "2026-12-01",
+        "2026-12-02"
       ]
     }
   ],
@@ -1095,11 +1095,11 @@
       "role_en": "70% Core Growth Engine (NVDA, TSM, AVGO, ASML, MU)",
       "role_jp": "70% コア成長エンジン (AI・半導体主力25銘柄)",
       "role_kr": "70% Core Growth Engine (NVDA, TSM, AVGO, ASML, MU)",
-      "close": 467.13,
-      "ret_1d_pct": 3.99,
-      "ret_20d_pct": -8.1,
-      "dd_52w_pct": -30.17,
-      "rsi14": 47.1,
+      "close": 455.42,
+      "ret_1d_pct": -2.51,
+      "ret_20d_pct": -12.17,
+      "dd_52w_pct": -31.92,
+      "rsi14": 44.9,
       "target_weight_normal": 70,
       "target_weight_fear": 80
     },
@@ -1111,11 +1111,11 @@
       "role_en": "30% Defensive Cash Vault & Dry Powder (LLY, UNH, JNJ, ABBV)",
       "role_jp": "30% ディフェンシブ緩衝材＆暴落時の買い増し原資",
       "role_kr": "30% Defensive Cash Vault & Dry Powder (LLY, UNH, JNJ, ABBV)",
-      "close": 180.79,
-      "ret_1d_pct": -1.37,
-      "ret_20d_pct": -2.06,
-      "dd_52w_pct": -4.68,
-      "rsi14": 47.5,
+      "close": 183.84,
+      "ret_1d_pct": 1.69,
+      "ret_20d_pct": -0.1,
+      "dd_52w_pct": -3.07,
+      "rsi14": 53.3,
       "target_weight_normal": 30,
       "target_weight_fear": 20
     },
@@ -1127,11 +1127,11 @@
       "role_en": "Benchmark Comparison Index (100% Tech/Growth Baseline)",
       "role_jp": "比較ベンチマーク指数 (100% ナスダック100)",
       "role_kr": "Benchmark Comparison Index (100% Tech/Growth Baseline)",
-      "close": 670.01,
-      "ret_1d_pct": 1.8,
-      "ret_20d_pct": -1.63,
-      "dd_52w_pct": -11.8,
-      "rsi14": 49.6,
+      "close": 666.26,
+      "ret_1d_pct": -0.56,
+      "ret_20d_pct": -2.78,
+      "dd_52w_pct": -12.29,
+      "rsi14": 48.6,
       "target_weight_normal": 0,
       "target_weight_fear": 0
     }
