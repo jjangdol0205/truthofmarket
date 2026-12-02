@@ -6037,7 +6037,7 @@ body, .pw-body-reset, button, input, textarea, select {
 }
 
 .pw-manifesto {
-  max-width: 64ch;
+  max-width: 650px;
   margin: 0 0 38px;
 }
 
