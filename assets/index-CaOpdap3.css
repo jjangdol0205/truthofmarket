@@ -280,7 +280,7 @@ a {
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition-property: transform, opacity, background-color, border-color, box-shadow; transition-duration: 180ms; transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   font-family: var(--font-sans);
 }
 
@@ -336,7 +336,7 @@ a {
   border: 1px solid var(--border);
   background: #090e18;
   color: var(--text-secondary);
-  transition: all 0.15s ease;
+  transition-property: transform, opacity, background-color, border-color, box-shadow; transition-duration: 180ms; transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .social-btn.yt {
@@ -412,7 +412,7 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: all 0.15s ease;
+  transition-property: transform, opacity, background-color, border-color, box-shadow; transition-duration: 180ms; transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   font-family: var(--font-sans);
 }
 
@@ -544,7 +544,7 @@ a {
   gap: 8px;
   cursor: pointer;
   text-decoration: none;
-  transition: all 0.15s ease;
+  transition-property: transform, opacity, background-color, border-color, box-shadow; transition-duration: 180ms; transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   border: 1px solid transparent;
   width: 100%;
 }
@@ -792,7 +792,7 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: all 0.15s;
+  transition-property: transform, opacity, background-color, border-color, box-shadow; transition-duration: 180ms; transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .filter-tab:hover {
@@ -995,7 +995,7 @@ a {
   font-size: 0.95rem;
   cursor: pointer;
   box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
-  transition: all 0.2s ease;
+  transition-property: transform, opacity, background-color, border-color, box-shadow; transition-duration: 180ms; transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   text-decoration: none;
 }
 
@@ -3234,7 +3234,7 @@ html[data-tom-theme="light"] .tom-retire-preset-label {
   font-size: 1.04rem;
   font-weight: 800;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition-property: transform, opacity, background-color, border-color, box-shadow; transition-duration: 180ms; transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 html[data-tom-theme="light"] .tom-retire-pill {
   background: #f8fafc;
@@ -3793,7 +3793,7 @@ html[data-tom-theme="dark"] .brand-badge {
   font-weight: 800;
   text-decoration: none;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition-property: transform, opacity, background-color, border-color, box-shadow; transition-duration: 180ms; transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   white-space: nowrap;
 }
 .senior-nav-item:hover {
@@ -4712,7 +4712,7 @@ html[data-tom-theme="dark"] .tom-step-dot.is-done {
   flex-direction: column;
   gap: 4px;
   font-family: inherit;
-  transition: all 0.15s ease;
+  transition-property: transform, opacity, background-color, border-color, box-shadow; transition-duration: 180ms; transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .tom-survey-opt-btn:hover {
@@ -5929,4 +5929,204 @@ html[data-tom-theme="dark"] .tom-unlocked-manual-btn {
     .pw-tier-grid, .pw-ratio-grid { grid-template-columns: 1fr; }
     .pw-btn-primary { width: 100%; }
   }
+
+/* === 2026-12-02 TOM PRIVATE WEALTH EDITORIAL LUXURY CRAFT LAYER === */
+*, *::before, *::after {
+  transition-property: none;
+}
+
+:root {
+  --fs-h2: clamp(1.65rem, 3.2vw, 2.2rem);
+  --fs-body: 1.0625rem;
+  --fs-meta: 0.875rem;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body, .pw-body-reset, button, input, textarea, select {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.pw-serif-h1, .pw-serif-h2, .pw-save-summary-title {
+  font-family: 'Instrument Serif', 'Playfair Display', Georgia, 'Times New Roman', serif;
+  text-wrap: balance;
+}
+
+.pw-serif-h1 {
+  font-size: clamp(2.15rem, 4.6vw, 3.15rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.pw-serif-h2 {
+  font-size: var(--fs-h2);
+  line-height: 1.22;
+}
+
+.pw-masthead {
+  align-items: center;
+  gap: 10px 16px;
+  padding-bottom: 14px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.10);
+}
+
+.pw-brand-btn,
+.pw-signin-link,
+.pw-live-temp-pill,
+.pw-btn-primary,
+.pw-modal-close-btn {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  transition-property: transform, opacity, background-color, border-color, box-shadow, color;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pw-brand-btn {
+  padding: 6px 0;
+}
+
+.pw-signin-link {
+  padding: 8px 4px;
+  font-size: var(--fs-meta);
+  line-height: 1.4;
+}
+
+.pw-wordmark {
+  font-size: var(--fs-meta);
+  letter-spacing: 0.12em;
+}
+
+.pw-submark,
+.pw-kicker,
+.pw-live-temp-pill,
+.pw-cta-caption,
+.pw-table-title,
+.pw-table-meta,
+.pw-table-note,
+.pw-drawdown-compare-title,
+.pw-dd-cmp-label,
+.pw-legal-disclaimer {
+  font-size: var(--fs-meta);
+  line-height: 1.55;
+}
+
+.pw-kicker {
+  letter-spacing: 0.08em;
+}
+
+.pw-live-temp-pill {
+  padding: 8px 16px;
+  border-color: rgba(6, 95, 70, 0.22);
+}
+
+.pw-btn-primary {
+  border-radius: 10px;
+  font-size: var(--fs-body);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 8px 20px -10px rgba(15, 44, 34, 0.28);
+}
+
+.pw-btn-primary:active {
+  transform: scale(0.985);
+}
+
+.pw-manifesto {
+  max-width: 64ch;
+  margin: 0 0 38px;
+}
+
+.pw-manifesto p {
+  font-size: var(--fs-body);
+  line-height: 1.78;
+  text-wrap: pretty;
+  color: #334155;
+}
+
+.pw-editorial-plate,
+.pw-table-card,
+.pw-step-card,
+.pw-gate-card,
+.pw-modal-dialog {
+  border-radius: 14px;
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 26px -14px rgba(15, 23, 42, 0.10);
+}
+
+.pw-editorial-caption {
+  font-size: var(--fs-body);
+  text-wrap: pretty;
+}
+
+.pw-table-scroll {
+  position: relative;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  background:
+    linear-gradient(to right, #FFFFFF 28%, rgba(255,255,255,0)),
+    linear-gradient(to right, rgba(255,255,255,0), #FFFFFF 72%) 100% 0,
+    radial-gradient(farthest-side at 0 50%, rgba(15,23,42,0.10), rgba(15,23,42,0)),
+    radial-gradient(farthest-side at 100% 50%, rgba(15,23,42,0.12), rgba(15,23,42,0)) 100% 0;
+  background-repeat: no-repeat;
+  background-size: 28px 100%, 28px 100%, 10px 100%, 10px 100%;
+  background-attachment: local, local, scroll, scroll;
+}
+
+.pw-sim-table {
+  font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.pw-sim-table th {
+  font-size: var(--fs-meta);
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: #475569;
+  padding: 10px 8px;
+}
+
+.pw-sim-table td {
+  font-size: var(--fs-meta);
+  padding: 12px 8px;
+}
+
+#tomMiniFgGaugeCard {
+  transition-property: transform, border-color, box-shadow;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#tomMiniFgGaugeCard:hover {
+  border-color: rgba(15, 44, 34, 0.34);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06), 0 14px 30px -12px rgba(15, 44, 34, 0.16);
+}
+
+@media (max-width: 680px) {
+  .pw-shell {
+    padding: 20px 18px 104px;
+  }
+  .pw-table-card::after {
+    content: "Swipe table horizontally to view all 25-year columns ->";
+    display: block;
+    margin-top: 8px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #475569;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 
