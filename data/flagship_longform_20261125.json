@@ -37,39 +37,37 @@
     "KFK": {
       "division": "KFK",
       "duration_sec": 133.29,
-      "size_bytes": 16217405,
-      "mp4": "D:\\드림컴퍼니\\cloud_automation\\.cache\\flagship_longform_20261125\\KFK\\KFK_flagship_20261125_16x9_30fps.mp4",
-      "thumb": "D:\\드림컴퍼니\\cloud_automation\\.cache\\flagship_longform_20261125\\KFK\\KFK_thumb_1280x720.png",
-      "gate_main_len": 1762,
+      "size_bytes": 14483791,
+      "mp4": "D:\\드림컴퍼니\\1사업부\\cloud_automation\\.cache\\flagship_longform_20261125\\KFK\\KFK_flagship_20261125_16x9_30fps.mp4",
+      "thumb": "D:\\드림컴퍼니\\1사업부\\cloud_automation\\.cache\\flagship_longform_20261125\\KFK\\KFK_thumb_1280x720.png",
+      "gate_main_len": 1259,
       "youtube": {
         "ok": true,
-        "video_id": "xSn43NIFEPU",
-        "url": "https://youtu.be/xSn43NIFEPU",
-        "thumb_ok": false,
+        "video_id": "1E83G6oazUo",
+        "url": "https://youtu.be/1E83G6oazUo",
+        "thumb_ok": true,
         "srt_ok": true,
         "comment_ok": true
       },
-      "created_at_kst": "2026-11-25 22:25:28 KST"
+      "created_at_kst": "2026-11-30 10:35:00 KST"
     },
     "GBA": {
       "division": "GBA",
-      "duration_sec": 127.36,
-      "size_bytes": 14907439,
-      "mp4": "D:\\드림컴퍼니\\cloud_automation\\.cache\\flagship_longform_20261125\\GBA\\GBA_flagship_20261125_16x9_30fps.mp4",
-      "thumb": "D:\\드림컴퍼니\\cloud_automation\\.cache\\flagship_longform_20261125\\GBA\\GBA_thumb_1280x720.png",
-      "gate_main_len": 1994,
+      "duration_sec": 127.32,
+      "size_bytes": 14823338,
+      "mp4": "D:\\드림컴퍼니\\1사업부\\cloud_automation\\.cache\\flagship_longform_20261125\\GBA\\GBA_flagship_20261125_16x9_30fps.mp4",
+      "thumb": "D:\\드림컴퍼니\\1사업부\\cloud_automation\\.cache\\flagship_longform_20261125\\GBA\\GBA_thumb_1280x720.png",
+      "gate_main_len": 2325,
       "youtube": {
         "ok": true,
-        "video_id": "6yEMDG7ZC9Y",
-        "url": "https://youtu.be/6yEMDG7ZC9Y",
-        "thumb_ok": false,
+        "video_id": "8mN0b93eoVI",
+        "url": "https://youtu.be/8mN0b93eoVI",
+        "thumb_ok": true,
         "srt_ok": true,
         "comment_ok": true
       },
-      "created_at_kst": "2026-11-25 22:39:50 KST"
+      "created_at_kst": "2026-11-30 10:35:00 KST"
     }
   },
-  "errors": {
-    "GBA": "[HARD GATE BLOCKED LONGFORM CH3] GBA: ['div_GBA_banned:jp_trade_timing']"
-  }
+  "errors": {}
 }

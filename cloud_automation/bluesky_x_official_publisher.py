@@ -720,7 +720,8 @@ def run_global_3div_social_batch(
     ledger_path: Path = LEDGER_PATH,
 ) -> Dict[str, Any]:
     today = date_str or dt.datetime.now(KST).strftime("%Y-%m-%d")
-    week_seed = dt.datetime.now(KST).isocalendar().week
+    # Rotate daily by day-of-year (NOT ISO week) so X API v2 never receives identical text 7 days in a row!
+    day_seed = dt.datetime.now(KST).timetuple().tm_yday
     matrix_db = json.loads(MATRIX_PATH.read_text(encoding="utf-8")) if MATRIX_PATH.exists() else None
     results: List[Dict[str, Any]] = []
 
@@ -734,7 +735,7 @@ def run_global_3div_social_batch(
             })
             continue
         for plat in platforms:
-            spec = build_social_post_spec(div_u, plat, date_str=today, week_seed=week_seed, matrix_db=matrix_db)
+            spec = build_social_post_spec(div_u, plat, date_str=today, week_seed=day_seed, matrix_db=matrix_db)
             pub = (
                 publish_bluesky_post(spec, dry_run=dry_run, ledger_path=ledger_path)
                 if plat == "bsky"

@@ -298,7 +298,7 @@ DIV_CONFIGS: Dict[str, Dict[str, Any]] = {
     "KFK": {
         "site": "https://kidsfit.co.kr/",
         "study_url": "https://kidsfit.co.kr/",
-        "sample_pdf": "https://kidsfit.co.kr/kfk_sample_2p.pdf",
+        "sample_pdf": "https://kidsfit.co.kr/assets/downloads/kfk_sample_2p.pdf",
         "yt_handle": "@kidsfit01",
         "ig_handle": "@kids_fit1",
         "lang": "ko",
@@ -1425,22 +1425,11 @@ def upload_youtube_short_v3(
         except Exception as se:
             print(f"  [YT SRT WARN {div} {vid}] {se}", flush=True)
 
-    # 4. Post Top UTM + Either/Or Engagement Comment
+    # 4. Scheduled private videos (`privacyStatus='private'` + `publishAt`) reject `commentThreads.insert`
+    #    100% of the time in YouTube Data API v3; defer cleanly to `backfill_missing_yt_first_comments()`
+    #    which posts the `/go/yt` comment automatically once the video goes public!
     cmt_ok = False
-    try:
-        payload = json.dumps({
-            "snippet": {"channelId": ch_id, "videoId": vid, "topLevelComment": {"snippet": {"textOriginal": pinned_comment}}}
-        }, ensure_ascii=False).encode("utf-8")
-        treq = urllib.request.Request(
-            "https://www.googleapis.com/youtube/v3/commentThreads?part=snippet",
-            data=payload,
-            method="POST",
-            headers={"Authorization": f"Bearer {atok}", "Content-Type": "application/json"},
-        )
-        with urllib.request.urlopen(treq, timeout=25) as tr:
-            cmt_ok = tr.status in (200, 201)
-    except Exception as ce:
-        print(f"  [YT COMMENT WARN {div} {vid}] {ce}", flush=True)
+    comment_deferred = True
 
     return {
         "ok": True,
@@ -1449,7 +1438,120 @@ def upload_youtube_short_v3(
         "final_title": final_yt_title,
         "srt_ok": srt_ok,
         "comment_ok": cmt_ok,
+        "comment_deferred_until_public": comment_deferred,
     }
+
+
+def backfill_missing_yt_first_comments(
+    divs: List[str],
+    hist: Dict[str, Any],
+    dry_run: bool = False,
+    max_per_div: int = 8,
+) -> Dict[str, Any]:
+    """
+    P0-1 Catch-Up Comment Backfill (Decoupled from stage2_yt_reset_completed):
+      - Scans the latest `max_per_div` uploads on each allowlisted YouTube channel.
+      - For every currently PUBLIC video with `commentCount == 0` (not yet commented in ledger),
+        validates the `/go/yt` engagement comment via `check_promo_hard_gate(..., surface='youtube_comment')`
+        (and injects the warm HERO comfort-prep bridge for Div 4 HERO) and posts it live.
+    """
+    commented_map: Dict[str, str] = hist.setdefault("yt_commented_vids", {})
+    posted: List[Dict[str, Any]] = []
+    errors: List[str] = []
+    doy = dt.datetime.now(KST).timetuple().tm_yday
+
+    for div in divs:
+        div_u = div.upper().strip()
+        atok = _refresh_yt_token(div_u)
+        if not atok:
+            continue
+        try:
+            with urllib.request.urlopen(
+                urllib.request.Request(
+                    "https://www.googleapis.com/youtube/v3/channels?part=contentDetails&mine=true",
+                    headers={"Authorization": f"Bearer {atok}"},
+                ),
+                timeout=20,
+            ) as cr:
+                ch_items = json.loads(cr.read().decode("utf-8")).get("items") or []
+            if not ch_items:
+                continue
+            ch_id = assert_allowed_yt_channel(div_u, str(ch_items[0].get("id") or ""))
+            upl_pl = str((ch_items[0].get("contentDetails") or {}).get("relatedPlaylists", {}).get("uploads") or "")
+            if not upl_pl:
+                continue
+            with urllib.request.urlopen(
+                urllib.request.Request(
+                    f"https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&maxResults={int(max_per_div)}&playlistId={upl_pl}",
+                    headers={"Authorization": f"Bearer {atok}"},
+                ),
+                timeout=20,
+            ) as pr:
+                vids = [it["contentDetails"]["videoId"] for it in (json.loads(pr.read().decode("utf-8")).get("items") or []) if it.get("contentDetails", {}).get("videoId")]
+            if not vids:
+                continue
+            with urllib.request.urlopen(
+                urllib.request.Request(
+                    f"https://www.googleapis.com/youtube/v3/videos?part=snippet,status,statistics&id={','.join(vids)}",
+                    headers={"Authorization": f"Bearer {atok}"},
+                ),
+                timeout=20,
+            ) as vr:
+                v_items = json.loads(vr.read().decode("utf-8")).get("items") or []
+
+            _go_hosts = {
+                "TOM": "truthofmarket.com",
+                "KFG": "kisfitglobal.com",
+                "GBA": "getbreakai.com",
+                "HERO": "paradise-hero.com",
+                "KFK": "kidsfit.co.kr",
+            }
+            for idx, it in enumerate(v_items):
+                vid = str(it.get("id") or "")
+                priv = str((it.get("status") or {}).get("privacyStatus") or "")
+                cmt_cnt = int((it.get("statistics") or {}).get("commentCount") or 0)
+                if not vid or priv != "public" or cmt_cnt > 0 or vid in commented_map:
+                    continue
+                go_url = f"https://{_go_hosts[div_u]}/go/yt"
+                cmt_text = build_clean_social_comment(div_u, index_seed=doy + idx, go_url_override=go_url)
+                if div_u == "HERO" and "안심 준비물관" not in cmt_text:
+                    cmt_text = (
+                        f"{cmt_text}\n\n"
+                        "💚 어머님·아버님 효도 선물 & 공연 응원 안심 준비물관도 사랑방에서 편하게 보실 수 있습니다 "
+                        "(수수료 제공 안내 포함): https://paradise-hero.com/go/yt"
+                    )
+                ok_c, c_errs = check_promo_hard_gate(div_u, cmt_text, surface="youtube_comment")
+                if not ok_c:
+                    errors.append(f"{div_u}:{vid}:hard_gate:{c_errs}")
+                    continue
+                if dry_run:
+                    posted.append({"div": div_u, "video_id": vid, "dry_run": True})
+                    continue
+                payload = json.dumps(
+                    {"snippet": {"channelId": ch_id, "videoId": vid, "topLevelComment": {"snippet": {"textOriginal": cmt_text}}}},
+                    ensure_ascii=False,
+                ).encode("utf-8")
+                treq = urllib.request.Request(
+                    "https://www.googleapis.com/youtube/v3/commentThreads?part=snippet",
+                    data=payload,
+                    method="POST",
+                    headers={"Authorization": f"Bearer {atok}", "Content-Type": "application/json"},
+                )
+                with urllib.request.urlopen(treq, timeout=25) as tr:
+                    if tr.status in (200, 201):
+                        commented_map[vid] = dt.datetime.now(KST).isoformat()
+                        for u in hist.get("uploads", []):
+                            if u.get("yt_video_id") == vid:
+                                u["yt_comment_ok"] = True
+                        posted.append({"div": div_u, "video_id": vid, "ok": True})
+        except Exception as exc:
+            errors.append(f"{div_u}:{type(exc).__name__}:{str(exc)[:120]}")
+
+    # Trim commented map cleanly
+    if len(commented_map) > 500:
+        for old_k in list(commented_map.keys())[:-500]:
+            commented_map.pop(old_k, None)
+    return {"ok": len(errors) == 0, "posted_count": len(posted), "posted": posted, "errors": errors}
 
 
 def send_hq_telegram_alert(text: str) -> None:
@@ -2048,6 +2150,7 @@ def select_hill_climbed_cell_80_20(
     weights_db: Dict[str, Any],
     fallback_selector: Any,
     swarm_overlay: Optional[Dict[str, Any]] = None,
+    recent_matrix_ids: Optional[List[str]] = None,
 ) -> Tuple[Optional[Dict[str, Any]], str]:
     """
     Device 2 80/20 Diversity Quota Cell Selector + Non-Destructive Promo Swarm Overlay:
@@ -2126,15 +2229,20 @@ def select_hill_climbed_cell_80_20(
         cell = fallback_selector(matrix_db, div_u, date_str, arm_idx=arm_idx) if (matrix_db and fallback_selector) else None
         return cell, "matrix_default"
 
+    # Anti-repetition rotation: avoid repeating the division's last 4-5 uploaded matrix cells back-to-back!
+    recent_ids = [str(x).strip() for x in (recent_matrix_ids or []) if str(x).strip()]
+    recent_window = set(recent_ids[-min(5, max(1, len(cells) - 1)):]) if len(cells) > 1 else set()
+    fresh_cells = [c for c in cells if str(c.get("id") or "") not in recent_window] or cells
+
     if is_explore:
         # 20% Exploration: prefer non-boosted/baseline hook types (still skipping completely zeroed hooks)
-        exp_pool = [c for c in cells if 0.0 < float(hook_w.get(str(c.get("hook_type") or ""), 1.0)) <= 1.2] or cells
+        exp_pool = [c for c in fresh_cells if 0.0 < float(hook_w.get(str(c.get("hook_type") or ""), 1.0)) <= 1.2] or fresh_cells
         exp_pool.sort(key=lambda c: hashlib.md5(f"hcexp:{date_str}:{arm_idx}:{c['id']}".encode("utf-8")).hexdigest())
         return dict(exp_pool[0]), "explore_20"
 
-    # 80% Exploitation: rank immutable baseline cells by Weekly Hill Climber hook weight (2.0x winners first!)
+    # 80% Exploitation: rank fresh baseline cells by Weekly Hill Climber hook weight (2.0x winners first!)
     ranked = sorted(
-        cells,
+        fresh_cells,
         key=lambda c: (
             float(hook_w.get(str(c.get("hook_type") or ""), 1.0)),
             float(c.get("weight", 1.0)),
@@ -2149,8 +2257,13 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--slot", choices=["AUTO", "SLOT_A", "SLOT_B"], default="AUTO")
+    parser.add_argument("--divs", type=str, default="TOM,KFG,GBA,HERO,KFK", help="Comma-separated divisions for staggered execution")
+    parser.add_argument("--backfill-comments", action="store_true", help="Only backfill missing /go/yt first comments on newly public Shorts")
     args = parser.parse_args()
     dry_run = args.dry_run or (os.getenv("RUN_MODE", "daily").lower() == "dry_run")
+    target_divs = [d.strip().upper() for d in args.divs.split(",") if d.strip().upper() in ("TOM", "KFG", "GBA", "HERO", "KFK")]
+    if not target_divs:
+        target_divs = ["TOM", "KFG", "GBA", "HERO", "KFK"]
 
     now_kst = dt.datetime.now(KST)
     today_str = now_kst.strftime("%Y-%m-%d")
@@ -2158,6 +2271,13 @@ def main() -> int:
     doy = now_kst.timetuple().tm_yday
     weekday = now_kst.weekday()
     hist = load_history()
+
+    if args.backfill_comments:
+        bf = backfill_missing_yt_first_comments(target_divs, hist, dry_run=dry_run)
+        if not dry_run:
+            save_history(hist)
+        print(json.dumps({"mode": "backfill_comments", **bf}, ensure_ascii=False, indent=2), flush=True)
+        return 0
 
     print(f"=== Dream Company 365-Day Cloud Promo Runner v3 ({today_str} {slot_id} KST, dry_run={dry_run}) ===", flush=True)
     print(f"Guardrails: max_daily_yt={MAX_DAILY_YT_UPLOADS} | lyria_weekly_cap={MAX_WEEKLY_LYRIA_CALLS} (can_call={can_call_lyria_this_week(hist)}) | hero_vocal_min={HERO_MIN_VOCAL_HIGHLIGHT_SEC}s | srt_gate=STRICT", flush=True)
@@ -2196,10 +2316,16 @@ def main() -> int:
     non_hero_divs = ["TOM", "KFG", "GBA", "KFK"]
     srt_partner_today = non_hero_divs[doy % len(non_hero_divs)]
 
+    # Always run P0-1 comment backfill on newly-public videos before uploading today's batch!
+    if not dry_run:
+        bf_res = backfill_missing_yt_first_comments(target_divs, hist, dry_run=False)
+        if bf_res.get("posted_count"):
+            print(f"  [YT COMMENT BACKFILL] posted={bf_res['posted_count']} ({bf_res['posted']})", flush=True)
+
     day_arm = (doy + (1 if slot_id == "SLOT_B" else 0)) % 2
     planned = []
     alerts: List[str] = []
-    for div in ["TOM", "KFG", "GBA", "HERO", "KFK"]:
+    for div in target_divs:
         if len(planned) >= MAX_DAILY_YT_UPLOADS:
             break
         div_max_yt = 2 if (has_proj2 or div in active_pilot_divs) else 1
@@ -2210,6 +2336,11 @@ def main() -> int:
             continue
         pt = PERSONA_TEMPLATES[div]
         tid, fallback_title = pick_next_topic(div, hist, today_str)
+        recent_div_mids = [
+            str(u.get("matrix_id") or "").strip()
+            for u in hist.get("uploads", [])[-40:]
+            if str(u.get("div") or "").upper() == div and str(u.get("matrix_id") or "").strip()
+        ]
         cell, hill_climb_quota_mode = select_hill_climbed_cell_80_20(
             matrix_db,
             div,
@@ -2218,6 +2349,7 @@ def main() -> int:
             weights_db=topic_weights_db,
             fallback_selector=select_stage12_ab_cell,
             swarm_overlay=swarm_overlay_db,
+            recent_matrix_ids=recent_div_mids,
         )
         swarm_exp_id = str(cell.get("swarm_exp_id") or "").strip() if cell else ""
         swarm_speech_bubble = str(cell.get("swarm_speech_bubble") or "").strip() if cell else ""

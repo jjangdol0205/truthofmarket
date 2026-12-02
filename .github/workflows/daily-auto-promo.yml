@@ -2,10 +2,14 @@ name: Dream Company 365-Day Cloud Auto-Promo & Watchdog
 
 on:
   schedule:
-    # Off-peak minute crons to avoid :00 UTC GitHub Actions queue congestion!
-    # Morning Slot A: 07:17 KST (22:17 UTC) — 5-div Shorts/Reels + SEO/IndexNow + IG 5-Slide Carousels
+    # Meta 4-Rule Safety: 55-min staggered Morning Slot A crons (ZERO simultaneous 5-account IG burst, ZERO sleep!)
+    # 07:17 KST (TOM) -> 08:12 KST (KFG) -> 09:07 KST (GBA) -> 10:02 KST (HERO) -> 10:57 KST (KFK)
     - cron: "17 22 * * *"
-    # Evening Slot B: 19:23 KST (10:23 UTC) — Runs 2h AFTER 17:00 KST YouTube quota reset for guaranteed catch-up + Slot B!
+    - cron: "12 23 * * *"
+    - cron: "7 0 * * *"
+    - cron: "2 1 * * *"
+    - cron: "57 1 * * *"
+    # Evening Slot B: 19:23 KST (10:23 UTC) — KFK Flow Pilot Slot B + Mon/Wed/Fri IG Carousels (9-12h after morning Reels!)
     - cron: "23 10 * * *"
     # Weekly Sunday 23:10 KST (Sunday 14:10 UTC) — Anti-Goodhart Hill-Climbing Weight Evolution (48h+ matured, 80/20 quota)
     - cron: "10 14 * * 0"
@@ -96,16 +100,24 @@ jobs:
           HQ_TELEGRAM_BOT_TOKEN: ${{ secrets.HQ_TELEGRAM_BOT_TOKEN }}
           HQ_TELEGRAM_CHAT_ID: ${{ secrets.HQ_TELEGRAM_CHAT_ID }}
         run: |
-          # Explicit schedule-based slot routing prevents GitHub Actions cron queue delays
-          # (e.g., 10:23 UTC / 19:23 KST delayed past midnight to 03:17 KST) from misrouting SLOT_B into SLOT_A!
+          # Meta 4-Rule Staggered Routing: each morning cron runs 1 division (55m apart -> ZERO concurrent IG burst!)
           TARGET_SLOT="AUTO"
-          if [ "${{ github.event.schedule }}" = "23 10 * * *" ] || [ "${{ github.event.inputs.mode }}" = "slot_b" ]; then
+          TARGET_DIVS="TOM,KFG,GBA,HERO,KFK"
+          case "${{ github.event.schedule }}" in
+            "17 22 * * *") TARGET_SLOT="SLOT_A"; TARGET_DIVS="TOM" ;;
+            "12 23 * * *") TARGET_SLOT="SLOT_A"; TARGET_DIVS="KFG" ;;
+            "7 0 * * *")   TARGET_SLOT="SLOT_A"; TARGET_DIVS="GBA" ;;
+            "2 1 * * *")   TARGET_SLOT="SLOT_A"; TARGET_DIVS="HERO" ;;
+            "57 1 * * *")  TARGET_SLOT="SLOT_A"; TARGET_DIVS="KFK" ;;
+            "23 10 * * *") TARGET_SLOT="SLOT_B"; TARGET_DIVS="KFK" ;;
+          esac
+          if [ "${{ github.event.inputs.mode }}" = "slot_b" ]; then
             TARGET_SLOT="SLOT_B"
-          elif [ "${{ github.event.schedule }}" = "17 22 * * *" ] || [ "${{ github.event.inputs.mode }}" = "slot_a" ]; then
+          elif [ "${{ github.event.inputs.mode }}" = "slot_a" ]; then
             TARGET_SLOT="SLOT_A"
           fi
-          echo "Resolved TARGET_SLOT=${TARGET_SLOT} (schedule=${{ github.event.schedule }}, mode=${{ github.event.inputs.mode }})"
-          python -u -X utf8 cloud_automation/cloud_promo_runner.py --slot "$TARGET_SLOT"
+          echo "Resolved TARGET_SLOT=${TARGET_SLOT} TARGET_DIVS=${TARGET_DIVS} (schedule=${{ github.event.schedule }}, mode=${{ github.event.inputs.mode }})"
+          python -u -X utf8 cloud_automation/cloud_promo_runner.py --slot "$TARGET_SLOT" --divs "$TARGET_DIVS"
 
       - name: Run Stage 2 YouTube Reset, R2 5-Banner Sync, HERO Ep1 & Flagship MV (Post-Quota Priority #2)
         id: yt_stage2
@@ -207,26 +219,35 @@ jobs:
           X_OAUTH2_REFRESH_TOKEN_GBA: ${{ secrets.X_OAUTH2_REFRESH_TOKEN_GBA }}
         run: |
           DOW=$(TZ=Asia/Seoul date +%u)
-          # Run SEO + Carousel + Pinterest v5 + Bluesky/X Free API (all fail-open if secrets unset)
-          # strictly on Morning Slot A cron (`17 22 * * *`) or manual `written_promo` dispatch!
-          IS_MORNING_SLOT="false"
-          if [ "${{ github.event.schedule }}" = "17 22 * * *" ] || [ "${{ github.event.inputs.mode }}" = "written_promo" ]; then
-            IS_MORNING_SLOT="true"
+          SCHED="${{ github.event.schedule }}"
+          MODE="${{ github.event.inputs.mode }}"
+          FAIL_CNT=0
+
+          # 1. SEO + Full pSEO IndexNow (Mon/Thu on first morning wave or manual written_promo; ZERO obsolete wrangler deploy!)
+          if [ "$SCHED" = "17 22 * * *" ] || [ "$MODE" = "written_promo" ]; then
+            if [ "$DOW" = "1" ] || [ "$DOW" = "4" ] || [ "$MODE" = "written_promo" ]; then
+              python -u -X utf8 cloud_automation/written_promo_engine.py --publish-seo || FAIL_CNT=$((FAIL_CNT+1))
+              python -u -X utf8 cloud_automation/written_promo_engine.py --ping-indexnow || FAIL_CNT=$((FAIL_CNT+1))
+            fi
           fi
-          if [ "$IS_MORNING_SLOT" = "true" ]; then
-            if [ "$DOW" = "1" ] || [ "$DOW" = "4" ] || [ "${{ github.event.inputs.mode }}" = "written_promo" ]; then
-              python -u -X utf8 cloud_automation/written_promo_engine.py --publish-seo || true
-              if [ -d "dist" ] && [ -n "$CLOUDFLARE_API_TOKEN" ]; then
-                npx --yes wrangler pages deploy dist --project-name tom-pages --branch main --commit-dirty=true || true
-              fi
-              python -u -X utf8 cloud_automation/written_promo_engine.py --ping-indexnow || true
+
+          # 2. IG 5-Slide Carousels run in Evening Slot B (10:23 UTC / 19:23 KST — 9~12h AFTER morning Reels -> ZERO 8h self-block!)
+          if [ "$SCHED" = "23 10 * * *" ] || [ "$MODE" = "written_promo" ]; then
+            if [ "$DOW" = "1" ] || [ "$DOW" = "3" ] || [ "$DOW" = "5" ] || [ "$MODE" = "written_promo" ]; then
+              python -u -X utf8 cloud_automation/ig_carousel_publisher.py || FAIL_CNT=$((FAIL_CNT+1))
             fi
-            if [ "$DOW" = "1" ] || [ "$DOW" = "3" ] || [ "$DOW" = "5" ] || [ "${{ github.event.inputs.mode }}" = "written_promo" ]; then
-              python -u -X utf8 cloud_automation/ig_carousel_publisher.py || true
-            fi
-            # Global 1/2/3 ONLY Pinterest v5 (1~2 pins/day, KR 4/5 hard-blocked; sleep 0s)
-            python -u -X utf8 cloud_automation/pinterest_global_v5_publisher.py --divs KFG,TOM,GBA || true
-            python -u -X utf8 cloud_automation/bluesky_x_official_publisher.py || true
+          fi
+
+          # 3. Global 1/2/3 ONLY Pinterest v5 + Bluesky/X: decoupled from brittle single-cron check!
+          #    Both publishers enforce per-day ledger idempotency, so cron drift NEVER skips them.
+          if [ "$SCHED" = "17 22 * * *" ] || [ "$SCHED" = "12 23 * * *" ] || [ "$SCHED" = "23 10 * * *" ] || [ "$MODE" = "written_promo" ] || [ "$MODE" = "daily" ]; then
+            python -u -X utf8 cloud_automation/pinterest_global_v5_publisher.py --divs KFG,TOM,GBA || FAIL_CNT=$((FAIL_CNT+1))
+            python -u -X utf8 cloud_automation/bluesky_x_official_publisher.py || FAIL_CNT=$((FAIL_CNT+1))
+          fi
+
+          echo "written_promo_failures=${FAIL_CNT}"
+          if [ "$FAIL_CNT" -gt 0 ]; then
+            exit 1
           fi
 
       - name: Run Weekly Hill-Climbing Weight Evolution (Sunday 23:10 KST — 48h Matured Anti-Goodhart 80/20)
@@ -257,7 +278,7 @@ jobs:
           IG_ACCESS_TOKEN_KFK: ${{ secrets.IG_ACCESS_TOKEN_KFK }}
           IG_USER_ID_KFK: ${{ secrets.IG_USER_ID_KFK }}
         run: |
-          python -u -X utf8 cloud_automation/weekly_hill_climber.py || true
+          python -u -X utf8 cloud_automation/weekly_hill_climber.py
 
       - name: Run Weekly 3-Tier 2-Phase Promo Learning Engine (Monday 06:11 KST — Shadow 14d -> Active 70:30)
         id: ab_evolve
@@ -295,7 +316,7 @@ jobs:
         run: |
           git config user.name "DreamCompany Cloud Bot"
           git config user.email "hello@truthofmarket.com"
-          for p in data/promo_history.json data/message_matrix_5div.json data/flow_vault_manifest.json data/flow_clip_lru_state.json data/written_promo_ledger.json data/pinterest_publish_ledger.json data/social_bsky_x_publish_ledger.json data/indexnow_config.json data/promo_learning_snapshot.json data/topic_hook_weights.json data/swarm_promo_experiments.json data/brand_series_signatures.json insights/ sitemap.xml rss.xml; do
+          for p in data/promo_history.json data/message_matrix_5div.json data/flow_vault_manifest.json data/flow_clip_lru_state.json data/written_promo_ledger.json data/ig_carousel_ledger.json data/pinterest_publish_ledger.json data/social_bsky_x_publish_ledger.json data/indexnow_config.json data/promo_learning_snapshot.json data/topic_hook_weights.json data/swarm_promo_experiments.json data/brand_series_signatures.json insights/ sitemap.xml rss.xml; do
             [ -e "$p" ] && git add "$p" || true
           done
           if ! git diff --cached --quiet; then
