@@ -8,19 +8,6 @@
   "action_headline_en": "HISTORICAL EXTREME-FEAR REGIME STUDY (80% SMH : 20% XLV CASE)",
   "action_headline_jp": "極度の恐怖局面・過去統計ケーススタディ (80% SMH : 20% XLV)",
   "action_headline_kr": "HISTORICAL EXTREME-FEAR REGIME STUDY (80% SMH : 20% XLV CASE)",
-<<<<<<< Updated upstream
-  "action_detail_en": "Semiconductor sentiment stands in Extreme Fear (11.7/100) with $SMH -32.84% from its 52-week high. In our 2000–2025 historical statistical workbook, periods below -20% drawdown corresponded to the 80% $SMH / 20% $XLV historical study cohort.",
-  "action_detail_jp": "半導体センチメントは極度の恐怖 (11.7/100)、$SMHは52週高値から -32.84% の水準にあります。2000–2025年の過去統計ワークブック上、-20%超の調整局面における 80% $SMH : 20% $XLV 統計比較ケースに該当します。",
-  "action_detail_kr": "Semiconductor sentiment stands in Extreme Fear (11.7/100) with $SMH -32.84% from its 52-week high. In our 2000–2025 historical statistical workbook, periods below -20% drawdown corresponded to the 80% $SMH / 20% $XLV historical study cohort.",
-  "smh_close": 449.22,
-  "xlv_close": 183.3,
-  "qqq_close": 658.15,
-  "usdkrw": 1325.87,
-  "smh_dd_pct": -32.84,
-  "smh_rsi": 43.2,
-  "vol_ann_pct": 93.3,
-  "natural_smh_weight_pct": 56.8,
-=======
   "action_detail_en": "Semiconductor sentiment stands in Extreme Fear (18.7/100) with $SMH -30.17% from its 52-week high. In our 2000–2025 historical statistical workbook, periods below -20% drawdown corresponded to the 80% $SMH / 20% $XLV historical study cohort.",
   "action_detail_jp": "半導体センチメントは極度の恐怖 (18.7/100)、$SMHは52週高値から -30.17% の水準にあります。2000–2025年の過去統計ワークブック上、-20%超の調整局面における 80% $SMH : 20% $XLV 統計比較ケースに該当します。",
   "action_detail_kr": "Semiconductor sentiment stands in Extreme Fear (18.7/100) with $SMH -30.17% from its 52-week high. In our 2000–2025 historical statistical workbook, periods below -20% drawdown corresponded to the 80% $SMH / 20% $XLV historical study cohort.",
@@ -32,7 +19,6 @@
   "smh_rsi": 47.1,
   "vol_ann_pct": 94.3,
   "natural_smh_weight_pct": 58.0,
->>>>>>> Stashed changes
   "comparisons": [
     {
       "key": "prev_close",
