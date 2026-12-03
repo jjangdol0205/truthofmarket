@@ -22,6 +22,10 @@ const SLUG_MAP = {
   "pin-guides": "https://truthofmarket.com/guides/?utm_source=pinterest&utm_medium=social&utm_campaign=go_pin-guides",
   "pin-sample": "https://truthofmarket.com/assets/downloads/tom_sample_2p.pdf",
   "pin-rmd": "https://truthofmarket.com/tools/rmd-sgov-buffer?utm_source=pinterest&utm_medium=social&utm_campaign=go_pin-rmd",
+  "bsky": "https://truthofmarket.com/?utm_source=bluesky&utm_medium=social&utm_campaign=go_bsky",
+  "bsky-card": "https://truthofmarket.com/?utm_source=bluesky&utm_medium=social&utm_campaign=go_bsky_card&utm_content=bsky_card",
+  "bsky-reply": "https://truthofmarket.com/?utm_source=bluesky&utm_medium=social&utm_campaign=go_bsky_reply&utm_content=bsky_reply",
+  "x": "https://truthofmarket.com/?utm_source=x&utm_medium=social&utm_campaign=go_x",
   "share": "https://truthofmarket.com/?utm_source=share_card&utm_medium=referral&utm_campaign=go_share"
 };
 const DEFAULT_PREFIX = "https://truthofmarket.com/?utm_source=go_link&utm_medium=referral&utm_campaign=";
