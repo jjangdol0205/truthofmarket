@@ -1,6 +1,6 @@
 {
   "schema_version": "flow-vault-manifest-v1",
-  "updated_at_kst": "2026-12-04 06:35:10 KST",
+  "updated_at_kst": "2026-12-04 07:08:25 KST",
   "r2_bucket": "dreamcompany-flow-vault",
   "starting_credits": 18385,
   "remaining_credits": 0,
@@ -1705,9 +1705,9 @@
       "r2_bucket": "dreamcompany-flow-vault",
       "r2_key": "flow_vault/div_2/KFG_AB01_LOSS_A.mp4",
       "r2_synced": true,
-      "used_count": 1,
+      "used_count": 2,
       "downloaded_at_kst": "2026-11-22 12:07:12 KST",
-      "last_used_kst": "2026-11-26 05:01:40 KST"
+      "last_used_kst": "2026-12-04 07:08:29 KST"
     },
     {
       "clip_id": "KFG_AB02_LOSS_B",
