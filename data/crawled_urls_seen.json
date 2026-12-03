@@ -1,0 +1,32 @@
+{
+  "updated_at_kst": "2026-12-03T11:20:37+09:00",
+  "urls": {
+    "https://baymard.com/blog/cart-abandonment-rate": {
+      "id": "INS-20261203-01",
+      "first_seen_kst": "2026-12-03T11:20:37+09:00",
+      "source": "source_b_baymard",
+      "bottleneck_mode": "MODE_CHECKOUT",
+      "title": "Cart Abandonment Rate: 50 Statistics (2026)",
+      "original_url": "https://baymard.com/blog/cart-abandonment-rate",
+      "status": "PENDING"
+    },
+    "https://marketingexamples.com/landing-page/email-subscribers": {
+      "id": "INS-20261203-02",
+      "first_seen_kst": "2026-12-03T11:20:37+09:00",
+      "source": "source_a_marketingexamples",
+      "bottleneck_mode": "MODE_SIGNUP",
+      "title": "How to build a website which converts email subscribers",
+      "original_url": "https://marketingexamples.com/landing-page/email-subscribers",
+      "status": "PENDING"
+    },
+    "https://marketingexamples.com/landing-page/cta-warmth": {
+      "id": "INS-20261203-03",
+      "first_seen_kst": "2026-12-03T11:20:37+09:00",
+      "source": "source_a_marketingexamples",
+      "bottleneck_mode": "MODE_SIGNUP",
+      "title": "Three ways to add warmth to your CTA",
+      "original_url": "https://marketingexamples.com/landing-page/cta-warmth",
+      "status": "PENDING"
+    }
+  }
+}
