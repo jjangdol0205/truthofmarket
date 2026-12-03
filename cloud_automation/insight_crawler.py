@@ -1,0 +1,1151 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Dream Company — Bottleneck-Targeted Autonomous Insight Crawler (STEP 1 & STEP 2)
+================================================================================
+Zero-owner-input, $0 paid-API autonomous CRO/Copywriting/Checkout/Monetization
+insight crawler for all 5 divisions (TOM, KFG, GBA, HERO, KFK).
+
+1. Reads live Cloudflare D1 AARRR/VOC metrics (+ local hq_5div_kpi_scorecard.json)
+   to auto-select the sharpest active bottleneck mode:
+     - MODE_CHECKOUT : checkout_click > 0 & paid_success == 0 (e.g. KFK 6 clicks -> 0 paid)
+     - MODE_SIGNUP   : web_uv > 0 & signups == 0 (e.g. 5-div 103+ UV -> 0 signups)
+     - MODE_TRAFFIC  : low /go/ clicks or low SEO indexed pages / UV (e.g. GBA 7 UV, 33p)
+2. Absorbs optional Priority-0 Owner VIP drops from `inbox/insta_drops/` if present.
+3. Crawls 4 zero-auth, legal, $0 public sources (NO unauthorized IG login scraping,
+   NO card-news generation, NO paid LLM APIs):
+     - Source A: marketingexamples.com (/landing-page, /copywriting, /sales, /retention)
+     - Source B: baymard.com/blog (checkout abandonment, mobile UX, trust & form research)
+     - Source C: hn.algolia.com JSON API (show_hn points>30 & ask_hn conversion/pricing)
+     - Source D: lennysnewsletter.com/feed RSS + Y Combinator & Silicon Valley Girl
+                 official YouTube XML feeds + docs/voice_of_8_ledger.md anchoring
+4. Deduplicates URLs via `data/crawled_urls_seen.json`, strips external industry shells
+   into sanctuary-safe Dream Company conversion mechanisms, and appends to
+   `docs/insight_inbox.md` with status `PENDING` for the 08:15 KST Daily Kaizen Council.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import html
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+if sys.platform == "win32":
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
+KST = dt.timezone(dt.timedelta(hours=9))
+USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+)
+
+DIV_ORDER = ("KFK", "TOM", "KFG", "GBA", "HERO")
+DIV_LABELS = {
+    "TOM": "1사업부(TOM)",
+    "KFG": "2사업부(KFG)",
+    "GBA": "3사업부(GBA)",
+    "HERO": "4사업부(HERO)",
+    "KFK": "5사업부(KFK)",
+}
+
+# Sanctuary forbidden terms that MUST NEVER appear in proposed insights
+FORBIDDEN_SANCTUARY_PATTERNS = [
+    r"최저가",
+    r"특가",
+    r"할인율",
+    r"폭탄세일",
+    r"lemonsqueezy",
+    r"황영웅",
+    r"guaranteed\s+return",
+    r"buy/sell\s+signal",
+    r"clinical\s+diagnosis",
+    r"price\s+cut|할인\s*쿠폰\s*발행",
+]
+
+# Source D verified public RSS / YouTube XML feeds ($0, zero-auth)
+SOURCE_D_FEEDS = [
+    ("lenny_rss", "https://www.lennysnewsletter.com/feed"),
+    ("yc_youtube", "https://www.youtube.com/feeds/videos.xml?channel_id=UCcefcZRL2oaA_uBNeo5UOWg"),
+    ("svg_youtube", "https://www.youtube.com/feeds/videos.xml?channel_id=UCiq1FIgtEK7LRAOB1JXTPig"),
+]
+
+# Mode keyword scoring weights
+MODE_KEYWORDS: Dict[str, Dict[str, int]] = {
+    "MODE_CHECKOUT": {
+        "checkout": 8,
+        "cart abandonment": 10,
+        "abandonment": 8,
+        "abandoned cart": 9,
+        "payment": 6,
+        "conversion": 5,
+        "pricing": 6,
+        "price": 4,
+        "objection": 7,
+        "trust": 6,
+        "friction": 7,
+        "preview": 5,
+        "sample": 5,
+        "guarantee": 4,
+        "form": 5,
+        "mobile": 4,
+        "buy": 4,
+        "sales": 4,
+        "credit card": 4,
+        "first customer": 6,
+        "revenue": 5,
+    },
+    "MODE_SIGNUP": {
+        "email": 9,
+        "subscriber": 9,
+        "subscribers": 9,
+        "newsletter": 8,
+        "signup": 9,
+        "sign up": 9,
+        "landing page": 8,
+        "landing-page": 8,
+        "cta": 8,
+        "warmth": 6,
+        "social proof": 7,
+        "headline": 6,
+        "copywriting": 6,
+        "promise": 6,
+        "opt-in": 8,
+        "lead": 5,
+        "conversion": 5,
+        "above the fold": 7,
+        "first time": 5,
+        "retention": 5,
+    },
+    "MODE_TRAFFIC": {
+        "seo": 9,
+        "youtube": 8,
+        "hook": 8,
+        "organic": 7,
+        "traffic": 7,
+        "distribution": 7,
+        "growth": 6,
+        "viral": 5,
+        "click": 6,
+        "headline": 6,
+        "title": 5,
+        "retention": 6,
+        "share": 5,
+        "search": 6,
+    },
+}
+
+# Business/CRO relevance filter so off-topic HN/YT tech items are ignored
+CRO_BUSINESS_SIGNAL_WORDS = (
+    "checkout", "cart", "abandon", "conversion", "landing", "email", "subscriber",
+    "newsletter", "signup", "sign-up", "cta", "copywriting", "pricing", "price",
+    "customer", "sales", "retention", "onboarding", "funnel", "ux", "form",
+    "trust", "revenue", "monetiz", "growth", "seo", "product", "objection",
+    "social proof", "first 100", "first 50", "first customer", "headline", "hook",
+)
+
+# Voice of 8 anchoring map (ensures compatibility with @devil-critic Voice-of-8 gate)
+VOICE_ANCHORS = {
+    "KFK": {
+        "MODE_CHECKOUT": "voice_of_8_ledger #KFK-1(뼈나이·피검사 15~25만 원 부담 전 사전 판별) · #KFK-6(과잉진료 경계·객관 수치 선확인)",
+        "MODE_SIGNUP": "voice_of_8_ledger #KFK-2(뼈나이 2살 빠름 충격) · #KFK-5(1년 성장속도 정상 여부 판별)",
+        "MODE_TRAFFIC": "voice_of_8_ledger #KFK-3(초등 딸 가슴 멍울·성조숙증 불안) · #KFK-4(형제 키 차이)",
+    },
+    "TOM": {
+        "MODE_CHECKOUT": "voice_of_8_ledger #TOM-3(하락장 >15% 매도중단 규칙) · #TOM-8(패닉 방지 1장 매뉴얼)",
+        "MODE_SIGNUP": "voice_of_8_ledger #TOM-1(은퇴 직후 5년 폭락장 SORR 공포) · #TOM-2(SGOV 현금 쿠션 몇 년치)",
+        "MODE_TRAFFIC": "voice_of_8_ledger #TOM-6(반도체 비중 리밸런싱) · #TOM-7(3.5~4% SWR 생활비 가드레일)",
+    },
+    "KFG": {
+        "MODE_CHECKOUT": "voice_of_8_ledger #KFG-3(소아과 15분 진료 질문 체크리스트) · #KFG-7(뼈나이 X-ray 해석)",
+        "MODE_SIGNUP": "voice_of_8_ledger #KFG-1(검진 키 백분위 급락 혼란) · #KFG-4(집에서 12개월 성장속도 추적)",
+        "MODE_TRAFFIC": "voice_of_8_ledger #KFG-5(편식·단백질) · #KFG-6(취침시간·수면 루틴)",
+    },
+    "GBA": {
+        "MODE_CHECKOUT": "voice_of_8_ledger #GBA-4(2할 폭락 시 매도정지·국채 쿠션 룰) · #GBA-6(SBI/라쿠텐 매도순서)",
+        "MODE_SIGNUP": "voice_of_8_ledger #GBA-1(50·60대 폭락 시 狼狽売り 공포) · #GBA-2(新NISA vs 개인향국채 비율)",
+        "MODE_TRAFFIC": "voice_of_8_ledger #GBA-3(65세 출구전략 정액 vs 정률) · #GBA-8(50·60대 新NISA 10년 착지)",
+    },
+    "HERO": {
+        "MODE_CHECKOUT": "voice_of_8_ledger #HERO-8(꽃고무신·손밥 추억 공유·준비물관 안심)",
+        "MODE_SIGNUP": "voice_of_8_ledger #HERO-1(어머니 주름살 그리움) · #HERO-6(밤잠 설칠 때 15분 라디오 말벗)",
+        "MODE_TRAFFIC": "voice_of_8_ledger #HERO-2(어머니께 못한 말) · #HERO-4(고향 초가집 향수)",
+    },
+}
+
+
+def resolve_repo_root() -> Path:
+    """Resolve root cleanly whether run from D:\\드림컴퍼니\\scripts or 1사업부\\cloud_automation."""
+    here = Path(__file__).resolve()
+    # Case 1: D:\드림컴퍼니\scripts\insight_crawler.py
+    if here.parent.name == "scripts" and (here.parent.parent / "docs").exists():
+        return here.parent.parent
+    # Case 2: D:\드림컴퍼니\1사업부\cloud_automation\insight_crawler.py (or GHA checkout root)
+    if here.parent.name == "cloud_automation":
+        cand_parent = here.parent.parent
+        # If running on Windows inside D:\드림컴퍼니\1사업부\cloud_automation, prefer 1사업부 in GHA or root when --root passed
+        return cand_parent
+    return Path.cwd()
+
+
+def load_secret_value(key: str) -> str:
+    val = os.environ.get(key, "").strip()
+    if val:
+        return val
+    # Try local hq_env_loader if available
+    for scripts_dir in (Path(r"D:\드림컴퍼니\scripts"), resolve_repo_root() / "scripts"):
+        loader = scripts_dir / "hq_env_loader.py"
+        if loader.exists():
+            try:
+                if str(scripts_dir) not in sys.path:
+                    sys.path.insert(0, str(scripts_dir))
+                from hq_env_loader import get_secret  # type: ignore
+                got = get_secret(key)
+                if got:
+                    return str(got).strip()
+            except Exception:
+                pass
+    return ""
+
+
+def normalize_url(url: str) -> str:
+    u = (url or "").strip()
+    if not u:
+        return ""
+    parsed = urllib.parse.urlsplit(u)
+    scheme = (parsed.scheme or "https").lower()
+    netloc = parsed.netloc.lower()
+    if netloc.startswith("www."):
+        netloc = netloc[4:]
+    path = parsed.path.rstrip("/") or "/"
+    # Drop noisy utm params while keeping meaningful id/query params (e.g., HN ?id=...)
+    q_pairs = [
+        (k, v)
+        for k, v in urllib.parse.parse_qsl(parsed.query, keep_blank_values=False)
+        if not k.lower().startswith("utm_") and k.lower() not in ("ref", "source")
+    ]
+    query = urllib.parse.urlencode(sorted(q_pairs))
+    return urllib.parse.urlunsplit((scheme, netloc, path, query, ""))
+
+
+def http_get_text(url: str, headers: Optional[Dict[str, str]] = None, timeout: int = 15) -> Tuple[int, str]:
+    req_headers = {
+        "User-Agent": USER_AGENT,
+        "Accept": "text/html,application/xml,application/json;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+    }
+    if headers:
+        req_headers.update(headers)
+    req = urllib.request.Request(url, headers=req_headers)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return int(resp.status), resp.read().decode("utf-8", errors="ignore")
+    except urllib.error.HTTPError as e:
+        return int(e.code), ""
+    except Exception:
+        return 0, ""
+
+
+def strip_html_tags(raw: str) -> str:
+    if not raw:
+        return ""
+    cleaned = re.sub(r"<(script|style|noscript|svg)[^>]*>.*?</\1>", " ", raw, flags=re.S | re.I)
+    cleaned = re.sub(r"<[^>]+>", " ", cleaned)
+    cleaned = html.unescape(cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    return cleaned
+
+
+def extract_article_metadata(page_html: str) -> Dict[str, Any]:
+    """Extract clean title, meta description, and top substantive paragraphs from HTML."""
+    title_m = re.search(r"<title[^>]*>(.*?)</title>", page_html, flags=re.S | re.I)
+    title = strip_html_tags(title_m.group(1)) if title_m else ""
+    title = re.sub(r"\s*[|–—-]\s*(Marketing Examples|Baymard.*|Baymard Institute)$", "", title, flags=re.I).strip()
+
+    desc = ""
+    for pat in (
+        r'<meta[^>]+name=["\']description["\'][^>]+content=["\']([^"\']+)["\']',
+        r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+name=["\']description["\']',
+        r'<meta[^>]+property=["\']og:description["\'][^>]+content=["\']([^"\']+)["\']',
+    ):
+        dm = re.search(pat, page_html, flags=re.I)
+        if dm and dm.group(1).strip():
+            desc = html.unescape(dm.group(1)).strip()
+            break
+
+    # Extract meaningful body paragraphs (> 55 chars, skip nav/cookie boilerplate)
+    raw_paras = re.findall(r"<p[^>]*>(.*?)</p>", page_html, flags=re.S | re.I)
+    paras: List[str] = []
+    skip_words = ("cookie", "privacy policy", "subscribe to", "all rights reserved", "javascript", "accept all")
+    for rp in raw_paras:
+        t = strip_html_tags(rp)
+        tl = t.lower()
+        if len(t) >= 55 and not any(sw in tl for sw in skip_words):
+            paras.append(t)
+        if len(paras) >= 5:
+            break
+
+    # Extract notable statistics / concrete numbers for mechanism extraction
+    corpus = " ".join([title, desc] + paras)
+    stats = re.findall(r"\b\d{1,3}(?:\.\d+)?%|\b\d+x\b|\b\d+\s*(?:seconds|steps|fields|reasons|percent)\b", corpus, flags=re.I)
+    return {
+        "title": title,
+        "description": desc,
+        "paragraphs": paras,
+        "stats": list(dict.fromkeys(stats))[:5],
+    }
+
+
+def check_sanctuary_safe(text: str) -> Tuple[bool, List[str]]:
+    hits: List[str] = []
+    for pat in FORBIDDEN_SANCTUARY_PATTERNS:
+        if re.search(pat, text, flags=re.I):
+            hits.append(pat)
+    return (len(hits) == 0), hits
+
+
+# ---------------------------------------------------------------------------
+# STEP 1A: Bottleneck Auto-Targeting from Live D1 + Local Scorecard
+# ---------------------------------------------------------------------------
+def load_live_kpi_state(root: Path) -> Dict[str, Dict[str, Any]]:
+    """Combine live D1 AARRR + VOC metrics with local hq_5div_kpi_scorecard.json."""
+    state: Dict[str, Dict[str, Any]] = {
+        div: {
+            "web_uv": 0,
+            "signups": 0,
+            "checkout_clicks": 0,
+            "paid_orders": 0,
+            "go_clicks": 0,
+            "yt_views": 0,
+            "seo_pages": 0,
+            "voc_external": 0,
+            "source": "default",
+        }
+        for div in DIV_ORDER
+    }
+
+    # 1. Local scorecard baseline
+    scorecard_paths = [
+        root / "data" / "hq_5div_kpi_scorecard.json",
+        Path(r"D:\드림컴퍼니\data\hq_5div_kpi_scorecard.json"),
+    ]
+    for sp in scorecard_paths:
+        if sp.exists():
+            try:
+                sc = json.loads(sp.read_text(encoding="utf-8"))
+                divs = sc.get("divisions") or {}
+                for div in DIV_ORDER:
+                    d = divs.get(div) or {}
+                    snap = d.get("live_snapshot") or {}
+                    lead = snap.get("leading") or {}
+                    mid = snap.get("mid_funnel") or {}
+                    lag = snap.get("lagging") or {}
+                    state[div]["web_uv"] = int(lead.get("web_uv_total", 0) or 0)
+                    state[div]["yt_views"] = int(lead.get("youtube_total_views", 0) or 0)
+                    state[div]["seo_pages"] = int(lead.get("seo_discovered_pages", 0) or 0)
+                    state[div]["signups"] = int(mid.get("club_members_total", 0) or 0)
+                    state[div]["voc_external"] = int(mid.get("voc_external_total", 0) or 0)
+                    state[div]["checkout_clicks"] = int(
+                        lag.get("latpeed_ebook_paid_clicks_total")
+                        or lag.get("checkout_or_affiliate_clicks_total")
+                        or lag.get("paid_click_total")
+                        or lag.get("checkout_click_total")
+                        or 0
+                    )
+                    state[div]["paid_orders"] = int(lag.get("paid_orders_total", 0) or 0)
+                    state[div]["source"] = "local_scorecard"
+                break
+            except Exception:
+                pass
+
+    # 2. Live Cloudflare D1 overlay (authoritative pure-external numbers)
+    tok = load_secret_value("WATCHDOG_ADMIN_TOKEN")
+    if tok:
+        st, body = http_get_text(
+            "https://api.truthofmarket.com/api/admin/aarrr-summary?days=30",
+            headers={"Authorization": f"Bearer {tok}", "User-Agent": "DreamCompany-InsightCrawler/1.0"},
+            timeout=15,
+        )
+        if st == 200 and body:
+            try:
+                j = json.loads(body)
+                divs_d1 = j.get("divisions") or j.get("by_div") or {}
+                for div in DIV_ORDER:
+                    row = divs_d1.get(div) or {}
+                    if not row:
+                        continue
+                    acq = row.get("acquisition") or {}
+                    act = row.get("activation") or {}
+                    rev = row.get("revenue") or {}
+                    ref = row.get("referral") or {}
+                    uv = int(acq.get("unique_visitors") or row.get("uv") or row.get("unique_visitors") or 0)
+                    su = int(act.get("signups_window") or act.get("crm_active_total") or row.get("signup") or 0)
+                    cc = int(rev.get("checkout_clicks") or row.get("checkout_click") or row.get("paid_click") or 0)
+                    po = int(rev.get("paid_buyers_active") or row.get("paid_success") or row.get("paid_orders") or 0)
+                    gc = int(ref.get("referred_visitors") or row.get("go_clicks") or 0)
+                    if uv > 0:
+                        state[div]["web_uv"] = max(state[div]["web_uv"], uv)
+                    state[div]["signups"] = max(state[div]["signups"], su)
+                    state[div]["checkout_clicks"] = max(state[div]["checkout_clicks"], cc)
+                    state[div]["paid_orders"] = max(state[div]["paid_orders"], po)
+                    state[div]["go_clicks"] = max(state[div]["go_clicks"], gc)
+                    state[div]["source"] = "d1_live+scorecard"
+            except Exception:
+                pass
+
+        st_v, body_v = http_get_text(
+            "https://api.truthofmarket.com/api/admin/voc-summary?days=30",
+            headers={"Authorization": f"Bearer {tok}", "User-Agent": "DreamCompany-InsightCrawler/1.0"},
+            timeout=12,
+        )
+        if st_v == 200 and body_v:
+            try:
+                jv = json.loads(body_v)
+                vdivs = jv.get("divisions") or {}
+                for div in DIV_ORDER:
+                    if div in vdivs:
+                        state[div]["voc_external"] = int(vdivs[div].get("external_total", 0) or 0)
+            except Exception:
+                pass
+
+    return state
+
+
+def detect_bottleneck_modes(kpi_state: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
+    """Classify active bottleneck modes across the 5 divisions in priority order."""
+    checkout_divs: List[str] = []
+    signup_divs: List[str] = []
+    traffic_divs: List[str] = []
+    total_uv = 0
+    total_signups = 0
+    total_cc = 0
+    total_paid = 0
+
+    for div in DIV_ORDER:
+        m = kpi_state.get(div) or {}
+        uv = int(m.get("web_uv", 0))
+        su = int(m.get("signups", 0))
+        cc = int(m.get("checkout_clicks", 0))
+        po = int(m.get("paid_orders", 0))
+        seo = int(m.get("seo_pages", 0))
+        yt = int(m.get("yt_views", 0))
+        gc = int(m.get("go_clicks", 0))
+
+        total_uv += uv
+        total_signups += su
+        total_cc += cc
+        total_paid += po
+
+        if cc > 0 and po == 0:
+            checkout_divs.append(div)
+        if uv > 0 and su == 0:
+            signup_divs.append(div)
+        if (uv <= 10 and (seo <= 50 or (yt >= 200 and gc < 5))) or uv == 0:
+            traffic_divs.append(div)
+
+    ordered_modes: List[str] = []
+    if checkout_divs:
+        ordered_modes.append("MODE_CHECKOUT")
+    if signup_divs or (total_uv > 0 and total_signups == 0):
+        ordered_modes.append("MODE_SIGNUP")
+    if traffic_divs:
+        ordered_modes.append("MODE_TRAFFIC")
+    if not ordered_modes:
+        ordered_modes = ["MODE_CHECKOUT", "MODE_SIGNUP", "MODE_TRAFFIC"]
+
+    return {
+        "primary_mode": ordered_modes[0],
+        "active_modes": ordered_modes,
+        "mode_targets": {
+            "MODE_CHECKOUT": checkout_divs or ["KFK"],
+            "MODE_SIGNUP": signup_divs or list(DIV_ORDER),
+            "MODE_TRAFFIC": traffic_divs or ["GBA"],
+        },
+        "totals": {
+            "web_uv": total_uv,
+            "signups": total_signups,
+            "checkout_clicks": total_cc,
+            "paid_orders": total_paid,
+        },
+    }
+
+
+# ---------------------------------------------------------------------------
+# Priority 0 Auxiliary VIP Track (Owner Drops in inbox/insta_drops/)
+# ---------------------------------------------------------------------------
+def scan_owner_vip_drops(root: Path, seen_urls: Dict[str, Any]) -> List[Dict[str, Any]]:
+    drops: List[Dict[str, Any]] = []
+    inbox_dirs = [root / "inbox" / "insta_drops", root / "inbox" / "gmail_insights"]
+    for d in inbox_dirs:
+        if not d.exists() or not d.is_dir():
+            continue
+        for fp in sorted(d.iterdir()):
+            if not fp.is_file() or fp.name.lower() in ("readme.md", ".gitkeep"):
+                continue
+            key = f"owner-drop://{d.name}/{fp.name}"
+            if key in seen_urls:
+                continue
+            snippet = ""
+            if fp.suffix.lower() in (".txt", ".md", ".json"):
+                snippet = fp.read_text(encoding="utf-8", errors="ignore").strip()[:400]
+            else:
+                snippet = f"오너 드롭 미디어({fp.name}, {fp.stat().st_size:,}B) — 08:15 카이젠 위원회 0순위 검토"
+            drops.append(
+                {
+                    "source": "VIP_OWNER_DROP",
+                    "url": key,
+                    "norm_url": key,
+                    "title": f"[오너 0순위 특급 드롭] {fp.stem}",
+                    "description": snippet,
+                    "paragraphs": [snippet] if snippet else [],
+                    "stats": [],
+                    "priority_bonus": 100,
+                }
+            )
+    return drops
+
+
+# ---------------------------------------------------------------------------
+# 4 Public $0 Crawlers (Source A / B / C / D)
+# ---------------------------------------------------------------------------
+def crawl_source_a_marketing_examples(seen_urls: Dict[str, Any], max_fetch: int = 8) -> List[Dict[str, Any]]:
+    """Source A: marketingexamples.com (/landing-page, /copywriting, /sales, /retention)."""
+    categories = ("landing-page", "sales", "copywriting", "retention")
+    candidate_paths: List[str] = []
+    for cat in categories:
+        st, body = http_get_text(f"https://marketingexamples.com/{cat}")
+        if st != 200 or not body:
+            continue
+        found = re.findall(r'href="(/(?:landing-page|copywriting|sales|retention|conversion)/[a-z0-9\-]+)"', body)
+        for p in found:
+            if p not in candidate_paths:
+                candidate_paths.append(p)
+
+    # Prioritize high-signal CRO URL slugs before fetching full HTML (keeps bandwidth ultra-light)
+    high_signal_slugs = (
+        "email-subscribers", "abandoned-cart", "cta-warmth", "cta", "ahrefs-social-proof",
+        "newsletter-signup-flow", "guide", "conversion", "promise", "customers", "labels",
+        "advice-email", "convert-kit", "blinkist", "email-segmentation",
+    )
+    candidate_paths.sort(
+        key=lambda p: next((i for i, hs in enumerate(high_signal_slugs) if hs in p), 999)
+    )
+
+    items: List[Dict[str, Any]] = []
+    fetched = 0
+    for path in candidate_paths:
+        if fetched >= max_fetch:
+            break
+        full_url = f"https://marketingexamples.com{path}"
+        nurl = normalize_url(full_url)
+        if nurl in seen_urls:
+            continue
+        st, page_html = http_get_text(full_url)
+        if st != 200 or not page_html:
+            continue
+        fetched += 1
+        meta = extract_article_metadata(page_html)
+        if not meta["title"]:
+            continue
+        items.append(
+            {
+                "source": "source_a_marketingexamples",
+                "url": full_url,
+                "norm_url": nurl,
+                "title": meta["title"],
+                "description": meta["description"],
+                "paragraphs": meta["paragraphs"],
+                "stats": meta["stats"],
+                "priority_bonus": 12,
+            }
+        )
+    return items
+
+
+def crawl_source_b_baymard(seen_urls: Dict[str, Any], max_fetch: int = 8) -> List[Dict[str, Any]]:
+    """Source B: baymard.com/blog — empirical checkout abandonment & mobile UX research."""
+    st, body = http_get_text("https://baymard.com/blog")
+    if st != 200 or not body:
+        return []
+    raw_hrefs = re.findall(r'href="(/blog/[a-z0-9\-]+)"', body)
+    # Deduplicate preserving order; drop non-article hubs
+    skip_slugs = {"/blog/knowledge-hub", "/blog/page", "/blog/category"}
+    paths: List[str] = []
+    for h in raw_hrefs:
+        if h in skip_slugs or h in paths:
+            continue
+        paths.append(h)
+
+    checkout_slug_hints = (
+        "cart-abandonment", "checkout", "conversion", "form", "mobile",
+        "payment", "credit-card", "trust", "digital-services", "pricing", "summary",
+    )
+    paths.sort(
+        key=lambda p: next((i for i, k in enumerate(checkout_slug_hints) if k in p), 999)
+    )
+
+    items: List[Dict[str, Any]] = []
+    fetched = 0
+    for path in paths:
+        if fetched >= max_fetch:
+            break
+        full_url = f"https://baymard.com{path}"
+        nurl = normalize_url(full_url)
+        if nurl in seen_urls:
+            continue
+        st2, page_html = http_get_text(full_url)
+        if st2 != 200 or not page_html:
+            continue
+        fetched += 1
+        meta = extract_article_metadata(page_html)
+        if not meta["title"]:
+            continue
+        items.append(
+            {
+                "source": "source_b_baymard",
+                "url": full_url,
+                "norm_url": nurl,
+                "title": meta["title"],
+                "description": meta["description"],
+                "paragraphs": meta["paragraphs"],
+                "stats": meta["stats"],
+                "priority_bonus": 15,
+            }
+        )
+    return items
+
+
+def crawl_source_c_hacker_news(seen_urls: Dict[str, Any], max_items: int = 8) -> List[Dict[str, Any]]:
+    """Source C: Hacker News free Algolia JSON API (show_hn points>30 + ask_hn CRO/pricing)."""
+    endpoints = [
+        "https://hn.algolia.com/api/v1/search_by_date?tags=show_hn&numericFilters=points>30&hitsPerPage=15",
+        "https://hn.algolia.com/api/v1/search?query=landing%20page%20conversion&tags=ask_hn&numericFilters=points>20&hitsPerPage=8",
+        "https://hn.algolia.com/api/v1/search?query=first%20customers&tags=ask_hn&numericFilters=points>25&hitsPerPage=8",
+        "https://hn.algolia.com/api/v1/search?query=SaaS%20pricing&tags=ask_hn&numericFilters=points>25&hitsPerPage=8",
+    ]
+    items: List[Dict[str, Any]] = []
+    for ep in endpoints:
+        st, body = http_get_text(ep)
+        if st != 200 or not body:
+            continue
+        try:
+            data = json.loads(body)
+        except Exception:
+            continue
+        for hit in data.get("hits") or []:
+            title = (hit.get("title") or "").strip()
+            story_text = strip_html_tags(hit.get("story_text") or "")
+            oid = str(hit.get("objectID") or "").strip()
+            hn_url = f"https://news.ycombinator.com/item?id={oid}" if oid else (hit.get("url") or "")
+            if not title or not hn_url:
+                continue
+            combined_l = f"{title} {story_text}".lower()
+            if not any(sig in combined_l for sig in CRO_BUSINESS_SIGNAL_WORDS):
+                continue
+            nurl = normalize_url(hn_url)
+            if nurl in seen_urls or any(it["norm_url"] == nurl for it in items):
+                continue
+            pts = int(hit.get("points") or 0)
+            cmts = int(hit.get("num_comments") or 0)
+            items.append(
+                {
+                    "source": "source_c_hn_algolia",
+                    "url": hn_url,
+                    "norm_url": nurl,
+                    "title": title,
+                    "description": f"HN {pts}pts/{cmts} comments — {story_text[:220] or title}",
+                    "paragraphs": [story_text[:320]] if story_text else [title],
+                    "stats": [f"{pts}pts", f"{cmts}comments"],
+                    "priority_bonus": 6 if pts >= 80 else 3,
+                }
+            )
+            if len(items) >= max_items:
+                return items
+    return items
+
+
+def crawl_source_d_feeds(seen_urls: Dict[str, Any], max_per_feed: int = 4) -> List[Dict[str, Any]]:
+    """Source D: Lenny's Newsletter RSS + Y Combinator & Silicon Valley Girl official YouTube XML."""
+    items: List[Dict[str, Any]] = []
+    for feed_name, feed_url in SOURCE_D_FEEDS:
+        st, xml_body = http_get_text(feed_url)
+        if st != 200 or not xml_body:
+            continue
+        count = 0
+        try:
+            root_el = ET.fromstring(xml_body)
+        except Exception:
+            continue
+
+        # Handle RSS <item> and Atom <entry>
+        entries = root_el.findall(".//item")
+        is_atom = False
+        if not entries:
+            entries = root_el.findall(".//{http://www.w3.org/2005/Atom}entry")
+            is_atom = True
+
+        for ent in entries:
+            if count >= max_per_feed:
+                break
+            if is_atom:
+                t_el = ent.find("{http://www.w3.org/2005/Atom}title")
+                l_el = ent.find("{http://www.w3.org/2005/Atom}link")
+                d_el = ent.find("{http://search.yahoo.com/mrss/}group/{http://search.yahoo.com/mrss/}description")
+                title = (t_el.text or "").strip() if t_el is not None else ""
+                link = (l_el.attrib.get("href") or "").strip() if l_el is not None else ""
+                desc = strip_html_tags(d_el.text or "")[:280] if d_el is not None else ""
+            else:
+                t_el = ent.find("title")
+                l_el = ent.find("link")
+                d_el = ent.find("description")
+                title = strip_html_tags(t_el.text or "") if t_el is not None else ""
+                link = (l_el.text or "").strip() if l_el is not None else ""
+                desc = strip_html_tags(d_el.text or "")[:280] if d_el is not None else ""
+
+            if not title or not link:
+                continue
+            combined_l = f"{title} {desc}".lower()
+            if not any(sig in combined_l for sig in CRO_BUSINESS_SIGNAL_WORDS):
+                continue
+            nurl = normalize_url(link)
+            if nurl in seen_urls or any(it["norm_url"] == nurl for it in items):
+                continue
+            items.append(
+                {
+                    "source": f"source_d_{feed_name}",
+                    "url": link,
+                    "norm_url": nurl,
+                    "title": title,
+                    "description": desc or title,
+                    "paragraphs": [desc] if desc else [],
+                    "stats": [],
+                    "priority_bonus": 5,
+                }
+            )
+            count += 1
+    return items
+
+
+# ---------------------------------------------------------------------------
+# STEP 2: Bottleneck Classification & Mechanism Translation (Dream Company Fit)
+# ---------------------------------------------------------------------------
+def score_and_classify_item(item: Dict[str, Any], bottleneck_info: Dict[str, Any]) -> Dict[str, Any]:
+    """Score candidate against active bottleneck modes and pick best matching mode."""
+    corpus = " ".join(
+        [item.get("title", ""), item.get("description", ""), item.get("url", "")]
+        + list(item.get("paragraphs") or [])[:2]
+    ).lower()
+
+    mode_scores: Dict[str, int] = {}
+    for mode, kw_map in MODE_KEYWORDS.items():
+        s = 0
+        for kw, wt in kw_map.items():
+            if kw in corpus:
+                s += wt
+        mode_scores[mode] = s
+
+    # Boost active primary & secondary bottleneck modes
+    active_modes: List[str] = bottleneck_info.get("active_modes") or ["MODE_CHECKOUT", "MODE_SIGNUP"]
+    for idx, m in enumerate(active_modes):
+        mode_scores[m] = mode_scores.get(m, 0) + (8 if idx == 0 else 4)
+
+    # Strong domain-source affinity (Baymard -> checkout, MarketingExamples email/LP -> signup)
+    src = item.get("source", "")
+    url_l = item.get("url", "").lower()
+    if src == "source_b_baymard" or "abandoned-cart" in url_l or "checkout" in url_l or "pricing" in url_l:
+        mode_scores["MODE_CHECKOUT"] += 10
+    if "email-subscribers" in url_l or "newsletter-signup" in url_l or "cta-warmth" in url_l or "social-proof" in url_l:
+        mode_scores["MODE_SIGNUP"] += 10
+
+    best_mode = max(mode_scores, key=lambda k: mode_scores[k])
+    total_score = mode_scores[best_mode] + int(item.get("priority_bonus", 0))
+    return {
+        **item,
+        "bottleneck_mode": best_mode,
+        "score": total_score,
+        "mode_scores": mode_scores,
+    }
+
+
+def translate_to_dream_company_mechanism(scored_item: Dict[str, Any], bottleneck_info: Dict[str, Any]) -> Dict[str, str]:
+    """Strip external industry shell and synthesize concrete, sanctuary-safe Dream Company mechanism."""
+    mode = scored_item["bottleneck_mode"]
+    url = scored_item["url"]
+    url_l = url.lower()
+    title = scored_item["title"]
+    desc = scored_item.get("description", "")
+    paras = scored_item.get("paragraphs") or []
+    stats = scored_item.get("stats") or []
+    stats_str = f" (원문 근거: {', '.join(stats[:3])})" if stats else ""
+    targets = bottleneck_info.get("mode_targets") or {}
+
+    # Identify exact mechanism pattern from the real crawled content
+    if "cart-abandonment" in url_l or "abandon" in f"{title} {desc}".lower():
+        target_div = (targets.get("MODE_CHECKOUT") or ["KFK"])[0]
+        anchor = VOICE_ANCHORS[target_div]["MODE_CHECKOUT"]
+        mechanism = (
+            f"결제 직전 이탈 원인의 다수는 '예상치 못한 추가 조건·복잡한 절차·신뢰 미확보'{stats_str}. "
+            f"가격/결제창은 그대로 두고 버튼 직상에 ① 총 결제액·추가 과금 0원 명시, ② 결제 즉시 열람되는 3개 항목 미리보기, "
+            f"③ 7일 미열람 환불·비의료 고지 1줄 안심 문구를 배치해 결제 공포를 제거 (근거: {anchor})"
+        )
+        apply_target = (
+            f"5사업부({target_div}) 웹 퍼널 결제 CTA 직상단 1줄 안심·구성 미리보기 블록 "
+            f"(+ 1·2·3사업부 결제 버튼 수평 전개 후보)"
+        )
+    elif "doubles-checkout" in url_l or ("checkout" in url_l and "baymard" in url_l):
+        target_div = (targets.get("MODE_CHECKOUT") or ["KFK"])[0]
+        anchor = VOICE_ANCHORS[target_div]["MODE_CHECKOUT"]
+        mechanism = (
+            f"모바일 결제 퍼널에서 '폼 입력 마찰 축소·시각적 다음 단계 안내·명확한 오류/신뢰 피드백'을 동시에 적용하면 "
+            f"결제 완료율이 크게 상승{stats_str}. 결제 링크(Latpeed/Polar/Whop) 클릭 직전 '이메일 1칸·30초 열람 흐름'을 "
+            f"3단계 번호 배지로 시각화해 이탈 마찰 제거 (근거: {anchor})"
+        )
+        apply_target = f"5사업부({target_div}) 결제 전 안내 박스 & 2사업부(KFG) Polar 체크아웃 진입 전 웹 퍼널"
+    elif "abandoned-cart" in url_l:
+        target_div = (targets.get("MODE_CHECKOUT") or ["KFK"])[0]
+        anchor = VOICE_ANCHORS[target_div]["MODE_CHECKOUT"]
+        mechanism = (
+            f"결제 이탈자는 할인 압박보다 '남아 있는 의문 1개 해소 + 따뜻한 1:1 톤의 후속 요약'에 반응{stats_str}. "
+            f"할인어 0건·가격 불변 상태에서 Track A 이탈 복귀 시트 및 Day 0/2 무료 드립 첫 문단에 "
+            f"'병원 15~25만 원 검사 전 집에서 확인할 3가지 체크항목'을 선제시 (근거: {anchor})"
+        )
+        apply_target = f"5사업부({target_div}) Track A 복귀 카피·가치제안 카피 및 무료 드립 Day 0/2 첫 문단"
+    elif "email-subscribers" in url_l or "newsletter-signup" in url_l:
+        anchor_kfk = VOICE_ANCHORS["KFK"]["MODE_SIGNUP"]
+        anchor_tom = VOICE_ANCHORS["TOM"]["MODE_SIGNUP"]
+        mechanism = (
+            f"첫 방문자의 이메일 전환율(원문 12.9% 실증)은 '구독하세요' 대신 ① 무료 결과 직후 즉시 가치 증명, "
+            f"② 사회적 증거(실제 데이터 근거) + 받는 내용 1줄 미리보기, ③ 1칸 원클릭 입력 배치에서 발생{stats_str}. "
+            f"전 사업부 3초 정회원 박스 헤드라인을 '뉴스레터 가입'에서 '방금 계산한 내 결과 + 2p 요약 PDF 무료 수령'으로 전환 "
+            f"(근거: {anchor_kfk} / {anchor_tom})"
+        )
+        apply_target = "1·2·3·4·5사업부 웹 퍼널 결과 직하단 3초 무비밀번호 이메일 박스 헤드라인·CTA 카피"
+    elif "cta-warmth" in url_l or "/landing-page/cta" in url_l:
+        anchor_kfk = VOICE_ANCHORS["KFK"]["MODE_SIGNUP"]
+        mechanism = (
+            f"차가운 명령형 CTA('구독하기'/'제출')보다 '얻게 될 구체적 결과 + 마찰 제거(비밀번호 없음·3초 완료)'를 함께 적은 "
+            f"따뜻한 CTA가 클릭률을 끌어올림{stats_str}. 버튼 라벨을 '무료 2p 요약표 지금 받기 (비밀번호 없음)' 형태로 개편 "
+            f"(근거: {anchor_kfk})"
+        )
+        apply_target = "1·2·3·5사업부 웹 퍼널 결과 화면 이메일 등록 버튼 카피 & 유튜브 쇼츠 Cut 4 전환 멘트"
+    elif "social-proof" in url_l:
+        anchor_tom = VOICE_ANCHORS["TOM"]["MODE_SIGNUP"]
+        mechanism = (
+            f"추상적 칭찬 대신 '구체적 수치·공신력 출처(질병관리청 2017 / US CDC / 20년 SMH×XLV 백테스트)'를 "
+            f"입력창 바로 옆에 배치하면 첫 방문자 신뢰 장벽이 즉각 하락{stats_str} (근거: {anchor_tom})"
+        )
+        apply_target = "1·2·3·5사업부 웹 퍼널 3초 가입창 인접 신뢰 배지·가치제안 카피"
+    elif "pricing" in f"{title} {url_l}".lower() or "first customer" in f"{title} {desc}".lower():
+        target_div = (targets.get("MODE_CHECKOUT") or ["KFK"])[0]
+        anchor = VOICE_ANCHORS[target_div]["MODE_CHECKOUT"]
+        mechanism = (
+            f"초기 첫 유료 고객은 '기능 목록'이 아니라 '비싼 대안(성장클리닉 15~25만 원 초진) 대비 즉각적인 사전 판별 가치'를 "
+            f"명확히 비교받을 때 결제 결심을 내림{stats_str}. 가격 불변 원칙 하에 가치 대비 기준점(Anchor) 1줄을 "
+            f"결제 CTA 상단에 추가 (근거: {anchor})"
+        )
+        apply_target = f"5사업부({target_div}) 유료 리포트 가치제안 카피 (+ 1·2·3사업부 가치사다리 요약)"
+    else:
+        target_div = (targets.get(mode) or ["KFK"])[0]
+        target_label = DIV_LABELS.get(target_div, target_div)
+        anchor = VOICE_ANCHORS[target_div][mode]
+        raw_excerpt = (desc or (paras[0] if paras else title))[:130].replace("|", "/")
+        if mode == "MODE_CHECKOUT":
+            mechanism = (
+                f"'{title[:60]}' 핵심 원리({raw_excerpt}){stats_str} -> 가격·결제벽 무변경 상태에서 결제 직전 불안·모호성을 "
+                f"1줄 구체 구성표와 무료 2p 선확인 동선으로 제거 (근거: {anchor})"
+            )
+            apply_target = f"{target_label} 결제 전환 웹 퍼널 & 가치제안 카피"
+        elif mode == "MODE_SIGNUP":
+            mechanism = (
+                f"'{title[:60]}' 핵심 원리({raw_excerpt}){stats_str} -> 첫 방문자가 이메일을 남길 즉각적 효익(내 결과 저장·2p 요약)을 "
+                f"3초 가입창 상단 1문장으로 압축 제시 (근거: {anchor})"
+            )
+            apply_target = "1~5사업부 결과 화면 3초 정회원 웹 퍼널 & 가치제안 카피"
+        else:
+            mechanism = (
+                f"'{title[:60]}' 핵심 원리({raw_excerpt}){stats_str} -> 추상 개론 대신 첫 3초 실전 고민·숫자 대비 훅으로 "
+                f"완독률 및 /go/ 웹 클릭 전환 강화 (근거: {anchor})"
+            )
+            apply_target = f"{target_label}·전 사업부 유튜브 쇼츠 3초 훅 & pSEO 헤드라인"
+
+    # Double-check sanctuary compliance on translated text
+    safe, hits = check_sanctuary_safe(f"{mechanism} {apply_target}")
+    if not safe:
+        for pat in hits:
+            mechanism = re.sub(pat, "[성역정제]", mechanism, flags=re.I)
+            apply_target = re.sub(pat, "[성역정제]", apply_target, flags=re.I)
+
+    return {
+        "mechanism": mechanism.replace("|", "/").replace("\n", " ").strip(),
+        "apply_target": apply_target.replace("|", "/").replace("\n", " ").strip(),
+    }
+
+
+def select_diverse_top_insights(
+    scored_candidates: List[Dict[str, Any]],
+    bottleneck_info: Dict[str, Any],
+    max_items: int = 3,
+) -> List[Dict[str, Any]]:
+    """Select top N unseen insights ensuring coverage of active bottleneck modes & source diversity."""
+    if not scored_candidates:
+        return []
+    ranked = sorted(scored_candidates, key=lambda x: (-x["score"], x["url"]))
+    selected: List[Dict[str, Any]] = []
+    used_urls: set[str] = set()
+    used_sources: Dict[str, int] = {}
+
+    # 1. Always take any Priority 0 VIP owner drops first
+    for c in ranked:
+        if len(selected) >= max_items:
+            break
+        if c["source"] == "VIP_OWNER_DROP" and c["norm_url"] not in used_urls:
+            selected.append(c)
+            used_urls.add(c["norm_url"])
+
+    # 2. Ensure top active modes (e.g., MODE_CHECKOUT + MODE_SIGNUP) each get best distinct-source match
+    active_modes = bottleneck_info.get("active_modes") or ["MODE_CHECKOUT", "MODE_SIGNUP"]
+    for m in active_modes[:2]:
+        if len(selected) >= max_items:
+            break
+        for c in ranked:
+            if c["norm_url"] in used_urls:
+                continue
+            if c["bottleneck_mode"] == m and used_sources.get(c["source"], 0) < 1:
+                selected.append(c)
+                used_urls.add(c["norm_url"])
+                used_sources[c["source"]] = used_sources.get(c["source"], 0) + 1
+                break
+
+    # 3. Fill remaining slots by highest score with soft source cap (<= 2 per source)
+    for c in ranked:
+        if len(selected) >= max_items:
+            break
+        if c["norm_url"] in used_urls:
+            continue
+        if used_sources.get(c["source"], 0) >= 2:
+            continue
+        selected.append(c)
+        used_urls.add(c["norm_url"])
+        used_sources[c["source"]] = used_sources.get(c["source"], 0) + 1
+
+    # 4. Fallback if still < max_items
+    for c in ranked:
+        if len(selected) >= max_items:
+            break
+        if c["norm_url"] not in used_urls:
+            selected.append(c)
+            used_urls.add(c["norm_url"])
+
+    return selected
+
+
+# ---------------------------------------------------------------------------
+# Ledger & Deduplication Persistence
+# ---------------------------------------------------------------------------
+INBOX_HEADER = """# Dream Company — 병목 연동형 무인 인사이트 번역 원장 (`docs/insight_inbox.md`)
+
+> **운영 원칙**: `scripts/insight_crawler.py`가 매주 월·수·금 `07:30 KST`에 최신 D1·KPI 병목(`MODE_CHECKOUT` / `MODE_SIGNUP` / `MODE_TRAFFIC`)을 자동 판별한 뒤 4대 무인증 공개 수원지(`marketingexamples.com`, `baymard.com/blog`, `hn.algolia.com`, `lennysnewsletter.com/feed` + YC/Silicon Valley Girl YouTube XML)에서 검증된 전환 원리만 추출해 적재합니다 (`$0` 유료 API · 비인가 SNS 로그인 크롤링 `0건` · 성역 100% 보존).
+> 매일 `08:15 KST` 일일 카이젠 위원회(`@growth-proposer` ➜ `@devil-critic` ➜ `@browser-verifier`)는 아래 `PENDING` 항목 중 하루 **최대 1건**만 승인·반영하고, `docs/kaizen_ledger.md`에서 **7일 실측 생존 판정(`KEEP` / `REVERTED`)**을 수행합니다.
+
+| ID | 수집일 | 병목모드 | 원문 출처 URL | 핵심 전환 원리 요약 | 적용 대상 사업부 및 부위(웹 퍼널 / 가치제안 카피 / 유튜브 훅) | 상태(PENDING/APPLIED/REJECTED) |
+| :---: | :---: | :---: | :--- | :--- | :--- | :---: |
+"""
+
+
+def load_seen_urls(seen_path: Path) -> Dict[str, Any]:
+    if not seen_path.exists():
+        return {"updated_at_kst": "", "urls": {}}
+    try:
+        data = json.loads(seen_path.read_text(encoding="utf-8"))
+        if isinstance(data, dict) and isinstance(data.get("urls"), dict):
+            return data
+    except Exception:
+        pass
+    return {"updated_at_kst": "", "urls": {}}
+
+
+def next_insight_id(inbox_path: Path, today_ymd: str) -> int:
+    if not inbox_path.exists():
+        return 1
+    txt = inbox_path.read_text(encoding="utf-8", errors="ignore")
+    nums = [int(m) for m in re.findall(rf"\|\s*INS-{today_ymd}-(\d+)\s*\|", txt)]
+    return (max(nums) + 1) if nums else 1
+
+
+def append_to_insight_inbox(
+    inbox_path: Path,
+    seen_path: Path,
+    seen_store: Dict[str, Any],
+    selected: List[Dict[str, Any]],
+    bottleneck_info: Dict[str, Any],
+    dry_run: bool = False,
+) -> List[Dict[str, str]]:
+    now_kst = dt.datetime.now(KST)
+    today_iso = now_kst.strftime("%Y-%m-%d")
+    today_ymd = now_kst.strftime("%Y%m%d")
+
+    seq = next_insight_id(inbox_path, today_ymd)
+    written_rows: List[Dict[str, str]] = []
+    md_lines: List[str] = []
+
+    for item in selected:
+        ins_id = f"INS-{today_ymd}-{seq:02d}"
+        seq += 1
+        tr = translate_to_dream_company_mechanism(item, bottleneck_info)
+        row_obj = {
+            "id": ins_id,
+            "date": today_iso,
+            "mode": item["bottleneck_mode"],
+            "url": item["url"],
+            "title": item["title"],
+            "source": item["source"],
+            "mechanism": tr["mechanism"],
+            "apply_target": tr["apply_target"],
+            "status": "PENDING",
+        }
+        written_rows.append(row_obj)
+        md_lines.append(
+            f"| {ins_id} | {today_iso} | `{item['bottleneck_mode']}` | {item['url']} | "
+            f"{tr['mechanism']} | {tr['apply_target']} | `PENDING` |"
+        )
+        seen_store["urls"][item["norm_url"]] = {
+            "id": ins_id,
+            "first_seen_kst": now_kst.isoformat(timespec="seconds"),
+            "source": item["source"],
+            "bottleneck_mode": item["bottleneck_mode"],
+            "title": item["title"],
+            "original_url": item["url"],
+            "status": "PENDING",
+        }
+
+    if not dry_run and md_lines:
+        inbox_path.parent.mkdir(parents=True, exist_ok=True)
+        seen_path.parent.mkdir(parents=True, exist_ok=True)
+        if not inbox_path.exists() or "| ID |" not in inbox_path.read_text(encoding="utf-8", errors="ignore"):
+            inbox_path.write_text(INBOX_HEADER + "\n".join(md_lines) + "\n", encoding="utf-8")
+        else:
+            existing = inbox_path.read_text(encoding="utf-8")
+            sep = "" if existing.endswith("\n") else "\n"
+            inbox_path.write_text(existing + sep + "\n".join(md_lines) + "\n", encoding="utf-8")
+
+        seen_store["updated_at_kst"] = now_kst.isoformat(timespec="seconds")
+        seen_path.write_text(json.dumps(seen_store, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    return written_rows
+
+
+def run_crawl(
+    root: Path,
+    max_items: int = 3,
+    dry_run: bool = False,
+    quiet: bool = False,
+    json_out: bool = False,
+) -> Dict[str, Any]:
+    seen_path = root / "data" / "crawled_urls_seen.json"
+    inbox_path = root / "docs" / "insight_inbox.md"
+    seen_store = load_seen_urls(seen_path)
+    seen_urls: Dict[str, Any] = seen_store.get("urls") or {}
+
+    kpi_state = load_live_kpi_state(root)
+    bottleneck_info = detect_bottleneck_modes(kpi_state)
+
+    candidates: List[Dict[str, Any]] = []
+    source_counts: Dict[str, int] = {}
+
+    vip_drops = scan_owner_vip_drops(root, seen_urls)
+    candidates.extend(vip_drops)
+    source_counts["vip_owner_drop"] = len(vip_drops)
+
+    src_a = crawl_source_a_marketing_examples(seen_urls, max_fetch=4)
+    candidates.extend(src_a)
+    source_counts["source_a_marketingexamples"] = len(src_a)
+
+    src_b = crawl_source_b_baymard(seen_urls, max_fetch=4)
+    candidates.extend(src_b)
+    source_counts["source_b_baymard"] = len(src_b)
+
+    src_c = crawl_source_c_hacker_news(seen_urls, max_items=6)
+    candidates.extend(src_c)
+    source_counts["source_c_hn_algolia"] = len(src_c)
+
+    src_d = crawl_source_d_feeds(seen_urls, max_per_feed=4)
+    candidates.extend(src_d)
+    source_counts["source_d_feeds"] = len(src_d)
+
+    scored = [score_and_classify_item(c, bottleneck_info) for c in candidates]
+    selected = select_diverse_top_insights(scored, bottleneck_info, max_items=max_items)
+    written = append_to_insight_inbox(
+        inbox_path=inbox_path,
+        seen_path=seen_path,
+        seen_store=seen_store,
+        selected=selected,
+        bottleneck_info=bottleneck_info,
+        dry_run=dry_run,
+    )
+
+    result = {
+        "ok": True,
+        "timestamp_kst": dt.datetime.now(KST).isoformat(timespec="seconds"),
+        "dry_run": dry_run,
+        "root": str(root),
+        "bottleneck": bottleneck_info,
+        "source_counts": source_counts,
+        "candidates_total": len(candidates),
+        "written_count": len(written),
+        "written": written,
+        "inbox_path": str(inbox_path),
+        "seen_path": str(seen_path),
+    }
+
+    if json_out:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    elif not quiet:
+        print(f"=== Dream Company Bottleneck Insight Crawler ({result['timestamp_kst']}) ===")
+        print(
+            f"Primary Mode: {bottleneck_info['primary_mode']} | Active: {bottleneck_info['active_modes']} | "
+            f"Targets: {bottleneck_info['mode_targets']}"
+        )
+        print(f"Sources Fetched: {source_counts} -> Selected & Written: {len(written)}")
+        for r in written:
+            print(f"  [{r['id']}] ({r['mode']}) {r['url']}")
+            print(f"      원리: {r['mechanism'][:140]}...")
+            print(f"      적용: {r['apply_target']}")
+
+    return result
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Dream Company Bottleneck-Targeted Insight Crawler ($0 public sources)")
+    parser.add_argument("--root", type=str, default="", help="Override workspace root directory")
+    parser.add_argument("--max-items", type=int, default=3, help="Max new insights to add per run (default: 3)")
+    parser.add_argument("--dry-run", action="store_true", help="Do not write docs/insight_inbox.md or seen JSON")
+    parser.add_argument("--quiet", action="store_true", help="Suppress stdout summary")
+    parser.add_argument("--json", action="store_true", help="Print full JSON result")
+    args = parser.parse_args()
+
+    root = Path(args.root).resolve() if args.root else resolve_repo_root()
+    res = run_crawl(
+        root=root,
+        max_items=max(1, min(args.max_items, 10)),
+        dry_run=args.dry_run,
+        quiet=args.quiet,
+        json_out=args.json,
+    )
+    return 0 if res.get("ok") else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

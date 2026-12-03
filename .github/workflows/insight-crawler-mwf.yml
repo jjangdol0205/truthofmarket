@@ -1,0 +1,54 @@
+name: Dream Company Bottleneck Insight Crawler (Mon/Wed/Fri 07:30 KST)
+
+on:
+  # Mon / Wed / Fri 07:30 KST == Sun / Tue / Thu 22:30 UTC ($0 public repo runner)
+  schedule:
+    - cron: "30 22 * * 0,2,4"
+  workflow_dispatch:
+    inputs:
+      max_items:
+        description: "Max new insights per crawl run (1-5)"
+        required: true
+        default: "3"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dreamcompany-insight-crawler-mwf
+  cancel-in-progress: false
+
+jobs:
+  crawl-insights:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout orchestrator repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run bottleneck-targeted public CRO insight crawler ($0 zero-auth)
+        env:
+          WATCHDOG_ADMIN_TOKEN: ${{ secrets.WATCHDOG_ADMIN_TOKEN }}
+        run: |
+          MAX_ITEMS="${{ github.event.inputs.max_items || '3' }}"
+          python -u -X utf8 cloud_automation/insight_crawler.py --root . --max-items "$MAX_ITEMS"
+
+      - name: Commit newly harvested insights & dedupe registry if changed
+        run: |
+          git config user.name "DreamCompany Insight Bot"
+          git config user.email "bot@truthofmarket.com"
+          git add docs/insight_inbox.md data/crawled_urls_seen.json
+          if git diff --cached --quiet; then
+            echo "No new unseen insights to commit."
+          else
+            git commit -m "chore(kaizen): auto-crawl bottleneck CRO insights ($(date -u +'%Y-%m-%d'))"
+            git push
+          fi
