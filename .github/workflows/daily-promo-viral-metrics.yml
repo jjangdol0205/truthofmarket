@@ -37,12 +37,16 @@ jobs:
           python-version: "3.12"
 
       - name: Run 06:30 KST Daily External Viral Playbook Crawler
+        id: crawler
+        continue-on-error: true
         if: ${{ github.event.schedule == '30 21 * * *' || github.event.inputs.mode == 'crawler' || github.event.inputs.mode == 'both' }}
         env:
           WATCHDOG_ADMIN_TOKEN: ${{ secrets.WATCHDOG_ADMIN_TOKEN }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CLIENT_ID_2: ${{ secrets.YT_CLIENT_ID_2 }}
+          YT_CLIENT_SECRET_2: ${{ secrets.YT_CLIENT_SECRET_2 }}
           YT_REFRESH_TOKEN_TOM: ${{ secrets.YT_REFRESH_TOKEN_TOM }}
           YT_REFRESH_TOKEN_KFG: ${{ secrets.YT_REFRESH_TOKEN_KFG }}
           YT_REFRESH_TOKEN_GBA: ${{ secrets.YT_REFRESH_TOKEN_GBA }}
@@ -52,6 +56,8 @@ jobs:
           python -u -X utf8 cloud_automation/daily_promo_crawler.py
 
       - name: Run 07:00 / 19:00 KST 5-Channel Post Metrics Tracker & D1 Ingest (YT/IG/Bsky/X-07:00-Only/Pin-RSS)
+        id: metrics
+        continue-on-error: true
         if: ${{ github.event.schedule == '0 22 * * *' || github.event.schedule == '0 10 * * *' || github.event.inputs.mode == 'metrics' || github.event.inputs.mode == 'both' }}
         env:
           WATCHDOG_ADMIN_TOKEN: ${{ secrets.WATCHDOG_ADMIN_TOKEN }}
@@ -93,14 +99,23 @@ jobs:
           python -u -X utf8 cloud_automation/multichannel_metrics_tracker.py
 
       - name: Commit updated viral playbook & multichannel metrics state
+        if: always()
         run: |
           git config user.name "dreamcompany-promo-bot"
           git config user.email "bot@truthofmarket.com"
           git add docs/promo_viral_playbook.md data/promo_viral_playbook.json data/promo_post_metrics.json data/flow_vault_theme_scores.json data/benchmark_channel_id_cache.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "chore(promo-viral): sync daily viral playbook & multichannel metrics [skip ci]"
-            git pull --rebase origin main || true
+            git pull --rebase --autostash origin main || true
             git push origin HEAD:main
           else
             echo "No playbook/metrics state changes to commit."
+          fi
+
+      - name: Final Failure Gate (Fail Job if Crawler or Metrics Errored)
+        if: always()
+        run: |
+          echo "crawler=${{ steps.crawler.outcome }} metrics=${{ steps.metrics.outcome }}"
+          if [ "${{ steps.crawler.outcome }}" = "failure" ] || [ "${{ steps.metrics.outcome }}" = "failure" ]; then
+            exit 1
           fi

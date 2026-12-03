@@ -280,14 +280,18 @@ def _get_any_yt_auth(
     env_map: Dict[str, str],
     urlopen_fn: Callable[..., Any] = urllib.request.urlopen,
 ) -> Tuple[str, str]:
-    """Return `(bearer_access_token, api_key)` using existing free credentials (zero paid API)."""
+    """Return `(bearer_access_token, api_key)` using dual GCP OAuth project fallback (zero paid API)."""
     api_key = env_map.get("YOUTUBE_API_KEY", "").strip()
-    cid = env_map.get("YT_CLIENT_ID", "").strip()
-    csec = env_map.get("YT_CLIENT_SECRET", "").strip()
-    if cid and csec:
-        for div in DIVISIONS:
-            rtok = env_map.get(f"YT_REFRESH_TOKEN_{div}", "").strip()
-            if not rtok:
+    client_pairs = [
+        (env_map.get("YT_CLIENT_ID", "").strip(), env_map.get("YT_CLIENT_SECRET", "").strip()),
+        (env_map.get("YT_CLIENT_ID_2", "").strip(), env_map.get("YT_CLIENT_SECRET_2", "").strip()),
+    ]
+    for div in DIVISIONS:
+        rtok = env_map.get(f"YT_REFRESH_TOKEN_{div}", "").strip()
+        if not rtok:
+            continue
+        for cid, csec in client_pairs:
+            if not cid or not csec:
                 continue
             tdata = urllib.parse.urlencode(
                 {"client_id": cid, "client_secret": csec, "refresh_token": rtok, "grant_type": "refresh_token"}

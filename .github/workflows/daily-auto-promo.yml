@@ -67,7 +67,7 @@ jobs:
       - name: Run 24/7 Cloud 5-Div Video Render + YouTube Shorts + IG Reels Pipeline
         id: video_promo
         continue-on-error: true
-        if: ${{ github.event.schedule != '10 14 * * 0' && github.event.inputs.mode != 'token_refresh' && github.event.inputs.mode != 'ab_evolve' && github.event.inputs.mode != 'hill_climb' && github.event.inputs.mode != 'stage2_yt_reset' }}
+        if: ${{ github.event.schedule != '10 14 * * 0' && github.event.schedule != '11 21 * * 0' && github.event.inputs.mode != 'token_refresh' && github.event.inputs.mode != 'ab_evolve' && github.event.inputs.mode != 'hill_climb' && github.event.inputs.mode != 'stage2_yt_reset' }}
         env:
           RUN_MODE: ${{ github.event.inputs.mode || 'daily' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -122,7 +122,7 @@ jobs:
       - name: Run Stage 2 YouTube Reset, R2 5-Banner Sync, HERO Ep1 & Flagship MV (Post-Quota Priority #2)
         id: yt_stage2
         continue-on-error: true
-        if: ${{ github.event.inputs.mode == 'stage2_yt_reset' || (github.event_name == 'schedule' && github.event.schedule != '10 14 * * 0') }}
+        if: ${{ github.event.inputs.mode == 'stage2_yt_reset' || (github.event_name == 'schedule' && github.event.schedule != '10 14 * * 0' && github.event.schedule != '11 21 * * 0') }}
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -163,7 +163,7 @@ jobs:
       - name: Run Written Promotion Engine (Ch1 SEO+IndexNow 2x/wk · Ch2 IG 5-Slide Carousel 3x/wk · ZERO Threads/LINE)
         id: written_promo
         continue-on-error: true
-        if: ${{ github.event.schedule != '10 14 * * 0' && github.event.inputs.mode != 'token_refresh' && github.event.inputs.mode != 'ab_evolve' && github.event.inputs.mode != 'hill_climb' }}
+        if: ${{ github.event.schedule != '10 14 * * 0' && github.event.schedule != '11 21 * * 0' && github.event.inputs.mode != 'token_refresh' && github.event.inputs.mode != 'ab_evolve' && github.event.inputs.mode != 'hill_climb' }}
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -243,7 +243,7 @@ jobs:
           # 3. Global 1/2/3 ONLY Pinterest RSS Daily Hook + Trial-Locked v5 (Bluesky 2x Card/Reply & X No-Link run on
           #    exact local golden hours in social-bsky-x-golden.yml; manual written_promo mode can still trigger it).
           if [ "$SCHED" = "17 22 * * *" ] || [ "$SCHED" = "12 23 * * *" ] || [ "$SCHED" = "23 10 * * *" ] || [ "$MODE" = "written_promo" ] || [ "$MODE" = "daily" ]; then
-            [ -f scripts/build_pinterest_rss_feeds.py ] && python -u -X utf8 scripts/build_pinterest_rss_feeds.py --append-daily || true
+            python -u -X utf8 cloud_automation/build_pinterest_rss_feeds.py --append-daily --repo-root . --div TOM --count 1 || FAIL_CNT=$((FAIL_CNT+1))
             python -u -X utf8 cloud_automation/pinterest_global_v5_publisher.py --divs KFG,TOM,GBA || FAIL_CNT=$((FAIL_CNT+1))
             if [ "$MODE" = "written_promo" ]; then
               python -u -X utf8 cloud_automation/bluesky_x_official_publisher.py || FAIL_CNT=$((FAIL_CNT+1))
@@ -313,15 +313,15 @@ jobs:
           IG_ACCESS_TOKEN_KFK: ${{ secrets.IG_ACCESS_TOKEN_KFK }}
           IG_USER_ID_KFK: ${{ secrets.IG_USER_ID_KFK }}
         run: |
-          python -u -X utf8 cloud_automation/ab_evolution_engine.py || true
-          python -u -X utf8 cloud_automation/written_promo_engine.py --evolve-ab --ping-indexnow || true
+          python -u -X utf8 cloud_automation/ab_evolution_engine.py
+          python -u -X utf8 cloud_automation/written_promo_engine.py --evolve-ab --ping-indexnow
 
       - name: Always Commit State & Keepalive (Fault-Isolated Nonstop Persistence)
         if: always()
         run: |
           git config user.name "DreamCompany Cloud Bot"
           git config user.email "hello@truthofmarket.com"
-          for p in data/promo_history.json data/message_matrix_5div.json data/flow_vault_manifest.json data/flow_clip_lru_state.json data/written_promo_ledger.json data/ig_carousel_ledger.json data/pinterest_publish_ledger.json data/social_bsky_x_publish_ledger.json data/indexnow_config.json data/promo_learning_snapshot.json data/topic_hook_weights.json data/swarm_promo_experiments.json data/brand_series_signatures.json insights/ sitemap.xml rss.xml; do
+          for p in data/promo_history.json data/message_matrix_5div.json data/flow_vault_manifest.json data/flow_clip_lru_state.json data/written_promo_ledger.json data/ig_carousel_ledger.json data/pinterest_publish_ledger.json data/pinterest_rss_catalog.json data/social_bsky_x_publish_ledger.json data/indexnow_config.json data/promo_learning_snapshot.json data/topic_hook_weights.json data/swarm_promo_experiments.json data/brand_series_signatures.json insights/ sitemap.xml rss.xml pins/ pinterest-rss.xml frontend/public/pins/ frontend/public/pinterest-rss.xml dist/pins/ dist/pinterest-rss.xml; do
             [ -e "$p" ] && git add "$p" || true
           done
           if ! git diff --cached --quiet; then

@@ -4,7 +4,7 @@ r"""
 cloud_automation/pinterest_official_publisher.py
 ================================================================================
 Dream Company — Channel 4 (Phase 2 Official API Scaffold):
-Official Pinterest REST API v5 Publisher for All 5 Divisions (`TOM`, `KFG`, `GBA`, `HERO`, `KFK`)
+Official Pinterest REST API v5 Publisher for Global 3 Divisions (`TOM`, `KFG`, `GBA` — Korean `HERO`/`KFK` Hard-Blocked)
 
 Hard Compliance & Safety Architecture:
   1. 100% Official Pinterest REST API v5 ONLY (`POST https://api.pinterest.com/v5/pins`,

@@ -407,7 +407,71 @@ def _check_meta_live_ig_cap(
         return True, "meta_live_check_unavailable", {}
 
 
-def publish_ig_carousel(div: str, png_paths: List[str], caption: str, date_str: str, dry_run: bool = False) -> Dict[str, Any]:
+PROMO_HISTORY_PATH = ROOT / "data" / "promo_history.json"
+META_OAUTH_COOLDOWN_SEC = 12 * 3600
+META_SAME_ACCOUNT_GAP_SEC = 8 * 3600
+META_CROSS_ACCOUNT_GAP_SEC = 45 * 60
+
+
+def _load_promo_history(history_path: Path = PROMO_HISTORY_PATH) -> Dict[str, Any]:
+    if history_path.exists():
+        try:
+            d = json.loads(history_path.read_text(encoding="utf-8"))
+            if isinstance(d, dict):
+                return d
+        except Exception:
+            pass
+    return {"uploads": [], "ig_cooldown_until": {}, "ig_last_publish_ts": {}}
+
+
+def _save_promo_history(hist: Dict[str, Any], history_path: Path = PROMO_HISTORY_PATH) -> None:
+    history_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = history_path.with_suffix(history_path.suffix + ".tmp")
+    tmp.write_text(json.dumps(hist, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, history_path)
+
+
+def _check_meta_rule3_and_rule4_guards(
+    div: str,
+    hist: Dict[str, Any],
+    now_ts: Optional[float] = None,
+) -> Tuple[bool, str]:
+    """
+    Enforce Meta 4-Rule Safety Guards shared with `cloud_promo_runner.py`:
+      - Rule #4: 12-hour automatic cooldown after `OAuthException` / HTTP 400/401/403
+      - Rule #3: >= 8-hour same-account minimum gap
+      - Rule #3: >= 45-minute cross-account minimum gap across our 5 IG accounts (ZERO simultaneous burst!)
+    """
+    t_now = float(now_ts if now_ts is not None else time.time())
+    div_u = div.upper()
+    cool_until = float((hist.get("ig_cooldown_until") or {}).get(div_u, 0) or 0)
+    if cool_until > t_now:
+        return False, f"meta_12h_cooldown_active(rem={int((cool_until - t_now) / 60)}m)"
+
+    last_map = hist.get("ig_last_publish_ts") if isinstance(hist.get("ig_last_publish_ts"), dict) else {}
+    last_self = float(last_map.get(div_u, 0) or 0)
+    if last_self and (t_now - last_self) < META_SAME_ACCOUNT_GAP_SEC:
+        return False, f"meta_8h_gap_guard(elapsed={int((t_now - last_self) / 60)}m)"
+
+    for other_div, raw_ts in last_map.items():
+        if str(other_div).upper() == div_u:
+            continue
+        ots = float(raw_ts or 0)
+        if ots and (t_now - ots) < META_CROSS_ACCOUNT_GAP_SEC:
+            return False, f"meta_45m_cross_account_gap_guard(other={other_div},elapsed={int((t_now - ots) / 60)}m)"
+
+    return True, "ok"
+
+
+def publish_ig_carousel(
+    div: str,
+    png_paths: List[str],
+    caption: str,
+    date_str: str,
+    dry_run: bool = False,
+    history_path: Path = PROMO_HISTORY_PATH,
+    now_ts: Optional[float] = None,
+) -> Dict[str, Any]:
     raw_tok = os.getenv(f"IG_ACCESS_TOKEN_{div}", "")
     ig_uid = (os.getenv(f"IG_USER_ID_{div}", "") or ALLOWED_IG_ACCOUNTS.get(div, {}).get("ig_user_id", "")).strip()
     try:
@@ -421,6 +485,17 @@ def publish_ig_carousel(div: str, png_paths: List[str], caption: str, date_str: 
         return {"ok": True, "status": f"rendered_awaiting_valid_ig_token:{tinfo['reason']}", "slide_count": len(png_paths)}
     ig_tok = str(tinfo["token"])
 
+    # Meta Rules #3 & #4 local ledger guards (12h OAuthException cooldown + 8h same-account + 45m cross-account)
+    hist = _load_promo_history(history_path)
+    g_ok, g_reason = _check_meta_rule3_and_rule4_guards(div, hist, now_ts=now_ts)
+    if not g_ok:
+        return {
+            "ok": True,
+            "skipped": g_reason,
+            "status": f"deferred_by_meta_4rule_guard:{g_reason}",
+            "slide_count": len(png_paths),
+        }
+
     cap_ok, cap_reason, cap_meta = _check_meta_live_ig_cap(ig_uid, ig_tok)
     if not cap_ok:
         return {
@@ -430,6 +505,12 @@ def publish_ig_carousel(div: str, png_paths: List[str], caption: str, date_str: 
             "slide_count": len(png_paths),
             **cap_meta,
         }
+
+    def _record_oauth_cooldown(err_code: int, err_body: str) -> None:
+        if "OAuthException" in err_body or int(err_code) in (400, 401, 403):
+            t_cur = float(now_ts if now_ts is not None else time.time())
+            hist.setdefault("ig_cooldown_until", {})[div.upper()] = t_cur + META_OAUTH_COOLDOWN_SEC
+            _save_promo_history(hist, history_path)
 
     child_ids: List[str] = []
     for idx, p_str in enumerate(png_paths, start=1):
@@ -443,7 +524,9 @@ def publish_ig_carousel(div: str, png_paths: List[str], caption: str, date_str: 
                 if cid:
                     child_ids.append(cid)
         except urllib.error.HTTPError as e:
-            return {"ok": False, "http_error": e.code, "body": e.read().decode("utf-8", errors="replace")[:200]}
+            body = e.read().decode("utf-8", errors="replace")[:260]
+            _record_oauth_cooldown(e.code, body)
+            return {"ok": False, "http_error": e.code, "body": body}
 
     if len(child_ids) != len(png_paths):
         return {"ok": False, "error": "incomplete_carousel_children"}
@@ -462,9 +545,14 @@ def publish_ig_carousel(div: str, png_paths: List[str], caption: str, date_str: 
         pub_qs = urllib.parse.urlencode({"creation_id": parent_id, "access_token": ig_tok}).encode("utf-8")
         with urllib.request.urlopen(urllib.request.Request(f"https://graph.facebook.com/v21.0/{ig_uid}/media_publish", data=pub_qs, method="POST"), timeout=30) as pr:
             mid = json.loads(pr.read().decode("utf-8")).get("id")
+        t_pub = float(now_ts if now_ts is not None else time.time())
+        hist.setdefault("ig_last_publish_ts", {})[div.upper()] = t_pub
+        _save_promo_history(hist, history_path)
         return {"ok": True, "status": "published_carousel_live", "media_id": mid, "children": len(child_ids)}
     except urllib.error.HTTPError as e:
-        return {"ok": False, "http_error": e.code, "body": e.read().decode("utf-8", errors="replace")[:200]}
+        body = e.read().decode("utf-8", errors="replace")[:260]
+        _record_oauth_cooldown(e.code, body)
+        return {"ok": False, "http_error": e.code, "body": body}
 
 
 def main() -> int:

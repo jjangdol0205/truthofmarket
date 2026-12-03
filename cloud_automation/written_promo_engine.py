@@ -1274,6 +1274,7 @@ def trigger_pinterest_rss_daily_append(dry_run: bool = False) -> Dict[str, Any]:
     """
     candidates = [
         WORKSPACE_ROOT / "scripts" / "build_pinterest_rss_feeds.py",
+        ROOT / "cloud_automation" / "build_pinterest_rss_feeds.py",
         ROOT / "scripts" / "build_pinterest_rss_feeds.py",
     ]
     target = next((p for p in candidates if p.exists()), None)
