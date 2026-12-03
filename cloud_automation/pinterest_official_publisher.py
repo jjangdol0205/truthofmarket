@@ -73,6 +73,7 @@ PINTEREST_API_V5_PINS_URL = "https://api.pinterest.com/v5/pins"
 PINTEREST_RSS_URLS: Tuple[str, ...] = (
     "https://kisfitglobal.com/pinterest-rss.xml",
     "https://truthofmarket.com/pinterest-rss.xml",
+    "https://getbreakai.com/jp/pinterest-rss.xml",
 )
 PIN_WIDTH = 1000
 PIN_HEIGHT = 1500

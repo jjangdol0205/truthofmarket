@@ -478,10 +478,21 @@ def upload_longform_to_youtube(
         return "\n".join(f"{bullet}{c['badge']}" for c in spec["chapters"])
 
     if lang == "en":
+        gumroad_line = (
+            "\nPrintable 15-page SMH x XLV Workbook (one-time $19, no subscription): "
+            "https://beable6.gumroad.com/l/calm-retirement-blueprint-smh-xlv-sgov"
+            if div == "TOM"
+            else (
+                "\nPrintable 9-Page US CDC Child Growth Guide & 6-Month Tracker on Gumroad: "
+                "https://beable6.gumroad.com/l/kisfit-us-cdc-child-growth-guide"
+                if div == "KFG"
+                else ""
+            )
+        )
         desc = (
             f"{spec['yt_title']}\n\n"
             f"Run the free interactive check (clickable link): {go_url}\n"
-            f"Preview the free 2-page sample PDF: {sample_go}\n\n"
+            f"Preview the free 2-page sample PDF: {sample_go}{gumroad_line}\n\n"
             f"Chapters:\n"
             + _fmt_ch_lines("- ")
             + "\n\nEducational public-data reference only."

@@ -2581,6 +2581,14 @@ def main() -> int:
                 vocal_track = select_hero_vocal_track(doy)
                 vocal_highlight_sec = 34.0
 
+        # TOM secondary 1-line one-time Gumroad printable workbook bridge (keeps /go/yt* primary CTA & Zero-Hangul untouched)
+        if div == "TOM" and "calm-retirement-blueprint-smh-xlv-sgov" not in desc:
+            desc = (
+                f"{desc}\n\n"
+                "Printable 15-page SMH x XLV Workbook (one-time $19, no subscription): "
+                "https://beable6.gumroad.com/l/calm-retirement-blueprint-smh-xlv-sgov"
+            )
+
         # Optional 1-line fixed Brand Series Signature on YT description (fail-open, em-dash & length guarded)
         desc = append_brand_signature(div, desc, channel="yt", max_total_len=4900)
 
