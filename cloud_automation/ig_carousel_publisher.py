@@ -95,6 +95,32 @@ CAROUSEL_OUT_DIR = ROOT / "data" / "carousel_renders"
 # Track B (2026-11-28 Chairman Confirmed): Fixed Slide-5 Action CTA for Div 2 KFG (`@kisfitglobal`)
 KFG_FIXED_SLIDE5_CTA = "Save for Next Pediatrician Visit · Free 3-Sec CDC Calculator in Bio"
 
+# 2026-12-03 Funnel Conversion Upgrade: Native localized Save + Profile-Link Slide-5 CTAs across ALL 5 divisions
+# (Zero alien "Link in Bio" English on KO/JA slides; KFG exact confirmed string preserved verbatim!)
+DIV_SLIDE5_BIO_CTA: Dict[str, str] = {
+    "TOM": "Save for Market Drops · Tap Profile Link for Free 60-Sec Check",
+    "KFG": KFG_FIXED_SLIDE5_CTA,
+    "GBA": "暴落時の見直し用に保存 · プロフィール欄リンクから無料1分診断",
+    "HERO": "저장해 두시고 프로필 링크에서 백운호 무료 라디오·아침꽃카드 열기",
+    "KFK": "소아과·저녁 체크용 저장 · 상단 프로필 링크에서 1분 무료 예상키 진단",
+}
+
+DIV_SLIDE5_SUBLINE_FMT: Dict[str, str] = {
+    "TOM": "Tap @truthofmarket Profile Link: {host}/go/ig",
+    "KFG": "Tap @kisfitglobal Profile Link: {host}/go/ig",
+    "GBA": "プロフィール欄のリンクから無料確認 · {host}/go/ig",
+    "HERO": "상단 프로필 링크 1번 터치 · {host}/go/ig",
+    "KFK": "상단 프로필 링크에서 무료 확인 · {host}/go/ig",
+}
+
+DIV_CAPTION_SAVE_BIO_FMT: Dict[str, str] = {
+    "TOM": "Save this post & tap @truthofmarket profile link for the free 60-sec check → {go_ig}",
+    "KFG": "Save for your next pediatric visit & tap @kisfitglobal profile link → {go_ig}",
+    "GBA": "見直し用に保存し、@getbreakai プロフィール欄のリンクから無料確認 → {go_ig}",
+    "HERO": "저장해 두시고 @paradise_hero1 상단 프로필 링크를 눌러 무료 라디오·꽃카드를 열어보세요 → {go_ig}",
+    "KFK": "저녁 체크용으로 저장하고 @kids_fit1 상단 프로필 링크에서 1분 무료 진단을 확인해 보세요 → {go_ig}",
+}
+
 PALETTES: Dict[str, Dict[str, Tuple[int, int, int]]] = {
     "TOM": {"bg": (15, 44, 34), "card": (252, 252, 250), "accent": (197, 160, 89), "ink": (17, 24, 39), "muted": (75, 85, 99)},
     "KFG": {"bg": (250, 247, 242), "card": (255, 255, 255), "accent": (27, 67, 50), "ink": (28, 35, 33), "muted": (82, 96, 90)},
@@ -286,8 +312,9 @@ def render_5slide_carousel(div: str, matrix_db: Dict[str, Any], date_str: str, w
          deep["checklist_title"],
          [f"{i+1}. {it}" for i, it in enumerate(deep["checklist_items"])]),
         (5, True, "NEXT FREE STEP" if lang == "en" else ("無料チェックへ" if lang == "ja" else "부담 없는 무료 시작"),
-         KFG_FIXED_SLIDE5_CTA if div_u == "KFG" else (wcfg["radio_label"] if div_u == "HERO" else wcfg["diag_label"]),
-         [wcfg["card_label"] if div_u == "HERO" else wcfg["sample_label"], (f"Tap Link in Bio: {wcfg['host']}/go/ig" if lang == "en" else f"→ Link in Bio ({wcfg['host']}/go/ig)")]),
+         DIV_SLIDE5_BIO_CTA.get(div_u) or wcfg.get("radio_label") or wcfg.get("diag_label", ""),
+         [wcfg["card_label"] if div_u == "HERO" else wcfg["sample_label"],
+          DIV_SLIDE5_SUBLINE_FMT.get(div_u, "{host}/go/ig").format(host=wcfg["host"])]),
     ]
 
     png_paths: List[str] = []
@@ -308,7 +335,7 @@ def render_5slide_carousel(div: str, matrix_db: Dict[str, Any], date_str: str, w
     parts = [hook, arm_a["slide_script_body"]]
     if include_bip and bip_note:
         parts.append(bip_note)
-    parts.append(f"→ {go_ig_short}")
+    parts.append(DIV_CAPTION_SAVE_BIO_FMT.get(div_u, "→ {go_ig}").format(go_ig=go_ig_short))
     if q_line:
         parts.append(q_line)
     caption = "\n\n".join(parts)

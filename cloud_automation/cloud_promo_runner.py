@@ -1916,52 +1916,92 @@ def build_tom_daily_smh_fg_briefing_package(
         px_parts.append(f"VIX {float(vix_px):.1f}")
     top_live_banner = " · ".join(px_parts)
 
-    # 0~3s Hook (strictly historical statistics — zero trade timing signals; rotates unique opening angles daily!)
+    # 0~3s Hook (strictly historical statistics — zero trade timing signals; rotates 7 unique contrarian retiree angles!)
     angle_idx = abs(int(rot_q_seed or 0))
     if sc_val < 10.0:
-        hook_spoken = (
-            f"SMH Fear and Greed just hit {sc}, {lbl}, after yesterday's swing. "
-            f"Here is what happened every time it dropped below 10 since 2000."
-            if not is_b else
-            f"SMH Fear and Greed sits at {sc} out of 100 today, {dd} below its 52-week high. "
-            f"Here is how a balanced cushion held up in past sub-10 shocks."
-        )
-        slot_a_titles = [
-            f"SMH Fear & Greed Hits {sc} ({lbl}): What Happened Below 10 Since 2000 #Shorts",
-            f"Chips Down {dd} (SMH {sc}/100): How 24 Months of T-Bills Handled Past Crashes #Shorts",
-            f"Why 100% Tech Took 62 Months to Recover vs 17 Months Balanced (SMH {sc}) #Shorts",
-            f"Retiring Into a {dd} Chip Drop? SMH Gauge {sc}/100 Historical Stress Math #Shorts",
-            f"Healthcare XLV vs Chips at SMH {sc}/100 ({dd}): 25-Year Drawdown Check #Shorts",
-            f"Sub-10 Semiconductor Fear ({sc}/100): 2000, 2008 & 2022 Recovery Timeline #Shorts",
-            f"Protecting Your 401(k) at SMH {sc}/100 ({dd}): 2000-2025 Buffer Comparison #Shorts",
+        slot_a_pairs = [
+            (
+                f"Idle Cash Drag: 0.01% Broker Sweep vs 24-Month SGOV Buffer (SMH {sc}) #Shorts",
+                f"Leaving retirement cash in a 0.01 percent broker sweep quietly loses purchasing power while SMH sits at {sc}. Here is what 24 months of short Treasuries changed in past crashes.",
+            ),
+            (
+                f"Chips Down {dd} (SMH {sc}/100): How 24 Months of T-Bills Handled Past Crashes #Shorts",
+                f"Semiconductors are down {dd} from their peak with the gauge at {sc}. Here is how holding 24 months of short Treasury cash protected retirees in 2000, 2008, and 2022.",
+            ),
+            (
+                f"Why 100% Tech Took 62 Months to Recover vs 17 Months Balanced (SMH {sc}) #Shorts",
+                f"In past market crashes, 100 percent tech took 62 months to recover while SMH sits at {sc} today. Pairing healthcare XLV with short Treasuries cut historical recovery to 17 months.",
+            ),
+            (
+                f"Retiring Into a {dd} Chip Drop? SMH Gauge {sc}/100 Historical Stress Math #Shorts",
+                f"Retiring right into a {dd} chip drop triggers sequence-of-returns risk faster than most 60/40 plans expect. Here is what 25 years of public drawdown math actually shows at score {sc}.",
+            ),
+            (
+                f"Healthcare XLV vs Chips at SMH {sc}/100 ({dd}): 25-Year Drawdown Check #Shorts",
+                f"When semiconductor fear hits {sc} out of 100, why did defensive healthcare XLV cushion retiree drawdowns across three separate bear markets since 2000?",
+            ),
+            (
+                f"Sub-10 Semiconductor Fear ({sc}/100): 2000, 2008 & 2022 Recovery Timeline #Shorts",
+                f"SMH Fear and Greed dropped below 10 to {sc}, {lbl}. Here is the exact 2000, 2008, and 2022 recovery timeline comparing solo chips against a calm two-pillar mix.",
+            ),
+            (
+                f"Protecting Your 401(k) at SMH {sc}/100 ({dd}): 2000-2025 Buffer Comparison #Shorts",
+                f"When 60/40 bonds fell alongside stocks in 2022, retirees needed a different safety cushion. With SMH at {sc} today, compare 25-year drawdown recovery in 60 seconds.",
+            ),
         ]
-        slot_b_titles = [
-            f"SMH Gauge {sc}/100 ({dd}): SMH Solo vs SMH x XLV + SGOV Crash History #Shorts",
-            f"2000, 2008 & 2022 Chip Shocks: Why 24-Month SGOV Cash Changed Recovery (SMH {sc}) #Shorts",
-            f"62 Months vs 17 Months Recovery: SMH {sc}/100 ({dd}) Retirement Cushion Math #Shorts",
-            f"How Balanced ETFs Handled Sub-10 Chip Fear ({sc}/100, {dd} Off Peak) #Shorts",
-            f"Inside Today's 7-Factor SMH Score ({sc}/100, {dd}): Past Drawdown Stats #Shorts",
+        slot_b_pairs = [
+            (
+                f"SMH Gauge {sc}/100 ({dd}): SMH Solo vs SMH x XLV + SGOV Crash History #Shorts",
+                f"SMH sits at {sc} out of 100 today, {dd} off its 52-week high. Compare solo semiconductors against SMH, XLV, and 24-month SGOV cash across 25 years of market shocks.",
+            ),
+            (
+                f"2000, 2008 & 2022 Chip Shocks: Why 24-Month SGOV Cash Changed Recovery (SMH {sc}) #Shorts",
+                f"Selling shares during a {dd} downturn permanently shrinks a retirement nest egg. See how 24 months of short Treasuries changed past recovery math at score {sc}.",
+            ),
+            (
+                f"62 Months vs 17 Months Recovery: SMH {sc}/100 ({dd}) Retirement Cushion Math #Shorts",
+                f"Five years waiting to break even feels endless after age 60. Look at the 62-month versus 17-month historical recovery gap with today's SMH gauge at {sc}.",
+            ),
+            (
+                f"How Balanced ETFs Handled Sub-10 Chip Fear ({sc}/100, {dd} Off Peak) #Shorts",
+                f"Sub-10 chip fear at {sc} makes headlines loud, yet historical data stays calm. Here is how healthcare XLV and T-Bills buffered past semiconductor slumps.",
+            ),
+            (
+                f"Inside Today's 7-Factor SMH Score ({sc}/100, {dd}): Past Drawdown Stats #Shorts",
+                f"Seven transparent public ETF factors put today's SMH score at {sc}. Here is what past recoveries looked like for balanced retirees versus concentrated tech holders.",
+            ),
         ]
-        yt_title = (
-            slot_a_titles[angle_idx % len(slot_a_titles)]
+        yt_title, hook_spoken = (
+            slot_a_pairs[angle_idx % len(slot_a_pairs)]
             if not is_b else
-            slot_b_titles[angle_idx % len(slot_b_titles)]
+            slot_b_pairs[angle_idx % len(slot_b_pairs)]
         )
     else:
-        hook_spoken = (
-            f"SMH Fear and Greed reads {sc}, {lbl}, after yesterday's close, {dd} from its peak. "
-            f"Here is how 25 years of semiconductor swings compare to a balanced mix."
-        )
-        calm_titles = [
-            f"Daily SMH Fear & Greed: {sc}/100 ({lbl}, {dd}) | 2000-2025 History #Shorts",
-            f"7-Factor Chip Gauge at {sc}/100 ({dd}): How Balanced Mixes Handled Past Swings #Shorts",
-            f"SMH vs Healthcare XLV at Gauge {sc}/100 ({lbl}): 25-Year Recovery Math #Shorts",
-            f"Retirement Cushion Check (SMH {sc}/100, {dd}): 2000-2025 Volatility Study #Shorts",
-            f"Beyond Daily Chip Headlines: SMH {sc}/100 ({lbl}) vs 24-Month T-Bill Buffer #Shorts",
+        calm_pairs = [
+            (
+                f"Idle Cash Drag vs Calm Cushion: SMH {sc}/100 ({lbl}, {dd}) 25-Year Check #Shorts",
+                f"Sitting in a 0.01 percent broker sweep costs retirees every month while SMH reads {sc}. Compare a calm SMH, XLV, and short Treasury mix across 25 years of public data.",
+            ),
+            (
+                f"7-Factor Chip Gauge at {sc}/100 ({dd}): How Balanced Mixes Handled Past Swings #Shorts",
+                f"Today's 7-factor SMH gauge reads {sc}, {dd} from peak. See how pairing defensive healthcare XLV with short Treasuries smoothed past semiconductor swings.",
+            ),
+            (
+                f"SMH vs Healthcare XLV at Gauge {sc}/100 ({lbl}): 25-Year Recovery Math #Shorts",
+                f"Why did retirees who split growth chips with defensive healthcare sleep easier in 2008 and 2022? Check today's live score of {sc} against 25-year history.",
+            ),
+            (
+                f"Retirement Cushion Check (SMH {sc}/100, {dd}): 2000-2025 Volatility Study #Shorts",
+                f"Traditional 60/40 dropped together in 2022. With today's SMH gauge at {sc}, compare how 24 months of short Treasury cash cushioned past drawdowns.",
+            ),
+            (
+                f"Beyond Daily Chip Headlines: SMH {sc}/100 ({lbl}) vs 24-Month T-Bill Buffer #Shorts",
+                f"You do not need to watch 40 tickers a day after 60. Today's 10-second SMH gauge stands at {sc}, showing how a two-pillar mix held up since 2000.",
+            ),
         ]
-        yt_title = calm_titles[angle_idx % len(calm_titles)]
+        yt_title, hook_spoken = calm_pairs[angle_idx % len(calm_pairs)]
 
-    # 4~24s Real Close + 7-Factor Gauge + SMH solo vs SMH x XLV + SGOV historical comparison
+    # 4~24s Real Close + 7-Factor Gauge + rotated historical proof variations (zero verbatim daily repetition!)
     close_sentence = ""
     if smh_px is not None and xlv_px is not None and qqq_px is not None:
         close_sentence = f"At the latest close, SMH finished at {float(smh_px):.0f} dollars, healthcare XLV at {float(xlv_px):.0f}, and QQQ at {float(qqq_px):.0f}."
@@ -1972,10 +2012,14 @@ def build_tom_daily_smh_fg_briefing_package(
         if rot else
         "Our free 7-factor gauge tracks momentum, 52-week drawdown, realized volatility, and defensive healthcare rotation."
     )
-    history_sentence = (
-        "Across 2000, 2008, and 2022 public market data, holding 100 percent tech took 62 months to recover peak losses. "
-        "Pairing SMH with healthcare XLV and 24 months of short-term Treasury SGOV cut historical recovery to 17 months."
-    )
+    history_pool = [
+        "Across 2000, 2008, and 2022 public market data, holding 100 percent tech took 62 months to recover peak losses. Pairing SMH with healthcare XLV and 24 months of short-term Treasury SGOV cut historical recovery to 17 months.",
+        "In 2022, traditional 60/40 long-bond portfolios dropped alongside equities. Separating 24 months of SGOV Treasury cash beside SMH and defensive healthcare XLV prevented forced selling during past drawdowns.",
+        "Historical 2000 to 2025 ETF tables show that single-sector chip drawdowns exceeded 70 percent in deep downturns, while a calm SMH, XLV, and 24-month Treasury cushion kept retirement income steady.",
+        "Sequence-of-returns risk hits hardest in the first five years of retirement. Staging 24 months of living expenses in short Treasuries beside a balanced SMH and XLV core cut past recovery time by over 70 percent.",
+        "Instead of chasing daily headlines, checking a 7-factor public regime score twice a year alongside SMH, XLV, and short Treasury reserves kept 2000 to 2025 drawdowns manageable.",
+    ]
+    history_sentence = history_pool[angle_idx % len(history_pool)]
     ending_spoken = (
         "Check today's live 0 to 100 score free. "
         "Tap our round channel profile below, then tap the top blue link."
@@ -1990,20 +2034,24 @@ def build_tom_daily_smh_fg_briefing_package(
 
     desc = (
         f"Check today's live 0-100 SMH Fear & Greed score free: {fg_url}\n"
-        f"Free 2000-2025 Retirement Stress-Test & 2-page sample PDF: {yt_url}\n\n"
+        f"Free 2000-2025 Interactive Retirement Stress-Test & Sample PDF: {yt_url}\n\n"
         f"{yt_title}\n\n"
         f"Latest Market Close ({as_of}): {top_live_banner} | 52w drawdown {dd}\n"
         f"Independent historical market statistics only (2000-2025 public ETF data) - not personalized investment advice.\n\n"
         f"{q_line}"
     )
     pinned_comment = (
-        f"Live 0-100 SMH Fear & Greed Gauge (updated daily, free): {fg_url}\n"
-        f"2000-2025 Stress-Test & Free 2p Sample PDF: {sample_url}\n\n"
+        f"1) Free Live 0-100 SMH Gauge & Interactive 60s Stress-Test: {fg_url}\n"
+        f"2) Free 2000-2025 Retirement Hub (+ 2p Sample PDF): {yt_url}\n"
+        f"Direct 2p Sample PDF Preview: {sample_url}\n\n"
         f"{q_line}"
     )
+    # Put the UNIQUE contrarian hook FIRST on Line 1 (prevents Meta duplicate-caption suppression!)
+    # followed immediately by Save + Profile-Link CTA on Line 2.
+    clean_ig_hook = yt_title.replace("#Shorts", "").strip()
     ig_caption = (
-        f"Tap @truthofmarket profile link → {ig_url.replace('https://', '')} (Free Live SMH Gauge: {sc}/100)\n\n"
-        f"{yt_title.replace('#Shorts', '').strip()}\n\n"
+        f"{clean_ig_hook}\n\n"
+        f"Save for market drops & tap @truthofmarket profile link (Free Live SMH Gauge {sc}/100) → {ig_url.replace('https://', '')}\n\n"
         f"Latest Close ({as_of}): {top_live_banner} | 52w drawdown {dd}.\n"
         f"{history_sentence}\n\n"
         f"{q_line}"
@@ -2020,6 +2068,27 @@ def build_tom_daily_smh_fg_briefing_package(
         "smh_fg_as_of": as_of,
         "smh_fg_dd52w": dd,
     }
+
+
+IG_REELS_SAVE_BIO_NUDGE: Dict[str, str] = {
+    "TOM": "Save this reel & tap @truthofmarket profile link for the free 60-second retirement check.",
+    "KFG": "Save for your next pediatric visit & tap @kisfitglobal profile link for the free 60-second US CDC check.",
+    "GBA": "見直し用に保存し、@getbreakai プロフィール欄のリンクから無料1分診断をお試しください。",
+    "HERO": "저장해 두시고 @paradise_hero1 상단 프로필 링크를 눌러 무료 라디오와 아침 꽃카드를 열어보세요.",
+    "KFK": "오늘 저녁 체크용으로 저장하고 @kids_fit1 상단 프로필 링크에서 광고 없는 1분 무료 예상키 진단을 확인해 보세요.",
+}
+
+
+def append_ig_save_bio_nudge(div: str, ig_caption: str) -> str:
+    """Append native localized Save + Profile-Link CTA to IG Reels captions without duplicating existing prompts."""
+    div_u = str(div or "").upper().strip()
+    nudge = IG_REELS_SAVE_BIO_NUDGE.get(div_u, "")
+    base = str(ig_caption or "").strip()
+    if not nudge or not base:
+        return base
+    if nudge[:18].lower() in base.lower() or "save for market drops" in base.lower():
+        return base
+    return f"{base}\n\n{nudge}"
 
 
 def apply_live_smh_fg_timeliness_hook(
@@ -2908,6 +2977,7 @@ def main() -> int:
                             disclosure_footer=disclosure_footer,
                         )
                     )
+                    ig_caption = append_ig_save_bio_nudge(div, ig_caption)
                     ig_caption = append_brand_signature(div, ig_caption, channel="ig", max_total_len=2150)
                     ok_ig_c, ig_c_errs = check_promo_hard_gate(div, ig_caption, surface="ig_caption")
                     if not ok_ig_c:
