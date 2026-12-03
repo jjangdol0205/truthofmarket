@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /.git/
+Disallow: /go/
 Disallow: /.env
 Disallow: /api/
 Disallow: /products/
