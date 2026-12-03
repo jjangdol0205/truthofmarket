@@ -46,20 +46,23 @@ HANGUL_RE = re.compile(r"[\uac00-\ud7a3]")
 
 
 def test_1_bluesky_japanese_utf8_byte_offset_facets():
-    spec = bx.build_social_post_spec("GBA", "bsky", date_str="2026-11-29", week_seed=48)
+    spec = bx.build_social_post_spec("GBA", "bsky", date_str="2026-11-29", week_seed=48, bsky_track="card")
     assert spec["division"] == "GBA"
     assert spec["char_len"] <= bx.BLUESKY_MAX_CHARS
     assert not HANGUL_RE.search(spec["text"])
+    assert "http://" not in spec["text"].lower() and "https://" not in spec["text"].lower()
     assert len(spec["facets"]) == 1
     facet = spec["facets"][0]
     b0 = facet["index"]["byteStart"]
     b1 = facet["index"]["byteEnd"]
     raw_bytes = spec["text"].encode("utf-8")
-    # UTF-8 byte slice MUST decode back to the exact GBA `/go/bsky` link (NOT broken mid-kanji!)
-    assert raw_bytes[b0:b1].decode("utf-8") == "https://getbreakai.com/go/bsky"
-    assert facet["features"][0]["uri"] == "https://getbreakai.com/go/bsky"
+    # UTF-8 byte slice MUST decode back to the exact GBA `#新NISA` tag (NOT broken mid-kanji!)
+    assert raw_bytes[b0:b1].decode("utf-8") == "#新NISA"
+    assert facet["features"][0]["$type"] == "app.bsky.richtext.facet#tag"
+    assert facet["features"][0]["tag"] == "新NISA"
+    assert spec["link"] == "https://getbreakai.com/go/bsky-card"
     # Verify byteStart > char index because Japanese characters are 3 bytes each in UTF-8
-    char_idx = spec["text"].find("https://getbreakai.com/go/bsky")
+    char_idx = spec["text"].find("#新NISA")
     assert b0 > char_idx, f"Expected multibyte UTF-8 offset ({b0}) > char_idx ({char_idx})"
 
 
@@ -92,7 +95,7 @@ def test_2_x_oauth1_hmac_sha1_signing_cjk_limit_and_fail_open():
             spec = bx.build_social_post_spec("TOM", "x", date_str="2026-11-29", week_seed=48)
             res = bx.publish_x_post(spec, dry_run=False, ledger_path=Path(tmp) / "ledger.json")
             assert res["ok"] is True
-            assert res["skipped"] == "awaiting_official_x_oauth1_secrets"
+            assert res["skipped"] in ("awaiting_official_x_oauth_secrets", "awaiting_official_x_oauth1_secrets")
         finally:
             for k, v in saved.items():
                 if v is not None:
@@ -105,14 +108,19 @@ def test_3_daily_cap_and_24h_cooldown_enforcement():
         now = dt.datetime(2026, 11, 29, 20, 0, 0, tzinfo=bx.KST)
         ledger = bx.load_social_ledger(lp)
         ledger["posts"].append({
-            "division": "TOM", "platform": "bsky", "date": "2026-11-29", "status": "published_live",
+            "division": "TOM", "platform": "bsky", "bsky_track": "card", "date": "2026-11-29", "status": "published_live",
+        })
+        ledger["posts"].append({
+            "division": "TOM", "platform": "bsky", "bsky_track": "reply", "date": "2026-11-29", "status": "published_live",
         })
         bx.save_social_ledger(ledger, lp)
 
-        # Daily 1-post cap triggers skip
-        spec_tom = bx.build_social_post_spec("TOM", "bsky", date_str="2026-11-29", week_seed=48)
+        # Daily 2-post/track cap triggers skip
+        spec_tom = bx.build_social_post_spec("TOM", "bsky", date_str="2026-11-29", week_seed=48, bsky_track="card")
         res_cap = bx.publish_bluesky_post(spec_tom, dry_run=False, ledger_path=lp, now_kst=now)
-        assert res_cap["ok"] is True and "daily_cap_reached" in res_cap["skipped"]
+        assert res_cap["ok"] is True and (
+            "daily_cap_reached" in str(res_cap.get("skipped")) or "track_already_published_today" in str(res_cap.get("skipped"))
+        )
 
         # 24-hour HTTP 429 cooldown blocks within 24h and expires cleanly after 25h
         bx.set_cooldown_24h(ledger, "KFG", "x", "HTTP_429:rate_limit", now_kst=now)
