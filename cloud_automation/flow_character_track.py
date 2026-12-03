@@ -138,6 +138,43 @@ FORBIDDEN_VISUAL_TAGS: FrozenSet[str] = frozenset({
     "disney_clone",
 })
 
+# Pillar 3 (2026-12-04 Chairman-Approved Plan B):
+# Evening SLOT_B Faceless/Family 4K B-Roll Vault Intro for TOM, KFG, GBA ONLY!
+# - Strictly keeps `FLOW_CHAR_PILOT_DIVS == {"KFK"}` & `FINANCIAL_SHADOW_LOCKED_DIVS == {"TOM", "GBA"}`
+#   intact for character drama, while unlocking zero-face architectural/nature B-roll (`0~3.5s`, `-an`,
+#   7-slot LRU cooldown) on evening `SLOT_B` for TOM/GBA and zero-grotesque family/studio B-roll for KFG.
+FLOW_BROLL_SLOT_B_DIVS: FrozenSet[str] = frozenset({"TOM", "KFG", "GBA"})
+SLOT_B_BROLL_INTRO_SEC = 3.50
+
+FORBIDDEN_BROLL_FACE_TOKENS: Tuple[str, ...] = (
+    "human_face",
+    "ai_face",
+    "ai_elderly",
+    "photorealistic_ai_elderly",
+    "elderly_face",
+    "portrait",
+    "talking_head",
+    "face_closeup",
+    "person_face",
+    "human_portrait",
+    "avatar_face",
+    "character_face",
+    "couple_face",
+)
+
+FORBIDDEN_BROLL_KFG_TOKENS: Tuple[str, ...] = (
+    "grotesque_3d",
+    "3d_brain",
+    "3d_skull",
+    "3d_cell",
+    "3d_anatomy",
+    "medical_cgi",
+    "skeleton_3d",
+    "xray_3d",
+    "anatomy_3d",
+    "photorealistic_ai_child",
+)
+
 DIV_VAULT_DIR_MAP: Dict[str, str] = {
     "TOM": "div_1",
     "KFG": "div_2",
@@ -209,6 +246,193 @@ def assert_visual_asset_identity_safe(div: str, asset_meta: Dict[str, Any]) -> N
     if div_u == "HERO":
         if any(k in style for k in ("3d", "pixar", "disney", "western")):
             raise IdentitySafetyError(f"Div 4 HERO forbids Western/3D art style mix (got style={style!r}); Korean 2D only.")
+
+
+def assert_broll_clip_safe(div: str, clip_meta: Dict[str, Any]) -> None:
+    """
+    Pillar 3 Hard-Lock Safety Gate for Evening `SLOT_B` Flow Vault B-Roll:
+      - Permanent `$0` external paid video REST API lock.
+      - Re-enforces `assert_visual_asset_identity_safe`.
+      - `TOM` & `GBA`: 0% AI human faces / portraits (faceless 4K architectural/nature/still-life B-roll ONLY!).
+      - `KFG`: 0% grotesque 3D medical/anatomy CGI or photorealistic AI child faces!
+    """
+    assert_zero_paid_video_api(str(clip_meta.get("provider") or clip_meta.get("model") or "flow_vault_r2"))
+    assert_visual_asset_identity_safe(div, clip_meta)
+    div_u = div.upper()
+    blob_parts = [
+        str(clip_meta.get("clip_id") or ""),
+        str(clip_meta.get("art_style") or ""),
+        str(clip_meta.get("theme_tag") or ""),
+        str(clip_meta.get("theme") or ""),
+        str(clip_meta.get("prompt") or ""),
+        str(clip_meta.get("description") or ""),
+        " ".join(str(t) for t in (clip_meta.get("tags") or [])),
+        " ".join(str(t) for t in (clip_meta.get("theme_tags") or [])),
+    ]
+    blob = " ".join(blob_parts).lower()
+    if div_u in ("TOM", "GBA"):
+        if clip_meta.get("contains_human_face") is True or clip_meta.get("has_face") is True:
+            raise IdentitySafetyError(f"[PILLAR 3 BLOCKED] {div_u} forbids human/AI face clips (0% face lock).")
+        for tok in FORBIDDEN_BROLL_FACE_TOKENS:
+            if tok in blob:
+                raise IdentitySafetyError(f"[PILLAR 3 BLOCKED] {div_u} forbids face/person token {tok!r} in B-roll clip.")
+    elif div_u == "KFG":
+        for tok in FORBIDDEN_BROLL_KFG_TOKENS:
+            if tok in blob:
+                raise IdentitySafetyError(f"[PILLAR 3 BLOCKED] KFG forbids grotesque/anatomy 3D token {tok!r} in B-roll clip.")
+
+
+def select_slot_b_flow_broll_clip(
+    div: str,
+    slot_id: str,
+    episode_key: str,
+    flow_manifest: Dict[str, Any],
+    hook_type: str = "",
+    stage: int = 1,
+    lru_state_path: Path = DEFAULT_LRU_STATE_PATH,
+    persist_lru: bool = False,
+    allow_r2_fetch: bool = True,
+    cache_dir: Path = DEFAULT_R2_CACHE_VAULT_ROOT / "broll_slot_b",
+) -> Dict[str, Any]:
+    """
+    Pillar 3 (2026-12-04 Chairman Plan B): Selects a verified 9:16 Flow Vault B-roll clip
+    for evening `SLOT_B` across `TOM`, `KFG`, and `GBA` with:
+      - 100% `SLOT_A` immunity (NEVER runs in `SLOT_A`!).
+      - 0% AI faces on `TOM`/`GBA`, 0% grotesque 3D anatomy CGI on `KFG`.
+      - 7-slot (7-day) LRU cooldown persisted under `{div}_BROLL` in `flow_clip_lru_state.json`.
+      - R2 `dreamcompany-flow-vault` on-demand download + seamless graceful fallback to `slot_a_realui`
+        if R2/network fails or pool is empty.
+      - Full `vault_clip_ids`, `vault_theme_tags`, `wave_id` attribution for 48h/7d closed-loop scoring!
+    """
+    div_u = div.upper()
+    slot_u = str(slot_id or "SLOT_A").upper()
+
+    def _fallback(reason: str) -> Dict[str, Any]:
+        return {
+            "eligible": False,
+            "ab_track": "slot_a_realui",
+            "render_mode": "slot_a_realui",
+            "flow_fallback_reason": reason,
+            "selected_clip": None,
+            "clip_path": None,
+            "zoom_factor": 1.0,
+            "lru_meta": {},
+            "theme_tag": "",
+            "wave_id": "",
+            "vault_clip_ids": [],
+            "vault_theme_tags": [],
+        }
+
+    # Sanctuary 1: Morning SLOT_A is 100% locked to direct 0.0s real-UI!
+    if slot_u != "SLOT_B":
+        return _fallback("slot_a_realui_protected")
+
+    # Sanctuary 2: Only TOM, KFG, GBA enter Pillar 3 B-roll track (KFK uses character drama, HERO uses 2D MV)
+    if div_u not in FLOW_BROLL_SLOT_B_DIVS:
+        return _fallback(f"div_{div_u}_not_in_broll_slot_b")
+
+    raw_clips = [
+        c for c in ((flow_manifest or {}).get("clips") or [])
+        if str(c.get("division") or "").upper() == div_u and str(c.get("aspect_ratio") or "") == "9:16"
+    ]
+    if not raw_clips:
+        raw_clips = [
+            c for c in ((flow_manifest or {}).get("clips") or [])
+            if str(c.get("division") or "").upper() == div_u
+        ]
+
+    valid_clips: List[Dict[str, Any]] = []
+    for entry in raw_clips:
+        try:
+            assert_broll_clip_safe(div_u, entry)
+        except IdentitySafetyError:
+            continue
+        if not (entry.get("clip_id") and (entry.get("local_path") or entry.get("r2_key"))):
+            continue
+        valid_clips.append(dict(entry))
+
+    if not valid_clips:
+        return _fallback("flow_broll_pool_empty")
+
+    # Prioritize hook_type match slightly only among clips with equal LRU rank by passing deterministic sorted pool
+    ht_l = str(hook_type or "").lower()
+    if ht_l:
+        valid_clips.sort(
+            key=lambda c: (
+                0 if str(c.get("hook_type") or "").lower() == ht_l else 1,
+                0 if int(c.get("stage") or 0) == int(stage) else 1,
+                str(c.get("clip_id") or ""),
+            )
+        )
+
+    chosen, lru_meta = select_lru_character_clip(
+        f"{div_u}_BROLL",
+        valid_clips,
+        episode_key=episode_key,
+        lru_state_path=lru_state_path,
+        cooldown_slots=LRU_COOLDOWN_SLOTS,
+        persist=persist_lru,
+    )
+    if not chosen:
+        return _fallback("flow_broll_lru_empty")
+
+    chosen_id = str(chosen["clip_id"]).strip()
+    local_p = Path(str(chosen.get("local_path") or "")) if chosen.get("local_path") else None
+    resolved_path: Optional[Path] = None
+    asset_source = "local_vault"
+
+    if local_p and local_p.exists() and local_p.stat().st_size >= 20_000:
+        resolved_path = local_p
+    elif allow_r2_fetch and str(chosen.get("r2_key") or "").strip():
+        dest = Path(cache_dir) / div_u.lower() / f"{chosen_id}.mp4"
+        fetched = _fetch_r2_vault_object(
+            str(chosen["r2_key"]),
+            dest,
+            min_bytes=20_000,
+            bucket=str(chosen.get("r2_bucket") or ""),
+        )
+        if fetched and fetched.exists() and fetched.stat().st_size >= 20_000:
+            resolved_path = fetched
+            asset_source = "r2_hydrated"
+        else:
+            return _fallback("r2_broll_download_failed")
+    elif not allow_r2_fetch:
+        # Dry-run validation mode: return expected cache path without network fetch
+        resolved_path = local_p if local_p else (Path(cache_dir) / div_u.lower() / f"{chosen_id}.mp4")
+        asset_source = "dry_run_manifest"
+    else:
+        return _fallback("flow_broll_file_missing")
+
+    # Build closed-loop theme/wave attribution for flow_vault_theme_scores.json
+    theme_tag = str(
+        chosen.get("theme_tag")
+        or chosen.get("theme")
+        or f"{div_u.lower()}_broll_{str(chosen.get('hook_type') or hook_type or 'calm').lower()}"
+    ).strip()
+    wave_id = str(chosen.get("wave_id") or "wave_0_vault").strip()
+    theme_tags: List[str] = [theme_tag] if theme_tag else []
+    if isinstance(chosen.get("theme_tags"), list):
+        for t in chosen["theme_tags"]:
+            ts = str(t or "").strip()
+            if ts and ts not in theme_tags:
+                theme_tags.append(ts)
+
+    return {
+        "eligible": True,
+        "ab_track": "slot_b_flow_broll",
+        "render_mode": "slot_b_flow_broll_intro",
+        "flow_fallback_reason": "",
+        "selected_clip": chosen,
+        "clip_path": resolved_path,
+        "intro_sec": SLOT_B_BROLL_INTRO_SEC,
+        "zoom_factor": compute_episode_micro_zoom(episode_key),
+        "lru_meta": lru_meta,
+        "asset_source": asset_source,
+        "theme_tag": theme_tag,
+        "wave_id": wave_id,
+        "vault_clip_ids": [chosen_id],
+        "vault_theme_tags": theme_tags,
+    }
 
 
 def get_active_pilot_divs(today_kst: Optional[dt.date] = None) -> FrozenSet[str]:

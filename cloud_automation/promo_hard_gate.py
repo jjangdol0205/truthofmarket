@@ -690,13 +690,19 @@ def append_ab_utm_suffix(base_utm_content: str, ab_track: str) -> str:
     Shield 7 Non-Destructive A/B UTM Instrumentation:
     Preserves the base `utm_content` prefix (`TOM_S1_SELF_v1`, `KFK_S1_LOSS_v1`, etc.)
     so `ab_evolution_engine.py` parsing NEVER breaks, while cleanly appending the track
-    suffix (`_slot_a_realui` or `_slot_b_flowchar`).
+    suffix (`_slot_a_realui`, `_slot_b_flowchar`, or `_slot_b_flow_broll`).
     """
     base = str(base_utm_content or "").strip()
-    track = "slot_b_flowchar" if str(ab_track or "").strip().lower() == "slot_b_flowchar" else "slot_a_realui"
+    ab_l = str(ab_track or "").strip().lower()
+    if ab_l == "slot_b_flowchar":
+        track = "slot_b_flowchar"
+    elif ab_l == "slot_b_flow_broll":
+        track = "slot_b_flow_broll"
+    else:
+        track = "slot_a_realui"
     if not base:
         return track
-    for old_suf in ("_slot_a_realui", "_slot_b_flowchar"):
+    for old_suf in ("_slot_a_realui", "_slot_b_flowchar", "_slot_b_flow_broll"):
         if base.endswith(old_suf):
             base = base[: -len(old_suf)]
     return f"{base}_{track}"
@@ -710,14 +716,14 @@ def build_ab_go_link(
 ) -> str:
     """
     Shield 7 A/B Short-Link Selector (100% live HTTP 302 verified across all 5 domains):
-      - `slot_b_flowchar`: YouTube -> `/go/yt-b`, Instagram -> `/go/ig-b`
+      - `slot_b_flowchar` / `slot_b_flow_broll`: YouTube -> `/go/yt-b`, Instagram -> `/go/ig-b`
       - `slot_a_realui`:   YouTube -> `/go/yt-a` (or TOM `yt_fg` -> `/go/yt-fg-a` once
         `homepage` deploys dedicated `/smh-fear-greed` mapping; safely `/go/yt-fg` until then!),
         Instagram -> `/go/ig`
     """
     div_u = div.upper()
     ch = str(channel or "yt").lower()
-    is_b = str(ab_track or "").strip().lower() == "slot_b_flowchar"
+    is_b = str(ab_track or "").strip().lower() in ("slot_b_flowchar", "slot_b_flow_broll")
     cfg = DIV_GO_LINKS[div_u]
     if ch == "yt_fg":
         use_fg_a = TOM_YT_FG_A_ROUTE_LIVE if tom_yt_fg_a_live is None else bool(tom_yt_fg_a_live)

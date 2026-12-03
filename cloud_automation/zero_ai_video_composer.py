@@ -601,6 +601,28 @@ def _build_concat_subtitle_list(
     return lst_path
 
 
+def _count_audio_streams(path: Path) -> int:
+    """Deterministically counts audio streams via ffprobe or ffmpeg -i to enforce `-an` silent intro."""
+    if not path.exists():
+        return -1
+    ffprobe = shutil.which("ffprobe")
+    if ffprobe:
+        try:
+            out = subprocess.check_output(
+                [ffprobe, "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", str(path)],
+                stderr=subprocess.DEVNULL, text=True, timeout=15,
+            )
+            return len([ln for ln in out.splitlines() if ln.strip()])
+        except Exception:
+            pass
+    try:
+        ffmpeg = _get_ffmpeg()
+        pr = subprocess.run([ffmpeg, "-i", str(path)], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, timeout=15)
+        return len(re.findall(r"Stream #\d+:\d+[^:\n]*:\s*Audio:", pr.stderr or ""))
+    except Exception:
+        return -1
+
+
 def compose_zero_ai_short(
     div: str,
     lang: str,
@@ -611,11 +633,17 @@ def compose_zero_ai_short(
     motion_chart_mp4: Path,
     out_mp4: Path,
     top_live_banner: str = "",
+    slot_b_flow_broll_mp4: Optional[Path] = None,
+    slot_b_broll_sec: float = 3.5,
+    slot_b_zoom_factor: float = 1.04,
 ) -> Tuple[Path, float, str]:
     """
     Composes a complete 1080x1920 30fps Zero-AI-Tell vertical Short:
-      - 0.0s Frame 1 (`TOM`, `GBA`, `KFG`, `KFK`): Opens DIRECTLY on Playwright 390x844@2x
-        mobile real-UI recording (zero unrelated raindrop/coffee/nature stock filler!).
+      - SLOT_A (`slot_b_flow_broll_mp4 is None`, 100% protected): Opens DIRECTLY at 0.0s on
+        Playwright 390x844@2x mobile real-UI recording (zero unrelated stock filler!).
+      - SLOT_B Pillar 3 (`TOM`/`KFG`/`GBA` ONLY, `slot_b_flow_broll_mp4` provided): Prepends
+        `0.0~3.5s` silent (`-an`, verified `audio_streams == 0`) Flow Vault 4K B-roll with
+        per-episode micro-zoom (`1.03x~1.07x`) followed by `3.5s~end` diversified real-UI & chart!
       - Dynamic 2.5s rhythm cuts alternating live mobile UI + crisp animated HTML motion chart.
       - 1-line safe-zone accent-highlighted burned-in subtitles + millisecond-synced `.srt`.
       - Final ~5s centered safe-zone (`Y=1100~1250`, `bottom: 35%~42%`) golden-yellow CTA box + arrow.
@@ -647,9 +675,11 @@ def compose_zero_ai_short(
         if not ok_srt:
             raise ValueError(f"[HARD GATE BLOCKED SRT] {div_u}: {srt_errs}")
 
-        # Build 2.5s visual rhythm segments — HARD LOCK (2026-11-27 Chairman Directive):
-        # TOM, KFG, GBA, KFK NEVER insert any 0~2.5s intro stock clip even if `faceless_stock_mp4` is passed!
-        # Frame 1 (0.0s) opens DIRECTLY on Playwright 390x844@2x mobile real-UI recording!
+        # Build 2.5s visual rhythm segments — HARD LOCK:
+        # - SLOT_A (`slot_b_flow_broll_mp4 is None`): TOM/KFG/GBA/KFK ALWAYS open at 0.0s directly on mobile real-UI!
+        # - SLOT_B Pillar 3 (`TOM`/`KFG`/`GBA` ONLY when `slot_b_flow_broll_mp4` is explicitly passed):
+        #   Opens with `0.0~3.5s` silent (`-an`, verified `audio_streams == 0`) Flow Vault 4K B-roll + micro-zoom,
+        #   then seamlessly cuts into diversified mobile real-UI + animated HTML motion chart!
         ui_dur = max(3.0, _probe_dur(real_ui_mp4))
         seg_paths: List[Path] = []
         cut_times: List[float] = []
@@ -657,6 +687,43 @@ def compose_zero_ai_short(
         direct_ui_divs = {"TOM", "GBA", "KFG", "KFK"}
         if div_u in direct_ui_divs:
             faceless_stock_mp4 = None
+
+        broll_allowed_divs = {"TOM", "KFG", "GBA"}
+        if (
+            div_u in broll_allowed_divs
+            and slot_b_flow_broll_mp4 is not None
+            and Path(slot_b_flow_broll_mp4).exists()
+            and Path(slot_b_flow_broll_mp4).stat().st_size >= 20_000
+        ):
+            intro_dur = max(2.5, min(4.0, float(slot_b_broll_sec or 3.5)))
+            zf_val = max(1.03, min(1.07, float(slot_b_zoom_factor or 1.04)))
+            z_delta = zf_val - 1.0
+            s0 = wdir / "vseg_00_broll.mp4"
+            zoom_vf = (
+                f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,"
+                f"scale=w='trunc(1080*(1+{z_delta:.5f}*min(t/{intro_dur:.2f},1))/2)*2':"
+                f"h='trunc(1920*(1+{z_delta:.5f}*min(t/{intro_dur:.2f},1))/2)*2':eval=frame:flags=bicubic,"
+                f"crop=1080:1920:(in_w-1080)/2:(in_h-1920)/2,format=yuv420p"
+            )
+            try:
+                rb = subprocess.run(
+                    [
+                        ffmpeg, "-y", "-threads", "2",
+                        "-stream_loop", "-1", "-i", str(slot_b_flow_broll_mp4),
+                        "-t", f"{intro_dur:.2f}",
+                        "-vf", zoom_vf,
+                        "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "22",
+                        str(s0),
+                    ],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, timeout=120,
+                )
+                if rb.returncode == 0 and s0.exists() and s0.stat().st_size >= 15_000 and _count_audio_streams(s0) == 0:
+                    seg_paths.append(s0)
+                    elapsed += intro_dur
+                    cut_times.append(elapsed)
+            except Exception:
+                # Graceful fallback to 0.0s diversified real-UI if B-roll transcode fails
+                pass
 
         if (div_u not in direct_ui_divs) and faceless_stock_mp4 and faceless_stock_mp4.exists():
             s0 = wdir / "vseg_00.mp4"

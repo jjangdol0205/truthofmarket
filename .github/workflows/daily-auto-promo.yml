@@ -9,8 +9,14 @@ on:
     - cron: "7 0 * * *"
     - cron: "2 1 * * *"
     - cron: "57 1 * * *"
-    # Evening Slot B: 19:23 KST (10:23 UTC) — KFK Flow Pilot Slot B + Mon/Wed/Fri IG Carousels (9-12h after morning Reels!)
+    # Evening Slot B (2026-12-04 Plan B — 55-min staggered, >=11h after each division's Morning Slot A!):
+    # 19:23 KST (TOM B-roll) -> 20:18 KST (KFG B-roll) -> 21:13 KST (GBA B-roll) -> 22:08 KST (KFK Drama)
     - cron: "23 10 * * *"
+    - cron: "18 11 * * *"
+    - cron: "13 12 * * *"
+    - cron: "8 13 * * *"
+    # Mon/Wed/Fri IG 5-Slide Carousel isolated slot: 23:03 KST (14:03 UTC — 55m after KFK Slot B, ZERO 45m collision!)
+    - cron: "3 14 * * 1,3,5"
     # Weekly Sunday 23:10 KST (Sunday 14:10 UTC) — Anti-Goodhart Hill-Climbing Weight Evolution (48h+ matured, 80/20 quota)
     - cron: "10 14 * * 0"
     # Weekly Monday 06:11 KST (Sunday 21:11 UTC) — Single-Variable A/B Evolution + 45-day IG token refresh
@@ -67,7 +73,7 @@ jobs:
       - name: Run 24/7 Cloud 5-Div Video Render + YouTube Shorts + IG Reels Pipeline
         id: video_promo
         continue-on-error: true
-        if: ${{ github.event.schedule != '10 14 * * 0' && github.event.schedule != '11 21 * * 0' && github.event.inputs.mode != 'token_refresh' && github.event.inputs.mode != 'ab_evolve' && github.event.inputs.mode != 'hill_climb' && github.event.inputs.mode != 'stage2_yt_reset' }}
+        if: ${{ github.event.schedule != '10 14 * * 0' && github.event.schedule != '11 21 * * 0' && github.event.schedule != '3 14 * * 1,3,5' && github.event.inputs.mode != 'token_refresh' && github.event.inputs.mode != 'ab_evolve' && github.event.inputs.mode != 'hill_climb' && github.event.inputs.mode != 'stage2_yt_reset' }}
         env:
           RUN_MODE: ${{ github.event.inputs.mode || 'daily' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -109,7 +115,10 @@ jobs:
             "7 0 * * *")   TARGET_SLOT="SLOT_A"; TARGET_DIVS="GBA" ;;
             "2 1 * * *")   TARGET_SLOT="SLOT_A"; TARGET_DIVS="HERO" ;;
             "57 1 * * *")  TARGET_SLOT="SLOT_A"; TARGET_DIVS="KFK" ;;
-            "23 10 * * *") TARGET_SLOT="SLOT_B"; TARGET_DIVS="KFK" ;;
+            "23 10 * * *") TARGET_SLOT="SLOT_B"; TARGET_DIVS="TOM" ;;
+            "18 11 * * *") TARGET_SLOT="SLOT_B"; TARGET_DIVS="KFG" ;;
+            "13 12 * * *") TARGET_SLOT="SLOT_B"; TARGET_DIVS="GBA" ;;
+            "8 13 * * *")  TARGET_SLOT="SLOT_B"; TARGET_DIVS="KFK" ;;
           esac
           if [ "${{ github.event.inputs.mode }}" = "slot_b" ]; then
             TARGET_SLOT="SLOT_B"
@@ -233,8 +242,8 @@ jobs:
             fi
           fi
 
-          # 2. IG 5-Slide Carousels run in Evening Slot B (10:23 UTC / 19:23 KST — 9~12h AFTER morning Reels -> ZERO 8h self-block!)
-          if [ "$SCHED" = "23 10 * * *" ] || [ "$MODE" = "written_promo" ]; then
+          # 2. IG 5-Slide Carousels run on isolated Mon/Wed/Fri slot (14:03 UTC / 23:03 KST — 55m after KFK Slot B -> ZERO 45m collision!)
+          if [ "$SCHED" = "3 14 * * 1,3,5" ] || [ "$MODE" = "written_promo" ]; then
             if [ "$DOW" = "1" ] || [ "$DOW" = "3" ] || [ "$DOW" = "5" ] || [ "$MODE" = "written_promo" ]; then
               python -u -X utf8 cloud_automation/ig_carousel_publisher.py || FAIL_CNT=$((FAIL_CNT+1))
             fi

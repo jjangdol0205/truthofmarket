@@ -80,12 +80,15 @@ from promo_hard_gate import (  # noqa: E402
     strip_unsupported_yt_api_fields,
 )
 from flow_character_track import (  # noqa: E402
+    FLOW_BROLL_SLOT_B_DIVS,
+    SLOT_B_BROLL_INTRO_SEC,
     build_live_date_badge,
     check_flow_character_eligibility,
     compose_flow_character_short,
     compose_flow_short_drama_short,
     extract_reel_cover_frame,
     get_active_pilot_divs,
+    select_slot_b_flow_broll_clip,
 )
 from taste_evaluator import (  # noqa: E402
     PASS_THRESHOLD as TASTE_PASS_THRESHOLD,
@@ -111,8 +114,10 @@ from real_ui_mobile_recorder import (  # noqa: E402
     RealUIAutoGateError,
     record_html_motion_chart_clip,
     record_mobile_real_ui_clip,
+    select_real_ui_rotation_target,
 )
 from zero_ai_video_composer import (  # noqa: E402
+    _pick_font as _pick_lang_font,
     compose_zero_ai_short,
     draw_safezone_ending_cta_box,
     get_cached_faceless_stock_clip,
@@ -373,7 +378,7 @@ def collect_episode_vault_attribution(
         if not wave_id:
             wave_id = str(vault_clip.get("wave_id") or "").strip()
 
-    if ab_track == "slot_b_flowchar" and isinstance(flow_elig, dict):
+    if ab_track in ("slot_b_flowchar", "slot_b_flow_broll") and isinstance(flow_elig, dict):
         for cid in (flow_elig.get("vault_clip_ids") or []):
             _add_clip(cid)
         sel = flow_elig.get("selected_clip") if isinstance(flow_elig.get("selected_clip"), dict) else {}
@@ -584,22 +589,26 @@ def select_flow_vault_clip(
     return chosen
 
 
-def stage_reel_to_cloudflare_r2(mp4_path: Path, ascii_key: str) -> Optional[str]:
+def stage_asset_to_cloudflare_r2(
+    local_path: Path,
+    ascii_key: str,
+    content_type: str = "application/octet-stream",
+) -> Optional[str]:
     acct = os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip()
     tok = os.getenv("CLOUDFLARE_API_TOKEN", "").strip()
     bucket = os.getenv("R2_BUCKET_NAME", "dreamcompany-reels-staging").strip()
     pub_base = os.getenv("R2_PUBLIC_BASE", "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev").rstrip("/")
-    if not (acct and tok and mp4_path.exists()):
+    if not (acct and tok and local_path.exists()):
         return None
     safe_key = re.sub(r"[^A-Za-z0-9._/-]", "_", ascii_key)
     api_url = f"https://api.cloudflare.com/client/v4/accounts/{acct}/r2/buckets/{bucket}/objects/{safe_key}"
     req = urllib.request.Request(
         api_url,
-        data=mp4_path.read_bytes(),
+        data=local_path.read_bytes(),
         method="PUT",
         headers={
             "Authorization": f"Bearer {tok}",
-            "Content-Type": "video/mp4",
+            "Content-Type": content_type,
             "User-Agent": "DreamCompany-CloudPromo/1.0",
         },
     )
@@ -610,6 +619,10 @@ def stage_reel_to_cloudflare_r2(mp4_path: Path, ascii_key: str) -> Optional[str]
     except Exception as e:
         print(f"[R2 UPLOAD ERR] {safe_key}: {e}", flush=True)
     return None
+
+
+def stage_reel_to_cloudflare_r2(mp4_path: Path, ascii_key: str) -> Optional[str]:
+    return stage_asset_to_cloudflare_r2(mp4_path, ascii_key, content_type="video/mp4")
 
 
 HERO_R2_VOCAL_KEYS: List[str] = [
@@ -1648,12 +1661,410 @@ def send_hq_telegram_alert(text: str) -> None:
         pass
 
 
+# ==============================================================================
+# Pillar 1 (2026-12-04 Plan B): Dynamic 1080x1920 High-Contrast IG Reels Cover
+# Eliminates 5-day identical thumbnail repetition via per-episode palette/layout
+# variation, verified live/historical metric pill, concise 4-6 word hook, and
+# zero-tofu CJK/Latin typography strictly framed inside the 1080x1080 grid zone!
+# ==============================================================================
+_COVER_EMOJI_STRIP_RE = re.compile(r"[\U0001F300-\U0001FAFF\U00002600-\U000027BF\uFE0F□]")
+_COVER_HANGUL_RE = re.compile(r"[가-힣ㄱ-ㅎㅏ-ㅣ]")
+
+_COVER_PALETTES: Dict[str, List[Tuple[Tuple[int, int, int], Tuple[int, int, int], Tuple[int, int, int], Tuple[int, int, int], Tuple[int, int, int]]]] = {
+    # (bg_top, bg_bot, card_bg, ink_rgb, accent_rgb)
+    "TOM": [
+        ((10, 26, 20), (16, 40, 31), (18, 36, 29), (248, 246, 238), (212, 175, 85)),
+        ((12, 20, 36), (20, 33, 56), (20, 31, 50), (246, 248, 252), (226, 188, 98)),
+        ((24, 19, 16), (40, 31, 24), (34, 27, 22), (250, 245, 236), (216, 169, 78)),
+        ((10, 30, 34), (16, 46, 52), (16, 39, 44), (244, 250, 250), (232, 196, 108)),
+        ((16, 22, 19), (28, 38, 33), (24, 34, 29), (248, 247, 240), (204, 168, 84)),
+        ((18, 20, 28), (30, 34, 48), (26, 30, 42), (247, 248, 252), (222, 182, 92)),
+    ],
+    "GBA": [
+        ((11, 25, 21), (18, 41, 34), (19, 36, 30), (250, 247, 240), (218, 180, 88)),
+        ((14, 22, 38), (24, 37, 60), (21, 33, 52), (246, 248, 252), (230, 190, 96)),
+        ((26, 20, 18), (44, 33, 28), (36, 28, 24), (252, 246, 238), (222, 175, 82)),
+        ((12, 30, 32), (19, 47, 50), (18, 40, 43), (245, 250, 250), (235, 198, 110)),
+        ((17, 23, 20), (30, 40, 35), (25, 35, 30), (249, 248, 241), (208, 172, 86)),
+        ((20, 18, 28), (35, 31, 48), (29, 26, 40), (248, 247, 252), (226, 184, 94)),
+    ],
+    "KFG": [
+        ((250, 247, 242), (241, 235, 224), (255, 254, 251), (24, 38, 32), (27, 67, 50)),
+        ((241, 247, 243), (228, 239, 232), (255, 255, 253), (20, 38, 30), (32, 92, 66)),
+        ((248, 243, 234), (239, 229, 214), (255, 253, 249), (32, 34, 28), (140, 74, 39)),
+        ((243, 246, 240), (231, 238, 226), (254, 255, 252), (22, 37, 29), (45, 106, 79)),
+        ((251, 244, 238), (243, 232, 222), (255, 253, 250), (34, 30, 28), (27, 67, 50)),
+        ((245, 243, 238), (234, 230, 221), (255, 254, 252), (24, 34, 32), (38, 86, 66)),
+    ],
+    "KFK": [
+        ((250, 247, 242), (241, 235, 224), (255, 254, 251), (24, 38, 32), (27, 67, 50)),
+        ((241, 247, 243), (228, 239, 232), (255, 255, 253), (20, 38, 30), (32, 92, 66)),
+        ((248, 243, 234), (239, 229, 214), (255, 253, 249), (32, 34, 28), (140, 74, 39)),
+        ((243, 246, 240), (231, 238, 226), (254, 255, 252), (22, 37, 29), (45, 106, 79)),
+        ((251, 244, 238), (243, 232, 222), (255, 253, 250), (34, 30, 28), (27, 67, 50)),
+        ((245, 243, 238), (234, 230, 221), (255, 254, 252), (24, 34, 32), (38, 86, 66)),
+    ],
+    "HERO": [
+        ((13, 36, 28), (22, 56, 43), (18, 46, 36), (255, 250, 238), (236, 194, 88)),
+        ((29, 22, 16), (48, 36, 24), (40, 30, 21), (255, 249, 236), (242, 200, 96)),
+        ((38, 18, 24), (60, 28, 36), (48, 23, 30), (255, 248, 238), (238, 196, 98)),
+        ((19, 26, 44), (30, 41, 68), (25, 34, 56), (252, 250, 244), (240, 202, 104)),
+        ((16, 38, 32), (26, 58, 49), (22, 49, 41), (255, 250, 240), (232, 190, 84)),
+        ((31, 25, 18), (50, 40, 28), (42, 33, 24), (255, 248, 234), (244, 204, 102)),
+    ],
+}
+
+_COVER_BRAND_HEADER: Dict[str, str] = {
+    "TOM": "TRUTH OF MARKET",
+    "KFG": "KISFIT GROWTH STUDIO",
+    "GBA": "GETBREAK AI · 新NISA統計",
+    "HERO": "백운호 영웅라디오",
+    "KFK": "키즈핏 성장 스튜디오",
+}
+
+_COVER_SAFE_FALLBACK_HOOK: Dict[str, str] = {
+    "TOM": "25-Year SMH x XLV Math",
+    "KFG": "60-Second US CDC Pace Check",
+    "GBA": "新NISA 25年バランス統計",
+    "HERO": "백운호 무료 트로트 라디오",
+    "KFK": "1분 무료 질병관리청 성장 진단",
+}
+
+
+def _pick_cover_metric_badge(
+    div_u: str,
+    episode_seed: int,
+    slot_id: str,
+    smh_fg_meta: Optional[Dict[str, Any]] = None,
+) -> str:
+    idx = abs(int(episode_seed)) + (1 if str(slot_id).upper() == "SLOT_B" else 0)
+    sc = (smh_fg_meta or {}).get("smh_fg_score")
+    dd = str((smh_fg_meta or {}).get("smh_fg_dd52w") or "").strip()
+    sc_txt = f"{float(sc):.1f}".rstrip("0").rstrip(".") if sc is not None else ""
+
+    if div_u == "TOM":
+        pool = [
+            f"SMH {sc_txt} ({dd})" if (sc_txt and dd) else (f"SMH {sc_txt}/100" if sc_txt else "17mo vs 62mo"),
+            "17mo vs 62mo Recovery",
+            "24-Month SGOV Buffer",
+            "2000-2025 ETF Math",
+            f"SMH Gauge {sc_txt}" if sc_txt else "60/40 vs SMH x XLV",
+        ]
+        return pool[idx % len(pool)]
+    if div_u == "GBA":
+        pool = [
+            f"SMH指数 {sc_txt} ({dd})" if (sc_txt and dd) else (f"SMH指数 {sc_txt}" if sc_txt else "17ヶ月 vs 62ヶ月"),
+            "17ヶ月 vs 62ヶ月回復",
+            "新NISA 1,800万円統計",
+            "国債24ヶ月クッション",
+            "2000-2025 公開データ",
+        ]
+        return pool[idx % len(pool)]
+    if div_u == "KFG":
+        pool = [
+            "2.2 in/yr US CDC",
+            "Ages 4-10 Pace Check",
+            "+/- 3.5 in Parent Gap",
+            "60-Sec Free Studio",
+            "9:30 PM Growth Habit",
+        ]
+        return pool[idx % len(pool)]
+    if div_u == "KFK":
+        pool = [
+            "연 5~6cm 질병관리청 기준",
+            "연 4cm 미만 점검 신호",
+            "뼈나이 시차 보정 진단",
+            "1분 무료 성장 시계",
+            "초등 골든타임 체크",
+        ]
+        return pool[idx % len(pool)]
+    pool = [
+        "백운호 6곡 무료 라디오",
+        "화·금 저녁 사연 무대",
+        "아침 안부 꽃카드 무료",
+        "AI 가상가수 백운호",
+    ]
+    return pool[idx % len(pool)]
+
+
+def _extract_cover_hook_text(div_u: str, lang: str, raw_title: str) -> str:
+    txt = _COVER_EMOJI_STRIP_RE.sub("", str(raw_title or ""))
+    txt = re.sub(r"https?://\S+|#\S+", "", txt)
+    txt = re.sub(r"【[^】]*】|\[[^\]]*\]", " ", txt)
+    txt = txt.replace("—", " ").replace("–", "-").replace("➔", "→")
+    # Take the most punchy clause before a pipe if present
+    if "｜" in txt:
+        parts = [p.strip() for p in txt.split("｜") if p.strip()]
+        txt = parts[0] if (parts and len(parts[0]) >= 6) else " ".join(parts[:2])
+    elif "|" in txt:
+        parts = [p.strip() for p in txt.split("|") if p.strip()]
+        txt = parts[0] if (parts and len(parts[0]) >= 8) else " ".join(parts[:2])
+    txt = re.sub(r"\s+", " ", txt).strip(" -:|·•")
+    if lang == "en":
+        words = txt.split(" ")
+        if len(words) > 6:
+            txt = " ".join(words[:6]).rstrip(",;:-")
+        if len(txt) > 46:
+            txt = " ".join(txt[:46].split(" ")[:-1]).strip() or txt[:44]
+        _en_dangling = {
+            "by", "to", "of", "in", "on", "for", "with", "from", "at",
+            "the", "a", "an", "vs", "or", "and", "can", "is", "are", "that", "as",
+        }
+        w_parts = txt.split(" ")
+        while len(w_parts) > 3 and w_parts[-1].lower().rstrip(",;:-") in _en_dangling:
+            w_parts.pop()
+        txt = " ".join(w_parts).rstrip(",;:-")
+    else:
+        if len(txt) > 26:
+            txt = txt[:26].strip(" ,·|")
+    if not txt or len(txt) < 4:
+        return _COVER_SAFE_FALLBACK_HOOK.get(div_u, "Free Data Check")
+    if div_u in ("TOM", "KFG", "GBA") and _COVER_HANGUL_RE.search(txt):
+        return _COVER_SAFE_FALLBACK_HOOK[div_u]
+    return txt
+
+
+def _wrap_cover_lines(
+    draw: ImageDraw.ImageDraw,
+    text: str,
+    font: ImageFont.FreeTypeFont,
+    max_w: int,
+    max_lines: int = 3,
+) -> List[str]:
+    clean = re.sub(r"\s+", " ", (text or "").strip())
+    if not clean:
+        return []
+    if (draw.textbbox((0, 0), clean, font=font)[2] - draw.textbbox((0, 0), clean, font=font)[0]) <= max_w:
+        return [clean]
+    if " " in clean and len(clean.split(" ")) >= 2:
+        words = clean.split(" ")
+        lines: List[str] = []
+        cur = ""
+        for w in words:
+            cand = f"{cur} {w}".strip() if cur else w
+            bb = draw.textbbox((0, 0), cand, font=font)
+            if (bb[2] - bb[0]) <= max_w:
+                cur = cand
+            else:
+                if cur:
+                    lines.append(cur)
+                cur = w
+        if cur:
+            lines.append(cur)
+        return lines[:max_lines]
+    # Natural CJK punctuation break (e.g. `米国半導体・恐怖指数6.7` -> `米国半導体` / `恐怖指数6.7`)
+    for sep in ("・", "、", "：", "？", "！"):
+        if sep in clean:
+            chunks = [c.strip() for c in clean.split(sep) if c.strip()]
+            if 2 <= len(chunks) <= max_lines and all(
+                (draw.textbbox((0, 0), c, font=font)[2] - draw.textbbox((0, 0), c, font=font)[0]) <= max_w
+                for c in chunks
+            ):
+                return chunks
+    # Continuous CJK wrapping by pixel width
+    lines = []
+    cur = ""
+    for ch in clean:
+        cand = cur + ch
+        bb = draw.textbbox((0, 0), cand, font=font)
+        if (bb[2] - bb[0]) <= max_w or not cur:
+            cur = cand
+        else:
+            lines.append(cur)
+            cur = ch
+    if cur:
+        lines.append(cur)
+    return lines[:max_lines]
+
+
+def render_dynamic_reel_cover_png(
+    div: str,
+    title: str,
+    out_png: Path,
+    episode_seed: int = 0,
+    slot_id: str = "SLOT_A",
+    date_str: str = "",
+    smh_fg_meta: Optional[Dict[str, Any]] = None,
+    hook_override: str = "",
+) -> Dict[str, Any]:
+    """
+    Pillar 1 (2026-12-04 Plan B): Generates an episode-unique 1080x1920 high-contrast
+    Instagram Reels cover PNG strictly framed inside the 1080x1080 profile grid safe zone
+    (`Y=420..1500`). Enforces Zero-Hangul on EN/JA (`TOM`, `KFG`, `GBA`), zero `□` tofu via
+    native CJK/Latin TrueType fonts, and `check_promo_hard_gate` compliance!
+    """
+    div_u = div.upper()
+    lang = DIV_LANG_MAP.get(div_u, "en")
+    palettes = _COVER_PALETTES.get(div_u, _COVER_PALETTES["TOM"])
+    seed_eff = abs(int(episode_seed)) + (3 if str(slot_id).upper() == "SLOT_B" else 0)
+    palette_idx = seed_eff % len(palettes)
+    layout_variant = abs(int(episode_seed)) % 3
+    bg_top, bg_bot, card_bg, ink_rgb, accent_rgb = palettes[palette_idx]
+
+    brand_hdr = _COVER_BRAND_HEADER.get(div_u, div_u)
+    metric_badge = _pick_cover_metric_badge(div_u, episode_seed, slot_id, smh_fg_meta=smh_fg_meta)
+    hook_text = _extract_cover_hook_text(div_u, lang, hook_override or title)
+    mmdd = (date_str[5:10].replace("-", "/") if len(date_str) >= 10 else dt.datetime.now(KST).strftime("%m/%d"))
+    slot_tag = "PM" if str(slot_id).upper() == "SLOT_B" else "AM"
+    footer_line = {
+        "TOM": f"truthofmarket.com  ·  {mmdd} {slot_tag}",
+        "KFG": f"kisfitglobal.com  ·  {mmdd} {slot_tag}",
+        "GBA": f"getbreakai.com/jp  ·  {mmdd} {slot_tag}",
+        "HERO": f"paradise-hero.com  ·  {mmdd}",
+        "KFK": f"kidsfit.co.kr  ·  {mmdd} {slot_tag}",
+    }.get(div_u, f"{mmdd} {slot_tag}")
+
+    combined_txt = f"{brand_hdr} {metric_badge} {hook_text} {footer_line}"
+    ok_gate, _ = check_promo_hard_gate(div_u, combined_txt, surface="youtube_title")
+    if (not ok_gate) or (div_u in ("TOM", "KFG", "GBA") and _COVER_HANGUL_RE.search(combined_txt)):
+        hook_text = _COVER_SAFE_FALLBACK_HOOK.get(div_u, "Free Data Check")
+        combined_txt = f"{brand_hdr} {metric_badge} {hook_text} {footer_line}"
+    if "□" in combined_txt:
+        combined_txt = combined_txt.replace("□", "")
+        hook_text = hook_text.replace("□", "")
+        metric_badge = metric_badge.replace("□", "")
+
+    W, H = 1080, 1920
+    img = Image.new("RGB", (W, H), bg_top)
+    draw = ImageDraw.Draw(img)
+
+    # Smooth vertical gradient background (fast 4px banded fill)
+    for y in range(0, H, 4):
+        t = y / float(H - 1)
+        col = (
+            int(bg_top[0] + (bg_bot[0] - bg_top[0]) * t),
+            int(bg_top[1] + (bg_bot[1] - bg_top[1]) * t),
+            int(bg_top[2] + (bg_bot[2] - bg_top[2]) * t),
+        )
+        draw.rectangle([0, y, W, min(H, y + 4)], fill=col)
+
+    is_dark = (bg_top[0] + bg_top[1] + bg_top[2]) < 300
+    subtle_line = (
+        min(255, bg_top[0] + 22),
+        min(255, bg_top[1] + 26),
+        min(255, bg_top[2] + 24),
+    ) if is_dark else (
+        max(0, bg_top[0] - 18),
+        max(0, bg_top[1] - 18),
+        max(0, bg_top[2] - 18),
+    )
+    pill_text_col = (14, 22, 18) if is_dark else (255, 253, 248)
+
+    # Architectural background texture varied per layout_variant so consecutive covers look distinct!
+    if layout_variant == 0:
+        for gx in range(90, W, 180):
+            draw.line([(gx, 0), (gx, H)], fill=subtle_line, width=2)
+        draw.rounded_rectangle([64, 444, W - 64, 1476], radius=40, fill=card_bg, outline=accent_rgb, width=5)
+        draw.rectangle([104, 488, 228, 498], fill=accent_rgb)
+    elif layout_variant == 1:
+        for gy in range(180, H, 160):
+            draw.line([(0, gy), (W, gy)], fill=subtle_line, width=2)
+        draw.rounded_rectangle([68, 452, W - 68, 1468], radius=34, fill=card_bg, outline=subtle_line, width=3)
+        draw.rounded_rectangle([68, 452, 102, 1468], radius=16, fill=accent_rgb)
+    else:
+        draw.ellipse([W - 420, 260, W + 140, 820], outline=subtle_line, width=4)
+        draw.ellipse([-140, 1140, 420, 1700], outline=subtle_line, width=4)
+        draw.rounded_rectangle([64, 446, W - 64, 1474], radius=36, fill=card_bg, outline=accent_rgb, width=4)
+        draw.rounded_rectangle([64, 446, W - 64, 650], radius=36, fill=accent_rgb)
+
+    # Top brand header inside 1080x1080 center square (`Y=518..568`)
+    f_brand = _pick_lang_font(lang, 30)
+    brand_col = pill_text_col if layout_variant == 2 else accent_rgb
+    if layout_variant == 1:
+        draw.text((146, 514), brand_hdr, font=f_brand, fill=brand_col)
+    else:
+        bbb = draw.textbbox((0, 0), brand_hdr, font=f_brand)
+        draw.text(((W - (bbb[2] - bbb[0])) // 2, 504 if layout_variant == 2 else 520), brand_hdr, font=f_brand, fill=brand_col)
+
+    # Live / Verified Metric Badge Pill (`Y=580..680`)
+    f_badge_sz = 44 if lang == "en" else 40
+    f_badge = _pick_lang_font(lang, f_badge_sz)
+    while f_badge_sz >= 26:
+        f_badge = _pick_lang_font(lang, f_badge_sz)
+        mbb = draw.textbbox((0, 0), metric_badge, font=f_badge)
+        if (mbb[2] - mbb[0]) <= 780:
+            break
+        f_badge_sz -= 2
+    mbb = draw.textbbox((0, 0), metric_badge, font=f_badge)
+    mw, mh = mbb[2] - mbb[0], mbb[3] - mbb[1]
+    pad_x, pad_y = 36, 18
+    pw, ph = mw + pad_x * 2, mh + pad_y * 2
+    if layout_variant == 1:
+        px, py = 146, 594
+        draw.rounded_rectangle([px, py, px + pw, py + ph], radius=22, fill=accent_rgb)
+        draw.text((px + pad_x, py + pad_y - mbb[1]), metric_badge, font=f_badge, fill=pill_text_col)
+    elif layout_variant == 2:
+        px = (W - mw) // 2
+        py = 562
+        draw.text((px, py - mbb[1]), metric_badge, font=f_badge, fill=pill_text_col)
+    else:
+        px, py = (W - pw) // 2, 598
+        draw.rounded_rectangle([px, py, px + pw, py + ph], radius=24, fill=accent_rgb)
+        draw.text((px + pad_x, py + pad_y - mbb[1]), metric_badge, font=f_badge, fill=pill_text_col)
+
+    # Giant High-Contrast 4-6 Word Hook Headline (`Y=745..1240`, strictly inside 1080x1080 center!)
+    text_max_w = 810 if layout_variant == 1 else 840
+    h_sz = 92 if lang == "en" else 86
+    f_hook = _pick_lang_font(lang, h_sz)
+    hook_lines = _wrap_cover_lines(draw, hook_text, f_hook, text_max_w, max_lines=3)
+    while h_sz >= 54:
+        f_hook = _pick_lang_font(lang, h_sz)
+        hook_lines = _wrap_cover_lines(draw, hook_text, f_hook, text_max_w, max_lines=3)
+        widest = max((draw.textbbox((0, 0), ln, font=f_hook)[2] - draw.textbbox((0, 0), ln, font=f_hook)[0]) for ln in hook_lines) if hook_lines else 0
+        if len(hook_lines) <= 3 and widest <= text_max_w:
+            break
+        h_sz -= 4
+
+    line_hs = [
+        max(56, draw.textbbox((0, 0), ln, font=f_hook)[3] - draw.textbbox((0, 0), ln, font=f_hook)[1])
+        for ln in hook_lines
+    ]
+    gap = 26
+    tot_h = sum(line_hs) + gap * max(0, len(hook_lines) - 1)
+    y_start = 740 + max(0, (510 - tot_h) // 2)
+    y_cur = y_start
+    for ln, lh in zip(hook_lines, line_hs):
+        lbb = draw.textbbox((0, 0), ln, font=f_hook)
+        lw = lbb[2] - lbb[0]
+        lx = 146 if layout_variant == 1 else (W - lw) // 2
+        draw.text((lx, y_cur - lbb[1]), ln, font=f_hook, fill=ink_rgb)
+        y_cur += lh + gap
+
+    # Clean divider + brand/date footer inside center square (`Y=1340..1430`)
+    if layout_variant == 1:
+        draw.rectangle([146, 1318, 340, 1326], fill=accent_rgb)
+        f_foot = _pick_lang_font("en", 30)
+        draw.text((146, 1360), footer_line, font=f_foot, fill=accent_rgb)
+    else:
+        draw.rectangle([(W - 220) // 2, 1318, (W + 220) // 2, 1326], fill=accent_rgb)
+        f_foot = _pick_lang_font("en", 30)
+        fbb = draw.textbbox((0, 0), footer_line, font=f_foot)
+        draw.text(((W - (fbb[2] - fbb[0])) // 2, 1360), footer_line, font=f_foot, fill=accent_rgb)
+
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_png, format="PNG", optimize=True)
+    return {
+        "png_path": str(out_png),
+        "width": W,
+        "height": H,
+        "div": div_u,
+        "lang": lang,
+        "hook_text": hook_text,
+        "metric_badge": metric_badge,
+        "palette_idx": palette_idx,
+        "layout_variant": layout_variant,
+        "cover_text_all": combined_txt,
+    }
+
+
 def publish_instagram_reel_via_r2(
     div: str,
     mp4_path: Path,
     caption: str,
     ascii_key: str,
     hist: Optional[Dict[str, Any]] = None,
+    cover_png_path: Optional[Path] = None,
+    cover_ascii_key: str = "",
 ) -> Dict[str, Any]:
     raw_tok = os.getenv(f"IG_ACCESS_TOKEN_{div}", "")
     ig_uid = (os.getenv(f"IG_USER_ID_{div}", "") or ALLOWED_IG_ACCOUNTS.get(div, {}).get("ig_user_id", "")).strip()
@@ -1719,17 +2130,62 @@ def publish_instagram_reel_via_r2(
     video_url = stage_reel_to_cloudflare_r2(mp4_path, ascii_key)
     if not video_url:
         return {"ok": False, "error": "r2_staging_failed"}
-    create_qs = urllib.parse.urlencode({
+
+    # Pillar 1: Stage dynamic 1080x1920 PNG cover to R2 -> pass `cover_url` (safe fallback to `thumb_offset=500`)
+    cover_url: Optional[str] = None
+    used_cover_key: Optional[str] = None
+    if cover_png_path is not None and Path(cover_png_path).exists() and cover_ascii_key:
+        try:
+            cover_url = stage_asset_to_cloudflare_r2(Path(cover_png_path), cover_ascii_key, content_type="image/png")
+            if cover_url:
+                used_cover_key = re.sub(r"[^A-Za-z0-9._/-]", "_", cover_ascii_key)
+        except Exception:
+            cover_url = None
+
+    create_params: Dict[str, str] = {
         "media_type": "REELS",
         "video_url": video_url,
         "caption": caption[:2100],
-        "thumb_offset": "500",
         "access_token": ig_tok,
-    }).encode("utf-8")
+    }
+    if cover_url:
+        create_params["cover_url"] = cover_url
+    else:
+        create_params["thumb_offset"] = "500"
+
     try:
-        req = urllib.request.Request(f"https://graph.facebook.com/v21.0/{ig_uid}/media", data=create_qs, method="POST")
-        with urllib.request.urlopen(req, timeout=30) as r:
-            cid = json.loads(r.read().decode("utf-8")).get("id")
+        try:
+            req = urllib.request.Request(
+                f"https://graph.facebook.com/v21.0/{ig_uid}/media",
+                data=urllib.parse.urlencode(create_params).encode("utf-8"),
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=30) as r:
+                cid = json.loads(r.read().decode("utf-8")).get("id")
+        except urllib.error.HTTPError as e_cov:
+            cov_body = e_cov.read().decode("utf-8", errors="replace")[:260]
+            # If Graph API specifically rejected cover_url (transient fetch/format issue), retry cleanly once with thumb_offset=500!
+            if cover_url and e_cov.code == 400 and ("cover" in cov_body.lower() or "image" in cov_body.lower() or "url" in cov_body.lower()):
+                cover_url = None
+                used_cover_key = None
+                fb_params = {
+                    "media_type": "REELS",
+                    "video_url": video_url,
+                    "caption": caption[:2100],
+                    "thumb_offset": "500",
+                    "access_token": ig_tok,
+                }
+                req_fb = urllib.request.Request(
+                    f"https://graph.facebook.com/v21.0/{ig_uid}/media",
+                    data=urllib.parse.urlencode(fb_params).encode("utf-8"),
+                    method="POST",
+                )
+                with urllib.request.urlopen(req_fb, timeout=30) as r_fb:
+                    cid = json.loads(r_fb.read().decode("utf-8")).get("id")
+            else:
+                if hist is not None and ("OAuthException" in cov_body or e_cov.code in (400, 401, 403)):
+                    hist.setdefault("ig_cooldown_until", {})[div] = time.time() + 12 * 3600
+                return {"ok": False, "http_error": e_cov.code, "body": cov_body}
         if not cid:
             return {"ok": False, "error": "no_container_id"}
         # Poll container processing cleanly up to 90s instead of blind sleep
@@ -1753,7 +2209,14 @@ def publish_instagram_reel_via_r2(
             mid = json.loads(pr.read().decode("utf-8")).get("id")
         if hist is not None:
             hist.setdefault("ig_last_publish_ts", {})[div] = time.time()
-        return {"ok": True, "media_id": mid, "r2_url": video_url}
+        return {
+            "ok": True,
+            "media_id": mid,
+            "r2_url": video_url,
+            "cover_url": cover_url,
+            "ig_cover_key": used_cover_key,
+            "ig_thumb_mode": "dynamic_cover_url" if cover_url else "thumb_offset_500",
+        }
     except urllib.error.HTTPError as e:
         body = e.read().decode("utf-8", errors="replace")[:260]
         if hist is not None and ("OAuthException" in body or e.code in (400, 401, 403)):
@@ -2573,18 +3036,34 @@ def main() -> int:
             flush=True,
         )
 
-        # Plan C (2026-11-27): Non-Destructive A/B Track Eligibility & Graceful Fallback!
-        # - SLOT_A (`07:17 KST`): ALWAYS `slot_a_realui` (100% untouched 0.0s mobile real-UI!).
-        # - SLOT_B (`19:23 KST`): WIP=1 KFK Pilot (`FLOW_CHAR_PILOT_DIVS={"KFK"}`); if character_clips/ empty
-        #   or validation fails, gracefully falls back to `slot_a_realui` with explicit `flow_fallback_reason`.
+        # Plan B + Plan C Dual-Track Eligibility & Graceful Fallback:
+        # - SLOT_A (`07:17~10:57 KST`): ALWAYS `slot_a_realui` (100% protected 0.0s mobile real-UI,
+        #   now diversified across 4-5 live targets/div via Pillar 2!).
+        # - SLOT_B (`19:23~22:08 KST`):
+        #   * `TOM`, `KFG`, `GBA`: Pillar 3 Flow Vault 4K faceless/family B-roll intro (`0~3.5s`, `-an`,
+        #     7-slot LRU cooldown, 0% AI faces on TOM/GBA, 0% grotesque 3D on KFG) + diversified real-UI!
+        #   * `KFK`: Existing Plan C character short-drama pilot (`FLOW_CHAR_PILOT_DIVS={"KFK"}`)!
+        #   * Missing/failed assets gracefully fall back to diversified `slot_a_realui` (ZERO crash!).
         episode_key = f"{div}_{today_str}_{slot_id}_{matrix_meta['matrix_id']}"
-        flow_elig = check_flow_character_eligibility(
-            div=div,
-            slot_id=slot_id,
-            episode_key=episode_key,
-            today_kst=now_kst.date(),
-            persist_lru=(not dry_run),
-        )
+        if slot_id == "SLOT_B" and div in FLOW_BROLL_SLOT_B_DIVS:
+            flow_elig = select_slot_b_flow_broll_clip(
+                div=div,
+                slot_id=slot_id,
+                episode_key=episode_key,
+                flow_manifest=flow_manifest,
+                hook_type=str(matrix_meta.get("hook_type") or ""),
+                stage=int(matrix_meta.get("stage") or 1),
+                persist_lru=(not dry_run),
+                allow_r2_fetch=(not dry_run),
+            )
+        else:
+            flow_elig = check_flow_character_eligibility(
+                div=div,
+                slot_id=slot_id,
+                episode_key=episode_key,
+                today_kst=now_kst.date(),
+                persist_lru=(not dry_run),
+            )
         ab_track = str(flow_elig["ab_track"])
         flow_fallback_reason = str(flow_elig["flow_fallback_reason"])
         utm_content_ab = append_ab_utm_suffix(utm_content, ab_track)
@@ -2812,37 +3291,66 @@ def main() -> int:
 
         hero_radio_day = (div == "HERO" and weekday in (1, 4))
         target_aspect = "9:16"
-        vault_clip = select_flow_vault_clip(
-            flow_manifest,
-            div=div,
-            stage=int(matrix_meta["stage"]),
-            hook_type=str(matrix_meta["hook_type"]),
-            aspect_ratio=target_aspect,
-            ab_arm=str(matrix_meta["ab_arm"]),
-            increment=(not dry_run),
-        )
+        vault_clip: Optional[Dict[str, Any]] = None
         bg_local_path: Optional[Path] = None
         flow_bg_meta: Dict[str, Any] = {"flow_clip_id": None, "flow_r2_key": None, "flow_resolution": None, "flow_source": "static_fallback"}
-        if vault_clip:
+
+        if div == "HERO":
+            vault_clip = select_flow_vault_clip(
+                flow_manifest,
+                div=div,
+                stage=int(matrix_meta["stage"]),
+                hook_type=str(matrix_meta["hook_type"]),
+                aspect_ratio=target_aspect,
+                ab_arm=str(matrix_meta["ab_arm"]),
+                increment=(not dry_run),
+            )
+            if vault_clip:
+                if not dry_run:
+                    flow_manifest_dirty = True
+                    local_p = Path(str(vault_clip.get("local_path", "")))
+                    if local_p.exists():
+                        bg_local_path = local_p
+                    elif vault_clip.get("r2_key"):
+                        bg_local_path = fetch_flow_vault_clip_from_r2(
+                            str(vault_clip["r2_key"]),
+                            WORK_DIR / "flow_vault_cache" / f"{vault_clip['clip_id']}.mp4",
+                            bucket=str(vault_clip.get("r2_bucket", "")),
+                        )
+                flow_bg_meta = {
+                    "flow_clip_id": vault_clip.get("clip_id"),
+                    "flow_r2_key": vault_clip.get("r2_key"),
+                    "flow_resolution": vault_clip.get("resolution"),
+                    "flow_aspect_ratio": vault_clip.get("aspect_ratio"),
+                    "flow_source": "flow_vault_r2_master",
+                }
+        elif ab_track == "slot_b_flow_broll" and flow_elig.get("eligible") and flow_elig.get("selected_clip"):
+            vault_clip = dict(flow_elig["selected_clip"])
+            bg_local_path = Path(flow_elig["clip_path"]) if flow_elig.get("clip_path") else None
             if not dry_run:
-                flow_manifest_dirty = True
-                local_p = Path(str(vault_clip.get("local_path", "")))
-                if local_p.exists():
-                    bg_local_path = local_p
-                elif vault_clip.get("r2_key"):
-                    bg_local_path = fetch_flow_vault_clip_from_r2(
-                        str(vault_clip["r2_key"]),
-                        WORK_DIR / "flow_vault_cache" / f"{vault_clip['clip_id']}.mp4",
-                        bucket=str(vault_clip.get("r2_bucket", "")),
-                    )
+                # Sync used_count back to flow_manifest entry for full vault observability
+                sel_cid = str(vault_clip.get("clip_id") or "")
+                for mc in (flow_manifest.get("clips") or []):
+                    if str(mc.get("clip_id") or "") == sel_cid:
+                        mc["used_count"] = int(mc.get("used_count", 0)) + 1
+                        mc["last_used_kst"] = now_kst.strftime("%Y-%m-%d %H:%M:%S KST")
+                        flow_manifest_dirty = True
+                        break
             flow_bg_meta = {
                 "flow_clip_id": vault_clip.get("clip_id"),
                 "flow_r2_key": vault_clip.get("r2_key"),
                 "flow_resolution": vault_clip.get("resolution"),
                 "flow_aspect_ratio": vault_clip.get("aspect_ratio"),
-                "flow_source": "flow_vault_r2_master",
+                "flow_source": f"flow_vault_slot_b_broll:{flow_elig.get('asset_source', 'r2')}",
             }
 
+        planned_ui_target = select_real_ui_rotation_target(div, rotation_seed=rot_q_seed) if div != "HERO" else None
+        ui_gate_info: Dict[str, Any] = {
+            "target_id": planned_ui_target.get("target_id") if planned_ui_target else None,
+            "target_url": planned_ui_target.get("url") if planned_ui_target else None,
+            "fallback_to_primary": False,
+        }
+        cover_meta: Dict[str, Any] = {}
         yt_res: Dict[str, Any] = {}
         ig_res: Dict[str, Any] = {}
         status = "dry_run_validated"
@@ -2918,7 +3426,7 @@ def main() -> int:
                             utm_yt = build_ab_go_link(div, "yt", ab_track)
                             utm_ig = build_ab_go_link(div, "ig", ab_track)
                             print(f"  [FLOW DRAMA GRACEFUL FALLBACK -> SLOT_A] {div}: {flow_fallback_reason}", flush=True)
-                            record_mobile_real_ui_clip(div, ui_mp4, duration_sec=12.0 if div == "TOM" else 11.0)
+                            _, ui_gate_info = record_mobile_real_ui_clip(div, ui_mp4, duration_sec=12.0 if div == "TOM" else 11.0, rotation_seed=rot_q_seed)
                             record_html_motion_chart_clip(div, chart_mp4, aspect="9:16", duration_sec=4.5)
                             rendered_mp4, rendered_dur, srt_stub = compose_zero_ai_short(
                                 div=div,
@@ -2932,8 +3440,13 @@ def main() -> int:
                                 top_live_banner=(tom_brief_pkg["top_live_banner"] if (div == "TOM" and tom_brief_pkg) else ""),
                             )
                     else:
-                        record_mobile_real_ui_clip(div, ui_mp4, duration_sec=12.0 if div == "TOM" else 11.0)
+                        _, ui_gate_info = record_mobile_real_ui_clip(div, ui_mp4, duration_sec=12.0 if div == "TOM" else 11.0, rotation_seed=rot_q_seed)
                         record_html_motion_chart_clip(div, chart_mp4, aspect="9:16", duration_sec=4.5)
+                        broll_intro_p: Optional[Path] = (
+                            Path(flow_elig["clip_path"])
+                            if (ab_track == "slot_b_flow_broll" and flow_elig.get("eligible") and flow_elig.get("clip_path"))
+                            else None
+                        )
                         rendered_mp4, rendered_dur, srt_stub = compose_zero_ai_short(
                             div=div,
                             lang=DIV_LANG_MAP.get(div, "en"),
@@ -2944,6 +3457,9 @@ def main() -> int:
                             motion_chart_mp4=chart_mp4,
                             out_mp4=out_mp4,
                             top_live_banner=(tom_brief_pkg["top_live_banner"] if (div == "TOM" and tom_brief_pkg) else ""),
+                            slot_b_flow_broll_mp4=broll_intro_p,
+                            slot_b_broll_sec=SLOT_B_BROLL_INTRO_SEC,
+                            slot_b_zoom_factor=float(flow_elig.get("zoom_factor") or 1.04),
                         )
                     ui_mp4.unlink(missing_ok=True)
                     chart_mp4.unlink(missing_ok=True)
@@ -2983,13 +3499,38 @@ def main() -> int:
                     if not ok_ig_c:
                         ig_res = {"ok": False, "error": f"ig_caption_hard_gate_blocked:{ig_c_errs}"}
                     else:
-                        ig_res = publish_instagram_reel_via_r2(
-                            div,
-                            rendered_mp4,
-                            ig_caption,
-                            f"reels/{today_str}/{div}_{slot_id}_{int(time.time())}.mp4",
-                            hist=hist,
-                        )
+                        ts_now = int(time.time())
+                        cover_png = WORK_DIR / f"{div}_{today_str}_{slot_id}_{ts_now}_cover.png"
+                        cover_key = f"covers/{today_str}/{div}_{slot_id}_{ts_now}.png"
+                        try:
+                            cover_meta = render_dynamic_reel_cover_png(
+                                div=div,
+                                title=title,
+                                out_png=cover_png,
+                                episode_seed=rot_q_seed,
+                                slot_id=slot_id,
+                                date_str=today_str,
+                                smh_fg_meta=smh_fg_meta,
+                            )
+                        except Exception as cov_err:
+                            print(f"  [IG COVER FALLBACK -> thumb_offset=500] {div}: {cov_err}", flush=True)
+                            cover_png = None  # type: ignore[assignment]
+                        try:
+                            ig_res = publish_instagram_reel_via_r2(
+                                div,
+                                rendered_mp4,
+                                ig_caption,
+                                f"reels/{today_str}/{div}_{slot_id}_{ts_now}.mp4",
+                                hist=hist,
+                                cover_png_path=cover_png,
+                                cover_ascii_key=cover_key if cover_png else "",
+                            )
+                        finally:
+                            try:
+                                if cover_png and Path(cover_png).exists():
+                                    Path(cover_png).unlink(missing_ok=True)
+                            except Exception:
+                                pass
                 try:
                     rendered_mp4.unlink(missing_ok=True)
                     if tts_mp3:
@@ -3053,7 +3594,13 @@ def main() -> int:
             "utm_content_ab": matrix_meta["utm_content_ab"],
             "flow_fallback_reason": flow_fallback_reason,
             "flow_character_clip_id": (flow_elig.get("selected_clip") or {}).get("clip_id") if ab_track == "slot_b_flowchar" else None,
-            "flow_zoom_factor": flow_elig.get("zoom_factor") if ab_track == "slot_b_flowchar" else None,
+            "flow_broll_clip_id": (flow_elig.get("selected_clip") or {}).get("clip_id") if ab_track == "slot_b_flow_broll" else None,
+            "flow_zoom_factor": flow_elig.get("zoom_factor") if ab_track in ("slot_b_flowchar", "slot_b_flow_broll") else None,
+            "real_ui_target_id": ui_gate_info.get("target_id"),
+            "real_ui_fallback_to_primary": bool(ui_gate_info.get("fallback_to_primary", False)),
+            "cover_url": ig_res.get("cover_url"),
+            "ig_cover_key": ig_res.get("ig_cover_key"),
+            "ig_thumb_mode": ig_res.get("ig_thumb_mode") or ("dynamic_cover_url" if cover_meta else "thumb_offset_500"),
             "ig_thumb_offset_ms": 500,
             "taste_score": taste_res["final_score"],
             "taste_initial_score": taste_res["initial_score"],

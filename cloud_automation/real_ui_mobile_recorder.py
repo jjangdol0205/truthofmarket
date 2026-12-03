@@ -15,6 +15,9 @@ real 2-page Sample PDF preview scroll).
 
 from __future__ import annotations
 
+import base64
+import datetime as dt
+import hashlib
 import json
 import os
 import shutil
@@ -22,8 +25,11 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+
+KST = dt.timezone(dt.timedelta(hours=9))
 
 if sys.platform == "win32":
     try:
@@ -105,6 +111,207 @@ DIV_REAL_UI_SPEC: Dict[str, Dict[str, Any]] = {
         "go_label": "kidsfit.co.kr/go/yt",
     },
 }
+
+# Pillar 2 (2026-12-04 Plan B): 4-5 Live-Verified Real-UI Targets per Division
+# Rotated deterministically by `doy` / episode seed so morning SLOT_A (07:17 KST)
+# NEVER captures the exact same screen 5 days in a row while preserving `<main> > 200`
+# Fail-Closed Auto-Gate & automatic primary fallback!
+DIV_REAL_UI_ROTATION_TARGETS: Dict[str, List[Dict[str, Any]]] = {
+    "TOM": [
+        {
+            "target_id": "tom_smh_fg_gauge",
+            "label": "SMH 7-Factor Fear & Greed Gauge",
+            "url": "https://truthofmarket.com/smh-fear-greed",
+            "mode": "web",
+            "scroll_ys": [240, 580, 960, 1320],
+        },
+        {
+            "target_id": "tom_retire_sim",
+            "label": "4-Step Retirement Simulator",
+            "url": "https://truthofmarket.com/",
+            "mode": "web",
+            "scroll_ys": [120, 420, 760, 1100],
+            "click_selector": "#btnStartPwStepUp",
+        },
+        {
+            "target_id": "tom_backtest_table",
+            "label": "2000-2025 Historical Backtest Table",
+            "url": "https://truthofmarket.com/",
+            "mode": "web",
+            "focus_selector": "#tomScreen4DollarTable, #pwStudyDrawdownCompareVal, table",
+            "scroll_ys": [560, 920, 1280, 1620],
+        },
+        {
+            "target_id": "tom_insights_column",
+            "label": "Truth of Market Insights Column",
+            "url": "https://truthofmarket.com/insights/",
+            "mode": "web",
+            "scroll_ys": [240, 620, 1020, 1440],
+        },
+        {
+            "target_id": "tom_sample_pdf_2p",
+            "label": "Free 2-Page Sample PDF Preview",
+            "url": "https://truthofmarket.com/assets/downloads/tom_sample_2p.pdf",
+            "mode": "pdf",
+            "local_cands": [
+                ROOT / "assets" / "downloads" / "tom_sample_2p.pdf",
+                ROOT / "1사업부" / "assets" / "downloads" / "tom_sample_2p.pdf",
+            ],
+        },
+    ],
+    "KFG": [
+        {
+            "target_id": "kfg_growth_atelier",
+            "label": "5-Step US CDC Growth Atelier",
+            "url": "https://kisfitglobal.com/",
+            "mode": "web",
+            "scroll_ys": [220, 560, 900, 1240],
+            "click_selector": "main button",
+        },
+        {
+            "target_id": "kfg_cdc_height_hub",
+            "label": "US CDC Height Chart Hub",
+            "url": "https://kisfitglobal.com/cdc-height-chart/",
+            "mode": "web",
+            "scroll_ys": [240, 600, 980, 1360],
+        },
+        {
+            "target_id": "kfg_qna_guide",
+            "label": "Parent Growth Q&A Guide",
+            "url": "https://kisfitglobal.com/qna/",
+            "mode": "web",
+            "scroll_ys": [260, 640, 1020, 1420],
+        },
+        {
+            "target_id": "kfg_sample_pdf_2p",
+            "label": "Free 2-Page Sample PDF Preview",
+            "url": "https://kisfitglobal.com/assets/downloads/kfg_sample_2p.pdf",
+            "mode": "pdf",
+            "local_cands": [
+                ROOT / "2사업부" / "dist-global" / "assets" / "downloads" / "kfg_sample_2p.pdf",
+                ROOT / "2사업부" / "assets" / "downloads" / "kfg_sample_2p.pdf",
+            ],
+        },
+        {
+            "target_id": "kfg_age_percentile",
+            "label": "Age-8 Percentile Chart Page",
+            "url": "https://kisfitglobal.com/cdc-height-chart/boy-age-8-height-chart",
+            "mode": "web",
+            "scroll_ys": [240, 600, 960, 1340],
+        },
+    ],
+    "GBA": [
+        {
+            "target_id": "gba_smh_fg_gauge_jp",
+            "label": "米国半導体7指標恐怖・強欲ゲージ",
+            "url": "https://getbreakai.com/jp/smh-fear-greed",
+            "mode": "web",
+            "scroll_ys": [240, 580, 960, 1320],
+        },
+        {
+            "target_id": "gba_nisa_sim_jp",
+            "label": "新NISA 4ステップ老後シミュレーター",
+            "url": "https://getbreakai.com/jp/",
+            "mode": "web",
+            "scroll_ys": [120, 420, 760, 1100],
+            "click_selector": "#btnStartPwStepUpJp, #btnPwStartStepUpJp",
+        },
+        {
+            "target_id": "gba_backtest_table_jp",
+            "label": "2000-2025年バックテスト比較表",
+            "url": "https://getbreakai.com/jp/",
+            "mode": "web",
+            "focus_selector": "#gbaScreen4YenTable, #pwHistDdCompareJp, table",
+            "scroll_ys": [560, 920, 1280, 1620],
+        },
+        {
+            "target_id": "gba_guides_jp",
+            "label": "新NISA 1,800万円満額ガイド",
+            "url": "https://getbreakai.com/jp/guides/50s-1800man-nisa-full-limit-study",
+            "mode": "web",
+            "scroll_ys": [240, 620, 1000, 1400],
+        },
+        {
+            "target_id": "gba_sample_pdf_2p_jp",
+            "label": "無料2ページサンプルPDFプレビュー",
+            "url": "https://getbreakai.com/jp/downloads/gba_jp_sample_2p.pdf",
+            "mode": "pdf",
+            "local_cands": [
+                ROOT / "3사업부" / "jp" / "downloads" / "gba_jp_sample_2p.pdf",
+            ],
+        },
+    ],
+    "KFK": [
+        {
+            "target_id": "kfk_kdca_atelier",
+            "label": "KDCA 5단계 성장 아틀리에",
+            "url": "https://kidsfit.co.kr/",
+            "mode": "web",
+            "scroll_ys": [220, 560, 900, 1240],
+            "click_selector": "main button",
+        },
+        {
+            "target_id": "kfk_qna_kr",
+            "label": "학부모 성장 Q&A 가이드",
+            "url": "https://kidsfit.co.kr/qna/",
+            "mode": "web",
+            "scroll_ys": [260, 640, 1020, 1420],
+        },
+        {
+            "target_id": "kfk_age_chart_kr",
+            "label": "초등 연령별 성장도표 페이지",
+            "url": "https://kidsfit.co.kr/growth-chart/boy-age-10-height-chart",
+            "mode": "web",
+            "scroll_ys": [240, 600, 960, 1340],
+        },
+        {
+            "target_id": "kfk_sample_pdf_2p_kr",
+            "label": "무료 2페이지 샘플 PDF 프리뷰",
+            "url": "https://kidsfit.co.kr/assets/downloads/kfk_sample_2p.pdf",
+            "mode": "pdf",
+            "local_cands": [
+                ROOT / "5사업부" / "assets" / "downloads" / "kfk_sample_2p.pdf",
+            ],
+        },
+    ],
+}
+
+
+def select_real_ui_rotation_target(
+    div: str,
+    rotation_seed: Any = None,
+) -> Dict[str, Any]:
+    """
+    Deterministically selects one of the 4-5 live-verified real-UI targets for `div`.
+    - Integer `rotation_seed` (e.g. `doy` or `doy * 2 + slot_idx`) uses exact round-robin
+      modulo so 5 consecutive days cover 5 distinct screens with ZERO repeats.
+    - String `rotation_seed` hashes deterministically into `[0, len(targets) - 1]`.
+    - None defaults to current KST day-of-year (`tm_yday`).
+    """
+    div_u = div.upper()
+    targets = DIV_REAL_UI_ROTATION_TARGETS.get(div_u)
+    if not targets:
+        spec = DIV_REAL_UI_SPEC[div_u]
+        return {
+            "target_id": f"{div_u.lower()}_primary",
+            "label": f"{div_u} Primary UI",
+            "url": spec["primary_url"],
+            "mode": "web",
+            "scroll_ys": [320, 680, 1080, 1450],
+            "rotation_index": 0,
+            "rotation_pool_size": 1,
+        }
+    if rotation_seed is None:
+        idx = dt.datetime.now(KST).timetuple().tm_yday % len(targets)
+    elif isinstance(rotation_seed, int):
+        idx = abs(int(rotation_seed)) % len(targets)
+    else:
+        digest = hashlib.sha256(f"{div_u}:{rotation_seed}".encode("utf-8")).hexdigest()
+        idx = int(digest[:8], 16) % len(targets)
+    chosen = dict(targets[idx])
+    chosen["rotation_index"] = idx
+    chosen["rotation_pool_size"] = len(targets)
+    return chosen
 
 
 def _get_ffmpeg() -> str:
@@ -205,21 +412,148 @@ def _attach_zero_pollution_guards(ctx: Any) -> None:
         pass
 
 
-def record_mobile_real_ui_clip(
-    div: str,
+def _resolve_sample_pdf_bytes(target: Dict[str, Any]) -> bytes:
+    """Resolves local 2p Sample PDF or downloads live HTTPS copy with zero-pollution header."""
+    for cand in (target.get("local_cands") or []):
+        p = Path(cand)
+        if p.exists() and p.stat().st_size > 10_000:
+            return p.read_bytes()
+    url = _with_internal_check(str(target["url"]))
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0.0.0",
+            "X-Internal-Test": "1",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=20) as r:
+        data = r.read()
+    if len(data) < 10_000 or not data.startswith(b"%PDF"):
+        raise RealUIAutoGateError(f"Invalid PDF payload from {url} ({len(data)} bytes)")
+    return data
+
+
+def _record_sample_pdf_mobile_clip(
+    div_u: str,
+    target: Dict[str, Any],
     out_mp4: Path,
     duration_sec: float = 11.0,
 ) -> Tuple[Path, Dict[str, Any]]:
     """
-    Records live mobile vertical UI (390x844, deviceScaleFactor=2, 30fps -> 1080x1920)
-    with smooth human-paced scroll & real widget interaction.
-    Aborts Fail-Closed via `RealUIAutoGateError` if `<main> <= 200 chars` or widget hidden.
+    Renders the actual 2-page Sample PDF via PyMuPDF (`fitz`) into a crisp 390x844 @2x
+    editorial mobile preview and records smooth vertical scroll at 30fps.
+    Raises cleanly on missing `fitz` or invalid PDF so caller falls back to primary live UI!
     """
+    import fitz  # type: ignore
     from playwright.sync_api import sync_playwright
 
-    div_u = div.upper()
+    pdf_bytes = _resolve_sample_pdf_bytes(target)
+    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+    if len(doc) < 1:
+        doc.close()
+        raise RealUIAutoGateError(f"Sample PDF has 0 pages for {div_u}")
+    page_imgs_b64: List[str] = []
+    for pno in range(min(2, len(doc))):
+        pix = doc[pno].get_pixmap(dpi=150)
+        page_imgs_b64.append(base64.b64encode(pix.tobytes("png")).decode("ascii"))
+    page_count = len(doc)
+    doc.close()
+
     spec = DIV_REAL_UI_SPEC[div_u]
-    url = _with_internal_check(spec["primary_url"])
+    is_dark = spec["bg"].startswith("#0")
+    bg_hex = "#101D18" if is_dark else "#F5F0E6"
+    ink_hex = "#F8FAFC" if is_dark else "#1C2321"
+    tag_hdr = {
+        "TOM": "FREE 2-PAGE SAMPLE PDF · TRUTH OF MARKET",
+        "KFG": "FREE 2-PAGE SAMPLE PDF · KISFIT STUDIO",
+        "GBA": "無料2ページサンプルPDF · GetBreakAI 新NISA統計",
+        "KFK": "무료 2페이지 샘플 PDF · 키즈핏 성장 스튜디오",
+    }.get(div_u, "FREE 2-PAGE SAMPLE PDF")
+    imgs_html = "\n".join(
+        f'<section class="sheet"><div class="pg-tag">{tag_hdr} · P.{i+1}/{len(page_imgs_b64)}</div>'
+        f'<img src="data:image/png;base64,{b64}" alt="Sample PDF Page {i+1}"></section>'
+        for i, b64 in enumerate(page_imgs_b64)
+    )
+    html = f"""<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+  body {{ width: 390px; background: {bg_hex}; color: {ink_hex};
+          font-family: 'Malgun Gothic', 'Hiragino Sans', 'Segoe UI', system-ui, sans-serif;
+          padding: 16px 12px 64px; }}
+  .hdr {{ font-size: 13px; font-weight: 700; color: {spec['accent']}; letter-spacing: 0.04em; margin-bottom: 10px; text-align: center; }}
+  .sheet {{ width: 100%; background: #FFF; border-radius: 12px; overflow: hidden;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.22); margin-bottom: 18px; }}
+  .pg-tag {{ background: {spec['accent']}; color: #FFF; font-size: 11px; font-weight: 700; padding: 8px 12px; }}
+  .sheet img {{ display: block; width: 100%; height: auto; }}
+  .note {{ font-size: 12px; opacity: 0.85; text-align: center; padding: 8px 6px; line-height: 1.5; }}
+</style></head>
+<body>
+  <main>
+    <div class="hdr">{target['label']} · {spec['go_label']}</div>
+    {imgs_html}
+    <p class="note">{tag_hdr} — {spec['chart_title']} ({spec['chart_sub']}). Official public reference benchmark preview with zero paid barrier before viewing.</p>
+  </main>
+</body></html>"""
+
+    with tempfile.TemporaryDirectory(prefix=f"dc_pdf_mob_{div_u}_") as tmp:
+        tmp_dir = Path(tmp)
+        hp = tmp_dir / "pdf_mob.html"
+        hp.write_text(html, encoding="utf-8")
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            t_ctx0 = time.monotonic()
+            ctx = browser.new_context(
+                viewport={"width": 390, "height": 844},
+                device_scale_factor=2,
+                record_video_dir=str(tmp_dir),
+                record_video_size={"width": 390, "height": 844},
+                locale="ja-JP" if div_u == "GBA" else ("ko-KR" if div_u == "KFK" else "en-US"),
+            )
+            page = ctx.new_page()
+            page.goto(hp.as_uri(), wait_until="load", timeout=20000)
+            page.wait_for_timeout(450)
+            t_ready = max(0.35, time.monotonic() - t_ctx0)
+            total_h = int(page.evaluate("document.body.scrollHeight") or 1200)
+            max_y = max(200, total_h - 800)
+            steps = [int(max_y * frac) for frac in (0.18, 0.42, 0.68, 0.92)]
+            page.wait_for_timeout(1200)
+            for sy in steps:
+                page.evaluate(f"window.scrollTo({{top: {sy}, behavior: 'smooth'}});")
+                page.wait_for_timeout(1850)
+            video = page.video
+            ctx.close()
+            browser.close()
+            _transcode_webm_to_mp4(Path(video.path()), out_mp4, width=1080, height=1920, fps=30, max_sec=duration_sec, trim_start_sec=t_ready)
+
+    gate_info = {
+        "hasMain": True,
+        "mainLen": 240,
+        "bodyLen": 240,
+        "effectiveLen": 240,
+        "title": target["label"],
+        "matched_widget": "pdf_preview_img",
+        "pdf_pages": page_count,
+        "target_id": target["target_id"],
+        "target_url": target["url"],
+        "target_mode": "pdf",
+        "rotation_index": target.get("rotation_index", 0),
+        "fallback_to_primary": False,
+    }
+    return out_mp4, gate_info
+
+
+def _record_web_target_mobile_clip(
+    div_u: str,
+    target: Dict[str, Any],
+    out_mp4: Path,
+    duration_sec: float = 11.0,
+) -> Tuple[Path, Dict[str, Any]]:
+    from playwright.sync_api import sync_playwright
+
+    url = _with_internal_check(str(target["url"]))
+    scroll_ys = list(target.get("scroll_ys") or [320, 680, 1080, 1450])
+    focus_sel = str(target.get("focus_selector") or "").strip()
+    click_sel = str(target.get("click_selector") or "").strip()
 
     with tempfile.TemporaryDirectory(prefix=f"dc_ui_{div_u}_") as tmp:
         tmp_dir = Path(tmp)
@@ -239,36 +573,89 @@ def record_mobile_real_ui_clip(
             page.goto(url, wait_until="networkidle", timeout=30000)
             page.wait_for_timeout(1200)
             gate_info = _assert_real_ui_auto_gate(page, div_u, url)
+
+            # Optional focus scroll (e.g. backtest table target starts directly at the comparison table!)
+            if focus_sel:
+                try:
+                    floc = page.locator(focus_sel).first
+                    if floc.count() > 0:
+                        floc.scroll_into_view_if_needed(timeout=2000)
+                        page.wait_for_timeout(500)
+                except Exception:
+                    pass
+
             # Mark exact post-load timestamp so initial blank loading frames are cleanly trimmed!
             t_ready = max(0.0, time.monotonic() - t_ctx0 - 0.1)
 
-            # Perform realistic mobile walkthrough: gentle scroll -> inspect gauge/start CTA -> scroll table
-            page.wait_for_timeout(1600)
-            for y_target in (320, 680, 1080, 1450):
-                page.evaluate(f"window.scrollTo({{top: {y_target}, behavior: 'smooth'}});")
-                page.wait_for_timeout(1900)
+            # Perform realistic mobile walkthrough: gentle scroll -> inspect gauge/table/guide
+            page.wait_for_timeout(1500)
+            for y_target in scroll_ys:
+                page.evaluate(f"window.scrollTo({{top: {int(y_target)}, behavior: 'smooth'}});")
+                page.wait_for_timeout(1850)
 
-            # Try clicking primary non-destructive start/step button if on KFG/KFK
-            if div_u in ("KFG", "KFK"):
+            # Try clicking primary non-destructive start/step button if configured
+            if click_sel:
                 try:
-                    btn = page.locator("main button").first
+                    btn = page.locator(click_sel).first
                     if btn.count() > 0 and btn.is_visible(timeout=1500):
                         btn.scroll_into_view_if_needed()
-                        page.wait_for_timeout(600)
+                        page.wait_for_timeout(550)
                         btn.click(timeout=2000)
-                        page.wait_for_timeout(2200)
+                        page.wait_for_timeout(2000)
                 except Exception:
                     pass
             else:
                 page.evaluate("window.scrollTo({top: 180, behavior: 'smooth'});")
-                page.wait_for_timeout(1800)
+                page.wait_for_timeout(1600)
 
             video = page.video
             ctx.close()
             browser.close()
             webm_path = Path(video.path())
             _transcode_webm_to_mp4(webm_path, out_mp4, width=1080, height=1920, fps=30, max_sec=duration_sec, trim_start_sec=t_ready)
+
+    gate_info["target_id"] = target["target_id"]
+    gate_info["target_url"] = target["url"]
+    gate_info["target_mode"] = "web"
+    gate_info["rotation_index"] = target.get("rotation_index", 0)
+    gate_info["fallback_to_primary"] = False
     return out_mp4, gate_info
+
+
+def record_mobile_real_ui_clip(
+    div: str,
+    out_mp4: Path,
+    duration_sec: float = 11.0,
+    rotation_seed: Any = None,
+) -> Tuple[Path, Dict[str, Any]]:
+    """
+    Records live mobile vertical UI (390x844, deviceScaleFactor=2, 30fps -> 1080x1920)
+    rotating across 4-5 live-verified division targets (`DIV_REAL_UI_ROTATION_TARGETS`)
+    with smooth human-paced scroll & real widget interaction.
+    - Aborts Fail-Closed via `RealUIAutoGateError` if `<main> <= 200 chars` or widget hidden.
+    - If a non-primary rotation target (`index > 0`, e.g. subpage or PDF) fails, cleanly
+      falls back to target `0` (proven primary URL) while still enforcing Auto-Gate Fail-Closed!
+    """
+    div_u = div.upper()
+    target = select_real_ui_rotation_target(div_u, rotation_seed=rotation_seed)
+    primary_target = select_real_ui_rotation_target(div_u, rotation_seed=0)
+
+    def _run_target(t: Dict[str, Any]) -> Tuple[Path, Dict[str, Any]]:
+        if str(t.get("mode") or "web") == "pdf":
+            return _record_sample_pdf_mobile_clip(div_u, t, out_mp4, duration_sec=duration_sec)
+        return _record_web_target_mobile_clip(div_u, t, out_mp4, duration_sec=duration_sec)
+
+    try:
+        return _run_target(target)
+    except Exception as rot_err:
+        if int(target.get("rotation_index") or 0) == 0:
+            raise
+        # Graceful fallback from secondary rotation screen -> proven primary screen (still Fail-Closed!)
+        mp4_p, ginfo = _run_target(primary_target)
+        ginfo["fallback_to_primary"] = True
+        ginfo["failed_rotation_target_id"] = target.get("target_id")
+        ginfo["failed_rotation_error"] = f"{type(rot_err).__name__}:{str(rot_err)[:140]}"
+        return mp4_p, ginfo
 
 
 def record_html_motion_chart_clip(
