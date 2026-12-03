@@ -74,6 +74,7 @@ FORBIDDEN_SANCTUARY_PATTERNS = [
     r"buy/sell\s+signal",
     r"clinical\s+diagnosis",
     r"price\s+cut|할인\s*쿠폰\s*발행",
+    r"(?:7|14)일\s*(?:미열람\s*)?환불|환불\s*고지|refund\s*policy",
 ]
 
 # Source D verified public RSS / YouTube XML feeds ($0, zero-auth)
@@ -795,15 +796,15 @@ def translate_to_dream_company_mechanism(scored_item: Dict[str, Any], bottleneck
     # Identify exact mechanism pattern from the real crawled content
     if "cart-abandonment" in url_l or "abandon" in f"{title} {desc}".lower():
         target_div = (targets.get("MODE_CHECKOUT") or ["KFK"])[0]
+        target_label = DIV_LABELS.get(target_div, target_div)
         anchor = VOICE_ANCHORS[target_div]["MODE_CHECKOUT"]
         mechanism = (
             f"결제 직전 이탈 원인의 다수는 '예상치 못한 추가 조건·복잡한 절차·신뢰 미확보'{stats_str}. "
-            f"가격/결제창은 그대로 두고 버튼 직상에 ① 총 결제액·추가 과금 0원 명시, ② 결제 즉시 열람되는 3개 항목 미리보기, "
-            f"③ 7일 미열람 환불·비의료 고지 1줄 안심 문구를 배치해 결제 공포를 제거 (근거: {anchor})"
+            f"가격·결제창·약관/환불 성역은 그대로 두고 버튼 직상에 ① 결제 즉시 열람 가능 안내, "
+            f"② 결제 전 2페이지 무료 샘플 PDF 선확인 동선으로만 안심 문구를 제한 배치해 결제 망설임을 제거 (근거: {anchor})"
         )
         apply_target = (
-            f"5사업부({target_div}) 웹 퍼널 결제 CTA 직상단 1줄 안심·구성 미리보기 블록 "
-            f"(+ 1·2·3사업부 결제 버튼 수평 전개 후보)"
+            f"{target_label} 웹 퍼널 결제 CTA 직상단 안심 문구('결제 즉시 열람 가능 + 결제 전 2페이지 무료 샘플 PDF 선확인' 한정 · 약관/환불 문구 변경 0건)"
         )
     elif "doubles-checkout" in url_l or ("checkout" in url_l and "baymard" in url_l):
         target_div = (targets.get("MODE_CHECKOUT") or ["KFK"])[0]
