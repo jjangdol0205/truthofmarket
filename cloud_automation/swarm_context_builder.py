@@ -35,6 +35,12 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from voice_of_8_loader import (  # noqa: E402
+    build_voice_of_8_prompt_directive,
+    load_all_5div_voice_of_8,
+)
+
 if hasattr(sys.stdout, "reconfigure"):
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -316,6 +322,23 @@ def build_swarm_brief(refresh_live_aarrr: bool = False, days: int = 30) -> Dict[
             "active_swarm_weight_deltas": ov_div.get("hook_weight_deltas") or {},
         }
 
+    voc_all_5 = load_all_5div_voice_of_8(prefer_live_d1=refresh_live_aarrr, offline=(not refresh_live_aarrr))
+    for div in DIVISIONS:
+        vinfo = voc_all_5.get(div) or {}
+        divisions_summary[div]["voice_of_8"] = {
+            "priority_source": vinfo.get("priority_source", "voice_of_8_ledger"),
+            "d1_external_count": int(vinfo.get("d1_external_count", 0) or 0),
+            "d1_cap": int(vinfo.get("d1_cap", 8) or 8),
+            "priority_niche_angle": vinfo.get("priority_niche_angle", ""),
+            "top_hooks": [
+                {"id": it.get("id"), "source": it.get("source"), "phrase": it.get("safe_hook_phrase")}
+                for it in (vinfo.get("items") or [])[:4]
+            ],
+            "prompt_directive": build_voice_of_8_prompt_directive(
+                div, surface="swarm", prefer_live_d1=refresh_live_aarrr, offline=(not refresh_live_aarrr)
+            ),
+        }
+
     pending_proposals = [
         {
             "proposal_id": p.get("proposal_id"),
@@ -424,12 +447,16 @@ def format_swarm_brief_markdown(brief: Dict[str, Any]) -> str:
             f"- **[{w['div']}]** `{w['views']:,}회` (score `{w['composite_score']}`, `{w['hook_type']}` / `{w['platform']}`): {w['title']}"
         )
 
-    lines.extend(["", "## 3. 사업부별 랜딩 메시지 매치 기준 (2차 절벽 점검용)", ""])
+    lines.extend(["", "## 3. 사업부별 랜딩 메시지 매치 기준 & Voice of 8 고객 원문 (뇌피셜 금지)", ""])
     for div in DIVISIONS:
         d = brief["divisions"][div]
         lm = d["landing_message_match"]
+        v8 = d.get("voice_of_8") or {}
+        top_v8 = (v8.get("top_hooks") or [{}])[0]
         lines.append(
-            f"- **[{div}]** PG: `{d['meta']['pg_model']}` | Direct CTA: `{lm['direct_cta']}` | USP: {lm['usp_one_sentence']}"
+            f"- **[{div}]** PG: `{d['meta']['pg_model']}` | Direct CTA: `{lm['direct_cta']}` | "
+            f"🗣️ 고객목소리 `{v8.get('d1_external_count', 0)}/{v8.get('d1_cap', 8)}` (`{v8.get('priority_source', 'voice_of_8_ledger')}`) | "
+            f"1순위 훅(`{top_v8.get('id', '-')}`): {str(top_v8.get('phrase') or '')[:90]}"
         )
 
     if brief.get("pending_chairman_approvals"):

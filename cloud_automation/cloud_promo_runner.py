@@ -91,6 +91,13 @@ from taste_evaluator import (  # noqa: E402
     PASS_THRESHOLD as TASTE_PASS_THRESHOLD,
     evaluate_and_refine_for_taste,
 )
+from voice_of_8_loader import (  # noqa: E402
+    build_voice_of_8_prompt_directive,
+    ground_copy_with_voice_of_8,
+    load_voice_of_8,
+    pick_voice_of_8_hook,
+    validate_voice_of_8_sanctuary,
+)
 try:
     from brand_signature import append_brand_signature, increment_episode  # noqa: E402
 except Exception:  # fail-open if module absent
@@ -2367,11 +2374,33 @@ def main() -> int:
                 "ab_arm": "A" if day_arm == 0 else "B",
             }
         else:
-            title = fallback_title
+            voc_fb = pick_voice_of_8_hook(div, seed=doy, prefer_live_d1=(not dry_run), offline=dry_run)
+            title = str(voc_fb.get("safe_hook_phrase") or fallback_title).strip()[:95]
             utm_content = f"{div}_S1_LOSS_v1"
             slide_body = DIV_CONFIGS[div]["open_loop_cta"]
             cta_line = DIV_CONFIGS[div]["open_loop_cta"]
             matrix_meta = {"matrix_id": f"{div}_S1_LOSS", "stage": 1, "hook_type": "loss", "utm_content": utm_content, "ab_arm": "A"}
+
+        # STEP 3.3 Forced Voice of 8 Grounding (Priority #1 D1 voice_of_customer -> Priority #2 docs/voice_of_8_ledger.md)
+        voc_ground = ground_copy_with_voice_of_8(
+            div=div,
+            title=title,
+            body=slide_body,
+            seed=doy + (1 if slot_id == "SLOT_B" else 0),
+            surface="shorts",
+            prefer_live_d1=(not dry_run),
+            offline=dry_run,
+        )
+        matrix_meta["voice_of_8_source"] = voc_ground["voc_source"]
+        matrix_meta["voice_of_8_id"] = voc_ground["voc_id"]
+        matrix_meta["voice_of_8_niche"] = voc_ground["voc_priority_niche"]
+        matrix_meta["voice_of_8_hook_phrase"] = voc_ground["voc_hook_phrase"]
+        matrix_meta["voice_of_8_prompt_directive"] = voc_ground["prompt_directive"]
+        print(
+            f"  [VOICE OF 8] {div:4s} src={voc_ground['voc_source']} id={voc_ground['voc_id']} "
+            f"D1={voc_ground['d1_external_count']}/{voc_ground['d1_cap']} sanctuary_ok={voc_ground['sanctuary_ok']}",
+            flush=True,
+        )
 
         # Plan C (2026-11-27): Non-Destructive A/B Track Eligibility & Graceful Fallback!
         # - SLOT_A (`07:17 KST`): ALWAYS `slot_a_realui` (100% untouched 0.0s mobile real-UI!).

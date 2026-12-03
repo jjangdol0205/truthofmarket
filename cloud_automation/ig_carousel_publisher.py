@@ -63,6 +63,10 @@ from written_promo_engine import (
     check_written_auto_gate,
     select_article_ab_pair,
 )
+from voice_of_8_loader import (
+    ground_copy_with_voice_of_8,
+    validate_voice_of_8_sanctuary,
+)
 try:
     from brand_signature import append_brand_signature  # noqa: E402
 except Exception:
@@ -239,11 +243,22 @@ def render_5slide_carousel(div: str, matrix_db: Dict[str, Any], date_str: str, w
     utm_content = f"{matrix_id}_carousel"
     out_dir = CAROUSEL_OUT_DIR / f"{date_str}_{div_u}_{matrix_id}"
 
-    # Validate text before rendering
+    # Validate text before rendering (Hard Gate + Voice of 8 Sanctuary Grounding)
     combined_txt = " ".join([hook, p3["external"], p3["internal"], p3["philosophical"], deep["table_caption"]] + deep["checklist_items"])
+    voc_ground = ground_copy_with_voice_of_8(
+        div=div_u,
+        title=hook,
+        body=str(arm_a["slide_script_body"]),
+        seed=week_seed,
+        surface="ig_carousel",
+        prefer_live_d1=True,
+    )
     ok, errs = check_written_auto_gate(div_u, hook, combined_txt, combined_txt, is_seo_article=False)
     if not ok:
         raise RuntimeError(f"Auto-Gate blocked Carousel {div_u}: {errs}")
+    voc_ok, voc_errs = validate_voice_of_8_sanctuary(div_u, hook)
+    if not voc_ok:
+        raise RuntimeError(f"Voice of 8 Sanctuary blocked Carousel {div_u}: {voc_errs}")
 
     # Build 5 crisp slides
     slides_spec = [
@@ -296,6 +311,13 @@ def render_5slide_carousel(div: str, matrix_db: Dict[str, Any], date_str: str, w
         "slides": png_paths,
         "caption": caption,
         "build_in_public_included": include_bip,
+        "voice_of_8": {
+            "source": voc_ground["voc_source"],
+            "id": voc_ground["voc_id"],
+            "niche": voc_ground["voc_priority_niche"],
+            "hook_phrase": voc_ground["voc_hook_phrase"],
+            "prompt_directive": voc_ground["prompt_directive"],
+        },
     }
 
 
