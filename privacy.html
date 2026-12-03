@@ -10,27 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
-  <script>
-  window.PAYMENT_CONFIG = {
-    PROVIDER: 'whop',
-    DIVISION: 'TOM',
-    STORE_SLOT: 'FINANCE_STORE_SLOT',
-    STORE_LIVE_READY: true,
-    COMPANY_ID: 'biz_4ynqri19wFDIwm',
-    STORE_NAME: 'TruthOfMarket Research',
-    WHOP_PLAN_IDS: {
-      monthly: 'plan_xVJeNwyrDef8T',
-      annual: 'plan_9sdgFI753ucXQ'
-    },
-    WHOP_CHECKOUT_URLS: {
-      monthly: 'https://whop.com/checkout/plan_xVJeNwyrDef8T',
-      annual: 'https://whop.com/checkout/plan_9sdgFI753ucXQ'
-    },
-    WHOP_TOM_MONTHLY_URL: 'https://whop.com/checkout/plan_xVJeNwyrDef8T',
-    WHOP_TOM_ANNUAL_URL: 'https://whop.com/checkout/plan_9sdgFI753ucXQ',
-    SUPPORT_EMAIL: 'hello@truthofmarket.com'
-  };
-  </script>
+  <script src="/assets/csp/tom-subpage-csp.js?v=20261203dr" defer></script>
   <script async defer src="https://js.whop.com/static/checkout/loader.js"></script>
   <script src="/hq_member_crm_client.js" defer></script>
   <script src="/tom_payment_waitlist.js" defer></script>
@@ -89,7 +69,7 @@
       <p>TruthOfMarket Research is architected with privacy-by-design. Visitors can run our 4-Step Historical Sector Backtest Explorer and view their free historical study summary immediately without creating a password or sharing brokerage account credentials.</p>
       <ul>
         <li><strong>Passwordless Research Note Opt-In:</strong> If you voluntarily subscribe to save your historical study summary or receive our morning market data newsletter, we store only your email address, optional nickname, and chosen study topic to deliver requested educational notes. Every email includes a 1-click Unsubscribe link.</li>
-        <li><strong>Payment Processing:</strong> Credit card and billing details for Monthly Research Pass ($29/mo) and Annual Research Pass ($199/yr) orders are processed exclusively via <strong>Whop.com (Global Card / Apple Pay / Google Pay)</strong> on PCI-DSS Level 1 infrastructure. TruthOfMarket Research never receives or stores raw credit card numbers.</li>
+        <li><strong>Payment Processing:</strong> Credit card and billing details for Starter Workbook ($9 one-time), Monthly Research Pass ($29/mo), and Annual Research Pass ($199/yr) orders are processed exclusively via <strong>Whop.com (Global Card / Apple Pay / Google Pay)</strong> on PCI-DSS Level 1 infrastructure. TruthOfMarket Research never receives or stores raw credit card numbers.</li>
         <li><strong>Browser Local Storage:</strong> UI preferences (theme, font size, historical study explorer selections, and session state) are stored locally in your own browser's <code>localStorage</code>.</li>
       </ul>
 
