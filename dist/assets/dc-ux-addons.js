@@ -192,6 +192,28 @@
       if (document.getElementById('dc-voc-track-a-backdrop')) return true;
       var ae = document.activeElement;
       if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return true;
+      // Hide floating pill whenever user is actively inside a step-up quiz, result screen, email gate, or checkout
+      if (DIV !== 'HERO') {
+        var activeFlowSels = [
+          '#kfk-step-screen.is-active',
+          '#kfk-results-atelier-screen.is-active',
+          '#kfk-passwordless-club-box',
+          '#kfk-latpeed-ebook-slot',
+          '#tom-passwordless-club-signup',
+          '#gba-jp-passwordless-signup',
+          '#kfg-screen-1-steps',
+          '#kfg-parent-growth-club',
+          '#kfg-inline-mini-result',
+          '#dc-voc-track-b-card'
+        ];
+        for (var a = 0; a < activeFlowSels.length; a++) {
+          var flowEl = document.querySelector(activeFlowSels[a]);
+          if (flowEl && flowEl.offsetParent !== null) {
+            var fr = flowEl.getBoundingClientRect();
+            if (fr.height > 20 && fr.width > 20) return true;
+          }
+        }
+      }
       var vh = window.innerHeight || 800;
       var sel = DIV === 'HERO'
         ? 'footer, .whop-checkout-button, [data-play-episode], [data-play-flagship-ep1], [data-play-flagship-ep2], #btn-studio-stage-play, .baek-studio-big-play-btn, #sticky-radio-player.is-playing, .senior-btn'
@@ -222,6 +244,7 @@
     window.addEventListener('resize', updateBarVisibility, { passive: true });
     document.addEventListener('focusin', updateBarVisibility, true);
     document.addEventListener('focusout', updateBarVisibility, true);
+    document.addEventListener('click', function () { setTimeout(updateBarVisibility, 120); }, true);
     setTimeout(updateBarVisibility, 700);
   }
 
@@ -699,6 +722,8 @@
 
     var sc = SHARE_CFG[DIV];
     if (!sc) return;
+    // Avoid injecting a duplicate share banner on KFK when native #kfk-top-share-bar already exists
+    if (DIV === 'KFK' && document.getElementById('kfk-top-share-bar')) return;
     var host = null;
     for (var i = 0; i < sc.anchors.length; i++) {
       var cand = document.querySelector(sc.anchors[i]);
@@ -710,7 +735,7 @@
     card.id = 'dcOneTouchShareCard';
     card.style.cssText = sc.isHero
       ? 'background:#0E2820;color:#FFFFFF;border:3px solid #D4AF37;border-radius:16px;padding:18px 20px;margin:0 0 18px;text-align:left;'
-      : 'background:#0F2C22;color:#FFFFFF;border:1px solid #1E4638;border-radius:14px;padding:16px 18px;margin:0 0 18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;text-align:left;';
+      : 'background:#0F2C22;color:#FFFFFF;border:1px solid #1E4638;border-radius:14px;padding:14px 16px;margin:14px 0 8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;text-align:left;';
 
     var titleStyle = sc.isHero ? 'font-size:22px;font-weight:900;color:#FDE68A;margin:0 0 8px;line-height:1.35;' : 'font-size:1.0625rem;font-weight:800;color:#FAF7F2;margin:0 0 4px;line-height:1.4;';
     var subStyle = sc.isHero ? 'font-size:20px;color:#ECFDF5;margin:0 0 14px;line-height:1.6;' : 'font-size:0.875rem;color:#D1FAE5;margin:0;line-height:1.55;';
@@ -726,7 +751,12 @@
       '<button type="button" id="dcOneTouchShareBtn" style="' + btnStyle + '">' + esc(sc.btn) + '</button>' +
       '<div id="dcShareToast" role="status" aria-live="polite" style="display:none;width:100%;margin-top:8px;padding:10px 12px;border-radius:8px;background:#ECFDF5;color:#065F46;font-weight:700;font-size:' + (sc.isHero ? '20px' : '0.875rem') + ';"></div>';
 
-    host.insertBefore(card, host.firstChild);
+    // Show user's calculated result FIRST; place share card BELOW free summary for 1/2/3/5 divisions
+    if (sc.isHero) {
+      host.insertBefore(card, host.firstChild);
+    } else {
+      host.appendChild(card);
+    }
 
     var shareBtn = card.querySelector('#dcOneTouchShareBtn');
     var toastEl = card.querySelector('#dcShareToast');
