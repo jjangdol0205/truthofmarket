@@ -339,6 +339,64 @@ def load_history() -> Dict[str, Any]:
     }
 
 
+def collect_episode_vault_attribution(
+    vault_clip: Optional[Dict[str, Any]] = None,
+    flow_elig: Optional[Dict[str, Any]] = None,
+    ab_track: str = "slot_a_realui",
+) -> Dict[str, Any]:
+    """
+    Collects Flow Vault attribution fields (`vault_clip_ids`, `vault_theme_tags`, `vault_wave_id`)
+    used by an episode across BOTH Flow B-roll vault clips and `SLOT_B` character clips.
+    Returns `{}` when no Flow Vault clip was used so `SLOT_A` & legacy records stay 100% backward-compatible.
+    """
+    clip_ids: List[str] = []
+    theme_tags: List[str] = []
+    wave_id = ""
+
+    def _add_clip(cid: Any) -> None:
+        s = str(cid or "").strip()
+        if s and s not in clip_ids:
+            clip_ids.append(s)
+
+    def _add_theme(tag: Any) -> None:
+        s = str(tag or "").strip()
+        if s and s not in theme_tags:
+            theme_tags.append(s)
+
+    if isinstance(vault_clip, dict):
+        _add_clip(vault_clip.get("clip_id"))
+        _add_theme(vault_clip.get("theme_tag"))
+        _add_theme(vault_clip.get("theme"))
+        if isinstance(vault_clip.get("theme_tags"), list):
+            for t in vault_clip["theme_tags"]:
+                _add_theme(t)
+        if not wave_id:
+            wave_id = str(vault_clip.get("wave_id") or "").strip()
+
+    if ab_track == "slot_b_flowchar" and isinstance(flow_elig, dict):
+        for cid in (flow_elig.get("vault_clip_ids") or []):
+            _add_clip(cid)
+        sel = flow_elig.get("selected_clip") if isinstance(flow_elig.get("selected_clip"), dict) else {}
+        _add_clip(sel.get("clip_id"))
+        for t in (flow_elig.get("vault_theme_tags") or []):
+            _add_theme(t)
+        _add_theme(flow_elig.get("theme_tag"))
+        _add_theme(sel.get("theme_tag"))
+        _add_theme(sel.get("theme"))
+        if not wave_id:
+            wave_id = str(flow_elig.get("wave_id") or sel.get("wave_id") or "").strip()
+
+    if not (clip_ids or theme_tags or wave_id):
+        return {}
+    out: Dict[str, Any] = {
+        "vault_clip_ids": clip_ids,
+        "vault_theme_tags": theme_tags,
+    }
+    if wave_id:
+        out["vault_wave_id"] = wave_id
+    return out
+
+
 def save_history(hist: Dict[str, Any]) -> None:
     HISTORY_PATH.parent.mkdir(parents=True, exist_ok=True)
     HISTORY_PATH.write_text(json.dumps(hist, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -2872,6 +2930,11 @@ def main() -> int:
                 status = "render_failed"
                 alerts.append(f"RENDER {div}: failed to compose mp4")
 
+        vault_attr = collect_episode_vault_attribution(
+            vault_clip=vault_clip,
+            flow_elig=flow_elig,
+            ab_track=ab_track,
+        )
         planned.append({
             "div": div,
             "slot": slot_id,
@@ -2896,6 +2959,7 @@ def main() -> int:
             "ig_status": "ok" if ig_res.get("ok") else (ig_res.get("skipped") or ig_res.get("error") or ig_res.get("http_error")),
             **matrix_meta,
             **flow_bg_meta,
+            **vault_attr,
             **(smh_fg_meta or {}),
             "utm_yt": utm_yt,
             "utm_ig": utm_ig,

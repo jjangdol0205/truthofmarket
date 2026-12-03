@@ -1,0 +1,6 @@
+{
+  "schema_version": "flow-vault-theme-scores-v1",
+  "updated_at_kst": "2026-12-03 17:47:25 KST",
+  "scoring_formula": "0.40*views_ratio + 0.25*engagement_norm + 0.35*go_clicks_norm (48h+ matured)",
+  "themes": {}
+}
