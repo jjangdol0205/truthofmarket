@@ -1,6 +1,6 @@
 {
   "schema_version": "flow-vault-manifest-v1",
-  "updated_at_kst": "2026-12-03 21:43:44 KST",
+  "updated_at_kst": "2026-12-04 06:35:10 KST",
   "r2_bucket": "dreamcompany-flow-vault",
   "starting_credits": 18385,
   "remaining_credits": 0,
@@ -913,9 +913,9 @@
       "r2_bucket": "dreamcompany-flow-vault",
       "r2_key": "flow_vault/div_1/TOM_AB05_SELF_A.mp4",
       "r2_synced": true,
-      "used_count": 1,
+      "used_count": 2,
       "downloaded_at_kst": "2026-11-22 09:42:20 KST",
-      "last_used_kst": "2026-11-26 04:59:54 KST"
+      "last_used_kst": "2026-12-04 06:35:13 KST"
     },
     {
       "clip_id": "TOM_AB08_PATTERN_B",
