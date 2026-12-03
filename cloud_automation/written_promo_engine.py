@@ -43,6 +43,10 @@ if hasattr(sys.stdout, "reconfigure"):
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from promo_hard_gate import check_ai_slop_gate, check_promo_hard_gate, scrub_ai_slop  # noqa: E402
+from voice_of_8_loader import (  # noqa: E402
+    ground_copy_with_voice_of_8,
+    validate_voice_of_8_sanctuary,
+)
 try:
     from brand_signature import format_series_header  # noqa: E402
 except Exception:
@@ -721,6 +725,14 @@ def _pass1_lock_seo_outline(
     slug = _slugify(div_u, matrix_id, date_str)
     clean_slug = slug[:-5] if slug.endswith(".html") else slug
     canonical_url = to_clean_url(f"{wcfg['base_url']}{wcfg['article_url_prefix']}{clean_slug}")
+    voc_ground = ground_copy_with_voice_of_8(
+        div=div_u,
+        title=headline,
+        body=str(arm_a.get("slide_script_body") or ""),
+        seed=week_seed,
+        surface="seo_article",
+        prefer_live_d1=True,
+    )
 
     return {
         "div_u": div_u,
@@ -739,6 +751,7 @@ def _pass1_lock_seo_outline(
         "date_str": date_str,
         "locked_evidence_rows": len(deep["table_rows"]),
         "seasonal_topic": seasonal_topic,
+        "voice_of_8": voc_ground,
     }
 
 
@@ -1024,10 +1037,17 @@ def build_seo_article_html(
 </html>
 """
 
-    # Pass 3: Dedicated AI Slop wash + Fail-Closed Hard Gate verification
+    # Pass 3: Dedicated AI Slop wash + Fail-Closed Hard Gate + Voice of 8 Sanctuary verification
     washed_html, plain_text, ok, errs, scrub_report = _pass3_wash_and_verify_seo(
         div_u, headline, html_doc, lang=wcfg["lang"], canonical_url=canonical_url
     )
+    voc_ok, voc_errs = validate_voice_of_8_sanctuary(div_u, headline)
+    if not voc_ok:
+        ok = False
+        for ve in voc_errs:
+            if ve not in errs:
+                errs.append(f"voice_of_8:{ve}")
+    voc_meta = outline.get("voice_of_8") or {}
     return {
         "ok": ok,
         "errors": errs,
@@ -1047,6 +1067,13 @@ def build_seo_article_html(
         "date_str": date_str,
         "seasonal_december": bool(seasonal_topic),
         "seasonal_tool_url": (DIV_DECEMBER_TOOL_URLS.get(div_u) or {}).get("url", ""),
+        "voice_of_8": {
+            "source": voc_meta.get("voc_source", ""),
+            "id": voc_meta.get("voc_id", ""),
+            "niche": voc_meta.get("voc_priority_niche", ""),
+            "hook_phrase": voc_meta.get("voc_hook_phrase", ""),
+            "prompt_directive": voc_meta.get("prompt_directive", ""),
+        },
         "pipeline_3pass": {
             "pass1_locked_evidence_rows": outline["locked_evidence_rows"],
             "pass2_draft_composed": True,
