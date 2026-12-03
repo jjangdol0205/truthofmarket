@@ -96,7 +96,7 @@ jobs:
         run: |
           git config user.name "dreamcompany-promo-bot"
           git config user.email "bot@truthofmarket.com"
-          git add docs/promo_viral_playbook.md data/promo_viral_playbook.json data/promo_post_metrics.json data/benchmark_channel_id_cache.json 2>/dev/null || true
+          git add docs/promo_viral_playbook.md data/promo_viral_playbook.json data/promo_post_metrics.json data/flow_vault_theme_scores.json data/benchmark_channel_id_cache.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "chore(promo-viral): sync daily viral playbook & multichannel metrics [skip ci]"
             git pull --rebase origin main || true

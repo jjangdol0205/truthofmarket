@@ -973,6 +973,10 @@ def check_flow_character_eligibility(
             "pip_avatar_png": None,
             "zoom_factor": 1.0,
             "lru_meta": {},
+            "theme_tag": "",
+            "wave_id": "",
+            "vault_clip_ids": [],
+            "vault_theme_tags": [],
         }
 
     # Rule 1: SLOT_A is 100% locked to proven 0.0s mobile real-UI!
@@ -1102,6 +1106,7 @@ def check_flow_character_eligibility(
     # Collect up to 5 distinct verified silent clips for 5-Act Full-Flow Short-Drama (`slot_b_flow_drama`)
     # Prefer clips sharing the exact same `art_style` as the anchor clip to prevent claymation/live-action mixing!
     drama_clip_paths: List[Path] = [chosen_path]
+    drama_clip_metas: List[Dict[str, Any]] = [chosen]
     chosen_id = str(chosen.get("clip_id") or chosen_path.name)
     anchor_style = str(chosen.get("art_style") or "").strip().lower()
     ordered_cands = sorted(
@@ -1130,6 +1135,30 @@ def check_flow_character_eligibility(
                 continue
         if cp.exists() and cp.stat().st_size >= 20_000 and cp not in drama_clip_paths:
             drama_clip_paths.append(cp)
+            drama_clip_metas.append(cand)
+
+    # Passthrough Vault attribution metadata (`theme_tag`, `wave_id`, `vault_clip_ids`, `vault_theme_tags`)
+    # for 48h/7d closed-loop performance scoring (strictly additive; 0 impact on 7 shields or SLOT_A!)
+    manifest_theme = str(manifest.get("theme_tag") or manifest.get("theme") or "").strip()
+    manifest_wave = str(manifest.get("wave_id") or "").strip()
+    chosen_theme = str(chosen.get("theme_tag") or chosen.get("theme") or manifest_theme).strip()
+    chosen_wave = str(chosen.get("wave_id") or manifest_wave).strip()
+
+    vault_clip_ids: List[str] = []
+    vault_theme_tags: List[str] = []
+    for cm in drama_clip_metas:
+        cid_s = str(cm.get("clip_id") or "").strip()
+        if cid_s and cid_s not in vault_clip_ids:
+            vault_clip_ids.append(cid_s)
+        for raw_t in (
+            [cm.get("theme_tag"), cm.get("theme")]
+            + (cm.get("theme_tags") if isinstance(cm.get("theme_tags"), list) else [])
+        ):
+            ts = str(raw_t or "").strip()
+            if ts and ts not in vault_theme_tags:
+                vault_theme_tags.append(ts)
+    if manifest_theme and manifest_theme not in vault_theme_tags:
+        vault_theme_tags.append(manifest_theme)
 
     return {
         "eligible": True,
@@ -1143,6 +1172,10 @@ def check_flow_character_eligibility(
         "zoom_factor": compute_episode_micro_zoom(episode_key),
         "lru_meta": lru_meta,
         "asset_source": "r2_hydrated" if hydrated_from_r2 else "local_vault",
+        "theme_tag": chosen_theme,
+        "wave_id": chosen_wave,
+        "vault_clip_ids": vault_clip_ids,
+        "vault_theme_tags": vault_theme_tags,
     }
 
 

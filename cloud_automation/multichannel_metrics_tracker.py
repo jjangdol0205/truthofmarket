@@ -1367,6 +1367,259 @@ def ingest_metrics_to_d1(
     }
 
 
+def _load_promo_history_uploads(hq_root: Path = HQ_ROOT) -> List[Dict[str, Any]]:
+    """Loads & deduplicates upload records from `1사업부/data/promo_history.json` and `data/promo_history.json`."""
+    uploads: List[Dict[str, Any]] = []
+    seen: set[Tuple[str, str, str, str, str]] = set()
+    for p in (hq_root / "1사업부" / "data" / "promo_history.json", hq_root / "data" / "promo_history.json"):
+        data = _safe_read_json(p, {})
+        for u in data.get("uploads") or []:
+            if not isinstance(u, dict):
+                continue
+            key = (
+                str(u.get("yt_video_id") or ""),
+                str(u.get("ig_media_id") or ""),
+                str(u.get("date") or ""),
+                str(u.get("div") or u.get("division") or "").upper(),
+                str(u.get("slot") or u.get("slot_id") or ""),
+            )
+            if key not in seen:
+                seen.add(key)
+                uploads.append(u)
+    return uploads
+
+
+def _load_vault_clip_theme_lookup(hq_root: Path = HQ_ROOT) -> Dict[str, Tuple[str, str]]:
+    """Optional clip_id -> (theme_tag, wave_id) lookup from local `flow_vault_manifest.json` if present."""
+    out: Dict[str, Tuple[str, str]] = {}
+    for p in (
+        hq_root / "data" / "flow_vault_manifest.json",
+        hq_root / "1사업부" / "data" / "flow_vault_manifest.json",
+    ):
+        man = _safe_read_json(p, {})
+        if not isinstance(man, dict):
+            continue
+        man_wave = str(man.get("wave_id") or "").strip()
+        clips = man.get("clips") if isinstance(man.get("clips"), list) else []
+        if not clips and isinstance(man.get("divisions"), dict):
+            for d_obj in man["divisions"].values():
+                if isinstance(d_obj, dict) and isinstance(d_obj.get("clips"), list):
+                    clips.extend(d_obj["clips"])
+        for c in clips:
+            if not isinstance(c, dict):
+                continue
+            cid = str(c.get("clip_id") or "").strip()
+            ttag = str(c.get("theme_tag") or c.get("theme") or "").strip()
+            wid = str(c.get("wave_id") or man_wave).strip()
+            if cid and (ttag or wid):
+                out[cid] = (ttag, wid)
+    return out
+
+
+def compute_flow_vault_theme_scores(
+    uploads: List[Dict[str, Any]],
+    all_items: List[Dict[str, Any]],
+    now_utc: dt.datetime,
+    updated_at_kst: str,
+    clip_theme_lookup: Optional[Dict[str, Tuple[str, str]]] = None,
+) -> Dict[str, Any]:
+    """
+    Component 3 (Flow 24,990 Credit Vault Closed-Loop Attribution):
+    Matches `promo_history.json` episodes carrying `vault_clip_ids` / `vault_theme_tags`
+    with live YouTube, Instagram, and D1 `/go/` metrics to score each `<theme_tag>` over 48h/7d.
+
+    Verdict & Weight Rules:
+      - Requires 48h+ matured episodes (`age_hours >= 48.0`); immature (< 48h) -> `OBSERVING` (`weight: 1.0`).
+      - `DEMOTED_035X` (`weight: 0.35`, excluded from next wave):
+        >= 3 consecutive most-recent 48h+ matured episodes ALL have `views < 0.5 * channel_median_14d`
+        (when `channel_median_14d >= 10.0`).
+      - `PROMOTED_CHAMPION` (`weight: 2.0`):
+        48h+ matured `median_ratio >= 1.5` (`avg_views >= 15`) OR
+        Anti-Goodhart composite (`0.40 views + 0.25 engagement + 0.35 /go/`) `>= 1.5`
+        (with `go_clicks >= 2` or `engagement >= 3`).
+      - Otherwise -> `OBSERVING` (`weight: 1.0`).
+    """
+    lookup = clip_theme_lookup or {}
+    yt_by_id: Dict[str, Dict[str, Any]] = {}
+    ig_by_id: Dict[str, Dict[str, Any]] = {}
+    div_yt_medians: Dict[str, float] = {}
+    for it in all_items:
+        plat = str(it.get("platform") or "").lower()
+        pid = str(it.get("post_id") or "").strip()
+        div_c = str(it.get("div_code") or "").upper()
+        if plat == "youtube" and pid:
+            yt_by_id[pid] = it
+            med = float(it.get("channel_median_14d", 0.0) or 0.0)
+            if med > 0 and div_c:
+                div_yt_medians[div_c] = med
+        elif plat == "instagram" and pid:
+            ig_by_id[pid] = it
+
+    # Group matched episodes by theme_tag
+    theme_buckets: Dict[str, Dict[str, Any]] = {}
+    for u in uploads:
+        if not isinstance(u, dict):
+            continue
+        raw_cids = u.get("vault_clip_ids") if isinstance(u.get("vault_clip_ids"), list) else []
+        clip_ids: List[str] = [str(c).strip() for c in raw_cids if str(c or "").strip()]
+        for legacy_k in ("flow_clip_id", "flow_character_clip_id"):
+            lv = str(u.get(legacy_k) or "").strip()
+            if lv and lv not in clip_ids:
+                clip_ids.append(lv)
+
+        raw_tags = u.get("vault_theme_tags") if isinstance(u.get("vault_theme_tags"), list) else []
+        theme_tags: List[str] = [str(t).strip() for t in raw_tags if str(t or "").strip()]
+        wave_id = str(u.get("vault_wave_id") or "").strip()
+
+        # Enrich theme_tags / wave_id from manifest lookup when clip_ids exist
+        for cid in clip_ids:
+            if cid in lookup:
+                lt, lw = lookup[cid]
+                if lt and lt not in theme_tags:
+                    theme_tags.append(lt)
+                if lw and not wave_id:
+                    wave_id = lw
+
+        if not theme_tags:
+            continue
+
+        yt_id = str(u.get("yt_video_id") or "").strip()
+        ig_id = str(u.get("ig_media_id") or "").strip()
+        yt_row = yt_by_id.get(yt_id) if yt_id else None
+        ig_row = ig_by_id.get(ig_id) if ig_id else None
+        if yt_row is None and ig_row is None:
+            continue
+
+        div_u = str(
+            u.get("div")
+            or u.get("division")
+            or (yt_row or ig_row or {}).get("div_code")
+            or ""
+        ).upper()
+
+        views = int((yt_row or {}).get("views", 0) or 0) + int((ig_row or {}).get("views", 0) or 0)
+        engagement = (
+            int((yt_row or {}).get("likes", 0) or 0)
+            + int((yt_row or {}).get("comments", 0) or 0)
+            + int((ig_row or {}).get("likes", 0) or 0)
+            + int((ig_row or {}).get("comments", 0) or 0)
+            + int((ig_row or {}).get("saves", 0) or 0)
+            + int((ig_row or {}).get("shares", 0) or 0)
+        )
+        go_clicks = int((yt_row or {}).get("go_clicks", 0) or 0) + int((ig_row or {}).get("go_clicks", 0) or 0)
+
+        ch_med = float((yt_row or {}).get("channel_median_14d", 0.0) or 0.0)
+        if ch_med <= 0.0:
+            ch_med = float((ig_row or {}).get("channel_median_14d", 0.0) or div_yt_medians.get(div_u, 0.0) or 0.0)
+
+        pub_at = str((yt_row or {}).get("published_at") or (ig_row or {}).get("published_at") or "")
+        if yt_row is not None and "age_hours" in yt_row:
+            age_h = float(yt_row["age_hours"])
+        elif ig_row is not None and "age_hours" in ig_row:
+            age_h = float(ig_row["age_hours"])
+        elif pub_at:
+            age_h, _ = compute_age_hours_and_bucket(pub_at, now_utc)
+        else:
+            d_str = str(u.get("date") or "").strip()
+            age_h, _ = compute_age_hours_and_bucket(f"{d_str}T00:00:00Z" if d_str else "", now_utc)
+
+        ep_rec = {
+            "division": div_u,
+            "published_at": pub_at or str(u.get("date") or ""),
+            "age_hours": round(age_h, 2),
+            "matured_48h": age_h >= 48.0,
+            "within_7d": age_h <= 168.0,
+            "views": views,
+            "engagement": engagement,
+            "go_clicks": go_clicks,
+            "channel_median": ch_med,
+            "ratio": (views / ch_med) if ch_med > 0.0 else 0.0,
+            "clip_ids": clip_ids,
+            "wave_id": wave_id,
+        }
+
+        for ttag in theme_tags:
+            b = theme_buckets.setdefault(ttag, {"division": div_u, "episodes": [], "clip_ids": [], "wave_ids": []})
+            if div_u and not b["division"]:
+                b["division"] = div_u
+            b["episodes"].append(ep_rec)
+            for cid in clip_ids:
+                if cid not in b["clip_ids"]:
+                    b["clip_ids"].append(cid)
+            if wave_id and wave_id not in b["wave_ids"]:
+                b["wave_ids"].append(wave_id)
+
+    themes_out: Dict[str, Dict[str, Any]] = {}
+    for ttag in sorted(theme_buckets.keys()):
+        b = theme_buckets[ttag]
+        eps: List[Dict[str, Any]] = b["episodes"]
+        eps.sort(key=lambda x: str(x.get("published_at") or ""), reverse=True)
+        matured = [e for e in eps if e["matured_48h"]]
+        eval_pool = matured if matured else eps
+
+        avg_views = round(sum(e["views"] for e in eval_pool) / max(1, len(eval_pool)), 2)
+        ratios = [e["ratio"] for e in eval_pool if e["channel_median"] > 0.0]
+        median_ratio = round(sum(ratios) / len(ratios), 3) if ratios else 0.0
+        tot_go = sum(e["go_clicks"] for e in eps)
+        tot_eng = sum(e["engagement"] for e in eps)
+        tot_views_eval = sum(e["views"] for e in eval_pool)
+        eng_rate = (sum(e["engagement"] for e in eval_pool) / max(1, tot_views_eval)) if tot_views_eval > 0 else 0.0
+
+        # Anti-Goodhart 40/25/35 Composite Score (`0.40 views + 0.25 engagement + 0.35 /go/`)
+        views_norm = min(3.0, median_ratio)
+        eng_norm = min(3.0, eng_rate / 0.03)
+        go_per_ep = sum(e["go_clicks"] for e in eval_pool) / max(1, len(eval_pool))
+        go_norm = min(3.0, go_per_ep / 1.0)
+        composite = round(0.40 * views_norm + 0.25 * eng_norm + 0.35 * go_norm, 3)
+
+        verdict = "OBSERVING"
+        weight = 1.0
+        if matured:
+            if len(matured) >= 3 and all(
+                e["channel_median"] >= 10.0 and e["views"] < (0.5 * e["channel_median"]) for e in matured[:3]
+            ):
+                verdict = "DEMOTED_035X"
+                weight = 0.35
+            elif (median_ratio >= 1.5 and avg_views >= 15.0) or (
+                composite >= 1.5 and (tot_go >= 2 or tot_eng >= 3)
+            ):
+                verdict = "PROMOTED_CHAMPION"
+                weight = 2.0
+
+        themes_out[ttag] = {
+            "division": b["division"],
+            "episodes": len(eps),
+            "matured_48h_episodes": len(matured),
+            "avg_views": avg_views,
+            "median_ratio": median_ratio,
+            "go_clicks": tot_go,
+            "engagement_total": tot_eng,
+            "composite_score": composite,
+            "verdict": verdict,
+            "weight": weight,
+            "clip_ids": b["clip_ids"],
+            "wave_ids": b["wave_ids"],
+        }
+
+    return {
+        "schema_version": "flow-vault-theme-scores-v1",
+        "updated_at_kst": updated_at_kst,
+        "scoring_formula": "0.40*views_ratio + 0.25*engagement_norm + 0.35*go_clicks_norm (48h+ matured)",
+        "themes": themes_out,
+    }
+
+
+def _write_flow_vault_theme_scores(hq_root: Path, div1_root: Path, payload: Dict[str, Any]) -> None:
+    targets = [hq_root / "data" / "flow_vault_theme_scores.json"]
+    if div1_root.exists() and div1_root != hq_root:
+        targets.append(div1_root / "data" / "flow_vault_theme_scores.json")
+    for tp in targets:
+        try:
+            _atomic_write_json(tp, payload)
+        except Exception:
+            pass
+
+
 def _sync_verdicts_to_playbook(
     hq_root: Path,
     div1_root: Path,
@@ -1474,6 +1727,17 @@ def run_multichannel_metrics_tracker(
     all_items = yt_items + ig_items + bsky_items + x_items + pin_items
     promoted, demoted, horizontal_queue = apply_48h_promotion_and_demotion_rules(all_items)
 
+    # Component 3: 48h/7d Flow Vault Theme Attribution (`vault_clip_ids` -> `data/flow_vault_theme_scores.json`)
+    promo_uploads = _load_promo_history_uploads(hq_root)
+    clip_theme_lookup = _load_vault_clip_theme_lookup(hq_root)
+    vault_theme_scores = compute_flow_vault_theme_scores(
+        promo_uploads,
+        all_items,
+        now_utc=now_utc,
+        updated_at_kst=checked_at_kst,
+        clip_theme_lookup=clip_theme_lookup,
+    )
+
     d1_ingest_res = (
         {"ok": False, "skipped": "dry_run"}
         if dry_run
@@ -1579,6 +1843,11 @@ def run_multichannel_metrics_tracker(
         "promoted_champions": promoted,
         "demoted_tags": demoted,
         "horizontal_rollout_queue": horizontal_queue,
+        "flow_vault_theme_scores_summary": {
+            "themes_count": len(vault_theme_scores.get("themes") or {}),
+            "promoted": [k for k, v in (vault_theme_scores.get("themes") or {}).items() if v.get("verdict") == "PROMOTED_CHAMPION"],
+            "demoted": [k for k, v in (vault_theme_scores.get("themes") or {}).items() if v.get("verdict") == "DEMOTED_035X"],
+        },
         "d1_ingest": d1_ingest_res,
         "items": [{k: v for k, v in it.items() if k != "age_hours"} for it in all_items],
     }
@@ -1590,6 +1859,7 @@ def run_multichannel_metrics_tracker(
                 _atomic_write_json(div1_root / "data" / "promo_post_metrics.json", report)
             except Exception:
                 pass
+        _write_flow_vault_theme_scores(hq_root, div1_root, vault_theme_scores)
         _sync_verdicts_to_playbook(hq_root, div1_root, promoted, demoted, horizontal_queue, checked_at_kst)
 
     return report
