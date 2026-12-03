@@ -54,3 +54,5 @@ cf_dist/
 flow_shorts_studio/
 *.zip
 *.mp4
+
+*backup_codes*
