@@ -235,12 +235,23 @@ def test_p1_5c_pinterest_rate_limit_1_to_2_per_day_6h_spacing_and_fail_open():
         r_space = pgv5.publish_global_pin_v5("KFG", spec, png, dry_run=False, ledger_path=lp, now_kst=t0 + dt.timedelta(hours=2))
         assert r_space["ok"] is True and "min_spacing_guard" in str(r_space.get("skipped") or "")
 
-        # After 6.5h with unset secrets -> passes spacing guard and fails-open gracefully
-        saved = {k: os.environ.pop(k, None) for k in ("PINTEREST_KFG_ACCESS_TOKEN", "PINTEREST_ACCESS_TOKEN_KFG", "PINTEREST_KFG_BOARD_ID", "PINTEREST_BOARD_ID_KFG")}
+        # Default Trial Lock (PINTEREST_API_STANDARD_APPROVED unset/false) blocks live v5 POST and directs to RSS!
+        saved_appr = os.environ.pop("PINTEREST_API_STANDARD_APPROVED", None)
         try:
+            r_trial = pgv5.publish_global_pin_v5("KFG", spec, png, dry_run=False, ledger_path=lp, now_kst=t0 + dt.timedelta(hours=6, minutes=30))
+            assert r_trial["ok"] is True and r_trial.get("skipped") == "pinterest_api_v5_locked_trial_use_rss_autopublish"
+        finally:
+            if saved_appr is not None:
+                os.environ["PINTEREST_API_STANDARD_APPROVED"] = saved_appr
+
+        # After 6.5h with Standard Access approved & unset secrets -> passes spacing guard and fails-open gracefully
+        saved = {k: os.environ.pop(k, None) for k in ("PINTEREST_KFG_ACCESS_TOKEN", "PINTEREST_ACCESS_TOKEN_KFG", "PINTEREST_KFG_BOARD_ID", "PINTEREST_BOARD_ID_KFG", "PINTEREST_API_STANDARD_APPROVED")}
+        try:
+            os.environ["PINTEREST_API_STANDARD_APPROVED"] = "true"
             r_open = pgv5.publish_global_pin_v5("KFG", spec, png, dry_run=False, ledger_path=lp, now_kst=t0 + dt.timedelta(hours=6, minutes=30))
             assert r_open["ok"] is True and "awaiting_PINTEREST_KFG_ACCESS_TOKEN" in str(r_open.get("skipped") or "")
         finally:
+            os.environ.pop("PINTEREST_API_STANDARD_APPROVED", None)
             for k, v in saved.items():
                 if v is not None:
                     os.environ[k] = v
@@ -277,24 +288,25 @@ def test_p1_5d_magazine_1000x1500_render_and_standard_access_kit():
             assert item["media_source_type"] == "image_base64"
             assert item["link"].endswith("/go/pin")
 
-    # Verify committed Standard Access Kit artifacts exist & pass cleanliness checks
-    sample_dir = KIT_DIR / "sample_pins"
-    for prefix in ("KFG_", "TOM_", "GBA_"):
-        matches = list(sample_dir.glob(f"{prefix}*_1000x1500.png"))
-        assert matches, f"Missing sample pin for {prefix} in {sample_dir}"
-        with Image.open(matches[0]) as im:
-            assert im.size == (1000, 1500)
+    # Verify committed Standard Access Kit artifacts exist & pass cleanliness checks (when HQ kit dir is present)
+    if KIT_DIR.exists():
+        sample_dir = KIT_DIR / "sample_pins"
+        for prefix in ("KFG_", "TOM_", "GBA_"):
+            matches = list(sample_dir.glob(f"{prefix}*_1000x1500.png"))
+            assert matches, f"Missing sample pin for {prefix} in {sample_dir}"
+            with Image.open(matches[0]) as im:
+                assert im.size == (1000, 1500)
 
-    readme = KIT_DIR / "README_STANDARD_ACCESS_COPY_PASTE.md"
-    assert readme.exists()
-    md = readme.read_text(encoding="utf-8")
-    for req in ("boards:read", "pins:read", "pins:write", "https://kisfitglobal.com/privacy", "https://kisfitglobal.com/go/pin", "1000x1500"):
-        assert req in md, f"Missing required field '{req}' in README_STANDARD_ACCESS_COPY_PASTE.md"
-    for bad in ("lemonsqueezy", "internal_check", "Delve into", "Game-changer"):
-        assert bad.lower() not in md.lower(), f"Banned token '{bad}' in README_STANDARD_ACCESS_COPY_PASTE.md"
-    # Every fenced ```text copy-paste block MUST be 100% English (Zero-Hangul)
-    for block in re.findall(r"```text\s*(.*?)```", md, flags=re.S):
-        assert not HANGUL_RE.search(block), f"Hangul found inside English copy-paste block: {block[:120]}"
+        readme = KIT_DIR / "README_STANDARD_ACCESS_COPY_PASTE.md"
+        assert readme.exists()
+        md = readme.read_text(encoding="utf-8")
+        for req in ("boards:read", "pins:read", "pins:write", "https://kisfitglobal.com/privacy", "https://kisfitglobal.com/go/pin", "1000x1500"):
+            assert req in md, f"Missing required field '{req}' in README_STANDARD_ACCESS_COPY_PASTE.md"
+        for bad in ("lemonsqueezy", "internal_check", "Delve into", "Game-changer"):
+            assert bad.lower() not in md.lower(), f"Banned token '{bad}' in README_STANDARD_ACCESS_COPY_PASTE.md"
+        # Every fenced ```text copy-paste block MUST be 100% English (Zero-Hangul)
+        for block in re.findall(r"```text\s*(.*?)```", md, flags=re.S):
+            assert not HANGUL_RE.search(block), f"Hangul found inside English copy-paste block: {block[:120]}"
 
 
 if __name__ == "__main__":

@@ -180,6 +180,7 @@ jobs:
           IG_USER_ID_HERO: ${{ secrets.IG_USER_ID_HERO }}
           IG_ACCESS_TOKEN_KFK: ${{ secrets.IG_ACCESS_TOKEN_KFK }}
           IG_USER_ID_KFK: ${{ secrets.IG_USER_ID_KFK }}
+          PINTEREST_API_STANDARD_APPROVED: ${{ vars.PINTEREST_API_STANDARD_APPROVED || 'false' }}
           PINTEREST_GLOBAL_APP_ID: ${{ secrets.PINTEREST_GLOBAL_APP_ID }}
           PINTEREST_KFG_ACCESS_TOKEN: ${{ secrets.PINTEREST_KFG_ACCESS_TOKEN || secrets.PINTEREST_ACCESS_TOKEN_KFG }}
           PINTEREST_KFG_BOARD_ID: ${{ secrets.PINTEREST_KFG_BOARD_ID || secrets.PINTEREST_BOARD_ID_KFG }}
@@ -238,11 +239,14 @@ jobs:
             fi
           fi
 
-          # 3. Global 1/2/3 ONLY Pinterest v5 + Bluesky/X: decoupled from brittle single-cron check!
-          #    Both publishers enforce per-day ledger idempotency, so cron drift NEVER skips them.
+          # 3. Global 1/2/3 ONLY Pinterest RSS Daily Hook + Trial-Locked v5 (Bluesky 2x Card/Reply & X No-Link run on
+          #    exact local golden hours in social-bsky-x-golden.yml; manual written_promo mode can still trigger it).
           if [ "$SCHED" = "17 22 * * *" ] || [ "$SCHED" = "12 23 * * *" ] || [ "$SCHED" = "23 10 * * *" ] || [ "$MODE" = "written_promo" ] || [ "$MODE" = "daily" ]; then
+            [ -f scripts/build_pinterest_rss_feeds.py ] && python -u -X utf8 scripts/build_pinterest_rss_feeds.py --append-daily || true
             python -u -X utf8 cloud_automation/pinterest_global_v5_publisher.py --divs KFG,TOM,GBA || FAIL_CNT=$((FAIL_CNT+1))
-            python -u -X utf8 cloud_automation/bluesky_x_official_publisher.py || FAIL_CNT=$((FAIL_CNT+1))
+            if [ "$MODE" = "written_promo" ]; then
+              python -u -X utf8 cloud_automation/bluesky_x_official_publisher.py || FAIL_CNT=$((FAIL_CNT+1))
+            fi
           fi
 
           echo "written_promo_failures=${FAIL_CNT}"

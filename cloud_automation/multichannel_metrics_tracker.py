@@ -69,17 +69,39 @@ else:
 
 DIVISIONS: Tuple[str, ...] = ("TOM", "KFG", "GBA", "HERO", "KFK")
 GLOBAL_BSKY_DIVS: Tuple[str, ...] = ("TOM", "KFG", "GBA")
-USER_AGENT = "DreamCompany-MultichannelMetricsTracker/1.0 (+https://truthofmarket.com)"
+GLOBAL_SOCIAL_DIVS: Tuple[str, ...] = ("TOM", "KFG", "GBA")
+USER_AGENT = "DreamCompany-MultichannelMetricsTracker/2.0 (+https://truthofmarket.com)"
 
 D1_INGEST_URL = "https://api.truthofmarket.com/api/admin/promo-post-metrics-ingest"
 D1_SUMMARY_URL = "https://api.truthofmarket.com/api/admin/promo-post-metrics-summary"
 D1_GO_SUMMARY_URL = "https://api.truthofmarket.com/api/admin/go-summary?days=14"
+D1_TOKEN_VAULT_BASE = "https://api.truthofmarket.com/api/admin/oauth-tokens"
+X_API_V2_TWEETS_URL = "https://api.x.com/2/tweets"
+X_API_V2_OAUTH2_TOKEN_URL = "https://api.x.com/2/oauth2/token"
+
+PINTEREST_RSS_FEEDS: Dict[str, str] = {
+    "KFG": "https://kisfitglobal.com/pinterest-rss.xml",
+    "TOM": "https://truthofmarket.com/pinterest-rss.xml",
+    "GBA": "https://getbreakai.com/jp/pinterest-rss.xml",
+}
 
 DEFAULT_BSKY_ACTORS: Dict[str, str] = {
     "TOM": "did:plc:qzzvybbcdhui4dvtafrb4ibe",
     "KFG": "did:plc:myf3zgmkoe4yxdzwi6sathb5",
     "GBA": "did:plc:hzcmv5sidoxqd6tyicfx5tzr",
 }
+
+
+def is_x_morning_batch_window(now_kst: dt.datetime, force_x_read: bool = False) -> bool:
+    """
+    STEP 2.3 X Read Credit Guard ($0.005/read protection):
+    Allow X API v2 batched read ONLY once/day in the 07:00 KST morning window (06:00~09:59 KST)
+    unless explicitly overridden with `--force-x-read`. Evening 19:00 KST runs make ZERO X API calls.
+    """
+    if force_x_read:
+        return True
+    kst_dt = now_kst.astimezone(KST) if now_kst.tzinfo is not None else now_kst.replace(tzinfo=KST)
+    return 6 <= kst_dt.hour <= 9
 
 
 def _atomic_write_json(path: Path, payload: Dict[str, Any]) -> None:
@@ -584,6 +606,66 @@ def _resolve_our_bsky_actors(hq_root: Path, env_map: Dict[str, str]) -> Dict[str
     return actors
 
 
+def _load_social_publish_ledger_maps(hq_root: Path) -> Tuple[Dict[str, Dict[str, Any]], set[str], Dict[str, List[Dict[str, Any]]]]:
+    """
+    Loads `social_bsky_x_publish_ledger.json` into:
+      1. `bsky_by_key`: lookup by `post_uri` or `rkey` for Card vs Reply track attribution
+      2. `bsky_self_reply_uris`: URIs of Track B self-replies so they aren't double-counted as main posts
+      3. `x_tweets_by_div`: recent published X tweet records per global division (TOM/KFG/GBA)
+    """
+    bsky_by_key: Dict[str, Dict[str, Any]] = {}
+    bsky_self_reply_uris: set[str] = set()
+    x_tweets_by_div: Dict[str, List[Dict[str, Any]]] = {d: [] for d in GLOBAL_SOCIAL_DIVS}
+    seen_x_ids: set[str] = set()
+    for p in (
+        hq_root / "1사업부" / "data" / "social_bsky_x_publish_ledger.json",
+        hq_root / "data" / "social_bsky_x_publish_ledger.json",
+    ):
+        led = _safe_read_json(p, {})
+        for rec in led.get("posts") or []:
+            if not isinstance(rec, dict):
+                continue
+            plat = str(rec.get("platform") or "").lower()
+            div = str(rec.get("division") or "").upper()
+            if plat == "bsky":
+                uri = str(rec.get("post_uri") or "").strip()
+                if uri:
+                    bsky_by_key[uri] = rec
+                    bsky_by_key[uri.rsplit("/", 1)[-1]] = rec
+                rep_uri = str(rec.get("reply_post_uri") or "").strip()
+                if rep_uri:
+                    bsky_self_reply_uris.add(rep_uri)
+                    bsky_self_reply_uris.add(rep_uri.rsplit("/", 1)[-1])
+            elif plat == "x" and div in GLOBAL_SOCIAL_DIVS:
+                tid = str(rec.get("tweet_id") or "").strip()
+                if tid and re.fullmatch(r"\d+", tid) and tid not in seen_x_ids:
+                    seen_x_ids.add(tid)
+                    x_tweets_by_div[div].append(rec)
+    return bsky_by_key, bsky_self_reply_uris, x_tweets_by_div
+
+
+def _classify_bsky_post_track(
+    uri: str,
+    rkey: str,
+    post: Dict[str, Any],
+    rec: Dict[str, Any],
+    ledger_entry: Optional[Dict[str, Any]],
+) -> Tuple[str, str, str, str, str]:
+    """Returns `(track, format_tag, go_slug, slot_role, experiment_tag)` for Card vs Reply A/B."""
+    if isinstance(ledger_entry, dict):
+        tr = str(ledger_entry.get("bsky_track") or "").strip().lower()
+        if tr == "reply":
+            return "reply", "bsky-reply", "/go/bsky-reply", "challenger", "bsky_ab_reply"
+        if tr == "card":
+            return "card", "bsky-card", "/go/bsky-card", "champion", "bsky_ab_card"
+    embed_type = str(((post.get("embed") or {}).get("$type") or (rec.get("embed") or {}).get("$type") or "")).lower()
+    if "embed.external" in embed_type:
+        return "card", "bsky-card", "/go/bsky-card", "champion", "bsky_ab_card"
+    if "embed.images" in embed_type:
+        return "reply", "bsky-reply", "/go/bsky-reply", "challenger", "bsky_ab_reply"
+    return "legacy", "bsky-post", "/go/bsky", "champion", ""
+
+
 def collect_bluesky_public_metrics(
     hq_root: Path,
     env_map: Dict[str, str],
@@ -592,13 +674,14 @@ def collect_bluesky_public_metrics(
     offline: bool = False,
     urlopen_fn: Callable[..., Any] = urllib.request.urlopen,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
-    """Free Public Bluesky API (`public.api.bsky.app`, `$0`, zero auth required)."""
+    """Free Public Bluesky API (`public.api.bsky.app`, `$0`, zero auth required) with Card vs Reply A/B split."""
     items: List[Dict[str, Any]] = []
     status_by_div: Dict[str, Any] = {}
     if offline:
         return items, {d: {"status": "offline_skipped"} for d in DIVISIONS}
 
     actors = _resolve_our_bsky_actors(hq_root, env_map)
+    bsky_ledger_map, self_reply_uris, _ = _load_social_publish_ledger_maps(hq_root)
     for div in DIVISIONS:
         if div not in GLOBAL_BSKY_DIVS:
             status_by_div[div] = {"status": "skipped_korean_div_out_of_scope"}
@@ -607,67 +690,428 @@ def collect_bluesky_public_metrics(
         if not actor:
             status_by_div[div] = {"status": "skipped_unconfigured_handle"}
             continue
-        url = f"https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor={urllib.parse.quote(actor)}&limit=15"
+        url = f"https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor={urllib.parse.quote(actor)}&limit=25"
         try:
             with urlopen_fn(urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"}), timeout=10) as r:
                 feed = json.loads(r.read().decode("utf-8", errors="replace")).get("feed") or []
             div_rows: List[Dict[str, Any]] = []
+            by_track_rows: Dict[str, List[Dict[str, Any]]] = {"card": [], "reply": [], "legacy": []}
             for entry in feed:
+                if entry.get("reason"):
+                    continue  # Skip reposts of external authors
                 post = entry.get("post") or {}
                 uri = str(post.get("uri") or "")
                 rec = post.get("record") or {}
-                txt = str(rec.get("text") or "").strip()
                 if not uri:
                     continue
                 rkey = uri.rsplit("/", 1)[-1]
+                # Skip Track B self-replies so Card vs Reply tracks compare 1:1 top-level posts cleanly
+                if uri in self_reply_uris or rkey in self_reply_uris or rec.get("reply"):
+                    continue
+                txt = str(rec.get("text") or "").strip()
                 pub_at = str(rec.get("createdAt") or post.get("indexedAt") or "")
                 age_h, age_bucket = compute_age_hours_and_bucket(pub_at, now_utc)
                 likes = int(post.get("likeCount", 0) or 0)
                 reposts = int(post.get("repostCount", 0) or 0)
                 replies = int(post.get("replyCount", 0) or 0)
                 quotes = int(post.get("quoteCount", 0) or 0)
-                div_rows.append(
-                    {
-                        "div_code": div,
-                        "platform": "bluesky",
-                        "post_id": rkey,
-                        "title": (txt.splitlines()[0] if txt else "Bluesky post")[:180],
-                        "format_tag": "bsky-post",
-                        "slot_role": "champion",
-                        "experiment_tag": "",
-                        "published_at": pub_at,
-                        "age_hours": age_h,
-                        "age_bucket": age_bucket,
-                        "views": 0,  # Bluesky public API does not expose impression counts
-                        "views_delta": 0,
-                        "likes": likes,
-                        "comments": replies,
-                        "saves": 0,
-                        "shares": reposts + quotes,
-                        "reach": 0,
-                        "engaged_views": None,
-                        "avg_view_pct": None,
-                        "go_slug": "/go/bsky",
-                        "go_clicks": 0,
-                        "channel_median_14d": 0.0,
-                        "status_verdict": "OBSERVING",
-                    }
-                )
-            bsky_clk = int(go_clicks_by_div_slug.get((div, "bsky"), 0) or 0)
-            if bsky_clk > 0 and div_rows:
-                div_rows[0]["go_clicks"] = bsky_clk
+                led_ent = bsky_ledger_map.get(uri) or bsky_ledger_map.get(rkey)
+                track, fmt_tag, go_slug, slot_role, exp_tag = _classify_bsky_post_track(uri, rkey, post, rec, led_ent)
+                row_obj = {
+                    "div_code": div,
+                    "platform": "bluesky",
+                    "post_id": rkey,
+                    "title": (txt.splitlines()[0] if txt else "Bluesky post")[:180],
+                    "format_tag": fmt_tag,
+                    "slot_role": slot_role,
+                    "experiment_tag": exp_tag,
+                    "published_at": pub_at,
+                    "age_hours": age_h,
+                    "age_bucket": age_bucket,
+                    "views": 0,  # Bluesky public API does not expose impression counts
+                    "views_delta": 0,
+                    "likes": likes,
+                    "comments": replies,
+                    "saves": 0,
+                    "shares": reposts + quotes,
+                    "reach": 0,
+                    "engaged_views": None,
+                    "avg_view_pct": None,
+                    "go_slug": go_slug,
+                    "go_clicks": 0,
+                    "channel_median_14d": 0.0,
+                    "status_verdict": "OBSERVING",
+                }
+                div_rows.append(row_obj)
+                by_track_rows[track].append(row_obj)
+
+            # Attribute D1 /go/bsky-card, /go/bsky-reply, and /go/bsky clicks cleanly (zero double-counting!)
+            card_clk = int(go_clicks_by_div_slug.get((div, "bsky-card"), 0) or 0)
+            reply_clk = int(go_clicks_by_div_slug.get((div, "bsky-reply"), 0) or 0)
+            legacy_clk = int(go_clicks_by_div_slug.get((div, "bsky"), 0) or 0)
+            if card_clk > 0 and by_track_rows["card"]:
+                by_track_rows["card"][0]["go_clicks"] = card_clk
+            if reply_clk > 0 and by_track_rows["reply"]:
+                by_track_rows["reply"][0]["go_clicks"] = reply_clk
+            if legacy_clk > 0:
+                if by_track_rows["legacy"]:
+                    by_track_rows["legacy"][0]["go_clicks"] = legacy_clk
+                elif div_rows:
+                    div_rows[0]["go_clicks"] = int(div_rows[0]["go_clicks"]) + legacy_clk
+
             items.extend(div_rows)
             status_by_div[div] = {
                 "status": "ok",
                 "actor": actor,
                 "posts_sampled": len(div_rows),
+                "card_posts": len(by_track_rows["card"]),
+                "reply_posts": len(by_track_rows["reply"]),
+                "legacy_posts": len(by_track_rows["legacy"]),
                 "total_likes": sum(r["likes"] for r in div_rows),
                 "total_shares": sum(r["shares"] for r in div_rows),
                 "total_comments": sum(r["comments"] for r in div_rows),
-                "go_bsky_clicks_14d": bsky_clk,
+                "go_bsky_card_clicks_14d": card_clk,
+                "go_bsky_reply_clicks_14d": reply_clk,
+                "go_bsky_clicks_14d": legacy_clk,
             }
         except Exception as e:
             status_by_div[div] = {"status": f"skipped_error:{type(e).__name__}", "actor": actor}
+
+    return items, status_by_div
+
+
+def _resolve_x_read_bearer(
+    div: str,
+    env_map: Dict[str, str],
+    urlopen_fn: Callable[..., Any] = urllib.request.urlopen,
+) -> str:
+    """Resolve X API v2 Bearer token (app-only bearer OR OAuth2 refresh token for `div`)."""
+    app_bearer = env_map.get("X_BEARER_TOKEN", "").strip() or env_map.get(f"X_BEARER_TOKEN_{div}", "").strip()
+    if app_bearer:
+        return app_bearer
+    cid = env_map.get(f"X_OAUTH2_CLIENT_ID_{div}", "").strip()
+    csec = env_map.get(f"X_OAUTH2_CLIENT_SECRET_{div}", "").strip()
+    rtok = env_map.get(f"X_OAUTH2_REFRESH_TOKEN_{div}", "").strip()
+    if not (cid and rtok):
+        return ""
+    try:
+        import base64
+        form = urllib.parse.urlencode(
+            {"refresh_token": rtok, "grant_type": "refresh_token", "client_id": cid}
+        ).encode("utf-8")
+        headers = {"Content-Type": "application/x-www-form-urlencoded", "User-Agent": USER_AGENT}
+        if csec:
+            b64 = base64.b64encode(f"{cid}:{csec}".encode("utf-8")).decode("ascii")
+            headers["Authorization"] = f"Basic {b64}"
+        req = urllib.request.Request(X_API_V2_OAUTH2_TOKEN_URL, data=form, headers=headers, method="POST")
+        with urlopen_fn(req, timeout=12) as resp:
+            tok_json = json.loads(resp.read().decode("utf-8", errors="replace"))
+        return str(tok_json.get("access_token") or "").strip()
+    except Exception:
+        return ""
+
+
+def collect_x_metrics_guarded(
+    hq_root: Path,
+    env_map: Dict[str, str],
+    prev_views_map: Dict[Tuple[str, str, str], int],
+    go_clicks_by_div_slug: Dict[Tuple[str, str], int],
+    now_kst: dt.datetime,
+    now_utc: dt.datetime,
+    offline: bool = False,
+    force_x_read: bool = False,
+    urlopen_fn: Callable[..., Any] = urllib.request.urlopen,
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """
+    STEP 2.3 X (Twitter) Metrics Collector with Strict 07:00 KST 1x/Day Credit Guard:
+      - At 19:00 KST (outside 06:00~09:59 KST): makes ZERO X API calls (`$0` read cost),
+        records `x_read_skipped_credit_guard_1900`, and still reports free D1 `/go/x` clicks.
+      - At 07:00 KST (or `--force-x-read`): batches all recent ledger `tweet_id`s per global div
+        into a SINGLE `GET /2/tweets?ids=...&tweet.fields=public_metrics,created_at` call.
+    """
+    items: List[Dict[str, Any]] = []
+    status_by_div: Dict[str, Any] = {}
+    if offline:
+        return items, {d: {"status": "offline_skipped"} for d in DIVISIONS}
+
+    _, _, x_tweets_by_div = _load_social_publish_ledger_maps(hq_root)
+    allow_read = is_x_morning_batch_window(now_kst, force_x_read=force_x_read)
+    skip_tag = "x_read_skipped_credit_guard_1900" if now_kst.astimezone(KST).hour >= 17 else "x_read_skipped_outside_0700_window"
+
+    for div in DIVISIONS:
+        if div not in GLOBAL_SOCIAL_DIVS:
+            status_by_div[div] = {"status": "skipped_korean_div_out_of_scope"}
+            continue
+        x_clk = sum(
+            int(v or 0)
+            for (d_c, sl), v in go_clicks_by_div_slug.items()
+            if d_c == div and (sl == "x" or sl.startswith("x-"))
+        )
+        t_recs = x_tweets_by_div.get(div) or []
+        t_ids = [str(r.get("tweet_id")) for r in t_recs[-50:] if r.get("tweet_id")]
+
+        if not allow_read:
+            if x_clk > 0 or t_ids:
+                items.append(
+                    {
+                        "div_code": div,
+                        "platform": "x",
+                        "post_id": f"x_go_summary_{div.lower()}",
+                        "title": f"{div} X Bio /go/x summary ({len(t_ids)} tracked tweets)",
+                        "format_tag": "x-nolink",
+                        "slot_role": "champion",
+                        "experiment_tag": "x_nolink_0015",
+                        "published_at": now_utc.replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+                        "age_hours": 0.0,
+                        "age_bucket": "24h",
+                        "views": prev_views_map.get((div, "x", f"x_go_summary_{div.lower()}"), 0),
+                        "views_delta": 0,
+                        "likes": 0,
+                        "comments": 0,
+                        "saves": 0,
+                        "shares": 0,
+                        "reach": 0,
+                        "engaged_views": None,
+                        "avg_view_pct": None,
+                        "go_slug": "/go/x",
+                        "go_clicks": x_clk,
+                        "channel_median_14d": 0.0,
+                        "status_verdict": "OBSERVING",
+                    }
+                )
+            status_by_div[div] = {
+                "status": skip_tag,
+                "tracked_tweets": len(t_ids),
+                "api_calls_made": 0,
+                "go_x_clicks_14d": x_clk,
+            }
+            continue
+
+        if not t_ids:
+            if x_clk > 0:
+                items.append(
+                    {
+                        "div_code": div,
+                        "platform": "x",
+                        "post_id": f"x_go_summary_{div.lower()}",
+                        "title": f"{div} X Bio /go/x summary (awaiting first published tweet_id)",
+                        "format_tag": "x-nolink",
+                        "slot_role": "champion",
+                        "experiment_tag": "x_nolink_0015",
+                        "published_at": now_utc.replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+                        "age_hours": 0.0,
+                        "age_bucket": "24h",
+                        "views": 0,
+                        "views_delta": 0,
+                        "likes": 0,
+                        "comments": 0,
+                        "saves": 0,
+                        "shares": 0,
+                        "reach": 0,
+                        "engaged_views": None,
+                        "avg_view_pct": None,
+                        "go_slug": "/go/x",
+                        "go_clicks": x_clk,
+                        "channel_median_14d": 0.0,
+                        "status_verdict": "OBSERVING",
+                    }
+                )
+            status_by_div[div] = {
+                "status": "ok_no_published_tweet_ids_yet",
+                "tracked_tweets": 0,
+                "api_calls_made": 0,
+                "go_x_clicks_14d": x_clk,
+            }
+            continue
+
+        bearer = _resolve_x_read_bearer(div, env_map, urlopen_fn=urlopen_fn)
+        if not bearer:
+            if x_clk > 0:
+                items.append(
+                    {
+                        "div_code": div,
+                        "platform": "x",
+                        "post_id": f"x_go_summary_{div.lower()}",
+                        "title": f"{div} X Bio /go/x summary (awaiting read token)",
+                        "format_tag": "x-nolink",
+                        "slot_role": "champion",
+                        "experiment_tag": "x_nolink_0015",
+                        "published_at": now_utc.replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+                        "age_hours": 0.0,
+                        "age_bucket": "24h",
+                        "views": 0,
+                        "views_delta": 0,
+                        "likes": 0,
+                        "comments": 0,
+                        "saves": 0,
+                        "shares": 0,
+                        "reach": 0,
+                        "engaged_views": None,
+                        "avg_view_pct": None,
+                        "go_slug": "/go/x",
+                        "go_clicks": x_clk,
+                        "channel_median_14d": 0.0,
+                        "status_verdict": "OBSERVING",
+                    }
+                )
+            status_by_div[div] = {
+                "status": "awaiting_x_read_token",
+                "tracked_tweets": len(t_ids),
+                "api_calls_made": 0,
+                "go_x_clicks_14d": x_clk,
+            }
+            continue
+
+        # Single batched lookup for up to 100 tweet IDs (`$0.005`/read credit discipline)
+        q_url = f"{X_API_V2_TWEETS_URL}?ids={','.join(t_ids[:100])}&tweet.fields=public_metrics,created_at"
+        try:
+            req = urllib.request.Request(
+                q_url,
+                headers={"Authorization": f"Bearer {bearer}", "Accept": "application/json", "User-Agent": USER_AGENT},
+            )
+            with urlopen_fn(req, timeout=12) as resp:
+                body = json.loads(resp.read().decode("utf-8", errors="replace"))
+            data_rows = body.get("data") or []
+            div_rows: List[Dict[str, Any]] = []
+            for tw in data_rows:
+                tid = str(tw.get("id") or "")
+                if not tid:
+                    continue
+                pm = tw.get("public_metrics") or {}
+                pub_at = str(tw.get("created_at") or "")
+                age_h, age_bucket = compute_age_hours_and_bucket(pub_at, now_utc)
+                impr = int(pm.get("impression_count", 0) or 0)
+                prev_v = prev_views_map.get((div, "x", tid))
+                delta = max(0, impr - prev_v) if prev_v is not None else 0
+                div_rows.append(
+                    {
+                        "div_code": div,
+                        "platform": "x",
+                        "post_id": tid,
+                        "title": str(tw.get("text") or "X no-link post").splitlines()[0][:180],
+                        "format_tag": "x-nolink",
+                        "slot_role": "champion",
+                        "experiment_tag": "x_nolink_0015",
+                        "published_at": pub_at,
+                        "age_hours": age_h,
+                        "age_bucket": age_bucket,
+                        "views": impr,
+                        "views_delta": delta,
+                        "likes": int(pm.get("like_count", 0) or 0),
+                        "comments": int(pm.get("reply_count", 0) or 0),
+                        "saves": int(pm.get("bookmark_count", 0) or 0),
+                        "shares": int(pm.get("retweet_count", 0) or 0) + int(pm.get("quote_count", 0) or 0),
+                        "reach": impr,
+                        "engaged_views": None,
+                        "avg_view_pct": None,
+                        "go_slug": "/go/x",
+                        "go_clicks": 0,
+                        "channel_median_14d": 0.0,
+                        "status_verdict": "OBSERVING",
+                    }
+                )
+            if x_clk > 0 and div_rows:
+                max(div_rows, key=lambda x: (x["views"], x["published_at"]))["go_clicks"] = x_clk
+            items.extend(div_rows)
+            status_by_div[div] = {
+                "status": "ok",
+                "tracked_tweets": len(div_rows),
+                "api_calls_made": 1,
+                "total_impressions": sum(r["views"] for r in div_rows),
+                "total_likes": sum(r["likes"] for r in div_rows),
+                "total_bookmarks": sum(r["saves"] for r in div_rows),
+                "go_x_clicks_14d": x_clk,
+            }
+        except urllib.error.HTTPError as e:
+            status_by_div[div] = {"status": f"skipped_x_http_{e.code}", "api_calls_made": 1, "go_x_clicks_14d": x_clk}
+        except Exception as e:
+            status_by_div[div] = {"status": f"skipped_x_error:{type(e).__name__}", "api_calls_made": 1, "go_x_clicks_14d": x_clk}
+
+    return items, status_by_div
+
+
+def collect_pinterest_rss_metrics(
+    go_clicks_by_div_slug: Dict[Tuple[str, str], int],
+    now_utc: dt.datetime,
+    offline: bool = False,
+    urlopen_fn: Callable[..., Any] = urllib.request.urlopen,
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """
+    STEP 3/4 Pinterest Tracker ($0 Public RSS Item Audit + Free D1 `/go/pin*` Clicks).
+    Never calls Pinterest Trial API v5 endpoints.
+    """
+    items: List[Dict[str, Any]] = []
+    status_by_div: Dict[str, Any] = {}
+    if offline:
+        return items, {d: {"status": "offline_skipped"} for d in DIVISIONS}
+
+    now_iso = now_utc.replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    for div in DIVISIONS:
+        if div not in GLOBAL_SOCIAL_DIVS:
+            status_by_div[div] = {"status": "skipped_korean_div_out_of_scope"}
+            continue
+        rss_url = PINTEREST_RSS_FEEDS[div]
+        pin_clk = sum(
+            int(v or 0)
+            for (d_c, sl), v in go_clicks_by_div_slug.items()
+            if d_c == div and (sl == "pin" or sl.startswith("pin-"))
+        )
+        rss_items = 0
+        rss_status = "pending_web_rss_deploy"
+        http_code = 0
+        try:
+            req = urllib.request.Request(
+                rss_url,
+                headers={"User-Agent": USER_AGENT, "Accept": "application/rss+xml, application/xml, text/xml;q=0.9"},
+            )
+            with urlopen_fn(req, timeout=8) as resp:
+                http_code = int(getattr(resp, "status", 200) or 200)
+                xml_txt = resp.read().decode("utf-8", errors="replace")
+            if "<rss" in xml_txt.lower() or "<item" in xml_txt.lower():
+                rss_items = len(re.findall(r"<item\b", xml_txt, re.I))
+                rss_status = "ok"
+            else:
+                rss_status = "non_xml_response_pending_rss"
+        except urllib.error.HTTPError as e:
+            http_code = int(e.code)
+            rss_status = f"http_{e.code}_pending_web_rss_deploy"
+        except Exception as e:
+            rss_status = f"rss_fetch_error:{type(e).__name__}"
+
+        items.append(
+            {
+                "div_code": div,
+                "platform": "pinterest",
+                "post_id": f"pin_rss_{div.lower()}",
+                "title": f"{div} Pinterest RSS Auto-Publish ({rss_items} RSS items)",
+                "format_tag": "pin-rss",
+                "slot_role": "champion",
+                "experiment_tag": "pinterest_rss_autopublish",
+                "published_at": now_iso,
+                "age_hours": 0.0,
+                "age_bucket": "24h",
+                "views": 0,
+                "views_delta": 0,
+                "likes": 0,
+                "comments": 0,
+                "saves": 0,
+                "shares": 0,
+                "reach": 0,
+                "engaged_views": None,
+                "avg_view_pct": None,
+                "go_slug": "/go/pin",
+                "go_clicks": pin_clk,
+                "channel_median_14d": 0.0,
+                "status_verdict": "OBSERVING",
+            }
+        )
+        status_by_div[div] = {
+            "status": rss_status,
+            "rss_url": rss_url,
+            "rss_http_status": http_code,
+            "rss_items": rss_items,
+            "go_pin_clicks_14d": pin_clk,
+        }
 
     return items, status_by_div
 
@@ -883,11 +1327,35 @@ def _sync_verdicts_to_playbook(
             pass
 
 
+def _aggregate_go_clicks_by_channel(go_clicks_map: Dict[Tuple[str, str], int]) -> Dict[str, int]:
+    out = {"yt": 0, "ig": 0, "bsky": 0, "bsky_card": 0, "bsky_reply": 0, "x": 0, "pin": 0}
+    for (_, sl), cnt in go_clicks_map.items():
+        v = int(cnt or 0)
+        if sl == "yt" or sl.startswith("yt-"):
+            out["yt"] += v
+        elif sl == "ig" or sl.startswith("ig-"):
+            out["ig"] += v
+        elif sl == "bsky-card":
+            out["bsky_card"] += v
+            out["bsky"] += v
+        elif sl == "bsky-reply":
+            out["bsky_reply"] += v
+            out["bsky"] += v
+        elif sl == "bsky" or sl.startswith("bsky-"):
+            out["bsky"] += v
+        elif sl == "x" or sl.startswith("x-"):
+            out["x"] += v
+        elif sl == "pin" or sl.startswith("pin-"):
+            out["pin"] += v
+    return out
+
+
 def run_multichannel_metrics_tracker(
     hq_root: Path = HQ_ROOT,
     div1_root: Path = DIV1_ROOT,
     offline: bool = False,
     dry_run: bool = False,
+    force_x_read: bool = False,
     now: Optional[dt.datetime] = None,
     urlopen_fn: Callable[..., Any] = urllib.request.urlopen,
 ) -> Dict[str, Any]:
@@ -910,6 +1378,8 @@ def run_multichannel_metrics_tracker(
             )
 
     go_clicks_map, go_raw = fetch_d1_go_clicks_map(env_map, offline=offline, urlopen_fn=urlopen_fn)
+    go_clicks_by_ch = _aggregate_go_clicks_by_channel(go_clicks_map)
+
     yt_items, yt_status = collect_youtube_post_metrics(
         env_map, promo_hist_map, prev_views_map, go_clicks_map, now_utc, offline=offline, urlopen_fn=urlopen_fn
     )
@@ -919,8 +1389,22 @@ def run_multichannel_metrics_tracker(
     bsky_items, bsky_status = collect_bluesky_public_metrics(
         hq_root, env_map, go_clicks_map, now_utc, offline=offline, urlopen_fn=urlopen_fn
     )
+    x_items, x_status = collect_x_metrics_guarded(
+        hq_root,
+        env_map,
+        prev_views_map,
+        go_clicks_map,
+        now_kst,
+        now_utc,
+        offline=offline,
+        force_x_read=force_x_read,
+        urlopen_fn=urlopen_fn,
+    )
+    pin_items, pin_status = collect_pinterest_rss_metrics(
+        go_clicks_map, now_utc, offline=offline, urlopen_fn=urlopen_fn
+    )
 
-    all_items = yt_items + ig_items + bsky_items
+    all_items = yt_items + ig_items + bsky_items + x_items + pin_items
     promoted, demoted, horizontal_queue = apply_48h_promotion_and_demotion_rules(all_items)
 
     d1_ingest_res = (
@@ -929,6 +1413,13 @@ def run_multichannel_metrics_tracker(
         else ingest_metrics_to_d1(all_items, checked_at_iso, env_map, is_test=False, offline=offline, urlopen_fn=urlopen_fn)
     )
 
+    bsky_card_rows = [r for r in bsky_items if r.get("format_tag") == "bsky-card"]
+    bsky_reply_rows = [r for r in bsky_items if r.get("format_tag") == "bsky-reply"]
+    bsky_legacy_rows = [r for r in bsky_items if r.get("format_tag") not in ("bsky-card", "bsky-reply")]
+
+    x_live_posts = [r for r in x_items if not str(r.get("post_id") or "").startswith("x_go_summary_")]
+    pin_rss_total = sum(int((v or {}).get("rss_items", 0) or 0) for v in pin_status.values() if isinstance(v, dict))
+
     summary_by_platform = {
         "youtube": {
             "posts": len(yt_items),
@@ -936,6 +1427,7 @@ def run_multichannel_metrics_tracker(
             "views_delta": sum(r["views_delta"] for r in yt_items),
             "likes": sum(r["likes"] for r in yt_items),
             "comments": sum(r["comments"] for r in yt_items),
+            "go_clicks_14d": go_clicks_by_ch["yt"],
         },
         "instagram": {
             "posts": len(ig_items),
@@ -944,22 +1436,63 @@ def run_multichannel_metrics_tracker(
             "reach": sum(r["reach"] for r in ig_items),
             "saves": sum(r["saves"] for r in ig_items),
             "shares": sum(r["shares"] for r in ig_items),
+            "go_clicks_14d": go_clicks_by_ch["ig"],
         },
         "bluesky": {
             "posts": len(bsky_items),
             "likes": sum(r["likes"] for r in bsky_items),
             "shares": sum(r["shares"] for r in bsky_items),
             "comments": sum(r["comments"] for r in bsky_items),
+            "go_clicks_14d": go_clicks_by_ch["bsky"],
+            "ab_tracks": {
+                "card": {
+                    "posts": len(bsky_card_rows),
+                    "likes": sum(r["likes"] for r in bsky_card_rows),
+                    "shares": sum(r["shares"] for r in bsky_card_rows),
+                    "comments": sum(r["comments"] for r in bsky_card_rows),
+                    "go_clicks_14d": go_clicks_by_ch["bsky_card"],
+                },
+                "reply": {
+                    "posts": len(bsky_reply_rows),
+                    "likes": sum(r["likes"] for r in bsky_reply_rows),
+                    "shares": sum(r["shares"] for r in bsky_reply_rows),
+                    "comments": sum(r["comments"] for r in bsky_reply_rows),
+                    "go_clicks_14d": go_clicks_by_ch["bsky_reply"],
+                },
+                "legacy": {
+                    "posts": len(bsky_legacy_rows),
+                    "likes": sum(r["likes"] for r in bsky_legacy_rows),
+                    "shares": sum(r["shares"] for r in bsky_legacy_rows),
+                    "comments": sum(r["comments"] for r in bsky_legacy_rows),
+                    "go_clicks_14d": max(0, go_clicks_by_ch["bsky"] - go_clicks_by_ch["bsky_card"] - go_clicks_by_ch["bsky_reply"]),
+                },
+            },
+        },
+        "x": {
+            "posts": len(x_live_posts),
+            "views": sum(r["views"] for r in x_live_posts),
+            "views_delta": sum(r["views_delta"] for r in x_live_posts),
+            "likes": sum(r["likes"] for r in x_live_posts),
+            "shares": sum(r["shares"] for r in x_live_posts),
+            "saves": sum(r["saves"] for r in x_live_posts),
+            "go_clicks_14d": go_clicks_by_ch["x"],
+            "read_window_active": is_x_morning_batch_window(now_kst, force_x_read=force_x_read),
+        },
+        "pinterest": {
+            "posts": len(pin_items),
+            "rss_items": pin_rss_total,
+            "go_clicks_14d": go_clicks_by_ch["pin"],
         },
     }
 
     report: Dict[str, Any] = {
-        "schema_version": "promo-post-metrics-v1",
+        "schema_version": "promo-post-metrics-v2",
         "checked_at_utc": checked_at_iso,
         "checked_at_kst": checked_at_kst,
         "offline_mode": bool(offline),
         "total_items": len(all_items),
         "summary_by_platform": summary_by_platform,
+        "go_clicks_14d_by_channel": go_clicks_by_ch,
         "slot_verdicts": {
             "champions": sum(1 for it in all_items if it.get("slot_role") == "champion"),
             "challengers": sum(1 for it in all_items if it.get("slot_role") == "challenger"),
@@ -970,6 +1503,8 @@ def run_multichannel_metrics_tracker(
             "youtube": yt_status,
             "instagram": ig_status,
             "bluesky": bsky_status,
+            "x": x_status,
+            "pinterest": pin_status,
         },
         "go_clicks_14d_summary": go_raw.get("by_division") or [],
         "promoted_champions": promoted,
@@ -992,24 +1527,30 @@ def run_multichannel_metrics_tracker(
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="Dream Company 2x/Day Multichannel Post Metrics Tracker ($0)")
+    parser = argparse.ArgumentParser(description="Dream Company 2x/Day 5-Channel Post Metrics Tracker ($0 + X 07:00 Guard)")
     parser.add_argument("--offline", action="store_true", help="Skip external APIs")
     parser.add_argument("--dry-run", action="store_true", help="Collect metrics without writing JSON or ingesting D1")
+    parser.add_argument("--force-x-read", action="store_true", help="Override 07:00 KST window guard to allow 1 batched X API read")
     parser.add_argument("--json", action="store_true", help="Output compact JSON summary")
     args = parser.parse_args(argv)
 
-    rep = run_multichannel_metrics_tracker(offline=args.offline, dry_run=args.dry_run)
+    rep = run_multichannel_metrics_tracker(offline=args.offline, dry_run=args.dry_run, force_x_read=args.force_x_read)
     if args.json:
         compact = {k: v for k, v in rep.items() if k != "items"}
         print(json.dumps(compact, ensure_ascii=False, indent=2))
     else:
         sp = rep["summary_by_platform"]
         sv = rep["slot_verdicts"]
-        print(f"=== Dream Company Multichannel Metrics Tracker ({rep['checked_at_kst']}) ===")
+        bs_ab = (sp["bluesky"].get("ab_tracks") or {})
+        c_tr = bs_ab.get("card") or {}
+        r_tr = bs_ab.get("reply") or {}
+        print(f"=== Dream Company 5-Channel Metrics Tracker ({rep['checked_at_kst']}) ===")
         print(
             f"YT: {sp['youtube']['posts']} posts · {sp['youtube']['views']:,} views (+{sp['youtube']['views_delta']:,}) | "
-            f"IG: {sp['instagram']['posts']} posts · {sp['instagram']['views']:,} views (saves={sp['instagram']['saves']}, shares={sp['instagram']['shares']}) | "
-            f"BSKY: {sp['bluesky']['posts']} posts (likes={sp['bluesky']['likes']}, shares={sp['bluesky']['shares']})"
+            f"IG: {sp['instagram']['posts']} posts · {sp['instagram']['views']:,} views (saves={sp['instagram']['saves']}) | "
+            f"BSKY: Card {c_tr.get('posts', 0)}/{c_tr.get('go_clicks_14d', 0)}clk vs Reply {r_tr.get('posts', 0)}/{r_tr.get('go_clicks_14d', 0)}clk | "
+            f"X: {sp['x']['posts']} tweets · /go/x={sp['x']['go_clicks_14d']} | "
+            f"PIN: RSS {sp['pinterest']['rss_items']} items · /go/pin={sp['pinterest']['go_clicks_14d']}"
         )
         print(
             f"Slots: Champions={sv['champions']} | Challengers={sv['challengers']} | "

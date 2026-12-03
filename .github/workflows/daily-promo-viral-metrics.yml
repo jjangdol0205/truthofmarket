@@ -51,7 +51,7 @@ jobs:
         run: |
           python -u -X utf8 cloud_automation/daily_promo_crawler.py
 
-      - name: Run 07:00 / 19:00 KST Multichannel Post Metrics Tracker & D1 Ingest
+      - name: Run 07:00 / 19:00 KST 5-Channel Post Metrics Tracker & D1 Ingest (YT/IG/Bsky/X-07:00-Only/Pin-RSS)
         if: ${{ github.event.schedule == '0 22 * * *' || github.event.schedule == '0 10 * * *' || github.event.inputs.mode == 'metrics' || github.event.inputs.mode == 'both' }}
         env:
           WATCHDOG_ADMIN_TOKEN: ${{ secrets.WATCHDOG_ADMIN_TOKEN }}
@@ -77,6 +77,16 @@ jobs:
           BLUESKY_HANDLE_TOM: ${{ secrets.BLUESKY_HANDLE_TOM }}
           BLUESKY_HANDLE_KFG: ${{ secrets.BLUESKY_HANDLE_KFG }}
           BLUESKY_HANDLE_GBA: ${{ secrets.BLUESKY_HANDLE_GBA }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+          X_OAUTH2_CLIENT_ID_TOM: ${{ secrets.X_OAUTH2_CLIENT_ID_TOM }}
+          X_OAUTH2_CLIENT_SECRET_TOM: ${{ secrets.X_OAUTH2_CLIENT_SECRET_TOM }}
+          X_OAUTH2_REFRESH_TOKEN_TOM: ${{ secrets.X_OAUTH2_REFRESH_TOKEN_TOM }}
+          X_OAUTH2_CLIENT_ID_KFG: ${{ secrets.X_OAUTH2_CLIENT_ID_KFG }}
+          X_OAUTH2_CLIENT_SECRET_KFG: ${{ secrets.X_OAUTH2_CLIENT_SECRET_KFG }}
+          X_OAUTH2_REFRESH_TOKEN_KFG: ${{ secrets.X_OAUTH2_REFRESH_TOKEN_KFG }}
+          X_OAUTH2_CLIENT_ID_GBA: ${{ secrets.X_OAUTH2_CLIENT_ID_GBA }}
+          X_OAUTH2_CLIENT_SECRET_GBA: ${{ secrets.X_OAUTH2_CLIENT_SECRET_GBA }}
+          X_OAUTH2_REFRESH_TOKEN_GBA: ${{ secrets.X_OAUTH2_REFRESH_TOKEN_GBA }}
         run: |
           python -u -X utf8 cloud_automation/multichannel_metrics_tracker.py
 

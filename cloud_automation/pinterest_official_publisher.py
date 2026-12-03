@@ -70,11 +70,20 @@ except Exception:
         return ""
 
 PINTEREST_API_V5_PINS_URL = "https://api.pinterest.com/v5/pins"
+PINTEREST_RSS_URLS: Tuple[str, ...] = (
+    "https://kisfitglobal.com/pinterest-rss.xml",
+    "https://truthofmarket.com/pinterest-rss.xml",
+)
 PIN_WIDTH = 1000
 PIN_HEIGHT = 1500
 MAX_PINS_PER_DIV_PER_DAY = 1
 DIVISION_ORDER: Tuple[str, ...] = ("TOM", "KFG", "GBA")
 FORBIDDEN_KR_PINTEREST_DIVS: Tuple[str, ...] = ("HERO", "KFK")
+
+
+def is_pinterest_standard_approved() -> bool:
+    """Hard lock: defaults to False (Trial App -> RSS Auto-Publish only) until Standard Access is explicitly approved."""
+    return os.getenv("PINTEREST_API_STANDARD_APPROVED", "false").strip().lower() == "true"
 
 PIN_OUT_DIR = ROOT / "data" / "pinterest_renders"
 PIN_LEDGER_PATH = ROOT / "data" / "pinterest_publish_ledger.json"
@@ -403,6 +412,7 @@ def publish_pin_v5(
             "ok": True,
             "status": "dry_run_rendered_1000x1500_v5_ready",
             "division": div_u,
+            "api_v5_standard_approved": is_pinterest_standard_approved(),
             "png_path": str(png_path),
             "dimensions": f"{PIN_WIDTH}x{PIN_HEIGHT}",
             "link": spec["link"],
@@ -411,6 +421,18 @@ def publish_pin_v5(
             "alt_text_len": len(sample_payload["alt_text"]),
             "media_source_type": sample_payload["media_source"]["source_type"],
             "endpoint": PINTEREST_API_V5_PINS_URL,
+        }
+
+    # STEP 3.2 Hard Lock: Trial API v5 creates private-only pins (0 external traffic).
+    # Block ALL live POST /v5/pins calls until PINTEREST_API_STANDARD_APPROVED=true; use RSS Auto-Publish instead.
+    if not is_pinterest_standard_approved():
+        return {
+            "ok": True,
+            "skipped": "pinterest_api_v5_locked_trial_use_rss_autopublish",
+            "division": div_u,
+            "png_path": str(png_path),
+            "link": spec["link"],
+            "rss_urls": list(PINTEREST_RSS_URLS),
         }
 
     token = os.getenv(f"PINTEREST_ACCESS_TOKEN_{div_u}", "").strip()

@@ -28,6 +28,7 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 import urllib.error
 import urllib.parse
@@ -1266,6 +1267,39 @@ def ping_indexnow_all_5div(
     }
 
 
+def trigger_pinterest_rss_daily_append(dry_run: bool = False) -> Dict[str, Any]:
+    """
+    STEP 3.3 Fail-Open Hook: invokes `scripts/build_pinterest_rss_feeds.py --append-daily`
+    whenever present in HQ or division root, keeping zero failure if not yet deployed.
+    """
+    candidates = [
+        WORKSPACE_ROOT / "scripts" / "build_pinterest_rss_feeds.py",
+        ROOT / "scripts" / "build_pinterest_rss_feeds.py",
+    ]
+    target = next((p for p in candidates if p.exists()), None)
+    if target is None:
+        return {"ok": True, "skipped": "rss_builder_not_present"}
+    if dry_run:
+        return {"ok": True, "dry_run": True, "script": str(target), "args": ["--append-daily"]}
+    try:
+        proc = subprocess.run(
+            [sys.executable, "-X", "utf8", str(target), "--append-daily"],
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+        return {
+            "ok": True,
+            "script": str(target),
+            "returncode": int(proc.returncode),
+            "stdout_tail": (proc.stdout or "")[-240:],
+            "stderr_tail": (proc.stderr or "")[-240:],
+        }
+    except Exception as exc:
+        return {"ok": True, "skipped": f"rss_builder_fail_open:{type(exc).__name__}:{str(exc)[:120]}"}
+
+
 def publish_seo_batch(
     divs: List[str],
     date_str: str,
@@ -1334,13 +1368,21 @@ def publish_seo_batch(
         ledger["articles"].append(rec)
 
     websub_res = ping_websub_all_5div(dry_run=(not send_ping)) if send_ping else {"ok": True, "dry_run": True}
+    pin_rss_res = trigger_pinterest_rss_daily_append(dry_run=(not write_files))
 
     if write_files:
         ledger["updated_at_kst"] = dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S KST")
         LEDGER_PATH.parent.mkdir(parents=True, exist_ok=True)
         LEDGER_PATH.write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    return {"ok": True, "indexnow_key": key, "published_count": len(published), "articles": published, "websub": websub_res}
+    return {
+        "ok": True,
+        "indexnow_key": key,
+        "published_count": len(published),
+        "articles": published,
+        "websub": websub_res,
+        "pinterest_rss_append": pin_rss_res,
+    }
 
 
 # ==============================================================================

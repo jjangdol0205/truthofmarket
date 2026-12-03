@@ -3,27 +3,32 @@
 r"""
 cloud_automation/bluesky_x_official_publisher.py
 ================================================================================
-Dream Company — Pillar B Official Free Social API Publisher (`$0` · Pure Stdlib)
-Supports Official Free Write APIs ONLY for EN/JA 3 Divisions (`TOM`, `KFG`, `GBA`):
-  1. Bluesky Official AT Protocol (`com.atproto.server.createSession` ->
-     `com.atproto.repo.createRecord` `app.bsky.feed.post`):
-     - Exact UTF-8 byte-offset link facets (`len(prefix.encode("utf-8"))`) so
-       Japanese multibyte (`GBA`) clickable links NEVER break mid-character!
-     - Routes clicks exclusively via live HTTP 302 `https://{domain}/go/bsky` (D1 tracked).
-  2. X (Twitter) Official API v2 Free Write Tier (`POST https://api.x.com/2/tweets`):
-     - Pure Python stdlib RFC 5849 OAuth 1.0a HMAC-SHA1 signing (zero paid deps).
-     - Exact CJK-weighted 280-char enforcement (`t.co` URL = 23 weighted chars).
-     - Routes clicks exclusively via live HTTP 302 `https://{domain}/go/x` (D1 tracked).
+Dream Company — Multichannel Expansion Publisher (`$0` Bsky + `$0.015` No-Link X)
+Strictly Global EN/JA 3 Divisions ONLY (`TOM`, `KFG`, `GBA`; Korean `HERO`/`KFK` blocked):
 
-Hard Safety & Out-of-Scope Protections (Confirmed Intent SSOT 2026-11-29):
-  - Strictly EN/JA 3 divisions ONLY (`TOM`, `KFG`, `GBA`). Korean Div 4 (`HERO`)
-    and Div 5 (`KFK`) are explicitly excluded (zero foreign social accounts needed!).
-  - Conservative Rate Cap: Maximum `1` post per division per platform per KST day
-    (`data/social_bsky_x_publish_ledger.json`).
-  - Automatic 24-Hour Cooldown on HTTP `429` or `403` responses (account safety).
-  - 100% Fail-Open when API credentials are not registered yet (exit 0, zero crashes).
-  - Fail-Closed Content Compliance (`promo_hard_gate.check_promo_hard_gate`,
-    Zero-Hangul on EN/JA, zero banned phrases, brand signature attached).
+1. Bluesky Official AT Protocol — 2x/Day/Div (42/wk) Card vs Reply 50:50 A/B:
+   - Zero `https://` URL strings inside post body text (`220~250` chars numeric fact +
+     1 core keyword + EXACTLY 1 trailing hashtag with exact UTF-8 byte-offset
+     `app.bsky.richtext.facet#tag`).
+   - Allowed single tags:
+       * TOM: `#EconSky` or `#FinSky`
+       * KFG: `#Parenting` (`#MedSky` CODE-LEVEL HARD BLOCKED!)
+       * GBA: `#新NISA`
+   - Renders crisp 1200x675 high-contrast numeric summary PNG (`< 900KB`), uploads via
+     `com.atproto.repo.uploadBlob`:
+       * Morning `card` track (`/go/bsky-card`): `$type: "app.bsky.embed.external"` on main post.
+       * Evening `reply` track (`/go/bsky-reply`): `$type: "app.bsky.embed.images"` (no link!)
+         on main post -> 1s later auto self-reply (`reply: {root, parent}`) with
+         `$type: "app.bsky.embed.external"` (`https://{domain}/go/bsky-reply`).
+
+2. X (Twitter) API v2 — No-Link `$0.015` Cost & Reach Shield:
+   - `XLinkCostBombBlockedError`: Fail-Closed hard block if ANY `https://`, `http://`,
+     `www.`, or `/go/` URL appears in tweet or reply text (eliminates `$0.20` 13.3x
+     link surcharge + external-link reach throttling).
+   - 200~240 char numeric snapshot + clean no-link Bio CTA + 1200x675 high-contrast chart PNG
+     (optional media attach when `X_ENABLE_MEDIA_UPLOAD=true`, safe no-link text fallback).
+   - Dual Auth: OAuth 1.0a (priority 1) + OAuth 2.0 with encrypted D1 rotation (priority 2,
+     live connected on `GBA`!).
 ================================================================================
 """
 
@@ -34,6 +39,7 @@ import base64
 import datetime as dt
 import hashlib
 import hmac
+import io
 import json
 import os
 from pathlib import Path
@@ -45,6 +51,8 @@ from typing import Any, Dict, FrozenSet, List, Optional, Tuple
 import urllib.error
 import urllib.parse
 import urllib.request
+
+from PIL import Image, ImageDraw, ImageFont
 
 if hasattr(sys.stdout, "reconfigure"):
     try:
@@ -61,44 +69,145 @@ from promo_hard_gate import check_promo_hard_gate, scrub_ai_slop  # noqa: E402
 from written_promo_engine import (  # noqa: E402
     DECEMBER_SEASONAL_TOPICS,
     DIV_WEB_CONFIG,
+    DIVISION_DEEP_DATA,
     MATRIX_PATH,
     is_december_seasonal_window,
     select_article_ab_pair,
 )
-try:
-    from brand_signature import append_brand_signature  # noqa: E402
-except Exception:
-    def append_brand_signature(div: str, base_text: str, channel: str = "social", episode: Any = None, path: Any = None, max_total_len: Any = None) -> str:  # type: ignore[misc]
-        return str(base_text or "")
 
-# Confirmed Intent SSOT (2026-11-29): EN/JA 3 Divisions ONLY! Korean HERO/KFK strictly excluded.
+# Confirmed Intent SSOT: EN/JA 3 Divisions ONLY! Korean HERO/KFK strictly excluded.
 ALLOWED_GLOBAL_SOCIAL_DIVS: Tuple[str, ...] = ("TOM", "KFG", "GBA")
 EXCLUDED_KO_DIVS: FrozenSet[str] = frozenset({"HERO", "KFK"})
 
 BLUESKY_PDS_BASE = "https://bsky.social"
 BLUESKY_CREATE_SESSION_URL = f"{BLUESKY_PDS_BASE}/xrpc/com.atproto.server.createSession"
+BLUESKY_UPLOAD_BLOB_URL = f"{BLUESKY_PDS_BASE}/xrpc/com.atproto.repo.uploadBlob"
 BLUESKY_CREATE_RECORD_URL = f"{BLUESKY_PDS_BASE}/xrpc/com.atproto.repo.createRecord"
+
 X_API_V2_TWEETS_URL = "https://api.x.com/2/tweets"
 X_OAUTH2_TOKEN_URL = "https://api.x.com/2/oauth2/token"
+X_MEDIA_UPLOAD_V1_URL = "https://upload.twitter.com/1.1/media/upload.json"
+X_MEDIA_UPLOAD_V2_URL = "https://api.x.com/2/media/upload"
 HQ_OAUTH_VAULT_URL = "https://api.truthofmarket.com/api/admin/oauth-tokens"
 
-MAX_POSTS_PER_DIV_PER_PLATFORM_PER_DAY = 1
+# Daily Caps: Bluesky 2/div/day (1 card + 1 reply), X 1/div/day ($0.015 no-link!)
+MAX_BSKY_POSTS_PER_DIV_PER_DAY = 2
+MAX_X_POSTS_PER_DIV_PER_DAY = 1
+MAX_POSTS_PER_DIV_PER_PLATFORM_PER_DAY = 1  # backward-compatible constant for X
 COOLDOWN_HOURS_ON_429_403 = 24
+
 BLUESKY_MAX_CHARS = 300
+BLUESKY_MAX_BLOB_BYTES = 900 * 1024  # Strictly < 900KB (ATProto hard limit ~1MB)
 X_MAX_WEIGHTED_CHARS = 280
 X_TCO_URL_WEIGHT = 23
 
 LEDGER_PATH = ROOT / "data" / "social_bsky_x_publish_ledger.json"
+SOCIAL_CARD_OUT_DIR = ROOT / "data" / "social_cards"
 
-# Existing live HTTP 302 `/go/bsky` and `/go/x` endpoints (verified HTTP 302 + D1 go_clicks tracked!)
 DIV_SOCIAL_GO_LINKS: Dict[str, Dict[str, str]] = {
-    "TOM": {"bsky": "https://truthofmarket.com/go/bsky", "x": "https://truthofmarket.com/go/x"},
-    "KFG": {"bsky": "https://kisfitglobal.com/go/bsky", "x": "https://kisfitglobal.com/go/x"},
-    "GBA": {"bsky": "https://getbreakai.com/go/bsky", "x": "https://getbreakai.com/go/x"},
+    "TOM": {
+        "bsky": "https://truthofmarket.com/go/bsky",
+        "bsky_card": "https://truthofmarket.com/go/bsky-card",
+        "bsky_reply": "https://truthofmarket.com/go/bsky-reply",
+        "x": "https://truthofmarket.com/go/x",
+    },
+    "KFG": {
+        "bsky": "https://kisfitglobal.com/go/bsky",
+        "bsky_card": "https://kisfitglobal.com/go/bsky-card",
+        "bsky_reply": "https://kisfitglobal.com/go/bsky-reply",
+        "x": "https://kisfitglobal.com/go/x",
+    },
+    "GBA": {
+        "bsky": "https://getbreakai.com/go/bsky",
+        "bsky_card": "https://getbreakai.com/go/bsky-card",
+        "bsky_reply": "https://getbreakai.com/go/bsky-reply",
+        "x": "https://getbreakai.com/go/x",
+    },
+}
+
+# Official single-hashtag policy per division (STRICTLY 1 tag per Bluesky post; #MedSky HARD BLOCKED!)
+BSKY_ALLOWED_SINGLE_TAGS: Dict[str, Tuple[str, ...]] = {
+    "TOM": ("#EconSky", "#FinSky"),
+    "KFG": ("#Parenting",),
+    "GBA": ("#新NISA",),
+}
+BSKY_FORBIDDEN_TAGS_BY_DIV: Dict[str, Tuple[str, ...]] = {
+    "KFG": ("#medsky",),
+}
+
+# Pure no-link Bio pointer lines for X (zero URLs -> $0.015 minimum cost + zero external-link reach penalty!)
+X_NO_LINK_BIO_LINES: Dict[str, str] = {
+    "TOM": "Free 60s stress-test link in bio",
+    "KFG": "Free 60s US CDC height check link in bio",
+    "GBA": "毎日30秒の無料診断はプロフィールのリンクから",
 }
 
 HANGUL_RE = re.compile(r"[\uac00-\ud7a3]")
-URL_RE = re.compile(r"https?://\S+")
+URL_RE = re.compile(r"https?://\S+", re.IGNORECASE)
+FORBIDDEN_LINK_RE = re.compile(
+    r"(?:https?://|www\.|/go/[a-z0-9_-]*|\b[a-z0-9-]+\.(?:com|net|org|io|co\.kr|jp|app|sh)(?:/|\b))",
+    re.IGNORECASE,
+)
+HASHTAG_RE = re.compile(r"#[A-Za-z0-9_\u3040-\u30ff\u4e00-\u9fff]+")
+
+
+class XLinkCostBombBlockedError(ValueError):
+    """Fail-Closed Guard: Blocks any clickable URL in X text to prevent $0.20 (13.3x) cost & reach penalty."""
+
+
+class BlueskyPolicyBlockedError(ValueError):
+    """Fail-Closed Guard: Blocks forbidden Bluesky tags (#MedSky on KFG), multi-hashtags, or inline URLs."""
+
+
+# ==============================================================================
+# Hard Compliance Assertions (Zero URL in Bsky/X Text, Single Tag, #MedSky Block)
+# ==============================================================================
+def assert_x_zero_links(text: str) -> str:
+    """Strictly reject any https://, http://, www., or /go/ link inside X tweet or reply text."""
+    raw = str(text or "")
+    m = FORBIDDEN_LINK_RE.search(raw)
+    if m:
+        raise XLinkCostBombBlockedError(
+            f"[X_LINK_COST_BOMB_BLOCKED] Forbidden URL token '{m.group(0)}' detected in X text "
+            f"(enforcing $0.015 no-link cost & reach shield)!"
+        )
+    return raw
+
+
+def assert_bsky_clean_text_and_single_tag(div: str, text: str) -> str:
+    """
+    Enforce Bluesky text policy:
+      1. Zero `https://` / `http://` / `www.` / `/go/` URL strings inside post body.
+      2. Exactly ONE trailing hashtag matching the division's allowlist.
+      3. HARD BLOCK `#MedSky` on `KFG`.
+    """
+    div_u = str(div or "").upper().strip()
+    raw = str(text or "").strip()
+    m_url = FORBIDDEN_LINK_RE.search(raw)
+    if m_url:
+        raise BlueskyPolicyBlockedError(
+            f"[BSKY_INLINE_URL_BLOCKED] Inline URL '{m_url.group(0)}' forbidden in Bluesky body text!"
+        )
+    for bad_tag in BSKY_FORBIDDEN_TAGS_BY_DIV.get(div_u, ()):
+        if bad_tag in raw.lower():
+            raise BlueskyPolicyBlockedError(
+                f"[BSKY_FORBIDDEN_TAG_BLOCKED] Forbidden tag '{bad_tag}' detected on {div_u}!"
+            )
+    tags = HASHTAG_RE.findall(raw)
+    if len(tags) != 1:
+        raise BlueskyPolicyBlockedError(
+            f"[BSKY_SINGLE_TAG_REQUIRED] Expected exactly 1 hashtag on {div_u}, found {len(tags)}: {tags}"
+        )
+    allowed = BSKY_ALLOWED_SINGLE_TAGS.get(div_u, ())
+    if tags[0] not in allowed:
+        raise BlueskyPolicyBlockedError(
+            f"[BSKY_TAG_NOT_ALLOWLISTED] Tag '{tags[0]}' not in {div_u} allowlist {allowed}"
+        )
+    if not raw.endswith(tags[0]):
+        raise BlueskyPolicyBlockedError(
+            f"[BSKY_TAG_MUST_BE_TRAILING] Single tag '{tags[0]}' must appear at end of post text"
+        )
+    return raw
 
 
 # ==============================================================================
@@ -114,7 +223,7 @@ def load_social_ledger(path: Path = LEDGER_PATH) -> Dict[str, Any]:
                 return data
         except Exception:
             pass
-    return {"schema_version": "bsky-x-ledger-v1", "posts": [], "cooldowns": {}, "updated_at_kst": ""}
+    return {"schema_version": "bsky-x-ledger-v2", "posts": [], "cooldowns": {}, "updated_at_kst": ""}
 
 
 def save_social_ledger(ledger: Dict[str, Any], path: Path = LEDGER_PATH) -> None:
@@ -125,18 +234,33 @@ def save_social_ledger(ledger: Dict[str, Any], path: Path = LEDGER_PATH) -> None
     os.replace(tmp, path)
 
 
-def count_posts_today(ledger: Dict[str, Any], div: str, platform: str, date_str: str) -> int:
+def count_posts_today(
+    ledger: Dict[str, Any],
+    div: str,
+    platform: str,
+    date_str: str,
+    bsky_track: Optional[str] = None,
+) -> int:
     div_u = div.upper()
     plat_l = platform.lower()
-    return sum(
-        1
-        for rec in (ledger.get("posts") or [])
-        if isinstance(rec, dict)
-        and str(rec.get("division") or "").upper() == div_u
-        and str(rec.get("platform") or "").lower() == plat_l
-        and str(rec.get("date") or "") == date_str
-        and str(rec.get("status") or "") == "published_live"
-    )
+    trk_l = str(bsky_track or "").strip().lower()
+    cnt = 0
+    for rec in (ledger.get("posts") or []):
+        if not isinstance(rec, dict):
+            continue
+        if (
+            str(rec.get("division") or "").upper() == div_u
+            and str(rec.get("platform") or "").lower() == plat_l
+            and str(rec.get("date") or "") == date_str
+            and str(rec.get("status") or "") == "published_live"
+        ):
+            if trk_l:
+                rec_trk = str(rec.get("bsky_track") or "").strip().lower()
+                if rec_trk == trk_l:
+                    cnt += 1
+            else:
+                cnt += 1
+    return cnt
 
 
 def get_active_cooldown_until(
@@ -177,13 +301,38 @@ def set_cooldown_24h(
 
 
 # ==============================================================================
-# Bluesky UTF-8 Byte-Offset Facet Engine & X Weighted Length + OAuth 1.0a Signer
+# Bluesky UTF-8 Byte-Offset Facet Engines (Tag + Link) & X Weighted Length/OAuth
 # ==============================================================================
+def compute_utf8_tag_facets(text: str, tag: str = "") -> List[Dict[str, Any]]:
+    """
+    Computes exact UTF-8 byte-offset `app.bsky.richtext.facet#tag` facets
+    (critical for multibyte Japanese `#新NISA` so offsets never break!).
+    """
+    facets: List[Dict[str, Any]] = []
+    targets = [tag] if tag else HASHTAG_RE.findall(text)
+    seen_pos: set[int] = set()
+    for t in targets:
+        if not t or not t.startswith("#"):
+            continue
+        start = 0
+        while True:
+            idx = text.find(t, start)
+            if idx == -1:
+                break
+            if idx not in seen_pos:
+                seen_pos.add(idx)
+                byte_start = len(text[:idx].encode("utf-8"))
+                byte_end = byte_start + len(t.encode("utf-8"))
+                facets.append({
+                    "index": {"byteStart": byte_start, "byteEnd": byte_end},
+                    "features": [{"$type": "app.bsky.richtext.facet#tag", "tag": t.lstrip("#")}],
+                })
+            start = idx + len(t)
+    return facets
+
+
 def compute_utf8_link_facets(text: str, target_url: str = "") -> List[Dict[str, Any]]:
-    """
-    Computes AT Protocol `app.bsky.richtext.facet` byte ranges strictly using UTF-8 byte offsets
-    (`len(prefix.encode("utf-8"))`), eliminating Japanese/multibyte link corruption!
-    """
+    """Backward-compatible UTF-8 byte-offset link facet helper."""
     facets: List[Dict[str, Any]] = []
     if target_url:
         start = 0
@@ -199,7 +348,6 @@ def compute_utf8_link_facets(text: str, target_url: str = "") -> List[Dict[str, 
             })
             start = idx + len(target_url)
         return facets
-
     for m in URL_RE.finditer(text):
         u = m.group(0).rstrip(".,)!?;:")
         byte_start = len(text[: m.start()].encode("utf-8"))
@@ -212,11 +360,7 @@ def compute_utf8_link_facets(text: str, target_url: str = "") -> List[Dict[str, 
 
 
 def compute_x_weighted_len(text: str) -> int:
-    """
-    Computes X (Twitter) API v2 weighted tweet length:
-      - Each HTTP/HTTPS URL counts as `23` (`t.co` wrapping).
-      - CJK / full-width codepoints (>= 0x1100) count as `2`; ASCII/Latin count as `1`.
-    """
+    """Computes X API v2 weighted tweet length (CJK/full-width=2, ASCII=1, t.co URL=23)."""
     urls = URL_RE.findall(text)
     stripped = URL_RE.sub("", text)
     weight = len(urls) * X_TCO_URL_WEIGHT
@@ -261,11 +405,7 @@ def build_x_oauth1_header(
     all_params.sort(key=lambda pair: (pair[0], pair[1]))
 
     param_str = "&".join(f"{k}={v}" for k, v in all_params)
-    sig_base = "&".join([
-        method.upper(),
-        _rfc5849_encode(base_url),
-        _rfc5849_encode(param_str),
-    ])
+    sig_base = "&".join([method.upper(), _rfc5849_encode(base_url), _rfc5849_encode(param_str)])
     signing_key = f"{_rfc5849_encode(api_secret)}&{_rfc5849_encode(access_secret)}".encode("ascii")
     raw_sig = hmac.new(signing_key, sig_base.encode("ascii"), hashlib.sha1).digest()
     oauth_params["oauth_signature"] = base64.b64encode(raw_sig).decode("ascii")
@@ -363,23 +503,158 @@ def refresh_x_oauth2_access_token(client_id: str, client_secret: str, refresh_to
 
 
 # ==============================================================================
-# Post Draft Composer (Fail-Closed Hard Gate + Division Length Budgeting)
+# High-Contrast 1200x675 Summary Chart PNG Renderer (< 900KB Guaranteed, Pure Pillow)
 # ==============================================================================
+def _load_card_font(lang: str, size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
+    if lang == "ja":
+        cands = [
+            r"C:\Windows\Fonts\YuGothB.ttc" if bold else r"C:\Windows\Fonts\YuGothM.ttc",
+            r"C:\Windows\Fonts\meiryob.ttc" if bold else r"C:\Windows\Fonts\meiryo.ttc",
+            "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc" if bold else "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+            "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc",
+        ]
+    else:
+        cands = [
+            r"C:\Windows\Fonts\segoeuib.ttf" if bold else r"C:\Windows\Fonts\segoeui.ttf",
+            r"C:\Windows\Fonts\georgiab.ttf" if bold else r"C:\Windows\Fonts\georgia.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+        ]
+    for p in cands:
+        if Path(p).exists():
+            try:
+                return ImageFont.truetype(p, size=size)
+            except Exception:
+                continue
+    return ImageFont.load_default()
+
+
+def _wrap_card_lines(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont, max_w: int, max_lines: int) -> List[str]:
+    raw = re.sub(r"\s+", " ", str(text or "").strip())
+    if not raw:
+        return []
+    # Character-level wrap for CJK, word-level for EN
+    has_cjk = bool(re.search(r"[\u3040-\u9fff]", raw))
+    tokens = list(raw) if has_cjk else raw.split(" ")
+    sep = "" if has_cjk else " "
+    lines: List[str] = []
+    cur = ""
+    for tok in tokens:
+        cand = f"{cur}{sep}{tok}".strip() if cur else tok
+        bbox = draw.textbbox((0, 0), cand, font=font)
+        if (bbox[2] - bbox[0]) <= max_w:
+            cur = cand
+        else:
+            if cur:
+                lines.append(cur)
+            cur = tok
+            if len(lines) >= max_lines - 1:
+                break
+    if cur and len(lines) < max_lines:
+        lines.append(cur)
+    return lines[:max_lines]
+
+
+def render_social_summary_card_1200x675(
+    div: str,
+    headline: str,
+    rows: List[Tuple[str, str, str]],
+    footer_label: str,
+    out_path: Path,
+) -> Tuple[Path, int]:
+    """
+    Renders a clean, high-contrast 1200x675 numeric comparison card PNG strictly < 900KB
+    for Bluesky `uploadBlob` (External Card thumb / Image Embed) and X Media Upload.
+    """
+    div_u = div.upper()
+    lang = "ja" if div_u == "GBA" else "en"
+    palettes = {
+        "TOM": {"bg": (12, 26, 22), "panel": (22, 44, 37), "accent": (218, 179, 98), "ink": (248, 250, 252), "muted": (182, 204, 195)},
+        "KFG": {"bg": (250, 247, 242), "panel": (255, 255, 255), "accent": (27, 94, 67), "ink": (24, 34, 30), "muted": (82, 102, 94)},
+        "GBA": {"bg": (14, 24, 34), "panel": (24, 40, 56), "accent": (235, 192, 92), "ink": (248, 250, 252), "muted": (184, 200, 218)},
+    }
+    pal = palettes.get(div_u, palettes["TOM"])
+    w, h = 1200, 675
+    img = Image.new("RGB", (w, h), pal["bg"])
+    draw = ImageDraw.Draw(img)
+
+    # Top accent bar + eyebrow
+    draw.rectangle([0, 0, w, 12], fill=pal["accent"])
+    f_eye = _load_card_font(lang, 22, bold=True)
+    f_title = _load_card_font(lang, 40, bold=True)
+    f_row_k = _load_card_font(lang, 24, bold=True)
+    f_row_v = _load_card_font(lang, 24, bold=False)
+    f_foot = _load_card_font(lang, 20, bold=False)
+
+    eyebrow = {
+        "TOM": "TRUTH OF MARKET  |  HISTORICAL RETIREMENT DATA SNAPSHOT",
+        "KFG": "KISFIT STUDIO  |  US CDC PEDIATRIC GROWTH DATA SNAPSHOT",
+        "GBA": "GETBREAKAI  |  新NISA・老後資産 過去データ比較",
+    }[div_u]
+    draw.text((64, 40), eyebrow, fill=pal["accent"], font=f_eye)
+
+    y = 86
+    for ln in _wrap_card_lines(draw, headline, f_title, w - 128, 2):
+        draw.text((64, y), ln, fill=pal["ink"], font=f_title)
+        y += 52
+
+    # Structured 3-row high-contrast numeric comparison table
+    y = max(y + 18, 215)
+    for idx, row in enumerate((rows or [])[:3]):
+        k_txt = str(row[0])[:36]
+        v_txt = str(row[1])[:36]
+        n_txt = str(row[2])[:34] if len(row) > 2 else ""
+        box_y1 = y + idx * 116
+        box_y2 = box_y1 + 98
+        draw.rounded_rectangle([64, box_y1, w - 64, box_y2], radius=14, fill=pal["panel"], outline=pal["accent"], width=2)
+        draw.rectangle([64, box_y1, 78, box_y2], fill=pal["accent"])
+        draw.text((100, box_y1 + 16), k_txt, fill=pal["accent"], font=f_row_k)
+        draw.text((100, box_y1 + 54), f"{v_txt}" + (f"  |  {n_txt}" if n_txt else ""), fill=pal["ink"], font=f_row_v)
+
+    draw.line([(64, h - 76), (w - 64, h - 76)], fill=pal["accent"], width=1)
+    draw.text((64, h - 58), footer_label[:92], fill=pal["muted"], font=f_foot)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG", optimize=True)
+    raw_bytes = buf.getvalue()
+    if len(raw_bytes) >= BLUESKY_MAX_BLOB_BYTES:
+        # Quantize palette to guarantee strictly < 900KB PNG
+        buf = io.BytesIO()
+        img.convert("P", palette=Image.ADAPTIVE, colors=128).save(buf, format="PNG", optimize=True)
+        raw_bytes = buf.getvalue()
+    out_path.write_bytes(raw_bytes)
+    return out_path, len(raw_bytes)
+
+
+# ==============================================================================
+# Post Draft Composer (Bluesky 0-URL + 1-Tag | X 0-URL $0.015 Shield)
+# ==============================================================================
+def _pick_single_bsky_tag(div_u: str, week_seed: int) -> str:
+    tags = BSKY_ALLOWED_SINGLE_TAGS[div_u]
+    return tags[abs(int(week_seed)) % len(tags)]
+
+
 def build_social_post_spec(
     div: str,
     platform: str,
     date_str: str = "",
     week_seed: int = 0,
     matrix_db: Optional[Dict[str, Any]] = None,
+    bsky_track: str = "card",
+    card_out_dir: Path = SOCIAL_CARD_OUT_DIR,
 ) -> Dict[str, Any]:
     """
-    Builds a Hard-Gate-verified Bluesky or X post spec strictly for EN/JA 3 divisions (`TOM`, `KFG`, `GBA`).
-    Explicitly refuses `HERO`/`KFK` per confirmed 2026-11-29 Intent SSOT!
+    Builds a Fail-Closed verified Bluesky (`card` or `reply` track, 0 inline URLs, 1 tag)
+    or X (0 URLs `$0.015` shield + Bio guidance) post spec strictly for TOM / KFG / GBA.
     """
     div_u = str(div or "").upper().strip()
     plat_l = str(platform or "bsky").lower().strip()
+    track_l = str(bsky_track or "card").lower().strip()
     if plat_l not in ("bsky", "x"):
         raise ValueError(f"Unsupported platform '{platform}' (allowed: bsky, x)")
+    if plat_l == "bsky" and track_l not in ("card", "reply"):
+        raise ValueError(f"Unsupported bsky_track '{bsky_track}' (allowed: card, reply)")
     if div_u not in ALLOWED_GLOBAL_SOCIAL_DIVS:
         raise ValueError(
             f"Division '{div_u}' excluded from Bluesky/X per 2026-11-29 Intent SSOT (allowed: {ALLOWED_GLOBAL_SOCIAL_DIVS})"
@@ -387,59 +662,111 @@ def build_social_post_spec(
 
     today = date_str or dt.datetime.now(KST).strftime("%Y-%m-%d")
     wcfg = DIV_WEB_CONFIG[div_u]
+    deep = DIVISION_DEEP_DATA[div_u]
     lang = wcfg["lang"]
-    go_link = DIV_SOCIAL_GO_LINKS[div_u][plat_l]
 
+    seed_eff = int(week_seed) + (1 if (plat_l == "bsky" and track_l == "reply") else 0)
     if is_december_seasonal_window(today) and DECEMBER_SEASONAL_TOPICS.get(div_u):
         pool = DECEMBER_SEASONAL_TOPICS[div_u]
-        item = pool[week_seed % len(pool)]
+        item = pool[seed_eff % len(pool)]
         raw_head = str(item["headline"]).strip()
         raw_lead = str(item["lead"]).strip()
         topic_id = str(item["id"])
     else:
         db = matrix_db if matrix_db is not None else json.loads(MATRIX_PATH.read_text(encoding="utf-8"))
-        arm_a, _ = select_article_ab_pair(db, div_u, week_seed=week_seed)
+        arm_a, _ = select_article_ab_pair(db, div_u, week_seed=seed_eff)
         raw_head = str(arm_a["hook_line"]).strip()
         raw_lead = str(arm_a["slide_script_body"]).strip()
         topic_id = str(arm_a["id"])
 
     head, _ = scrub_ai_slop(raw_head, lang=lang, max_em_dashes=0, is_html=False)
     lead, _ = scrub_ai_slop(raw_lead, lang=lang, max_em_dashes=0, is_html=False)
-    head = head.replace("—", " - ").strip()
-    lead = lead.replace("—", " - ").strip()
+    head = FORBIDDEN_LINK_RE.sub("", head.replace("—", " - ")).strip()
+    lead = FORBIDDEN_LINK_RE.sub("", lead.replace("—", " - ")).strip()
+    # Strip any stray hashtags from source headline/lead so our single-tag policy is 100% pure
+    head = HASHTAG_RE.sub("", head).strip()
+    lead = HASHTAG_RE.sub("", lead).strip()
 
-    cta_map = {
-        "TOM": "Free 30-sec retirement stress check:",
-        "KFG": "Free ad-free 60-sec US CDC height check:",
-        "GBA": "無料30秒・新NISA暴落耐性チェック:",
-    }
-    cta_line = f"{cta_map[div_u]} {go_link}"
-    sig_line = append_brand_signature(div_u, "", channel="social", max_total_len=65).strip()
-
-    def _assemble(h_len: int, l_len: int, include_sig: bool = True) -> str:
-        h_part = head[:h_len].rstrip(" ,.;:-")
-        l_part = lead[:l_len].rstrip(" ,.;:-") if l_len > 0 else ""
-        parts = [p for p in [h_part, l_part, cta_line, (sig_line if include_sig else "")] if p]
-        return "\n\n".join(parts)
+    # Render 1200x675 high-contrast numeric chart card PNG (< 900KB guaranteed)
+    footer_by_div = {
+        "TOM": "TruthOfMarket.com  |  Educational historical data only; not investment advice.",
+        "KFG": "KISFIT Studio  |  Educational US CDC reference only; not medical advice.",
+        "GBA": "GetBreakAI  |  過去の公開データによる教育・統計情報であり投資助言ではありません。",
+    }[div_u]
+    card_fname = f"{today}_{div_u}_{plat_l}_{track_l if plat_l == 'bsky' else 'nolink'}.png"
+    card_path, card_bytes = render_social_summary_card_1200x675(
+        div=div_u,
+        headline=head,
+        rows=deep["table_rows"],
+        footer_label=footer_by_div,
+        out_path=card_out_dir / card_fname,
+    )
 
     if plat_l == "bsky":
-        text = _assemble(110, 95, include_sig=True)
-        if len(text) > BLUESKY_MAX_CHARS - 4:
-            text = _assemble(95, 65, include_sig=True)
-        if len(text) > BLUESKY_MAX_CHARS - 4:
-            text = _assemble(95, 0, include_sig=True)
-        if len(text) > BLUESKY_MAX_CHARS - 4:
-            text = _assemble(80, 0, include_sig=False)
-        facets = compute_utf8_link_facets(text, target_url=go_link)
-        weighted_len = len(text)
-    else:
-        text = _assemble(95, 70, include_sig=True)
-        for hl, ll, inc_s in ((85, 45, True), (85, 0, True), (72, 0, False), (52, 0, False)):
-            if compute_x_weighted_len(text) <= X_MAX_WEIGHTED_CHARS - 4:
+        go_slug = "bsky-card" if track_l == "card" else "bsky-reply"
+        go_link = DIV_SOCIAL_GO_LINKS[div_u]["bsky_card" if track_l == "card" else "bsky_reply"]
+        single_tag = _pick_single_bsky_tag(div_u, seed_eff)
+
+        # Target 220~250 chars (EN) / crisp numeric snapshot (JA) with ZERO URLs + 1 trailing tag!
+        def _compose_bsky(h_lim: int, l_lim: int) -> str:
+            h_p = head[:h_lim].rstrip(" ,.;:-")
+            l_p = lead[:l_lim].rstrip(" ,.;:-") if l_lim > 0 else ""
+            body = f"{h_p}\n\n{l_p}" if l_p else h_p
+            return f"{body}\n\n{single_tag}".strip()
+
+        text = _compose_bsky(110, 125)
+        for hl, ll in ((105, 115), (95, 105), (90, 85), (85, 60), (80, 0)):
+            if len(text) <= 255:
                 break
-            text = _assemble(hl, ll, include_sig=inc_s)
+            text = _compose_bsky(hl, ll)
+
+        assert_bsky_clean_text_and_single_tag(div_u, text)
+        facets = compute_utf8_tag_facets(text, tag=single_tag)
+        weighted_len = len(text)
+
+        card_title = f"{wcfg['brand']}: {head[:68]}"
+        card_desc = (
+            "Free 60s retirement stress-test & historical 2000-2025 comparison."
+            if div_u == "TOM"
+            else (
+                "Free ad-free 60s US CDC height percentile & velocity check for parents."
+                if div_u == "KFG"
+                else "無料30秒・新NISA暴落耐性と過去25年データ比較シミュレーター。"
+            )
+        )
+        reply_text = (
+            "Interactive 60s simulator & full historical breakdown below:"
+            if div_u == "TOM"
+            else (
+                "Free ad-free 60s US CDC growth check & parent checklist below:"
+                if div_u == "KFG"
+                else "無料30秒の新NISA・老後耐性チェックはこちらから確認できます："
+            )
+        )
+    else:
+        go_slug = "x"
+        go_link = DIV_SOCIAL_GO_LINKS[div_u]["x"]  # Bio profile link reference ONLY (NEVER inside tweet text!)
+        single_tag = ""
+        bio_line = X_NO_LINK_BIO_LINES[div_u]
+
+        def _compose_x(h_lim: int, l_lim: int) -> str:
+            h_p = head[:h_lim].rstrip(" ,.;:-")
+            l_p = lead[:l_lim].rstrip(" ,.;:-") if l_lim > 0 else ""
+            parts = [p for p in (h_p, l_p, bio_line) if p]
+            return "\n\n".join(parts)
+
+        text = _compose_x(105, 105) if lang == "en" else _compose_x(52, 55)
+        for hl, ll in ((95, 90), (85, 70), (75, 45), (65, 25), (52, 0)):
+            if compute_x_weighted_len(text) <= 240:
+                break
+            text = _compose_x(hl, ll)
+
+        assert_x_zero_links(text)
         facets = []
         weighted_len = compute_x_weighted_len(text)
+        card_title = ""
+        card_desc = ""
+        reply_text = ""
 
     if HANGUL_RE.search(text):
         raise RuntimeError(f"[SOCIAL ZERO-HANGUL BLOCKED] {div_u}/{plat_l}: Hangul detected")
@@ -454,21 +781,50 @@ def build_social_post_spec(
     return {
         "division": div_u,
         "platform": plat_l,
+        "bsky_track": track_l if plat_l == "bsky" else "",
+        "go_slug": go_slug,
         "lang": lang,
         "date": today,
         "topic_id": topic_id,
         "text": text,
+        "single_hashtag": single_tag,
         "link": go_link,
+        "embed_title": card_title,
+        "embed_description": card_desc,
+        "reply_text": reply_text,
+        "card_png_path": str(card_path),
+        "card_png_bytes": card_bytes,
         "facets": facets,
         "char_len": len(text),
         "utf8_bytes": len(text.encode("utf-8")),
         "x_weighted_len": weighted_len if plat_l == "x" else None,
+        "no_link_shield": True,
     }
 
 
 # ==============================================================================
-# Official Publishers (100% Fail-Open on Missing Secrets, 24h Cooldown on 429/403)
+# Official Publishers (Bluesky uploadBlob Card/Reply A/B + X $0.015 No-Link)
 # ==============================================================================
+def _bsky_upload_blob(jwt: str, png_path: Path) -> Optional[Dict[str, Any]]:
+    raw = png_path.read_bytes()
+    if len(raw) >= BLUESKY_MAX_BLOB_BYTES:
+        raise BlueskyPolicyBlockedError(f"Bluesky blob too large: {len(raw)} bytes >= {BLUESKY_MAX_BLOB_BYTES}")
+    req = urllib.request.Request(
+        BLUESKY_UPLOAD_BLOB_URL,
+        data=raw,
+        headers={
+            "Authorization": f"Bearer {jwt}",
+            "Content-Type": "image/png",
+            "User-Agent": "DreamCompany-BskyOfficial/2.0",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=25) as r:
+        body = json.loads(r.read().decode("utf-8", errors="replace"))
+    blob = body.get("blob")
+    return blob if isinstance(blob, dict) else None
+
+
 def publish_bluesky_post(
     spec: Dict[str, Any],
     dry_run: bool = False,
@@ -477,32 +833,47 @@ def publish_bluesky_post(
 ) -> Dict[str, Any]:
     div_u = spec["division"]
     date_str = spec["date"]
+    track_l = str(spec.get("bsky_track") or "card").lower()
+    assert_bsky_clean_text_and_single_tag(div_u, spec["text"])
     ledger = load_social_ledger(ledger_path)
 
     cd_until = get_active_cooldown_until(ledger, div_u, "bsky", now_kst=now_kst)
     if cd_until:
-        return {"ok": True, "skipped": f"cooldown_active_until:{cd_until}", "division": div_u, "platform": "bsky"}
+        return {"ok": True, "skipped": f"cooldown_active_until:{cd_until}", "division": div_u, "platform": "bsky", "bsky_track": track_l}
 
-    if count_posts_today(ledger, div_u, "bsky", date_str) >= MAX_POSTS_PER_DIV_PER_PLATFORM_PER_DAY:
-        return {"ok": True, "skipped": f"daily_cap_reached({MAX_POSTS_PER_DIV_PER_PLATFORM_PER_DAY}/day)", "division": div_u, "platform": "bsky"}
-
-    record_payload = {
-        "$type": "app.bsky.feed.post",
-        "text": spec["text"],
-        "langs": [spec["lang"]],
-        "facets": spec["facets"],
-        "createdAt": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"),
-    }
+    if count_posts_today(ledger, div_u, "bsky", date_str, bsky_track=track_l) >= 1:
+        return {"ok": True, "skipped": f"track_already_published_today({track_l})", "division": div_u, "platform": "bsky", "bsky_track": track_l}
+    if count_posts_today(ledger, div_u, "bsky", date_str) >= MAX_BSKY_POSTS_PER_DIV_PER_DAY:
+        return {"ok": True, "skipped": f"daily_cap_reached({MAX_BSKY_POSTS_PER_DIV_PER_DAY}/day)", "division": div_u, "platform": "bsky", "bsky_track": track_l}
 
     if dry_run:
+        embed_preview = (
+            {
+                "$type": "app.bsky.embed.external",
+                "external": {"uri": spec["link"], "title": spec["embed_title"], "description": spec["embed_description"]},
+            }
+            if track_l == "card"
+            else {
+                "main_embed": {"$type": "app.bsky.embed.images", "alt": spec["embed_title"]},
+                "self_reply_embed": {
+                    "$type": "app.bsky.embed.external",
+                    "external": {"uri": spec["link"], "title": spec["embed_title"], "description": spec["embed_description"]},
+                },
+            }
+        )
         return {
             "ok": True,
-            "status": "dry_run_bsky_atproto_ready",
+            "status": f"dry_run_bsky_{track_l}_ready",
             "division": div_u,
             "platform": "bsky",
+            "bsky_track": track_l,
+            "go_slug": spec["go_slug"],
+            "single_hashtag": spec["single_hashtag"],
             "char_len": spec["char_len"],
             "utf8_bytes": spec["utf8_bytes"],
+            "card_png_bytes": spec["card_png_bytes"],
             "facets": spec["facets"],
+            "embed_preview": embed_preview,
             "link": spec["link"],
             "endpoint": BLUESKY_CREATE_RECORD_URL,
         }
@@ -510,14 +881,14 @@ def publish_bluesky_post(
     handle = os.getenv(f"BLUESKY_HANDLE_{div_u}", "").strip()
     app_pw = os.getenv(f"BLUESKY_APP_PASSWORD_{div_u}", "").strip()
     if not handle or not app_pw:
-        return {"ok": True, "skipped": "awaiting_official_bluesky_secrets", "division": div_u, "platform": "bsky"}
+        return {"ok": True, "skipped": "awaiting_official_bluesky_secrets", "division": div_u, "platform": "bsky", "bsky_track": track_l}
 
     try:
-        # Step 1: createSession
+        # 1. createSession
         req_s = urllib.request.Request(
             BLUESKY_CREATE_SESSION_URL,
             data=json.dumps({"identifier": handle, "password": app_pw}).encode("utf-8"),
-            headers={"Content-Type": "application/json", "User-Agent": "DreamCompany-BskyOfficial/1.0"},
+            headers={"Content-Type": "application/json", "User-Agent": "DreamCompany-BskyOfficial/2.0"},
             method="POST",
         )
         with urllib.request.urlopen(req_s, timeout=20) as rs:
@@ -525,48 +896,159 @@ def publish_bluesky_post(
         did = str(sess.get("did") or "")
         jwt = str(sess.get("accessJwt") or "")
         if not did or not jwt:
-            return {"ok": False, "error": "bsky_session_missing_did_or_jwt", "division": div_u, "platform": "bsky"}
+            return {"ok": False, "error": "bsky_session_missing_did_or_jwt", "division": div_u, "platform": "bsky", "bsky_track": track_l}
 
-        # Step 2: createRecord
+        # 2. uploadBlob (1200x675 high-contrast PNG < 900KB)
+        blob = _bsky_upload_blob(jwt, Path(spec["card_png_path"]))
+        if not blob:
+            return {"ok": False, "error": "bsky_upload_blob_failed", "division": div_u, "platform": "bsky", "bsky_track": track_l}
+
+        created_iso = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+        if track_l == "card":
+            main_embed: Dict[str, Any] = {
+                "$type": "app.bsky.embed.external",
+                "external": {
+                    "uri": spec["link"],
+                    "title": spec["embed_title"][:120],
+                    "description": spec["embed_description"][:240],
+                    "thumb": blob,
+                },
+            }
+        else:
+            main_embed = {
+                "$type": "app.bsky.embed.images",
+                "images": [{"image": blob, "alt": spec["embed_title"][:240]}],
+            }
+
+        record_payload: Dict[str, Any] = {
+            "$type": "app.bsky.feed.post",
+            "text": spec["text"],
+            "langs": [spec["lang"]],
+            "facets": spec["facets"],
+            "embed": main_embed,
+            "createdAt": created_iso,
+        }
+
+        # 3. createRecord (main post)
         req_r = urllib.request.Request(
             BLUESKY_CREATE_RECORD_URL,
-            data=json.dumps({
-                "repo": did,
-                "collection": "app.bsky.feed.post",
-                "record": record_payload,
-            }, ensure_ascii=False).encode("utf-8"),
-            headers={
-                "Authorization": f"Bearer {jwt}",
-                "Content-Type": "application/json",
-                "User-Agent": "DreamCompany-BskyOfficial/1.0",
-            },
+            data=json.dumps({"repo": did, "collection": "app.bsky.feed.post", "record": record_payload}, ensure_ascii=False).encode("utf-8"),
+            headers={"Authorization": f"Bearer {jwt}", "Content-Type": "application/json", "User-Agent": "DreamCompany-BskyOfficial/2.0"},
             method="POST",
         )
         with urllib.request.urlopen(req_r, timeout=20) as rr:
             body = json.loads(rr.read().decode("utf-8", errors="replace"))
         uri = str(body.get("uri") or "")
+        cid = str(body.get("cid") or "")
+
+        # 4. If `reply` track: 1s pause -> attach self-reply external card (/go/bsky-reply)
+        reply_uri = ""
+        if track_l == "reply" and uri and cid:
+            time.sleep(1.0)
+            reply_record = {
+                "$type": "app.bsky.feed.post",
+                "text": spec["reply_text"],
+                "langs": [spec["lang"]],
+                "reply": {
+                    "root": {"uri": uri, "cid": cid},
+                    "parent": {"uri": uri, "cid": cid},
+                },
+                "embed": {
+                    "$type": "app.bsky.embed.external",
+                    "external": {
+                        "uri": spec["link"],
+                        "title": spec["embed_title"][:120],
+                        "description": spec["embed_description"][:240],
+                        "thumb": blob,
+                    },
+                },
+                "createdAt": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+            }
+            req_rep = urllib.request.Request(
+                BLUESKY_CREATE_RECORD_URL,
+                data=json.dumps({"repo": did, "collection": "app.bsky.feed.post", "record": reply_record}, ensure_ascii=False).encode("utf-8"),
+                headers={"Authorization": f"Bearer {jwt}", "Content-Type": "application/json", "User-Agent": "DreamCompany-BskyOfficial/2.0"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req_rep, timeout=20) as rrep:
+                rep_body = json.loads(rrep.read().decode("utf-8", errors="replace"))
+            reply_uri = str(rep_body.get("uri") or "")
+
         ledger.setdefault("posts", []).append({
             "division": div_u,
             "platform": "bsky",
+            "bsky_track": track_l,
+            "go_slug": spec["go_slug"],
+            "single_hashtag": spec["single_hashtag"],
             "date": date_str,
             "topic_id": spec["topic_id"],
             "post_uri": uri,
+            "reply_uri": reply_uri,
             "link": spec["link"],
             "status": "published_live",
             "published_at_kst": dt.datetime.now(KST).isoformat(),
         })
         ledger["posts"] = ledger["posts"][-300:]
         save_social_ledger(ledger, ledger_path)
-        return {"ok": True, "status": "published_live", "division": div_u, "platform": "bsky", "uri": uri, "link": spec["link"]}
+        return {
+            "ok": True,
+            "status": "published_live",
+            "division": div_u,
+            "platform": "bsky",
+            "bsky_track": track_l,
+            "go_slug": spec["go_slug"],
+            "uri": uri,
+            "reply_uri": reply_uri,
+            "link": spec["link"],
+        }
     except urllib.error.HTTPError as e:
         err_txt = e.read().decode("utf-8", errors="replace")[:200]
         if int(e.code) in (403, 429):
             until = set_cooldown_24h(ledger, div_u, "bsky", f"HTTP_{e.code}:{err_txt}", now_kst=now_kst)
             save_social_ledger(ledger, ledger_path)
-            return {"ok": True, "skipped": f"cooldown_triggered_http_{e.code}_until:{until}", "division": div_u, "platform": "bsky"}
-        return {"ok": False, "http_error": int(e.code), "body": err_txt, "division": div_u, "platform": "bsky"}
+            return {"ok": True, "skipped": f"cooldown_triggered_http_{e.code}_until:{until}", "division": div_u, "platform": "bsky", "bsky_track": track_l}
+        return {"ok": False, "http_error": int(e.code), "body": err_txt, "division": div_u, "platform": "bsky", "bsky_track": track_l}
     except Exception as exc:
-        return {"ok": False, "error": f"{type(exc).__name__}: {str(exc)[:180]}", "division": div_u, "platform": "bsky"}
+        return {"ok": False, "error": f"{type(exc).__name__}: {str(exc)[:180]}", "division": div_u, "platform": "bsky", "bsky_track": track_l}
+
+
+def _try_upload_x_media_png(
+    png_path: Path,
+    auth_mode: str,
+    oauth1_creds: Optional[Tuple[str, str, str, str]] = None,
+    oauth2_bearer: str = "",
+) -> Optional[str]:
+    """Optional X chart PNG media upload (returns media_id or None gracefully on missing scope/error)."""
+    if not png_path.exists():
+        return None
+    b64 = base64.b64encode(png_path.read_bytes()).decode("ascii")
+    try:
+        if auth_mode == "oauth1a" and oauth1_creds:
+            ak, asec, at, ats = oauth1_creds
+            params = {"media_data": b64}
+            hdr = build_x_oauth1_header("POST", X_MEDIA_UPLOAD_V1_URL, ak, asec, at, ats, extra_params=params)
+            req = urllib.request.Request(
+                X_MEDIA_UPLOAD_V1_URL,
+                data=urllib.parse.urlencode(params).encode("utf-8"),
+                headers={"Authorization": hdr, "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "DreamCompany-XOfficialV2/1.0"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=25) as r:
+                d = json.loads(r.read().decode("utf-8", errors="replace"))
+            return str(d.get("media_id_string") or d.get("media_id") or "") or None
+        if auth_mode == "oauth2_bearer" and oauth2_bearer:
+            req = urllib.request.Request(
+                X_MEDIA_UPLOAD_V2_URL,
+                data=json.dumps({"media": b64, "media_category": "tweet_image", "media_type": "image/png"}).encode("utf-8"),
+                headers={"Authorization": f"Bearer {oauth2_bearer}", "Content-Type": "application/json", "User-Agent": "DreamCompany-XOfficialV2/1.0"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=25) as r:
+                d = json.loads(r.read().decode("utf-8", errors="replace"))
+            return str((d.get("data") or {}).get("id") or d.get("media_id_string") or "") or None
+    except Exception:
+        return None
+    return None
 
 
 def publish_x_post(
@@ -577,14 +1059,19 @@ def publish_x_post(
 ) -> Dict[str, Any]:
     div_u = spec["division"]
     date_str = spec["date"]
+    # Fail-Closed No-Link Cost Bomb Guard ($0.015 shield!)
+    assert_x_zero_links(spec["text"])
+    if spec.get("reply_text"):
+        assert_x_zero_links(spec["reply_text"])
+
     ledger = load_social_ledger(ledger_path)
 
     cd_until = get_active_cooldown_until(ledger, div_u, "x", now_kst=now_kst)
     if cd_until:
         return {"ok": True, "skipped": f"cooldown_active_until:{cd_until}", "division": div_u, "platform": "x"}
 
-    if count_posts_today(ledger, div_u, "x", date_str) >= MAX_POSTS_PER_DIV_PER_PLATFORM_PER_DAY:
-        return {"ok": True, "skipped": f"daily_cap_reached({MAX_POSTS_PER_DIV_PER_PLATFORM_PER_DAY}/day)", "division": div_u, "platform": "x"}
+    if count_posts_today(ledger, div_u, "x", date_str) >= MAX_X_POSTS_PER_DIV_PER_DAY:
+        return {"ok": True, "skipped": f"daily_cap_reached({MAX_X_POSTS_PER_DIV_PER_DAY}/day)", "division": div_u, "platform": "x"}
 
     if dry_run:
         sample_auth = build_x_oauth1_header(
@@ -593,13 +1080,16 @@ def publish_x_post(
         )
         return {
             "ok": True,
-            "status": "dry_run_x_v2_oauth1_ready",
+            "status": "dry_run_x_v2_nolink_0015_ready",
             "division": div_u,
             "platform": "x",
+            "no_link_shield": True,
+            "estimated_cost_usd": 0.015,
             "char_len": spec["char_len"],
             "x_weighted_len": spec["x_weighted_len"],
+            "card_png_bytes": spec["card_png_bytes"],
             "oauth_header_valid": sample_auth.startswith("OAuth ") and "oauth_signature=" in sample_auth,
-            "link": spec["link"],
+            "bio_link_ref": spec["link"],
             "endpoint": X_API_V2_TWEETS_URL,
         }
 
@@ -611,17 +1101,30 @@ def publish_x_post(
     auth_mode = ""
     auth_header = ""
     rotation_status = ""
+    bearer_tok = ""
+    oauth1_tuple: Optional[Tuple[str, str, str, str]] = None
 
-    # Priority 1: OAuth 1.0a (preserves existing TOM flow 100% untouched)
+    # Priority 1: OAuth 1.0a
     if api_key and api_secret and access_token and access_secret:
         auth_mode = "oauth1a"
+        oauth1_tuple = (api_key, api_secret, access_token, access_secret)
         auth_header = build_x_oauth1_header("POST", X_API_V2_TWEETS_URL, api_key, api_secret, access_token, access_secret)
     else:
-        # Priority 2: OAuth 2.0 with encrypted D1 refresh-token rotation (GBA & future KFG)
+        # Priority 2: OAuth 2.0 with encrypted D1 refresh-token rotation (GBA live connected!)
         oauth2_cid = os.getenv(f"X_OAUTH2_CLIENT_ID_{div_u}", "").strip()
         oauth2_csec = os.getenv(f"X_OAUTH2_CLIENT_SECRET_{div_u}", "").strip()
         if not (oauth2_cid and oauth2_csec):
-            return {"ok": True, "skipped": "awaiting_official_x_oauth_secrets", "division": div_u, "platform": "x"}
+            return {
+                "ok": True,
+                "skipped": "awaiting_official_x_oauth_secrets",
+                "required_secrets": [
+                    f"X_OAUTH2_CLIENT_ID_{div_u}",
+                    f"X_OAUTH2_CLIENT_SECRET_{div_u}",
+                    f"X_OAUTH2_REFRESH_TOKEN_{div_u}",
+                ],
+                "division": div_u,
+                "platform": "x",
+            }
 
         d1_rt = fetch_d1_oauth2_refresh_token(div_u)
         env_rt = os.getenv(f"X_OAUTH2_REFRESH_TOKEN_{div_u}", "").strip()
@@ -647,15 +1150,28 @@ def publish_x_post(
             stored_ok, stored_msg = store_d1_oauth2_refresh_token(div_u, new_rt, note="x_oauth2_post_rotation")
             rotation_status = stored_msg if stored_ok else f"warn:{stored_msg}"
 
-        bearer = str(tok_resp.get("access_token") or "").strip()
-        if not bearer:
+        bearer_tok = str(tok_resp.get("access_token") or "").strip()
+        if not bearer_tok:
             return {"ok": False, "auth_mode": "oauth2_bearer", "error": "x_oauth2_missing_access_token", "rotation_status": rotation_status, "division": div_u, "platform": "x"}
         auth_mode = "oauth2_bearer"
-        auth_header = f"Bearer {bearer}"
+        auth_header = f"Bearer {bearer_tok}"
+
+    # Optional 1200x675 chart media attachment when X_ENABLE_MEDIA_UPLOAD=true (safe text fallback!)
+    tweet_body: Dict[str, Any] = {"text": spec["text"]}
+    media_id = None
+    if os.getenv("X_ENABLE_MEDIA_UPLOAD", "").strip().lower() == "true" and spec.get("card_png_path"):
+        media_id = _try_upload_x_media_png(
+            Path(spec["card_png_path"]),
+            auth_mode=auth_mode,
+            oauth1_creds=oauth1_tuple,
+            oauth2_bearer=bearer_tok,
+        )
+        if media_id:
+            tweet_body["media"] = {"media_ids": [media_id]}
 
     req = urllib.request.Request(
         X_API_V2_TWEETS_URL,
-        data=json.dumps({"text": spec["text"]}, ensure_ascii=False).encode("utf-8"),
+        data=json.dumps(tweet_body, ensure_ascii=False).encode("utf-8"),
         headers={
             "Authorization": auth_header,
             "Content-Type": "application/json",
@@ -671,6 +1187,9 @@ def publish_x_post(
             "division": div_u,
             "platform": "x",
             "auth_mode": auth_mode,
+            "go_slug": "x",
+            "no_link_shield": True,
+            "media_attached": bool(media_id),
             "date": date_str,
             "topic_id": spec["topic_id"],
             "tweet_id": tweet_id,
@@ -684,6 +1203,8 @@ def publish_x_post(
             "ok": True,
             "status": "published_live",
             "auth_mode": auth_mode,
+            "no_link_shield": True,
+            "media_attached": bool(media_id),
             "division": div_u,
             "platform": "x",
             "tweet_id": tweet_id,
@@ -716,11 +1237,11 @@ def run_global_3div_social_batch(
     date_str: str = "",
     divs: Tuple[str, ...] = ALLOWED_GLOBAL_SOCIAL_DIVS,
     platforms: Tuple[str, ...] = ("bsky", "x"),
+    bsky_tracks: Tuple[str, ...] = ("card",),
     dry_run: bool = False,
     ledger_path: Path = LEDGER_PATH,
 ) -> Dict[str, Any]:
     today = date_str or dt.datetime.now(KST).strftime("%Y-%m-%d")
-    # Rotate daily by day-of-year (NOT ISO week) so X API v2 never receives identical text 7 days in a row!
     day_seed = dt.datetime.now(KST).timetuple().tm_yday
     matrix_db = json.loads(MATRIX_PATH.read_text(encoding="utf-8")) if MATRIX_PATH.exists() else None
     results: List[Dict[str, Any]] = []
@@ -735,22 +1256,41 @@ def run_global_3div_social_batch(
             })
             continue
         for plat in platforms:
-            spec = build_social_post_spec(div_u, plat, date_str=today, week_seed=day_seed, matrix_db=matrix_db)
-            pub = (
-                publish_bluesky_post(spec, dry_run=dry_run, ledger_path=ledger_path)
-                if plat == "bsky"
-                else publish_x_post(spec, dry_run=dry_run, ledger_path=ledger_path)
-            )
-            results.append({
-                "division": div_u,
-                "platform": plat,
-                "topic_id": spec["topic_id"],
-                "link": spec["link"],
-                "char_len": spec["char_len"],
-                "utf8_bytes": spec["utf8_bytes"],
-                "x_weighted_len": spec["x_weighted_len"],
-                "publish": pub,
-            })
+            if plat == "bsky":
+                for trk in bsky_tracks:
+                    spec = build_social_post_spec(
+                        div_u, "bsky", date_str=today, week_seed=day_seed, matrix_db=matrix_db, bsky_track=trk
+                    )
+                    pub = publish_bluesky_post(spec, dry_run=dry_run, ledger_path=ledger_path)
+                    results.append({
+                        "division": div_u,
+                        "platform": "bsky",
+                        "bsky_track": trk,
+                        "go_slug": spec["go_slug"],
+                        "single_hashtag": spec["single_hashtag"],
+                        "topic_id": spec["topic_id"],
+                        "link": spec["link"],
+                        "char_len": spec["char_len"],
+                        "utf8_bytes": spec["utf8_bytes"],
+                        "card_png_bytes": spec["card_png_bytes"],
+                        "publish": pub,
+                    })
+            else:
+                spec = build_social_post_spec(div_u, "x", date_str=today, week_seed=day_seed, matrix_db=matrix_db)
+                pub = publish_x_post(spec, dry_run=dry_run, ledger_path=ledger_path)
+                results.append({
+                    "division": div_u,
+                    "platform": "x",
+                    "go_slug": spec["go_slug"],
+                    "no_link_shield": True,
+                    "topic_id": spec["topic_id"],
+                    "link": spec["link"],
+                    "char_len": spec["char_len"],
+                    "utf8_bytes": spec["utf8_bytes"],
+                    "x_weighted_len": spec["x_weighted_len"],
+                    "card_png_bytes": spec["card_png_bytes"],
+                    "publish": pub,
+                })
 
     return {
         "ok": all(bool((r.get("publish") or {}).get("ok")) for r in results),
@@ -763,14 +1303,22 @@ def run_global_3div_social_batch(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Dream Company Official Bluesky & X Free Tier Publisher (TOM/KFG/GBA ONLY)")
-    parser.add_argument("--dry-run", action="store_true", help="Validate payloads, UTF-8 facets & OAuth 1.0a headers without network calls")
+    parser = argparse.ArgumentParser(
+        description="Dream Company Bluesky (2x/day Card vs Reply A/B) & X ($0.015 No-Link Shield) Publisher"
+    )
+    parser.add_argument("--dry-run", action="store_true", help="Validate specs, PNG cards, UTF-8 tag facets & OAuth without network calls")
     parser.add_argument("--date", type=str, default="", help="Override YYYY-MM-DD date")
+    parser.add_argument("--divs", type=str, default="TOM,KFG,GBA", help="Comma-separated divisions (TOM,KFG,GBA)")
     parser.add_argument("--platform", choices=["all", "bsky", "x"], default="all")
+    parser.add_argument("--bsky-track", choices=["card", "reply", "both"], default="card", help="Bluesky A/B track (morning=card, evening=reply)")
     args = parser.parse_args()
 
+    divs = tuple(d.strip().upper() for d in args.divs.split(",") if d.strip())
     plats = ("bsky", "x") if args.platform == "all" else (args.platform,)
-    res = run_global_3div_social_batch(date_str=args.date, platforms=plats, dry_run=args.dry_run)
+    tracks = ("card", "reply") if args.bsky_track == "both" else (args.bsky_track,)
+    res = run_global_3div_social_batch(
+        date_str=args.date, divs=divs, platforms=plats, bsky_tracks=tracks, dry_run=args.dry_run
+    )
     print(json.dumps(res, ensure_ascii=False, indent=2))
     return 0 if res.get("ok") else 1
 

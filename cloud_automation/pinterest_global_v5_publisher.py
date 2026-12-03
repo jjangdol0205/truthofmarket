@@ -66,10 +66,19 @@ from promo_hard_gate import (  # noqa: E402
 )
 
 PINTEREST_API_V5_PINS_URL = "https://api.pinterest.com/v5/pins"
+PINTEREST_RSS_URLS: Tuple[str, ...] = (
+    "https://kisfitglobal.com/pinterest-rss.xml",
+    "https://truthofmarket.com/pinterest-rss.xml",
+)
 PIN_WIDTH = 1000
 PIN_HEIGHT = 1500
 MAX_PINS_PER_DIV_PER_DAY = 2
 MIN_HOURS_BETWEEN_PINS = 6.0
+
+
+def is_pinterest_standard_approved() -> bool:
+    """Hard lock: defaults to False (Trial App -> RSS Auto-Publish only) until Standard Access is explicitly approved."""
+    return os.getenv("PINTEREST_API_STANDARD_APPROVED", "false").strip().lower() == "true"
 
 # Pioneer #1 (`KFG`) first; `TOM` & `GBA` share the same 1 Developer App OAuth flow
 GLOBAL_DIVISION_ORDER: Tuple[str, ...] = ("KFG", "TOM", "GBA")
@@ -854,12 +863,25 @@ def publish_global_pin_v5(
             "status": "dry_run_global_v5_ready",
             "division": div_u,
             "shared_app_id_configured": bool(os.getenv("PINTEREST_GLOBAL_APP_ID", "").strip()),
+            "api_v5_standard_approved": is_pinterest_standard_approved(),
             "png_path": str(png_path),
             "dimensions": f"{PIN_WIDTH}x{PIN_HEIGHT}",
             "link": sample["link"],
             "endpoint": PINTEREST_API_V5_PINS_URL,
             "title_len": len(sample["title"]),
             "media_source_type": sample["media_source"]["source_type"],
+        }
+
+    # STEP 3.2 Hard Lock: Trial API v5 creates private-only pins (0 external traffic).
+    # Block ALL live POST /v5/pins calls until PINTEREST_API_STANDARD_APPROVED=true; use RSS Auto-Publish instead.
+    if not is_pinterest_standard_approved():
+        return {
+            "ok": True,
+            "skipped": "pinterest_api_v5_locked_trial_use_rss_autopublish",
+            "division": div_u,
+            "png_path": str(png_path),
+            "link": spec["link"],
+            "rss_urls": list(PINTEREST_RSS_URLS),
         }
 
     token, board_id = _resolve_oauth_token_and_board(div_u)

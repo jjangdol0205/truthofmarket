@@ -1,0 +1,134 @@
+name: Dream Company Bluesky 2x (Card vs Reply A/B) & X No-Link ($0.015) Golden-Time Publisher
+
+on:
+  schedule:
+    # TOM (US East): Morning 08:30 EST (22:30 KST / 13:30 UTC) -> Bsky Card + X No-Link
+    - cron: "30 13 * * *"
+    # TOM (US East): Evening 19:30 EST (09:30 KST / 00:30 UTC) -> Bsky Reply
+    - cron: "30 0 * * *"
+    # KFG (US East Parents): Morning 09:00 EST (23:00 KST / 14:00 UTC) -> Bsky Card
+    - cron: "0 14 * * *"
+    # KFG (US East Parents): Evening 20:30 EST (10:30 KST / 01:30 UTC) -> Bsky Reply
+    - cron: "30 1 * * *"
+    # GBA (Japan JST): Morning 07:30 JST (07:30 KST / 22:30 UTC) -> Bsky Card + X No-Link
+    - cron: "30 22 * * *"
+    # GBA (Japan JST): Evening 20:30 JST (20:30 KST / 11:30 UTC) -> Bsky Reply
+    - cron: "30 11 * * *"
+  workflow_dispatch:
+    inputs:
+      div:
+        description: "Division (TOM | KFG | GBA | ALL)"
+        required: false
+        default: "ALL"
+      platform:
+        description: "Platform (all | bsky | x)"
+        required: false
+        default: "all"
+      bsky_track:
+        description: "Bluesky A/B track (card | reply | both)"
+        required: false
+        default: "card"
+      dry_run:
+        description: "Dry run only (true | false)"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dreamcompany-social-bsky-x-golden
+  cancel-in-progress: false
+
+jobs:
+  social-bsky-x-golden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12 & Pillow + CJK fonts
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow & Noto CJK fonts (zero tofu glyphs on 1200x675 cards)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk fontconfig > /dev/null
+          fc-cache -f
+          pip install -q pillow
+
+      - name: Run Golden-Time Bluesky Card/Reply A/B & X No-Link ($0.015) Publisher
+        env:
+          WATCHDOG_ADMIN_TOKEN: ${{ secrets.WATCHDOG_ADMIN_TOKEN }}
+          X_ENABLE_MEDIA_UPLOAD: "true"
+          BLUESKY_HANDLE_TOM: ${{ secrets.BLUESKY_HANDLE_TOM }}
+          BLUESKY_APP_PASSWORD_TOM: ${{ secrets.BLUESKY_APP_PASSWORD_TOM }}
+          BLUESKY_HANDLE_KFG: ${{ secrets.BLUESKY_HANDLE_KFG }}
+          BLUESKY_APP_PASSWORD_KFG: ${{ secrets.BLUESKY_APP_PASSWORD_KFG }}
+          BLUESKY_HANDLE_GBA: ${{ secrets.BLUESKY_HANDLE_GBA }}
+          BLUESKY_APP_PASSWORD_GBA: ${{ secrets.BLUESKY_APP_PASSWORD_GBA }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_API_KEY_TOM: ${{ secrets.X_API_KEY_TOM }}
+          X_API_SECRET_TOM: ${{ secrets.X_API_SECRET_TOM }}
+          X_ACCESS_TOKEN_TOM: ${{ secrets.X_ACCESS_TOKEN_TOM }}
+          X_ACCESS_SECRET_TOM: ${{ secrets.X_ACCESS_SECRET_TOM }}
+          X_API_KEY_KFG: ${{ secrets.X_API_KEY_KFG }}
+          X_API_SECRET_KFG: ${{ secrets.X_API_SECRET_KFG }}
+          X_ACCESS_TOKEN_KFG: ${{ secrets.X_ACCESS_TOKEN_KFG }}
+          X_ACCESS_SECRET_KFG: ${{ secrets.X_ACCESS_SECRET_KFG }}
+          X_API_KEY_GBA: ${{ secrets.X_API_KEY_GBA }}
+          X_API_SECRET_GBA: ${{ secrets.X_API_SECRET_GBA }}
+          X_ACCESS_TOKEN_GBA: ${{ secrets.X_ACCESS_TOKEN_GBA }}
+          X_ACCESS_SECRET_GBA: ${{ secrets.X_ACCESS_SECRET_GBA }}
+          X_OAUTH2_CLIENT_ID_TOM: ${{ secrets.X_OAUTH2_CLIENT_ID_TOM }}
+          X_OAUTH2_CLIENT_SECRET_TOM: ${{ secrets.X_OAUTH2_CLIENT_SECRET_TOM }}
+          X_OAUTH2_REFRESH_TOKEN_TOM: ${{ secrets.X_OAUTH2_REFRESH_TOKEN_TOM }}
+          X_OAUTH2_CLIENT_ID_KFG: ${{ secrets.X_OAUTH2_CLIENT_ID_KFG }}
+          X_OAUTH2_CLIENT_SECRET_KFG: ${{ secrets.X_OAUTH2_CLIENT_SECRET_KFG }}
+          X_OAUTH2_REFRESH_TOKEN_KFG: ${{ secrets.X_OAUTH2_REFRESH_TOKEN_KFG }}
+          X_OAUTH2_CLIENT_ID_GBA: ${{ secrets.X_OAUTH2_CLIENT_ID_GBA }}
+          X_OAUTH2_CLIENT_SECRET_GBA: ${{ secrets.X_OAUTH2_CLIENT_SECRET_GBA }}
+          X_OAUTH2_REFRESH_TOKEN_GBA: ${{ secrets.X_OAUTH2_REFRESH_TOKEN_GBA }}
+        run: |
+          SCHED="${{ github.event.schedule }}"
+          DIVS="TOM,KFG,GBA"
+          PLAT="all"
+          TRACK="card"
+          EXTRA_FLAGS=""
+          case "$SCHED" in
+            "30 13 * * *") DIVS="TOM"; PLAT="all";  TRACK="card"  ;;
+            "30 0 * * *")  DIVS="TOM"; PLAT="bsky"; TRACK="reply" ;;
+            "0 14 * * *")  DIVS="KFG"; PLAT="bsky"; TRACK="card"  ;;
+            "30 1 * * *")  DIVS="KFG"; PLAT="bsky"; TRACK="reply" ;;
+            "30 22 * * *") DIVS="GBA"; PLAT="all";  TRACK="card"  ;;
+            "30 11 * * *") DIVS="GBA"; PLAT="bsky"; TRACK="reply" ;;
+          esac
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            IN_DIV="${{ github.event.inputs.div }}"
+            [ "$IN_DIV" != "ALL" ] && [ -n "$IN_DIV" ] && DIVS="$IN_DIV"
+            PLAT="${{ github.event.inputs.platform || 'all' }}"
+            TRACK="${{ github.event.inputs.bsky_track || 'card' }}"
+            if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+              EXTRA_FLAGS="--dry-run"
+            fi
+          fi
+          echo "Running Golden-Time Social Batch: DIVS=${DIVS} PLAT=${PLAT} TRACK=${TRACK} ${EXTRA_FLAGS}"
+          python -u -X utf8 cloud_automation/bluesky_x_official_publisher.py --divs "$DIVS" --platform "$PLAT" --bsky-track "$TRACK" $EXTRA_FLAGS
+
+      - name: Persist updated social_bsky_x_publish_ledger.json
+        if: always()
+        run: |
+          git config user.name "DreamCompany Cloud Bot"
+          git config user.email "hello@truthofmarket.com"
+          [ -e data/social_bsky_x_publish_ledger.json ] && git add data/social_bsky_x_publish_ledger.json || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(social): update bsky/x golden-time publish ledger [skip ci]"
+            git pull --rebase --autostash origin main || true
+            git push origin HEAD:main
+          else
+            echo "No ledger changes to commit."
+          fi
