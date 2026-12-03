@@ -15,12 +15,150 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700&display=swap" rel="stylesheet" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"TruthOfMarket Editorial Notes","url":"https://truthofmarket.com/insights/","dateModified":"2026-12-02","publisher":{"@type":"Organization","name":"TruthOfMarket","url":"https://truthofmarket.com/","sameAs":["https://www.youtube.com/channel/UCbxWByxJntRqoweWy-4QnqA","https://www.instagram.com/truthofmarket/"]}}</script>
-  <script src="/assets/csp/tom-subpage-csp.js?v=20261203dr" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"TruthOfMarket Editorial Notes","url":"https://truthofmarket.com/insights/","dateModified":"2026-12-03","publisher":{"@type":"Organization","name":"TruthOfMarket","url":"https://truthofmarket.com/","sameAs":["https://www.youtube.com/channel/UCbxWByxJntRqoweWy-4QnqA","https://www.instagram.com/truthofmarket/"]}}</script>
+  <script>
+  window.PAYMENT_CONFIG = {
+    PROVIDER: 'whop',
+    DIVISION: 'TOM',
+    STORE_SLOT: 'FINANCE_STORE_SLOT',
+    STORE_LIVE_READY: true,
+    COMPANY_ID: 'biz_4ynqri19wFDIwm',
+    STORE_NAME: 'TruthOfMarket Research',
+    WHOP_PLAN_IDS: {
+      monthly: 'plan_xVJeNwyrDef8T',
+      annual: 'plan_9sdgFI753ucXQ'
+    },
+    WHOP_CHECKOUT_URLS: {
+      monthly: 'https://whop.com/checkout/plan_xVJeNwyrDef8T',
+      annual: 'https://whop.com/checkout/plan_9sdgFI753ucXQ'
+    },
+    WHOP_TOM_MONTHLY_URL: 'https://whop.com/checkout/plan_xVJeNwyrDef8T',
+    WHOP_TOM_ANNUAL_URL: 'https://whop.com/checkout/plan_9sdgFI753ucXQ',
+    SUPPORT_EMAIL: 'hello@truthofmarket.com'
+  };
+  var COPY_MODE = 'LIVE_SHARP';
+  window.TOM_COPY_MODE = COPY_MODE;
+  </script>
   <script async defer src="https://js.whop.com/static/checkout/loader.js"></script>
   <script src="/hq_member_crm_client.js" defer></script>
   <script src="/tom_payment_waitlist.js" defer></script>
-  
+  <script>
+  (function(){
+    try {
+      if (typeof window === 'undefined' || typeof navigator === 'undefined') return;
+      var kst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+      var ns = 'tom_truthofmarket';
+      window.__tomCopyEssayLink = function(btnEl) {
+        var url = (window.location && window.location.href) ? window.location.href : 'https://truthofmarket.com/insights/index.html';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function() {
+            if (btnEl) {
+              var orig = btnEl.getAttribute('data-orig') || btnEl.textContent;
+              btnEl.setAttribute('data-orig', orig);
+              btnEl.textContent = 'Copied Link';
+              setTimeout(function() { btnEl.textContent = orig; }, 2200);
+            }
+          }).catch(function(){});
+        }
+      };
+      window.__tomSubmitSubstackSubscribe = function(ev, formEl, essaySlug) {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        var input = formEl ? formEl.querySelector('input[type="email"]') : null;
+        var statusEl = formEl && formEl.parentNode ? formEl.parentNode.querySelector('.substack-sub-status') : null;
+        var btnEl = formEl ? formEl.querySelector('button[type="submit"]') : null;
+        var email = input ? String(input.value || '').trim().toLowerCase() : '';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+          if (statusEl) {
+            statusEl.style.display = 'block';
+            statusEl.style.color = '#991b1b';
+            statusEl.textContent = 'Please enter a valid email address.';
+          }
+          if (input) input.focus();
+          return false;
+        }
+        if (btnEl) {
+          btnEl.disabled = true;
+          btnEl.textContent = 'Subscribing...';
+        }
+        var noteStr = 'site=truthofmarket.com/insights/ | essay=' + (essaySlug || 'index.html');
+        try {
+          localStorage.setItem('tom_free_member_email', email);
+          localStorage.setItem('tom_free_member_since', kst);
+          localStorage.setItem('dc_member_TOM', JSON.stringify({
+            div: 'TOM',
+            email: email,
+            nickname: '',
+            segment: 'substack_essay_reader',
+            notes: noteStr,
+            joined_at: new Date().toISOString()
+          }));
+          fetch('https://abacus.jasoncameron.dev/hit/' + ns + '/signup', { mode: 'cors', keepalive: true }).catch(function(){});
+          fetch('https://abacus.jasoncameron.dev/hit/' + ns + '/signup_total', { mode: 'cors', keepalive: true }).catch(function(){});
+        } catch (_e) {}
+
+        var finishOk = function() {
+          if (btnEl) {
+            btnEl.disabled = false;
+            btnEl.textContent = 'Subscribed';
+          }
+          if (statusEl) {
+            statusEl.style.display = 'block';
+            statusEl.style.color = '#065f46';
+            statusEl.innerHTML = 'Thank you. Future morning notes will arrive quietly at <strong>' + email.replace(/[<>&"]/g, '') + '</strong> (no password needed, 1-click unsubscribe anytime).';
+          }
+        };
+
+        if (window.DreamCompanyCRM && typeof window.DreamCompanyCRM.registerMember === 'function') {
+          window.DreamCompanyCRM.registerMember({
+            div: 'TOM',
+            email: email,
+            nickname: '',
+            segment: 'substack_essay_reader',
+            lang: 'en-US',
+            notes: noteStr,
+            message: noteStr
+          }).then(finishOk).catch(finishOk);
+        } else if (typeof window.submitTomVipWaitlistOrManualEmail === 'function') {
+          window.submitTomVipWaitlistOrManualEmail({
+            email: email,
+            segment: 'substack_essay_reader',
+            lang: 'en-US',
+            notes: noteStr
+          }).then(finishOk).catch(finishOk);
+        } else {
+          finishOk();
+        }
+        return false;
+      };
+      document.addEventListener('DOMContentLoaded', function() {
+        try {
+          var saved = localStorage.getItem('tom_free_member_email');
+          if (saved) {
+            document.querySelectorAll('.substack-inline-form input[type="email"]').forEach(function(inp) {
+              if (!inp.value) inp.value = saved;
+            });
+          }
+        } catch (_e2) {}
+      });
+      if (window.__HQ_KPI_TOM__) return;
+      window.__HQ_KPI_TOM__ = true;
+      var ua = navigator.userAgent || '';
+      if (navigator.webdriver || /bot|crawl|spider|slurp|headless|lighthouse|python|curl|node|axios/i.test(ua)) return;
+      var host = (location && location.hostname) || '';
+      if (!host || host === 'localhost' || host === '127.0.0.1') return;
+      fetch('https://abacus.jasoncameron.dev/hit/' + ns + '/pv_' + kst, { mode: 'cors', keepalive: true }).catch(function(){});
+      fetch('https://abacus.jasoncameron.dev/hit/' + ns + '/pv_total', { mode: 'cors', keepalive: true }).catch(function(){});
+      if (localStorage.getItem('hq_uv_' + ns + '_' + kst) !== '1') {
+        localStorage.setItem('hq_uv_' + ns + '_' + kst, '1');
+        fetch('https://abacus.jasoncameron.dev/hit/' + ns + '/uv_' + kst, { mode: 'cors', keepalive: true }).catch(function(){});
+      }
+      if (localStorage.getItem('hq_uv_ever_' + ns) !== '1') {
+        localStorage.setItem('hq_uv_ever_' + ns, '1');
+        fetch('https://abacus.jasoncameron.dev/hit/' + ns + '/uv_total', { mode: 'cors', keepalive: true }).catch(function(){});
+      }
+    } catch (e) {}
+  })();
+  </script>
   <style>
     body { margin:0; background:#fcfcfa; color:#1a1a1a; font-family:'Newsreader',Georgia,serif; font-size:19px; line-height:1.8; }
     a { color:#1d4ed8; text-decoration:none; }
@@ -66,28 +204,28 @@
     <p class="hub-lead">Quiet, data-grounded essays by Arthur Vance on pairing semiconductor innovation ($SMH) with healthcare resilience ($XLV) across market seasons.</p>
     
       <article class="hub-essay-item">
-        <div class="hub-kicker">Flagship Editorial Essay &middot; 2026-12-02 &middot; 6 min read</div>
+        <div class="hub-kicker">Flagship Editorial Essay &middot; 2026-12-03 &middot; 6 min read</div>
         <h2><a href="/insights/why-quiet-barbells-outlast-loud-bull-markets">Why Quiet Barbells Outlast Loud Bull Markets</a></h2>
         <p>On kitchen-table drawdowns, the hidden cost of 100% tech concentration, and why pairing semiconductor growth ($SMH) with healthcare resilience ($XLV) lets ordinary households stay invested.</p>
         <div class="hub-byline">By Arthur Vance &middot; <a href="/insights/why-quiet-barbells-outlast-loud-bull-markets">Read essay &rarr;</a></div>
       </article>
       <article class="hub-essay-item">
-        <div class="hub-kicker">Historical Sector Study &middot; 2026-12-02 &middot; 6 min read</div>
+        <div class="hub-kicker">Historical Sector Study &middot; 2026-12-03 &middot; 6 min read</div>
         <h2><a href="/insights/smh-xlv-80-20-barbell-drawdown-study">Two Clocks in One Portfolio: Twenty-Six Years of $SMH and $XLV</a></h2>
         <p>What public closing prices from 2000 through 2026 reveal when cyclical semiconductor innovation meets steady healthcare demand.</p>
         <div class="hub-byline">By Arthur Vance &middot; <a href="/insights/smh-xlv-80-20-barbell-drawdown-study">Read essay &rarr;</a></div>
       </article>
       <article class="hub-essay-item">
-        <div class="hub-kicker">Daily Morning Note &middot; 2026-12-02 &middot; 5 min read</div>
-        <h2><a href="/insights/daily-us-quant-regime-brief">Morning Note (2026-12-02): Sector Sentiment at 13.0/100 (Extreme Fear)</a></h2>
-        <p>A calm pre-bell look at $SMH ($455.42), $XLV ($183.84), and where public breadth indicators sit on 2026-12-02.</p>
+        <div class="hub-kicker">Daily Morning Note &middot; 2026-12-03 &middot; 5 min read</div>
+        <h2><a href="/insights/daily-us-quant-regime-brief">Morning Note (2026-12-03): Sector Sentiment at 20.2/100 (Extreme Fear)</a></h2>
+        <p>A calm pre-bell look at $SMH ($469.17), $XLV ($182.50), and where public breadth indicators sit on 2026-12-03.</p>
         <div class="hub-byline">By Arthur Vance &middot; <a href="/insights/daily-us-quant-regime-brief">Read essay &rarr;</a></div>
       </article>
       <article class="hub-essay-item">
-        <div class="hub-kicker">Daily Morning Note &middot; 2026-12-02 &middot; 5 min read</div>
-        <h2><a href="/insights/2026-12-02-us-quant-regime-brief">Morning Note (2026-12-02): Sector Sentiment at 13.0/100 (Extreme Fear)</a></h2>
-        <p>A calm pre-bell look at $SMH ($455.42), $XLV ($183.84), and where public breadth indicators sit on 2026-12-02.</p>
-        <div class="hub-byline">By Arthur Vance &middot; <a href="/insights/2026-12-02-us-quant-regime-brief">Read essay &rarr;</a></div>
+        <div class="hub-kicker">Daily Morning Note &middot; 2026-12-03 &middot; 5 min read</div>
+        <h2><a href="/insights/2026-12-03-us-quant-regime-brief">Morning Note (2026-12-03): Sector Sentiment at 20.2/100 (Extreme Fear)</a></h2>
+        <p>A calm pre-bell look at $SMH ($469.17), $XLV ($182.50), and where public breadth indicators sit on 2026-12-03.</p>
+        <div class="hub-byline">By Arthur Vance &middot; <a href="/insights/2026-12-03-us-quant-regime-brief">Read essay &rarr;</a></div>
       </article>
       <article class="hub-essay-item">
         <div class="hub-kicker">Daily Morning Note &middot; 2026-11-11 &middot; 5 min read</div>
@@ -174,37 +312,43 @@
         <div class="hub-byline">By Arthur Vance &middot; <a href="/insights/2026-12-01-us-quant-regime-brief">Read essay &rarr;</a></div>
       </article>
       <article class="hub-essay-item">
-        <div class="hub-kicker">Quantitative Research Note &middot; 2026-12-02 &middot; 6 min read</div>
+        <div class="hub-kicker">Daily Morning Note &middot; 2026-12-02 &middot; 5 min read</div>
+        <h2><a href="/insights/2026-12-02-us-quant-regime-brief">Morning Note (2026-12-02): Sector Sentiment &amp; Calm SMH × XLV Allocation Study</a></h2>
+        <p>Archived morning research note (2026-12-02) reviewing the two-pillar $SMH × $XLV sector balance and short-term US Treasury ($SGOV) liquidity discipline.</p>
+        <div class="hub-byline">By Arthur Vance &middot; <a href="/insights/2026-12-02-us-quant-regime-brief">Read essay &rarr;</a></div>
+      </article>
+      <article class="hub-essay-item">
+        <div class="hub-kicker">Quantitative Research Note &middot; 2026-12-03 &middot; 6 min read</div>
         <h2><a href="/insights/pw-rsi-right-side-breakout-methodology">Why Cheap-Looking Charts Keep Falling: Notes on Moving-Average Discipline</a></h2>
         <p>Observations from 26.8 years of public US equity price and volume series (2000–2026).</p>
         <div class="hub-byline">By Arthur Vance &middot; <a href="/insights/pw-rsi-right-side-breakout-methodology">Read essay &rarr;</a></div>
       </article>
       <article class="hub-essay-item">
-        <div class="hub-kicker">Compounding &amp; Risk Essay &middot; 2026-12-02 &middot; 5 min read</div>
+        <div class="hub-kicker">Compounding &amp; Risk Essay &middot; 2026-12-03 &middot; 5 min read</div>
         <h2><a href="/insights/rule-1-minus-9-percent-stop-loss-math">The Quiet Arithmetic of Drawdowns and Treasury Cushions</a></h2>
         <p>Why avoiding deep portfolio craters matters more than chasing the loudest year of a bull run.</p>
         <div class="hub-byline">By Arthur Vance &middot; <a href="/insights/rule-1-minus-9-percent-stop-loss-math">Read essay &rarr;</a></div>
       </article>
       <article class="hub-essay-item">
-        <div class="hub-kicker">RESEARCH NOTE &middot; 2026-12-02</div>
+        <div class="hub-kicker">RESEARCH NOTE &middot; 2026-12-03</div>
         <h2><a href="/insights/sgov-vs-bank-sweep-001-ira-cash">Broker 0.01% Idle Cash Sweep vs SGOV Treasury Buffer for Age 55+ Retirees | Truth of Market</a></h2>
         <p>Why leaving $100,000 in a default 0.01% brokerage sweep pays $10 a year, and how retirees structure a calm 24-month SGOV Treasury safety bucket.</p>
         <div class="hub-byline">By Arthur Vance &middot; <a href="/insights/sgov-vs-bank-sweep-001-ira-cash">Read essay &rarr;</a></div>
       </article>
       <article class="hub-essay-item">
-        <div class="hub-kicker">RESEARCH NOTE &middot; 2026-12-02</div>
+        <div class="hub-kicker">RESEARCH NOTE &middot; 2026-12-03</div>
         <h2><a href="/insights/smh-fear-greed-index-guide-2026">How Retirees Use One Free SMH Fear &amp; Greed Gauge Instead of Watching 40 Tickers | Truth of Market</a></h2>
         <p>A calm 10-second guide to reading our 7-factor daily Semiconductor Fear &amp; Greed Index for 50–70+ long-term ETF discipline.</p>
         <div class="hub-byline">By Arthur Vance &middot; <a href="/insights/smh-fear-greed-index-guide-2026">Read essay &rarr;</a></div>
       </article>
       <article class="hub-essay-item">
-        <div class="hub-kicker">RESEARCH NOTE &middot; 2026-12-02</div>
+        <div class="hub-kicker">RESEARCH NOTE &middot; 2026-12-03</div>
         <h2><a href="/insights/smh-xlv-vs-60-40-retirement-2000-2025">Traditional 60/40 vs SMH x XLV + SGOV: 25 Years of Retirement Drawdown Recovery | Truth of Market</a></h2>
         <p>Compare traditional 60/40 long-bond portfolios against a 2-pillar SMH x XLV + 24-month SGOV cash buffer across 2000, 2008, and 2022.</p>
         <div class="hub-byline">By Arthur Vance &middot; <a href="/insights/smh-xlv-vs-60-40-retirement-2000-2025">Read essay &rarr;</a></div>
       </article>
       <article class="hub-essay-item">
-        <div class="hub-kicker">RESEARCH NOTE &middot; 2026-12-02</div>
+        <div class="hub-kicker">RESEARCH NOTE &middot; 2026-12-03</div>
         <h2><a href="/insights/tom-s2-proof-2026-11-26">During the 2000–2010 lost decade, US large stocks returned near 0% for 10 straight years. | Truth of Market</a></h2>
         <p>Anyone depending on smooth annual stock gains right after 2000 faced two severe drops back-to-back. Retirees who kept 24 months of safe bills plus defensiv</p>
         <div class="hub-byline">By Arthur Vance &middot; <a href="/insights/tom-s2-proof-2026-11-26">Read essay &rarr;</a></div>
@@ -215,7 +359,7 @@
       <p class="substack-sub-desc">
         Unrushed, plain-English research notes on the $SMH &times; $XLV sector balance and public market risk indicators. Free, zero password, 1-click unsubscribe anytime.
       </p>
-      <form class="substack-inline-form" data-essay-slug="index.html" novalidate>
+      <form class="substack-inline-form" onsubmit="return window.__tomSubmitSubstackSubscribe(event, this, 'index.html');" novalidate>
         <label for="substackEmailInput" class="sr-only">Email address</label>
         <input id="substackEmailInput" type="email" required autocomplete="email" placeholder="Type your email..." />
         <button type="submit">Subscribe Free</button>
@@ -236,7 +380,7 @@
         <a href="/insights/">All Essays</a> &middot;
         <a href="/terms">Terms</a> &middot;
         <a href="/privacy">Privacy</a> &middot;
-        <a href="/refund">7-Day Refund Policy</a> &middot;
+        <a href="/refund">14-Day Refund Policy</a> &middot;
         <a href="/contact">Contact</a> &middot;
         <a href="https://www.youtube.com/channel/UCbxWByxJntRqoweWy-4QnqA" target="_blank" rel="noopener">YouTube @TruthOfMarketUS</a> &middot;
         <a href="https://www.instagram.com/truthofmarket/" target="_blank" rel="noopener">Instagram @truthofmarket</a> &middot;
