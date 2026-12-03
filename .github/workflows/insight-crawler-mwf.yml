@@ -1,9 +1,9 @@
 name: Dream Company Bottleneck Insight Crawler (Mon/Wed/Fri 07:30 KST)
 
 on:
-  # Mon / Wed / Fri 07:30 KST == Sun / Tue / Thu 22:30 UTC ($0 public repo runner)
+  # Mon / Wed / Fri 07:35 KST == Sun / Tue / Thu 22:35 UTC (staggered +5m off social-bsky-x-golden.yml 22:30 UTC!)
   schedule:
-    - cron: "30 22 * * 0,2,4"
+    - cron: "35 22 * * 0,2,4"
   workflow_dispatch:
     inputs:
       max_items:
@@ -50,5 +50,6 @@ jobs:
             echo "No new unseen insights to commit."
           else
             git commit -m "chore(kaizen): auto-crawl bottleneck CRO insights ($(date -u +'%Y-%m-%d'))"
-            git push
+            git pull --rebase --autostash origin main || true
+            git push origin HEAD:main
           fi

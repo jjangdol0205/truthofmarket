@@ -33,6 +33,7 @@ jobs:
           python scripts/build_smh_fear_greed_data.py || true
 
       - name: Broadcast English Daily Briefing to @truthofmarketss
+        continue-on-error: true
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: "@truthofmarketss"

@@ -1,0 +1,966 @@
+{
+  "KFG": [
+    {
+      "eyebrow": "Sleep & Growth Rhythm",
+      "headline": "Why the 9:00-11:00 PM Deep-Sleep Window Matters for Kids",
+      "subtitle": "How consistent school-night lights-out habits align with natural overnight recovery in elementary ages.",
+      "layout": "checklist",
+      "items": [
+        {
+          "title": "1. Anchor Wake & Sleep Within 30 Minutes",
+          "detail": "Regular circadian timing supports deeper early-night slow-wave sleep cycles."
+        },
+        {
+          "title": "2. Dim Overhead Lights After 8:30 PM",
+          "detail": "Warm lamps help children transition smoothly away from homework and tablets."
+        },
+        {
+          "title": "3. Keep Bedrooms Cool & Quiet",
+          "detail": "Comfortable room temperature (66-70 F) reduces mid-night waking."
+        },
+        {
+          "title": "4. Track Morning Height Monthly",
+          "detail": "Barefoot 8:00 AM wall checks capture clean 30-day growth trends."
+        }
+      ],
+      "cta_text": "Check US CDC Growth Curve Free",
+      "rss_title": "Why Consistent Pre-9:30 PM Bedtimes Support Healthy Childhood Growth Rhythm",
+      "rss_description": "Learn four practical evening sleep-hygiene habits for school-age children, including circadian anchoring, screen-free wind-down windows, bedroom temperature, and barefoot morning height tracking on US CDC charts. Educational wellness reference for parents only; not medical advice.",
+      "id": "kfg-pin-20261203-01",
+      "div": "KFG",
+      "filename": "kfg-pin-20261203-01.png",
+      "slug": "pin-sleep-window-20261203",
+      "guid": "kfg-pin-20261203-01-v1",
+      "pub_iso": "2026-12-03T04:40:00+00:00"
+    },
+    {
+      "id": "kfg-pin-01",
+      "filename": "kfg-pin-01.png",
+      "slug": "pin-cdc-percentile",
+      "eyebrow": "US CDC 2000 Reference Guide",
+      "headline": "US CDC 2000 Height Percentile & Mid-Parental Range Guide",
+      "subtitle": "Why two 10-year-olds born 8 months apart sit on different CDC height lines - and how family range works.",
+      "layout": "gauge",
+      "gauge_kind": "cdc_curve",
+      "gauge_sub": "Exact Age-in-Days Percentile + Family Midpoint (+/- 3.5 in)",
+      "items": [
+        {
+          "title": "1. Measure Exact Age in Months & Days",
+          "detail": "Annual school-grade comparisons blur 9-11 months of natural height growth."
+        },
+        {
+          "title": "2. Calculate Your Mid-Parental Range",
+          "detail": "Boys: (Dad + Mom + 5 in) / 2. Girls: (Dad + Mom - 5 in) / 2, with a natural +/- 3.5 in band."
+        },
+        {
+          "title": "3. Track the Curve, Not One Single Day",
+          "detail": "Steady tracking along the same percentile line matters more than one afternoon check."
+        }
+      ],
+      "cta_text": "Free 30s US CDC Percentile Calculator",
+      "rss_title": "US CDC 2000 Height Percentile & Mid-Parental Range Guide for Parents",
+      "rss_description": "Learn how exact age-in-days US CDC 2000 height percentiles work alongside your family mid-parental height range (+/- 3.5 inches). Compare standing height against official public charts without noisy supplement ads and preview our printable 2-page reference guide. Strictly educational reference for adult parents; not medical advice or diagnosis.",
+      "div": "KFG",
+      "guid": "kfg-pin-01-v1",
+      "pub_iso": "2026-12-03T04:00:00+00:00"
+    },
+    {
+      "id": "kfg-pin-02",
+      "filename": "kfg-pin-02.png",
+      "slug": "pin-7-habits",
+      "eyebrow": "Daily Childhood Growth Habits",
+      "headline": "7 Daily Sleep, Nutrition & Posture Habits for Steady Growth",
+      "subtitle": "Calm, evidence-based evening and daytime routines parents can build at home without commercial supplements.",
+      "layout": "checklist",
+      "items": [
+        {
+          "title": "Lights Out Before 9:30 PM on School Nights",
+          "detail": "Deep slow-wave sleep early in the night aligns with peak natural growth hormone pulses."
+        },
+        {
+          "title": "Screens Off 45 Minutes Before Bed",
+          "detail": "Protects calm melatonin onset and reduces restless tossing after bedtime."
+        },
+        {
+          "title": "Balanced Dinner Protein + Calcium Pairing",
+          "detail": "Pair lean protein (eggs, fish, poultry, tofu) with whole-food calcium and Vitamin D3."
+        },
+        {
+          "title": "Skip Sugary Late-Night Snacks",
+          "detail": "Spikes in late-evening insulin can compete with overnight deep-sleep recovery."
+        },
+        {
+          "title": "20 Minutes of Daily Vertical Play",
+          "detail": "Jump rope, basketball, soccer, or outdoor running provide healthy mechanical bone loading."
+        },
+        {
+          "title": "Upright Desk & Backpack Posture",
+          "detail": "Keep screens at eye level and stretch tight hamstrings and upper-back muscles nightly."
+        },
+        {
+          "title": "Quiet Nasal Breathing Overnight",
+          "detail": "Address stuffy noses early so sleep stays deep, restorative, and uninterrupted."
+        }
+      ],
+      "cta_text": "Get Your Free 30-Day Printable Checklist",
+      "rss_title": "7 Daily Sleep, Nutrition and Posture Habits for Steady Childhood Growth",
+      "rss_description": "Build calm, realistic home routines covering pre-9:30 PM bedtime rhythm, dinner protein and calcium balance, 20 minutes of outdoor jumping play, upright desk posture, and restful nasal breathing. Practical printable checklist based on public pediatric wellness guidelines. Educational reference for parents only; not medical advice.",
+      "div": "KFG",
+      "guid": "kfg-pin-02-v1",
+      "pub_iso": "2026-12-02T22:00:00+00:00"
+    },
+    {
+      "id": "kfg-pin-03",
+      "filename": "kfg-pin-03.png",
+      "slug": "pin-bone-age",
+      "eyebrow": "Pediatric Visit Preparation",
+      "headline": "Understanding Bone-Age X-Ray Delta-t Before Your Visit",
+      "subtitle": "Why a wrist bone-age reading taken 6 to 12 months ago must be time-adjusted before reading today's growth runway.",
+      "layout": "gauge",
+      "gauge_kind": "cdc_curve",
+      "gauge_sub": "Elapsed Time (Delta-t) Shift: Past X-Ray Date -> Today's Growth Runway",
+      "items": [
+        {
+          "title": "What Bone Age Measures",
+          "detail": "A quick left-hand wrist X-ray compares skeletal maturation against chronological age."
+        },
+        {
+          "title": "Why Elapsed Months (Delta-t) Matter",
+          "detail": "Using a 9-month-old bone-age number without updating elapsed time skews adult height estimates."
+        },
+        {
+          "title": "No X-Ray Yet? Totally Normal",
+          "detail": "Most healthy children never need an X-ray; start with exact-age CDC percentiles and 6-month velocity."
+        }
+      ],
+      "cta_text": "Try Free Time-Adjusted Growth Clock",
+      "rss_title": "Understanding Bone-Age X-Ray Delta-t Before Your Pediatrician Visit",
+      "rss_description": "Understand what a pediatric wrist bone-age X-ray shows, why elapsed months (Delta-t) between the exam date and today shift remaining growth-plate runway, and how to prepare calm questions before your well-child checkup. Strictly non-medical educational reference for adult parents; never a replacement for your pediatrician.",
+      "div": "KFG",
+      "guid": "kfg-pin-03-v1",
+      "pub_iso": "2026-12-02T16:00:00+00:00"
+    },
+    {
+      "id": "kfg-pin-04",
+      "filename": "kfg-pin-04.png",
+      "slug": "pin-velocity",
+      "eyebrow": "Annual Growth Pace Reference",
+      "headline": "12-Month Home Growth Velocity Chart (in/yr) by Age",
+      "subtitle": "Typical prepubertal and pubertal annual height velocity bands so parents can track calm 30-to-90 day trends.",
+      "layout": "bars",
+      "kpis": [
+        {
+          "val": "2.2-2.6\"",
+          "label": "Prepubertal Avg (Ages 5-9)"
+        },
+        {
+          "val": "3.0-4.0\"",
+          "label": "Peak Spurt Window"
+        },
+        {
+          "val": "8:00 AM",
+          "label": "Best Barefoot Wall Time"
+        }
+      ],
+      "chart_title": "TYPICAL ANNUAL GROWTH VELOCITY REFERENCE (INCHES / YEAR)",
+      "bars": [
+        {
+          "label": "Early Childhood (Ages 3-5)",
+          "val_text": "2.5 - 3.0 in/yr",
+          "pct": 0.72,
+          "note": "Rapid early expansion gradually settling into a steady childhood lane."
+        },
+        {
+          "label": "Elementary Steady Phase (Ages 6-9)",
+          "val_text": "2.0 - 2.6 in/yr",
+          "pct": 0.58,
+          "highlight": true,
+          "note": "Consistent annual pace (~5-6.5 cm/yr); check every 30-90 days barefoot."
+        },
+        {
+          "label": "Girls Peak Growth Spurt (Ages 10-12)",
+          "val_text": "2.8 - 3.6 in/yr",
+          "pct": 0.88,
+          "highlight": true,
+          "note": "Typically peaks 12-18 months before menarche; sleep and nutrition matter most."
+        },
+        {
+          "label": "Boys Peak Growth Spurt (Ages 12-14)",
+          "val_text": "3.2 - 4.1 in/yr",
+          "pct": 0.98,
+          "highlight": true,
+          "note": "Occurs later than girls; steady tracking prevents unnecessary late-bloomer worry."
+        },
+        {
+          "label": "Late Adolescence Taper (Ages 15-17)",
+          "val_text": "0.5 - 1.5 in/yr",
+          "pct": 0.3,
+          "note": "Natural gradual slowing as skeletal plates approach mature adult height."
+        }
+      ],
+      "cta_text": "Track 6-Month Velocity on US CDC Charts",
+      "rss_title": "12-Month Home Growth Velocity Chart in Inches Per Year by Age",
+      "rss_description": "Compare typical childhood and adolescent height velocity bands in inches per year across ages 3 to 17, plus morning barefoot wall measurement tips that avoid evening spinal compression errors. Built on public US CDC reference curves for parents. Strictly educational wellness reference; not medical advice or diagnosis.",
+      "div": "KFG",
+      "guid": "kfg-pin-04-v1",
+      "pub_iso": "2026-12-02T10:00:00+00:00"
+    },
+    {
+      "id": "kfg-pin-05",
+      "filename": "kfg-pin-05.png",
+      "slug": "pin-pediatric-checklist",
+      "eyebrow": "15-Minute Well-Child Checkup Prep",
+      "headline": "5 Questions Parents Prepare for a 15-Minute Well-Child Visit",
+      "subtitle": "Walk into your child's annual checkup calm, organized, and ready with clear growth-curve measurements.",
+      "layout": "checklist",
+      "items": [
+        {
+          "title": "1. Is Our 12-Month Velocity Staying on Curve?",
+          "detail": "Ask whether the past 6-12 months of height gain match your child's own historical percentile lane."
+        },
+        {
+          "title": "2. How Does Current Height Fit Our Family Range?",
+          "detail": "Review both parents' heights together so genetics are weighed fairly alongside CDC percentiles."
+        },
+        {
+          "title": "3. Are Puberty Timing & Maturation Pace On Track?",
+          "detail": "Check whether growth tempo looks steady, early, or constitutionally delayed ('late bloomer')."
+        },
+        {
+          "title": "4. Should We Check Baseline Vitamin D or Ferritin?",
+          "detail": "If appetite or energy seems low, ask your doctor whether routine nutritional labs make sense."
+        },
+        {
+          "title": "5. When Is a Wrist Bone-Age X-Ray Actually Useful?",
+          "detail": "Clarify whether simple 6-month tracking is enough or if skeletal maturity data would add clarity."
+        }
+      ],
+      "cta_text": "Download Free 2p Pediatric Prep Sample",
+      "rss_title": "5 Questions Parents Prepare for a 15-Minute Pediatric Well-Child Checkup",
+      "rss_description": "Make the most of your 15-minute pediatric appointment with five calm, structured questions covering 12-month growth velocity, family mid-parental height range, puberty tempo, routine nutrition markers, and when bone-age imaging is actually helpful. Educational parent prep checklist only; not medical advice.",
+      "div": "KFG",
+      "guid": "kfg-pin-05-v1",
+      "pub_iso": "2026-12-02T04:00:00+00:00"
+    },
+    {
+      "id": "kfg-pin-06",
+      "filename": "kfg-pin-06.png",
+      "slug": "pin-nutrition",
+      "eyebrow": "Whole-Food Growth Meal Grid",
+      "headline": "Calm Picky-Eater Protein, Calcium & Vitamin D3 Meal Grid",
+      "subtitle": "Simple everyday family foods that cover key childhood bone-building nutrients without supplement hype.",
+      "layout": "matrix",
+      "cells": [
+        {
+          "tag": "Breakfast Protein",
+          "title": "Eggs & Greek Yogurt",
+          "detail": "Soft scrambled eggs or plain yogurt with berries start the day with high-leucine protein.",
+          "highlight": true
+        },
+        {
+          "tag": "Calcium Anchor",
+          "title": "Milk, Tofu & Cheese",
+          "detail": "Calcium-set tofu, cheddar cubes, or fortified oat/dairy milk build daily mineral intake."
+        },
+        {
+          "tag": "Vitamin D3 Pair",
+          "title": "Salmon & Morning Sun",
+          "detail": "Baked salmon, sardines, eggs, and 15 minutes of outdoor play support calcium absorption.",
+          "highlight": true
+        },
+        {
+          "tag": "Zinc & Iron Boost",
+          "title": "Lean Beef & Pumpkin Seeds",
+          "detail": "Small dinner portions of tender beef, chicken thighs, beans, or seeds support steady appetite."
+        },
+        {
+          "tag": "Smart After-School",
+          "title": "Edamame & Apple Slices",
+          "detail": "Whole-food snacks curb afternoon hunger without spoiling calm family dinners."
+        },
+        {
+          "tag": "Evening Timing Rule",
+          "title": "Finish Eating 2h Pre-Bed",
+          "detail": "Light, steady dinners without late sugary desserts protect deep early-night sleep.",
+          "highlight": true
+        }
+      ],
+      "cta_text": "Open Free US CDC Growth & Habit Guide",
+      "rss_title": "Calm Picky-Eater Protein, Calcium and Vitamin D3 Meal Grid for Growing Kids",
+      "rss_description": "Discover a calm, practical six-block family meal grid pairing whole-food protein, calcium, Vitamin D3, zinc, and iron with smart evening meal timing for picky eaters - zero supplement sales pitches. Educational family nutrition reference for adult parents; consult your pediatrician for individual dietary needs.",
+      "div": "KFG",
+      "guid": "kfg-pin-06-v1",
+      "pub_iso": "2026-12-01T22:00:00+00:00"
+    }
+  ],
+  "TOM": [
+    {
+      "eyebrow": "Calm Execution Reference",
+      "headline": "Why Retirees Use Limit Orders Instead of 9:30 AM Market Orders",
+      "subtitle": "Understanding opening-bell ETF spreads and clean self-directed order entry on major US brokerages.",
+      "layout": "checklist",
+      "items": [
+        {
+          "title": "1. Skip the First 15 Minutes After 9:30 AM ET",
+          "detail": "ETF bid-ask spreads are widest during the chaotic opening auction window."
+        },
+        {
+          "title": "2. Set a Clear Limit Price Near the Midpoint",
+          "detail": "Limit orders cap your exact fill price instead of accepting sudden market-order slippage."
+        },
+        {
+          "title": "3. Stick to Liquid 1x Spot ETFs",
+          "detail": "Broadly traded 1x ETFs like SMH, XLV, and SGOV keep execution transparent."
+        },
+        {
+          "title": "4. Review Twice a Year, Not Every Hour",
+          "detail": "Calm written rules protect retirees from impulsive midday headlines."
+        }
+      ],
+      "cta_text": "Open Free 2p Brokerage Study Sample",
+      "rss_title": "Why Long-Term Retirees Prefer Limit Orders Over Opening-Bell Market Orders",
+      "rss_description": "An educational guide to ETF bid-ask spreads, avoiding 9:30 AM ET opening volatility, and placing clean limit orders on self-directed US brokerage platforms such as Fidelity, Schwab, and Vanguard. Independent educational publisher reference only; not investment advice.",
+      "id": "tom-pin-20261203-01",
+      "div": "TOM",
+      "filename": "tom-pin-20261203-01.png",
+      "slug": "pin-limit-order-20261203",
+      "guid": "tom-pin-20261203-01-v1",
+      "pub_iso": "2026-12-03T04:40:00+00:00"
+    },
+    {
+      "id": "tom-pin-01",
+      "filename": "tom-pin-01.png",
+      "slug": "pin-smh-xlv",
+      "eyebrow": "2000-2025 Historical Case Study",
+      "headline": "25-Year SMH x XLV Defensive Balance Backtest vs S&P 500",
+      "subtitle": "Comparing historical crisis drawdowns and recovery periods across 1x spot semiconductor and healthcare ETFs.",
+      "layout": "bars",
+      "kpis": [
+        {
+          "val": "-27.8%",
+          "label": "SMH x XLV Worst Crisis DD"
+        },
+        {
+          "val": "17 mos",
+          "label": "Historical Recovery Window"
+        },
+        {
+          "val": "0.46x",
+          "label": "Historical CAGR / |DD| Ratio"
+        }
+      ],
+      "chart_title": "HISTORICAL WORST CRISIS DRAWDOWN (2000-2025, 1X SPOT SERIES)",
+      "bars": [
+        {
+          "label": "SMH x XLV 2-Pillar Study Mix",
+          "val_text": "-27.8% DD  |  ~12.8% CAGR",
+          "pct": 0.37,
+          "highlight": true,
+          "note": "Semi-annual reset pairing secular semiconductor growth with non-cyclical healthcare."
+        },
+        {
+          "label": "Traditional 60 / 40 Stock-Bond Mix",
+          "val_text": "-32.3% DD  |  ~6.4% CAGR",
+          "pct": 0.43,
+          "note": "31-month recovery period; pressured during 2022 rapid rate-hike cycles."
+        },
+        {
+          "label": "S&P 500 Index Alone",
+          "val_text": "-50.9% DD  |  ~7.9% CAGR",
+          "pct": 0.68,
+          "warn": true,
+          "note": "56-month peak-to-recovery window across 2000-2009 structural bear markets."
+        },
+        {
+          "label": "100% Semiconductor (SMH Alone)",
+          "val_text": "-74.6% DD  |  ~11.8% CAGR",
+          "pct": 0.99,
+          "warn": true,
+          "note": "89-month recovery window; severe sequence risk for near-retirees without ballast."
+        }
+      ],
+      "cta_text": "Run Free 30s 2000-2025 Stress Test",
+      "rss_title": "25-Year SMH x XLV Defensive Balance Historical Backtest vs S&P 500",
+      "rss_description": "Explore 2000-2025 historical statistics comparing 100% semiconductors (SMH), S&P 500 alone, traditional 60/40, and a balanced SMH x XLV healthcare-buffered study mix across Dot-Com, 2008, and 2022 downturns. Strictly independent educational market data research; past historical figures never guarantee future results.",
+      "div": "TOM",
+      "guid": "tom-pin-01-v1",
+      "pub_iso": "2026-12-03T04:00:00+00:00"
+    },
+    {
+      "id": "tom-pin-02",
+      "filename": "tom-pin-02.png",
+      "slug": "pin-401k-habits",
+      "eyebrow": "Ages 55-70 Portfolio Discipline",
+      "headline": "7 Calm 401(k) & IRA Habits for Ages 55 to 70",
+      "subtitle": "Quiet structural practices designed to reduce emotional market timing and protect household retirement peace.",
+      "layout": "checklist",
+      "items": [
+        {
+          "title": "Separate Living Cash From Long-Term Growth",
+          "detail": "Ring-fence 24-36 months of household withdrawals in short-term Treasury liquidity (SGOV / T-Bills)."
+        },
+        {
+          "title": "Check Single-Sector Tech Concentration Twice a Year",
+          "detail": "Bull runs quietly push mega-cap tech weight past 50%+ right before cyclical downturns."
+        },
+        {
+          "title": "Use Non-Leveraged 1x Spot ETFs Only",
+          "detail": "Avoid daily 2x/3x leveraged ETF volatility decay inside retirement nest eggs."
+        },
+        {
+          "title": "Place Limit Orders Instead of 9:30 AM Market Orders",
+          "detail": "Avoid opening-bell bid-ask spread spikes on Fidelity, Schwab, or Vanguard."
+        },
+        {
+          "title": "Rebalance on a Calm Calendar Rule",
+          "detail": "Semi-annual or quarterly band checks replace impulsive headline-driven trading."
+        },
+        {
+          "title": "Map Account Tax Location Early",
+          "detail": "Understand taxable, Traditional IRA/401(k), and Roth rules years before RMDs start."
+        },
+        {
+          "title": "Review One Weekly Regime Dashboard, Not 40 Headlines",
+          "detail": "Objective public market-structure numbers keep long-term retirement plans steady."
+        }
+      ],
+      "cta_text": "Open Free 2p Historical Workbook Sample",
+      "rss_title": "7 Calm 401k and IRA Portfolio Habits for Pre-Retirees Ages 55 to 70",
+      "rss_description": "Seven practical, noise-free retirement portfolio habits for ages 55-70: ring-fencing a 24-month Treasury reserve, auditing hidden tech concentration, sticking to 1x spot ETFs, using limit orders, and setting calendar rebalancing rules. Independent educational publisher research only; not fiduciary or tax advice.",
+      "div": "TOM",
+      "guid": "tom-pin-02-v1",
+      "pub_iso": "2026-12-02T22:00:00+00:00"
+    },
+    {
+      "id": "tom-pin-03",
+      "filename": "tom-pin-03.png",
+      "slug": "pin-sorr-5yr",
+      "eyebrow": "Sequence-of-Returns Risk Study",
+      "headline": "Protecting the First 5 Years of Retirement From a Crash",
+      "subtitle": "Why a -30% bear market in Year 1 of withdrawals hurts far more than the exact same drop in Year 15.",
+      "layout": "matrix",
+      "cells": [
+        {
+          "tag": "The Core Danger",
+          "title": "Selling Shares at -35% Lows",
+          "detail": "Forced monthly withdrawals during a downturn permanently shrink remaining share counts.",
+          "highlight": true
+        },
+        {
+          "tag": "2000 & 2008 Lesson",
+          "title": "Recovery Months Matter",
+          "detail": "Cutting recovery time from 56+ months toward 17-24 months preserves decades of runway."
+        },
+        {
+          "tag": "Reserve Bucket",
+          "title": "24-36 Mo Short Treasuries",
+          "detail": "0-3 month T-Bills (SGOV) or money-market reserves fund living expenses without selling equities.",
+          "highlight": true
+        },
+        {
+          "tag": "Defensive Ballast",
+          "title": "Non-Cyclical Healthcare",
+          "detail": "Healthcare demand (XLV) historically showed shallower crisis declines than pure tech."
+        },
+        {
+          "tag": "Growth Engine",
+          "title": "Secular Innovation Core",
+          "detail": "Keeping a measured growth sleeve helps fight 25-year retirement inflation drag."
+        },
+        {
+          "tag": "Withdrawal Order",
+          "title": "Draw Cash First in Storms",
+          "detail": "Spend the Treasury buffer during deep drawdowns, then refill calmly after equities recover.",
+          "highlight": true
+        }
+      ],
+      "cta_text": "Stress-Test Your Retirement Mix (Free)",
+      "rss_title": "Sequence-of-Returns Risk: Protecting the First 5 Years of Retirement",
+      "rss_description": "Understand why early-retirement bear markets create disproportionate portfolio damage through forced low-price share sales, and study how pairing a 24-36 month short Treasury buffer with defensive healthcare ballast behaved across 2000, 2008, and 2022 crashes. Strictly educational historical research; not financial advice.",
+      "div": "TOM",
+      "guid": "tom-pin-03-v1",
+      "pub_iso": "2026-12-02T16:00:00+00:00"
+    },
+    {
+      "id": "tom-pin-04",
+      "filename": "tom-pin-04.png",
+      "slug": "pin-sgov-cushion",
+      "eyebrow": "3-Bucket Liquidity Study",
+      "headline": "Building a 2-3 Year SGOV Cash Cushion Without Panic Selling",
+      "subtitle": "How a transparent 3-bucket structure separates near-term living bills from multi-decade equity compounding.",
+      "layout": "bars",
+      "kpis": [
+        {
+          "val": "0-3 Mo",
+          "label": "US T-Bill Duration (SGOV)"
+        },
+        {
+          "val": "24-36m",
+          "label": "Crisis Spending Runway"
+        },
+        {
+          "val": "0",
+          "label": "Forced Crash Stock Sales"
+        }
+      ],
+      "chart_title": "ILLUSTRATIVE 3-BUCKET HOUSEHOLD RESERVE STRUCTURE (STUDY MODEL)",
+      "bars": [
+        {
+          "label": "Bucket 1: Short Treasury Liquidity (SGOV / SPAXX)",
+          "val_text": "10% - 20%  |  2-3 Yrs Cash",
+          "pct": 0.35,
+          "highlight": true,
+          "note": "Covers living expenses during downturns so equities have time to recover."
+        },
+        {
+          "label": "Bucket 2: Defensive Healthcare Ballast (XLV)",
+          "val_text": "35% - 45%  |  Stability",
+          "pct": 0.65,
+          "highlight": true,
+          "note": "Non-cyclical cash flows historically cushioned 2000, 2008, and 2022 bear markets."
+        },
+        {
+          "label": "Bucket 3: Secular Growth Core (SMH 1x Spot)",
+          "val_text": "40% - 55%  |  Compounding",
+          "pct": 0.82,
+          "note": "Long-horizon semiconductor growth sleeve; periodically trimmed when weights drift."
+        }
+      ],
+      "cta_text": "Calculate Your 24-Month SGOV Buffer",
+      "rss_title": "Building a 2 to 3 Year SGOV Treasury Cash Cushion for Retirement Peace",
+      "rss_description": "Study a calm 3-bucket retirement framework separating 0-3 month US Treasury liquidity (SGOV or money-market reserves) from defensive healthcare (XLV) and secular growth (SMH) so market storms never force panic selling. Independent educational reference only; not personalized investment or tax advice.",
+      "div": "TOM",
+      "guid": "tom-pin-04-v1",
+      "pub_iso": "2026-12-02T10:00:00+00:00"
+    },
+    {
+      "id": "tom-pin-05",
+      "filename": "tom-pin-05.png",
+      "slug": "pin-fg",
+      "eyebrow": "7-Factor Market Structure Gauge",
+      "headline": "SMH Fear & Greed 0-100 Discipline Map for Retirees",
+      "subtitle": "Replacing 40 anxious financial headlines with 7 transparent public ETF metrics updated every US close.",
+      "layout": "gauge",
+      "gauge_kind": "semicircle",
+      "gauge_center": "0 - 100",
+      "gauge_sub": "125d MA  |  52w DD  |  SMH/XLV  |  RSI  |  Vol  |  QQQ  |  Drift",
+      "items": [
+        {
+          "title": "Extreme Fear (0-24): Historical Stress Windows",
+          "detail": "Past stress regimes (2008, 2020, 2022) highlighted why pre-built cash and healthcare cushions matter."
+        },
+        {
+          "title": "Neutral Band (45-55): Quiet Baseline Conditions",
+          "detail": "Semiconductors and healthcare track near long-term trend averages with balanced volatility."
+        },
+        {
+          "title": "Extreme Greed (76-100): Drift Awareness Zone",
+          "detail": "Extended rallies historically caused unadjusted portfolios to drift overweight into tech."
+        }
+      ],
+      "cta_text": "Check Today's Live SMH Fear & Greed",
+      "rss_title": "SMH Semiconductor Fear and Greed 0-100 Discipline Map for Long-Term Retirees",
+      "rss_description": "Track today's free 0-100 SMH Semiconductor Fear and Greed Index built from 7 transparent public ETF metrics: 125-day momentum, 52-week drawdown, SMH/XLV defensive rotation, 14-day RSI, realized volatility, QQQ leadership, and 90-day weight drift. Strictly educational market statistics; zero buy/sell timing signals.",
+      "div": "TOM",
+      "guid": "tom-pin-05-v1",
+      "pub_iso": "2026-12-02T04:00:00+00:00"
+    },
+    {
+      "id": "tom-pin-06",
+      "filename": "tom-pin-06.png",
+      "slug": "pin-rmd",
+      "eyebrow": "Annual RMD & Rebalancing Prep",
+      "headline": "Calm RMD & Quarterly Rebalancing Checklist for Retirees",
+      "subtitle": "A repeatable, low-stress calendar checklist for organizing Required Minimum Distributions and drift resets.",
+      "layout": "checklist",
+      "items": [
+        {
+          "title": "1. Verify Prior Dec 31 Traditional IRA / 401(k) Balance",
+          "detail": "RMDs are calculated from prior year-end tax-deferred balances using IRS Uniform Lifetime tables."
+        },
+        {
+          "title": "2. Separate Your RMD Cash Early in Calm Markets",
+          "detail": "Moving the year's distribution target into short Treasuries avoids selling stocks in a Q4 dip."
+        },
+        {
+          "title": "3. Check SMH vs XLV Weight Drift Each Quarter",
+          "detail": "Note whether your growth pillar has drifted more than +/- 5 percentage points from baseline."
+        },
+        {
+          "title": "4. Harvest Rebalancing Trims Inside Tax-Deferred Accounts",
+          "detail": "Adjusting weights inside an IRA or 401(k) avoids triggering immediate taxable capital gains."
+        },
+        {
+          "title": "5. Confirm Federal & State Withholding Preferences",
+          "detail": "Review tax withholding and QCD options with a qualified tax professional before December."
+        }
+      ],
+      "cta_text": "Open Free 2026 RMD & SGOV Buffer Tool",
+      "rss_title": "Calm RMD and Quarterly Rebalancing Checklist for Retirement Portfolios",
+      "rss_description": "Use this calm five-step checklist to prepare Required Minimum Distributions, stage annual cash in short-term Treasury liquidity, monitor SMH vs XLV weight drift, and keep rebalancing organized inside retirement accounts. Educational reference only; always confirm tax calculations with a qualified CPA.",
+      "div": "TOM",
+      "guid": "tom-pin-06-v1",
+      "pub_iso": "2026-12-01T22:00:00+00:00"
+    }
+  ],
+  "GBA": [
+    {
+      "eyebrow": "新NISA・インフレと生活防衛",
+      "headline": "現金100%のインフレ目減りと株式100%の暴落リスクを比較",
+      "subtitle": "極端な二者択一ではなく、短期防衛キャッシュと2本柱ETFで老後資産の耐久力を測る過去統計。",
+      "layout": "bars",
+      "kpis": [
+        {
+          "val": "24ヶ月",
+          "label": "生活防衛キャッシュ目安"
+        },
+        {
+          "val": "2本柱",
+          "label": "SMH成長×XLV防衛"
+        },
+        {
+          "val": "25年間",
+          "label": "2000-2025 公開検証"
+        }
+      ],
+      "chart_title": "老後資産アプローチ別のリスク特性比較（教育モデル）",
+      "bars": [
+        {
+          "label": "現金・預金100%（長期インフレ耐性）",
+          "val_text": "購買力低下リスク高",
+          "pct": 0.78,
+          "warn": true,
+          "note": "元本名目額は変わらなくても、物価上昇が続くと実質価値が徐々に目減りします。"
+        },
+        {
+          "label": "成長株・半導体100%集中（暴落耐性）",
+          "val_text": "下落変動が非常に大",
+          "pct": 0.9,
+          "warn": true,
+          "note": "長期リターンは高くても、取崩し期の大暴落で心理的に継続困難になりやすい。"
+        },
+        {
+          "label": "24ヶ月現金＋SMH×XLV 2本柱バランス",
+          "val_text": "成長と防衛を両立設計",
+          "pct": 0.52,
+          "highlight": true,
+          "note": "短期生活費を守りつつ、長期の成長と下落耐性のバランスをデータで確認します。"
+        }
+      ],
+      "cta_text": "1分で無料・老後資産バランスを確認",
+      "rss_title": "現金100%のインフレ目減りと株式100%の暴落リスクを過去25年データで比較",
+      "rss_description": "老後資産を現金のみで持つ場合のインフレ購買力リスクと、株式集中時の暴落リスクを比較し、24ヶ月生活防衛クッションとSMH×XLVの2本柱バランスという教育モデルを過去統計で整理します。",
+      "id": "gba-pin-20261203-01",
+      "div": "GBA",
+      "filename": "gba-pin-20261203-01.png",
+      "slug": "pin",
+      "guid": "gba-pin-20261203-01-v1",
+      "pub_iso": "2026-12-03T08:43:00+00:00"
+    },
+    {
+      "id": "gba-pin-01",
+      "filename": "gba-pin-01.png",
+      "slug": "pin",
+      "eyebrow": "新NISA・過去25年暴落データ比較",
+      "headline": "半導体(SMH)×ヘルスケア(XLV) 暴落耐性の過去25年統計",
+      "subtitle": "2008年リーマン危機・2022年インフレ下落局面における2本柱分散の最大下落幅を静かに確認。",
+      "layout": "bars",
+      "kpis": [
+        {
+          "val": "25年間",
+          "label": "2000-2025 公開ETF検証"
+        },
+        {
+          "val": "2本柱",
+          "label": "成長(SMH)×防衛(XLV)"
+        },
+        {
+          "val": "年2回",
+          "label": "落ち着いた配分確認"
+        }
+      ],
+      "chart_title": "歴史的下落局面における最大ドローダウン比較（公開ETF統計）",
+      "bars": [
+        {
+          "label": "SMH×XLV 2本柱バランス（過去統計）",
+          "val_text": "下落幅を大きく緩和",
+          "pct": 0.42,
+          "highlight": true,
+          "note": "景気敏感な半導体と生活必需の医療分野が互いの波を和らげる構造。"
+        },
+        {
+          "label": "S&P 500 単独保有（2008年危機）",
+          "val_text": "約 -55% 前後",
+          "pct": 0.72,
+          "note": "老後取崩し期に重なると回復までの心理的負担が大きくなりやすい。"
+        },
+        {
+          "label": "半導体ETF単独集中（2000-2002年）",
+          "val_text": "約 -75% 超",
+          "pct": 0.94,
+          "warn": true,
+          "note": "単一セクター集中は好調期後の反動下落が非常に深くなる傾向。"
+        }
+      ],
+      "cta_text": "1分で無料・老後暴落耐性データを確認",
+      "rss_title": "新NISA・老後資金のためのSMH×XLV 過去25年暴落耐性データ比較",
+      "rss_description": "2000年から2025年までの公開ETF統計を用い、米国半導体ETF(SMH)とディフェンシブ医療ETF(XLV)の2本柱バランスが2008年・2022年の下落局面でどのような値動きを示したかを静かに比較解説します。教育・情報提供目的の統計資料であり、個別の投資助言ではありません。",
+      "div": "GBA",
+      "guid": "gba-pin-01-v1",
+      "pub_iso": "2026-12-03T07:00:00+00:00"
+    },
+    {
+      "id": "gba-pin-02",
+      "filename": "gba-pin-02.png",
+      "slug": "pin",
+      "eyebrow": "老後資産・順序リスクの仕組み",
+      "headline": "退職直後の暴落が老後資金を削る「順序リスク」と24ヶ月現金クッション",
+      "subtitle": "同じ平均リターンでも取崩し開始直後の下落で資産寿命が大きく変わる理由を過去データで整理。",
+      "layout": "checklist",
+      "items": [
+        {
+          "title": "1. 取崩し初期の暴落が一番ダメージが大きい",
+          "detail": "株価が下がった月に生活費を売却すると、回復局面で戻る口数が永久に減ります。"
+        },
+        {
+          "title": "2. 24ヶ月分の生活防衛資金を別枠で確保",
+          "detail": "短期米国債(SGOV等)や円預金で2年分の緩衝材を持つと安値売りを避けやすくなります。"
+        },
+        {
+          "title": "3. 市場が落ち着いている時期に補充を確認",
+          "detail": "慌てて毎日チャートを見るのではなく、半年ごとに比率のズレだけを確認します。"
+        },
+        {
+          "title": "4. 新NISA枠は長期の複利ベースとして整理",
+          "detail": "短期生活費と長期資産の役割を分けることで、暴落ニュースに振り回されにくくなります。"
+        }
+      ],
+      "cta_text": "老後キャッシュフロー統計ツールを無料体験",
+      "rss_title": "退職直後の暴落に備える順序リスクと24ヶ月現金クッションの仕組み",
+      "rss_description": "老後の取崩し期に直面しやすいリターン順序リスクの仕組みと、短期債や現金で24ヶ月分の生活防衛クッションを分ける考え方を過去25年の公開統計データで解説します。教育目的の情報整理であり、特定の金融商品を推奨するものではありません。",
+      "div": "GBA",
+      "guid": "gba-pin-02-v1",
+      "pub_iso": "2026-12-03T01:00:00+00:00"
+    },
+    {
+      "id": "gba-pin-03",
+      "filename": "gba-pin-03.png",
+      "slug": "pin",
+      "eyebrow": "SMH 恐怖・強欲 温度計（0〜100）",
+      "headline": "感情に流されないための7つの公開ETF構造指標マップ",
+      "subtitle": "SNSの騒音ではなく、125日モメンタム・52週下落幅・SMH/XLV相対比の7指標で市場温度を客観視。",
+      "layout": "gauge",
+      "gauge_kind": "semicircle",
+      "gauge_center": "0 - 100",
+      "gauge_sub": "公開ETFデータに基づく7つの客観的構造指標",
+      "items": [
+        {
+          "title": "0-24 極端な恐怖（過熱の剥落ゾーン）",
+          "detail": "短期的な悲観ニュースが集中しやすい水準。冷静に元々の資産配分ルールを見直す時期。"
+        },
+        {
+          "title": "45-55 中立レンジ（平常運転ゾーン）",
+          "detail": "極端な偏りがなく、半年ごとの定期確認だけで静かに経過観察できる状態。"
+        },
+        {
+          "title": "76-100 極端な強欲（偏り拡大ゾーン）",
+          "detail": "半導体比率が当初予定より膨らみやすく、リバランス確認の重要度が高まる水準。"
+        }
+      ],
+      "cta_text": "本日の無料SMH温度計データを見る",
+      "rss_title": "感情を排して確認するSMH恐怖・強欲インデックス7つの公開ETF構造指標",
+      "rss_description": "125日モメンタム、52週高値比、SMH対XLV防衛比率、14日RSI、実現ボラティリティなど7つの透明な公開ETF統計から市場温度を0〜100で可視化します。売買タイミング指示ではなく、落ち着いた状況把握のための教育データです。",
+      "div": "GBA",
+      "guid": "gba-pin-03-v1",
+      "pub_iso": "2026-12-02T19:00:00+00:00"
+    },
+    {
+      "id": "gba-pin-04",
+      "filename": "gba-pin-04.png",
+      "slug": "pin",
+      "eyebrow": "新NISA・年末点検チェックリスト",
+      "headline": "50代・60代のための新NISA 年末リバランス5項目点検",
+      "subtitle": "複雑なデイトレードは不要。年に1〜2回、15分で資産の傾きを整えるための静かな点検手順。",
+      "layout": "checklist",
+      "items": [
+        {
+          "title": "1. 今年のNISA非課税枠の残りと翌年予定を確認",
+          "detail": "無理な駆け込みを避け、生活防衛資金を削らない範囲で年間計画を整理します。"
+        },
+        {
+          "title": "2. 成長枠とディフェンシブ資産の比率ズレを計測",
+          "detail": "好調相場の後はテック・半導体比率が当初より+10%以上膨らむことがあります。"
+        },
+        {
+          "title": "3. 円建て生活費とドル建て資産の為替比率を把握",
+          "detail": "円高局面でも慌てないよう、日本円キャッシュの月数を確認しておきます。"
+        },
+        {
+          "title": "4. 信託報酬と重複保有ファンドをシンプルに整理",
+          "detail": "似た指数の複数保有を把握し、管理しやすい2〜3本柱へ視認性を高めます。"
+        },
+        {
+          "title": "5. 翌年の定期点検日をカレンダーに固定",
+          "detail": "6月と12月など年2回に絞ることで、日々の相場ノイズから距離を保てます。"
+        }
+      ],
+      "cta_text": "新NISA年末チェックツールを無料で開く",
+      "rss_title": "50代・60代のための新NISA年末リバランス5項目チェックリスト",
+      "rss_description": "新NISAの非課税枠確認、成長資産と防衛資産の比率ズレ点検、円建て生活防衛資金の確認、年2回の落ち着いたリバランス習慣を5ステップでまとめた教育チェックリストです。税務詳細は専門家へご確認ください。",
+      "div": "GBA",
+      "guid": "gba-pin-04-v1",
+      "pub_iso": "2026-12-02T13:00:00+00:00"
+    },
+    {
+      "id": "gba-pin-05",
+      "filename": "gba-pin-05.png",
+      "slug": "pin",
+      "eyebrow": "3つのバケット構造（教育モデル）",
+      "headline": "老後資金を「守る・増やす・備える」3層バケット整理図",
+      "subtitle": "すべての資金を同じリスクに晒さず、使う時期に合わせて役割を分けるシンプルな資産整理術。",
+      "layout": "matrix",
+      "cells": [
+        {
+          "tag": "第1層・即時防衛",
+          "title": "1〜2年分の生活費クッション",
+          "detail": "円預金・短期国債(SGOV等)で暴落時でも生活費を安定確保。",
+          "highlight": true
+        },
+        {
+          "tag": "第2層・下落緩和",
+          "title": "ディフェンシブ医療(XLV)",
+          "detail": "景気後退期でも需要が底堅いヘルスケア領域で波を和らげる柱。"
+        },
+        {
+          "tag": "第3層・インフレ対抗",
+          "title": "AI半導体成長エンジン(SMH)",
+          "detail": "10年以上の長期視点で購買力低下に備える成長の柱。"
+        },
+        {
+          "tag": "点検頻度",
+          "title": "年2回の静かな比率リセット",
+          "detail": "毎日の値動きを追わず、±5%超のズレだけを機械的に確認。"
+        },
+        {
+          "tag": "回避したい罠",
+          "title": "暴落底値でのパニック売却",
+          "detail": "事前に過去25年の下落幅を知ることで心理的耐久力を強化。"
+        },
+        {
+          "tag": "無料サンプル",
+          "title": "25年過去統計2ページ見本PDF",
+          "detail": "登録不要でデータ構造と計算前提を事前に確認できます。",
+          "highlight": true
+        }
+      ],
+      "cta_text": "無料の過去統計ワークブック見本を見る",
+      "rss_title": "老後資金を守る・増やす・備える 3層バケット資産整理モデル図解",
+      "rss_description": "生活防衛の短期クッション、ディフェンシブ医療(XLV)、長期成長の半導体(SMH)を役割別に整理する3層バケット構造と年2回点検の考え方を公開統計ベースで図解します。教育目的のリサーチ資料です。",
+      "div": "GBA",
+      "guid": "gba-pin-05-v1",
+      "pub_iso": "2026-12-02T07:00:00+00:00"
+    },
+    {
+      "id": "gba-pin-06",
+      "filename": "gba-pin-06.png",
+      "slug": "pin",
+      "eyebrow": "比率ドリフトの過去統計",
+      "headline": "放置した50/50配分が3年後に「テック72%集中」へ傾く現象",
+      "subtitle": "上昇相場の勝ち組をそのまま放置すると、次の下落局面で想定以上のドローダウンを受けやすくなります。",
+      "layout": "bars",
+      "kpis": [
+        {
+          "val": "50/50",
+          "label": "当初のバランス基準"
+        },
+        {
+          "val": "72/28",
+          "label": "未調整3年後の偏り例"
+        },
+        {
+          "val": "年2回",
+          "label": "静かな比率リセット"
+        }
+      ],
+      "chart_title": "上昇サイクル後の配分ドリフト比較（教育用モデル）",
+      "bars": [
+        {
+          "label": "当初設定（SMH 50% / XLV 50%）",
+          "val_text": "50% / 50%",
+          "pct": 0.5,
+          "highlight": true,
+          "note": "成長と防衛のバランスが取れたスタート地点。"
+        },
+        {
+          "label": "上昇3年間リバランスなしの場合",
+          "val_text": "72% SMH / 28% XLV",
+          "pct": 0.72,
+          "warn": true,
+          "note": "下落サイクル到来時の下落幅が当初想定より大きく拡大しやすい。"
+        },
+        {
+          "label": "半年ごとの定期リセット実施後",
+          "val_text": "55% / 45% レンジ維持",
+          "pct": 0.55,
+          "highlight": true,
+          "note": "過度に膨らんだ分を落ち着いて防衛・現金側へ戻す規律。"
+        }
+      ],
+      "cta_text": "無料で過去25年ストレステストを実行",
+      "rss_title": "放置した50/50資産配分がテック72%集中へ傾くドリフト現象と定期リセット",
+      "rss_description": "上昇相場が続いた後に未調整のポートフォリオがどのように特定セクターへ偏り、次の下落局面でリスクが膨らむのかを過去データモデルで解説。年2回の落ち着いたリバランス規律の意義を整理します。",
+      "div": "GBA",
+      "guid": "gba-pin-06-v1",
+      "pub_iso": "2026-12-02T01:00:00+00:00"
+    },
+    {
+      "id": "gba-pin-07",
+      "filename": "gba-pin-07.png",
+      "slug": "pin",
+      "eyebrow": "暴落からの回復期間データ",
+      "headline": "2008年・2020年・2022年 過去3大下落の回復プロセス比較",
+      "subtitle": "「どれくらい下がるか」と同じくらい重要な「元の水準に戻るまでの時間」を冷静に把握する。",
+      "layout": "matrix",
+      "cells": [
+        {
+          "tag": "2008年 リーマン危機",
+          "title": "深い下落＋長期回復型",
+          "detail": "金融危機では単一指数が大きく下落し、防衛資産の有無で回復年数に差が出ました。"
+        },
+        {
+          "tag": "2020年 コロナショック",
+          "title": "急落＋V字回復型",
+          "detail": "1ヶ月強の急落後に素早く回復。パニック売却を避けたルールが明暗を分けました。"
+        },
+        {
+          "tag": "2022年 金利上昇局面",
+          "title": "株・長期債の同時下落",
+          "detail": "伝統的な長期債分散が効きにくい局面で、ヘルスケア(XLV)と短期債が緩衝役に。",
+          "highlight": true
+        },
+        {
+          "tag": "老後設計の教訓①",
+          "title": "最悪ケースを数字で先に知る",
+          "detail": "過去の最大下落幅を把握しておくと、ニュース見出しへの過度な不安が減ります。"
+        },
+        {
+          "tag": "老後設計の教訓②",
+          "title": "生活費と運用資産の分離",
+          "detail": "回復を待てる時間的余裕（24ヶ月キャッシュ）が最大の防衛線になります。"
+        },
+        {
+          "tag": "毎朝のデータ習慣",
+          "title": "朝の資産守り倶楽部（無料）",
+          "detail": "騒がしい煽りなしでSMH×XLV構造データだけを静かにお届けします。",
+          "highlight": true
+        }
+      ],
+      "cta_text": "2000-2025年データ比較を無料確認",
+      "rss_title": "2008年・2020年・2022年 過去3大下落局面の回復プロセスと老後防衛の教訓",
+      "rss_description": "リーマン危機、コロナショック、2022年インフレ金利上昇局面における下落パターンと回復期間の違いを過去公開ETFデータから整理。老後資産を守るための時間分散とディフェンシブ配分の考え方を静かに解説します。",
+      "div": "GBA",
+      "guid": "gba-pin-07-v1",
+      "pub_iso": "2026-12-01T19:00:00+00:00"
+    }
+  ]
+}
