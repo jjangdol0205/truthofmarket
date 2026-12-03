@@ -98,6 +98,7 @@ from voice_of_8_loader import (  # noqa: E402
     pick_voice_of_8_hook,
     validate_voice_of_8_sanctuary,
 )
+from promo_champion_challenger import allocate_70_30_slot  # noqa: E402
 try:
     from brand_signature import append_brand_signature, increment_episode  # noqa: E402
 except Exception:  # fail-open if module absent
@@ -2396,8 +2397,35 @@ def main() -> int:
         matrix_meta["voice_of_8_niche"] = voc_ground["voc_priority_niche"]
         matrix_meta["voice_of_8_hook_phrase"] = voc_ground["voc_hook_phrase"]
         matrix_meta["voice_of_8_prompt_directive"] = voc_ground["prompt_directive"]
+
+        # STEP 3 (70% Champion : 30% Challenger Compounding Loop — preserves KFK 12/11 Slot B lock!)
+        cc_slot = allocate_70_30_slot(
+            div=div,
+            date_str=today_str,
+            slot_id=slot_id,
+            surface="shorts",
+            offline=dry_run,
+        )
+        matrix_meta["slot_role"] = cc_slot["slot_role"]
+        matrix_meta["experiment_tag"] = cc_slot["experiment_tag"]
+        matrix_meta["cc_quota_policy"] = cc_slot["quota_policy"]
+        is_kfk_pilot_slot_b = (div == "KFK" and slot_id == "SLOT_B")
+        if (
+            cc_slot["slot_role"] == "challenger"
+            and (not is_kfk_pilot_slot_b)
+            and div != "TOM"
+            and cc_slot.get("challenger_title")
+            and cc_slot.get("challenger_hook_3s")
+        ):
+            cand_t = str(cc_slot["challenger_title"]).strip()[:95]
+            cand_b = str(cc_slot["challenger_hook_3s"]).strip()
+            ok_ct, _ = validate_voice_of_8_sanctuary(div, f"{cand_t}\n{cand_b}")
+            if ok_ct:
+                title = cand_t
+                slide_body = cand_b
         print(
-            f"  [VOICE OF 8] {div:4s} src={voc_ground['voc_source']} id={voc_ground['voc_id']} "
+            f"  [VOICE OF 8 | 70:30] {div:4s} role={cc_slot['slot_role']} exp={cc_slot['experiment_tag']} "
+            f"voc={voc_ground['voc_source']}:{voc_ground['voc_id']} "
             f"D1={voc_ground['d1_external_count']}/{voc_ground['d1_cap']} sanctuary_ok={voc_ground['sanctuary_ok']}",
             flush=True,
         )

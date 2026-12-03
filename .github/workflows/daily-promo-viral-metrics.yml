@@ -1,0 +1,94 @@
+name: Dream Company Daily Viral Crawler (06:30) & Multichannel Metrics (07:00/19:00 KST)
+
+on:
+  schedule:
+    # Daily 06:30 KST (UTC 21:30) — External Viral Outlier Crawler & Playbook Update
+    - cron: "30 21 * * *"
+    # Daily 07:00 KST (UTC 22:00) — Morning Multichannel (YT/IG/BSKY) Post Metrics & D1 Ingest
+    - cron: "0 22 * * *"
+    # Daily 19:00 KST (UTC 10:00) — Evening Multichannel (YT/IG/BSKY) Post Metrics & 48h Verdict
+    - cron: "0 10 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Run mode (both | crawler | metrics)"
+        required: false
+        default: "both"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dreamcompany-promo-viral-metrics
+  cancel-in-progress: false
+
+jobs:
+  promo-viral-metrics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run 06:30 KST Daily External Viral Playbook Crawler
+        if: ${{ github.event.schedule == '30 21 * * *' || github.event.inputs.mode == 'crawler' || github.event.inputs.mode == 'both' }}
+        env:
+          WATCHDOG_ADMIN_TOKEN: ${{ secrets.WATCHDOG_ADMIN_TOKEN }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN_TOM: ${{ secrets.YT_REFRESH_TOKEN_TOM }}
+          YT_REFRESH_TOKEN_KFG: ${{ secrets.YT_REFRESH_TOKEN_KFG }}
+          YT_REFRESH_TOKEN_GBA: ${{ secrets.YT_REFRESH_TOKEN_GBA }}
+          YT_REFRESH_TOKEN_HERO: ${{ secrets.YT_REFRESH_TOKEN_HERO }}
+          YT_REFRESH_TOKEN_KFK: ${{ secrets.YT_REFRESH_TOKEN_KFK }}
+        run: |
+          python -u -X utf8 cloud_automation/daily_promo_crawler.py
+
+      - name: Run 07:00 / 19:00 KST Multichannel Post Metrics Tracker & D1 Ingest
+        if: ${{ github.event.schedule == '0 22 * * *' || github.event.schedule == '0 10 * * *' || github.event.inputs.mode == 'metrics' || github.event.inputs.mode == 'both' }}
+        env:
+          WATCHDOG_ADMIN_TOKEN: ${{ secrets.WATCHDOG_ADMIN_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CLIENT_ID_2: ${{ secrets.YT_CLIENT_ID_2 }}
+          YT_CLIENT_SECRET_2: ${{ secrets.YT_CLIENT_SECRET_2 }}
+          YT_REFRESH_TOKEN_TOM: ${{ secrets.YT_REFRESH_TOKEN_TOM }}
+          YT_REFRESH_TOKEN_KFG: ${{ secrets.YT_REFRESH_TOKEN_KFG }}
+          YT_REFRESH_TOKEN_GBA: ${{ secrets.YT_REFRESH_TOKEN_GBA }}
+          YT_REFRESH_TOKEN_HERO: ${{ secrets.YT_REFRESH_TOKEN_HERO }}
+          YT_REFRESH_TOKEN_KFK: ${{ secrets.YT_REFRESH_TOKEN_KFK }}
+          IG_ACCESS_TOKEN_TOM: ${{ secrets.IG_ACCESS_TOKEN_TOM }}
+          IG_USER_ID_TOM: ${{ secrets.IG_USER_ID_TOM }}
+          IG_ACCESS_TOKEN_KFG: ${{ secrets.IG_ACCESS_TOKEN_KFG }}
+          IG_USER_ID_KFG: ${{ secrets.IG_USER_ID_KFG }}
+          IG_ACCESS_TOKEN_GBA: ${{ secrets.IG_ACCESS_TOKEN_GBA }}
+          IG_USER_ID_GBA: ${{ secrets.IG_USER_ID_GBA }}
+          IG_ACCESS_TOKEN_HERO: ${{ secrets.IG_ACCESS_TOKEN_HERO }}
+          IG_USER_ID_HERO: ${{ secrets.IG_USER_ID_HERO }}
+          IG_ACCESS_TOKEN_KFK: ${{ secrets.IG_ACCESS_TOKEN_KFK }}
+          IG_USER_ID_KFK: ${{ secrets.IG_USER_ID_KFK }}
+          BLUESKY_HANDLE_TOM: ${{ secrets.BLUESKY_HANDLE_TOM }}
+          BLUESKY_HANDLE_KFG: ${{ secrets.BLUESKY_HANDLE_KFG }}
+          BLUESKY_HANDLE_GBA: ${{ secrets.BLUESKY_HANDLE_GBA }}
+        run: |
+          python -u -X utf8 cloud_automation/multichannel_metrics_tracker.py
+
+      - name: Commit updated viral playbook & multichannel metrics state
+        run: |
+          git config user.name "dreamcompany-promo-bot"
+          git config user.email "bot@truthofmarket.com"
+          git add docs/promo_viral_playbook.md data/promo_viral_playbook.json data/promo_post_metrics.json data/benchmark_channel_id_cache.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(promo-viral): sync daily viral playbook & multichannel metrics [skip ci]"
+            git pull --rebase origin main || true
+            git push origin HEAD:main
+          else
+            echo "No playbook/metrics state changes to commit."
+          fi

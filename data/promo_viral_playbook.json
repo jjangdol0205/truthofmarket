@@ -1,0 +1,905 @@
+{
+  "schema_version": "promo-viral-playbook-v1",
+  "generated_at_kst": "2026-12-03 11:43:34 KST",
+  "date_kst": "2026-12-03",
+  "offline_mode": false,
+  "total_forbidden_hits": 0,
+  "total_plagiarism_hits": 0,
+  "scan_summary": {
+    "youtube_channels_scanned": 11,
+    "youtube_videos_scanned": 137,
+    "youtube_videos_api_enriched": 137,
+    "youtube_outliers_found": 31,
+    "bluesky_signals_found": 18
+  },
+  "promoted_champions": [],
+  "demoted_tags": [],
+  "horizontal_rollout_queue": [],
+  "divisions": {
+    "TOM": {
+      "channels_scanned": 3,
+      "videos_scanned": 31,
+      "channel_medians": {
+        "@RobBerger": 335.0,
+        "@AzulWells": 7071.0,
+        "@JosephCarlsonShow": 163455.0
+      },
+      "youtube_outliers": [
+        {
+          "video_id": "Ti3j0VZ-Ik0",
+          "channel_handle": "@AzulWells",
+          "channel_name": "Azul Wells (Human Retirement Lifestyle & Story)",
+          "views": 130167,
+          "channel_median": 7071.0,
+          "outlier_ratio": 18.41,
+          "age_days": 3.57,
+          "within_7d": true,
+          "likes": 718,
+          "comments": 156,
+          "structure": {
+            "title_pattern": "number_loss_contrast",
+            "hook_3s_archetype": "numeric_contrast",
+            "duration_bucket": "longform_185s_plus",
+            "duration_sec": 840,
+            "desc_question_style": "clean_link_minimal_desc",
+            "has_number": true,
+            "has_question": false
+          },
+          "reference_len_chars": 47
+        },
+        {
+          "video_id": "TPExLgg41P8",
+          "channel_handle": "@AzulWells",
+          "channel_name": "Azul Wells (Human Retirement Lifestyle & Story)",
+          "views": 94206,
+          "channel_median": 7071.0,
+          "outlier_ratio": 13.32,
+          "age_days": 4.57,
+          "within_7d": true,
+          "likes": 1215,
+          "comments": 153,
+          "structure": {
+            "title_pattern": "number_loss_contrast",
+            "hook_3s_archetype": "numeric_contrast",
+            "duration_bucket": "longform_185s_plus",
+            "duration_sec": 1256,
+            "desc_question_style": "clean_link_minimal_desc",
+            "has_number": true,
+            "has_question": true
+          },
+          "reference_len_chars": 62
+        },
+        {
+          "video_id": "-LysHDaaroU",
+          "channel_handle": "@AzulWells",
+          "channel_name": "Azul Wells (Human Retirement Lifestyle & Story)",
+          "views": 63270,
+          "channel_median": 7071.0,
+          "outlier_ratio": 8.95,
+          "age_days": 1.57,
+          "within_7d": true,
+          "likes": 585,
+          "comments": 75,
+          "structure": {
+            "title_pattern": "number_loss_contrast",
+            "hook_3s_archetype": "numeric_contrast",
+            "duration_bucket": "longform_185s_plus",
+            "duration_sec": 572,
+            "desc_question_style": "explicit_question_prompt",
+            "has_number": true,
+            "has_question": false
+          },
+          "reference_len_chars": 57
+        },
+        {
+          "video_id": "SB0yDRLQM_8",
+          "channel_handle": "@AzulWells",
+          "channel_name": "Azul Wells (Human Retirement Lifestyle & Story)",
+          "views": 21690,
+          "channel_median": 7071.0,
+          "outlier_ratio": 3.07,
+          "age_days": 6.57,
+          "within_7d": true,
+          "likes": 160,
+          "comments": 29,
+          "structure": {
+            "title_pattern": "number_loss_contrast",
+            "hook_3s_archetype": "numeric_contrast",
+            "duration_bucket": "longform_185s_plus",
+            "duration_sec": 1100,
+            "desc_question_style": "clean_link_minimal_desc",
+            "has_number": true,
+            "has_question": false
+          },
+          "reference_len_chars": 30
+        },
+        {
+          "video_id": "LP0c8SEY26U",
+          "channel_handle": "@AzulWells",
+          "channel_name": "Azul Wells (Human Retirement Lifestyle & Story)",
+          "views": 19468,
+          "channel_median": 7071.0,
+          "outlier_ratio": 2.75,
+          "age_days": 2.57,
+          "within_7d": true,
+          "likes": 166,
+          "comments": 42,
+          "structure": {
+            "title_pattern": "number_loss_contrast",
+            "hook_3s_archetype": "numeric_contrast",
+            "duration_bucket": "longform_185s_plus",
+            "duration_sec": 470,
+            "desc_question_style": "clean_link_minimal_desc",
+            "has_number": true,
+            "has_question": true
+          },
+          "reference_len_chars": 79
+        }
+      ],
+      "bluesky_signals": [
+        {
+          "actor": "morningstar.com",
+          "engagement_score": 4,
+          "likes": 2,
+          "reposts": 1,
+          "replies": 0,
+          "char_len": 72,
+          "title_pattern": "number_loss_contrast",
+          "hook_3s_archetype": "numeric_contrast",
+          "has_question": false,
+          "has_number": true
+        },
+        {
+          "actor": "morningstar.com",
+          "engagement_score": 4,
+          "likes": 2,
+          "reposts": 0,
+          "replies": 1,
+          "char_len": 134,
+          "title_pattern": "number_loss_contrast",
+          "hook_3s_archetype": "numeric_contrast",
+          "has_question": true,
+          "has_number": true
+        },
+        {
+          "actor": "morningstar.com",
+          "engagement_score": 2,
+          "likes": 2,
+          "reposts": 0,
+          "replies": 0,
+          "char_len": 169,
+          "title_pattern": "number_loss_contrast",
+          "hook_3s_archetype": "numeric_contrast",
+          "has_question": false,
+          "has_number": true
+        },
+        {
+          "actor": "morningstar.com",
+          "engagement_score": 2,
+          "likes": 2,
+          "reposts": 0,
+          "replies": 0,
+          "char_len": 137,
+          "title_pattern": "number_loss_contrast",
+          "hook_3s_archetype": "numeric_contrast",
+          "has_question": false,
+          "has_number": true
+        },
+        {
+          "actor": "morningstar.com",
+          "engagement_score": 1,
+          "likes": 1,
+          "reposts": 0,
+          "replies": 0,
+          "char_len": 241,
+          "title_pattern": "number_loss_contrast",
+          "hook_3s_archetype": "pattern_interrupt",
+          "has_question": false,
+          "has_number": false
+        }
+      ],
+      "today_challenger": {
+        "div_code": "TOM",
+        "experiment_tag": "chl_tom_number_loss_contrast_20261203",
+        "pattern_key": "number_loss_contrast",
+        "formula_name": "Age-Threshold Dollar Contrast + 24-Mo Buffer Proof",
+        "format_tag": "yt-fg",
+        "target_duration_sec": 42,
+        "title_template": "Age 58+ With $1M? How One -25% Year Hits Unbuffered 401(k)s vs a 24-Mo SGOV Cushion",
+        "hook_3s_template": "If a -25% drop hits in your first 3 retirement years, selling shares for bills locks in permanent damage.",
+        "question_cta": "How many months of living expenses do you keep outside stocks today — under 12 or 24+?",
+        "voice_of_8_source": "voice_of_8_ledger",
+        "voice_of_8_id": "TOM-1",
+        "voice_of_8_anchor": "Retiring right into a market crash — Sequence of Returns Risk in the first 5 years could permanently wreck my portfolio.",
+        "kfk_priority_niche": "",
+        "evidence_outlier": {
+          "channel_handle": "@AzulWells",
+          "views": 130167,
+          "channel_median": 7071.0,
+          "outlier_ratio": 18.41,
+          "duration_sec": 840,
+          "title_pattern": "number_loss_contrast"
+        },
+        "sanctuary_ok": true,
+        "sanctuary_errors": [],
+        "plagiarism_hits": 0
+      }
+    },
+    "KFG": {
+      "channels_scanned": 3,
+      "videos_scanned": 31,
+      "channel_medians": {
+        "@DoctorMike": 1514539.0,
+        "@Beachgem10": 2171.0,
+        "@PedsDocTalk": 3626.0
+      },
+      "youtube_outliers": [
+        {
+          "video_id": "gv1ZVJoCB1Y",
+          "channel_handle": "@PedsDocTalk",
+          "channel_name": "Dr. Mona Amin (Board-Certified Pediatrician)",
+          "views": 8494,
+          "channel_median": 3626.0,
+          "outlier_ratio": 2.34,
+          "age_days": 0.53,
+          "within_7d": true,
+          "likes": 133,
+          "comments": 4,
+          "structure": {
+            "title_pattern": "number_loss_contrast",
+            "hook_3s_archetype": "pattern_interrupt",
+            "duration_bucket": "short_under_45s",
+            "duration_sec": 7,
+            "desc_question_style": "clean_link_minimal_desc",
+            "has_number": false,
+            "has_question": false
+          },
+          "reference_len_chars": 59
+        },
+        {
+          "video_id": "Mh1jVIDsGcY",
+          "channel_handle": "@PedsDocTalk",
+          "channel_name": "Dr. Mona Amin (Board-Certified Pediatrician)",
+          "views": 11003,
+          "channel_median": 3626.0,
+          "outlier_ratio": 3.03,
+          "age_days": 17.08,
+          "within_7d": false,
+          "likes": 215,
+          "comments": 13,
+          "structure": {
+            "title_pattern": "warning_before_action",
+            "hook_3s_archetype": "self_check_question",
+            "duration_bucket": "extended_short_76_185s",
+            "duration_sec": 154,
+            "desc_question_style": "explicit_question_prompt",
+            "has_number": false,
+            "has_question": true
+          },
+          "reference_len_chars": 57
+        },
+        {
+          "video_id": "D1I3ee1XCbc",
+          "channel_handle": "@DoctorMike",
+          "channel_name": "Doctor Mike",
+          "views": 3912295,
+          "channel_median": 1514539.0,
+          "outlier_ratio": 2.58,
+          "age_days": 14.52,
+          "within_7d": false,
+          "likes": 48021,
+          "comments": 3371,
+          "structure": {
+            "title_pattern": "number_loss_contrast",
+            "hook_3s_archetype": "pattern_interrupt",
+            "duration_bucket": "longform_185s_plus",
+            "duration_sec": 1512,
+            "desc_question_style": "clean_link_minimal_desc",
+            "has_number": false,
+            "has_question": false
+          },
+          "reference_len_chars": 43
+        },
+        {
+          "video_id": "WujH0yi_f0c",
+          "channel_handle": "@PedsDocTalk",
+          "channel_name": "Dr. Mona Amin (Board-Certified Pediatrician)",
+          "views": 8401,
+          "channel_median": 3626.0,
+          "outlier_ratio": 2.32,
+          "age_days": 10.04,
+          "within_7d": false,
+          "likes": 525,
+          "comments": 14,
+          "structure": {
+            "title_pattern": "warning_before_action",
+            "hook_3s_archetype": "self_check_question",
+            "duration_bucket": "extended_short_76_185s",
+            "duration_sec": 177,
+            "desc_question_style": "explicit_question_prompt",
+            "has_number": false,
+            "has_question": true
+          },
+          "reference_len_chars": 42
+        }
+      ],
+      "bluesky_signals": [
+        {
+          "actor": "did:plc:myf3zgmkoe4yxdzwi6sathb5",
+          "engagement_score": 1,
+          "likes": 1,
+          "reposts": 0,
+          "replies": 0,
+          "char_len": 252,
+          "title_pattern": "number_loss_contrast",
+          "hook_3s_archetype": "pattern_interrupt",
+          "has_question": false,
+          "has_number": false
+        },
+        {
+          "actor": "did:plc:myf3zgmkoe4yxdzwi6sathb5",
+          "engagement_score": 0,
+          "likes": 0,
+          "reposts": 0,
+          "replies": 0,
+          "char_len": 252,
+          "title_pattern": "number_loss_contrast",
+          "hook_3s_archetype": "pattern_interrupt",
+          "has_question": false,
+          "has_number": false
+        }
+      ],
+      "today_challenger": {
+        "div_code": "KFG",
+        "experiment_tag": "chl_kfg_number_loss_contrast_20261203",
+        "pattern_key": "number_loss_contrast",
+        "formula_name": "Bedtime / Protein Habit Gap (Concrete Number Contrast)",
+        "format_tag": "yt-a",
+        "target_duration_sec": 40,
+        "title_template": "Why 45 Minutes Earlier Bedtime Matters More Than $80 Gummies for Ages 6–12",
+        "hook_3s_template": "Parents spend hundreds on height gummies while one 45-minute bedtime drift quietly steals overnight recovery.",
+        "question_cta": "What time do lights actually turn off in your house on school nights?",
+        "voice_of_8_source": "voice_of_8_ledger",
+        "voice_of_8_id": "KFG-1",
+        "voice_of_8_anchor": "My child's height percentile dropped sharply at the well-child checkup — is this normal stair-step growth or falling off the curve?",
+        "kfk_priority_niche": "",
+        "evidence_outlier": {
+          "channel_handle": "@PedsDocTalk",
+          "views": 8494,
+          "channel_median": 3626.0,
+          "outlier_ratio": 2.34,
+          "duration_sec": 7,
+          "title_pattern": "number_loss_contrast"
+        },
+        "sanctuary_ok": true,
+        "sanctuary_errors": [],
+        "plagiarism_hits": 0
+      }
+    },
+    "GBA": {
+      "channels_scanned": 3,
+      "videos_scanned": 45,
+      "channel_medians": {
+        "@bankacademy": 124211.0,
+        "@fuyuko_money": 105838.0,
+        "@ryogakucho": 228782.0
+      },
+      "youtube_outliers": [
+        {
+          "video_id": "6OT0WOEjpzs",
+          "channel_handle": "@bankacademy",
+          "channel_name": "BANK ACADEMY / バンクアカデミー (小林亮平)",
+          "views": 385329,
+          "channel_median": 124211.0,
+          "outlier_ratio": 3.1,
+          "age_days": 5.66,
+          "within_7d": true,
+          "likes": 1570,
+          "comments": 37,
+          "structure": {
+            "title_pattern": "number_loss_contrast",
+            "hook_3s_archetype": "numeric_contrast",
+            "duration_bucket": "longform_185s_plus",
+            "duration_sec": 865,
+            "desc_question_style": "explicit_question_prompt",
+            "has_number": true,
+            "has_question": true
+          },
+          "reference_len_chars": 42
+        },
+        {
+          "video_id": "_WzFeOQWYIs",
+          "channel_handle": "@fuyuko_money",
+          "channel_name": "節約オタクふゆこ (新NISA・家計ストーリー)",
+          "views": 496570,
+          "channel_median": 105838.0,
+          "outlier_ratio": 4.69,
+          "age_days": 193.7,
+          "within_7d": false,
+          "likes": 4082,
+          "comments": 185,
+          "structure": {
+            "title_pattern": "number_loss_contrast",
+            "hook_3s_archetype": "numeric_contrast",
+            "duration_bucket": "longform_185s_plus",
+            "duration_sec": 903,
+            "desc_question_style": "explicit_question_prompt",
+            "has_number": true,
+            "has_question": false
+          },
+          "reference_len_chars": 36
+        },
+        {
+          "video_id": "snEWfFSAJU8",
+          "channel_handle": "@fuyuko_money",
+          "channel_name": "節約オタクふゆこ (新NISA・家計ストーリー)",
+          "views": 471661,
+          "channel_median": 105838.0,
+          "outlier_ratio": 4.46,
+          "age_days": 88.7,
+          "within_7d": false,
+          "likes": 2111,
+          "comments": 118,
+          "structure": {
+            "title_pattern": "number_loss_contrast",
+            "hook_3s_archetype": "numeric_contrast",
+            "duration_bucket": "longform_185s_plus",
+            "duration_sec": 1305,
+            "desc_question_style": "explicit_question_prompt",
+            "has_number": true,
+            "has_question": false
+          },
+          "reference_len_chars": 36
+        },
+        {
+          "video_id": "5OXN2cvaplk",
+          "channel_handle": "@bankacademy",
+          "channel_name": "BANK ACADEMY / バンクアカデミー (小林亮平)",
+          "views": 502881,
+          "channel_median": 124211.0,
+          "outlier_ratio": 4.05,
+          "age_days": 14.65,
+          "within_7d": false,
+          "likes": 3541,
+          "comments": 199,
+          "structure": {
+            "title_pattern": "number_loss_contrast",
+            "hook_3s_archetype": "numeric_contrast",
+            "duration_bucket": "longform_185s_plus",
+            "duration_sec": 776,
+            "desc_question_style": "explicit_question_prompt",
+            "has_number": true,
+            "has_question": false
+          },
+          "reference_len_chars": 41
+        },
+        {
+          "video_id": "ouUFZIKVVP4",
+          "channel_handle": "@fuyuko_money",
+          "channel_name": "節約オタクふゆこ (新NISA・家計ストーリー)",
+          "views": 309907,
+          "channel_median": 105838.0,
+          "outlier_ratio": 2.93,
+          "age_days": 38.7,
+          "within_7d": false,
+          "likes": 1879,
+          "comments": 70,
+          "structure": {
+            "title_pattern": "number_loss_contrast",
+            "hook_3s_archetype": "numeric_contrast",
+            "duration_bucket": "longform_185s_plus",
+            "duration_sec": 1844,
+            "desc_question_style": "clean_link_minimal_desc",
+            "has_number": true,
+            "has_question": false
+          },
+          "reference_len_chars": 91
+        },
+        {
+          "video_id": "-VqKysPXnnY",
+          "channel_handle": "@fuyuko_money",
+          "channel_name": "節約オタクふゆこ (新NISA・家計ストーリー)",
+          "views": 245074,
+          "channel_median": 105838.0,
+          "outlier_ratio": 2.32,
+          "age_days": 74.7,
+          "within_7d": false,
+          "likes": 1328,
+          "comments": 32,
+          "structure": {
+            "title_pattern": "number_loss_contrast",
+            "hook_3s_archetype": "numeric_contrast",
+            "duration_bucket": "longform_185s_plus",
+            "duration_sec": 2499,
+            "desc_question_style": "explicit_question_prompt",
+            "has_number": true,
+            "has_question": false
+          },
+          "reference_len_chars": 36
+        }
+      ],
+      "bluesky_signals": [
+        {
+          "actor": "nikkei.com",
+          "engagement_score": 75,
+          "likes": 21,
+          "reposts": 26,
+          "replies": 0,
+          "char_len": 168,
+          "title_pattern": "number_loss_contrast",
+          "hook_3s_archetype": "pattern_interrupt",
+          "has_question": false,
+          "has_number": false
+        },
+        {
+          "actor": "nikkei.com",
+          "engagement_score": 59,
+          "likes": 9,
+          "reposts": 24,
+          "replies": 0,
+          "char_len": 150,
+          "title_pattern": "number_loss_contrast",
+          "hook_3s_archetype": "pattern_interrupt",
+          "has_question": false,
+          "has_number": false
+        },
+        {
+          "actor": "nikkei.com",
+          "engagement_score": 56,
+          "likes": 8,
+          "reposts": 19,
+          "replies": 0,
+          "char_len": 148,
+          "title_pattern": "number_loss_contrast",
+          "hook_3s_archetype": "numeric_contrast",
+          "has_question": false,
+          "has_number": true
+        },
+        {
+          "actor": "nikkei.com",
+          "engagement_score": 48,
+          "likes": 10,
+          "reposts": 17,
+          "replies": 0,
+          "char_len": 207,
+          "title_pattern": "number_loss_contrast",
+          "hook_3s_archetype": "numeric_contrast",
+          "has_question": false,
+          "has_number": true
+        },
+        {
+          "actor": "nikkei.com",
+          "engagement_score": 46,
+          "likes": 16,
+          "reposts": 13,
+          "replies": 0,
+          "char_len": 135,
+          "title_pattern": "number_loss_contrast",
+          "hook_3s_archetype": "pattern_interrupt",
+          "has_question": false,
+          "has_number": false
+        }
+      ],
+      "today_challenger": {
+        "div_code": "GBA",
+        "experiment_tag": "chl_gba_number_loss_contrast_20261203",
+        "pattern_key": "number_loss_contrast",
+        "formula_name": "50代・60代 暴落時の取り崩し比較（数値コントラスト型）",
+        "format_tag": "yt-fg",
+        "target_duration_sec": 44,
+        "title_template": "50代・60代の新NISA｜2割下落しても狼狽売りしない人が残す安全クッションの目安",
+        "hook_3s_template": "50代・60代は暴落時に生活費のため売却すると回復を待てません。先に守る安全比率を確認しましょう。",
+        "question_cta": "いま新NISAと現金・国債クッションの比率は何割くらいで分けていますか？",
+        "voice_of_8_source": "voice_of_8_ledger",
+        "voice_of_8_id": "GBA-1",
+        "voice_of_8_anchor": "50代・60代は若い人と違い回復を待つ時間がない。暴落時に生活費のため狼狽売りして元本割れするのが一番怖い",
+        "kfk_priority_niche": "",
+        "evidence_outlier": {
+          "channel_handle": "@bankacademy",
+          "views": 385329,
+          "channel_median": 124211.0,
+          "outlier_ratio": 3.1,
+          "duration_sec": 865,
+          "title_pattern": "number_loss_contrast"
+        },
+        "sanctuary_ok": true,
+        "sanctuary_errors": [],
+        "plagiarism_hits": 0
+      }
+    },
+    "HERO": {
+      "channels_scanned": 1,
+      "videos_scanned": 15,
+      "channel_medians": {
+        "@EBSDocumentary": 20656.0
+      },
+      "youtube_outliers": [
+        {
+          "video_id": "4LYmX3Ypjoo",
+          "channel_handle": "@EBSDocumentary",
+          "channel_name": "EBS 다큐 (한국 시니어·가족 휴먼 스토리텔링)",
+          "views": 175002,
+          "channel_median": 20656.0,
+          "outlier_ratio": 8.47,
+          "age_days": 0.78,
+          "within_7d": true,
+          "likes": 467,
+          "comments": 155,
+          "structure": {
+            "title_pattern": "number_loss_contrast",
+            "hook_3s_archetype": "pattern_interrupt",
+            "duration_bucket": "longform_185s_plus",
+            "duration_sec": 844,
+            "desc_question_style": "clean_link_minimal_desc",
+            "has_number": false,
+            "has_question": false
+          },
+          "reference_len_chars": 87
+        },
+        {
+          "video_id": "YbdT3WA5qo4",
+          "channel_handle": "@EBSDocumentary",
+          "channel_name": "EBS 다큐 (한국 시니어·가족 휴먼 스토리텔링)",
+          "views": 69977,
+          "channel_median": 20656.0,
+          "outlier_ratio": 3.39,
+          "age_days": 0.77,
+          "within_7d": true,
+          "likes": 47,
+          "comments": 2,
+          "structure": {
+            "title_pattern": "warning_before_action",
+            "hook_3s_archetype": "loss_aversion",
+            "duration_bucket": "longform_185s_plus",
+            "duration_sec": 2552,
+            "desc_question_style": "clean_link_minimal_desc",
+            "has_number": true,
+            "has_question": false
+          },
+          "reference_len_chars": 93
+        },
+        {
+          "video_id": "uSQQM238OtI",
+          "channel_handle": "@EBSDocumentary",
+          "channel_name": "EBS 다큐 (한국 시니어·가족 휴먼 스토리텔링)",
+          "views": 66211,
+          "channel_median": 20656.0,
+          "outlier_ratio": 3.21,
+          "age_days": 0.75,
+          "within_7d": true,
+          "likes": 64,
+          "comments": 3,
+          "structure": {
+            "title_pattern": "number_loss_contrast",
+            "hook_3s_archetype": "pattern_interrupt",
+            "duration_bucket": "longform_185s_plus",
+            "duration_sec": 939,
+            "desc_question_style": "clean_link_minimal_desc",
+            "has_number": false,
+            "has_question": false
+          },
+          "reference_len_chars": 61
+        },
+        {
+          "video_id": "rRRGoc5wHjo",
+          "channel_handle": "@EBSDocumentary",
+          "channel_name": "EBS 다큐 (한국 시니어·가족 휴먼 스토리텔링)",
+          "views": 56400,
+          "channel_median": 20656.0,
+          "outlier_ratio": 2.73,
+          "age_days": 0.82,
+          "within_7d": true,
+          "likes": 148,
+          "comments": 9,
+          "structure": {
+            "title_pattern": "number_loss_contrast",
+            "hook_3s_archetype": "pattern_interrupt",
+            "duration_bucket": "longform_185s_plus",
+            "duration_sec": 1985,
+            "desc_question_style": "clean_link_minimal_desc",
+            "has_number": false,
+            "has_question": false
+          },
+          "reference_len_chars": 58
+        }
+      ],
+      "bluesky_signals": [],
+      "today_challenger": {
+        "div_code": "HERO",
+        "experiment_tag": "chl_hero_warning_before_action_20261203",
+        "pattern_key": "warning_before_action",
+        "formula_name": "환갑 넘겨 깨닫는 부모님 세월 공감 + 라디오 사랑방 초대형",
+        "format_tag": "yt-a",
+        "target_duration_sec": 50,
+        "title_template": "♪ 백운호 〈고향역 첫차〉 환갑 넘어 거울 속 내 모습에서 어머니가 보일 때 #백운호",
+        "hook_3s_template": "세월이 흘러 부모님 나이가 되어보니 그 시절 주름살이 다 나를 키운 세월이었네요.",
+        "question_cta": "오늘 밤 잠 못 드시는 분들, 사랑방에 따뜻한 안부 한 줄 남겨주세요.",
+        "voice_of_8_source": "voice_of_8_ledger",
+        "voice_of_8_id": "HERO-1",
+        "voice_of_8_anchor": "어머니라는 세 글자만 나와도 밥상 차리다 말고 주저앉아 울었습니다. 낡은 사진첩 주름살이 전부 나를 키운 세월이었네요",
+        "kfk_priority_niche": "",
+        "evidence_outlier": {
+          "channel_handle": "@EBSDocumentary",
+          "views": 175002,
+          "channel_median": 20656.0,
+          "outlier_ratio": 8.47,
+          "duration_sec": 844,
+          "title_pattern": "number_loss_contrast"
+        },
+        "sanctuary_ok": true,
+        "sanctuary_errors": [],
+        "plagiarism_hits": 0
+      }
+    },
+    "KFK": {
+      "channels_scanned": 2,
+      "videos_scanned": 30,
+      "channel_medians": {
+        "@EBSDocumentary": 20656.0,
+        "@ytnnews24": 934.0
+      },
+      "youtube_outliers": [
+        {
+          "video_id": "AVwzA-Jv-E8",
+          "channel_handle": "@ytnnews24",
+          "channel_name": "YTN / 방송 팩트체크 숏폼 (인간 앵커·리포트 호흡)",
+          "views": 57291,
+          "channel_median": 934.0,
+          "outlier_ratio": 61.34,
+          "age_days": 0.01,
+          "within_7d": true,
+          "likes": 89,
+          "comments": 1,
+          "structure": {
+            "title_pattern": "warning_before_action",
+            "hook_3s_archetype": "loss_aversion",
+            "duration_bucket": "longform_185s_plus",
+            "duration_sec": 42900,
+            "desc_question_style": "explicit_question_prompt",
+            "has_number": false,
+            "has_question": false
+          },
+          "reference_len_chars": 51
+        },
+        {
+          "video_id": "4LYmX3Ypjoo",
+          "channel_handle": "@EBSDocumentary",
+          "channel_name": "EBS 다큐 (한국 시니어·가족 휴먼 스토리텔링)",
+          "views": 175002,
+          "channel_median": 20656.0,
+          "outlier_ratio": 8.47,
+          "age_days": 0.78,
+          "within_7d": true,
+          "likes": 467,
+          "comments": 155,
+          "structure": {
+            "title_pattern": "number_loss_contrast",
+            "hook_3s_archetype": "pattern_interrupt",
+            "duration_bucket": "longform_185s_plus",
+            "duration_sec": 844,
+            "desc_question_style": "clean_link_minimal_desc",
+            "has_number": false,
+            "has_question": false
+          },
+          "reference_len_chars": 87
+        },
+        {
+          "video_id": "9FVG91wnibo",
+          "channel_handle": "@ytnnews24",
+          "channel_name": "YTN / 방송 팩트체크 숏폼 (인간 앵커·리포트 호흡)",
+          "views": 6724,
+          "channel_median": 934.0,
+          "outlier_ratio": 7.2,
+          "age_days": 0.09,
+          "within_7d": true,
+          "likes": 35,
+          "comments": 0,
+          "structure": {
+            "title_pattern": "number_loss_contrast",
+            "hook_3s_archetype": "pattern_interrupt",
+            "duration_bucket": "unknown_rss_only",
+            "duration_sec": 0,
+            "desc_question_style": "explicit_question_prompt",
+            "has_number": false,
+            "has_question": false
+          },
+          "reference_len_chars": 51
+        },
+        {
+          "video_id": "swCsM2PK4lw",
+          "channel_handle": "@ytnnews24",
+          "channel_name": "YTN / 방송 팩트체크 숏폼 (인간 앵커·리포트 호흡)",
+          "views": 6404,
+          "channel_median": 934.0,
+          "outlier_ratio": 6.86,
+          "age_days": 0.01,
+          "within_7d": true,
+          "likes": 12,
+          "comments": 0,
+          "structure": {
+            "title_pattern": "number_loss_contrast",
+            "hook_3s_archetype": "numeric_contrast",
+            "duration_bucket": "longform_185s_plus",
+            "duration_sec": 12558,
+            "desc_question_style": "clean_link_minimal_desc",
+            "has_number": true,
+            "has_question": false
+          },
+          "reference_len_chars": 39
+        },
+        {
+          "video_id": "Sts9i6-67iA",
+          "channel_handle": "@ytnnews24",
+          "channel_name": "YTN / 방송 팩트체크 숏폼 (인간 앵커·리포트 호흡)",
+          "views": 4279,
+          "channel_median": 934.0,
+          "outlier_ratio": 4.58,
+          "age_days": 0.04,
+          "within_7d": true,
+          "likes": 75,
+          "comments": 0,
+          "structure": {
+            "title_pattern": "number_loss_contrast",
+            "hook_3s_archetype": "numeric_contrast",
+            "duration_bucket": "unknown_rss_only",
+            "duration_sec": 0,
+            "desc_question_style": "clean_link_minimal_desc",
+            "has_number": true,
+            "has_question": false
+          },
+          "reference_len_chars": 52
+        },
+        {
+          "video_id": "YbdT3WA5qo4",
+          "channel_handle": "@EBSDocumentary",
+          "channel_name": "EBS 다큐 (한국 시니어·가족 휴먼 스토리텔링)",
+          "views": 69977,
+          "channel_median": 20656.0,
+          "outlier_ratio": 3.39,
+          "age_days": 0.77,
+          "within_7d": true,
+          "likes": 47,
+          "comments": 2,
+          "structure": {
+            "title_pattern": "warning_before_action",
+            "hook_3s_archetype": "loss_aversion",
+            "duration_bucket": "longform_185s_plus",
+            "duration_sec": 2552,
+            "desc_question_style": "clean_link_minimal_desc",
+            "has_number": true,
+            "has_question": false
+          },
+          "reference_len_chars": 93
+        }
+      ],
+      "bluesky_signals": [],
+      "today_challenger": {
+        "div_code": "KFK",
+        "experiment_tag": "chl_kfk_warning_before_action_20261203",
+        "pattern_key": "warning_before_action",
+        "formula_name": "성장클리닉 10~25만 원 검사 전 1분 사전 판별 (KFK 최우선 틈새)",
+        "format_tag": "yt-a",
+        "target_duration_sec": 44,
+        "title_template": "성장클리닉 15~25만 원 검사 예약 전, 집에서 1분 먼저 확인하는 뼈나이 시차 체크",
+        "hook_3s_template": "병원 가면 X-ray에 피검사까지 15~25만 원 든다는데, 지금 당장 가야 할 속도인지 1분 먼저 보세요.",
+        "question_cta": "아이 최근 1년 키 변화가 5cm 이상인지, 4cm 미만인지 체크해 보셨나요?",
+        "voice_of_8_source": "voice_of_8_ledger",
+        "voice_of_8_id": "KFK-1",
+        "voice_of_8_anchor": "병원 가면 뼈나이 X-ray에 피검사까지 15~25만 원 깨진다는데, 지금 당장 가야 할 수준인지 먼저 알고 싶어요",
+        "kfk_priority_niche": "성장클리닉 10~25만 원 검사 전 1분 사전 판별",
+        "evidence_outlier": {
+          "channel_handle": "@ytnnews24",
+          "views": 57291,
+          "channel_median": 934.0,
+          "outlier_ratio": 61.34,
+          "duration_sec": 42900,
+          "title_pattern": "warning_before_action"
+        },
+        "sanctuary_ok": true,
+        "sanctuary_errors": [],
+        "plagiarism_hits": 0
+      }
+    }
+  },
+  "verdicts_updated_at_kst": "2026-12-03 11:46:07 KST"
+}

@@ -47,6 +47,7 @@ from voice_of_8_loader import (  # noqa: E402
     ground_copy_with_voice_of_8,
     validate_voice_of_8_sanctuary,
 )
+from promo_champion_challenger import allocate_70_30_slot  # noqa: E402
 try:
     from brand_signature import format_series_header  # noqa: E402
 except Exception:
@@ -733,6 +734,13 @@ def _pass1_lock_seo_outline(
         surface="seo_article",
         prefer_live_d1=True,
     )
+    cc_slot = allocate_70_30_slot(
+        div=div_u,
+        date_str=date_str,
+        slot_id=f"SEO_{week_seed}",
+        surface="seo_article",
+        offline=True,
+    )
 
     return {
         "div_u": div_u,
@@ -752,6 +760,7 @@ def _pass1_lock_seo_outline(
         "locked_evidence_rows": len(deep["table_rows"]),
         "seasonal_topic": seasonal_topic,
         "voice_of_8": voc_ground,
+        "champion_challenger": cc_slot,
     }
 
 
@@ -1073,6 +1082,12 @@ def build_seo_article_html(
             "niche": voc_meta.get("voc_priority_niche", ""),
             "hook_phrase": voc_meta.get("voc_hook_phrase", ""),
             "prompt_directive": voc_meta.get("prompt_directive", ""),
+        },
+        "champion_challenger": {
+            "slot_role": (outline.get("champion_challenger") or {}).get("slot_role", "champion"),
+            "experiment_tag": (outline.get("champion_challenger") or {}).get("experiment_tag", ""),
+            "quota_policy": (outline.get("champion_challenger") or {}).get("quota_policy", "70:30"),
+            "formula_name": (outline.get("champion_challenger") or {}).get("formula_name", ""),
         },
         "pipeline_3pass": {
             "pass1_locked_evidence_rows": outline["locked_evidence_rows"],
