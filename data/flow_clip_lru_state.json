@@ -3,13 +3,15 @@
   "divisions": {
     "KFK": {
       "recent_queue": [
-        "KFK_kfk_01_doorframe"
+        "KFK_kfk_01_doorframe",
+        "KFK_kfk_02_phone_worry"
       ],
       "use_counts": {
-        "KFK_kfk_01_doorframe": 1
+        "KFK_kfk_01_doorframe": 1,
+        "KFK_kfk_02_phone_worry": 1
       },
-      "last_episode_key": "KFK_2026-12-02_SLOT_B_KFK_S1_SELF"
+      "last_episode_key": "KFK_2026-12-03_SLOT_B_KFK_S2_LOSS"
     }
   },
-  "updated_at_kst": "2026-12-02 17:14:25 KST"
+  "updated_at_kst": "2026-12-03 21:43:50 KST"
 }
