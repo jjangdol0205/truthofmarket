@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Dream Company Pinterest Official RSS 2.0 XML + 1000x1500 Cream Editorial PNG Generator
-- Divisions: 2사업부 KFG (kisfitglobal.com) & 1사업부 TOM (truthofmarket.com)
+- Divisions: Global 3 Divisions — 2사업부 KFG (kisfitglobal.com), 1사업부 TOM (truthofmarket.com), 3사업부 GBA (getbreakai.com/jp/)
 - Strictly 1000x1500 px (2:3 vertical) Pillow infographics (Zero AI faces, Zero Hangul, Zero emojis,
   Zero medical diagnosis / Zero personalized financial advice).
 - Strictly Pinterest-compliant RSS 2.0 XML (<enclosure> + <media:content width="1000" height="1500">,

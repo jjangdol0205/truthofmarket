@@ -547,12 +547,40 @@ def publish_ig_carousel(
             mid = json.loads(pr.read().decode("utf-8")).get("id")
         t_pub = float(now_ts if now_ts is not None else time.time())
         hist.setdefault("ig_last_publish_ts", {})[div.upper()] = t_pub
+        hist.setdefault("ig_carousel_last_publish_ts", {})[div.upper()] = t_pub
         _save_promo_history(hist, history_path)
         return {"ok": True, "status": "published_carousel_live", "media_id": mid, "children": len(child_ids)}
     except urllib.error.HTTPError as e:
         body = e.read().decode("utf-8", errors="replace")[:260]
         _record_oauth_cooldown(e.code, body)
         return {"ok": False, "http_error": e.code, "body": body}
+
+
+def select_carousel_rotation_order(
+    hist: Dict[str, Any],
+    date_str: str,
+    divs: Tuple[str, ...] = ("TOM", "KFG", "GBA", "HERO", "KFK"),
+) -> List[str]:
+    """
+    Prevent permanent TOM-first starvation under the Meta 45-min cross-account gap guard:
+    Orders divisions by least-recently-published carousel timestamp (`ig_carousel_last_publish_ts`),
+    breaking ties with general `ig_last_publish_ts` and day-of-year round-robin offset.
+    """
+    carousel_map = hist.get("ig_carousel_last_publish_ts") if isinstance(hist.get("ig_carousel_last_publish_ts"), dict) else {}
+    last_map = hist.get("ig_last_publish_ts") if isinstance(hist.get("ig_last_publish_ts"), dict) else {}
+    try:
+        doy = dt.date.fromisoformat(str(date_str)[:10]).timetuple().tm_yday
+    except Exception:
+        doy = dt.datetime.now(KST).timetuple().tm_yday
+    n = max(1, len(divs))
+    return sorted(
+        list(divs),
+        key=lambda d: (
+            float(carousel_map.get(d.upper(), 0) or 0),
+            float(last_map.get(d.upper(), 0) or 0),
+            (divs.index(d) - (doy % n)) % n,
+        ),
+    )
 
 
 def main() -> int:
@@ -565,8 +593,11 @@ def main() -> int:
     week_seed = dt.datetime.now(KST).isocalendar().week
     matrix_db = json.loads(MATRIX_PATH.read_text(encoding="utf-8"))
 
+    hist = _load_promo_history(PROMO_HISTORY_PATH)
+    ordered_divs = select_carousel_rotation_order(hist, today)
+
     summary = []
-    for div in ("TOM", "KFG", "GBA", "HERO", "KFK"):
+    for div in ordered_divs:
         res = render_5slide_carousel(div, matrix_db, today, week_seed=week_seed)
         res["publish"] = publish_ig_carousel(div, res["slides"], res["caption"], today, dry_run=args.dry_run)
         summary.append({"division": div, "matrix_id": res["matrix_id"], "slides": len(res["slides"]), "first_png": res["slides"][0], "publish": res["publish"]})

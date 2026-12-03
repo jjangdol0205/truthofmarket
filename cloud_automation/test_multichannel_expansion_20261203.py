@@ -344,7 +344,7 @@ def test_step4_5channel_kpi_html_and_workflow_invariants():
 
     # Verify all 3 GHA workflows contain exact golden-hour crons & locks
     golden_wf = (DIV1_DIR / ".github" / "workflows" / "social-bsky-x-golden.yml").read_text(encoding="utf-8")
-    for cron_str in ("30 13 * * *", "30 0 * * *", "0 14 * * *", "30 1 * * *", "30 22 * * *", "30 11 * * *"):
+    for cron_str in ("37 13 * * *", "37 0 * * *", "7 14 * * *", "37 1 * * *", "37 22 * * *", "37 11 * * *"):
         assert cron_str in golden_wf, f"Missing golden cron {cron_str}"
     assert "X_ENABLE_MEDIA_UPLOAD" in golden_wf
     assert "X_PAID_API_ENABLED" in golden_wf

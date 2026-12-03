@@ -168,3 +168,52 @@ def test_p2_1_cron_collision_silent_true_market_sync_and_docstring() -> None:
 
     assert "All 5 Divisions" not in (pold.__doc__ or "")
     assert "Global 3 Divisions" in (pold.__doc__ or "")
+
+
+def test_p0_3_ig_carousel_rotation_prevents_tom_starvation() -> None:
+    """Verify Mon/Wed/Fri IG carousel rotates fairly across all 5 divisions instead of starving KFG/GBA/HERO/KFK."""
+    hist: dict = {"ig_carousel_last_publish_ts": {}, "ig_last_publish_ts": {}}
+    seen_first: list[str] = []
+    base_ts = 1_800_000_000.0
+    for day_idx in range(5):
+        order = ig_car.select_carousel_rotation_order(hist, f"2026-12-{4 + day_idx:02d}")
+        winner = order[0]
+        seen_first.append(winner)
+        hist["ig_carousel_last_publish_ts"][winner] = base_ts + day_idx * 172_800
+        hist["ig_last_publish_ts"][winner] = base_ts + day_idx * 172_800
+    assert set(seen_first) == {"TOM", "KFG", "GBA", "HERO", "KFK"}, f"Starvation detected: {seen_first}"
+    # 6th cycle must wrap back to the earliest published division
+    next_order = ig_car.select_carousel_rotation_order(hist, "2026-12-10")
+    assert next_order[0] == seen_first[0]
+
+
+def test_p0_4_yt_comment_backfill_5div_wide_and_fault_isolated() -> None:
+    """Verify YT comment backfill scans >=15 recent videos across all 5 divisions and isolates HTTP 403 per video."""
+    import inspect
+    import cloud_promo_runner as cpr
+
+    sig = inspect.signature(cpr.backfill_missing_yt_first_comments)
+    assert int(sig.parameters["max_per_div"].default) >= 15
+
+    src = (CLOUD_DIR / "cloud_promo_runner.py").read_text(encoding="utf-8")
+    assert 'backfill_missing_yt_first_comments(["TOM", "KFG", "GBA", "HERO", "KFK"]' in src
+    assert "comments_disabled_skip" in src
+
+
+def test_p1_3_offpeak_prime_crons_and_branch_parity() -> None:
+    """Verify social-bsky-x-golden.yml and daily-promo-viral-metrics.yml avoid :00/:30 cron storms & match handlers."""
+    import re
+    import yaml
+
+    for wf_name in ("social-bsky-x-golden.yml", "daily-promo-viral-metrics.yml"):
+        txt = (WF_DIR / wf_name).read_text(encoding="utf-8")
+        parsed = yaml.safe_load(txt)
+        assert isinstance(parsed, dict)
+        crons = re.findall(r'cron:\s*"([^"]+)"', txt)
+        assert len(crons) >= 3
+        for c in crons:
+            minute = int(c.split()[0])
+            assert minute not in (0, 30), f"{wf_name} has peak-storm cron minute :{minute:02d} ({c})"
+            # Verify each cron appears at least twice (schedule definition + case/if handler)
+            assert txt.count(c) >= 2, f"{wf_name} cron '{c}' missing matching case/if handler"
+
