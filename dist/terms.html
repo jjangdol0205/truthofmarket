@@ -10,7 +10,27 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
-  <script src="/assets/csp/tom-subpage-csp.js?v=20261203dr" defer></script>
+  <script>
+  window.PAYMENT_CONFIG = {
+    PROVIDER: 'whop',
+    DIVISION: 'TOM',
+    STORE_SLOT: 'FINANCE_STORE_SLOT',
+    STORE_LIVE_READY: true,
+    COMPANY_ID: 'biz_4ynqri19wFDIwm',
+    STORE_NAME: 'TruthOfMarket Research',
+    WHOP_PLAN_IDS: {
+      monthly: 'plan_xVJeNwyrDef8T',
+      annual: 'plan_9sdgFI753ucXQ'
+    },
+    WHOP_CHECKOUT_URLS: {
+      monthly: 'https://whop.com/checkout/plan_xVJeNwyrDef8T',
+      annual: 'https://whop.com/checkout/plan_9sdgFI753ucXQ'
+    },
+    WHOP_TOM_MONTHLY_URL: 'https://whop.com/checkout/plan_xVJeNwyrDef8T',
+    WHOP_TOM_ANNUAL_URL: 'https://whop.com/checkout/plan_9sdgFI753ucXQ',
+    SUPPORT_EMAIL: 'hello@truthofmarket.com'
+  };
+  </script>
   <script async defer src="https://js.whop.com/static/checkout/loader.js"></script>
   <script src="/hq_member_crm_client.js" defer></script>
   <script src="/tom_payment_waitlist.js" defer></script>
@@ -78,14 +98,36 @@
       <h2>2. Research Pass Tiers &amp; Billing</h2>
       <ul>
         <li><strong>Complimentary Public Explorer ($0):</strong> 4-Step Historical Sector Backtest Explorer, $0 US brokerage order-type terminology guide, and complimentary Morning Bell research notes.</li>
-        <li><strong>Starter Workbook PDF ($9 One-Time):</strong> Complete 14-page 2000&ndash;2025 SMH &times; XLV + SGOV Crash &amp; Tax Allocation Workbook PDF + US Brokerage Limit-Order Guide (no subscription).</li>
         <li><strong>Monthly Research Pass ($29/mo):</strong> Educational Market Data Newsletter + 2000&ndash;2025 Historical Statistical Workbook (Monthly Edition) + Sample Dollar-Scale Educational Worksheet.</li>
         <li><strong>Annual Research Pass ($199/yr):</strong> Full 12-month Educational Market Data Newsletter + Complete 2000&ndash;2025 Historical Statistical Workbook &amp; Reference Masterbook PDF + Annual Household Cash-Flow Educational Workbook.</li>
       </ul>
       <p>All paid Research Pass checkouts, receipts, and subscription management are processed securely via <strong>Whop.com (Global Card / Apple Pay / Google Pay)</strong>.</p>
 
       <h2>3. Standard Digital Refund & 1-Click Cancellation Policy</h2>
-      <p>Every paid Research Pass ($9 Starter Workbook, $29/mo Monthly, and $199/yr Annual) follows our <strong>7-Day Unopened/Undownloaded Refund Policy</strong>: (1) 100% full refund within 7 days of purchase if unopened and undownloaded; (2) non-refundable for change of mind once digital PDF/content viewing or download begins (a free 2-page sample PDF is provided before checkout); (3) 100% refund for duplicate charges or verified file/access errors. Subscriptions can be canceled anytime in 1 click with zero penalties via your Whop receipt link or <a href="mailto:hello@truthofmarket.com">hello@truthofmarket.com</a>.</p>
+      <p>Every Monthly Research Pass ($29/mo) and Annual Research Pass ($199/yr) purchase is protected by a <strong>14-day no-questions-asked 100% full refund policy</strong> from the initial charge date. Subscriptions can also be canceled at any time in one click without penalty. See our <a href="/refund">Digital Refund & Cancellation Policy</a> for complete details.</p>
+
+      <h2>4. Acceptable Personal Use &amp; Intellectual Property</h2>
+      <p>Research Pass access is granted for personal, non-commercial educational study on up to three (3) personal devices. Automated scraping, bulk redistribution of statistical workbooks or PDF guides, or public resale of pass access is prohibited.</p>
+
+      <h2>5. Limitation of Liability</h2>
+      <p>All financial markets involve risk of principal loss, and 2000&ndash;2025 historical statistical case studies never guarantee future performance. Readers assume sole responsibility for their own self-directed decisions. To the maximum extent permitted by applicable law, TruthOfMarket Research's total aggregate liability shall not exceed the subscription fees paid by the user during the preceding twelve (12) months.</p>
+
+      <h2>6. Support &amp; Legal Contact</h2>
+      <p>For billing, Research Pass access, or legal inquiries, contact our Independent Market Data &amp; Educational Research desk directly at <a href="mailto:hello@truthofmarket.com"><strong>hello@truthofmarket.com</strong></a>.</p>
+    </div>
+  </main>
+
+  <footer>
+    <div style="display:flex; gap:14px; flex-wrap:wrap; margin-bottom:10px; font-weight:700;">
+      <a href="/terms">Terms of Service</a> &middot;
+      <a href="/privacy">Privacy Policy</a> &middot;
+      <a href="/refund">Digital Refund & Cancellation Policy</a> &middot;
+      <a href="/contact">Contact Desk</a> &middot;
+      <a href="https://www.youtube.com/channel/UCbxWByxJntRqoweWy-4QnqA" target="_blank" rel="noopener">YouTube @TruthOfMarketUS</a> &middot;
+      <a href="https://www.instagram.com/truthofmarket/" target="_blank" rel="noopener">Instagram @truthofmarket</a> &middot;
+      <a href="mailto:hello@truthofmarket.com">hello@truthofmarket.com</a>
+    </div>
+    <p>&copy; 2026 TruthOfMarket Research &middot; Independent Market Data &amp; Educational Research &middot; Billing via Whop.com.</p>
   </footer>
 </body>
 </html>
