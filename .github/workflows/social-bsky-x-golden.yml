@@ -63,6 +63,7 @@ jobs:
       - name: Run Golden-Time Bluesky Card/Reply A/B & X No-Link ($0.015) Publisher
         env:
           WATCHDOG_ADMIN_TOKEN: ${{ secrets.WATCHDOG_ADMIN_TOKEN }}
+          X_PAID_API_ENABLED: ${{ vars.X_PAID_API_ENABLED || 'false' }}
           X_ENABLE_MEDIA_UPLOAD: "true"
           BLUESKY_HANDLE_TOM: ${{ secrets.BLUESKY_HANDLE_TOM }}
           BLUESKY_APP_PASSWORD_TOM: ${{ secrets.BLUESKY_APP_PASSWORD_TOM }}

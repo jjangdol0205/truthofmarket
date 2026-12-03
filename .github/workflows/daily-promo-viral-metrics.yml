@@ -77,6 +77,8 @@ jobs:
           BLUESKY_HANDLE_TOM: ${{ secrets.BLUESKY_HANDLE_TOM }}
           BLUESKY_HANDLE_KFG: ${{ secrets.BLUESKY_HANDLE_KFG }}
           BLUESKY_HANDLE_GBA: ${{ secrets.BLUESKY_HANDLE_GBA }}
+          X_PAID_READ_ENABLED: ${{ vars.X_PAID_READ_ENABLED || 'false' }}
+          X_READ_MAX_TWEETS: ${{ vars.X_READ_MAX_TWEETS || '7' }}
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
           X_OAUTH2_CLIENT_ID_TOM: ${{ secrets.X_OAUTH2_CLIENT_ID_TOM }}
           X_OAUTH2_CLIENT_SECRET_TOM: ${{ secrets.X_OAUTH2_CLIENT_SECRET_TOM }}

@@ -92,6 +92,31 @@ DEFAULT_BSKY_ACTORS: Dict[str, str] = {
 }
 
 
+DEFAULT_X_READ_MAX_TWEETS = 7  # 86% read-cost reduction vs 50 tweets (~$2.10/mo max when enabled)
+
+
+def is_x_paid_read_enabled(env_map: Optional[Dict[str, str]] = None) -> bool:
+    """
+    Chairman $0 Zero-Budget Hold Guard for X Paid Reads ($0.005/tweet):
+    Defaults to False until revenue arrives & X_PAID_READ_ENABLED=true is explicitly set.
+    """
+    raw = (env_map or {}).get("X_PAID_READ_ENABLED") if env_map is not None else None
+    if raw is None:
+        raw = os.getenv("X_PAID_READ_ENABLED", "false")
+    return str(raw or "false").strip().lower() == "true"
+
+
+def get_x_read_max_tweets(env_map: Optional[Dict[str, str]] = None) -> int:
+    """Hard cap on tweets fetched per division per morning X batch read (default: 7)."""
+    raw = (env_map or {}).get("X_READ_MAX_TWEETS") if env_map is not None else None
+    if raw is None:
+        raw = os.getenv("X_READ_MAX_TWEETS", str(DEFAULT_X_READ_MAX_TWEETS))
+    try:
+        return max(1, min(100, int(str(raw).strip())))
+    except Exception:
+        return DEFAULT_X_READ_MAX_TWEETS
+
+
 def is_x_morning_batch_window(now_kst: dt.datetime, force_x_read: bool = False) -> bool:
     """
     STEP 2.3 X Read Credit Guard ($0.005/read protection):
@@ -835,6 +860,8 @@ def collect_x_metrics_guarded(
         return items, {d: {"status": "offline_skipped"} for d in DIVISIONS}
 
     _, _, x_tweets_by_div = _load_social_publish_ledger_maps(hq_root)
+    paid_read_enabled = is_x_paid_read_enabled(env_map)
+    max_tweets = get_x_read_max_tweets(env_map)
     allow_read = is_x_morning_batch_window(now_kst, force_x_read=force_x_read)
     skip_tag = "x_read_skipped_credit_guard_1900" if now_kst.astimezone(KST).hour >= 17 else "x_read_skipped_outside_0700_window"
 
@@ -848,7 +875,47 @@ def collect_x_metrics_guarded(
             if d_c == div and (sl == "x" or sl.startswith("x-"))
         )
         t_recs = x_tweets_by_div.get(div) or []
-        t_ids = [str(r.get("tweet_id")) for r in t_recs[-50:] if r.get("tweet_id")]
+        t_ids = [str(r.get("tweet_id")) for r in t_recs[-max_tweets:] if r.get("tweet_id")]
+
+        # Zero-Budget Hold Guard: skip ALL X paid read API calls when X_PAID_READ_ENABLED=false,
+        # while STILL collecting and reporting free Cloudflare D1 `/go/x` clicks ($0)!
+        if not paid_read_enabled:
+            if x_clk > 0 or t_ids:
+                items.append(
+                    {
+                        "div_code": div,
+                        "platform": "x",
+                        "post_id": f"x_go_summary_{div.lower()}",
+                        "title": f"{div} X Bio /go/x summary ($0 hold · {len(t_ids)} recent tweets)",
+                        "format_tag": "x-nolink",
+                        "slot_role": "champion",
+                        "experiment_tag": "x_nolink_0015",
+                        "published_at": now_utc.replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+                        "age_hours": 0.0,
+                        "age_bucket": "24h",
+                        "views": prev_views_map.get((div, "x", f"x_go_summary_{div.lower()}"), 0),
+                        "views_delta": 0,
+                        "likes": 0,
+                        "comments": 0,
+                        "saves": 0,
+                        "shares": 0,
+                        "reach": 0,
+                        "engaged_views": None,
+                        "avg_view_pct": None,
+                        "go_slug": "/go/x",
+                        "go_clicks": x_clk,
+                        "channel_median_14d": 0.0,
+                        "status_verdict": "OBSERVING",
+                    }
+                )
+            status_by_div[div] = {
+                "status": "x_read_paused_zero_budget",
+                "tracked_tweets": len(t_ids),
+                "max_tweets_cap": max_tweets,
+                "api_calls_made": 0,
+                "go_x_clicks_14d": x_clk,
+            }
+            continue
 
         if not allow_read:
             if x_clk > 0 or t_ids:
@@ -1476,6 +1543,8 @@ def run_multichannel_metrics_tracker(
             "shares": sum(r["shares"] for r in x_live_posts),
             "saves": sum(r["saves"] for r in x_live_posts),
             "go_clicks_14d": go_clicks_by_ch["x"],
+            "paid_read_enabled": is_x_paid_read_enabled(env_map),
+            "max_tweets_cap": get_x_read_max_tweets(env_map),
             "read_window_active": is_x_morning_batch_window(now_kst, force_x_read=force_x_read),
         },
         "pinterest": {
