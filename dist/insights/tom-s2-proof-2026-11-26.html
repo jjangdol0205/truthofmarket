@@ -110,25 +110,13 @@
     <aside class="inline-cta"><p class="cta-kicker">Free 30-Second Interactive Tool &amp; Sample Preview</p><div class="cta-row"><a class="btn-primary" href="https://truthofmarket.com/?utm_source=seo&amp;utm_medium=seo_article&amp;utm_content=TOM_S2_PROOF_vA#tom-retirement-architect">Run the Free 30-Second Retirement Crash Stress-Test &rarr;</a><a class="btn-secondary" href="https://truthofmarket.com/assets/downloads/tom_sample_2p.pdf?utm_source=seo&amp;utm_medium=seo_article&amp;utm_content=TOM_S2_PROOF_vA">Preview the Free 2-Page 2000–2025 Sample Workbook PDF &rarr;</a></div></aside>
     <section class="nl-box">
       <p style="margin:0;font-weight:700;">Get one calm weekly note like this (no password, 1-click unsubscribe):</p>
-      <form class="nl-form" onsubmit="event.preventDefault();var em=this.querySelector('input').value.trim();if(!em)return;fetch('https://api.truthofmarket.com/api/crm/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({div_code:'TOM',email:em,segment:'seo_article',metadata:{utm_content:'TOM_S2_PROOF_vA',article:'tom-s2-proof-2026-11-26.html'}})}).then(function(){alert('OK');});this.reset();">
+      <form class="nl-form" data-source="tom-s2-proof-2026-11-26.html">
         <input type="email" required placeholder="you@example.com" aria-label="Email address">
         <button type="submit">Subscribe Free</button>
       </form>
     </section>
     <footer>Educational retirement &amp; historical allocation research only — not individualized investment advice. &middot; <a href="https://truthofmarket.com">Truth of Market</a></footer>
   </article>
-  <script>
-    (function(){
-      try{
-        var _sp0=new URLSearchParams(location.search||'');var _ic=_sp0.get('internal_check'),_od=_sp0.get('owner_device'),_hs=(location.protocol==='https:'?'; Secure':'');if(_ic==='0'||_od==='0'){try{localStorage.removeItem('dc_internal_exclude');}catch(_r){}try{document.cookie='dc_internal_exclude=; Max-Age=0; Path=/; SameSite=Lax'+_hs;}catch(_r){}}else if(_ic==='1'||_od==='1'){try{localStorage.setItem('dc_internal_exclude','1');}catch(_w){}try{document.cookie='dc_internal_exclude=1; Max-Age=31536000; Path=/; SameSite=Lax'+_hs;}catch(_w){}return;}try{if(localStorage.getItem('dc_internal_exclude')==='1')return;}catch(_l){}try{if(/(?:^|;\s*)dc_internal_exclude=1(?:;|$)/.test(document.cookie||''))return;}catch(_c){}if(_sp0.get('internal_test')==='1'||_sp0.get('smoke_test')==='1'){try{sessionStorage.setItem('dc_internal_test','1');}catch(_s){}return;}try{if(sessionStorage.getItem('dc_internal_test')==='1')return;}catch(_s){}if(navigator.webdriver===true||/HeadlessChrome|Playwright|Puppeteer|Selenium|LiveAudit|Watchdog|GitHub-Actions/i.test(navigator.userAgent||''))return;
-        var sp=new URLSearchParams(location.search);
-        var uc=sp.get('utm_content')||'TOM_S2_PROOF_vA';
-        fetch('https://api.truthofmarket.com/api/analytics/event',{
-          method:'POST',headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({div_code:'TOM',event_name:'landing_view',utm_source:sp.get('utm_source')||'seo',utm_medium:sp.get('utm_medium')||'seo_article',utm_campaign:'tom-s2-proof-2026-11-26.html',utm_content:uc,page_path:location.pathname})
-        }).catch(function(){});
-      }catch(_){}
-    })();
-  </script>
+  <script src="/assets/csp/tom-subpage-csp.js?v=20261203dr" defer></script>
 </body>
 </html>
