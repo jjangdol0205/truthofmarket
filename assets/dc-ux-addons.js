@@ -189,6 +189,7 @@
     }
 
     function isAnyObstructedElementInView() {
+      if (document.getElementById('dc-voc-track-a-backdrop')) return true;
       var ae = document.activeElement;
       if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return true;
       var vh = window.innerHeight || 800;
@@ -782,12 +783,597 @@
     }
   }
 
+  /* === DC_VOC_8_START === */
+  /* =========================================================================
+   * 5) Voice of 8 Micro-Dialog Collector (Track A Exit-Return + Track B Result)
+   *    100% ASCII source, Strict CSP (0 inline handlers), Zero-Hangul on 1-3,
+   *    0 emojis on 1-2-3-5, WCAG AA >= 4.5:1 (1/2/5) & AAA >= 7:1 (3 GBA / 4 HERO)
+   * ========================================================================= */
+  var VOC_API_BASE = (window.DC_CLOUD_API_BASE || 'https://api.truthofmarket.com');
+  var VOC_CFG_MAP = {
+  "KFK": {
+    "isHero": false,
+    "hasTrackA": true,
+    "aKicker": "\uc120\ucc29\uc21c 8\uba85 \ud55c\uc815 \u00b7 2p \ud575\uc2ec \uc694\uc57d\ubcf8 \uc989\uc2dc \ubb34\ub8cc \uac1c\ubc29",
+    "aSlotTpl": "\ub0a8\uc740 \uc120\ucc29\uc21c {rem}/{cap}\uc790\ub9ac",
+    "aPrompt": "\uc7a0\uae50\ub9cc\uc694! \ubc29\uae08 \ub9ac\ud3ec\ud2b8\ub97c \ub9dd\uc124\uc774\uc2e0 \uc774\uc720 \ub531 \ud55c \uc904\ub9cc \uc54c\ub824\uc8fc\uc2dc\uba74, \uc120\ucc29\uc21c 8\ubd84\uaed8 [\uacb0\uc81c \uc804 \ud544\ub3c5 2p \ud575\uc2ec \uc694\uc57d\ubcf8]\uc744 \uc870\uac74 \uc5c6\uc774 \ubc14\ub85c \uc5f4\uc5b4\ub4dc\ub9bd\ub2c8\ub2e4.",
+    "aChips": [
+      "\uac00\uaca9\uc774 \ubd80\ub2f4\ub3fc\uc694",
+      "\ub0b4\uac00 \ucc3e\ub294 \ud56d\ubaa9\uc774 \uc788\ub294\uc9c0 \ubaa8\ub974\uaca0\uc5b4\uc694",
+      "\ubcd1\uc6d0 \uac00\uae30 \uc804 \ub2e4\ub978 \uc810\uc774 \uad81\uae08\ud574\uc694"
+    ],
+    "aPlaceholder": "\ub9dd\uc124\uc774\uc2e0 \uc774\uc720\ub97c \ud3b8\ud558\uac8c \ud55c \uc904\ub85c \uc801\uc5b4\uc8fc\uc138\uc694 (\uce69\ub9cc \uc120\ud0dd\ud574\ub3c4 \ubc14\ub85c \uc5f4\ub9bd\ub2c8\ub2e4)",
+    "aEmailPlaceholder": "\uc774\uba54\uc77c \uc785\ub825 \uc2dc \uacb0\uacfc \ubcf4\uad00\u00b7\ubb34\ub8cc \uc548\ub0b4 \uc790\ub3d9 \uc5f0\ub3d9 (\uc120\ud0dd)",
+    "aSubmit": "1\uc904 \ub0a8\uae30\uace0 2p \ud575\uc2ec \uc694\uc57d\ubcf8 \ubc14\ub85c \uc5f4\uae30",
+    "aDoneTitle": "\uc18c\uc911\ud55c \uc758\uacac \uac10\uc0ac\ud569\ub2c8\ub2e4. [\uacb0\uc81c \uc804 \ud544\ub3c5 2p \ud575\uc2ec \uc694\uc57d\ubcf8]\uc774 \uc5f4\ub838\uc2b5\ub2c8\ub2e4.",
+    "aBenefitLabel": "\uacb0\uc81c \uc804 \ud544\ub3c5 2p \ud575\uc2ec \uc694\uc57d\ubcf8 PDF \ubc14\ub85c \uc5f4\uae30",
+    "aBenefitHref": "/kfk_sample_2p.pdf",
+    "aCloseAria": "\ucc3d \ub2eb\uae30",
+    "bKicker": "1\ud074\ub9ad + 1\uc904 \uace0\ubbfc \uba54\ubaa8 \u00b7 \uc791\uc131 \uc989\uc2dc 2p \ud575\uc2ec \uc131\uc7a5 \uc694\uc57d \ubb34\ub8cc \uac1c\ubc29",
+    "bPrompt": "\uc9c0\uae08 \uac00\uc7a5 \ub2f5\ub2f5\ud558\uac70\ub098 \uaf2d \ud655\uc778\ud558\uace0 \uc2f6\uc740 \uace0\ubbfc \ub531 1\uac00\uc9c0\ub294 \ubb34\uc5c7\uc778\uac00\uc694?",
+    "bChips": [
+      "\uc131\uc7a5\ud074\ub9ac\ub2c9 \ubf08\ub098\uc774 \uac80\uc0ac \uac00\uc57c \ud560\uc9c0 \uace0\ubbfc",
+      "\ub610\ub798\u00b7\ud615\uc81c \ub300\ube44 \ud0a4 \ucc28\uc774\u00b7\uc131\uc7a5\uc18d\ub3c4 \ubd88\uc548",
+      "\uc131\uc870\uc219\uc99d\u00b7\ucd08\uacbd \ube68\ub77c\uc9c8\uae4c \uac71\uc815"
+    ],
+    "bPlaceholder": "\uac00\uc7a5 \uad81\uae08\ud55c \uc810\uc744 1\uc904\ub85c \ub0a8\uaca8\uc8fc\uc138\uc694 (\uce69 \uc120\ud0dd \ub610\ub294 \uc9c1\uc811 \uc785\ub825)",
+    "bEmailPlaceholder": "\uc774\uba54\uc77c \uc785\ub825 \uc2dc 2p \uc694\uc57d \uc548\ub0b4 \ud568\uaed8 \ubcf4\uad00 (\uc120\ud0dd)",
+    "bSubmit": "\uace0\ubbfc 1\uc904 \ub0a8\uae30\uace0 2p \ud575\uc2ec \uc131\uc7a5 \uc694\uc57d \uc5f4\uae30",
+    "bDoneTitle": "\uae30\ub85d\ub418\uc5c8\uc2b5\ub2c8\ub2e4. \uc544\ub798\uc5d0\uc11c 2p \ud575\uc2ec \uc131\uc7a5 \uc694\uc57d PDF\ub97c \ubc14\ub85c \ud655\uc778\ud558\uc138\uc694.",
+    "bBenefitLabel": "2p \ud575\uc2ec \uc131\uc7a5 \uc694\uc57d PDF \ubc14\ub85c \uc5f4\uae30",
+    "bBenefitHref": "/kfk_sample_2p.pdf",
+    "errEmpty": "\uc704 \ud56d\ubaa9 \uc911 \ud558\ub098\ub97c \uc120\ud0dd\ud558\uac70\ub098 1\uc904 \uace0\ubbfc\uc744 \uc785\ub825\ud574 \uc8fc\uc138\uc694.",
+    "errNet": "\uc7a0\uc2dc \ud1b5\uc2e0\uc774 \uc9c0\uc5f0\ub418\uc5c8\uc2b5\ub2c8\ub2e4. \ub2e4\uc2dc \ud55c \ubc88 \ub20c\ub7ec\uc8fc\uc138\uc694.",
+    "sending": "\uc548\uc804\ud558\uac8c \uc804\ub2ec \uc911...",
+    "bAnchorAfter": [
+      "#kfk-parent-habit-notebook",
+      "#result-free-growth-clock-note"
+    ]
+  },
+  "TOM": {
+    "isHero": false,
+    "hasTrackA": true,
+    "aKicker": "FIRST 8 READERS \u00b7 INSTANT 2-PAGE SUMMARY PDF UNLOCK",
+    "aSlotTpl": "{rem} of {cap} spots open",
+    "aPrompt": "One quick question - share in one line what made you hesitate, and unlock our 2-page SMH x XLV Summary PDF immediately (first 8 readers).",
+    "aChips": [
+      "Price feels high",
+      "Unsure if it fits my account",
+      "Need a clearer crash-withdrawal example"
+    ],
+    "aPlaceholder": "Share one short line on what held you back (or tap a chip above)",
+    "aEmailPlaceholder": "Optional email to save your summary & Morning Bell note",
+    "aSubmit": "Share 1 Line & Unlock 2-Page PDF Now",
+    "aDoneTitle": "Thank you. Your 2-page SMH x XLV Summary PDF is now unlocked below.",
+    "aBenefitLabel": "Open 2-Page SMH x XLV Summary PDF Now",
+    "aBenefitHref": "/assets/downloads/tom_sample_2p.pdf",
+    "aCloseAria": "Close dialog",
+    "bKicker": "1-CLICK + 1-LINE QUESTION \u00b7 INSTANT 2P SUMMARY PDF",
+    "bPrompt": "What is the single retirement or crash-protection question weighing on you most right now?",
+    "bChips": [
+      "Retiring into a -20% crash",
+      "How much cash/SGOV buffer to hold",
+      "Withdrawal order before Social Security"
+    ],
+    "bPlaceholder": "Write your #1 retirement or drawdown question in one line...",
+    "bEmailPlaceholder": "Optional email to receive a saved copy",
+    "bSubmit": "Save 1-Line Question & Open 2-Page PDF",
+    "bDoneTitle": "Recorded. Open your complimentary 2-page SMH x XLV Summary PDF below.",
+    "bBenefitLabel": "Open Free 2-Page SMH x XLV Summary PDF",
+    "bBenefitHref": "/assets/downloads/tom_sample_2p.pdf",
+    "errEmpty": "Please tap one option above or type a short one-line note.",
+    "errNet": "Connection hiccup. Please try submitting again.",
+    "sending": "Saving...",
+    "bAnchorAfter": [
+      "#tom-passwordless-club-signup",
+      "#pwFreeBaselineSummaryView"
+    ]
+  },
+  "KFG": {
+    "isHero": false,
+    "hasTrackA": true,
+    "aKicker": "FIRST 8 PARENTS \u00b7 INSTANT 2-PAGE US CDC SUMMARY PDF",
+    "aSlotTpl": "{rem} of {cap} spots open",
+    "aPrompt": "Quick pause - tell us in one line what held you back, and unlock the 2-page US CDC Growth Summary PDF immediately (first 8 parents).",
+    "aChips": [
+      "Price feels high",
+      "Unsure what is inside the guide",
+      "Have a specific pediatrician question"
+    ],
+    "aPlaceholder": "Share one short line on what held you back (or tap a chip above)",
+    "aEmailPlaceholder": "Optional email to keep your summary & checklist",
+    "aSubmit": "Share 1 Line & Unlock 2-Page CDC PDF",
+    "aDoneTitle": "Thank you. Your 2-page US CDC Growth Summary PDF is unlocked below.",
+    "aBenefitLabel": "Open 2-Page US CDC Growth Summary PDF Now",
+    "aBenefitHref": "/assets/downloads/kfg_sample_2p.pdf",
+    "aCloseAria": "Close dialog",
+    "bKicker": "1-CLICK + 1-LINE PARENT QUESTION \u00b7 FREE 2P CHECKLIST PDF",
+    "bPrompt": "What is the #1 height or growth question you want clarity on before your next pediatrician visit?",
+    "bChips": [
+      "Height percentile drop / curve check",
+      "Late bloomer vs bone-age timing",
+      "Picky eating, protein & bedtime routine"
+    ],
+    "bPlaceholder": "Share your #1 height or pediatrician question in one line...",
+    "bEmailPlaceholder": "Optional email to save your checklist copy",
+    "bSubmit": "Share Question & Open Free 2-Page Checklist",
+    "bDoneTitle": "Thank you. Open your complimentary 2-page US CDC Checklist PDF below.",
+    "bBenefitLabel": "Open Free 2-Page US CDC Checklist PDF",
+    "bBenefitHref": "/assets/downloads/kfg_sample_2p.pdf",
+    "errEmpty": "Please select a chip above or enter a short one-line question.",
+    "errNet": "Connection hiccup. Please tap submit once more.",
+    "sending": "Saving...",
+    "bAnchorAfter": [
+      "#kfg-parent-growth-club",
+      "#kfg-partial-baseline-summary"
+    ]
+  },
+  "GBA": {
+    "isHero": false,
+    "hasTrackA": true,
+    "aKicker": "\u5148\u77408\u540d\u69d8\u9650\u5b9a\u30fb\u697d\u5929\u30fbSBI \u5b89\u5168\u6ce8\u6587\u30c1\u30a7\u30c3\u30af\u30ea\u30b9\u30c8 2p\u8981\u7d04PDF \u7121\u6599\u516c\u958b",
+    "aSlotTpl": "\u5148\u7740\u6b8b\u308a {rem}/{cap}\u540d\u69d8",
+    "aPrompt": "\u3072\u3068\u3053\u3068\u3060\u3051\u6559\u3048\u3066\u304f\u3060\u3055\u3044\u3002\u8ff7\u308f\u308c\u305f\u7406\u7531\u30921\u884c\u304a\u66f8\u304d\u3044\u305f\u3060\u304f\u3068\u3001\u5148\u77408\u540d\u69d8\u306b\u3010\u697d\u5929\u30fbSBI \u5b89\u5168\u6ce8\u6587\u30c1\u30a7\u30c3\u30af\u30ea\u30b9\u30c8 2p\u8981\u7d04PDF\u3011\u3092\u305d\u306e\u5834\u3067\u7121\u6599\u516c\u958b\u3057\u307e\u3059\u3002",
+    "aChips": [
+      "\u4fa1\u683c\u304c\u6c17\u306b\u306a\u308b",
+      "\u81ea\u5206\u306e\u65b0NISA\u306b\u5408\u3046\u304b\u4e0d\u5b89",
+      "\u66b4\u843d\u6642\u306e\u51fa\u53e3\u624b\u9806\u3092\u3082\u3063\u3068\u77e5\u308a\u305f\u3044"
+    ],
+    "aPlaceholder": "\u8ff7\u308f\u308c\u305f\u7406\u7531\u30921\u884c\u3067\u304a\u66f8\u304d\u304f\u3060\u3055\u3044\uff08\u4e0a\u306e\u9078\u629e\u3060\u3051\u3067\u3082\u9001\u4fe1\u3067\u304d\u307e\u3059\uff09",
+    "aEmailPlaceholder": "\u30e1\u30fc\u30eb\u30a2\u30c9\u30ec\u30b9\u5165\u529b\u3067\u8981\u7d04\u4fdd\u5b58\u30fb\u671d\u520a\u30ce\u30fc\u30c8\u9023\u643a\uff08\u4efb\u610f\uff09",
+    "aSubmit": "1\u884c\u9001\u3063\u30662p\u8981\u7d04PDF\u3092\u4eca\u3059\u3050\u958b\u304f",
+    "aDoneTitle": "\u3054\u56de\u7b54\u3042\u308a\u304c\u3068\u3046\u3054\u3056\u3044\u307e\u3059\u30022p\u5b89\u5168\u6ce8\u6587\u30c1\u30a7\u30c3\u30af\u30ea\u30b9\u30c8PDF\u3092\u516c\u958b\u3057\u307e\u3057\u305f\u3002",
+    "aBenefitLabel": "\u697d\u5929\u30fbSBI \u5b89\u5168\u6ce8\u6587\u30c1\u30a7\u30c3\u30af\u30ea\u30b9\u30c8 2p\u8981\u7d04PDF\u3092\u958b\u304f",
+    "aBenefitHref": "/jp/downloads/gba_jp_sample_2p.pdf",
+    "aCloseAria": "\u9589\u3058\u308b",
+    "bKicker": "1\u30af\u30ea\u30c3\u30af\uff0b1\u884c\u30e1\u30e2\u30fb\u9001\u4fe1\u5f8c\u3059\u3050\u306b2p\u5b89\u5168\u6ce8\u6587\u8981\u7d04PDF\u3092\u7121\u6599\u516c\u958b",
+    "bPrompt": "\u4eca\u3001\u65b0NISA\u3084\u8001\u5f8c\u8cc7\u91d1\u3067\u4e00\u756a\u30e2\u30e4\u30e2\u30e4\u3057\u3066\u3044\u308b\u60a9\u307f\u306f\u3069\u308c\u3067\u3059\u304b\uff1f",
+    "bChips": [
+      "\u66b4\u843d\u6642\u306e\u72fc\u72fd\u58f2\u308a\u30fb\u5143\u672c\u5272\u308c\u304c\u6016\u3044",
+      "\u73fe\u91d1\u30fb\u500b\u4eba\u5411\u3051\u56fd\u50b5\u306e\u5b89\u5168\u6bd4\u7387",
+      "65\u6b73\u304b\u3089\u306e\u5b9a\u984d\u30fb\u5b9a\u7387\u53d6\u308a\u5d29\u3057\u624b\u9806"
+    ],
+    "bPlaceholder": "\u3044\u307e\u6c17\u306b\u306a\u3063\u3066\u3044\u308b\u70b9\u30921\u884c\u3067\u304a\u66f8\u304d\u304f\u3060\u3055\u3044\uff08\u4e0a\u306e\u9078\u629e\u3060\u3051\u3067\u3082\u53ef\uff09",
+    "bEmailPlaceholder": "\u30e1\u30fc\u30eb\u30a2\u30c9\u30ec\u30b9\u5165\u529b\u3067\u7d50\u679c\u4fdd\u5b58\u30fb\u671d\u520a\u30ce\u30fc\u30c8\u9023\u643a\uff08\u4efb\u610f\uff09",
+    "bSubmit": "1\u884c\u9001\u3063\u30662p\u5b89\u5168\u6ce8\u6587\u8981\u7d04PDF\u3092\u958b\u304f",
+    "bDoneTitle": "\u8a18\u9332\u3044\u305f\u3057\u307e\u3057\u305f\u3002\u4e0b\u306e\u30dc\u30bf\u30f3\u304b\u3089\u7121\u65992p\u5b89\u5168\u6ce8\u6587\u8981\u7d04PDF\u3092\u3054\u89a7\u3044\u305f\u3060\u3051\u307e\u3059\u3002",
+    "bBenefitLabel": "\u7121\u6599 2p \u5b89\u5168\u6ce8\u6587\u8981\u7d04PDF\u3092\u4eca\u3059\u3050\u958b\u304f",
+    "bBenefitHref": "/jp/downloads/gba_jp_sample_2p.pdf",
+    "errEmpty": "\u4e0a\u306e\u9805\u76ee\u3092\u9078\u3076\u304b\u30011\u884c\u30e1\u30e2\u3092\u3054\u5165\u529b\u304f\u3060\u3055\u3044\u3002",
+    "errNet": "\u901a\u4fe1\u304c\u4e00\u6642\u7684\u306b\u6df7\u96d1\u3057\u3066\u3044\u307e\u3059\u3002\u3082\u3046\u4e00\u5ea6\u304a\u8a66\u3057\u304f\u3060\u3055\u3044\u3002",
+    "sending": "\u9001\u4fe1\u4e2d...",
+    "bAnchorAfter": [
+      "#gba-jp-passwordless-signup",
+      "#pwFreeBaselineSummaryJp"
+    ]
+  },
+  "HERO": {
+    "isHero": true,
+    "hasTrackA": false,
+    "bKicker": "3\ucd08 1\ud130\uce58 \ub9c8\uc74c \ub098\ub204\uae30 \u00b7 \uc624\ub298\uc758 \uc544\uce68 \uaf43\uce74\ub4dc\u00b7\ubc31\uc6b4\ud638 \ucd94\ucc9c\uace1 \uc120\ubb3c",
+    "bPrompt": "\uc694\uc998 \ub9c8\uc74c\uc18d\uc5d0 \uac00\uc7a5 \uc790\uc8fc \ub5a0\uc624\ub974\ub294 \uc0dd\uac01\uc774\ub098 \ub4e3\uace0 \uc2f6\uc740 \uc0ac\uc5f0 \ub531 \ud55c \uac00\uc9c0\ub9cc \uace8\ub77c\uc8fc\uc138\uc694!",
+    "bChips": [
+      "\ub3cc\uc544\uac00\uc2e0 \uc5b4\uba38\ub2c8\u00b7\ubd80\ubaa8\ub2d8 \uadf8\ub9ac\uc6c0",
+      "\uc790\uc2dd \uac71\uc815\u00b7\ub0b4 \uc138\uc6d4\uc758 \uc704\ub85c",
+      "\uace0\ud5a5\uc9d1\u00b7\uc61b \ucd94\uc5b5 \ub178\ub798 \uc2e0\uccad"
+    ],
+    "bPlaceholder": "\uc804\ud558\uace0 \uc2f6\uc740 \ud55c \uc904 \uc0ac\uc5f0\uc774\ub098 \uc2e0\uccad\uace1\uc744 \ud3b8\ud558\uac8c \uc801\uc5b4\uc8fc\uc138\uc694 (\uc120\ud0dd)",
+    "bEmailPlaceholder": "\uc774\uba54\uc77c \uc785\ub825 \uc2dc \uc544\uce68 \uaf43\uce74\ub4dc \uc6b0\ud3b8\ud568 \ubb34\ub8cc \uc5f0\ub3d9 (\uc120\ud0dd)",
+    "bSubmit": "\ub9c8\uc74c \ud55c \uc904 \ub0a8\uae30\uace0 \uc624\ub298\uc758 \uaf43\uce74\ub4dc\u00b7\ucd94\ucc9c\uace1 \ubc1b\uae30",
+    "bDoneTitle": "\uc5b4\uba38\ub2d8\u00b7\uc544\ubc84\ub2d8\uc758 \uc18c\uc911\ud55c \ub9c8\uc74c\uc774 \ubc29\uc1a1\uad6d \uc6b0\ud3b8\ud568\uc5d0 \uc548\uc804\ud558\uac8c \ub2f4\uacbc\uc2b5\ub2c8\ub2e4!",
+    "bBenefitLabel": "\uc624\ub298\uc758 \uce74\ud1a1 \uc544\uce68 \uaf43\uce74\ub4dc \ubc14\ub85c \ubc1b\uae30",
+    "bBenefitHref": "/vip",
+    "bBenefit2Label": "\ubc31\uc6b4\ud638 \ucd94\ucc9c \ub300\ud45c\uace1 \ubc14\ub85c \ub4e3\uae30",
+    "bBenefit2Href": "#hero-radio-section",
+    "errEmpty": "\uc704 \uc138 \uac00\uc9c0 \uc911 \ud558\ub098\ub97c \ub204\ub974\uc2dc\uac70\ub098 \ud55c \uc904\uc744 \uc801\uc5b4 \uc8fc\uc138\uc694.",
+    "errNet": "\uc7a0\uc2dc \uc5f0\uacb0\uc774 \ub2a6\uc5b4\uc84c\uc2b5\ub2c8\ub2e4. \ud55c \ubc88 \ub354 \ub20c\ub7ec \uc8fc\uc138\uc694.",
+    "sending": "\uc548\uc804\ud558\uac8c \ub2f4\ub294 \uc911\uc785\ub2c8\ub2e4...",
+    "bAnchorAfter": [
+      "#hero-top-quick-club-box",
+      "#hero-today-flower-card",
+      "#hero-radio-section"
+    ]
+  }
+};
+
+  function injectVocStyles() {
+    if (document.getElementById('dcVocCollectorStyle')) return;
+    var st = document.createElement('style');
+    st.id = 'dcVocCollectorStyle';
+    st.textContent =
+      '.dc-voc-box{box-sizing:border-box;max-width:100%;margin:16px 0 18px;padding:18px 18px;background:#FFFFFF;border:2px solid #064E3B;border-radius:14px;color:#0F172A;text-align:left;box-shadow:0 6px 20px rgba(6,78,59,0.08);}' +
+      '.dc-voc-box *{box-sizing:border-box;}' +
+      '.dc-voc-kicker{display:inline-block;padding:4px 10px;border-radius:999px;background:#ECFDF5;color:#064E3B;border:1px solid #064E3B;font-size:0.78rem;font-weight:800;letter-spacing:0.02em;margin-bottom:8px;line-height:1.35;}' +
+      '.dc-voc-slot{display:inline-block;margin-left:6px;padding:4px 10px;border-radius:999px;background:#0F172A;color:#FFFFFF;font-size:0.76rem;font-weight:800;line-height:1.35;}' +
+      '.dc-voc-prompt{margin:0 0 12px;font-size:1.03rem;font-weight:800;color:#0F172A;line-height:1.5;}' +
+      '.dc-voc-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;}' +
+      '.dc-voc-chip{appearance:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 13px;border-radius:10px;border:1.5px solid #334155;background:#FFFFFF;color:#0F172A;font-family:inherit;font-size:0.9rem;font-weight:700;line-height:1.35;text-align:left;max-width:100%;word-break:keep-all;overflow-wrap:anywhere;transition:background-color 140ms ease,color 140ms ease,border-color 140ms ease;}' +
+      '.dc-voc-chip:hover{background:#F1F5F9;}' +
+      '.dc-voc-chip.is-selected{background:#064E3B;color:#FFFFFF;border-color:#064E3B;}' +
+      '.dc-voc-input{display:block;width:100%;min-height:46px;padding:10px 13px;margin:0 0 8px;border:1.5px solid #475569;border-radius:10px;background:#FFFFFF;color:#0F172A;font-family:inherit;font-size:16px;line-height:1.45;}' +
+      '.dc-voc-input::placeholder{color:#475569;opacity:1;}' +
+      '.dc-voc-submit{appearance:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:48px;padding:12px 16px;border:2px solid #064E3B;border-radius:10px;background:#064E3B;color:#FFFFFF;font-family:inherit;font-size:0.95rem;font-weight:800;line-height:1.35;text-align:center;}' +
+      '.dc-voc-submit:hover{background:#043A2C;border-color:#043A2C;}' +
+      '.dc-voc-submit:disabled{opacity:0.7;cursor:wait;}' +
+      '.dc-voc-err{display:none;margin:0 0 8px;padding:9px 12px;border-radius:8px;background:#FEF2F2;border:1.5px solid #991B1B;color:#7F1D1D;font-size:0.88rem;font-weight:700;line-height:1.45;}' +
+      '.dc-voc-benefit{display:none;padding:14px 16px;border-radius:12px;background:#ECFDF5;border:2px solid #064E3B;color:#064E3B;}' +
+      '.dc-voc-benefit-title{margin:0 0 10px;font-size:0.96rem;font-weight:800;color:#064E3B;line-height:1.5;}' +
+      '.dc-voc-benefit-actions{display:flex;flex-wrap:wrap;gap:10px;}' +
+      '.dc-voc-benefit-btn{display:inline-flex;align-items:center;justify-content:center;flex:1 1 200px;min-height:46px;padding:10px 16px;border-radius:10px;background:#064E3B;color:#FFFFFF !important;text-decoration:none !important;font-weight:800;font-size:0.94rem;line-height:1.35;text-align:center;}' +
+      '.dc-voc-benefit-btn.is-alt{background:#FFFFFF;color:#064E3B !important;border:2px solid #064E3B;}' +
+      '.dc-voc-box.is-hero{padding:18px 18px;border:3px solid #064E3B;border-radius:16px;background:#FFFFFF;color:#0F172A;}' +
+      '.dc-voc-box.is-hero .dc-voc-kicker{font-size:20px;padding:6px 14px;background:#064E3B;color:#FFFFFF;border-color:#064E3B;}' +
+      '.dc-voc-box.is-hero .dc-voc-prompt{font-size:22px;line-height:1.45;color:#0F172A;}' +
+      '.dc-voc-box.is-hero .dc-voc-chips{display:grid;grid-template-columns:1fr;gap:10px;}' +
+      '.dc-voc-box.is-hero .dc-voc-chip{width:100%;min-height:60px;padding:12px 16px;font-size:20px;font-weight:800;justify-content:flex-start;border-width:2px;}' +
+      '.dc-voc-box.is-hero .dc-voc-input{min-height:60px;padding:12px 16px;font-size:20px;border-width:2px;border-color:#0F172A;}' +
+      '.dc-voc-box.is-hero .dc-voc-submit{min-height:62px;font-size:21px;font-weight:900;}' +
+      '.dc-voc-box.is-hero .dc-voc-err{font-size:20px;}' +
+      '.dc-voc-box.is-hero .dc-voc-benefit-title{font-size:20px;}' +
+      '.dc-voc-box.is-hero .dc-voc-benefit-btn{min-height:60px;font-size:20px;font-weight:900;}' +
+      '.dc-voc-backdrop{position:fixed;inset:0;z-index:9600;background:rgba(15,23,42,0.58);display:flex;align-items:flex-end;justify-content:center;padding:12px;box-sizing:border-box;}' +
+      '.dc-voc-sheet{position:relative;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;background:#FFFFFF;border:2px solid #064E3B;border-radius:18px 18px 14px 14px;padding:20px 18px 18px;color:#0F172A;text-align:left;box-shadow:0 20px 50px rgba(15,23,42,0.32);}' +
+      '.dc-voc-sheet *{box-sizing:border-box;}' +
+      '.dc-voc-sheet-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px;}' +
+      '.dc-voc-close{appearance:none;cursor:pointer;flex-shrink:0;min-width:44px;min-height:44px;border-radius:10px;border:1.5px solid #334155;background:#FFFFFF;color:#0F172A;font-size:22px;font-weight:800;line-height:1;display:inline-flex;align-items:center;justify-content:center;}' +
+      '@media(min-width:640px){.dc-voc-backdrop{align-items:center;}.dc-voc-sheet{border-radius:16px;}}' +
+      '@media(max-width:420px){.dc-voc-box{padding:15px 14px;}.dc-voc-sheet{padding:16px 14px;}}';
+    document.head.appendChild(st);
+  }
+
+  function getVocVisitorId() {
+    try {
+      if (window.DreamCompanyCRM && typeof window.DreamCompanyCRM.getOrCreateVisitorProfile === 'function') {
+        var p = window.DreamCompanyCRM.getOrCreateVisitorProfile();
+        if (p && p.visitor_id) return String(p.visitor_id);
+      }
+      var v = window.localStorage && window.localStorage.getItem('dc_vid_v1');
+      if (v) return String(v);
+    } catch (_) {}
+    return '';
+  }
+
+  function hasVerifiedPaidVault(divCode) {
+    try {
+      var raw = window.localStorage && window.localStorage.getItem('dc_paid_vault_' + divCode);
+      if (raw && raw.length > 10) return true;
+    } catch (_) {}
+    return false;
+  }
+
+  function fetchVocStatus(divCode) {
+    return fetch(VOC_API_BASE + '/api/voc/status?div=' + encodeURIComponent(divCode), { method: 'GET' })
+      .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+      .catch(function () { return { ok: false }; });
+  }
+
+  function postVocSubmit(payload) {
+    return fetch(VOC_API_BASE + '/api/voc/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+      .then(function (r) {
+        return r.json().catch(function () { return { ok: r.ok, status: r.status }; }).then(function (j) {
+          j._http_status = r.status;
+          return j;
+        });
+      });
+  }
+
+  function wireVocInteractiveCard(container, opts) {
+    var trackType = opts.trackType;
+    var cfg = opts.cfg;
+    var form = container.querySelector('form');
+    var chips = container.querySelectorAll('.dc-voc-chip');
+    var textInp = container.querySelector('.dc-voc-text-input');
+    var emailInp = container.querySelector('.dc-voc-email-input');
+    var errEl = container.querySelector('.dc-voc-err');
+    var submitBtn = container.querySelector('.dc-voc-submit');
+    var formWrap = container.querySelector('.dc-voc-form-wrap');
+    var benefitEl = container.querySelector('.dc-voc-benefit');
+    var selectedChip = '';
+
+    for (var i = 0; i < chips.length; i++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          var val = btn.getAttribute('data-voc-chip') || '';
+          var wasSel = btn.classList.contains('is-selected');
+          for (var j = 0; j < chips.length; j++) {
+            chips[j].classList.remove('is-selected');
+            chips[j].setAttribute('aria-pressed', 'false');
+          }
+          if (wasSel) {
+            selectedChip = '';
+          } else {
+            selectedChip = val;
+            btn.classList.add('is-selected');
+            btn.setAttribute('aria-pressed', 'true');
+            if (errEl) errEl.style.display = 'none';
+          }
+        });
+      })(chips[i]);
+    }
+
+    if (!form) return;
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var rawText = textInp ? String(textInp.value || '').trim() : '';
+      var emailVal = emailInp ? String(emailInp.value || '').trim().toLowerCase() : '';
+      if (!selectedChip && !rawText) {
+        if (errEl) {
+          errEl.textContent = cfg.errEmpty;
+          errEl.style.display = 'block';
+        }
+        if (textInp) { try { textInp.focus(); } catch (_) {} }
+        return;
+      }
+      if (errEl) errEl.style.display = 'none';
+      var origBtnText = submitBtn ? submitBtn.textContent : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = cfg.sending;
+      }
+
+      var isInt = Boolean(isInternalOrBotTraffic());
+      var payload = {
+        div: DIV,
+        track_type: trackType,
+        chip_selected: selectedChip,
+        raw_text: rawText || selectedChip,
+        page_path: (window.location && window.location.pathname) || '/',
+        source_url: (window.location && window.location.href) || '',
+        visitor_id: getVocVisitorId(),
+        email: emailVal,
+        is_internal: isInt
+      };
+
+      postVocSubmit(payload).then(function (res) {
+        window.__dcVocLastSubmit = { track_type: trackType, div: DIV, response: res, ts: Date.now() };
+        if (res && res.ok) {
+          if (formWrap) formWrap.style.display = 'none';
+          if (benefitEl) benefitEl.style.display = 'block';
+          if (trackType === 'track_a_exit') {
+            try { window.sessionStorage && window.sessionStorage.setItem('dc_voc_a_done_' + DIV, '1'); } catch (_) {}
+          } else {
+            try { window.sessionStorage && window.sessionStorage.setItem('dc_voc_b_done_' + DIV, '1'); } catch (_) {}
+          }
+          if (typeof opts.onSubmitted === 'function') opts.onSubmitted(res);
+          return;
+        }
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = origBtnText;
+        }
+        if (errEl) {
+          errEl.textContent = cfg.errNet;
+          errEl.style.display = 'block';
+        }
+      }).catch(function () {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = origBtnText;
+        }
+        if (errEl) {
+          errEl.textContent = cfg.errNet;
+          errEl.style.display = 'block';
+        }
+      });
+    });
+  }
+
+  function mountVocTrackB() {
+    if (!IS_MAIN) return;
+    if (document.getElementById('dc-voc-track-b-box')) return;
+    var cfg = VOC_CFG_MAP[DIV];
+    if (!cfg || !cfg.bPrompt) return;
+
+    var anchor = null;
+    for (var i = 0; i < cfg.bAnchorAfter.length; i++) {
+      var el = document.querySelector(cfg.bAnchorAfter[i]);
+      if (el && el.parentNode) {
+        anchor = el;
+        break;
+      }
+    }
+    if (!anchor || !anchor.parentNode) return;
+
+    var box = document.createElement('section');
+    box.id = 'dc-voc-track-b-box';
+    box.className = 'dc-voc-box' + (cfg.isHero ? ' is-hero' : '');
+    box.setAttribute('aria-label', 'Voice of Customer Quick Question');
+
+    var chipsHtml = cfg.bChips.map(function (c, idx) {
+      return '<button type="button" class="dc-voc-chip" data-voc-chip="' + esc(c) + '" id="dc-voc-b-chip-' + idx + '" aria-pressed="false">' + esc(c) + '</button>';
+    }).join('');
+
+    var benefit2Html = cfg.bBenefit2Href
+      ? '<a class="dc-voc-benefit-btn is-alt" id="dc-voc-b-benefit-link2" href="' + esc(cfg.bBenefit2Href) + '">' + esc(cfg.bBenefit2Label) + '</a>'
+      : '';
+    var benefitTarget = (cfg.bBenefitHref && cfg.bBenefitHref.indexOf('.pdf') >= 0) ? ' target="_blank" rel="noopener"' : '';
+
+    box.innerHTML =
+      '<div class="dc-voc-form-wrap">' +
+        '<div><span class="dc-voc-kicker">' + esc(cfg.bKicker) + '</span></div>' +
+        '<h3 class="dc-voc-prompt" id="dc-voc-b-prompt">' + esc(cfg.bPrompt) + '</h3>' +
+        '<div class="dc-voc-chips" role="group" aria-labelledby="dc-voc-b-prompt">' + chipsHtml + '</div>' +
+        '<form id="dc-voc-track-b-form" novalidate>' +
+          '<input type="text" id="dc-voc-b-text" class="dc-voc-input dc-voc-text-input" maxlength="300" placeholder="' + esc(cfg.bPlaceholder) + '" aria-label="' + esc(cfg.bPrompt) + '" />' +
+          '<input type="email" id="dc-voc-b-email" class="dc-voc-input dc-voc-email-input" autocomplete="email" placeholder="' + esc(cfg.bEmailPlaceholder) + '" aria-label="' + esc(cfg.bEmailPlaceholder) + '" />' +
+          '<div class="dc-voc-err" id="dc-voc-b-err" role="alert"></div>' +
+          '<button type="submit" id="dc-voc-b-submit" class="dc-voc-submit">' + esc(cfg.bSubmit) + '</button>' +
+        '</form>' +
+      '</div>' +
+      '<div class="dc-voc-benefit" id="dc-voc-b-benefit" role="status" aria-live="polite">' +
+        '<p class="dc-voc-benefit-title">' + esc(cfg.bDoneTitle) + '</p>' +
+        '<div class="dc-voc-benefit-actions">' +
+          '<a class="dc-voc-benefit-btn" id="dc-voc-b-benefit-link" href="' + esc(cfg.bBenefitHref) + '"' + benefitTarget + '>' + esc(cfg.bBenefitLabel) + '</a>' +
+          benefit2Html +
+        '</div>' +
+      '</div>';
+
+    if (anchor.nextSibling) {
+      anchor.parentNode.insertBefore(box, anchor.nextSibling);
+    } else {
+      anchor.parentNode.appendChild(box);
+    }
+
+    wireVocInteractiveCard(box, { trackType: 'track_b_result', cfg: cfg });
+  }
+
+  function openVocTrackASheet(statusData, forceShow) {
+    var cfg = VOC_CFG_MAP[DIV];
+    if (!cfg || !cfg.hasTrackA) return;
+    if (document.getElementById('dc-voc-track-a-backdrop')) return;
+    if (!forceShow) {
+      if (!statusData || statusData.track_a_open !== true) return;
+      if (hasVerifiedPaidVault(DIV)) return;
+      try { if (window.sessionStorage && window.sessionStorage.getItem('dc_voc_a_done_' + DIV) === '1') return; } catch (_) {}
+    }
+
+    var rem = (statusData && typeof statusData.remaining_slots === 'number') ? statusData.remaining_slots : 8;
+    var cap = (statusData && typeof statusData.track_a_cap === 'number') ? statusData.track_a_cap : 8;
+    var slotText = String(cfg.aSlotTpl || '').replace('{rem}', String(rem)).replace('{cap}', String(cap));
+
+    var backdrop = document.createElement('div');
+    backdrop.id = 'dc-voc-track-a-backdrop';
+    backdrop.className = 'dc-voc-backdrop';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.setAttribute('aria-labelledby', 'dc-voc-a-prompt');
+
+    var chipsHtml = cfg.aChips.map(function (c, idx) {
+      return '<button type="button" class="dc-voc-chip" data-voc-chip="' + esc(c) + '" id="dc-voc-a-chip-' + idx + '" aria-pressed="false">' + esc(c) + '</button>';
+    }).join('');
+
+    backdrop.innerHTML =
+      '<div id="dc-voc-track-a-sheet" class="dc-voc-sheet">' +
+        '<div class="dc-voc-sheet-top">' +
+          '<div>' +
+            '<span class="dc-voc-kicker">' + esc(cfg.aKicker) + '</span>' +
+            '<span class="dc-voc-slot" id="dc-voc-a-slot-badge">' + esc(slotText) + '</span>' +
+          '</div>' +
+          '<button type="button" class="dc-voc-close" id="dc-voc-a-close" aria-label="' + esc(cfg.aCloseAria) + '">&times;</button>' +
+        '</div>' +
+        '<div class="dc-voc-form-wrap">' +
+          '<h3 class="dc-voc-prompt" id="dc-voc-a-prompt">' + esc(cfg.aPrompt) + '</h3>' +
+          '<div class="dc-voc-chips" role="group" aria-labelledby="dc-voc-a-prompt">' + chipsHtml + '</div>' +
+          '<form id="dc-voc-track-a-form" novalidate>' +
+            '<input type="text" id="dc-voc-a-text" class="dc-voc-input dc-voc-text-input" maxlength="300" placeholder="' + esc(cfg.aPlaceholder) + '" aria-label="' + esc(cfg.aPrompt) + '" />' +
+            '<input type="email" id="dc-voc-a-email" class="dc-voc-input dc-voc-email-input" autocomplete="email" placeholder="' + esc(cfg.aEmailPlaceholder) + '" aria-label="' + esc(cfg.aEmailPlaceholder) + '" />' +
+            '<div class="dc-voc-err" id="dc-voc-a-err" role="alert"></div>' +
+            '<button type="submit" id="dc-voc-a-submit" class="dc-voc-submit">' + esc(cfg.aSubmit) + '</button>' +
+          '</form>' +
+        '</div>' +
+        '<div class="dc-voc-benefit" id="dc-voc-a-benefit" role="status" aria-live="polite">' +
+          '<p class="dc-voc-benefit-title">' + esc(cfg.aDoneTitle) + '</p>' +
+          '<div class="dc-voc-benefit-actions">' +
+            '<a class="dc-voc-benefit-btn" id="dc-voc-a-benefit-link" href="' + esc(cfg.aBenefitHref) + '" target="_blank" rel="noopener">' + esc(cfg.aBenefitLabel) + '</a>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    document.body.appendChild(backdrop);
+
+    function closeSheet() {
+      try { window.sessionStorage && window.sessionStorage.setItem('dc_voc_a_done_' + DIV, '1'); } catch (_) {}
+      if (backdrop && backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
+    }
+
+    var closeBtn = backdrop.querySelector('#dc-voc-a-close');
+    if (closeBtn) closeBtn.addEventListener('click', closeSheet);
+    backdrop.addEventListener('click', function (ev) {
+      if (ev.target === backdrop) closeSheet();
+    });
+
+    wireVocInteractiveCard(backdrop, { trackType: 'track_a_exit', cfg: cfg });
+  }
+
+  function initVocTrackA() {
+    var cfg = VOC_CFG_MAP[DIV];
+    if (!cfg || !cfg.hasTrackA) return;
+    var clickKey = 'dc_checkout_clicked_' + DIV;
+    var doneKey = 'dc_voc_a_done_' + DIV;
+    var checking = false;
+
+    // 1. Capture checkout clicks across Whop / Polar / Latpeed
+    document.addEventListener('click', function (ev) {
+      var el = ev.target && ev.target.closest ? ev.target.closest('a,button') : null;
+      if (!el) return;
+      var href = String(el.getAttribute('href') || '');
+      var isCheckout =
+        /whop\.com|buy\.polar\.sh|latpeed\.com/i.test(href) ||
+        el.hasAttribute('data-kfk-paid-ebook') ||
+        el.hasAttribute('data-whop-checkout') ||
+        el.hasAttribute('data-tom-paid-plan') ||
+        el.hasAttribute('data-gba-paid-plan') ||
+        el.hasAttribute('data-kfg-paid-plan') ||
+        el.classList.contains('whop-checkout-button') ||
+        el.classList.contains('polar-checkout-button');
+      if (isCheckout) {
+        try { window.sessionStorage && window.sessionStorage.setItem(clickKey, String(Date.now())); } catch (_) {}
+      }
+    }, true);
+
+    function maybeTriggerTrackA(forcePreview) {
+      if (checking) return;
+      if (document.getElementById('dc-voc-track-a-backdrop')) return;
+      if (!forcePreview) {
+        if (hasVerifiedPaidVault(DIV)) return;
+        try {
+          if (!window.sessionStorage) return;
+          if (window.sessionStorage.getItem(doneKey) === '1') return;
+          var clickedAt = Number(window.sessionStorage.getItem(clickKey) || 0);
+          if (!clickedAt) return;
+        } catch (_) { return; }
+      }
+      checking = true;
+      fetchVocStatus(DIV).then(function (st) {
+        checking = false;
+        if (forcePreview) {
+          openVocTrackASheet(st && st.ok ? st : { track_a_open: true, remaining_slots: 8, track_a_cap: 8 }, true);
+        } else if (st && st.ok && st.track_a_open === true) {
+          openVocTrackASheet(st, false);
+        }
+      }).catch(function () { checking = false; });
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') maybeTriggerTrackA(false);
+    });
+    window.addEventListener('pageshow', function () { maybeTriggerTrackA(false); });
+    window.addEventListener('focus', function () { maybeTriggerTrackA(false); });
+
+    // Support same-session return on reload or ?internal_check=1&voc_preview=a QA preview
+    try {
+      var sp = new URLSearchParams((window.location && window.location.search) || '');
+      if (sp.get('voc_preview') === 'a' && isInternalOrBotTraffic()) {
+        setTimeout(function () { maybeTriggerTrackA(true); }, 350);
+      } else {
+        setTimeout(function () { maybeTriggerTrackA(false); }, 800);
+      }
+    } catch (_) {}
+
+    window.__dcTriggerVocTrackA = function (forceFlag) {
+      maybeTriggerTrackA(Boolean(forceFlag));
+    };
+  }
+
+  function initVoiceOf8Collector() {
+    injectVocStyles();
+    mountVocTrackB();
+    setTimeout(mountVocTrackB, 900);
+    initVocTrackA();
+  }
+  /* === DC_VOC_8_END === */
+
   function boot() {
     injectStyles();
     mountFloatingPill();
     mountDiv1235Addons();
     mountOneTouchShareCard();
     setTimeout(mountOneTouchShareCard, 900);
+    initVoiceOf8Collector();
   }
 
   if (document.readyState === 'loading') {
