@@ -2,18 +2,19 @@ name: Dream Company Bluesky 2x (Card vs Reply A/B) & X No-Link ($0.015) Golden-T
 
 on:
   schedule:
-    # TOM (US East): Morning 08:30 EST (22:30 KST / 13:30 UTC) -> Bsky Card + X No-Link
-    - cron: "30 13 * * *"
-    # TOM (US East): Evening 19:30 EST (09:30 KST / 00:30 UTC) -> Bsky Reply
-    - cron: "30 0 * * *"
-    # KFG (US East Parents): Morning 09:00 EST (23:00 KST / 14:00 UTC) -> Bsky Card
-    - cron: "0 14 * * *"
-    # KFG (US East Parents): Evening 20:30 EST (10:30 KST / 01:30 UTC) -> Bsky Reply
-    - cron: "30 1 * * *"
-    # GBA (Japan JST): Morning 07:30 JST (07:30 KST / 22:30 UTC) -> Bsky Card + X No-Link
-    - cron: "30 22 * * *"
-    # GBA (Japan JST): Evening 20:30 JST (20:30 KST / 11:30 UTC) -> Bsky Reply
-    - cron: "30 11 * * *"
+    # Off-peak prime minutes (+7m off :00/:30) to avoid GitHub Actions global cron storm drops!
+    # TOM (US East): Morning 08:37 EST (22:37 KST / 13:37 UTC) -> Bsky Card + X No-Link
+    - cron: "37 13 * * *"
+    # TOM (US East): Evening 19:37 EST (09:37 KST / 00:37 UTC) -> Bsky Reply
+    - cron: "37 0 * * *"
+    # KFG (US East Parents): Morning 09:07 EST (23:07 KST / 14:07 UTC) -> Bsky Card
+    - cron: "7 14 * * *"
+    # KFG (US East Parents): Evening 20:37 EST (10:37 KST / 01:37 UTC) -> Bsky Reply
+    - cron: "37 1 * * *"
+    # GBA (Japan JST): Morning 07:37 JST (07:37 KST / 22:37 UTC) -> Bsky Card + X No-Link
+    - cron: "37 22 * * *"
+    # GBA (Japan JST): Evening 20:37 JST (20:37 KST / 11:37 UTC) -> Bsky Reply
+    - cron: "37 11 * * *"
   workflow_dispatch:
     inputs:
       div:
@@ -101,12 +102,12 @@ jobs:
           TRACK="card"
           EXTRA_FLAGS=""
           case "$SCHED" in
-            "30 13 * * *") DIVS="TOM"; PLAT="all";  TRACK="card"  ;;
-            "30 0 * * *")  DIVS="TOM"; PLAT="bsky"; TRACK="reply" ;;
-            "0 14 * * *")  DIVS="KFG"; PLAT="bsky"; TRACK="card"  ;;
-            "30 1 * * *")  DIVS="KFG"; PLAT="bsky"; TRACK="reply" ;;
-            "30 22 * * *") DIVS="GBA"; PLAT="all";  TRACK="card"  ;;
-            "30 11 * * *") DIVS="GBA"; PLAT="bsky"; TRACK="reply" ;;
+            "37 13 * * *") DIVS="TOM"; PLAT="all";  TRACK="card"  ;;
+            "37 0 * * *")  DIVS="TOM"; PLAT="bsky"; TRACK="reply" ;;
+            "7 14 * * *")  DIVS="KFG"; PLAT="bsky"; TRACK="card"  ;;
+            "37 1 * * *")  DIVS="KFG"; PLAT="bsky"; TRACK="reply" ;;
+            "37 22 * * *") DIVS="GBA"; PLAT="all";  TRACK="card"  ;;
+            "37 11 * * *") DIVS="GBA"; PLAT="bsky"; TRACK="reply" ;;
           esac
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             IN_DIV="${{ github.event.inputs.div }}"

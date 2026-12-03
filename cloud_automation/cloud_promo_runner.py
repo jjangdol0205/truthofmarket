@@ -1512,7 +1512,7 @@ def backfill_missing_yt_first_comments(
     divs: List[str],
     hist: Dict[str, Any],
     dry_run: bool = False,
-    max_per_div: int = 8,
+    max_per_div: int = 15,
 ) -> Dict[str, Any]:
     """
     P0-1 Catch-Up Comment Backfill (Decoupled from stage2_yt_reset_completed):
@@ -1603,13 +1603,28 @@ def backfill_missing_yt_first_comments(
                     method="POST",
                     headers={"Authorization": f"Bearer {atok}", "Content-Type": "application/json"},
                 )
-                with urllib.request.urlopen(treq, timeout=25) as tr:
-                    if tr.status in (200, 201):
-                        commented_map[vid] = dt.datetime.now(KST).isoformat()
-                        for u in hist.get("uploads", []):
-                            if u.get("yt_video_id") == vid:
-                                u["yt_comment_ok"] = True
-                        posted.append({"div": div_u, "video_id": vid, "ok": True})
+                try:
+                    with urllib.request.urlopen(treq, timeout=25) as tr:
+                        if tr.status in (200, 201):
+                            commented_map[vid] = dt.datetime.now(KST).isoformat()
+                            for u in hist.get("uploads", []):
+                                if u.get("yt_video_id") == vid:
+                                    u["yt_comment_ok"] = True
+                            posted.append({"div": div_u, "video_id": vid, "ok": True})
+                except urllib.error.HTTPError as he:
+                    # Isolate single commentsDisabled / 403 video so remaining videos still get backfilled
+                    errors.append(f"{div_u}:{vid}:HTTP_{he.code}")
+                    if he.code == 403:
+                        try:
+                            ebody = he.read().decode("utf-8", errors="ignore")
+                            if "commentsDisabled" in ebody:
+                                commented_map[vid] = "comments_disabled_skip"
+                        except Exception:
+                            pass
+                    continue
+                except Exception as ve:
+                    errors.append(f"{div_u}:{vid}:{type(ve).__name__}:{str(ve)[:80]}")
+                    continue
         except Exception as exc:
             errors.append(f"{div_u}:{type(exc).__name__}:{str(exc)[:120]}")
 
@@ -2382,9 +2397,10 @@ def main() -> int:
     non_hero_divs = ["TOM", "KFG", "GBA", "KFK"]
     srt_partner_today = non_hero_divs[doy % len(non_hero_divs)]
 
-    # Always run P0-1 comment backfill on newly-public videos before uploading today's batch!
+    # Always run P0-1 comment backfill across ALL 5 divisions on newly-public scheduled videos
+    # before uploading today's batch (only ~10 read units total out of 10,000/day YouTube quota!).
     if not dry_run:
-        bf_res = backfill_missing_yt_first_comments(target_divs, hist, dry_run=False)
+        bf_res = backfill_missing_yt_first_comments(["TOM", "KFG", "GBA", "HERO", "KFK"], hist, dry_run=False, max_per_div=15)
         if bf_res.get("posted_count"):
             print(f"  [YT COMMENT BACKFILL] posted={bf_res['posted_count']} ({bf_res['posted']})", flush=True)
 

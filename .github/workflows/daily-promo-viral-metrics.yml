@@ -2,12 +2,13 @@ name: Dream Company Daily Viral Crawler (06:30) & Multichannel Metrics (07:00/19
 
 on:
   schedule:
-    # Daily 06:30 KST (UTC 21:30) — External Viral Outlier Crawler & Playbook Update
-    - cron: "30 21 * * *"
-    # Daily 07:00 KST (UTC 22:00) — Morning Multichannel (YT/IG/BSKY) Post Metrics & D1 Ingest
-    - cron: "0 22 * * *"
-    # Daily 19:00 KST (UTC 10:00) — Evening Multichannel (YT/IG/BSKY) Post Metrics & 48h Verdict
-    - cron: "0 10 * * *"
+    # Off-peak prime minutes (+3m off :00/:30) to avoid GitHub Actions global cron storm drops!
+    # Daily 06:33 KST (UTC 21:33) — External Viral Outlier Crawler & Playbook Update
+    - cron: "33 21 * * *"
+    # Daily 07:03 KST (UTC 22:03) — Morning Multichannel (YT/IG/BSKY/Pin) Post Metrics & D1 Ingest
+    - cron: "3 22 * * *"
+    # Daily 19:03 KST (UTC 10:03) — Evening Multichannel (YT/IG/BSKY/Pin) Post Metrics & 48h Verdict
+    - cron: "3 10 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -39,7 +40,7 @@ jobs:
       - name: Run 06:30 KST Daily External Viral Playbook Crawler
         id: crawler
         continue-on-error: true
-        if: ${{ github.event.schedule == '30 21 * * *' || github.event.inputs.mode == 'crawler' || github.event.inputs.mode == 'both' }}
+        if: ${{ github.event.schedule == '33 21 * * *' || github.event.inputs.mode == 'crawler' || github.event.inputs.mode == 'both' }}
         env:
           WATCHDOG_ADMIN_TOKEN: ${{ secrets.WATCHDOG_ADMIN_TOKEN }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
@@ -58,7 +59,7 @@ jobs:
       - name: Run 07:00 / 19:00 KST 5-Channel Post Metrics Tracker & D1 Ingest (YT/IG/Bsky/X-07:00-Only/Pin-RSS)
         id: metrics
         continue-on-error: true
-        if: ${{ github.event.schedule == '0 22 * * *' || github.event.schedule == '0 10 * * *' || github.event.inputs.mode == 'metrics' || github.event.inputs.mode == 'both' }}
+        if: ${{ github.event.schedule == '3 22 * * *' || github.event.schedule == '3 10 * * *' || github.event.inputs.mode == 'metrics' || github.event.inputs.mode == 'both' }}
         env:
           WATCHDOG_ADMIN_TOKEN: ${{ secrets.WATCHDOG_ADMIN_TOKEN }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
