@@ -69,6 +69,7 @@ PINTEREST_API_V5_PINS_URL = "https://api.pinterest.com/v5/pins"
 PINTEREST_RSS_URLS: Tuple[str, ...] = (
     "https://kisfitglobal.com/pinterest-rss.xml",
     "https://truthofmarket.com/pinterest-rss.xml",
+    "https://getbreakai.com/jp/pinterest-rss.xml",
 )
 PIN_WIDTH = 1000
 PIN_HEIGHT = 1500
@@ -301,6 +302,20 @@ def build_global_pin_spec(div: str, date_str: str = "", variant_idx: int = 0) ->
                     "Independent educational parenting guide based on public US CDC 2000 reference data. Not medical advice."
                 ),
                 "alt_text": "Child sleep rhythm and US CDC annual height velocity chart comparing weekday vs weekend wake schedules.",
+            },
+            {
+                "topic_id": "kfg_printable_growth_tracker_pdf",
+                "title": "Printable Child Growth Tracker PDF: Monthly Barefoot Wall Log & US CDC Velocity Chart",
+                "subtitle": "9-page printable US CDC 2000 stature guide & 6-month parent growth tracker (zero ads).",
+                "description": (
+                    "Track your child's barefoot morning height each month and compare annual growth pace (in/yr) against official US CDC 2000 tables. "
+                    "Start with our free 60-second height check or grab the printable child growth tracker PDF workbook on Gumroad.\n\n"
+                    f"Free 60-Second US CDC Height Check: {link}\n"
+                    "Printable 9-Page US CDC Child Growth Guide & 6-Month Tracker PDF (Gumroad): https://beable6.gumroad.com/l/kisfit-us-cdc-child-growth-guide\n\n"
+                    "Independent educational parenting reference based on public US CDC 2000 tables. Not medical advice."
+                ),
+                "alt_text": "Printable child growth tracker PDF checklist and official US CDC 2000 annual height velocity chart for parents.",
+                "secondary_gumroad_url": "https://beable6.gumroad.com/l/kisfit-us-cdc-child-growth-guide",
             },
         ]
         eff_idx = (dt.datetime.now(KST).timetuple().tm_yday if variant_idx < 0 else variant_idx) % len(variants)
