@@ -179,20 +179,14 @@ def test_step2_x_no_link_cost_bomb_shield_blocks_all_urls():
 
 
 def test_step2_x_read_credit_guard_0700_only_and_1900_zero_calls(tmp_path: Path):
-    # Create synthetic ledger with 2 published GBA tweets
+    # Create synthetic ledger with 15 published GBA tweets to verify default X_READ_MAX_TWEETS=7 cap!
     led_path = tmp_path / "1사업부" / "data" / "social_bsky_x_publish_ledger.json"
     led_path.parent.mkdir(parents=True, exist_ok=True)
-    led_path.write_text(
-        json.dumps(
-            {
-                "posts": [
-                    {"division": "GBA", "platform": "x", "date": "2026-12-03", "tweet_id": "1890000000000000001", "status": "published_live"},
-                    {"division": "GBA", "platform": "x", "date": "2026-12-03", "tweet_id": "1890000000000000002", "status": "published_live"},
-                ]
-            }
-        ),
-        encoding="utf-8",
-    )
+    posts_15 = [
+        {"division": "GBA", "platform": "x", "date": "2026-12-03", "tweet_id": f"18900000000000000{i:02d}", "status": "published_live"}
+        for i in range(1, 16)
+    ]
+    led_path.write_text(json.dumps({"posts": posts_15}), encoding="utf-8")
 
     x_api_calls = []
 
@@ -203,14 +197,14 @@ def test_step2_x_read_credit_guard_0700_only_and_1900_zero_calls(tmp_path: Path)
             {
                 "data": [
                     {
-                        "id": "1890000000000000001",
-                        "text": "GBA NISA test 1",
+                        "id": "1890000000000000014",
+                        "text": "GBA NISA test 14",
                         "created_at": "2026-12-03T01:00:00Z",
                         "public_metrics": {"impression_count": 320, "like_count": 11, "retweet_count": 4, "reply_count": 2, "quote_count": 1, "bookmark_count": 7},
                     },
                     {
-                        "id": "1890000000000000002",
-                        "text": "GBA NISA test 2",
+                        "id": "1890000000000000015",
+                        "text": "GBA NISA test 15",
                         "created_at": "2026-12-02T01:00:00Z",
                         "public_metrics": {"impression_count": 180, "like_count": 5, "retweet_count": 1, "reply_count": 0, "quote_count": 0, "bookmark_count": 3},
                     },
@@ -218,28 +212,40 @@ def test_step2_x_read_credit_guard_0700_only_and_1900_zero_calls(tmp_path: Path)
             }
         )
 
-    env_map = {"X_BEARER_TOKEN": "test_bearer_token"}
     go_clicks = {("GBA", "x"): 9}
-
-    # 1. Evening 19:00 KST -> ZERO X API calls made (`x_read_skipped_credit_guard_1900`), free `/go/x` clicks kept!
+    dt_0700 = dt.datetime(2026, 12, 3, 7, 0, 0, tzinfo=mc.KST)
     dt_1900 = dt.datetime(2026, 12, 3, 19, 0, 0, tzinfo=mc.KST)
+
+    # 0. Default Zero-Budget Hold (`X_PAID_READ_ENABLED` unset/false) -> ZERO X API calls EVEN AT 07:00 KST, free /go/x kept!
+    env_hold = {"X_BEARER_TOKEN": "test_bearer_token", "X_PAID_READ_ENABLED": "false"}
+    items_hold, st_hold = mc.collect_x_metrics_guarded(
+        tmp_path, env_hold, {}, go_clicks, dt_0700, dt_0700.astimezone(mc.UTC), urlopen_fn=_fake_x_urlopen
+    )
+    assert len(x_api_calls) == 0, "Zero-budget hold MUST make 0 X API calls!"
+    assert st_hold["GBA"]["status"] == "x_read_paused_zero_budget"
+    assert st_hold["GBA"]["max_tweets_cap"] == 7
+    assert st_hold["GBA"]["go_x_clicks_14d"] == 9
+    assert any(it["platform"] == "x" and it["go_clicks"] == 9 for it in items_hold)
+
+    # 1. Enabled (`X_PAID_READ_ENABLED=true`) at 19:00 KST -> ZERO X API calls (`x_read_skipped_credit_guard_1900`), free `/go/x` kept!
+    env_enabled = {"X_BEARER_TOKEN": "test_bearer_token", "X_PAID_READ_ENABLED": "true"}
     assert mc.is_x_morning_batch_window(dt_1900) is False
     items_19, st_19 = mc.collect_x_metrics_guarded(
-        tmp_path, env_map, {}, go_clicks, dt_1900, dt_1900.astimezone(mc.UTC), urlopen_fn=_fake_x_urlopen
+        tmp_path, env_enabled, {}, go_clicks, dt_1900, dt_1900.astimezone(mc.UTC), urlopen_fn=_fake_x_urlopen
     )
     assert len(x_api_calls) == 0, f"19:00 KST must make 0 X API calls, got {x_api_calls}"
     assert st_19["GBA"]["status"] == "x_read_skipped_credit_guard_1900"
     assert st_19["GBA"]["go_x_clicks_14d"] == 9
-    assert any(it["platform"] == "x" and it["go_clicks"] == 9 for it in items_19)
 
-    # 2. Morning 07:00 KST -> EXACTLY 1 batched X API read call for both tweet IDs
-    dt_0700 = dt.datetime(2026, 12, 3, 7, 0, 0, tzinfo=mc.KST)
+    # 2. Enabled (`X_PAID_READ_ENABLED=true`) at 07:00 KST -> EXACTLY 1 batched read capped to ONLY last 7 tweet IDs (9..15)!
     assert mc.is_x_morning_batch_window(dt_0700) is True
     items_07, st_07 = mc.collect_x_metrics_guarded(
-        tmp_path, env_map, {}, go_clicks, dt_0700, dt_0700.astimezone(mc.UTC), urlopen_fn=_fake_x_urlopen
+        tmp_path, env_enabled, {}, go_clicks, dt_0700, dt_0700.astimezone(mc.UTC), urlopen_fn=_fake_x_urlopen
     )
     assert len(x_api_calls) == 1
-    assert "ids=1890000000000000001,1890000000000000002" in x_api_calls[0]
+    ids_param = x_api_calls[0].split("ids=", 1)[1].split("&", 1)[0].split(",")
+    assert len(ids_param) == 7, f"Expected default X_READ_MAX_TWEETS=7 cap, got {len(ids_param)}"
+    assert ids_param[0] == "1890000000000000009" and ids_param[-1] == "1890000000000000015"
     assert st_07["GBA"]["status"] == "ok"
     assert st_07["GBA"]["total_impressions"] == 500
     assert st_07["GBA"]["total_bookmarks"] == 10
@@ -341,11 +347,15 @@ def test_step4_5channel_kpi_html_and_workflow_invariants():
     for cron_str in ("30 13 * * *", "30 0 * * *", "0 14 * * *", "30 1 * * *", "30 22 * * *", "30 11 * * *"):
         assert cron_str in golden_wf, f"Missing golden cron {cron_str}"
     assert "X_ENABLE_MEDIA_UPLOAD" in golden_wf
+    assert "X_PAID_API_ENABLED" in golden_wf
 
     daily_wf = (DIV1_DIR / ".github" / "workflows" / "daily-auto-promo.yml").read_text(encoding="utf-8")
     assert "PINTEREST_API_STANDARD_APPROVED" in daily_wf
+    assert "X_PAID_API_ENABLED" in daily_wf
     assert "build_pinterest_rss_feeds.py --append-daily" in daily_wf
 
     metrics_wf = (DIV1_DIR / ".github" / "workflows" / "daily-promo-viral-metrics.yml").read_text(encoding="utf-8")
     assert "X_BEARER_TOKEN" in metrics_wf
+    assert "X_PAID_READ_ENABLED" in metrics_wf
+    assert "X_READ_MAX_TWEETS" in metrics_wf
     assert "X_OAUTH2_REFRESH_TOKEN_GBA" in metrics_wf

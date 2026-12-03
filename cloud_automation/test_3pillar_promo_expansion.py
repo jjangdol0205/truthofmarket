@@ -88,15 +88,20 @@ def test_2_x_oauth1_hmac_sha1_signing_cjk_limit_and_fail_open():
         assert not HANGUL_RE.search(spec["text"])
         assert spec["link"] == bx.DIV_SOCIAL_GO_LINKS[div]["x"]
 
-    # Fail-Open when secrets unset (no crash, ok=True, skipped=awaiting_official_x_oauth1_secrets)
+    # Fail-Open when secrets unset (with X_PAID_API_ENABLED=true) + default $0 hold when unset
     with tempfile.TemporaryDirectory() as tmp:
-        saved = {k: os.environ.pop(k, None) for k in ("X_API_KEY", "X_API_SECRET", "X_API_KEY_TOM", "X_API_SECRET_TOM", "X_ACCESS_TOKEN_TOM", "X_ACCESS_SECRET_TOM")}
+        saved = {k: os.environ.pop(k, None) for k in ("X_PAID_API_ENABLED", "X_API_KEY", "X_API_SECRET", "X_API_KEY_TOM", "X_API_SECRET_TOM", "X_ACCESS_TOKEN_TOM", "X_ACCESS_SECRET_TOM")}
         try:
             spec = bx.build_social_post_spec("TOM", "x", date_str="2026-11-29", week_seed=48)
+            res_hold = bx.publish_x_post(spec, dry_run=False, ledger_path=Path(tmp) / "ledger.json")
+            assert res_hold["ok"] is True
+            assert res_hold["status"] == "skipped_zero_budget_until_revenue"
+            os.environ["X_PAID_API_ENABLED"] = "true"
             res = bx.publish_x_post(spec, dry_run=False, ledger_path=Path(tmp) / "ledger.json")
             assert res["ok"] is True
             assert res["skipped"] in ("awaiting_official_x_oauth_secrets", "awaiting_official_x_oauth1_secrets")
         finally:
+            os.environ.pop("X_PAID_API_ENABLED", None)
             for k, v in saved.items():
                 if v is not None:
                     os.environ[k] = v

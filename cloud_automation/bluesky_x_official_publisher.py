@@ -1051,6 +1051,15 @@ def _try_upload_x_media_png(
     return None
 
 
+def is_x_paid_api_enabled() -> bool:
+    """
+    Chairman $0 Zero-Budget Hold Guard:
+    Defaults to False (skips ALL live X API calls silently with ok=True) until revenue arrives
+    and `X_PAID_API_ENABLED=true` is explicitly enabled.
+    """
+    return os.getenv("X_PAID_API_ENABLED", "false").strip().lower() == "true"
+
+
 def publish_x_post(
     spec: Dict[str, Any],
     dry_run: bool = False,
@@ -1084,6 +1093,7 @@ def publish_x_post(
             "division": div_u,
             "platform": "x",
             "no_link_shield": True,
+            "x_paid_api_enabled": is_x_paid_api_enabled(),
             "estimated_cost_usd": 0.015,
             "char_len": spec["char_len"],
             "x_weighted_len": spec["x_weighted_len"],
@@ -1091,6 +1101,17 @@ def publish_x_post(
             "oauth_header_valid": sample_auth.startswith("OAuth ") and "oauth_signature=" in sample_auth,
             "bio_link_ref": spec["link"],
             "endpoint": X_API_V2_TWEETS_URL,
+        }
+
+    # Zero-Budget Hold Guard: 0 X API calls (avoids HTTP 402 credits depleted) until X_PAID_API_ENABLED=true
+    if not is_x_paid_api_enabled():
+        return {
+            "ok": True,
+            "status": "skipped_zero_budget_until_revenue",
+            "skipped": "skipped_zero_budget_until_revenue",
+            "division": div_u,
+            "platform": "x",
+            "estimated_cost_usd": 0.0,
         }
 
     api_key = (os.getenv(f"X_API_KEY_{div_u}", "") or os.getenv("X_API_KEY", "")).strip()
@@ -1215,7 +1236,7 @@ def publish_x_post(
         return out_res
     except urllib.error.HTTPError as e:
         err_txt = e.read().decode("utf-8", errors="replace")[:200]
-        if int(e.code) in (403, 429):
+        if int(e.code) in (402, 403, 429):
             until = set_cooldown_24h(ledger, div_u, "x", f"HTTP_{e.code}:{err_txt}", now_kst=now_kst)
             save_social_ledger(ledger, ledger_path)
             res_cd: Dict[str, Any] = {

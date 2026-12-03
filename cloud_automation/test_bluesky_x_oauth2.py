@@ -41,7 +41,22 @@ def test_excluded_ko_divisions_hard_blocked() -> None:
         assert ok is False
 
 
+def test_x_zero_budget_hold_default_skips_with_zero_http_calls(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("X_PAID_API_ENABLED", raising=False)
+    monkeypatch.setenv("X_OAUTH2_CLIENT_ID_GBA", "cid_gba")
+    monkeypatch.setenv("X_OAUTH2_CLIENT_SECRET_GBA", "csec_gba")
+    monkeypatch.setenv("X_OAUTH2_REFRESH_TOKEN_GBA", "rt_gba")
+
+    spec = pub.build_social_post_spec("GBA", "x", date_str="2026-12-03")
+    with patch("urllib.request.urlopen", side_effect=AssertionError("MUST NOT call X API when X_PAID_API_ENABLED=false!")):
+        res = pub.publish_x_post(spec, dry_run=False, ledger_path=tmp_path / "ledger.json")
+    assert res["ok"] is True
+    assert res["status"] == "skipped_zero_budget_until_revenue"
+    assert res["estimated_cost_usd"] == 0.0
+
+
 def test_x_oauth1a_tom_priority_zero_regression(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("X_PAID_API_ENABLED", "true")
     monkeypatch.setenv("X_API_KEY_TOM", "k1")
     monkeypatch.setenv("X_API_SECRET_TOM", "s1")
     monkeypatch.setenv("X_ACCESS_TOKEN_TOM", "t1")
@@ -68,6 +83,7 @@ def test_x_oauth1a_tom_priority_zero_regression(tmp_path: Path, monkeypatch: pyt
 
 
 def test_x_oauth2_gba_d1_fetch_rotate_and_publish(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("X_PAID_API_ENABLED", "true")
     for k in ("X_API_KEY", "X_API_SECRET", "X_API_KEY_GBA", "X_API_SECRET_GBA", "X_ACCESS_TOKEN_GBA", "X_ACCESS_SECRET_GBA"):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setenv("WATCHDOG_ADMIN_TOKEN", "adm_secret_123")
@@ -118,6 +134,7 @@ def test_x_oauth2_gba_d1_fetch_rotate_and_publish(tmp_path: Path, monkeypatch: p
 
 
 def test_x_oauth2_preserves_rotated_token_even_when_tweet_returns_429(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("X_PAID_API_ENABLED", "true")
     for k in ("X_API_KEY", "X_API_SECRET", "X_API_KEY_KFG", "X_API_SECRET_KFG", "X_ACCESS_TOKEN_KFG", "X_ACCESS_SECRET_KFG"):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setenv("WATCHDOG_ADMIN_TOKEN", "adm_secret_123")
