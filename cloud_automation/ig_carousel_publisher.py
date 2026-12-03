@@ -67,6 +67,7 @@ from voice_of_8_loader import (
     ground_copy_with_voice_of_8,
     validate_voice_of_8_sanctuary,
 )
+from promo_champion_challenger import allocate_70_30_slot
 try:
     from brand_signature import append_brand_signature  # noqa: E402
 except Exception:
@@ -253,6 +254,18 @@ def render_5slide_carousel(div: str, matrix_db: Dict[str, Any], date_str: str, w
         surface="ig_carousel",
         prefer_live_d1=True,
     )
+    cc_slot = allocate_70_30_slot(
+        div=div_u,
+        date_str=date_str,
+        slot_id=f"IGC_{week_seed}",
+        surface="ig_carousel",
+        offline=True,
+    )
+    if cc_slot["slot_role"] == "challenger" and cc_slot.get("challenger_title"):
+        cand_hook = str(cc_slot["challenger_title"]).strip()
+        cand_ok, _ = validate_voice_of_8_sanctuary(div_u, cand_hook)
+        if cand_ok:
+            hook = cand_hook
     ok, errs = check_written_auto_gate(div_u, hook, combined_txt, combined_txt, is_seo_article=False)
     if not ok:
         raise RuntimeError(f"Auto-Gate blocked Carousel {div_u}: {errs}")
@@ -317,6 +330,12 @@ def render_5slide_carousel(div: str, matrix_db: Dict[str, Any], date_str: str, w
             "niche": voc_ground["voc_priority_niche"],
             "hook_phrase": voc_ground["voc_hook_phrase"],
             "prompt_directive": voc_ground["prompt_directive"],
+        },
+        "champion_challenger": {
+            "slot_role": cc_slot["slot_role"],
+            "experiment_tag": cc_slot["experiment_tag"],
+            "quota_policy": cc_slot["quota_policy"],
+            "formula_name": cc_slot["formula_name"],
         },
     }
 
