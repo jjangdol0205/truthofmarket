@@ -338,10 +338,9 @@ def load_live_kpi_state(root: Path) -> Dict[str, Dict[str, Any]]:
         for div in DIV_ORDER
     }
 
-    # 1. Local scorecard baseline
+    # 1. Local scorecard baseline (strictly scoped to caller-supplied root; zero silent prod fallback)
     scorecard_paths = [
         root / "data" / "hq_5div_kpi_scorecard.json",
-        Path(r"D:\드림컴퍼니\data\hq_5div_kpi_scorecard.json"),
     ]
     for sp in scorecard_paths:
         if sp.exists():
@@ -357,7 +356,9 @@ def load_live_kpi_state(root: Path) -> Dict[str, Dict[str, Any]]:
                     state[div]["web_uv"] = int(lead.get("web_uv_total", 0) or 0)
                     state[div]["yt_views"] = int(lead.get("youtube_total_views", 0) or 0)
                     state[div]["seo_pages"] = int(lead.get("seo_discovered_pages", 0) or 0)
-                    state[div]["signups"] = int(mid.get("club_members_total", 0) or 0)
+                    state[div]["signups"] = int(
+                        mid.get("effective_club_members", mid.get("club_members_total", 0)) or 0
+                    )
                     state[div]["voc_external"] = int(mid.get("voc_external_total", 0) or 0)
                     state[div]["checkout_clicks"] = int(
                         lag.get("latpeed_ebook_paid_clicks_total")
@@ -808,56 +809,64 @@ def translate_to_dream_company_mechanism(scored_item: Dict[str, Any], bottleneck
         )
     elif "doubles-checkout" in url_l or ("checkout" in url_l and "baymard" in url_l):
         target_div = (targets.get("MODE_CHECKOUT") or ["KFK"])[0]
+        target_label = DIV_LABELS.get(target_div, target_div)
         anchor = VOICE_ANCHORS[target_div]["MODE_CHECKOUT"]
         mechanism = (
             f"모바일 결제 퍼널에서 '폼 입력 마찰 축소·시각적 다음 단계 안내·명확한 오류/신뢰 피드백'을 동시에 적용하면 "
-            f"결제 완료율이 크게 상승{stats_str}. 결제 링크(Latpeed/Polar/Whop) 클릭 직전 '이메일 1칸·30초 열람 흐름'을 "
+            f"결제 완료율이 크게 상승{stats_str}. 결제 링크 클릭 직전 '이메일 1칸·30초 열람 흐름'을 "
             f"3단계 번호 배지로 시각화해 이탈 마찰 제거 (근거: {anchor})"
         )
-        apply_target = f"5사업부({target_div}) 결제 전 안내 박스 & 2사업부(KFG) Polar 체크아웃 진입 전 웹 퍼널"
+        apply_target = f"{target_label} 결제 CTA 직전 안내 박스 (WIP=1 단일 사업부 한정)"
     elif "abandoned-cart" in url_l:
         target_div = (targets.get("MODE_CHECKOUT") or ["KFK"])[0]
+        target_label = DIV_LABELS.get(target_div, target_div)
         anchor = VOICE_ANCHORS[target_div]["MODE_CHECKOUT"]
         mechanism = (
             f"결제 이탈자는 할인 압박보다 '남아 있는 의문 1개 해소 + 따뜻한 1:1 톤의 후속 요약'에 반응{stats_str}. "
             f"할인어 0건·가격 불변 상태에서 Track A 이탈 복귀 시트 및 Day 0/2 무료 드립 첫 문단에 "
             f"'병원 15~25만 원 검사 전 집에서 확인할 3가지 체크항목'을 선제시 (근거: {anchor})"
         )
-        apply_target = f"5사업부({target_div}) Track A 복귀 카피·가치제안 카피 및 무료 드립 Day 0/2 첫 문단"
+        apply_target = f"{target_label} Track A 복귀 카피·가치제안 카피 및 무료 드립 Day 0/2 첫 문단"
     elif "email-subscribers" in url_l or "newsletter-signup" in url_l:
-        anchor_kfk = VOICE_ANCHORS["KFK"]["MODE_SIGNUP"]
-        anchor_tom = VOICE_ANCHORS["TOM"]["MODE_SIGNUP"]
+        target_div = (targets.get("MODE_SIGNUP") or ["TOM"])[0]
+        target_label = DIV_LABELS.get(target_div, target_div)
+        anchor = VOICE_ANCHORS[target_div]["MODE_SIGNUP"]
         mechanism = (
             f"첫 방문자의 이메일 전환율(원문 12.9% 실증)은 '구독하세요' 대신 ① 무료 결과 직후 즉시 가치 증명, "
             f"② 사회적 증거(실제 데이터 근거) + 받는 내용 1줄 미리보기, ③ 1칸 원클릭 입력 배치에서 발생{stats_str}. "
-            f"전 사업부 3초 정회원 박스 헤드라인을 '뉴스레터 가입'에서 '방금 계산한 내 결과 + 2p 요약 PDF 무료 수령'으로 전환 "
-            f"(근거: {anchor_kfk} / {anchor_tom})"
+            f"{target_label} 3초 정회원 박스 헤드라인을 '뉴스레터 가입'에서 '방금 계산한 내 결과 + 요약 PDF 무료 수령'으로 전환 "
+            f"(근거: {anchor})"
         )
-        apply_target = "1·2·3·4·5사업부 웹 퍼널 결과 직하단 3초 무비밀번호 이메일 박스 헤드라인·CTA 카피"
+        apply_target = f"{target_label} 웹 퍼널 결과 직하단 3초 무비밀번호 이메일 박스 헤드라인·CTA 카피 (WIP=1 단일 사업부)"
     elif "cta-warmth" in url_l or "/landing-page/cta" in url_l:
-        anchor_kfk = VOICE_ANCHORS["KFK"]["MODE_SIGNUP"]
+        target_div = (targets.get("MODE_SIGNUP") or ["TOM"])[0]
+        target_label = DIV_LABELS.get(target_div, target_div)
+        anchor = VOICE_ANCHORS[target_div]["MODE_SIGNUP"]
         mechanism = (
             f"차가운 명령형 CTA('구독하기'/'제출')보다 '얻게 될 구체적 결과 + 마찰 제거(비밀번호 없음·3초 완료)'를 함께 적은 "
             f"따뜻한 CTA가 클릭률을 끌어올림{stats_str}. 버튼 라벨을 '무료 2p 요약표 지금 받기 (비밀번호 없음)' 형태로 개편 "
-            f"(근거: {anchor_kfk})"
+            f"(근거: {anchor})"
         )
-        apply_target = "1·2·3·5사업부 웹 퍼널 결과 화면 이메일 등록 버튼 카피 & 유튜브 쇼츠 Cut 4 전환 멘트"
+        apply_target = f"{target_label} 웹 퍼널 결과 화면 이메일 등록 버튼 카피 (WIP=1 단일 사업부)"
     elif "social-proof" in url_l:
-        anchor_tom = VOICE_ANCHORS["TOM"]["MODE_SIGNUP"]
+        target_div = (targets.get("MODE_SIGNUP") or ["TOM"])[0]
+        target_label = DIV_LABELS.get(target_div, target_div)
+        anchor = VOICE_ANCHORS[target_div]["MODE_SIGNUP"]
         mechanism = (
             f"추상적 칭찬 대신 '구체적 수치·공신력 출처(질병관리청 2017 / US CDC / 20년 SMH×XLV 백테스트)'를 "
-            f"입력창 바로 옆에 배치하면 첫 방문자 신뢰 장벽이 즉각 하락{stats_str} (근거: {anchor_tom})"
+            f"입력창 바로 옆에 배치하면 첫 방문자 신뢰 장벽이 즉각 하락{stats_str} (근거: {anchor})"
         )
-        apply_target = "1·2·3·5사업부 웹 퍼널 3초 가입창 인접 신뢰 배지·가치제안 카피"
+        apply_target = f"{target_label} 웹 퍼널 3초 가입창 인접 신뢰 배지·가치제안 카피 (WIP=1 단일 사업부)"
     elif "pricing" in f"{title} {url_l}".lower() or "first customer" in f"{title} {desc}".lower():
         target_div = (targets.get("MODE_CHECKOUT") or ["KFK"])[0]
+        target_label = DIV_LABELS.get(target_div, target_div)
         anchor = VOICE_ANCHORS[target_div]["MODE_CHECKOUT"]
         mechanism = (
             f"초기 첫 유료 고객은 '기능 목록'이 아니라 '비싼 대안(성장클리닉 15~25만 원 초진) 대비 즉각적인 사전 판별 가치'를 "
             f"명확히 비교받을 때 결제 결심을 내림{stats_str}. 가격 불변 원칙 하에 가치 대비 기준점(Anchor) 1줄을 "
             f"결제 CTA 상단에 추가 (근거: {anchor})"
         )
-        apply_target = f"5사업부({target_div}) 유료 리포트 가치제안 카피 (+ 1·2·3사업부 가치사다리 요약)"
+        apply_target = f"{target_label} 유료 리포트 가치제안 카피 (WIP=1 단일 사업부 한정)"
     else:
         target_div = (targets.get(mode) or ["KFK"])[0]
         target_label = DIV_LABELS.get(target_div, target_div)
@@ -874,13 +883,13 @@ def translate_to_dream_company_mechanism(scored_item: Dict[str, Any], bottleneck
                 f"'{title[:60]}' 핵심 원리({raw_excerpt}){stats_str} -> 첫 방문자가 이메일을 남길 즉각적 효익(내 결과 저장·2p 요약)을 "
                 f"3초 가입창 상단 1문장으로 압축 제시 (근거: {anchor})"
             )
-            apply_target = "1~5사업부 결과 화면 3초 정회원 웹 퍼널 & 가치제안 카피"
+            apply_target = f"{target_label} 결과 화면 3초 정회원 웹 퍼널 & 가치제안 카피 (WIP=1 단일 사업부)"
         else:
             mechanism = (
                 f"'{title[:60]}' 핵심 원리({raw_excerpt}){stats_str} -> 추상 개론 대신 첫 3초 실전 고민·숫자 대비 훅으로 "
                 f"완독률 및 /go/ 웹 클릭 전환 강화 (근거: {anchor})"
             )
-            apply_target = f"{target_label}·전 사업부 유튜브 쇼츠 3초 훅 & pSEO 헤드라인"
+            apply_target = f"{target_label} 유튜브 쇼츠 3초 훅 & pSEO 헤드라인 (WIP=1 단일 사업부)"
 
     # Double-check sanctuary compliance on translated text
     safe, hits = check_sanctuary_safe(f"{mechanism} {apply_target}")
