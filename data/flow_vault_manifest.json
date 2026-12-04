@@ -1,6 +1,6 @@
 {
   "schema_version": "flow-vault-manifest-v1",
-  "updated_at_kst": "2026-12-04 07:08:25 KST",
+  "updated_at_kst": "2026-12-04 10:58:05 KST",
   "r2_bucket": "dreamcompany-flow-vault",
   "starting_credits": 18385,
   "remaining_credits": 0,
@@ -3807,9 +3807,9 @@
       "r2_bucket": "dreamcompany-flow-vault",
       "r2_key": "flow_vault/div_4/HERO_AB09_PROOF_A.mp4",
       "r2_synced": true,
-      "used_count": 1,
+      "used_count": 2,
       "downloaded_at_kst": "2026-11-24 01:01:12 KST",
-      "last_used_kst": "2026-11-24 04:15:10 KST"
+      "last_used_kst": "2026-12-04 10:58:09 KST"
     },
     {
       "clip_id": "HERO_AB10_PROOF_B",
