@@ -11,7 +11,16 @@
         "KFK_kfk_02_phone_worry": 1
       },
       "last_episode_key": "KFK_2026-12-03_SLOT_B_KFK_S2_LOSS"
+    },
+    "KFG_BROLL": {
+      "recent_queue": [
+        "KFG_AB01_LOSS_A"
+      ],
+      "use_counts": {
+        "KFG_AB01_LOSS_A": 1
+      },
+      "last_episode_key": "KFG_2026-12-05_SLOT_B_KFG_S1_SELF"
     }
   },
-  "updated_at_kst": "2026-12-03 21:43:50 KST"
+  "updated_at_kst": "2026-12-05 04:48:35 KST"
 }
