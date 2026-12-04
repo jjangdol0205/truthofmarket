@@ -226,7 +226,7 @@ def _footer_legal_html() -> str:
         <a href="/insights/">All Essays</a> &middot;
         <a href="/terms">Terms</a> &middot;
         <a href="/privacy">Privacy</a> &middot;
-        <a href="/refund">14-Day Refund Policy</a> &middot;
+        <a href="/refund">7-Day Unopened Refund Policy</a> &middot;
         <a href="/contact">Contact</a> &middot;
         <a href="https://www.youtube.com/channel/UCbxWByxJntRqoweWy-4QnqA" target="_blank" rel="noopener">YouTube @TruthOfMarketUS</a> &middot;
         <a href="https://www.instagram.com/truthofmarket/" target="_blank" rel="noopener">Instagram @truthofmarket</a> &middot;

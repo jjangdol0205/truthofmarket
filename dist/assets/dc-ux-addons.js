@@ -190,19 +190,24 @@
 
     function isAnyObstructedElementInView() {
       if (document.getElementById('dc-voc-track-a-backdrop')) return true;
+      if (DIV === 'HERO' && document.getElementById('sticky-radio-player')) return true;
       var ae = document.activeElement;
       if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return true;
       // Hide floating pill whenever user is actively inside a step-up quiz, result screen, email gate, or checkout
       if (DIV !== 'HERO') {
         var activeFlowSels = [
+          '#quiz-section.is-active',
           '#kfk-step-screen.is-active',
           '#kfk-results-atelier-screen.is-active',
           '#kfk-passwordless-club-box',
           '#kfk-latpeed-ebook-slot',
+          '#pwScreen1',
+          '#pwScreen1Jp',
           '#tom-passwordless-club-signup',
           '#gba-jp-passwordless-signup',
           '#kfg-screen-1-steps',
           '#kfg-parent-growth-club',
+          '#kfg-mini-preview-box',
           '#kfg-inline-mini-result',
           '#dc-voc-track-b-card'
         ];
