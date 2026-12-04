@@ -123,25 +123,77 @@ ABSTRACT_INTRO_KILL_REGEXES: Tuple[Tuple[str, str], ...] = (
     ("ja_this_video_explain", r"本動画では[^。！？\n]{0,30}(?:解説|説明|紹介)|今回は[^。！？\n]{0,25}について(?:解説|説明|紹介)|今日は[^。！？\n]{0,25}について(?:解説|説明|お話し)"),
 )
 
-# Item 1 Concrete Daily / Visual / Time / Sensory Markers
+# Item 1 Concrete Daily / Visual / Time / Sensory Markers (+ Harry Dry Zoom-In Scenes)
 CONCRETE_SCENE_MARKERS: Dict[str, Tuple[str, ...]] = {
     "ko": (
-        "새벽", "아침", "저녁", "밤 ", "밤10시", "밤 10시", "밤 9시", "침실", "거실", "이불", "문틀", "벽 ",
-        "입술", "입 벌리", "손목", "병원", "소아과", "교실", "식탁", "부엌", "장롱", "버스", "가방",
+        "새벽", "아침", "저녁", "밤 ", "밤10시", "밤 10시", "밤 9시", "밤 9시 반", "밤 9시반",
+        "침실", "거실", "이불", "문틀", "벽 ", "태블릿", "태블릿 불빛",
+        "입술", "입 벌리", "손목", "병원", "소아과", "성장클리닉", "x-ray", "피검사",
+        "15~25만 원", "15~25만원", "결제 직전", "검사 예약", "0.01%", "대기자금",
+        "교실", "식탁", "밥상", "부엌", "장롱", "버스", "가방", "주름살", "단톡방",
         "첫 소절", "숨소리", "눈물", "손등", "등불", "봄날", "동백꽃", "항구", "우유", "뒤꿈치", "신발",
         "6개월 전", "1년", "어머님", "아버님", "초등", "잠들기", "줄넘기", "온도", "습도",
     ),
     "en": (
         "bedtime", "tonight", "morning", "yesterday", "close", "doorframe", "dry lips", "mouth",
-        "pediatrician", "90 seconds", "dinner", "sleep", "pillow", "401(k)", "ira", "broker", "sweep",
+        "pediatrician", "90 seconds", "9:30 pm", "tablet", "dinner", "sleep", "pillow",
+        "401(k)", "ira", "broker", "brokerage", "sweep", "bank sweep", "0.01%", "$100k", "$1m", "$80",
+        "gummies", "well-child", "checkup", "red week", "living room",
         "crash", "peak", "age 55", "age 60", "65", "screen", "lights-out", "barefoot", "shoe",
         "parents", "3rd grader", "kitchen", "x-ray", "wrist", "gauge", "smh", "xlv", "sgov",
     ),
     "ja": (
-        "朝9時", "朝", "夜", "スマホ", "寄付き", "成行", "証券口座", "口座", "暴落", "高値", "下落",
-        "50代", "60代", "70代", "老後", "新NISA", "定期預金", "国債", "退職金", "紙のメモ", "取り崩し",
+        "朝9時", "朝", "夜", "スマホ", "タブレット", "寝室", "寄付き", "成行", "証券口座", "口座",
+        "暴落", "高値", "下落", "2割下落", "狼狽売り", "生活費", "高配当", "病院",
+        "50代", "60代", "70代", "65歳", "老後", "新NISA", "定期預金", "国債", "退職金", "紙のメモ", "取り崩し",
         "半導体", "配当", "360万", "1,800万", "1800万", "2,000万", "2000万", "最新",
     ),
+}
+
+# Standing Directive #47 — Harry Dry Rule 1: Zero Adjectives (Ban hollow fluff adjectives -> numbers & concrete nouns)
+HARRY_DRY_HOLLOW_ADJECTIVES: Tuple[Tuple[str, str], ...] = (
+    ("ko_hollow_adj", r"(?:정밀한|체계적인|최고의|혁신적인|전문적인|프리미엄(?:한)?|완벽한|압도적인|획기적인)"),
+    ("en_hollow_adj", r"\b(?:comprehensive|ultimate|revolutionary|cutting[- ]edge|world[- ]class|premium|next[- ]gen|groundbreaking|unparalleled)\b"),
+    ("ja_hollow_adj", r"(?:圧倒的な?|革新的な?|究極の|最高級の|完璧な|プレミアムな?|専門的な|体系的な)"),
+)
+
+# Standing Directive #47 — Harry Dry Rule 3: Value-Received CTA (Ban empty action-only button/CTA labels)
+HARRY_DRY_WEAK_CTA_PATTERNS: Tuple[Tuple[str, str], ...] = (
+    ("ko_weak_cta", r"(?:지금\s*)?(?:구독하기|구독하세요|자세히\s*보기|더\s*보기|지금\s*열기|시작하기|제출하기|클릭하세요)"),
+    ("en_weak_cta", r"\b(?:subscribe\s+now|learn\s+more|click\s+here|read\s+more|get\s+started|submit\s+now|watch\s+now)\b"),
+    ("ja_weak_cta", r"(?:今すぐ登録|チャンネル登録してください|詳細を見る|詳しくはこちら|今すぐ始める|クリックしてください)"),
+)
+
+# Standing Directive #47 — Alex Hormozi Value Equation Markers
+# Numerator (Perceived Likelihood): public/empirical standard + 2p free sample preview
+# Denominator (Time Delay x Effort minimized): no password, 30-60s, 1 click/tap
+HORMOZI_VALUE_MARKERS_BY_DIV: Dict[str, Dict[str, Tuple[str, ...]]] = {
+    "TOM": {
+        "numerator": ("2000-2025", "25-year", "25yr", "2-page", "2p", "sample pdf", "etf", "smh", "xlv", "sgov", "stress-test", "historical"),
+        "denominator": ("no password", "no-password", "no login", "no signup", "30s", "30-second", "60s", "60-second", "1-min", "1 tap", "1-tap", "1 click", "free"),
+    },
+    "KFG": {
+        "numerator": ("us cdc", "cdc 2000", "2-page", "2p", "sample pdf", "pediatrician", "percentile", "velocity", "bone-age"),
+        "denominator": ("no password", "no-password", "no login", "no signup", "30s", "30-second", "60s", "60-second", "1-min", "1 tap", "1-tap", "1 click", "zero ads", "ad-free", "free"),
+    },
+    "GBA": {
+        "numerator": ("過去25年", "25年", "2p", "2ページ", "見本pdf", "無料サンプル", "公開統計", "7指標", "新nisa", "恐怖", "強欲"),
+        "denominator": ("パスワード不要", "登録不要", "ログイン不要", "30秒", "60秒", "1分", "1回タップ", "1タップ", "1クリック", "無料"),
+    },
+    "HERO": {
+        "numerator": ("6곡", "완곡", "백운호", "꽃카드", "안부카드", "큰글씨", "무료 라디오", "사연"),
+        "denominator": ("가입 없이", "가입 없음", "비밀번호 없이", "1클릭", "1번 터치", "10초", "60초", "무료"),
+    },
+    "KFK": {
+        "numerator": ("질병관리청", "질병관리청 2017", "kdca", "2p", "2페이지", "샘플 pdf", "무료 샘플", "소아과 질문", "예상키", "뼈나이"),
+        "denominator": ("비밀번호 없이", "비밀번호 없음", "가입 없이", "30초", "60초", "1분", "1클릭", "1번 터치", "광고 없는", "무료"),
+    },
+}
+
+VALUE_RECEIVED_DELIVERABLE_MARKERS: Dict[str, Tuple[str, ...]] = {
+    "ko": ("2p", "2페이지", "샘플", "pdf", "질문지", "질문 3가지", "예상키", "진단", "체크리스트", "꽃카드", "안부카드", "6곡", "완곡", "무료 받기", "무료 확인", "바로 확인"),
+    "en": ("2-page", "2p", "sample pdf", "checklist", "stress-test", "percentile check", "height check", "retirement check", "free check", "free guide", "free sample", "gauge", "crash check"),
+    "ja": ("2ページ", "2p", "見本pdf", "無料サンプル", "診断", "チェック", "比較表", "受け取", "確認", "統計"),
 }
 
 # Item 2 Contrast / Common-Sense Reversal Markers
@@ -214,14 +266,79 @@ _DIV_COMPACT_BUBBLES: Dict[str, List[str]] = {
 }
 
 _DIV_FREE_TOOL_BRIDGES: Dict[str, str] = {
-    "KFK": "광고 없는 1분 무료 질병관리청 예상키·뼈나이 시차 진단으로 아래 프로필 링크에서 바로 확인해 보세요.",
-    "KFG": "Run our free 60-second US CDC height percentile check (zero supplement ads) via the top profile link.",
-    "GBA": "毎日無料の米国半導体・恐怖と強欲指数と25年統計を、下のプロフィールリンクから30秒で確認できます。",
-    "TOM": "Check today's free live 0 to 100 SMH Fear and Greed gauge and 2000-2025 stress-test via the top profile link.",
-    "HERO": "가입 없이 듣는 백운호 6곡 완곡 무료 라디오와 아침 꽃카드는 아래 백운호 얼굴 누르고 파란 주소에서 바로 여세요.",
+    "KFK": "비밀번호 없이 1분 질병관리청 2017 예상키 확인 + 소아과 질문 3가지 2p 샘플 PDF 무료 받기 (아래 프로필 링크).",
+    "KFG": "No password, 60-second US CDC 2000 percentile check + free 2-page pediatrician question sample PDF via the top profile link.",
+    "GBA": "パスワード不要・30秒の新NISA過去25年統計と米国半導体7指標＋無料2ページ見本PDFを下のプロフィールリンクから受け取れます。",
+    "TOM": "No password, 60-second 2000-2025 ETF stress-test + live 0-100 SMH Fear and Greed gauge + free 2-page crash-recovery sample PDF via the top profile link.",
+    "HERO": "가입 없이 1클릭 백운호 6곡 완곡 무료 라디오 + 자식·친구 카톡 큰글씨 아침 꽃카드 무료 받기 (아래 백운호 얼굴 → 파란 주소).",
 }
 
 _EMOJI_STRIP_RE = re.compile("[\U0001F300-\U0001FAFF\U00002600-\U000027BF]", flags=re.UNICODE)
+
+
+def scrub_hollow_adjectives(text: str, lang: str = "ko") -> Tuple[str, List[str]]:
+    """Deterministically strips Harry Dry Rule-1 hollow fluff adjectives (`$0`)."""
+    out = str(text or "")
+    hits: List[str] = []
+    for _, pat in HARRY_DRY_HOLLOW_ADJECTIVES:
+        found = re.findall(pat, out, flags=re.IGNORECASE)
+        if found:
+            hits.extend(found)
+            out = re.sub(rf"{pat}\s*", "", out, flags=re.IGNORECASE)
+    out = re.sub(r"\s{2,}", " ", out).strip()
+    return out, list(dict.fromkeys(hits))
+
+
+def check_hormozi_harry_dry_rules(
+    div: str,
+    title: str,
+    spoken_script: str,
+    cta: str = "",
+) -> Dict[str, Any]:
+    """
+    Standing Directive #47 deterministic `$0` check for:
+      - Alex Hormozi Value Equation (numerator: empirical/public proof + 2p sample;
+        denominator: no password, 30-60s, 1 click/tap)
+      - Harry Dry 3 Copywriting Rules (Zero Adjectives, Zoom-In Scene, Value-Received CTA)
+    """
+    div_u = str(div or "").upper().strip()
+    lang = DIV_LANG_MAP.get(div_u, "en")
+    t_str = str(title or "").strip()
+    s_str = str(spoken_script or "").strip()
+    c_str = str(cta or "").strip()
+    combined = f"{t_str}\n{s_str}\n{c_str}".strip()
+    low_all = combined.lower()
+    open_low = f"{t_str} {s_str[:90]}".lower()
+
+    hollow_hits: List[str] = []
+    for _, pat in HARRY_DRY_HOLLOW_ADJECTIVES:
+        hollow_hits.extend(re.findall(pat, combined, flags=re.IGNORECASE))
+    hollow_hits = list(dict.fromkeys(hollow_hits))
+
+    weak_cta_hits: List[str] = []
+    for _, pat in HARRY_DRY_WEAK_CTA_PATTERNS:
+        weak_cta_hits.extend(re.findall(pat, combined, flags=re.IGNORECASE))
+    weak_cta_hits = list(dict.fromkeys(weak_cta_hits))
+
+    zoom_hits = [m for m in CONCRETE_SCENE_MARKERS.get(lang, ()) if m.lower() in open_low]
+    h_cfg = HORMOZI_VALUE_MARKERS_BY_DIV.get(div_u, HORMOZI_VALUE_MARKERS_BY_DIV["TOM"])
+    num_hits = [m for m in h_cfg["numerator"] if m.lower() in low_all]
+    den_hits = [m for m in h_cfg["denominator"] if m.lower() in low_all]
+    val_cta_hits = [m for m in VALUE_RECEIVED_DELIVERABLE_MARKERS.get(lang, ()) if m.lower() in low_all]
+
+    return {
+        "hollow_adjective_hits": hollow_hits,
+        "zoom_in_scene_hits": zoom_hits,
+        "weak_cta_hits": weak_cta_hits,
+        "value_received_hits": val_cta_hits,
+        "hormozi_numerator_hits": num_hits,
+        "hormozi_denominator_hits": den_hits,
+        "zero_adjectives_ok": len(hollow_hits) == 0,
+        "zoom_in_ok": len(zoom_hits) >= 1,
+        "value_cta_ok": len(weak_cta_hits) == 0 and len(val_cta_hits) >= 1,
+        "hormozi_ok": len(num_hits) >= 1 and len(den_hits) >= 1,
+        "passed": (len(hollow_hits) == 0) and (len(weak_cta_hits) == 0) and (len(val_cta_hits) >= 1),
+    }
 
 
 def _derive_compact_bubble(div: str, text: str, attempt_idx: int = 0) -> str:
@@ -379,20 +496,33 @@ def evaluate_taste(
     }
 
     # ------------------------------------------------------------------
-    # Item 4: Zero Textbook Lecture Tone & AI Clichés (15 pts, promo_hard_gate linked)
+    # Item 4: Zero Textbook Lecture Tone, AI Clichés & Harry Dry Zero Adjectives (15 pts)
     # ------------------------------------------------------------------
+    hh_eval = check_hormozi_harry_dry_rules(div_u, t_str, s_str, c_str)
     hg_ok, hg_errs = check_promo_hard_gate(div_u, combined, surface="youtube_desc")
     slop_ok, slop_errs = check_ai_slop_gate(combined)
     lecture_hits = [code for code, pat in LECTURE_TONE_PATTERNS if re.search(pat, combined, flags=re.IGNORECASE)]
+    hollow_adj_hits = hh_eval["hollow_adjective_hits"]
 
-    if hg_ok and slop_ok and not lecture_hits:
+    if hg_ok and slop_ok and not lecture_hits and not hollow_adj_hits:
         pts_4 = 15
-    elif hg_ok and slop_ok and lecture_hits:
-        pts_4 = 7
-        feedback.append(f"[항목4:7/15] 교과서식 훈계투/기계적 마감 표현 감지({','.join(lecture_hits)})")
+    elif hg_ok and slop_ok and (lecture_hits or hollow_adj_hits):
+        if lecture_hits and hollow_adj_hits:
+            pts_4 = 4
+            feedback.append(
+                f"[항목4:4/15] 교과서식 훈계투({','.join(lecture_hits)}) 및 해리 드라이 무형용사 위반({','.join(hollow_adj_hits[:3])}) — 숫자·구체적 명사로 교체 필요"
+            )
+        elif lecture_hits:
+            pts_4 = 7
+            feedback.append(f"[항목4:7/15] 교과서식 훈계투/기계적 마감 표현 감지({','.join(lecture_hits)})")
+        else:
+            pts_4 = max(4, 15 - 5 * len(hollow_adj_hits))
+            feedback.append(
+                f"[항목4:{pts_4}/15] 해리 드라이 무형용사 위반(공허한 형용사: {','.join(hollow_adj_hits[:4])}) — 숫자와 구체적 명사로 교체 필요"
+            )
     else:
         pts_4 = 0
-        all_bad = list(dict.fromkeys(hg_errs + slop_errs + lecture_hits))
+        all_bad = list(dict.fromkeys(hg_errs + slop_errs + lecture_hits + hollow_adj_hits))
         feedback.append(f"[항목4:0/15] 금지어 또는 AI 상투어 감지({','.join(all_bad[:4])}) — 전면 세탁 필요")
     breakdown["item4_no_lecture_ai_15"] = {
         "score": pts_4,
@@ -400,23 +530,36 @@ def evaluate_taste(
         "hard_gate_ok": hg_ok,
         "hard_gate_errors": hg_errs,
         "lecture_hits": lecture_hits,
+        "hollow_adjective_hits": hollow_adj_hits,
     }
 
     # ------------------------------------------------------------------
-    # Item 5: Concrete Free Web-Tool Click Rationale (15 pts)
+    # Item 5: Hormozi Value Equation + Harry Dry Value-Received CTA (15 pts)
     # ------------------------------------------------------------------
     low_all = combined.lower()
     pushy_hits = [p for p in PUSHY_SALES_PATTERNS if re.search(p, combined, flags=re.IGNORECASE)]
     tool_hits = [k for k in FREE_TOOL_MARKERS_BY_DIV.get(div_u, ()) if k.lower() in low_all]
+    weak_cta_hits = hh_eval["weak_cta_hits"]
+    val_cta_hits = hh_eval["value_received_hits"]
 
     if pushy_hits:
         pts_5 = 0
         feedback.append("[항목5:0/15] 억지 결제/판매 강요 표현 감지 — 무료 실화면 도구 안내로 교체 필요")
+    elif weak_cta_hits and not val_cta_hits:
+        pts_5 = 4
+        feedback.append(
+            f"[항목5:4/15] 해리 드라이 수령 가치 CTA 위반(행위 라벨: {','.join(weak_cta_hits[:3])}) — 클릭 직후 받는 결과물(2p 샘플 PDF·무료 진단·꽃카드) 명시 필요"
+        )
+    elif weak_cta_hits:
+        pts_5 = 8
+        feedback.append(
+            f"[항목5:8/15] 약한 행위 라벨({','.join(weak_cta_hits[:2])}) 혼입 — 수령 가치 CTA로 단일화 필요"
+        )
     elif len(tool_hits) >= 3:
         pts_5 = 15
     elif len(tool_hits) >= 1:
         pts_5 = 9
-        feedback.append("[항목5:9/15] 무료 웹 도구를 지금 클릭해야 할 구체적 효익(1분·무료·실시간 기준) 보강 필요")
+        feedback.append("[항목5:9/15] 무료 웹 도구를 지금 클릭해야 할 구체적 효익(비밀번호 없음·30초~1분·2p 샘플) 보강 필요")
     else:
         pts_5 = 2
         feedback.append("[항목5:2/15] 자사 무료 웹 도구(SMH 공포지수/CDC·KDCA 진단/백운호 6곡·꽃카드) 연결 누락")
@@ -425,6 +568,10 @@ def evaluate_taste(
         "max": 15,
         "tool_hits_count": len(tool_hits),
         "pushy_sales": bool(pushy_hits),
+        "weak_cta_hits": weak_cta_hits,
+        "value_received_hits": val_cta_hits,
+        "hormozi_numerator_count": len(hh_eval["hormozi_numerator_hits"]),
+        "hormozi_denominator_count": len(hh_eval["hormozi_denominator_hits"]),
     }
 
     total_score = pts_1 + pts_2 + pts_3 + pts_4 + pts_5
@@ -437,6 +584,7 @@ def evaluate_taste(
         "compliance_ok": hg_ok,
         "compliance_errors": hg_errs,
         "breakdown": breakdown,
+        "hormozi_harry_dry": hh_eval,
         "feedback": feedback,
         "gold_anchors": [a["title"] for a in GOLD_STANDARD_ANCHORS_BY_DIV.get(div_u, [])],
     }
@@ -462,10 +610,20 @@ def rewrite_candidate_for_taste(
     cta = str(candidate.get("cta") or "").strip()
     bd = evaluation.get("breakdown") or {}
 
-    # 1. Always scrub AI slop, lecture phrases, pushy sales hype, and abstract openers first
+    # 1. Always scrub AI slop, hollow adjectives (Harry Dry Rule 1), weak CTAs (Rule 3),
+    # lecture phrases, pushy sales hype, and abstract openers first
     title, _ = scrub_ai_slop(title, lang=lang, max_em_dashes=1, is_html=False)
     script, _ = scrub_ai_slop(script, lang=lang, max_em_dashes=1, is_html=False)
     cta, _ = scrub_ai_slop(cta, lang=lang, max_em_dashes=1, is_html=False)
+    title, _ = scrub_hollow_adjectives(title, lang=lang)
+    script, _ = scrub_hollow_adjectives(script, lang=lang)
+    bubble, _ = scrub_hollow_adjectives(bubble, lang=lang)
+    cta, _ = scrub_hollow_adjectives(cta, lang=lang)
+
+    for _, pat in HARRY_DRY_WEAK_CTA_PATTERNS:
+        title = re.sub(pat, "", title, flags=re.IGNORECASE).strip(" ,.:-")
+        script = re.sub(pat, "", script, flags=re.IGNORECASE).strip()
+        cta = re.sub(pat, "", cta, flags=re.IGNORECASE).strip()
 
     for _, pat in ABSTRACT_INTRO_KILL_REGEXES:
         title = re.sub(pat, "", title, flags=re.IGNORECASE).strip(" ,.:-")

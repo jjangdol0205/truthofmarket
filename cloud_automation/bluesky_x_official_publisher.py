@@ -136,10 +136,11 @@ BSKY_FORBIDDEN_TAGS_BY_DIV: Dict[str, Tuple[str, ...]] = {
 }
 
 # Pure no-link Bio pointer lines for X (zero URLs -> $0.015 minimum cost + zero external-link reach penalty!)
+# Standing Directive #47: Hormozi frictionless + Harry Dry Value-Received deliverable CTA
 X_NO_LINK_BIO_LINES: Dict[str, str] = {
-    "TOM": "Free 60s stress-test link in bio",
-    "KFG": "Free 60s US CDC height check link in bio",
-    "GBA": "毎日30秒の無料診断はプロフィールのリンクから",
+    "TOM": "Free 60s 2000-2025 crash check + 2p sample PDF (no password) in bio",
+    "KFG": "Free 60s US CDC height check + 2p checklist PDF (no password) in bio",
+    "GBA": "パスワード不要・30秒新NISA診断＋無料2p見本PDFはプロフィールから",
 }
 
 HANGUL_RE = re.compile(r"[\uac00-\ud7a3]")
@@ -764,21 +765,21 @@ def build_social_post_spec(
 
         card_title = f"{wcfg['brand']}: {head[:68]}"
         card_desc = (
-            "Free 60s retirement stress-test & historical 2000-2025 comparison."
+            "No-password 60s 2000-2025 ETF stress-test + free 2-page crash-recovery sample PDF."
             if div_u == "TOM"
             else (
-                "Free ad-free 60s US CDC height percentile & velocity check for parents."
+                "No-password, ad-free 60s US CDC 2000 height check + free 2-page pediatrician question PDF."
                 if div_u == "KFG"
-                else "無料30秒・新NISA暴落耐性と過去25年データ比較シミュレーター。"
+                else "パスワード不要・30秒の新NISA過去25年統計＋無料2ページ見本PDF。"
             )
         )
         reply_text = (
-            "Interactive 60s simulator & full historical breakdown below:"
+            "Free 60s 2000-2025 retirement stress-test & 2-page sample PDF (no password):"
             if div_u == "TOM"
             else (
-                "Free ad-free 60s US CDC growth check & parent checklist below:"
+                "Free 60s US CDC 2000 height check & 2-page pediatrician question PDF (no password):"
                 if div_u == "KFG"
-                else "無料30秒の新NISA・老後耐性チェックはこちらから確認できます："
+                else "パスワード不要・30秒の新NISA25年統計と無料2ページ見本PDFはこちらから受け取れます："
             )
         )
     else:
