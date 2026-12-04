@@ -128,6 +128,69 @@ ENDING_CTA_BY_DIV: Dict[str, str] = {
     "KFK": ENDING_CTA_SINGLE_PATH_BY_LANG["ko"],
 }
 
+# Prescription 4 (2026-12-04): Final 2.5s In-Video DM Share + 2-Choice Vote Trigger
+# Rendered strictly inside safe zone Y=1100..1250 (bottom 35%~42%, zero right-rail overlap, zero auto-comments!)
+ENDING_SHARE_VOTE_BY_DIV: Dict[str, str] = {
+    "TOM": "Send to your spouse → 24mo cash or 100% stocks?",
+    "KFG": "Save for checkup → Before 9:30 PM or after?",
+    "GBA": "ご家族にシェア保存 → 銀行預金派 vs 国債派？",
+    "HERO": "가족 단톡방 공유 → 봄날과 가을 중 어느 계절이 좋으세요?",
+    "KFK": "소아과 전 저장·가족 공유 → 9시반 전 취침 vs 10시 이후?",
+}
+
+SEAMLESS_LOOP_CLOSER_BY_DIV: Dict[str, str] = {
+    "TOM": "And that is the exact reason why—",
+    "KFG": "And tonight is the easiest moment to check why—",
+    "GBA": "だからこそ、最初に話した通り、",
+    "HERO": "그래서 오늘도 첫 소절을 들으면,",
+    "KFK": "그래서 방금 보신 것처럼,",
+}
+
+
+def build_seamless_loop_script(
+    div: str,
+    spoken_script: str,
+    lang: Optional[str] = None,
+) -> str:
+    """
+    Prescription 4 Seamless Loop Ending:
+    Replaces abrupt sign-offs (`Thank you for watching`, `이상입니다`) and bridges the
+    final spoken line directly back into the opening 0.5s hook for 85~110% watch retention.
+    Strict Zero-Hangul on EN/JA and idempotent (never double-appends).
+    """
+    div_u = str(div or "TOM").upper().strip()
+    lg = lang or ("ja" if div_u == "GBA" else ("ko" if div_u in ("HERO", "KFK") else "en"))
+    base = re.sub(r"\s+", " ", str(spoken_script or "").strip())
+    if not base:
+        return base
+    # Strip dead abrupt sign-offs that kill loop completion
+    abrupt_pats = (
+        r"\s*(?:thanks?\s+for\s+watching[!.]*|see\s+you\s+next\s+time[!.]*|subscribe\s+for\s+more[!.]*)$",
+        r"\s*(?:ご視聴ありがとうございました[。！]?|チャンネル登録お願いします[。！]?)$",
+        r"\s*(?:시청해\s*주셔서\s*감사합니다[.!]?|이상입니다[.!]?|구독과\s*좋아요\s*부탁드립니다[.!]?)$",
+    )
+    for pat in abrupt_pats:
+        base = re.sub(pat, "", base, flags=re.IGNORECASE).strip()
+
+    closer_map = {
+        "TOM": "And that is the exact reason why",
+        "KFG": "And tonight is the easiest moment to see why",
+        "GBA": "だからこそ、最初に話した通り",
+        "HERO": "그래서 오늘도 첫 소절을 들으면",
+        "KFK": "그래서 방금 보신 것처럼",
+    }
+    closer = closer_map.get(div_u, "And that is why" if lg == "en" else ("だからこそ" if lg == "ja" else "그래서"))
+    if closer.lower() in base.lower()[-70:]:
+        return base
+    if lg == "ja":
+        sep = "" if base.endswith(("。", "！", "？")) else "。"
+        return f"{base}{sep}{closer}、"
+    if lg == "ko":
+        sep = " " if base.endswith((".", "!", "?")) else ". "
+        return f"{base}{sep}{closer},"
+    sep = " " if base.endswith((".", "!", "?")) else ". "
+    return f"{base}{sep}{closer}..."
+
 HERO_DJ_OUTRO_SPOKEN_KO = (
     "어머님, 완곡과 꽃카드는 아래 백운호 얼굴 누르고 파란 주소를 누르세요."
 )
@@ -250,10 +313,38 @@ _SRT_TS_LINE_RE = re.compile(r"\d{2}:\d{2}:\d{2},\d{3}\s*-->\s*\d{2}:\d{2}:\d{2}
 _RFC3339_UTC_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 
 
+# 1d. Prescription 2 (2026-12-04): Bulletin / Manual / Institutional-Report Opening Ban
+# Blocks 0-10 view manual/report phrasing (`SMH Gauge 4.7/100`, `最新恐怖指数メモ`, `【実画面ガイド】`,
+# `실화면 안내`, `How to Check ... in 60 Seconds`, `60/40 Long Bonds`, `Drawdown History:`).
+BULLETIN_MANUAL_OPENING_REGEXES: Tuple[Tuple[str, str, int], ...] = (
+    ("ja_bulletin_memo", r"最新恐怖指数メモ|新NISA25年統計[：:]|【最新統計】|最新データ[：:]", 0),
+    ("ja_manual_guide", r"【実画面ガイド】|実画面ガイド|実画面の使い方|の使い方$", 0),
+    ("en_bulletin_gauge", r"^SMH\s+Gauge\s+\d+(?:\.\d+)?/100\b|^Drawdown\s+History\s*:|^Live\s+Data\s*:\s*SMH\s+Index|^CDC\s+Check\s*:", re.IGNORECASE),
+    ("en_manual_walkthrough", r"^How\s+to\s+Check\b.{0,55}\bin\s+60\s+Seconds\b|\bWalkthrough\)$|\b60/40\s+Long\s+Bonds\b", re.IGNORECASE),
+    ("ko_manual_guide", r"실화면\s*안내|실화면\s*가이드|^질병청\s*성장\s*체크\s*[·:]", 0),
+)
+
+
+def check_bulletin_manual_opening_gate(text: str) -> Tuple[bool, List[str]]:
+    """
+    Fail-Closed Prescription 2 Auto-Gate: Blocks bulletin / manual / institutional-report
+    titles and opening hooks that stall at 0-10 views on Shorts/Reels feeds.
+    """
+    raw = str(text or "").strip()
+    if not raw:
+        return True, []
+    first_line = raw.splitlines()[0].strip()
+    errs: List[str] = []
+    for code, pat, flags in BULLETIN_MANUAL_OPENING_REGEXES:
+        if re.search(pat, first_line, flags=flags):
+            errs.append(f"bulletin_manual_opening:{code}")
+    return len(errs) == 0, errs
+
+
 def check_textbook_opening_gate(text: str) -> Tuple[bool, List[str]]:
     """
-    Fail-Closed P1-1 Auto-Gate: Blocks textbook-definition / encyclopedia first sentences
-    in titles, hooks, and spoken scripts so every opening uses concrete behavior, emotion, or loss-aversion numbers.
+    Fail-Closed P1-1 + Prescription 2 Auto-Gate: Blocks textbook-definition / encyclopedia
+    AND bulletin/manual/institutional-report first sentences in titles, hooks, and spoken scripts.
     """
     raw = str(text or "").strip()
     if not raw:
@@ -265,6 +356,9 @@ def check_textbook_opening_gate(text: str) -> Tuple[bool, List[str]]:
     for code, pat, flags in TEXTBOOK_DEFINITION_OPENING_REGEXES:
         if re.search(pat, lead, flags=flags):
             errs.append(f"textbook_definition_opening:{code}")
+    ok_bm, bm_errs = check_bulletin_manual_opening_gate(first_line)
+    if not ok_bm:
+        errs.extend(bm_errs)
     return len(errs) == 0, errs
 
 

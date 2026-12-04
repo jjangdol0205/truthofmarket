@@ -48,6 +48,7 @@ from promo_hard_gate import (  # noqa: E402
     DIV_ACCENT_RGB,
     ENDING_CTA_BY_DIV,
     ENDING_CTA_SINGLE_PATH_BY_LANG,
+    ENDING_SHARE_VOTE_BY_DIV,
     build_clean_go_link,
     build_synced_srt,
     check_promo_hard_gate,
@@ -344,6 +345,223 @@ def _wrap_cta_lines(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTy
     return [clean[:mid], clean[mid:]]
 
 
+# ==============================================================================
+# Prescription 3 (2026-12-04): Mid-Video 2.5s High-Contrast '1-Sec Save'
+# 3-Line Comparison Table Card (`1080x1920`, zero □ tofu, Zero-Hangul EN/JA)
+# Boosts Watch Time (pause to read) + Instagram Saves (`saves` > 0) simultaneously!
+# ==============================================================================
+_SAVE_CARD_HANGUL_RE = re.compile(r"[가-힣ㄱ-ㅎㅏ-ㅣ]")
+
+SAVEABLE_3LINE_CARD_SPECS: Dict[str, Dict[str, Any]] = {
+    "TOM": {
+        "lang": "en",
+        "bg": (12, 24, 19),
+        "card_bg": (20, 38, 31),
+        "ink": (248, 246, 238),
+        "muted": (176, 188, 182),
+        "accent": (218, 180, 88),
+        "badge": "PAUSE & SAVE · 1-SEC CHEAT SHEET",
+        "title": "Retirement Crash Math (2000-2025)",
+        "rows": [
+            ("0.01% Bank Sweep ($100K)", "$10/yr (-$4,000/yr gap)", "warn"),
+            ("100% Tech in Crash", "62 months to recover", "mid"),
+            ("SMH x XLV + 24mo SGOV", "17 months recovery", "win"),
+        ],
+        "footer": "truthofmarket.com  ·  Free 60-Sec Check",
+    },
+    "GBA": {
+        "lang": "ja",
+        "bg": (12, 24, 21),
+        "card_bg": (20, 38, 33),
+        "ink": (250, 247, 240),
+        "muted": (178, 190, 184),
+        "accent": (222, 182, 90),
+        "badge": "1秒スクショ保存 · 3行比較メモ",
+        "title": "老後資金と暴落回復の公開データ比較",
+        "rows": [
+            ("銀行預金 2,000万円(10年)", "物価2%で約400万円目減り", "warn"),
+            ("米国ハイテク単独の暴落", "元に戻るまで約62ヶ月", "mid"),
+            ("SMH×XLV＋国債24ヶ月枠", "過去データ約17ヶ月回復", "win"),
+        ],
+        "footer": "getbreakai.com/jp  ·  無料60秒チェック",
+    },
+    "KFG": {
+        "lang": "en",
+        "bg": (249, 246, 240),
+        "card_bg": (255, 254, 251),
+        "ink": (24, 38, 32),
+        "muted": (92, 108, 100),
+        "accent": (27, 67, 50),
+        "badge": "PAUSE & SAVE · 1-SEC CHECKLIST",
+        "title": "US CDC Child Height Pace (Ages 4-10)",
+        "rows": [
+            ("Parent Avg Formula Only", "+/- 3.5 in error spread", "warn"),
+            ("Open-Mouth / Late Sleep", "Pace drops ~1.6 in/yr", "mid"),
+            ("9:30 PM + Yearly Pace", "Steady 2.2 in/yr norm", "win"),
+        ],
+        "footer": "kisfitglobal.com  ·  Free 60-Sec Check",
+    },
+    "KFK": {
+        "lang": "ko",
+        "bg": (249, 246, 240),
+        "card_bg": (255, 254, 251),
+        "ink": (24, 38, 32),
+        "muted": (92, 108, 100),
+        "accent": (27, 67, 50),
+        "badge": "1초 캡처 저장 · 핵심 3줄 비교표",
+        "title": "질병관리청 초등 키 성장 점검 기준",
+        "rows": [
+            ("입 벌린 잠 · 밤 10시 취침", "연 성장속도 4cm 미만 주의", "warn"),
+            ("6개월 전 뼈나이 그대로 계산", "예상키 최대 ±4cm 오차", "mid"),
+            ("침실 2도↓ · 책상 · 1분 진단", "초등 표준 연 5~6cm 점검", "win"),
+        ],
+        "footer": "kidsfit.co.kr  ·  광고 0건 무료 진단",
+    },
+    "HERO": {
+        "lang": "ko",
+        "bg": (14, 34, 27),
+        "card_bg": (22, 50, 40),
+        "ink": (255, 250, 238),
+        "muted": (205, 214, 206),
+        "accent": (238, 196, 92),
+        "badge": "저장용 안내 · 백운호 무료 라디오",
+        "title": "김쌤의 영웅 라디오 무료 이용표",
+        "rows": [
+            ("백운호 6곡 완곡 라디오", "가입·결제 없이 바로 듣기", "win"),
+            ("화·금 저녁 6시 사연 방송", "15분 연속극장 · 큰글씨 가사", "mid"),
+            ("매일 아침 무료 꽃 안부카드", "가족 단톡방 1초 공유", "win"),
+        ],
+        "footer": "paradise-hero.com  ·  무료 사랑방",
+    },
+}
+
+
+def render_saveable_3line_comparison_card_png(
+    div: str,
+    out_png: Path,
+    lang: Optional[str] = None,
+    width: int = 1080,
+    height: int = 1920,
+) -> Dict[str, Any]:
+    """
+    Renders a crisp, pause-worthy `1080x1920` 3-line comparison table card strictly inside
+    the vertical safe zone (`X=68..1012`, `Y=280..1280` — zero right-rail/bottom-caption
+    occlusion, zero `□` tofu, Zero-Hangul on EN/JA, `check_promo_hard_gate` verified).
+    """
+    div_u = str(div or "TOM").upper().strip()
+    spec = SAVEABLE_3LINE_CARD_SPECS.get(div_u, SAVEABLE_3LINE_CARD_SPECS["TOM"])
+    lg = lang or str(spec["lang"])
+    bg = spec["bg"]
+    card_bg = spec["card_bg"]
+    ink = spec["ink"]
+    muted = spec["muted"]
+    accent = spec["accent"]
+    is_dark = (bg[0] + bg[1] + bg[2]) < 300
+    badge_ink = (14, 22, 18) if is_dark else (255, 253, 248)
+
+    all_text = " ".join(
+        [spec["badge"], spec["title"], spec["footer"]]
+        + [f"{r[0]} {r[1]}" for r in spec["rows"]]
+    )
+    if div_u in ("TOM", "KFG", "GBA") and _SAVE_CARD_HANGUL_RE.search(all_text):
+        raise ValueError(f"[ZERO-HANGUL BLOCKED] Saveable 3-line card for {div_u} contains Hangul!")
+    if "□" in all_text:
+        raise ValueError(f"[TOFU BLOCKED] Saveable 3-line card for {div_u} contains □!")
+    ok_g, g_errs = check_promo_hard_gate(div_u, all_text, surface="youtube_title")
+    if not ok_g:
+        raise ValueError(f"[HARD GATE BLOCKED] Saveable 3-line card for {div_u}: {g_errs}")
+
+    img = Image.new("RGB", (width, height), bg)
+    draw = ImageDraw.Draw(img)
+
+    # Outer editorial container strictly in safe zone (`X=64..1016`, `Y=270..1260`)
+    draw.rounded_rectangle([64, 270, width - 64, 1260], radius=36, fill=card_bg, outline=accent, width=5)
+
+    # Top Pause & Save Pill
+    f_badge = _pick_font(lg, 30)
+    bbb = draw.textbbox((0, 0), spec["badge"], font=f_badge)
+    bw, bh = (bbb[2] - bbb[0]) + 56, (bbb[3] - bbb[1]) + 24
+    bx = (width - bw) // 2
+    by = 320
+    draw.rounded_rectangle([bx, by, bx + bw, by + bh], radius=22, fill=accent)
+    draw.text((bx + 28, by + 12 - bbb[1]), spec["badge"], font=f_badge, fill=badge_ink)
+
+    # Card Title (auto-fit inside 860px)
+    t_sz = 46 if lg == "en" else 42
+    f_title = _pick_font(lg, t_sz)
+    while t_sz >= 28:
+        f_title = _pick_font(lg, t_sz)
+        tbb = draw.textbbox((0, 0), spec["title"], font=f_title)
+        if (tbb[2] - tbb[0]) <= 860:
+            break
+        t_sz -= 2
+    tbb = draw.textbbox((0, 0), spec["title"], font=f_title)
+    draw.text(((width - (tbb[2] - tbb[0])) // 2, 422 - tbb[1]), spec["title"], font=f_title, fill=ink)
+
+    # 3 High-Contrast Comparison Rows (`Y=515..1125`)
+    row_y = 516
+    row_h = 182
+    row_gap = 26
+    for idx, (label_txt, val_txt, tone) in enumerate(spec["rows"]):
+        r_top = row_y + idx * (row_h + row_gap)
+        r_bot = r_top + row_h
+        is_win = (tone == "win")
+        r_fill = (
+            (28, 54, 43) if (is_dark and is_win) else (
+                (26, 44, 36) if is_dark else (
+                    (236, 245, 239) if is_win else (246, 242, 234)
+                )
+            )
+        )
+        r_outline = accent if is_win else ((68, 92, 82) if is_dark else (212, 204, 190))
+        dot_col = (224, 98, 78) if tone == "warn" else (accent if is_win else (142, 158, 152))
+
+        draw.rounded_rectangle([104, r_top, width - 104, r_bot], radius=24, fill=r_fill, outline=r_outline, width=4 if is_win else 2)
+        draw.ellipse([134, r_top + 42, 162, r_top + 70], fill=dot_col)
+
+        # Row label (top line)
+        l_sz = 32 if lg == "en" else 30
+        f_lbl = _pick_font(lg, l_sz)
+        while l_sz >= 22:
+            f_lbl = _pick_font(lg, l_sz)
+            lbb = draw.textbbox((0, 0), label_txt, font=f_lbl)
+            if (lbb[2] - lbb[0]) <= 740:
+                break
+            l_sz -= 2
+        lbb = draw.textbbox((0, 0), label_txt, font=f_lbl)
+        draw.text((184, r_top + 38 - lbb[1]), label_txt, font=f_lbl, fill=muted if not is_win else ink)
+
+        # Row metric value (bold bottom line)
+        v_sz = 42 if lg == "en" else 38
+        f_val = _pick_font(lg, v_sz)
+        while v_sz >= 26:
+            f_val = _pick_font(lg, v_sz)
+            vbb = draw.textbbox((0, 0), val_txt, font=f_val)
+            if (vbb[2] - vbb[0]) <= 760:
+                break
+            v_sz -= 2
+        vbb = draw.textbbox((0, 0), val_txt, font=f_val)
+        val_col = accent if is_win else ((255, 168, 148) if (is_dark and tone == "warn") else ((176, 52, 36) if tone == "warn" else ink))
+        draw.text((184, r_top + 104 - vbb[1]), val_txt, font=f_val, fill=val_col)
+
+    # Footer strip (`Y=1185`)
+    f_foot = _pick_font(lg, 28)
+    fbb = draw.textbbox((0, 0), spec["footer"], font=f_foot)
+    draw.text(((width - (fbb[2] - fbb[0])) // 2, 1182 - fbb[1]), spec["footer"], font=f_foot, fill=accent)
+
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_png, format="PNG", optimize=True)
+    return {
+        "png_path": str(out_png),
+        "div": div_u,
+        "lang": lg,
+        "width": width,
+        "height": height,
+        "row_count": len(spec["rows"]),
+        "text_all": all_text,
+    }
+
+
 def draw_safezone_ending_cta_box(
     draw: ImageDraw.ImageDraw,
     div: str,
@@ -351,21 +569,31 @@ def draw_safezone_ending_cta_box(
     width: int = 1080,
     height: int = 1920,
     cta_text_override: str = "",
+    share_vote_mode: bool = False,
 ) -> None:
     """
     Draws the centered vertical safe-zone Ending CTA yellow callout box + downward vector arrow
     strictly inside `Y = 1100 ~ 1250` (`bottom: 35% ~ 42%` on 1080x1920) so YouTube Shorts
     bottom-left title/profile chrome and right-side engagement buttons NEVER obscure it!
+    When `share_vote_mode=True` (Prescription 4 final 2.5s), renders the localized in-video
+    DM Share + 2-Choice Vote prompt cleanly inside `Y = 1094 ~ 1256` (zero auto-comments!).
     Uses U+2192 `→` (verified present in all 5 CJK/Latin fonts — zero `□` tofu!).
     """
     if height <= width:
         return
     div_u = div.upper()
-    raw_cta = (
-        cta_text_override
-        or ENDING_CTA_BY_DIV.get(div_u)
-        or ENDING_CTA_SINGLE_PATH_BY_LANG.get(lang, ENDING_CTA_SINGLE_PATH_BY_LANG["en"])
-    )
+    if share_vote_mode:
+        raw_cta = (
+            cta_text_override
+            or ENDING_SHARE_VOTE_BY_DIV.get(div_u)
+            or ENDING_CTA_SINGLE_PATH_BY_LANG.get(lang, ENDING_CTA_SINGLE_PATH_BY_LANG["en"])
+        )
+    else:
+        raw_cta = (
+            cta_text_override
+            or ENDING_CTA_BY_DIV.get(div_u)
+            or ENDING_CTA_SINGLE_PATH_BY_LANG.get(lang, ENDING_CTA_SINGLE_PATH_BY_LANG["en"])
+        )
     cta_clean = raw_cta.replace("➔", "→")
 
     box_x0, box_x1 = 68, width - 68
@@ -426,6 +654,7 @@ def render_single_line_subtitle_png(
     footer_go_url: str = "",
     show_ending_cta: bool = False,
     top_live_banner: str = "",
+    share_vote_mode: bool = False,
 ) -> Path:
     """
     Renders a single-line 10~14 char (KO/JA) or 3~5 word (EN) transparent caption PNG
@@ -492,7 +721,7 @@ def render_single_line_subtitle_png(
         draw.text((tx, ty), line_text, font=font, fill=(255, 255, 255, 255), stroke_width=5, stroke_fill=(8, 12, 16, 255))
 
     if is_vert and show_ending_cta:
-        draw_safezone_ending_cta_box(draw, div, lang, width=width, height=height)
+        draw_safezone_ending_cta_box(draw, div, lang, width=width, height=height, share_vote_mode=share_vote_mode)
     elif footer_go_url and not is_vert:
         # P0-5B CJK Tofu Fix: ALWAYS use `_pick_font(lang, ...)` (NOT `"en"`) so KO/JA chapter badges render crisp with ZERO □ tofu!
         go_sz = 26
@@ -737,16 +966,54 @@ def compose_zero_ai_short(
             elapsed += 3.0
             cut_times.append(elapsed)
 
-        # Cuts 1..N (2.5s each): 0.0s immediate Real-UI segments + HTML motion chart cuts (zero static screen > 5s!)
+        # Prescription 3 (2026-12-04): Pre-render crisp 2.5s '1-Sec Save' 3-Line Comparison Card MP4
+        # Inserted at 3.5~6.0s (right after 3.5s Flow B-roll intro on SLOT_B, or Cut #2 on SLOT_A!)
+        save_card_mp4: Optional[Path] = None
+        try:
+            sc_png = wdir / "save_3line_card.png"
+            render_saveable_3line_comparison_card_png(div_u, sc_png, lang=lang, width=1080, height=1920)
+            sc_vid = wdir / "save_3line_card.mp4"
+            rsc = subprocess.run(
+                [
+                    ffmpeg, "-y", "-threads", "2",
+                    "-loop", "1", "-i", str(sc_png),
+                    "-t", "2.50", "-vf", "fps=30,format=yuv420p",
+                    "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "20",
+                    str(sc_vid),
+                ],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60,
+            )
+            if rsc.returncode == 0 and sc_vid.exists() and sc_vid.stat().st_size >= 15_000:
+                save_card_mp4 = sc_vid
+        except Exception:
+            save_card_mp4 = None
+
+        # Cuts 1..N (2.5s each): 0.0s immediate Real-UI segments + 3.5~6.0s 3-Line Save Card + HTML motion chart cuts
+        has_broll_intro = bool(seg_paths)
+        save_card_used = False
         seg_idx = 1
         ui_offsets = [0.0, 2.5, 5.0, 7.5, 1.2, 4.0, 6.5]
         while elapsed < total_dur:
             rem = total_dur - elapsed
             seg_len = min(2.5, rem) if rem > 3.2 else rem
             sp_out = wdir / f"vseg_{seg_idx:02d}.mp4"
-            # Cut #1 (0.0~2.5s) is ALWAYS real-UI! Insert clean HTML motion chart on cut #4 and final cut
-            use_chart = (seg_idx == 4) or (rem <= 4.2 and seg_idx >= 3)
-            if use_chart and motion_chart_mp4.exists():
+            # Place 2.5s 3-Line Saveable Comparison Card right at 3.5~6.0s (SLOT_B seg_idx==1) or 2.5~5.0s (SLOT_A seg_idx==2)
+            use_save_card = (
+                (not save_card_used)
+                and (save_card_mp4 is not None)
+                and ((has_broll_intro and seg_idx == 1) or ((not has_broll_intro) and seg_idx == 2))
+            )
+            # Cut #1 on SLOT_A (0.0~2.5s) is ALWAYS real-UI! Insert clean HTML motion chart on cut #4 and final cut
+            use_chart = (not use_save_card) and ((seg_idx == 4) or (rem <= 4.2 and seg_idx >= 3))
+            if use_save_card and save_card_mp4 is not None:
+                subprocess.run(
+                    [ffmpeg, "-y", "-threads", "2", "-stream_loop", "-1", "-i", str(save_card_mp4),
+                     "-t", f"{seg_len:.2f}", "-vf", "scale=1080:1920,fps=30,format=yuv420p",
+                     "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "20", str(sp_out)],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=90,
+                )
+                save_card_used = True
+            elif use_chart and motion_chart_mp4.exists():
                 subprocess.run(
                     [ffmpeg, "-y", "-threads", "2", "-stream_loop", "-1", "-i", str(motion_chart_mp4),
                      "-t", f"{seg_len:.2f}", "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,format=yuv420p",
@@ -782,17 +1049,21 @@ def compose_zero_ai_short(
         master_m4a = mix_voice_sfx_and_ducked_bgm(voice_wav, total_dur, cut_times, wdir / "master.m4a")
 
         # Render 1-line safe-zone subtitle PNGs + Safe-Zone Ending CTA Box (`Y=1100~1250`, final ~5s)
+        # Prescription 4: Final 2.5s switches cleanly to In-Video DM Share + 2-Choice Vote trigger!
         go_short = build_clean_go_link(div_u, "yt_fg" if div_u == "TOM" else "yt").replace("https://", "")
         cta_start_t = max(total_dur - 5.2, total_dur * 0.78)
+        share_vote_start_t = max(total_dur - 2.6, cta_start_t + 1.5)
         timed_pngs: List[Tuple[float, float, Path]] = []
         for ci, (t0, t1, ltxt) in enumerate(timed_cues):
             is_tail = (t1 >= cta_start_t) or (ci >= len(timed_cues) - 2)
+            is_final_share_vote = (t1 >= share_vote_start_t) or (ci == len(timed_cues) - 1)
             png_p = render_single_line_subtitle_png(
                 div_u, lang, ltxt, wdir / f"sub_{ci:03d}.png",
                 width=1080, height=1920,
                 footer_go_url=(go_short if is_tail else ""),
                 show_ending_cta=is_tail,
                 top_live_banner=top_live_banner,
+                share_vote_mode=is_final_share_vote,
             )
             timed_pngs.append((t0, t1, png_p))
         subs_list = _build_concat_subtitle_list(timed_pngs, total_dur, 1080, 1920, wdir)

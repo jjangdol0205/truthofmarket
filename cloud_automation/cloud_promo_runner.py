@@ -68,6 +68,7 @@ from promo_hard_gate import (  # noqa: E402
     build_clean_go_link,
     build_clean_social_comment,
     build_ig_caption_with_line1_cta,
+    build_seamless_loop_script,
     check_hero_lyric_sync_catalog_gate,
     check_promo_hard_gate,
     check_textbook_opening_gate,
@@ -267,11 +268,12 @@ DIV_CONFIGS: Dict[str, Dict[str, Any]] = {
         "forbidden_domains": ["truthofmarket.com", "getbreakai.com", "paradise-hero.com", "kidsfit.co.kr", "iherb.com", "amazon.com"],
         "open_loop_cta": "📏 Free 60-Second US CDC Height Percentile Check (No Email Wall, Zero Supplement Ads):",
         "topics": [
+            ("kfg_mouth_breathe_2in", "Child Wakes Up With Dry Lips? Open-Mouth Sleep Quietly Steals 2 Inches"),
+            ("kfg_parent_height_myth", "Don't Just Average Mom and Dad's Height — It Misses by 3.5 Inches"),
+            ("kfg_bone_age_6mo_shift", "Got a Wrist Bone-Age X-Ray 6 Months Ago? Why That Number Already Shifted"),
+            ("kfg_930pm_lights_out", "Why 9:30 PM vs 10:30 PM Bedtime Changes School-Age Annual Growth Inches"),
             ("kfg_2yr_after_first_period", "Most Girls Reach Final Height 2 Years After First Period (~Age 14): 1 Check Tonight"),
             ("kfg_puberty_bone_18mo", "During Puberty, Bone Age Can Jump 18 Months Inside Just 12 Calendar Months"),
-            ("kfg_bone_age_6mo_shift", "Got a Wrist Bone-Age X-Ray 6 Months Ago? Why That Number Already Shifted Today"),
-            ("kfg_wall_heel_10sec", "Parents of Kids Ages 6 to 12: Try This 10-Second Barefoot Wall Check Tonight"),
-            ("kfg_930pm_lights_out", "Why 9:30 PM vs 10:30 PM Bedtime Changes School-Age Annual Growth Inches"),
         ],
     },
     "GBA": {
@@ -318,11 +320,12 @@ DIV_CONFIGS: Dict[str, Dict[str, Any]] = {
         "forbidden_domains": ["truthofmarket.com", "kisfitglobal.com", "getbreakai.com", "paradise-hero.com", "coupang.com", "cshop.naver.com"],
         "open_loop_cta": "📏 1분 무료 질병관리청 예상키·뼈나이 시차 진단 (이메일 없이 즉시 확인 · 광고 0건):",
         "topics": [
+            ("kfk_bedroom_temp_2c", "새벽마다 이불 차고 깨는 아이, 침실 온도 2도만 낮춰도 밤사이 성장 리듬이 달라집니다"),
+            ("kfk_mouth_breathe_3cm", "아침마다 입술이 바짝 마르고 물부터 찾는 초등 아이, 밤사이 숨은 키 3cm 놓치는 신호"),
             ("kfk_desk_height_shift", "키가 안 크는 줄 알았던 초등학생, 책상 높이만 바꿨더니 벌어진 변화"),
-            ("kfk_wall_heel_10sec", "초등 3~5학년 부모님만 오늘 밤 꼭 확인하세요: 벽 뒤꿈치 10초 테스트"),
             ("kfk_bone_age_6mo_old", "6개월 전 찍은 우리 아이 뼈나이, 오늘 기준으론 이미 반년 더 늙었습니다"),
             ("kfk_8cm_early_close", "1년에 8cm 컸다고 안심했다가 성장판 일찍 닫히는 아이의 공통 신호 3가지"),
-            ("kfk_mouth_breathe_2chk", "아침마다 입술이 바짝 마르고 물부터 찾는 초등 아이, 오늘 밤 30분 뒤에 확인하세요"),
+            ("kfk_wall_heel_10sec", "초등 3~5학년 부모님만 오늘 밤 꼭 확인하세요: 벽 뒤꿈치 10초 테스트"),
         ],
     },
 }
@@ -1197,40 +1200,38 @@ _DEDUP_KNOWN_PREFIXES = (
 
 _DEDUP_ANGLE_PREFIXES: Dict[str, List[str]] = {
     "TOM": [
-        "401(k) Stress Check: ",
-        "2000-2025 Chip Math: ",
-        "Retiree Cushion View: ",
-        "Calm Market Check: ",
-        "Treasury Buffer Math: ",
-        "Drawdown History: ",
-        "Morning Bell Data: ",
-        "25-Year ETF Study: ",
-        "Sequence Risk Check: ",
-        "Retirement Shield: ",
+        "Age 60+ Math: ",
+        "Nest Egg Alert: ",
+        "Retirement Math: ",
+        "Cash Trap Check: ",
+        "Crash Survival: ",
+        "5-Year Delay: ",
+        "24-Month Rule: ",
+        "Silent Cost: ",
     ],
     "KFG": [
-        "US CDC Pace Check: ",
-        "Parent Growth View: ",
-        "Height Velocity Note: ",
-        "Family Chart Brief: ",
-        "Pediatric Prep Guide: ",
-        "6-Month Growth Check: ",
+        "Parent Mistake: ",
+        "Tonight's Check: ",
+        "Height Myth: ",
+        "Bedroom Habit: ",
+        "Growth Window: ",
+        "Before Checkup: ",
     ],
     "GBA": [
-        "新NISA25年統計：",
-        "米国半導体データ確認：",
-        "老後防衛クッション比較：",
-        "50代資産守り記録：",
-        "下落耐性チェック：",
-        "最新恐怖指数メモ：",
+        "知らないと損する：",
+        "50代からの防衛：",
+        "老後資金の盲点：",
+        "暴落時の手取り差：",
+        "10年後の目減り：",
+        "新NISAの落とし穴：",
     ],
     "KFK": [
-        "질병청 성장 체크 · ",
-        "우리 아이 키 점검 · ",
-        "뼈나이 시차 확인 · ",
-        "성장속도 핵심 비교 · ",
-        "부모 필수 성장 기록 · ",
-        "무료 예상키 체크 · ",
+        "부모 착각 1위 · ",
+        "오늘 밤 확인 · ",
+        "숨은 키 3cm · ",
+        "초등 성장 함정 · ",
+        "뼈나이 오차 주의 · ",
+        "소아과 전 필수 · ",
     ],
 }
 
@@ -2379,59 +2380,59 @@ def build_tom_daily_smh_fg_briefing_package(
         px_parts.append(f"VIX {float(vix_px):.1f}")
     top_live_banner = " · ".join(px_parts)
 
-    # 0~3s Hook (strictly historical statistics — zero trade timing signals; rotates 7 unique contrarian retiree angles!)
+    # 0~3s Hook (Prescription 2: <=15-word plain-English money/retirement loss hooks — ZERO jargon/bulletin titles!)
     angle_idx = abs(int(rot_q_seed or 0))
     if sc_val < 10.0:
         slot_a_pairs = [
             (
-                f"Idle Cash Drag: 0.01% Broker Sweep vs 24-Month SGOV Buffer (SMH {sc}) #Shorts",
-                f"Leaving retirement cash in a 0.01 percent broker sweep quietly loses purchasing power while SMH sits at {sc}. Here is what 24 months of short Treasuries changed in past crashes.",
+                "Leaving $100K in a 0.01% bank sweep quietly costs $4,000 a year #Shorts",
+                f"Leaving $100,000 in a 0.01 percent bank sweep quietly costs about $4,000 a year while chip fear sits at {sc}. Here is what 24 months of short Treasuries changed in past crashes.",
             ),
             (
-                f"Chips Down {dd} (SMH {sc}/100): How 24 Months of T-Bills Handled Past Crashes #Shorts",
-                f"Semiconductors are down {dd} from their peak with the gauge at {sc}. Here is how holding 24 months of short Treasury cash protected retirees in 2000, 2008, and 2022.",
+                "Why retirees wait 5 years to break even after a single tech drop #Shorts",
+                f"Why do retirees wait 5 full years to break even after a single {dd} tech drop? Here is how 24 months of short Treasury cash protected nest eggs in 2000, 2008, and 2022.",
             ),
             (
-                f"Why 100% Tech Took 62 Months to Recover vs 17 Months Balanced (SMH {sc}) #Shorts",
-                f"In past market crashes, 100 percent tech took 62 months to recover while SMH sits at {sc} today. Pairing healthcare XLV with short Treasuries cut historical recovery to 17 months.",
+                "Why 100% tech took 62 months to recover vs 17 months balanced #Shorts",
+                f"In past market crashes, 100 percent tech took 62 months to break even while chip stocks sit {dd} below peak today. Pairing healthcare XLV with short Treasuries cut historical recovery to 17 months.",
             ),
             (
-                f"Retiring Into a {dd} Chip Drop? SMH Gauge {sc}/100 Historical Stress Math #Shorts",
-                f"Retiring right into a {dd} chip drop triggers sequence-of-returns risk faster than most 60/40 plans expect. Here is what 25 years of public drawdown math actually shows at score {sc}.",
+                f"Taking cash during a {dd} drop can cut 9 years off your retirement #Shorts",
+                f"Pulling monthly income during a {dd} downturn triggers sequence risk faster than most 60/40 retirees expect. Here is what 25 years of public market math actually shows.",
             ),
             (
-                f"Healthcare XLV vs Chips at SMH {sc}/100 ({dd}): 25-Year Drawdown Check #Shorts",
-                f"When semiconductor fear hits {sc} out of 100, why did defensive healthcare XLV cushion retiree drawdowns across three separate bear markets since 2000?",
+                "One -50% crash turns $1M into $510K unless 24 months of cash sit ready #Shorts",
+                f"One sharp bear market can shrink a $1,000,000 nest egg to $510,000 when withdrawals keep running. See why defensive healthcare XLV and 24-month Treasury cash held up across three crashes.",
             ),
             (
-                f"Sub-10 Semiconductor Fear ({sc}/100): 2000, 2008 & 2022 Recovery Timeline #Shorts",
-                f"SMH Fear and Greed dropped below 10 to {sc}, {lbl}. Here is the exact 2000, 2008, and 2022 recovery timeline comparing solo chips against a calm two-pillar mix.",
+                "Why 60/40 retirees lost sleep in 2022 when bonds fell with stocks #Shorts",
+                f"In 2022, traditional 60/40 bond funds fell right beside stocks just when retirees needed safety. Compare 2000, 2008, and 2022 recovery timelines against a calm two-pillar buffer.",
             ),
             (
-                f"Protecting Your 401(k) at SMH {sc}/100 ({dd}): 2000-2025 Buffer Comparison #Shorts",
-                f"When 60/40 bonds fell alongside stocks in 2022, retirees needed a different safety cushion. With SMH at {sc} today, compare 25-year drawdown recovery in 60 seconds.",
+                "Do not sell stocks in a crash: how 24 months of T-Bills held up #Shorts",
+                f"Selling shares during a {dd} slump locks in permanent retirement loss. See how staging 24 months of living expenses in short Treasuries protected retirees across 25 years of data.",
             ),
         ]
         slot_b_pairs = [
             (
-                f"SMH Gauge {sc}/100 ({dd}): SMH Solo vs SMH x XLV + SGOV Crash History #Shorts",
-                f"SMH sits at {sc} out of 100 today, {dd} off its 52-week high. Compare solo semiconductors against SMH, XLV, and 24-month SGOV cash across 25 years of market shocks.",
+                "Why retirees lose 5 years of income selling stocks during a tech drop #Shorts",
+                f"Selling stocks during a {dd} slump locks in losses that take years to rebuild. Compare solo chips against healthcare XLV and 24-month short Treasury cash across 25 years of market shocks.",
             ),
             (
-                f"2000, 2008 & 2022 Chip Shocks: Why 24-Month SGOV Cash Changed Recovery (SMH {sc}) #Shorts",
-                f"Selling shares during a {dd} downturn permanently shrinks a retirement nest egg. See how 24 months of short Treasuries changed past recovery math at score {sc}.",
+                "Leaving $100K idle at 0.01% pays $10 a year while inflation eats cash #Shorts",
+                f"A 0.01 percent broker sweep pays just $10 a year on $100,000. See how 24 months of short Treasuries kept retirement liquidity working during 2000, 2008, and 2022 downturns.",
             ),
             (
-                f"62 Months vs 17 Months Recovery: SMH {sc}/100 ({dd}) Retirement Cushion Math #Shorts",
-                f"Five years waiting to break even feels endless after age 60. Look at the 62-month versus 17-month historical recovery gap with today's SMH gauge at {sc}.",
+                "62 months vs 17 months: the retirement gap most 60-year-olds miss #Shorts",
+                f"Waiting five years to break even feels endless after age 60. Look at the 62-month versus 17-month historical recovery gap while chip sentiment sits at {sc} out of 100.",
             ),
             (
-                f"How Balanced ETFs Handled Sub-10 Chip Fear ({sc}/100, {dd} Off Peak) #Shorts",
-                f"Sub-10 chip fear at {sc} makes headlines loud, yet historical data stays calm. Here is how healthcare XLV and T-Bills buffered past semiconductor slumps.",
+                "Why 70% tech felt easy at 45 and kept retirees awake at 65 #Shorts",
+                f"Holding 70 percent tech feels effortless at 45, yet a {dd} drop hits very differently at 65. Here is how healthcare XLV and T-Bills cushioned past semiconductor slumps.",
             ),
             (
-                f"Inside Today's 7-Factor SMH Score ({sc}/100, {dd}): Past Drawdown Stats #Shorts",
-                f"Seven transparent public ETF factors put today's SMH score at {sc}. Here is what past recoveries looked like for balanced retirees versus concentrated tech holders.",
+                "Your $1M retirement math changes fast when a crash hits in year one #Shorts",
+                f"A crash in year one of retirement hurts twice as hard as a crash in year twenty. Here is what 25 years of public ETF data show for balanced retirees versus all-tech holders.",
             ),
         ]
         yt_title, hook_spoken = (
@@ -2442,24 +2443,24 @@ def build_tom_daily_smh_fg_briefing_package(
     else:
         calm_pairs = [
             (
-                f"Idle Cash Drag vs Calm Cushion: SMH {sc}/100 ({lbl}, {dd}) 25-Year Check #Shorts",
-                f"Sitting in a 0.01 percent broker sweep costs retirees every month while SMH reads {sc}. Compare a calm SMH, XLV, and short Treasury mix across 25 years of public data.",
+                "Leaving $100K in a 0.01% bank sweep quietly costs $4,000 a year #Shorts",
+                f"Sitting in a 0.01 percent broker sweep quietly costs retirees about $4,000 a year on $100,000. Compare a calm healthcare XLV and short Treasury buffer across 25 years of public data.",
             ),
             (
-                f"7-Factor Chip Gauge at {sc}/100 ({dd}): How Balanced Mixes Handled Past Swings #Shorts",
-                f"Today's 7-factor SMH gauge reads {sc}, {dd} from peak. See how pairing defensive healthcare XLV with short Treasuries smoothed past semiconductor swings.",
+                "Why retirees wait 5 years to break even after a single tech drop #Shorts",
+                f"Even in calm markets, one sudden tech drop took 62 months to recover in past cycles. See how pairing defensive healthcare XLV with short Treasuries smoothed retirement swings.",
             ),
             (
-                f"SMH vs Healthcare XLV at Gauge {sc}/100 ({lbl}): 25-Year Recovery Math #Shorts",
-                f"Why did retirees who split growth chips with defensive healthcare sleep easier in 2008 and 2022? Check today's live score of {sc} against 25-year history.",
+                "Why 100% tech took 62 months to recover vs 17 months balanced #Shorts",
+                f"Why did retirees who paired growth chips with defensive healthcare sleep easier in 2008 and 2022? Check today's score of {sc} against 25 years of recovery math.",
             ),
             (
-                f"Retirement Cushion Check (SMH {sc}/100, {dd}): 2000-2025 Volatility Study #Shorts",
-                f"Traditional 60/40 dropped together in 2022. With today's SMH gauge at {sc}, compare how 24 months of short Treasury cash cushioned past drawdowns.",
+                "Why 60/40 retirees lost sleep in 2022 when bonds fell with stocks #Shorts",
+                f"Traditional 60/40 dropped together in 2022. Compare how 24 months of short Treasury cash cushioned past drawdowns across 2000 to 2025.",
             ),
             (
-                f"Beyond Daily Chip Headlines: SMH {sc}/100 ({lbl}) vs 24-Month T-Bill Buffer #Shorts",
-                f"You do not need to watch 40 tickers a day after 60. Today's 10-second SMH gauge stands at {sc}, showing how a two-pillar mix held up since 2000.",
+                "You do not need 40 stocks after 60: the calm 2-pillar cushion math #Shorts",
+                f"You do not need to watch 40 tickers a day after 60. See how a simple two-pillar growth and healthcare mix plus 24-month Treasury reserves held up since 2000.",
             ),
         ]
         yt_title, hook_spoken = calm_pairs[angle_idx % len(calm_pairs)]
@@ -2484,11 +2485,16 @@ def build_tom_daily_smh_fg_briefing_package(
     ]
     history_sentence = history_pool[angle_idx % len(history_pool)]
     ending_spoken = (
-        "Check today's live 0 to 100 score free. "
-        "Tap our round channel profile below, then tap the top blue link."
+        "Check today's free 60-second stress test via our top profile link. "
+        "Send this to your spouse — 24 months of cash or 100 percent stocks? "
+        "And that is the exact reason why..."
     )
 
-    spoken_script = f"{hook_spoken} {close_sentence} {rot_sentence} {history_sentence} {ending_spoken}".strip()
+    spoken_script = build_seamless_loop_script(
+        "TOM",
+        f"{hook_spoken} {close_sentence} {rot_sentence} {history_sentence} {ending_spoken}".strip(),
+        lang="en",
+    )
     fg_url = build_ab_go_link("TOM", "yt_fg", "slot_a_realui")
     yt_url = build_ab_go_link("TOM", "yt", "slot_a_realui")
     sample_url = build_clean_go_link("TOM", "yt_sample")
@@ -2582,33 +2588,33 @@ def apply_live_smh_fg_timeliness_hook(
         lbl = smh_fg["label_en"]
         en_titles = {
             "loss": (
-                f"SMH Fear & Greed Hits {sc} ({dd}): Can Your 401(k) Cushion Hold?"
+                "Leaving $100K in a 0.01% bank sweep quietly costs $4,000 a year"
                 if not is_b else
-                f"Chips Down {dd} (Gauge {sc}/100): Retirement Sequence Risk Explained"
+                f"Taking cash during a {dd} drop can cut 9 years off retirement"
             ),
             "curiosity": (
-                f"SMH Gauge at {sc} ({lbl}) — Why Healthcare (XLV) Moves Differently"
+                "Why retirees wait 5 years to break even after a single tech drop"
                 if not is_b else
-                f"Why SMH Fear Index Reads {sc}/100 ({dd} Off Peak) Today"
+                "Why 100% tech took 62 months to recover vs 17 months balanced"
             ),
             "self": (
-                f"Age 55+ Watching Chips Down {dd}? SMH Gauge {sc} Stress-Test Math"
+                f"Age 55+ watching stocks drop {dd}? Check your 24-month cash cushion"
                 if not is_b else
-                f"Near Retirement With SMH at {sc}/100 ({dd})? Check Historical Math"
+                "One -50% crash turns $1M into $510K unless 24 months of cash sit ready"
             ),
             "pattern": (
-                f"SMH Fear Index {sc} ({dd}): Why 60/40 Still Feels Heavy in Chip Drops"
+                "Why 60/40 retirees lost sleep in 2022 when bonds fell with stocks"
                 if not is_b else
-                f"Beyond Tech Headlines: SMH {sc}/100 ({lbl}) vs 25-Year Balance Data"
+                "Do not sell stocks in a crash: how 24 months of T-Bills held up"
             ),
             "proof": (
-                f"SMH Fear & Greed {sc}/100 ({dd} Off High): 2000–2025 Drawdown Math"
+                "62 months vs 17 months: the crash recovery gap most retirees miss"
                 if not is_b else
-                f"Live Data: SMH Index {sc} ({lbl}, {dd}) vs SMH + XLV History"
+                "Your $1M retirement math changes fast when a drop hits in year one"
             ),
         }
         new_title = en_titles.get(ht, en_titles["proof"])[:95]
-        lead_line = f"Today's SMH Fear and Greed Index reads {sc} out of 100 ({lbl}), {dd} below its 52-week high."
+        lead_line = f"Leaving $100,000 in a 0.01 percent bank sweep quietly costs $4,000 a year while semiconductor fear sits at {sc} ({dd} off peak)."
         new_body = f"{lead_line} {slide_body}"
         fg_link = build_clean_go_link("TOM", "yt_fg")
         rot_note = f" | 20d SMH vs XLV gap: {rot}" if rot else ""
@@ -2622,33 +2628,33 @@ def apply_live_smh_fg_timeliness_hook(
         lbl_ja = smh_fg["label_ja"]
         ja_titles = {
             "loss": (
-                f"米国半導体・恐怖指数{sc}（高値比{dd}）｜新NISA老後資金を守る統計"
+                "知らないと20万円損する、新NISA高配当の落とし穴"
                 if not is_b else
-                f"半導体{dd}下落（指数{sc}点）｜50代からの取り崩し防御チェック"
+                "銀行に2,000万円置いたまま10年経つと400万円消える計算"
             ),
             "curiosity": (
-                f"半導体指数{sc}点「{lbl_ja}」の今、医療株XLVとの差はなぜ開く？"
+                "新NISA1,800万円に米国ETFを入れると600万円入らない仕組み"
                 if not is_b else
-                f"米国半導体・恐怖指数が{sc}点（{dd}）まで冷え込んだ7指標の中身"
+                "暴落の年に取り崩すと老後資金が半分に？25年データの答え"
             ),
             "self": (
-                f"50代・60代の新NISA｜半導体{dd}局面（指数{sc}）で確認したい25年統計"
+                "50代・60代の新NISA、半導体34%下落で老後資金を5年止めない守り方"
                 if not is_b else
-                f"老後資金を守る新NISA｜SMH指数{sc}点（{lbl_ja}）の過去データ比較"
+                "新NISAで360万円を一括投資して後悔する50代の共通点"
             ),
             "pattern": (
-                f"半導体・恐怖指数{sc}（{dd}）｜一括集中より大切な防御クッション設計"
+                "1,000万円を定期預金に置く前に知るべき個人向け国債との差"
                 if not is_b else
-                f"半導体急落{dd}（指数{sc}点）でも慌てないSMH×XLV25年バランス統計"
+                "株安と円高が同時に来た年、老後資金を守る24ヶ月現金ルール"
             ),
             "proof": (
-                f"【最新統計】SMH恐怖指数{sc}/100（52週高値比{dd}）2000-2025検証"
+                "米国ハイテク単独は回復62ヶ月、防御配分なら17ヶ月だった25年統計"
                 if not is_b else
-                f"最新データ：半導体恐怖指数{sc}点（{lbl_ja}・{dd}）と防御配分の歴史"
+                "銀行窓口の退職金定期にサインする前に確認したい10年後の手取り差"
             ),
         }
         new_title = ja_titles.get(ht, ja_titles["proof"])[:95]
-        lead_line = f"最新の米国半導体・恐怖と強欲指数は100点中{sc}点（{lbl_ja}）、52週高値から{dd}の水準です。"
+        lead_line = f"銀行に2,000万円置いたまま10年経つと約400万円分の価値が静かに目減りします。今、米国半導体は高値から{dd}（指数{sc}点）の水準です。"
         new_body = f"{lead_line} {slide_body}"
         fg_link = build_clean_go_link("GBA", "yt_fg")
         rot_note = f"｜20日SMH対XLV差 {rot}" if rot else ""
@@ -2693,17 +2699,17 @@ def build_natural_spoken_hook(
 
     if div_u == "GBA":
         # `apply_live_smh_fg_timeliness_hook` ALREADY prepends the natural live spoken lead to `slide_body`!
-        if body.startswith("最新の米国半導体"):
+        if body.startswith(("銀行に2,000万円", "知らないと", "最新の米国半導体")):
             parts = [body, q]
         elif smh_fg_meta and smh_fg_meta.get("smh_fg_score") is not None:
             sc_s = f"{float(smh_fg_meta['smh_fg_score']):.1f}".rstrip("0").rstrip(".")
             dd_s = str(smh_fg_meta.get("smh_fg_dd52w") or "-35%")
-            hook = f"最新の米国半導体・恐怖と強欲指数は100点中{sc_s}点、52週高値から{dd_s}の水準です。"
+            hook = f"銀行に2,000万円置いたまま10年経つと約400万円分が目減りします。今、米国半導体は高値から{dd_s}（指数{sc_s}点）の水準です。"
             parts = [hook, body, q]
         else:
             hook = f"{clean_t}。" if clean_t and clean_t[:12] not in body else ""
             parts = [hook, body, q]
-        return " ".join(p for p in parts if p).strip()
+        return build_seamless_loop_script("GBA", " ".join(p for p in parts if p).strip(), lang="ja")
 
     if div_u == "KFK":
         # Avoid reading bracketed/piped YT title or duplicating slide_body's opening hook
@@ -2712,7 +2718,7 @@ def build_natural_spoken_hook(
             parts = [body, q]
         else:
             parts = [f"{norm_t}." if norm_t and not re.search(r"[.?!]$", norm_t) else norm_t, body, q]
-        return " ".join(p for p in parts if p).strip()
+        return build_seamless_loop_script("KFK", " ".join(p for p in parts if p).strip(), lang="ko")
 
     # KFG (English) & fallback: Matrix `slide_body` already opens with a human conversational hook
     if body and (not clean_t or clean_t[:14].lower() in body.lower() or len(body) >= 55):
@@ -2720,7 +2726,7 @@ def build_natural_spoken_hook(
     else:
         hook_en = f"{clean_t}." if clean_t and not re.search(r"[.?!]$", clean_t) else clean_t
         parts = [hook_en, body, q]
-    return " ".join(p for p in parts if p).strip()
+    return build_seamless_loop_script(div_u, " ".join(p for p in parts if p).strip(), lang="en")
 
 
 def load_topic_hook_weights() -> Dict[str, Any]:
