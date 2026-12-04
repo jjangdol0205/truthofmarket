@@ -142,8 +142,22 @@
       "link": "https://getbreakai.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-05T04:18:12.579819+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#FinSky",
+      "date": "2026-12-05",
+      "topic_id": "TOM_DEC_TAXLOS_BALANCE",
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n3uqpzy55h2l",
+      "reply_uri": "",
+      "link": "https://truthofmarket.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-05T06:36:41.880408+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-05 04:18:12 KST"
+  "updated_at_kst": "2026-12-05 06:36:41 KST"
 }
