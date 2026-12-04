@@ -123,11 +123,11 @@ ENDING_CTA_SINGLE_PATH_BY_LANG: Dict[str, str] = {
 }
 
 ENDING_CTA_RELATED_1TAP_BY_DIV: Dict[str, str] = {
-    "TOM": "Tap Related Video below → Free 60s retirement crash check (truthofmarket.com/go/yt)",
-    "KFG": "Tap Related Video below → Free 60s US CDC height check (kisfitglobal.com/go/yt)",
-    "GBA": "下の関連動画を1回タップ → 無料60秒・新NISA老後耐性診断 (getbreakai.com/go/yt)",
+    "TOM": "Tap Related Video below → No-password 60s 2000-2025 crash check + free 2p PDF (truthofmarket.com/go/yt)",
+    "KFG": "Tap Related Video below → No-password 60s US CDC height check + free 2p PDF (kisfitglobal.com/go/yt)",
+    "GBA": "下の関連動画を1回タップ → パスワード不要・30秒新NISA25年統計＋無料2p見本PDF (getbreakai.com/go/yt)",
     "HERO": "아래 관련 동영상 1번 터치 → 자식·친구에게 카톡으로 보내는 오늘의 큰글씨 안부카드 무료 받기 (paradise-hero.com)",
-    "KFK": "아래 관련 동영상 1번 터치 → 광고 없는 1분 무료 예상키 진단 (kidsfit.co.kr/go/yt)",
+    "KFK": "아래 관련 동영상 1번 터치 → 비밀번호 없이 1분 예상키 + 소아과 질문 2p 샘플 무료 받기 (kidsfit.co.kr/go/yt)",
 }
 
 ENDING_CTA_BY_DIV: Dict[str, str] = dict(ENDING_CTA_RELATED_1TAP_BY_DIV)
@@ -1309,15 +1309,15 @@ def build_ig_caption_with_line1_cta(
     checklist_block = "\n".join(checklist_items)
 
     if div_u == "KFK":
-        final_cta = f"@kids_fit1 프로필 링크 → 무료 60초 진단 ({short_link})"
+        final_cta = f"@kids_fit1 프로필 링크 → 비밀번호 없이 1분 예상키 + 소아과 질문 2p 무료 받기 ({short_link})"
     elif div_u == "HERO":
-        final_cta = f"@paradise_hero1 프로필 링크 → 무료 60초 큰글씨 꽃카드·백운호 라디오 ({short_link})"
+        final_cta = f"@paradise_hero1 프로필 링크 → 가입 없이 큰글씨 아침 꽃카드·백운호 6곡 무료 받기 ({short_link})"
     elif div_u == "GBA":
-        final_cta = f"@getbreakai プロフィールリンク → 無料60秒診断（{short_link}）"
+        final_cta = f"@getbreakai プロフィールリンク → パスワード不要・30秒新NISA統計＋無料2p見本PDF（{short_link}）"
     elif div_u == "TOM":
-        final_cta = f"@truthofmarket profile link → Free 60s retirement check ({short_link})"
+        final_cta = f"@truthofmarket profile link → No-password 60s crash check + free 2p sample PDF ({short_link})"
     else:  # KFG
-        final_cta = f"@kisfitglobal profile link → Free 60s US CDC height check ({short_link})"
+        final_cta = f"@kisfitglobal profile link → No-password 60s US CDC check + free 2p parent PDF ({short_link})"
 
     parts = [line1, checklist_block]
     body_s = str(slide_body or "").strip()
