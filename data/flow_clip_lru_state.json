@@ -20,7 +20,16 @@
         "KFG_AB01_LOSS_A": 1
       },
       "last_episode_key": "KFG_2026-12-05_SLOT_B_KFG_S1_SELF"
+    },
+    "GBA_BROLL": {
+      "recent_queue": [
+        "GBA_AB01_LOSS_A"
+      ],
+      "use_counts": {
+        "GBA_AB01_LOSS_A": 1
+      },
+      "last_episode_key": "GBA_2026-12-05_SLOT_B_GBA_S2_SELF"
     }
   },
-  "updated_at_kst": "2026-12-05 04:48:35 KST"
+  "updated_at_kst": "2026-12-05 05:52:10 KST"
 }
