@@ -872,6 +872,122 @@ def synthesize_edge_tts_mp3(text: str, voice_id: str, out_mp3: Path, rate: str =
 
 HERO_R2_CATALOG_KEY = "brand_kits_20261123/hero_vocals/baek_woonho_6songs_mv_catalog.json"
 
+# Standing Directive #49 (STEP 4): Baek Woon-ho 3-Step Flywheel Constants
+# (Chorus 15~30s Giant-Lyric Short -> 3-Min Full MV -> Friday 18:00 15-Min Radio & Official Radio Room `/go/yt`, `/go/ig`)
+# Confirmed #46/#49 Rule: Regular 15-min longform radio is FRIDAY 18:00 KST 1x/week ONLY (ZERO Tuesday longform expansion!)
+HERO_CHORUS_MIN_SEC = 15.0
+HERO_CHORUS_MAX_SEC = 30.0
+HERO_LYRIC_FONT_MAIN_PX = 76
+HERO_LYRIC_FONT_SUB_PX = 70
+HERO_LONGFORM_RADIO_SCHEDULE_LABEL = "매주 금요일 저녁 6시 정규 15분 사연 라디오"
+HERO_LONGFORM_MV_BY_SONG: Dict[str, str] = {
+    "mothers_spring": "https://www.youtube.com/watch?v=pWAPQDb-KRE",
+    "01_mothers_spring": "https://www.youtube.com/watch?v=pWAPQDb-KRE",
+    "baek_woon_ho_yeonga": "https://www.youtube.com/watch?v=pWAPQDb-KRE",
+    "blooming_camellia": "https://www.youtube.com/watch?v=pWAPQDb-KRE",
+    "harbor_light": "https://www.youtube.com/watch?v=DI1YG_yeWYs",
+    "03_harbor_light": "https://www.youtube.com/watch?v=DI1YG_yeWYs",
+    "hometown_first_train": "https://www.youtube.com/watch?v=DI1YG_yeWYs",
+    "golden_sunset_of_life": "https://www.youtube.com/watch?v=DI1YG_yeWYs",
+}
+HERO_RADIO_EP_BY_SONG: Dict[str, Tuple[str, str]] = {
+    "mothers_spring": ("1화", "https://www.youtube.com/watch?v=QRMLZZzhtnE"),
+    "01_mothers_spring": ("1화", "https://www.youtube.com/watch?v=QRMLZZzhtnE"),
+    "baek_woon_ho_yeonga": ("1화", "https://www.youtube.com/watch?v=QRMLZZzhtnE"),
+    "blooming_camellia": ("1화", "https://www.youtube.com/watch?v=QRMLZZzhtnE"),
+    "harbor_light": ("2화", "https://www.youtube.com/watch?v=ST1k-nKO2L4"),
+    "03_harbor_light": ("2화", "https://www.youtube.com/watch?v=ST1k-nKO2L4"),
+    "hometown_first_train": ("2화", "https://www.youtube.com/watch?v=ST1k-nKO2L4"),
+    "golden_sunset_of_life": ("2화", "https://www.youtube.com/watch?v=ST1k-nKO2L4"),
+}
+
+
+def order_hero_song_slices_chorus_first(songs_list: List[Dict[str, Any]], rot_idx: int) -> List[Tuple[Dict[str, Any], Dict[str, Any]]]:
+    """
+    Standing Directive #49 (STEP 4): Always front-load emotional CHORUS slices (`chorus1`, `chorus2`,
+    highest vocal ratio) BEFORE `verse1` across all 6 Baek Woon-ho songs so weekday Shorts stay focused
+    on proven 15~30s chorus hooks (falling back to `verse1` only if all 12 chorus pairs are in 21d cooldown).
+    """
+    chorus_pairs: List[Tuple[Dict[str, Any], Dict[str, Any]]] = []
+    fallback_pairs: List[Tuple[Dict[str, Any], Dict[str, Any]]] = []
+    n_songs = max(1, len(songs_list))
+    for s_i in range(len(songs_list)):
+        s_obj = songs_list[(rot_idx + s_i) % n_songs]
+        s_slices = list(s_obj.get("slices") or [])
+        choruses = [
+            sl for sl in s_slices
+            if str(sl.get("slice_id") or "").lower().startswith("chorus")
+            or any(k in str(sl.get("label") or "") for k in ("후렴", "클라이맥스"))
+        ]
+        others = [sl for sl in s_slices if sl not in choruses]
+        # Sort choruses by highest Demucs vocal clarity first, then rotate stably by rot_idx
+        choruses.sort(key=lambda x: float(x.get("min_cue_vocal_ratio") or 0.0), reverse=True)
+        if choruses:
+            shift = (rot_idx // n_songs) % len(choruses)
+            choruses = choruses[shift:] + choruses[:shift]
+        for sl_obj in choruses:
+            chorus_pairs.append((s_obj, sl_obj))
+        for sl_obj in others:
+            fallback_pairs.append((s_obj, sl_obj))
+    return chorus_pairs + fallback_pairs
+
+
+def build_hero_3step_flywheel_copy(
+    song: Dict[str, Any],
+    sl: Dict[str, Any],
+    opener_chosen: str,
+    either_or_q: str,
+    utm_yt: str,
+    utm_ig: str,
+    disclosure_footer: str = "",
+) -> Dict[str, str]:
+    """
+    Standing Directive #49 (STEP 4) 3-Step Baek Woon-ho Flywheel Metadata Builder:
+      1) Emotional 15~30s Chorus Short with giant karaoke lyrics (weekday feeder)
+      2) 3-Minute Full MV (`matched_mv_url`)
+      3) Friday 18:00 15-Minute Regular Story Radio (`matched_radio_url`, ZERO Tuesday expansion)
+         + Official Free Radio Room (`/go/yt`, `/go/ig`) & Kakao Big-Font Greeting Card.
+    """
+    s_id = str(song.get("song_id") or "").strip()
+    s_title = str(song.get("title") or "어머니의 봄날").strip()
+    sl_label = str(sl.get("label") or "하이라이트 후렴 무대").strip()
+    matched_mv_url = HERO_LONGFORM_MV_BY_SONG.get(s_id, "https://www.youtube.com/watch?v=pWAPQDb-KRE")
+    ep_label, matched_radio_url = HERO_RADIO_EP_BY_SONG.get(
+        s_id, ("1화", FLAGSHIP_16X9_GUIDE_BY_DIV["HERO"]["url"])
+    )
+    ep1_url = FLAGSHIP_16X9_GUIDE_BY_DIV["HERO"]["url"]
+    radio_line = (
+        f"{HERO_LONGFORM_RADIO_SCHEDULE_LABEL} ({ep_label}): {matched_radio_url}"
+        if matched_radio_url == ep1_url
+        else f"{HERO_LONGFORM_RADIO_SCHEDULE_LABEL} ({ep_label}): {matched_radio_url} | 1화: {ep1_url}"
+    )
+    slide_body = (
+        f"{opener_chosen}. AI 가상 트로트 가수 백운호 〈{s_title}〉 ({sl_label} · 왕글씨 가사). "
+        f"3분 완곡 무대와 {HERO_LONGFORM_RADIO_SCHEDULE_LABEL}, 무료 라디오방에서 바로 이어 들으세요. "
+        f"{HERO_CUT4_KAKAO_CARD_FULL}"
+    )
+    pinned_comment = (
+        f"① 백운호 6곡 공식 무료 라디오방 & 큰글씨 안부카드: {utm_yt}\n"
+        f"② 〈{s_title}〉 3분 완곡 MV 바로 보기: {matched_mv_url}\n"
+        f"③ {radio_line}\n\n"
+        f"{either_or_q}"
+    )
+    desc = (
+        f"{HERO_CUT4_KAKAO_CARD_FULL}: {utm_yt}\n"
+        f"3분 완곡 MV: {matched_mv_url}\n"
+        f"{radio_line}\n"
+        f"공식 라디오방 (인스타 @paradise_hero1): {utm_ig}\n\n"
+        f"{opener_chosen} — 백운호 〈{s_title}〉\n\n{slide_body}\n\n{pinned_comment}{disclosure_footer}"
+    )
+    return {
+        "matched_mv_url": matched_mv_url,
+        "matched_radio_url": matched_radio_url,
+        "radio_ep_label": ep_label,
+        "slide_body": slide_body,
+        "pinned_comment": pinned_comment,
+        "desc": desc,
+    }
+
 
 def load_hero_trot_mv_catalog() -> Optional[Dict[str, Any]]:
     cat: Optional[Dict[str, Any]] = None
@@ -930,11 +1046,12 @@ def render_hero_trot_music_short_mp4(
         except Exception:
             return None, 0.0
 
-    raw_dur = float(sl.get("duration_sec", 34.0))
+    raw_dur = float(sl.get("duration_sec", 30.0))
     start_s = float(sl.get("start_sec", 41.0))
     raw_cues = [(float(a), float(b), str(c), str(d)) for a, b, c, d in (sl.get("cues") or [])]
     voc_end_raw = float(sl.get("vocal_end_rel_sec") or 26.0)
-    sing_dur = round(min(26.5, max(20.0, min(raw_dur - 5.5, voc_end_raw))), 2)
+    # Standing Directive #49 STEP 4: Clamp emotional chorus singing cleanly inside 15~30s (`HERO_CHORUS_MIN_SEC..26.5s`)
+    sing_dur = round(min(26.5, max(HERO_CHORUS_MIN_SEC, min(raw_dur - 5.5, voc_end_raw, HERO_CHORUS_MAX_SEC))), 2)
     cues: List[Tuple[float, float, str, str]] = []
     for t0, t1, l1, l2 in raw_cues:
         if t0 >= sing_dur - 0.4:
@@ -1021,8 +1138,8 @@ def render_hero_trot_music_short_mp4(
     filter_parts = [bg_scale]
     last_v = "bg0"
     f_pill = _pick_cjk_font(34)
-    f_l1 = _pick_cjk_font(64)
-    f_l2 = _pick_cjk_font(60)
+    f_l1 = _pick_cjk_font(HERO_LYRIC_FONT_MAIN_PX)
+    f_l2 = _pick_cjk_font(HERO_LYRIC_FONT_SUB_PX)
 
     for idx, (t0, t1, l1, l2) in enumerate(cues):
         is_last = idx == (len(cues) - 1)
@@ -1038,12 +1155,16 @@ def render_hero_trot_music_short_mp4(
         dr.rounded_rectangle([px, 72, px + pw, 72 + ph], radius=ph // 2, fill=(10, 38, 30, 205), outline=(212, 175, 55, 240), width=3)
         dr.text((px + 20, 81), pill, font=f_pill, fill=(255, 242, 195, 255))
 
-        for line_txt, fnt, yy, col in [
-            (l1, f_l1, 1325, (255, 226, 118, 255)),
-            (l2, f_l2, 1418, (255, 255, 255, 255)),
+        for line_txt, base_sz, yy, col in [
+            (l1, HERO_LYRIC_FONT_MAIN_PX, 1310, (255, 226, 118, 255)),
+            (l2, HERO_LYRIC_FONT_SUB_PX, 1412, (255, 255, 255, 255)),
         ]:
             if line_txt:
+                fnt = f_l1 if base_sz == HERO_LYRIC_FONT_MAIN_PX else f_l2
                 bb = dr.textbbox((0, 0), line_txt, font=fnt, stroke_width=8)
+                if (bb[2] - bb[0]) > 1020:
+                    fnt = _pick_cjk_font(max(52, int(base_sz * 980 / max(1, bb[2] - bb[0]))))
+                    bb = dr.textbbox((0, 0), line_txt, font=fnt, stroke_width=8)
                 xx = max(24, (1080 - (bb[2] - bb[0])) // 2)
                 dr.text((xx, yy), line_txt, font=fnt, fill=col, stroke_width=8, stroke_fill=(8, 16, 14, 255))
         if is_last:
@@ -1956,7 +2077,7 @@ def _pick_cover_metric_badge(
         return pool[idx % len(pool)]
     pool = [
         "백운호 6곡 무료 라디오",
-        "화·금 저녁 사연 무대",
+        "금요일 저녁 6시 사연 라디오",
         "아침 안부 꽃카드 무료",
         "AI 가상가수 백운호",
     ]
@@ -3359,13 +3480,8 @@ def main() -> int:
                 songs_list = hero_cat["songs"]
                 rot_idx = doy * 2 + (1 if slot_id == "SLOT_B" else 0)
                 hero_cands: List[Dict[str, Any]] = []
-                total_pairs = []
-                for s_i in range(len(songs_list)):
-                    s_obj = songs_list[(rot_idx + s_i) % len(songs_list)]
-                    s_slices = s_obj.get("slices") or []
-                    for sl_j in range(len(s_slices)):
-                        sl_obj = s_slices[((rot_idx // max(1, len(songs_list))) + sl_j) % len(s_slices)]
-                        total_pairs.append((s_obj, sl_obj))
+                # Standing Directive #49 STEP 4: Emotional chorus (15~30s) ALWAYS prioritized ahead of verse1
+                total_pairs = order_hero_song_slices_chorus_first(songs_list, rot_idx)
                 for p_idx, (s_obj, sl_obj) in enumerate(total_pairs):
                     opener_line = HERO_EMOTIONAL_ONE_LINE_OPENERS[(rot_idx + p_idx) % len(HERO_EMOTIONAL_ONE_LINE_OPENERS)]
                     s_id = str(s_obj.get("song_id") or "")
@@ -3403,30 +3519,21 @@ def main() -> int:
                 tid = str(chosen_hero["topic_id"])
                 title = str(chosen_hero["title"])
                 opener_chosen = str(chosen_hero["_opener"])
-                slide_body = (
-                    f"{opener_chosen}. AI 가상 트로트 가수 백운호 〈{hero_mv_song['title']}〉 ({hero_mv_slice['label']}). "
-                    f"{HERO_CUT4_KAKAO_CARD_FULL}"
-                )
                 either_or_q = pick_rotating_comment_question("HERO", rot_idx)
                 utm_yt = build_ab_go_link("HERO", "yt", ab_track)
                 utm_ig = build_ab_go_link("HERO", "ig", ab_track)
-                hero_longform_by_song = {
-                    "01_mothers_spring": "https://www.youtube.com/watch?v=pWAPQDb-KRE",
-                    "03_harbor_light": "https://www.youtube.com/watch?v=DI1YG_yeWYs",
-                }
-                matched_mv_url = hero_longform_by_song.get(str(hero_mv_song.get("song_id") or ""), "https://www.youtube.com/watch?v=pWAPQDb-KRE")
-                radio_ep1_url = FLAGSHIP_16X9_GUIDE_BY_DIV["HERO"]["url"]
-                pinned_comment = (
-                    f"{HERO_CUT4_KAKAO_CARD_FULL}\n"
-                    f"백운호 6곡 무료 라디오 & 큰글씨 안부카드: {utm_yt}\n"
-                    f"3분 완곡 무대: {matched_mv_url} | 15분 1화 라디오: {radio_ep1_url}\n\n"
-                    f"{either_or_q}"
+                hero_copy = build_hero_3step_flywheel_copy(
+                    song=hero_mv_song,
+                    sl=hero_mv_slice,
+                    opener_chosen=opener_chosen,
+                    either_or_q=either_or_q,
+                    utm_yt=utm_yt,
+                    utm_ig=utm_ig,
+                    disclosure_footer=disclosure_footer,
                 )
-                desc = (
-                    f"{HERO_CUT4_KAKAO_CARD_FULL}: {utm_yt}\n"
-                    f"3분 완곡 공식 무대: {matched_mv_url} | 15분 사연 라디오 1화: {radio_ep1_url}\n\n"
-                    f"{title}\n\n{slide_body}\n\n{pinned_comment}{disclosure_footer}"
-                )
+                slide_body = hero_copy["slide_body"]
+                pinned_comment = hero_copy["pinned_comment"]
+                desc = hero_copy["desc"]
                 cues_srt = []
                 _srt_sym_re = re.compile(r"[\U0001F300-\U0001FAFF\U00002600-\U000027BF]")
                 for ci, (a, b, l1, l2) in enumerate(hero_mv_slice.get("cues") or [], start=1):

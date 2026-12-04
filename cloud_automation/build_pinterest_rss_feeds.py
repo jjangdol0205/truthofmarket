@@ -44,6 +44,7 @@ ROOT = _detect_default_root()
 CATALOG_PATH = ROOT / "data" / "pinterest_rss_catalog.json"
 
 PIN_W, PIN_H = 1000, 1500
+MAX_DAILY_PINS_PER_DIV = 5  # Standing Directive #49 STEP 1: Hard daily ceiling (3~5 pins/day cap; CLI default 1)
 
 # Cream Editorial Palette (WCAG AAA contrast >= 7:1 on body text)
 BG_CREAM = (250, 247, 242)        # #FAF7F2
@@ -1098,10 +1099,20 @@ def append_daily_items(catalog: Dict[str, List[Dict[str, Any]]], div_arg: str, c
     divs = list(ALL_DIVS) if div_arg == "ALL" else [div_arg]
     now_utc = datetime.now(timezone.utc).replace(second=0, microsecond=0)
     date_tag = now_utc.strftime("%Y%m%d")
+    req_count = max(1, min(MAX_DAILY_PINS_PER_DIV, int(count)))
     for div in divs:
         pool = DAILY_POOL[div]
         existing_guids = {it.get("guid") for it in catalog[div]}
-        for n in range(1, count + 1):
+        today_prefix = f"{div.lower()}-pin-{date_tag}-"
+        today_existing = sum(1 for it in catalog[div] if str(it.get("id") or "").startswith(today_prefix))
+        remaining = max(0, MAX_DAILY_PINS_PER_DIV - today_existing)
+        if remaining <= 0:
+            print(f"[DAILY-CAP-REACHED] {div} already has {today_existing}/{MAX_DAILY_PINS_PER_DIV} pins for {date_tag}")
+            continue
+        added = 0
+        for n in range(1, MAX_DAILY_PINS_PER_DIV + 1):
+            if added >= min(req_count, remaining):
+                break
             pick = dict(pool[(len(catalog[div]) + n - 1) % len(pool)])
             item_id = f"{div.lower()}-pin-{date_tag}-{n:02d}"
             guid = f"{item_id}-v1"
@@ -1112,11 +1123,13 @@ def append_daily_items(catalog: Dict[str, List[Dict[str, Any]]], div_arg: str, c
             pick["filename"] = f"{item_id}.png"
             slug_base = pick.pop("slug_base")
             # HQ Directive #46 (P0-4): Unique `pin-<slug>-<date>` across ALL 3 divs (supported by 3사업부/functions/go/[slug].js:39)
-            pick["slug"] = f"{slug_base}-{date_tag}"[:32]
+            slug_suffix = f"-{date_tag}" if n == 1 else f"-{date_tag}-{n}"
+            pick["slug"] = f"{slug_base}{slug_suffix}"[:32]
             pick["guid"] = guid
             pick["pub_iso"] = (now_utc - timedelta(minutes=5 * n)).isoformat()
             catalog[div].insert(0, pick)
             existing_guids.add(guid)
+            added += 1
             print(f"[APPEND-DAILY] {div} -> {pick['filename']} (/go/{pick['slug']})")
         # Keep rolling window <= 50 items per Pinterest RSS recommendation
         catalog[div] = catalog[div][:50]
