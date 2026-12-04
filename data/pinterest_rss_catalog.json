@@ -26,6 +26,39 @@
       "cta_text": "Try Free US CDC Percentile Calculator",
       "rss_title": "How to Measure Your Child's Standing Height Accurately at Home",
       "rss_description": "Avoid common half-inch home measurement mistakes with four simple steps: morning barefoot wall alignment, flat-floor positioning, horizontal book leveling, and 30-to-90 day US CDC curve logging. Educational parent reference only; not medical advice or diagnosis.",
+      "id": "kfg-pin-20261204-02",
+      "div": "KFG",
+      "filename": "kfg-pin-20261204-02.png",
+      "slug": "pin-morning-measure-20261204-2",
+      "guid": "kfg-pin-20261204-02-v1",
+      "pub_iso": "2026-12-04T19:08:00+00:00"
+    },
+    {
+      "eyebrow": "Accurate Home Tracking",
+      "headline": "How to Measure Standing Height at Home Without 1/2-Inch Errors",
+      "subtitle": "Small posture and time-of-day shifts can hide two full months of real childhood height progress.",
+      "layout": "checklist",
+      "items": [
+        {
+          "title": "1. Always Measure Within 30 Minutes of Waking",
+          "detail": "Spinal discs compress up to 0.4-0.6 inches by late afternoon."
+        },
+        {
+          "title": "2. Barefoot on Hard Flat Flooring",
+          "detail": "Skip thick rugs or baseboards; align heels, calves, shoulders, and back of head."
+        },
+        {
+          "title": "3. Use a Flat Book Held Perfectly Horizontal",
+          "detail": "Keep eyes looking straight ahead (Frankfort horizontal plane) while marking lightly."
+        },
+        {
+          "title": "4. Log Every 30-90 Days on US CDC Charts",
+          "detail": "Quarterly intervals smooth out natural childhood growth pulses."
+        }
+      ],
+      "cta_text": "Try Free US CDC Percentile Calculator",
+      "rss_title": "How to Measure Your Child's Standing Height Accurately at Home",
+      "rss_description": "Avoid common half-inch home measurement mistakes with four simple steps: morning barefoot wall alignment, flat-floor positioning, horizontal book leveling, and 30-to-90 day US CDC curve logging. Educational parent reference only; not medical advice or diagnosis.",
       "id": "kfg-pin-20261204-01",
       "div": "KFG",
       "filename": "kfg-pin-20261204-01.png",
@@ -327,6 +360,59 @@
     }
   ],
   "TOM": [
+    {
+      "eyebrow": "Portfolio Drift Study",
+      "headline": "How a 50/50 Portfolio Quietly Drifts Into 72% Tech Concentration",
+      "subtitle": "Historical 2000-2025 lessons on why unadjusted bull-market winners can double crash exposure before downturns.",
+      "layout": "bars",
+      "kpis": [
+        {
+          "val": "50/50",
+          "label": "Starting Study Balance"
+        },
+        {
+          "val": "72/28",
+          "label": "Unrebalanced Bull Drift"
+        },
+        {
+          "val": "2x / yr",
+          "label": "Calm Reset Cadence"
+        }
+      ],
+      "chart_title": "ILLUSTRATIVE WEIGHT DRIFT OVER A STRONG SEMICONDUCTOR CYCLE",
+      "bars": [
+        {
+          "label": "Starting 2-Pillar Study Mix (SMH / XLV)",
+          "val_text": "50% / 50%",
+          "pct": 0.5,
+          "highlight": true,
+          "note": "Balanced growth and defensive healthcare baseline."
+        },
+        {
+          "label": "After 3-Year Bull Run Without Reset",
+          "val_text": "72% SMH / 28% XLV",
+          "pct": 0.72,
+          "warn": true,
+          "note": "Significantly deeper drawdown vulnerability if a cyclical bear market arrives."
+        },
+        {
+          "label": "After Semi-Annual Calendar Reset",
+          "val_text": "55% / 45% Band",
+          "pct": 0.55,
+          "highlight": true,
+          "note": "Systematically trims excess drift back into defensive healthcare and Treasury cash."
+        }
+      ],
+      "cta_text": "Run Free 2000-2025 Stress Test",
+      "rss_title": "How Unrebalanced Retirement Portfolios Quietly Drift Into Tech Concentration",
+      "rss_description": "See how bull-market rallies gradually push a balanced portfolio overweight into cyclical tech and why semi-annual calendar resets paired with defensive healthcare ballast historically muted severe drawdowns. Educational historical market statistics only; not financial advice.",
+      "id": "tom-pin-20261204-02",
+      "div": "TOM",
+      "filename": "tom-pin-20261204-02.png",
+      "slug": "pin-tech-drift-20261204-2",
+      "guid": "tom-pin-20261204-02-v1",
+      "pub_iso": "2026-12-04T19:08:00+00:00"
+    },
     {
       "eyebrow": "Portfolio Drift Study",
       "headline": "How a 50/50 Portfolio Quietly Drifts Into 72% Tech Concentration",
@@ -690,6 +776,39 @@
     }
   ],
   "GBA": [
+    {
+      "eyebrow": "落ち着いた注文とスプレッド知識",
+      "headline": "米国ETFで寄り付き直後の成行注文を避ける4つの基本ルール",
+      "subtitle": "米国市場の開始直後は気配値スプレッドが広がりやすく、指値注文の基本を知ることで無駄なズレを防げます。",
+      "layout": "checklist",
+      "items": [
+        {
+          "title": "1. 米国市場オープン直後の15分間は静観する",
+          "detail": "開始直後は出来高が集中し、ビッド・アスクの価格差が一時的に広がりやすい時間帯です。"
+        },
+        {
+          "title": "2. 中値付近で落ち着いた指値注文を活用する",
+          "detail": "成行注文による想定外の約定ズレを避け、希望上限価格を明確にして管理します。"
+        },
+        {
+          "title": "3. 流動性の高い1倍現物ETFを中心構造に据える",
+          "detail": "SMH・XLV・SGOVのような大型1倍ETFは価格形成の透明性が高いのが特徴です。"
+        },
+        {
+          "title": "4. 確認頻度は年2回に絞りノイズを遮断する",
+          "detail": "毎晩の相場チェックを手放し、あらかじめ決めた点検ルールだけで静かに運用します。"
+        }
+      ],
+      "cta_text": "過去25年統計ガイドを無料で確認",
+      "rss_title": "米国ETF取引で寄り付き直後の成行注文を避ける4つの静かな基本ルール",
+      "rss_description": "米国ETFのビッド・アスクスプレッドの仕組みや、市場開始直後15分の値動き変動を避けるための指値注文の基礎知識を分かりやすく整理した教育ガイドです。投資助言ではなく公開市場の仕組み解説です。",
+      "id": "gba-pin-20261204-02",
+      "div": "GBA",
+      "filename": "gba-pin-20261204-02.png",
+      "slug": "pin-limit-order-20261204-2",
+      "guid": "gba-pin-20261204-02-v1",
+      "pub_iso": "2026-12-04T19:08:00+00:00"
+    },
     {
       "eyebrow": "落ち着いた注文とスプレッド知識",
       "headline": "米国ETFで寄り付き直後の成行注文を避ける4つの基本ルール",
