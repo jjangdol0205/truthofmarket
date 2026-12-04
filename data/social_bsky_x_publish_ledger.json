@@ -86,8 +86,22 @@
       "link": "https://truthofmarket.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-04T22:29:20.212748+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-04",
+      "topic_id": "KFG_DEC_HOLIDAY_BEDTIME",
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n3tvwsn4gt2x",
+      "reply_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n3tvwuplfd2x",
+      "link": "https://kisfitglobal.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-04T22:37:20.214425+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-04 22:29:20 KST"
+  "updated_at_kst": "2026-12-04 22:37:20 KST"
 }
