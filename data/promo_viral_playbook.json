@@ -12,9 +12,57 @@
     "youtube_outliers_found": 32,
     "bluesky_signals_found": 19
   },
-  "promoted_champions": [],
+  "promoted_champions": [
+    {
+      "div_code": "KFG",
+      "platform": "youtube",
+      "post_id": "mldyVhnysxI",
+      "format_tag": "yt-list",
+      "experiment_tag": "hamster_v4_kfg_yt_list",
+      "views": 56,
+      "channel_median_14d": 15.0,
+      "ratio_vs_median": 3.73,
+      "reason": "views>=1.5x_median_48h"
+    },
+    {
+      "div_code": "GBA",
+      "platform": "youtube",
+      "post_id": "LNcpxfsDHik",
+      "format_tag": "yt-list",
+      "experiment_tag": "hamster_v4_gba_yt_list",
+      "views": 111,
+      "channel_median_14d": 5.5,
+      "ratio_vs_median": 20.18,
+      "reason": "views>=1.5x_median_48h"
+    }
+  ],
   "demoted_tags": [],
-  "horizontal_rollout_queue": [],
+  "horizontal_rollout_queue": [
+    {
+      "source_div": "KFG",
+      "target_divs": [
+        "TOM",
+        "GBA",
+        "HERO",
+        "KFK"
+      ],
+      "format_tag": "yt-list",
+      "experiment_tag": "hamster_v4_kfg_yt_list",
+      "ratio_vs_median": 3.73
+    },
+    {
+      "source_div": "GBA",
+      "target_divs": [
+        "TOM",
+        "KFG",
+        "HERO",
+        "KFK"
+      ],
+      "format_tag": "yt-list",
+      "experiment_tag": "hamster_v4_gba_yt_list",
+      "ratio_vs_median": 20.18
+    }
+  ],
   "divisions": {
     "TOM": {
       "channels_scanned": 3,
@@ -912,5 +960,6 @@
         "plagiarism_hits": 0
       }
     }
-  }
+  },
+  "verdicts_updated_at_kst": "2026-12-04 19:54:33 KST"
 }
