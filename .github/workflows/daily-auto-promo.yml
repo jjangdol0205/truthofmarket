@@ -15,8 +15,9 @@ on:
     - cron: "18 11 * * *"
     - cron: "13 12 * * *"
     - cron: "8 13 * * *"
-    # Mon/Wed/Fri IG 5-Slide Carousel isolated slot: 23:03 KST (14:03 UTC — 55m after KFK Slot B, ZERO 45m collision!)
-    - cron: "3 14 * * 1,3,5"
+    # HQ Directive #46 (P0-1): Mon/Wed/Fri IG 5-Slide Carousel isolated Dawn slot: 05:27 KST (20:27 UTC Sun/Tue/Thu)
+    # 7h+ after KFK Slot B (22:08 KST), 2h45m before KFG Slot A (08:12 KST), ZERO midnight KST DOW rollover bug!
+    - cron: "27 20 * * 0,2,4"
     # Weekly Sunday 23:10 KST (Sunday 14:10 UTC) — Anti-Goodhart Hill-Climbing Weight Evolution (48h+ matured, 70/30 ACTIVE)
     - cron: "10 14 * * 0"
     # Twice-weekly Mon & Thu 06:11 KST (Sun/Wed 21:11 UTC) — ACTIVE 3-Tier Self-Learning Evolution (#45 unlocked!) + IG token refresh
@@ -25,7 +26,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Run mode (daily | slot_a | slot_b | stage2_yt_reset | token_refresh | written_promo | ab_evolve | hill_climb | dry_run)"
+        description: "Run mode (daily | slot_a | slot_b | carousel | stage2_yt_reset | token_refresh | written_promo | ab_evolve | hill_climb | dry_run)"
         required: false
         default: "daily"
 
@@ -74,7 +75,7 @@ jobs:
       - name: Run 24/7 Cloud 5-Div Video Render + YouTube Shorts + IG Reels Pipeline
         id: video_promo
         continue-on-error: true
-        if: ${{ github.event.schedule != '10 14 * * 0' && github.event.schedule != '11 21 * * 0' && github.event.schedule != '11 21 * * 3' && github.event.schedule != '3 14 * * 1,3,5' && github.event.inputs.mode != 'token_refresh' && github.event.inputs.mode != 'ab_evolve' && github.event.inputs.mode != 'hill_climb' && github.event.inputs.mode != 'stage2_yt_reset' }}
+        if: ${{ github.event.schedule != '10 14 * * 0' && github.event.schedule != '11 21 * * 0' && github.event.schedule != '11 21 * * 3' && github.event.schedule != '27 20 * * 0,2,4' && github.event.inputs.mode != 'token_refresh' && github.event.inputs.mode != 'ab_evolve' && github.event.inputs.mode != 'hill_climb' && github.event.inputs.mode != 'stage2_yt_reset' && github.event.inputs.mode != 'carousel' }}
         env:
           RUN_MODE: ${{ github.event.inputs.mode || 'daily' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -128,7 +129,8 @@ jobs:
           fi
           echo "Resolved TARGET_SLOT=${TARGET_SLOT} TARGET_DIVS=${TARGET_DIVS} (schedule=${{ github.event.schedule }}, mode=${{ github.event.inputs.mode }})"
           if [ "$TARGET_DIVS" = "NONE" ]; then
-            echo "HQ Directive #45: Skipping retired TOM morning UI-reel slot (written_promo SEO/Pinterest still runs below)."
+            echo "HQ Directive #45/#46: Skipping retired TOM morning UI-reel slot; running 5-div YT comment backfill only."
+            python -u -X utf8 cloud_automation/cloud_promo_runner.py --backfill-comments
           else
             python -u -X utf8 cloud_automation/cloud_promo_runner.py --slot "$TARGET_SLOT" --divs "$TARGET_DIVS"
           fi
@@ -247,21 +249,26 @@ jobs:
             fi
           fi
 
-          # 2. IG 5-Slide Carousels run on isolated Mon/Wed/Fri slot (14:03 UTC / 23:03 KST — 55m after KFK Slot B -> ZERO 45m collision!)
-          if [ "$SCHED" = "3 14 * * 1,3,5" ] || [ "$MODE" = "written_promo" ]; then
-            if [ "$DOW" = "1" ] || [ "$DOW" = "3" ] || [ "$DOW" = "5" ] || [ "$MODE" = "written_promo" ]; then
-              python -u -X utf8 cloud_automation/ig_carousel_publisher.py || FAIL_CNT=$((FAIL_CNT+1))
-            fi
+          # 2. HQ Directive #46 (P0-1): IG 5-Slide Carousels run on isolated Mon/Wed/Fri Dawn slot (20:27 UTC Sun/Tue/Thu = 05:27 KST Mon/Wed/Fri)
+          #    Removed fragile KST DOW rollover check so GHA delays never silently skip `ig_carousel_publisher.py`!
+          if [ "$SCHED" = "27 20 * * 0,2,4" ] || [ "$MODE" = "written_promo" ] || [ "$MODE" = "carousel" ]; then
+            python -u -X utf8 cloud_automation/ig_carousel_publisher.py || FAIL_CNT=$((FAIL_CNT+1))
           fi
 
-          # 3. Global 1/2/3 ONLY Pinterest RSS Daily Hook + Trial-Locked v5 (Bluesky 2x Card/Reply & X No-Link run on
-          #    exact local golden hours in social-bsky-x-golden.yml; manual written_promo mode can still trigger it).
-          if [ "$SCHED" = "17 22 * * *" ] || [ "$SCHED" = "12 23 * * *" ] || [ "$SCHED" = "23 10 * * *" ] || [ "$MODE" = "written_promo" ] || [ "$MODE" = "daily" ]; then
-            python -u -X utf8 cloud_automation/build_pinterest_rss_feeds.py --append-daily --repo-root . --div TOM --count 1 || FAIL_CNT=$((FAIL_CNT+1))
+          # 3. HQ Directive #46 (P0-4): Global 1/2/3 Pinterest RSS Daily Hook (`--div ALL`: TOM + KFG + GBA) + Trial-Locked v5
+          #    Fixed cron parity (`23 10 * * 1,3,5` matching schedule line 14!).
+          if [ "$SCHED" = "17 22 * * *" ] || [ "$SCHED" = "12 23 * * *" ] || [ "$SCHED" = "23 10 * * 1,3,5" ] || [ "$MODE" = "written_promo" ] || [ "$MODE" = "daily" ]; then
+            python -u -X utf8 cloud_automation/build_pinterest_rss_feeds.py --append-daily --repo-root . --div ALL --count 1 || FAIL_CNT=$((FAIL_CNT+1))
             python -u -X utf8 cloud_automation/pinterest_global_v5_publisher.py --divs KFG,TOM,GBA || FAIL_CNT=$((FAIL_CNT+1))
-            if [ "$MODE" = "written_promo" ]; then
-              python -u -X utf8 cloud_automation/bluesky_x_official_publisher.py || FAIL_CNT=$((FAIL_CNT+1))
-            fi
+          fi
+
+          # 4. HQ Directive #46 (P0-3): Idempotent Bluesky Card (morning) & Reply (evening) catch-up fallback ($0 free, X untouched!)
+          #    Ensures daily Bluesky Card/Reply publishing even when GitHub Actions drops `social-bsky-x-golden.yml` crons.
+          if [ "$SCHED" = "17 22 * * *" ] || [ "$SCHED" = "12 23 * * *" ] || [ "$SCHED" = "7 0 * * *" ] || [ "$MODE" = "written_promo" ]; then
+            python -u -X utf8 cloud_automation/bluesky_x_official_publisher.py --divs TOM,KFG,GBA --platform bsky --bsky-track card || FAIL_CNT=$((FAIL_CNT+1))
+          fi
+          if [ "$SCHED" = "23 10 * * 1,3,5" ] || [ "$SCHED" = "18 11 * * *" ] || [ "$SCHED" = "13 12 * * *" ] || [ "$MODE" = "written_promo" ]; then
+            python -u -X utf8 cloud_automation/bluesky_x_official_publisher.py --divs TOM,KFG,GBA --platform bsky --bsky-track reply || FAIL_CNT=$((FAIL_CNT+1))
           fi
 
           echo "written_promo_failures=${FAIL_CNT}"

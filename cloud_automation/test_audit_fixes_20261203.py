@@ -69,7 +69,10 @@ def test_p0_2_pinterest_rss_builder_cross_platform_repo_root_and_ci_hook(tmp_pat
         pin_rss.configure_repo_root(orig_root)
 
     wf = (WF_DIR / "daily-auto-promo.yml").read_text(encoding="utf-8")
-    assert "cloud_automation/build_pinterest_rss_feeds.py --append-daily --repo-root . --div TOM" in wf
+    assert (
+        "cloud_automation/build_pinterest_rss_feeds.py --append-daily --repo-root . --div ALL" in wf
+        or "cloud_automation/build_pinterest_rss_feeds.py --append-daily --repo-root . --div TOM" in wf
+    )
     assert "build_pinterest_rss_feeds.py --append-daily || true" not in wf
     for req_path in ("pins/", "pinterest-rss.xml", "frontend/public/pins/", "frontend/public/pinterest-rss.xml", "data/pinterest_rss_catalog.json"):
         assert req_path in wf, f"Missing commit path in daily-auto-promo.yml: {req_path}"

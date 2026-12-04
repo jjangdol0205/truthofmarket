@@ -65,7 +65,7 @@ KST = dt.timezone(dt.timedelta(hours=9))
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from promo_hard_gate import check_promo_hard_gate, scrub_ai_slop  # noqa: E402
+from promo_hard_gate import check_promo_hard_gate, pick_rotating_comment_question, scrub_ai_slop  # noqa: E402
 from written_promo_engine import (  # noqa: E402
     DECEMBER_SEASONAL_TOPICS,
     DIV_WEB_CONFIG,
@@ -707,18 +707,56 @@ def build_social_post_spec(
         go_link = DIV_SOCIAL_GO_LINKS[div_u]["bsky_card" if track_l == "card" else "bsky_reply"]
         single_tag = _pick_single_bsky_tag(div_u, seed_eff)
 
-        # Target 220~250 chars (EN) / crisp numeric snapshot (JA) with ZERO URLs + 1 trailing tag!
-        def _compose_bsky(h_lim: int, l_lim: int) -> str:
-            h_p = head[:h_lim].rstrip(" ,.;:-")
-            l_p = lead[:l_lim].rstrip(" ,.;:-") if l_lim > 0 else ""
-            body = f"{h_p}\n\n{l_p}" if l_p else h_p
+        # HQ Directive #46 (P0-3): Append 1-line binary-choice engagement question prompt (`pick_rotating_comment_question`)
+        # right before the single trailing hashtag to lift replies/likes & `/go/bsky-card` vs `/go/bsky-reply` CTR!
+        raw_q = str(pick_rotating_comment_question(div_u, seed_eff) or "").strip()
+        raw_q, _ = scrub_ai_slop(raw_q, lang=lang, max_em_dashes=0, is_html=False)
+        raw_q = FORBIDDEN_LINK_RE.sub("", raw_q.replace("—", " - ")).strip()
+        raw_q = HASHTAG_RE.sub("", raw_q).strip()
+        raw_q = re.sub(r"[\U0001F300-\U0001FAFF\U00002600-\U000027BF]", "", raw_q).strip()
+        if len(raw_q) > 95:
+            raw_q = raw_q[:92].rstrip(" ,.;:-") + "?"
+
+        def _trim_clean(txt: str, lim: int) -> str:
+            s = txt.strip()
+            if lim <= 0 or not s:
+                return ""
+            if len(s) <= lim:
+                return s.rstrip(" ,.;:-")
+            cut = s[:lim]
+            # Prefer clean sentence boundary first
+            for sep in ("。", ". ", "! ", "? "):
+                idx = cut.rfind(sep)
+                if idx >= max(24, int(lim * 0.48)):
+                    return cut[: idx + (1 if sep == "。" else 1)].strip()
+            if lang == "ja":
+                for sep in ("、", "」", "）"):
+                    idx = cut.rfind(sep)
+                    if idx >= max(18, int(lim * 0.55)):
+                        return cut[:idx].rstrip("、・") + "…"
+                return cut.rstrip(" ,.;:-、。") + "…"
+            # Clean word boundary for English (drop dangling prepositions/articles)
+            if " " in cut:
+                cut = cut.rsplit(" ", 1)[0]
+            cut = re.sub(r"\b(?:a|an|the|for|to|of|in|on|at|with|and|or|by|from|that|as)\s*$", "", cut, flags=re.I)
+            return cut.rstrip(" ,.;:-") + "…"
+
+        # Target <= 285 chars (strictly <= 300 Bluesky cap) with ZERO inline URLs + 1 question prompt + 1 trailing tag!
+        def _compose_bsky(h_lim: int, l_lim: int, q_lim: int = 95) -> str:
+            h_p = _trim_clean(head, h_lim)
+            l_p = _trim_clean(lead, l_lim) if l_lim > 0 else ""
+            q_p = raw_q[:q_lim].rstrip(" ,.;:-") if (raw_q and q_lim > 0) else ""
+            if q_p and not q_p.endswith(("?", "？")):
+                q_p = f"{q_p}？" if lang == "ja" else f"{q_p}?"
+            chunks = [c for c in (h_p, l_p, q_p) if c]
+            body = "\n\n".join(chunks)
             return f"{body}\n\n{single_tag}".strip()
 
-        text = _compose_bsky(110, 125)
-        for hl, ll in ((105, 115), (95, 105), (90, 85), (85, 60), (80, 0)):
-            if len(text) <= 255:
+        text = _compose_bsky(95, 90, 95)
+        for hl, ll, ql in ((90, 75, 90), (85, 55, 85), (80, 35, 80), (75, 0, 90), (65, 0, 75)):
+            if len(text) <= 285:
                 break
-            text = _compose_bsky(hl, ll)
+            text = _compose_bsky(hl, ll, ql)
 
         assert_bsky_clean_text_and_single_tag(div_u, text)
         facets = compute_utf8_tag_facets(text, tag=single_tag)

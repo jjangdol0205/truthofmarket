@@ -114,21 +114,34 @@ DIV_ACCENT_RGB: Dict[str, Tuple[int, int, int]] = {
     "KFK": (110, 231, 183),   # Warm studio mint-emerald
 }
 
-# Unified Single-Path Ending CTA (2026-11-27 Chairman Directive: ZERO dead 'Related Video / 관련 동영상 / 関連動画',
-# safe-zone Y=1100~1250 [bottom: 35%~42%], uses U+2192 `→` verified present in ALL 5 CJK/Latin fonts!)
+# Unified Ending CTA (HQ Directive #46 P0-2: 1-Tap Related Video Arrow CTA when linked to verified 16:9 guide;
+# fallback 3-tap profile path ONLY when unlinked! Safe-zone Y=1100~1250, U+2192 `→` verified present in ALL 5 fonts!)
 ENDING_CTA_SINGLE_PATH_BY_LANG: Dict[str, str] = {
     "ko": "아래 동그란 채널 프로필 터치 → 맨 위 파란 링크 1번 클릭!",
     "en": "Tap the round channel profile below → Tap the top blue link!",
     "ja": "下の丸いチャンネルアイコンをタップ → 一番上の青いリンクをタップ！",
 }
 
-ENDING_CTA_BY_DIV: Dict[str, str] = {
-    "TOM": "Free 60-sec retirement crash check — tap channel icon → top link (truthofmarket.com/go/yt)",
-    "KFG": ENDING_CTA_SINGLE_PATH_BY_LANG["en"],
-    "GBA": ENDING_CTA_SINGLE_PATH_BY_LANG["ja"],
-    "HERO": "자식·친구에게 카톡으로 보내는 오늘의 큰글씨 안부카드 무료 받기 → paradise-hero.com",
-    "KFK": ENDING_CTA_SINGLE_PATH_BY_LANG["ko"],
+ENDING_CTA_RELATED_1TAP_BY_DIV: Dict[str, str] = {
+    "TOM": "Tap Related Video below → Free 60s retirement crash check (truthofmarket.com/go/yt)",
+    "KFG": "Tap Related Video below → Free 60s US CDC height check (kisfitglobal.com/go/yt)",
+    "GBA": "下の関連動画を1回タップ → 無料60秒・新NISA老後耐性診断 (getbreakai.com/go/yt)",
+    "HERO": "아래 관련 동영상 1번 터치 → 자식·친구에게 카톡으로 보내는 오늘의 큰글씨 안부카드 무료 받기 (paradise-hero.com)",
+    "KFK": "아래 관련 동영상 1번 터치 → 광고 없는 1분 무료 예상키 진단 (kidsfit.co.kr/go/yt)",
 }
+
+ENDING_CTA_BY_DIV: Dict[str, str] = dict(ENDING_CTA_RELATED_1TAP_BY_DIV)
+
+
+def resolve_ending_cta_for_div(div: str, has_related_video: bool = True) -> str:
+    """Return 1-tap Related Video arrow CTA when linked to 16:9 bridge; fall back to profile path otherwise."""
+    div_u = str(div or "").upper().strip()
+    if has_related_video and div_u in ENDING_CTA_RELATED_1TAP_BY_DIV:
+        return ENDING_CTA_RELATED_1TAP_BY_DIV[div_u]
+    if div_u == "HERO":
+        return "자식·친구에게 카톡으로 보내는 오늘의 큰글씨 안부카드 무료 받기 → paradise-hero.com"
+    lang = "ja" if div_u == "GBA" else ("ko" if div_u in ("HERO", "KFK") else "en")
+    return ENDING_CTA_SINGLE_PATH_BY_LANG.get(lang, ENDING_CTA_SINGLE_PATH_BY_LANG["en"])
 
 # HQ Directive #45 (2026-12-04): Fixed Cut 4 Kakao Big-Font Greeting Card Direct CTA for HERO
 HERO_CUT4_KAKAO_CARD_LINE1 = "자식·친구에게 카톡으로 보내는"
@@ -1222,6 +1235,42 @@ def build_ab_go_link(
     return cfg["yt_b"] if is_b else cfg["yt_a"]
 
 
+IG_SAVE_CHECKLIST_3ITEM_BY_DIV: Dict[str, Tuple[str, str, str]] = {
+    "TOM": (
+        "1. Keep 24 months of bills in SGOV / T-Bills so you never sell stocks in a crash",
+        "2. Compare SMH x XLV balance vs 100% tech drawdown recovery (2000-2025)",
+        "3. Save this checklist before your semi-annual 401(k) or IRA rebalance",
+    ),
+    "KFG": (
+        "1. Measure barefoot within 30 minutes of waking on hard flat floor",
+        "2. Track annual growth velocity (2.0-2.4 in/yr pre-puberty), not one snapshot",
+        "3. Save for your next pediatrician visit and adjust old bone-age X-rays",
+    ),
+    "GBA": (
+        "1. 生活費24ヶ月分の円預金・個人向け国債を株式と完全に分けて守る",
+        "2. 新NISAの成長枠と防衛資産（XLV等）の比率ズレを年2回だけ点検する",
+        "3. 暴落時の狼狽売りを防ぐメモとして保存し、ご家族とも共有する",
+    ),
+    "HERO": (
+        "1. 오늘 밤 어머님·아버님께 안부 전화 한 통 먼저 드리기",
+        "2. 자식·친구 카톡방에 보낼 큰글씨 꽃 안부카드 무료로 챙기기",
+        "3. 매주 금요일 저녁 6시 백운호 라디오 사연 방송 저장해 두기",
+    ),
+    "KFK": (
+        "1. 기상 직후 30분 이내 맨발로 매달 같은 날 아이 키 기록하기",
+        "2. 밤 9시 30분 전 소등으로 깊은 서파수면 골든타임 먼저 지키기",
+        "3. 6개월 지난 뼈나이 결과는 경과 시차(Δt) 보정 후 확인 (소아과 전 저장)",
+    ),
+}
+
+IG_VO8_DEFAULT_HOOK_BY_DIV: Dict[str, str] = {
+    "TOM": "Save this before a -30% drop forces you to sell 401(k) shares at the bottom.",
+    "KFG": "Save this before your next pediatrician visit so 1 measurement error never fools you.",
+    "GBA": "暴落の夜に狼狽売りしないため、新NISAの3項目チェックを今すぐ保存してください。",
+    "HERO": "어머님 생각날 때 꺼내 보시도록 오늘의 위로 한 줄, 먼저 저장해 두세요.",
+    "KFK": "소아과 가기 전 꼭 꺼내 보실 수 있게, 오늘 밤 키성장 3가지 체크부터 저장하세요.",
+}
+
 def build_ig_caption_with_line1_cta(
     div: str,
     title: str,
@@ -1229,26 +1278,56 @@ def build_ig_caption_with_line1_cta(
     either_or_q: str,
     go_ig_url: str,
     disclosure_footer: str = "",
+    voice_of_8_hook: str = "",
 ) -> str:
     """
-    Shield 5 IG Caption Line-1 Standard:
-    Places clear profile-link CTA directly on Line 1 (before Instagram's ~125-char fold!)
-    without introducing bot tags, long UTMs, or banned words.
+    HQ Directive #46 (P0-1) IG Reels Save-First Caption Standard:
+      - Eliminates unclickable raw URL text on Line 1 (Instagram's ~125-char preview fold).
+      - Line 1 (<110 chars): Voice-of-8 curiosity / save-inducing 1-sentence hook (ZERO URLs!).
+      - Lines 2-4: Concrete 3-item saveable checklist tailored per division.
+      - Body + Either-Or Question.
+      - Final line: Native localized `@handle profile link -> free 60s check` CTA.
     """
     div_u = div.upper()
     short_link = str(go_ig_url or build_clean_go_link(div_u, "ig")).replace("https://", "")
     clean_title = re.sub(r"\s*#Shorts\b", "", str(title or ""), flags=re.I).strip()
+    clean_title = re.sub(r"https?://\S+|\b[a-z0-9.-]+\.(?:com|co\.kr|net|org)/\S*", "", clean_title, flags=re.I).strip()
+    clean_title = re.sub(r"\s{2,}", " ", clean_title).strip(" -|·:")
+
+    raw_hook = (str(voice_of_8_hook or "").strip() or clean_title or IG_VO8_DEFAULT_HOOK_BY_DIV.get(div_u, ""))
+    raw_hook = re.sub(r"https?://\S+|\b[a-z0-9.-]+\.(?:com|co\.kr|net|org)(?:/\S*)?", "", raw_hook, flags=re.I).strip()
+    raw_hook = re.sub(r"^(?:tap\s+@\S+|프로필\s*링크|プロフィールの?リンク)[^:\n→-]*[→:\-]\s*", "", raw_hook, flags=re.I).strip()
+    if not raw_hook:
+        raw_hook = IG_VO8_DEFAULT_HOOK_BY_DIV.get(div_u, IG_VO8_DEFAULT_HOOK_BY_DIV["TOM"])
+    # Enforce strict < 110 chars on Line 1 so 100% of hook displays above Instagram's 125-char fold
+    if len(raw_hook) >= 108:
+        line1 = raw_hook[:105].rstrip(" ,.;:-·") + "…"
+    else:
+        line1 = raw_hook
+
+    checklist_items = IG_SAVE_CHECKLIST_3ITEM_BY_DIV.get(div_u, IG_SAVE_CHECKLIST_3ITEM_BY_DIV["TOM"])
+    checklist_block = "\n".join(checklist_items)
+
     if div_u == "KFK":
-        line1 = f"프로필 링크 → {short_link} (광고 없는 1분 무료 예상키 진단)"
+        final_cta = f"@kids_fit1 프로필 링크 → 무료 60초 진단 ({short_link})"
     elif div_u == "HERO":
-        line1 = f"자식·친구 카톡 무료 큰글씨 안부카드 · 백운호 라디오 → {short_link}"
+        final_cta = f"@paradise_hero1 프로필 링크 → 무료 60초 큰글씨 꽃카드·백운호 라디오 ({short_link})"
     elif div_u == "GBA":
-        line1 = f"プロフィールのリンク → {short_link}（50代・60代の新NISA25年統計＆老後防衛チェック）"
+        final_cta = f"@getbreakai プロフィールリンク → 無料60秒診断（{short_link}）"
     elif div_u == "TOM":
-        line1 = f"Tap @truthofmarket profile link → {short_link} (Free 60s Retirement Crash Check)"
+        final_cta = f"@truthofmarket profile link → Free 60s retirement check ({short_link})"
     else:  # KFG
-        line1 = f"Tap @kisfitglobal profile link → {short_link} (Free 60s US CDC Height Check)"
-    return f"{line1}\n\n{clean_title}\n\n{slide_body}\n\n{either_or_q}{disclosure_footer}"
+        final_cta = f"@kisfitglobal profile link → Free 60s US CDC height check ({short_link})"
+
+    parts = [line1, checklist_block]
+    body_s = str(slide_body or "").strip()
+    if body_s:
+        parts.append(body_s)
+    q_s = str(either_or_q or "").strip()
+    if q_s:
+        parts.append(q_s)
+    parts.append(f"{final_cta}{disclosure_footer}")
+    return "\n\n".join(parts)
 
 
 def check_promo_hard_gate(
@@ -1844,6 +1923,11 @@ if __name__ == "__main__":
     assert any("1.5%" in x for x in ja_split), f"1.5% was split! {ja_split}"
     assert any("3.7" in x for x in ja_split), f"3.7 was split! {ja_split}"
     for d_cta, txt_cta in ENDING_CTA_BY_DIV.items():
-        assert not re.search(r"related\s*video|관련\s*동영상|関連動画", txt_cta, re.I), f"Dead Related Video in {d_cta}: {txt_cta}"
+        assert "→" in txt_cta, f"Missing arrow CTA in {d_cta}: {txt_cta}"
+        assert re.search(r"related\s*video|관련\s*동영상|関連動画", txt_cta, re.I), (
+            f"Expected 1-tap Related Video arrow CTA for {d_cta}: {txt_cta}"
+        )
+    assert "관련 동영상" not in resolve_ending_cta_for_div("KFK", has_related_video=False)
+    assert "관련 동영상" in resolve_ending_cta_for_div("KFK", has_related_video=True)
 
     print(f"PROMO_HARD_GATE SELF-TEST PASS: {passed_q}/100 comments verified, {len(bad_cases)}/{len(bad_cases)} text + sync bad cases + JA/KO TTS & decimal tests PASS.")

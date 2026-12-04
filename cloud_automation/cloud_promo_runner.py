@@ -1658,14 +1658,18 @@ def backfill_missing_yt_first_comments(
     divs: List[str],
     hist: Dict[str, Any],
     dry_run: bool = False,
-    max_per_div: int = 15,
+    max_per_div: int = 35,
 ) -> Dict[str, Any]:
     """
-    P0-1 Catch-Up Comment Backfill (Decoupled from stage2_yt_reset_completed):
-      - Scans the latest `max_per_div` uploads on each allowlisted YouTube channel.
-      - For every currently PUBLIC video with `commentCount == 0` (not yet commented in ledger),
-        validates the `/go/yt` engagement comment via `check_promo_hard_gate(..., surface='youtube_comment')`
-        (and injects the warm HERO comfort-prep bridge for Div 4 HERO) and posts it live.
+    P0-1 / Directive #46 P0-2 Catch-Up Comment Backfill:
+      - Scans the latest `max_per_div` uploads on each allowlisted YouTube channel PLUS any
+        ledger-recorded `yt_video_id` with `yt_comment_ok != True` (up to 50/batch).
+      - For every currently PUBLIC video not yet confirmed in `yt_commented_vids`:
+        * If `commentCount == 0`, posts the Hard-Gate-validated `/go/yt` comment immediately.
+        * If `commentCount > 0` (e.g. a viewer commented before backfill ran), checks
+          `commentThreads.list` to verify whether our own channel (`ch_id`) already posted
+          our `/go/yt` bridge comment; if NOT, posts it cleanly so viewer comments never
+          cause permanent `/go/yt` comment skips!
     """
     commented_map: Dict[str, str] = hist.setdefault("yt_commented_vids", {})
     posted: List[Dict[str, Any]] = []
@@ -1694,17 +1698,28 @@ def backfill_missing_yt_first_comments(
                 continue
             with urllib.request.urlopen(
                 urllib.request.Request(
-                    f"https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&maxResults={int(max_per_div)}&playlistId={upl_pl}",
+                    f"https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&maxResults={min(50, int(max_per_div))}&playlistId={upl_pl}",
                     headers={"Authorization": f"Bearer {atok}"},
                 ),
                 timeout=20,
             ) as pr:
                 vids = [it["contentDetails"]["videoId"] for it in (json.loads(pr.read().decode("utf-8")).get("items") or []) if it.get("contentDetails", {}).get("videoId")]
+            # Also include any promo_history uploads for this div still missing confirmed `/go/yt` comment
+            seen_v = set(vids)
+            for u in reversed(hist.get("uploads", [])):
+                if str(u.get("div") or "").upper() != div_u:
+                    continue
+                uvid = str(u.get("yt_video_id") or "").strip()
+                if uvid and uvid not in seen_v and uvid not in commented_map and not u.get("yt_comment_ok"):
+                    vids.append(uvid)
+                    seen_v.add(uvid)
+                    if len(vids) >= 50:
+                        break
             if not vids:
                 continue
             with urllib.request.urlopen(
                 urllib.request.Request(
-                    f"https://www.googleapis.com/youtube/v3/videos?part=snippet,status,statistics&id={','.join(vids)}",
+                    f"https://www.googleapis.com/youtube/v3/videos?part=snippet,status,statistics&id={','.join(vids[:50])}",
                     headers={"Authorization": f"Bearer {atok}"},
                 ),
                 timeout=20,
@@ -1722,8 +1737,36 @@ def backfill_missing_yt_first_comments(
                 vid = str(it.get("id") or "")
                 priv = str((it.get("status") or {}).get("privacyStatus") or "")
                 cmt_cnt = int((it.get("statistics") or {}).get("commentCount") or 0)
-                if not vid or priv != "public" or cmt_cnt > 0 or vid in commented_map:
+                if not vid or priv != "public" or vid in commented_map:
                     continue
+                if cmt_cnt > 0:
+                    # Verify whether our own channel already left a top-level comment (do not let viewer comments block `/go/yt`!)
+                    owner_already_commented = False
+                    try:
+                        with urllib.request.urlopen(
+                            urllib.request.Request(
+                                f"https://www.googleapis.com/youtube/v3/commentThreads?part=snippet&videoId={vid}&maxResults=20",
+                                headers={"Authorization": f"Bearer {atok}"},
+                            ),
+                            timeout=15,
+                        ) as thr:
+                            th_items = json.loads(thr.read().decode("utf-8")).get("items") or []
+                        for th in th_items:
+                            tlc = ((th.get("snippet") or {}).get("topLevelComment") or {}).get("snippet") or {}
+                            author_ch = str((tlc.get("authorChannelId") or {}).get("value") or "")
+                            txt_orig = str(tlc.get("textOriginal") or "")
+                            if author_ch == ch_id or f"{_go_hosts[div_u]}/go/" in txt_orig:
+                                owner_already_commented = True
+                                break
+                    except Exception:
+                        # Fail-safe: avoid duplicate spam if thread inspection fails
+                        owner_already_commented = True
+                    if owner_already_commented:
+                        commented_map[vid] = "existing_owner_comment"
+                        for u in hist.get("uploads", []):
+                            if u.get("yt_video_id") == vid:
+                                u["yt_comment_ok"] = True
+                        continue
                 go_url = f"https://{_go_hosts[div_u]}/go/yt"
                 cmt_text = build_clean_social_comment(div_u, index_seed=doy + idx, go_url_override=go_url)
                 if div_u == "HERO" and "안심 준비물관" not in cmt_text:
@@ -2640,7 +2683,15 @@ def append_ig_save_bio_nudge(div: str, ig_caption: str) -> str:
     base = str(ig_caption or "").strip()
     if not nudge or not base:
         return base
-    if nudge[:18].lower() in base.lower() or "save for retirement planning" in base.lower() or "save for market drops" in base.lower():
+    low = base.lower()
+    if (
+        nudge[:18].lower() in low
+        or "save for retirement planning" in low
+        or "save for market drops" in low
+        or ("프로필 링크 →" in base)
+        or ("profile link →" in low)
+        or ("プロフィールリンク →" in base)
+    ):
         return base
     return f"{base}\n\n{nudge}"
 
@@ -3015,10 +3066,9 @@ def main() -> int:
     non_hero_divs = ["TOM", "KFG", "GBA", "KFK"]
     srt_partner_today = non_hero_divs[doy % len(non_hero_divs)]
 
-    # Always run P0-1 comment backfill across ALL 5 divisions on newly-public scheduled videos
-    # before uploading today's batch (only ~10 read units total out of 10,000/day YouTube quota!).
+    # Always run P0-1/P0-2 comment backfill across ALL 5 divisions (35 recent + missed ledger uploads)
     if not dry_run:
-        bf_res = backfill_missing_yt_first_comments(["TOM", "KFG", "GBA", "HERO", "KFK"], hist, dry_run=False, max_per_div=15)
+        bf_res = backfill_missing_yt_first_comments(["TOM", "KFG", "GBA", "HERO", "KFK"], hist, dry_run=False, max_per_div=35)
         if bf_res.get("posted_count"):
             print(f"  [YT COMMENT BACKFILL] posted={bf_res['posted_count']} ({bf_res['posted']})", flush=True)
 
@@ -3397,12 +3447,13 @@ def main() -> int:
                 vocal_track = select_hero_vocal_track(doy)
                 vocal_highlight_sec = 34.0
 
-        # TOM secondary 1-line one-time Gumroad printable workbook bridge (keeps /go/yt* primary CTA & Zero-Hangul untouched)
-        if div == "TOM" and "calm-retirement-blueprint-smh-xlv-sgov" not in desc:
+        # HQ Directive #46 (P0-2): Unified TOM Whop Tier-1 $9 14p Workbook (`plan_xIpLzFNR8SlMz`) + `/go/yt` (ZERO conflicting $19 Gumroad!)
+        if div == "TOM" and "plan_xIpLzFNR8SlMz" not in desc:
             desc = (
                 f"{desc}\n\n"
-                "Printable 15-page SMH x XLV Workbook (one-time $19, no subscription): "
-                "https://beable6.gumroad.com/l/calm-retirement-blueprint-smh-xlv-sgov"
+                "14-Page Calm Retirement & SMH x XLV Workbook ($9 Starter, instant PDF): "
+                "https://whop.com/checkout/plan_xIpLzFNR8SlMz\n"
+                "Free 60-Second Retirement Stress-Test: https://truthofmarket.com/go/yt"
             )
 
         # Optional 1-line fixed Brand Series Signature on YT description (fail-open, em-dash & length guarded)
