@@ -83,8 +83,12 @@ DIV_GO_LINKS: Dict[str, Dict[str, str]] = {
         "yt_a": "https://paradise-hero.com/go/yt-a",
         "yt_b": "https://paradise-hero.com/go/yt-b",
         "yt_card": "https://paradise-hero.com/go/yt-card",
+        "yt_radio": "https://paradise-hero.com/go/yt-radio",
         "ig": "https://paradise-hero.com/go/ig",
         "ig_b": "https://paradise-hero.com/go/ig-b",
+        "clip": "https://paradise-hero.com/go/clip",
+        "blog": "https://paradise-hero.com/go/blog",
+        "kakao": "https://paradise-hero.com/go/kakao",
     },
     "KFK": {
         "host": "kidsfit.co.kr",
@@ -94,6 +98,9 @@ DIV_GO_LINKS: Dict[str, Dict[str, str]] = {
         "yt_sample": "https://kidsfit.co.kr/go/yt-sample",
         "ig": "https://kidsfit.co.kr/go/ig",
         "ig_b": "https://kidsfit.co.kr/go/ig-b",
+        "clip": "https://kidsfit.co.kr/go/clip",
+        "blog": "https://kidsfit.co.kr/go/blog",
+        "kakao": "https://kidsfit.co.kr/go/kakao",
     },
 }
 
@@ -1629,9 +1636,10 @@ def build_clean_social_comment(
         )
     elif div_u == "HERO":
         lead = (
-            f"자식·친구에게 카톡으로 보내는 오늘의 큰글씨 안부카드 무료 받기 & 백운호 6곡 라디오:\n"
+            f"자식·친구에게 카톡으로 보내는 오늘의 큰글씨 안부카드 무료 받기 & 백운호 공식 무료 라디오방:\n"
             f"{go_url}\n"
-            f"15분 라디오 1화: {guide_url}\n\n"
+            f"3분 완곡 MV (어머니의 봄날): https://www.youtube.com/watch?v=pWAPQDb-KRE\n"
+            f"매주 금요일 저녁 6시 정규 15분 사연 라디오 1화: {guide_url}\n\n"
             f"{q}"
         )
     else:  # KFK

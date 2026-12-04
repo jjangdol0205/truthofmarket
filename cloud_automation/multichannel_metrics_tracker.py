@@ -583,7 +583,11 @@ def collect_instagram_graph_metrics(
             med14 = round(float(statistics.median(v_med)), 2) if v_med else 0.0
             for r in div_rows:
                 r["channel_median_14d"] = med14
-            ig_clk = int(go_clicks_by_div_slug.get((div, "ig"), 0) or 0)
+            ig_clk = sum(
+                int(v or 0)
+                for (d_c, sl), v in go_clicks_by_div_slug.items()
+                if d_c == div and (sl == "ig" or sl.startswith("ig-"))
+            )
             if ig_clk > 0 and div_rows:
                 max(div_rows, key=lambda x: (x["views"], x["published_at"]))["go_clicks"] = ig_clk
 
@@ -1647,8 +1651,194 @@ def _sync_verdicts_to_playbook(
             pass
 
 
+DOMESTIC_KO_DIVS: Tuple[str, ...] = ("HERO", "KFK")
+DOMESTIC_EXTRA_GO_SLUGS: Tuple[Tuple[str, str, str, str], ...] = (
+    ("clip", "naver_clip", "naver-clip", "domestic_go_clip"),
+    ("blog", "other", "naver-blog", "domestic_go_blog"),
+    ("kakao", "other", "kakao-share", "domestic_go_kakao"),
+)
+
+
+def collect_domestic_go_slug_metrics(
+    go_clicks_by_div_slug: Dict[Tuple[str, str], int],
+    now_utc: dt.datetime,
+    existing_items: Optional[List[Dict[str, Any]]] = None,
+    offline: bool = False,
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """
+    Standing Directive #49 (STEP 1 Domestic 4/5 Attribution Parity):
+    Ensures domestic HERO (4사업부) & KFK (5사업부) `/go/yt`, `/go/ig`, `/go/clip`,
+    `/go/blog`, `/go/kakao` slugs are separated and ingested into Cloudflare D1
+    `promo_post_metrics` with ZERO dropped clicks and ZERO double-counting,
+    using ONLY existing Worker ALLOWED_PLATFORMS (`youtube`, `instagram`, `naver_clip`, `other`).
+    Note: KFK manual Naver blog/clip publishing remains FROZEN; this tracks organic/existing clicks only.
+    """
+    items: List[Dict[str, Any]] = []
+    status_by_div: Dict[str, Any] = {}
+    if offline:
+        return items, {d: {"status": "offline_skipped"} for d in DOMESTIC_KO_DIVS}
+
+    now_iso = now_utc.replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    existing = existing_items or []
+
+    # Track YT/IG clicks already attached to existing video/reel rows per domestic div so we NEVER double-count
+    attributed_yt_by_div: Dict[str, int] = {d: 0 for d in DOMESTIC_KO_DIVS}
+    attributed_ig_by_div: Dict[str, int] = {d: 0 for d in DOMESTIC_KO_DIVS}
+    for row in existing:
+        dc = str(row.get("div_code") or "").upper()
+        if dc not in DOMESTIC_KO_DIVS:
+            continue
+        pl = str(row.get("platform") or "").lower()
+        clk = int(row.get("go_clicks", 0) or 0)
+        if pl == "youtube":
+            attributed_yt_by_div[dc] += clk
+        elif pl == "instagram":
+            attributed_ig_by_div[dc] += clk
+
+    for div in DOMESTIC_KO_DIVS:
+        yt_total = sum(
+            int(v or 0)
+            for (d_c, sl), v in go_clicks_by_div_slug.items()
+            if d_c == div and (sl == "yt" or sl.startswith("yt-"))
+        )
+        ig_total = sum(
+            int(v or 0)
+            for (d_c, sl), v in go_clicks_by_div_slug.items()
+            if d_c == div and (sl == "ig" or sl.startswith("ig-"))
+        )
+        clip_total = sum(
+            int(v or 0)
+            for (d_c, sl), v in go_clicks_by_div_slug.items()
+            if d_c == div and (sl == "clip" or sl.startswith("clip-"))
+        )
+        blog_total = sum(
+            int(v or 0)
+            for (d_c, sl), v in go_clicks_by_div_slug.items()
+            if d_c == div and (sl == "blog" or sl.startswith("blog-"))
+        )
+        kakao_total = sum(
+            int(v or 0)
+            for (d_c, sl), v in go_clicks_by_div_slug.items()
+            if d_c == div and (sl == "kakao" or sl.startswith("kakao-"))
+        )
+
+        # Always emit separated `/go/clip`, `/go/blog`, `/go/kakao` attribution rows for D1 `promo_post_metrics`
+        slug_totals = {"clip": clip_total, "blog": blog_total, "kakao": kakao_total}
+        for slug_key, plat_name, fmt_tag, exp_tag in DOMESTIC_EXTRA_GO_SLUGS:
+            items.append(
+                {
+                    "div_code": div,
+                    "platform": plat_name,
+                    "post_id": f"go_{slug_key}_{div.lower()}",
+                    "title": f"{div} Domestic /go/{slug_key} 14d Attribution",
+                    "format_tag": fmt_tag,
+                    "slot_role": "champion",
+                    "experiment_tag": exp_tag,
+                    "published_at": now_iso,
+                    "age_hours": 0.0,
+                    "age_bucket": "14d",
+                    "views": 0,
+                    "views_delta": 0,
+                    "likes": 0,
+                    "comments": 0,
+                    "saves": 0,
+                    "shares": 0,
+                    "reach": 0,
+                    "engaged_views": None,
+                    "avg_view_pct": None,
+                    "go_slug": f"/go/{slug_key}",
+                    "go_clicks": slug_totals[slug_key],
+                    "channel_median_14d": 0.0,
+                    "status_verdict": "OBSERVING",
+                }
+            )
+
+        # Capture any unattributed `/go/yt*` or `/go/ig*` clicks (e.g., `/go/yt-radio`, `/go/yt-card`, `/go/yt-sample`, or empty IG feed)
+        yt_rem = max(0, yt_total - attributed_yt_by_div[div])
+        if yt_rem > 0:
+            items.append(
+                {
+                    "div_code": div,
+                    "platform": "youtube",
+                    "post_id": f"go_yt_unmatched_{div.lower()}",
+                    "title": f"{div} Domestic /go/yt* Unmatched Slug Remainder",
+                    "format_tag": "yt-go-remainder",
+                    "slot_role": "champion",
+                    "experiment_tag": "domestic_go_yt",
+                    "published_at": now_iso,
+                    "age_hours": 0.0,
+                    "age_bucket": "14d",
+                    "views": 0,
+                    "views_delta": 0,
+                    "likes": 0,
+                    "comments": 0,
+                    "saves": 0,
+                    "shares": 0,
+                    "reach": 0,
+                    "engaged_views": None,
+                    "avg_view_pct": None,
+                    "go_slug": "/go/yt",
+                    "go_clicks": yt_rem,
+                    "channel_median_14d": 0.0,
+                    "status_verdict": "OBSERVING",
+                }
+            )
+        ig_rem = max(0, ig_total - attributed_ig_by_div[div])
+        if ig_rem > 0:
+            items.append(
+                {
+                    "div_code": div,
+                    "platform": "instagram",
+                    "post_id": f"go_ig_unmatched_{div.lower()}",
+                    "title": f"{div} Domestic /go/ig* Unmatched Slug Remainder",
+                    "format_tag": "ig-go-remainder",
+                    "slot_role": "champion",
+                    "experiment_tag": "domestic_go_ig",
+                    "published_at": now_iso,
+                    "age_hours": 0.0,
+                    "age_bucket": "14d",
+                    "views": 0,
+                    "views_delta": 0,
+                    "likes": 0,
+                    "comments": 0,
+                    "saves": 0,
+                    "shares": 0,
+                    "reach": 0,
+                    "engaged_views": None,
+                    "avg_view_pct": None,
+                    "go_slug": "/go/ig",
+                    "go_clicks": ig_rem,
+                    "channel_median_14d": 0.0,
+                    "status_verdict": "OBSERVING",
+                }
+            )
+
+        status_by_div[div] = {
+            "status": "ok",
+            "go_yt_clicks_14d": yt_total,
+            "go_ig_clicks_14d": ig_total,
+            "go_clip_clicks_14d": clip_total,
+            "go_blog_clicks_14d": blog_total,
+            "go_kakao_clicks_14d": kakao_total,
+            "kfk_manual_naver_publish_frozen": True if div == "KFK" else False,
+        }
+
+    return items, status_by_div
+
+
 def _aggregate_go_clicks_by_channel(go_clicks_map: Dict[Tuple[str, str], int]) -> Dict[str, int]:
-    out = {"yt": 0, "ig": 0, "bsky": 0, "bsky_card": 0, "bsky_reply": 0, "x": 0, "pin": 0}
+    out = {
+        "yt": 0,
+        "ig": 0,
+        "bsky": 0,
+        "bsky_card": 0,
+        "bsky_reply": 0,
+        "x": 0,
+        "pin": 0,
+        "clip": 0,
+        "blog": 0,
+        "kakao": 0,
+    }
     for (_, sl), cnt in go_clicks_map.items():
         v = int(cnt or 0)
         if sl == "yt" or sl.startswith("yt-"):
@@ -1667,6 +1857,12 @@ def _aggregate_go_clicks_by_channel(go_clicks_map: Dict[Tuple[str, str], int]) -
             out["x"] += v
         elif sl == "pin" or sl.startswith("pin-"):
             out["pin"] += v
+        elif sl == "clip" or sl.startswith("clip-"):
+            out["clip"] += v
+        elif sl == "blog" or sl.startswith("blog-"):
+            out["blog"] += v
+        elif sl == "kakao" or sl.startswith("kakao-"):
+            out["kakao"] += v
     return out
 
 
@@ -1723,8 +1919,14 @@ def run_multichannel_metrics_tracker(
     pin_items, pin_status = collect_pinterest_rss_metrics(
         go_clicks_map, now_utc, offline=offline, urlopen_fn=urlopen_fn
     )
+    dom_items, dom_status = collect_domestic_go_slug_metrics(
+        go_clicks_map,
+        now_utc,
+        existing_items=(yt_items + ig_items),
+        offline=offline,
+    )
 
-    all_items = yt_items + ig_items + bsky_items + x_items + pin_items
+    all_items = yt_items + ig_items + bsky_items + x_items + pin_items + dom_items
     promoted, demoted, horizontal_queue = apply_48h_promotion_and_demotion_rules(all_items)
 
     # Component 3: 48h/7d Flow Vault Theme Attribution (`vault_clip_ids` -> `data/flow_vault_theme_scores.json`)
@@ -1816,6 +2018,13 @@ def run_multichannel_metrics_tracker(
             "rss_items": pin_rss_total,
             "go_clicks_14d": go_clicks_by_ch["pin"],
         },
+        "domestic_go_slugs": {
+            "posts": len(dom_items),
+            "go_clip_clicks_14d": go_clicks_by_ch["clip"],
+            "go_blog_clicks_14d": go_clicks_by_ch["blog"],
+            "go_kakao_clicks_14d": go_clicks_by_ch["kakao"],
+            "by_div": dom_status,
+        },
     }
 
     report: Dict[str, Any] = {
@@ -1838,6 +2047,7 @@ def run_multichannel_metrics_tracker(
             "bluesky": bsky_status,
             "x": x_status,
             "pinterest": pin_status,
+            "domestic_go_slugs": dom_status,
         },
         "go_clicks_14d_summary": go_raw.get("by_division") or [],
         "promoted_champions": promoted,
