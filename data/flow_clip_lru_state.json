@@ -4,13 +4,15 @@
     "KFK": {
       "recent_queue": [
         "KFK_kfk_01_doorframe",
-        "KFK_kfk_02_phone_worry"
+        "KFK_kfk_02_phone_worry",
+        "KFK_kfk_03_notebook_check"
       ],
       "use_counts": {
         "KFK_kfk_01_doorframe": 1,
-        "KFK_kfk_02_phone_worry": 1
+        "KFK_kfk_02_phone_worry": 1,
+        "KFK_kfk_03_notebook_check": 1
       },
-      "last_episode_key": "KFK_2026-12-03_SLOT_B_KFK_S2_LOSS"
+      "last_episode_key": "KFK_2026-12-05_SLOT_B_KFK_SWARM_20261128_01"
     },
     "KFG_BROLL": {
       "recent_queue": [
@@ -31,5 +33,5 @@
       "last_episode_key": "GBA_2026-12-05_SLOT_B_GBA_S2_SELF"
     }
   },
-  "updated_at_kst": "2026-12-05 05:52:10 KST"
+  "updated_at_kst": "2026-12-05 06:29:21 KST"
 }
