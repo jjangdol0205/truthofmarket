@@ -1,7 +1,7 @@
 {
   "schema_v": "1.0",
   "as_of_date": "2026-12-03",
-  "generated_utc": "2026-12-03T21:02:44Z",
+  "generated_utc": "2026-12-04T10:42:43Z",
   "score": 18.5,
   "zone_key": "extreme_fear",
   "label_en": "Extreme Fear",
@@ -13,7 +13,7 @@
   },
   "prices": {
     "SMH": 469.17,
-    "XLV": 182.5,
+    "XLV": 182.52,
     "QQQ": 672.16
   },
   "factors": [
@@ -81,7 +81,7 @@
       "key": "weight_drift",
       "name_en": "90-Day 50/50 Weight Drift",
       "name_ja": "90日 50/50 比率ドリフト",
-      "score": 17.6,
+      "score": 17.5,
       "raw_display": "SMH 44.8% (-5.2 pp)",
       "raw_display_ja": "SMH比率 44.8%（基準比 -5.2pt）",
       "desc_en": "Illustrates how much a hypothetical equal-weight SMH/XLV reference mix drifted over 90 trading days.",
@@ -1167,7 +1167,7 @@
       "date": "2026-12-03",
       "score": 18.5,
       "smh": 469.17,
-      "xlv": 182.5
+      "xlv": 182.52
     }
   ],
   "historical_regimes": [
