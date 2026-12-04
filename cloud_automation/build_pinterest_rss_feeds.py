@@ -694,7 +694,7 @@ INITIAL_CATALOG: Dict[str, List[Dict[str, Any]]] = {
         {
             "id": "gba-pin-01",
             "filename": "gba-pin-01.png",
-            "slug": "pin",
+            "slug": "pin-smh-xlv-25yr",
             "eyebrow": "新NISA・過去25年暴落データ比較",
             "headline": "半導体(SMH)×ヘルスケア(XLV) 暴落耐性の過去25年統計",
             "subtitle": "2008年リーマン危機・2022年インフレ下落局面における2本柱分散の最大下落幅を静かに確認。",
@@ -717,7 +717,7 @@ INITIAL_CATALOG: Dict[str, List[Dict[str, Any]]] = {
         {
             "id": "gba-pin-02",
             "filename": "gba-pin-02.png",
-            "slug": "pin",
+            "slug": "pin-sequence-24m",
             "eyebrow": "老後資産・順序リスクの仕組み",
             "headline": "退職直後の暴落が老後資金を削る「順序リスク」と24ヶ月現金クッション",
             "subtitle": "同じ平均リターンでも取崩し開始直後の下落で資産寿命が大きく変わる理由を過去データで整理。",
@@ -735,7 +735,7 @@ INITIAL_CATALOG: Dict[str, List[Dict[str, Any]]] = {
         {
             "id": "gba-pin-03",
             "filename": "gba-pin-03.png",
-            "slug": "pin",
+            "slug": "pin-smh-7factors",
             "eyebrow": "SMH 恐怖・強欲 温度計（0〜100）",
             "headline": "感情に流されないための7つの公開ETF構造指標マップ",
             "subtitle": "SNSの騒音ではなく、125日モメンタム・52週下落幅・SMH/XLV相対比の7指標で市場温度を客観視。",
@@ -755,7 +755,7 @@ INITIAL_CATALOG: Dict[str, List[Dict[str, Any]]] = {
         {
             "id": "gba-pin-04",
             "filename": "gba-pin-04.png",
-            "slug": "pin",
+            "slug": "pin-nisa-yearend",
             "eyebrow": "新NISA・年末点検チェックリスト",
             "headline": "50代・60代のための新NISA 年末リバランス5項目点検",
             "subtitle": "複雑なデイトレードは不要。年に1〜2回、15分で資産の傾きを整えるための静かな点検手順。",
@@ -774,7 +774,7 @@ INITIAL_CATALOG: Dict[str, List[Dict[str, Any]]] = {
         {
             "id": "gba-pin-05",
             "filename": "gba-pin-05.png",
-            "slug": "pin",
+            "slug": "pin-3bucket-model",
             "eyebrow": "3つのバケット構造（教育モデル）",
             "headline": "老後資金を「守る・増やす・備える」3層バケット整理図",
             "subtitle": "すべての資金を同じリスクに晒さず、使う時期に合わせて役割を分けるシンプルな資産整理術。",
@@ -794,7 +794,7 @@ INITIAL_CATALOG: Dict[str, List[Dict[str, Any]]] = {
         {
             "id": "gba-pin-06",
             "filename": "gba-pin-06.png",
-            "slug": "pin",
+            "slug": "pin-drift-5050",
             "eyebrow": "比率ドリフトの過去統計",
             "headline": "放置した50/50配分が3年後に「テック72%集中」へ傾く現象",
             "subtitle": "上昇相場の勝ち組をそのまま放置すると、次の下落局面で想定以上のドローダウンを受けやすくなります。",
@@ -817,7 +817,7 @@ INITIAL_CATALOG: Dict[str, List[Dict[str, Any]]] = {
         {
             "id": "gba-pin-07",
             "filename": "gba-pin-07.png",
-            "slug": "pin",
+            "slug": "pin-crash-recovery",
             "eyebrow": "暴落からの回復期間データ",
             "headline": "2008年・2020年・2022年 過去3大下落の回復プロセス比較",
             "subtitle": "「どれくらい下がるか」と同じくらい重要な「元の水準に戻るまでの時間」を冷静に把握する。",
@@ -914,7 +914,7 @@ DAILY_POOL: Dict[str, List[Dict[str, Any]]] = {
     ],
     "GBA": [
         {
-            "slug_base": "pin",
+            "slug_base": "pin-limit-order",
             "eyebrow": "落ち着いた注文とスプレッド知識",
             "headline": "米国ETFで寄り付き直後の成行注文を避ける4つの基本ルール",
             "subtitle": "米国市場の開始直後は気配値スプレッドが広がりやすく、指値注文の基本を知ることで無駄なズレを防げます。",
@@ -930,7 +930,7 @@ DAILY_POOL: Dict[str, List[Dict[str, Any]]] = {
             "rss_description": "米国ETFのビッド・アスクスプレッドの仕組みや、市場開始直後15分の値動き変動を避けるための指値注文の基礎知識を分かりやすく整理した教育ガイドです。投資助言ではなく公開市場の仕組み解説です。",
         },
         {
-            "slug_base": "pin",
+            "slug_base": "pin-cash-vs-eq",
             "eyebrow": "新NISA・インフレと生活防衛",
             "headline": "現金100%のインフレ目減りと株式100%の暴落リスクを比較",
             "subtitle": "極端な二者択一ではなく、短期防衛キャッシュと2本柱ETFで老後資産の耐久力を測る過去統計。",
@@ -1067,6 +1067,27 @@ def load_or_init_catalog() -> Dict[str, List[Dict[str, Any]]]:
                 rec["pub_iso"] = pub_dt.isoformat()
                 data[div].append(rec)
             dirty = True
+        elif div == "GBA":
+            # HQ Directive #46 (P0-4): Upgrade legacy hardcoded `"slug": "pin"` GBA items to unique `pin-<slug>` slugs
+            init_slug_map = {it["id"]: it["slug"] for it in INITIAL_CATALOG["GBA"]}
+            used_slugs = {str(it.get("slug") or "") for it in data["GBA"] if str(it.get("slug") or "") != "pin"}
+            for it in data["GBA"]:
+                if str(it.get("slug") or "").strip() == "pin":
+                    item_id = str(it.get("id") or "")
+                    if item_id in init_slug_map:
+                        cand = init_slug_map[item_id]
+                    else:
+                        m_dt = re.search(r"(\d{8})(?:-(\d+))?", item_id)
+                        if m_dt:
+                            base = "pin-limit-order" if "指値" in str(it.get("headline", "")) or "成行" in str(it.get("headline", "")) else "pin-cash-vs-eq"
+                            cand = f"{base}-{m_dt.group(1)}"[:32]
+                            if cand in used_slugs and m_dt.group(2):
+                                cand = f"{base[:18]}-{m_dt.group(1)}-{m_dt.group(2)}"[:32]
+                        else:
+                            cand = f"pin-{re.sub(r'[^a-z0-9-]+', '', item_id.lower())}"[:32]
+                    it["slug"] = cand
+                    used_slugs.add(cand)
+                    dirty = True
     if dirty or not CATALOG_PATH.exists():
         CATALOG_PATH.parent.mkdir(parents=True, exist_ok=True)
         CATALOG_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -1090,7 +1111,8 @@ def append_daily_items(catalog: Dict[str, List[Dict[str, Any]]], div_arg: str, c
             pick["div"] = div
             pick["filename"] = f"{item_id}.png"
             slug_base = pick.pop("slug_base")
-            pick["slug"] = "pin" if div == "GBA" else f"{slug_base}-{date_tag}"
+            # HQ Directive #46 (P0-4): Unique `pin-<slug>-<date>` across ALL 3 divs (supported by 3사업부/functions/go/[slug].js:39)
+            pick["slug"] = f"{slug_base}-{date_tag}"[:32]
             pick["guid"] = guid
             pick["pub_iso"] = (now_utc - timedelta(minutes=5 * n)).isoformat()
             catalog[div].insert(0, pick)

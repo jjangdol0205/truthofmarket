@@ -324,9 +324,9 @@ def test_pillar3_daily_auto_promo_yml_staggered_slot_b_and_meta_4rule_spacing() 
         '"18 11 * * *") TARGET_SLOT="SLOT_B"; TARGET_DIVS="KFG"',
         '"13 12 * * *") TARGET_SLOT="SLOT_B"; TARGET_DIVS="GBA"',
         '"8 13 * * *")  TARGET_SLOT="SLOT_B"; TARGET_DIVS="KFK"',
-        '- cron: "3 14 * * 1,3,5"',
-        "github.event.schedule != '3 14 * * 1,3,5'",
-        'if [ "$SCHED" = "3 14 * * 1,3,5" ] || [ "$MODE" = "written_promo" ]; then',
+        '- cron: "27 20 * * 0,2,4"',
+        "github.event.schedule != '27 20 * * 0,2,4'",
+        'if [ "$SCHED" = "27 20 * * 0,2,4" ] || [ "$MODE" = "written_promo" ] || [ "$MODE" = "carousel" ]; then',
     ):
         assert required in wf, f"Missing Plan B staggered schedule line in daily-auto-promo.yml: {required}"
 

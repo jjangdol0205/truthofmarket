@@ -653,14 +653,14 @@
       "id": "gba-pin-20261203-01",
       "div": "GBA",
       "filename": "gba-pin-20261203-01.png",
-      "slug": "pin",
+      "slug": "pin-cash-vs-eq-20261203",
       "guid": "gba-pin-20261203-01-v1",
       "pub_iso": "2026-12-03T08:43:00+00:00"
     },
     {
       "id": "gba-pin-01",
       "filename": "gba-pin-01.png",
-      "slug": "pin",
+      "slug": "pin-smh-xlv-25yr",
       "eyebrow": "新NISA・過去25年暴落データ比較",
       "headline": "半導体(SMH)×ヘルスケア(XLV) 暴落耐性の過去25年統計",
       "subtitle": "2008年リーマン危機・2022年インフレ下落局面における2本柱分散の最大下落幅を静かに確認。",
@@ -712,7 +712,7 @@
     {
       "id": "gba-pin-02",
       "filename": "gba-pin-02.png",
-      "slug": "pin",
+      "slug": "pin-sequence-24m",
       "eyebrow": "老後資産・順序リスクの仕組み",
       "headline": "退職直後の暴落が老後資金を削る「順序リスク」と24ヶ月現金クッション",
       "subtitle": "同じ平均リターンでも取崩し開始直後の下落で資産寿命が大きく変わる理由を過去データで整理。",
@@ -745,7 +745,7 @@
     {
       "id": "gba-pin-03",
       "filename": "gba-pin-03.png",
-      "slug": "pin",
+      "slug": "pin-smh-7factors",
       "eyebrow": "SMH 恐怖・強欲 温度計（0〜100）",
       "headline": "感情に流されないための7つの公開ETF構造指標マップ",
       "subtitle": "SNSの騒音ではなく、125日モメンタム・52週下落幅・SMH/XLV相対比の7指標で市場温度を客観視。",
@@ -777,7 +777,7 @@
     {
       "id": "gba-pin-04",
       "filename": "gba-pin-04.png",
-      "slug": "pin",
+      "slug": "pin-nisa-yearend",
       "eyebrow": "新NISA・年末点検チェックリスト",
       "headline": "50代・60代のための新NISA 年末リバランス5項目点検",
       "subtitle": "複雑なデイトレードは不要。年に1〜2回、15分で資産の傾きを整えるための静かな点検手順。",
@@ -814,7 +814,7 @@
     {
       "id": "gba-pin-05",
       "filename": "gba-pin-05.png",
-      "slug": "pin",
+      "slug": "pin-3bucket-model",
       "eyebrow": "3つのバケット構造（教育モデル）",
       "headline": "老後資金を「守る・増やす・備える」3層バケット整理図",
       "subtitle": "すべての資金を同じリスクに晒さず、使う時期に合わせて役割を分けるシンプルな資産整理術。",
@@ -863,7 +863,7 @@
     {
       "id": "gba-pin-06",
       "filename": "gba-pin-06.png",
-      "slug": "pin",
+      "slug": "pin-drift-5050",
       "eyebrow": "比率ドリフトの過去統計",
       "headline": "放置した50/50配分が3年後に「テック72%集中」へ傾く現象",
       "subtitle": "上昇相場の勝ち組をそのまま放置すると、次の下落局面で想定以上のドローダウンを受けやすくなります。",
@@ -916,7 +916,7 @@
     {
       "id": "gba-pin-07",
       "filename": "gba-pin-07.png",
-      "slug": "pin",
+      "slug": "pin-crash-recovery",
       "eyebrow": "暴落からの回復期間データ",
       "headline": "2008年・2020年・2022年 過去3大下落の回復プロセス比較",
       "subtitle": "「どれくらい下がるか」と同じくらい重要な「元の水準に戻るまでの時間」を冷静に把握する。",

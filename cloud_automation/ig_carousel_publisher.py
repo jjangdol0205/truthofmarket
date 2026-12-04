@@ -630,9 +630,12 @@ def main() -> int:
 
     summary = []
     for div in ordered_divs:
-        res = render_5slide_carousel(div, matrix_db, today, week_seed=week_seed)
-        res["publish"] = publish_ig_carousel(div, res["slides"], res["caption"], today, dry_run=args.dry_run)
-        summary.append({"division": div, "matrix_id": res["matrix_id"], "slides": len(res["slides"]), "first_png": res["slides"][0], "publish": res["publish"]})
+        try:
+            res = render_5slide_carousel(div, matrix_db, today, week_seed=week_seed)
+            res["publish"] = publish_ig_carousel(div, res["slides"], res["caption"], today, dry_run=args.dry_run)
+            summary.append({"division": div, "matrix_id": res["matrix_id"], "slides": len(res["slides"]), "first_png": res["slides"][0], "publish": res["publish"]})
+        except Exception as div_err:
+            summary.append({"division": div, "matrix_id": "", "slides": 0, "first_png": "", "publish": {"ok": False, "error": f"{type(div_err).__name__}:{str(div_err)[:180]}"}})
 
     if not args.dry_run:
         ledger_p = ROOT / "data" / "ig_carousel_ledger.json"
