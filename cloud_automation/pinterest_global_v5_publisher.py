@@ -325,7 +325,7 @@ def build_global_pin_spec(div: str, date_str: str = "", variant_idx: int = 0) ->
         variants = [
             {
                 "topic_id": "tom_smh_fg_recovery_25yr",
-                "title": f"Retiring Into a -34% Chip Drop? SMH Gauge {fg_score_str}/100 & 25-Year Crash Recovery Math",
+                "title": "Why a Crash in Your First 5 Years of 401(k) Withdrawals Costs 9 Years of Retirement",
                 "subtitle": "2000-2025 public ETF drawdown recovery: 100% Tech vs 60/40 vs SMH x XLV + 24m SGOV.",
                 "description": (
                     f"With the 7-factor SMH Fear & Greed Index at {fg_score_str}/100 ({fg_date}), retirees ages 55-75 face sequence-of-returns risk if forced to sell during a drawdown. "

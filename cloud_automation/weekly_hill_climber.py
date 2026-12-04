@@ -38,6 +38,7 @@ import json
 import math
 import os
 import re
+import statistics
 import sys
 import urllib.request
 from pathlib import Path
@@ -79,12 +80,15 @@ HYPERFRAMES_PILOT_AB_REGISTRY_CANDS: Tuple[Path, ...] = (
 HYPERFRAMES_PILOT_EVAL_DAYS = 7.0
 
 # ==============================================================================
-# Core Constants & Anti-Goodhart / Diversity Quotas
+# Core Constants & Anti-Goodhart / Diversity Quotas (HQ Directive #45 ACTIVE!)
 # ==============================================================================
 MIN_MATURATION_HOURS = 48.0
 WINDOW_DAYS = 14
-EXPLOITATION_QUOTA = 0.80
-EXPLORATION_QUOTA = 0.20
+EXPLOITATION_QUOTA = 0.70
+EXPLORATION_QUOTA = 0.30
+DIRECTIVE_45_ACTIVE_MODE = True
+MEDIAN_CULL_RATIO = 0.50
+MEDIAN_WINNER_RATIO = 2.00
 
 WINNER_TOP_FRACTION = 0.20
 LOSER_BOTTOM_FRACTION = 0.30
@@ -351,29 +355,29 @@ def derive_safe_winner_variations(div: str, winner_title: str, topic_key: str) -
     div_u = div.upper()
     bank: Dict[str, List[str]] = {
         "KFK": [
-            "새벽 2시 이불 차는 아이, 침실 온도 2도·습도 50% 밤 루틴 2가지 체크",
-            "아침 입술 마른 초등 아이, 밤사이 입호흡 줄이는 취침 전 3분 점검",
-            "6개월 전 손목 뼈나이 그대로 믿으면 생기는 최대 4cm 예측키 오차",
+            "초등학생 책상 높이 3cm만 낮춰도 척추 펴지며 키 크는 자세가 달라집니다",
+            "새벽마다 이불 차는 아이, 침실 온도 20도만 맞춰도 깊은 잠 길이가 달라집니다",
+            "초등학생 베개 높이가 2cm만 높아도 밤사이 목이 꺾여 깊은 잠이 끊깁니다",
         ],
         "HERO": [
-            "밤 10시 텅 빈 거실에 들려드리는 백운호 〈어머니의 봄날〉 2절 헌정 무대",
-            "평생 가족 버팀목이 된 아버님께 바치는 백운호 〈항구의 등불〉 6곡 라디오",
-            "어머님 장롱 속 사연과 함께 보내는 무료 백운호 아침 꽃그림 안부카드",
+            "새벽 정거장 손 흔드시던 우리 엄마가 그리울 때 — 백운호 〈고향역 첫차〉",
+            "어머님 부엌 서랍 속 오래된 편지 한 장 — 백운호 〈어머니의 봄날〉 헌정 무대",
+            "자식·친구에게 카톡으로 보내는 오늘의 큰글씨 안부카드 무료 받기(paradise-hero.com)",
         ],
         "GBA": [
-            "新NISAの年間360万円枠を守る分割設計と、25年下落データで確認する回復期間",
-            "朝9時の寄付き直後に成行注文を避けるだけで変わる50代・60代の老後資金ルール",
-            "米国ETFの配当10%米国課税と新NISA1,800万円枠の落とし穴を30秒で確認",
+            "【警告】朝9時の成行注文だけは避けてください｜50代新NISAの隠れ損失",
+            "【警告】新NISA年間360万円を一括投資して後悔する50代の共通点",
+            "【警告】新NISAでも米国ETF配当に10%米国課税がかかる見落とし",
         ],
         "KFG": [
-            "Parents' height isn't 100% destiny — the 25% evening sleep & protein rhythm check",
-            "Why weekend sleep-ins can't replace weekday 9:30 PM growth rhythm for ages 6-12",
-            "Beyond averaging mom and dad's height: 60-second US CDC percentile velocity check",
+            "Don't Just Average Mom and Dad's Height — It Misses by 3.5 Inches",
+            "Most Girls Finish Growing 2 Years After Their First Period — Check Pace Early",
+            "A Wrist Bone-Age Note From 6 Months Ago Can Already Be Off by 2 Inches",
         ],
         "TOM": [
-            "When US large stocks stayed flat for 10 years (2000-2010), how a 24-month Treasury cushion worked",
-            "Broker cash paying 0.01% vs short-term Treasury liquidity: $100,000 retirement drag math",
-            "SMH Fear & Greed sub-10 shocks (2000-2025): 62-month solo vs 17-month balanced recovery",
+            "How a -35% Crash in Your First 5 Years of 401(k) Withdrawals Cuts 9 Years Off Retirement",
+            "The $2,400 Medicare IRMAA Tax Cliff That Catches 63-Year-Old Retirees Off Guard",
+            "Leaving $100K in a 0.01% Bank Sweep Quietly Costs $4,000 a Year in Retirement",
         ],
     }
     raw_cands = bank.get(div_u, [])
@@ -555,13 +559,29 @@ def run_weekly_hill_climb(
         top_n = max(1, math.ceil(n * WINNER_TOP_FRACTION)) if n > 0 else 0
         bot_n = max(1, math.ceil(n * LOSER_BOTTOM_FRACTION)) if n >= 3 else 0
 
+        # HQ Directive #45 Surgery B: Compute division 48h+ channel median views!
+        # - < 0.5x channel median -> IMMEDIATE 0.0x cull (status="archived")!
+        # - >= 2.0x channel median -> IMMEDIATE 2.0x winner (70% exploit slot share)!
+        matured_view_vals = [int(x["views"]) for x in scored]
+        channel_median_views = float(statistics.median(matured_view_vals)) if matured_view_vals else 0.0
+
         # Also track previous consecutive bottom weeks by topic_key
         prev_topic_map: Dict[str, Dict[str, Any]] = {
             str(x.get("topic_key") or ""): x
             for x in ((prev_divs.get(div) or {}).get("topic_weights") or [])
         }
 
-        winners = scored[:top_n]
+        winners = [
+            x for x in scored
+            if (channel_median_views > 0 and x["views"] >= channel_median_views * MEDIAN_WINNER_RATIO)
+        ]
+        if not winners:
+            winners = scored[:top_n]
+        else:
+            # Ensure top composite scorer is always included too
+            for x in scored[:top_n]:
+                if x not in winners:
+                    winners.append(x)
         losers = scored[max(top_n, n - bot_n):] if bot_n > 0 else []
         winner_keys = {w["topic_key"] for w in winners}
         loser_keys = {l["topic_key"] for l in losers if l["topic_key"] not in winner_keys}
@@ -570,6 +590,8 @@ def run_weekly_hill_climb(
         hook_weights: Dict[str, float] = {"loss": 1.0, "curiosity": 1.0, "self": 1.0, "pattern": 1.0, "proof": 1.0}
         topic_weights_list: List[Dict[str, Any]] = []
         seen_tks = set()
+        archived_below_0_5x_count = 0
+        winners_2x_plus_count = 0
 
         for rank_idx, item in enumerate(scored):
             tk = item["topic_key"]
@@ -578,20 +600,36 @@ def run_weekly_hill_climb(
             seen_tks.add(tk)
             prev_rec = prev_topic_map.get(tk) or {}
             prev_consec = int(prev_rec.get("consecutive_bottom_weeks") or 0)
+            v_ratio = (float(item["views"]) / channel_median_views) if channel_median_views > 0 else 1.0
 
-            if tk in winner_keys:
+            is_2x_winner = (channel_median_views > 0 and item["views"] >= channel_median_views * MEDIAN_WINNER_RATIO)
+            is_below_0_5x = (channel_median_views >= 2.0 and item["views"] < channel_median_views * MEDIAN_CULL_RATIO)
+
+            if tk in winner_keys or is_2x_winner:
                 w_val = WINNER_WEIGHT
                 status = "active"
-                tier = "top_20_winner"
+                tier = "winner_2x_plus" if is_2x_winner else "top_20_winner"
                 consec_bot = 0
+                winners_2x_plus_count += 1
                 variations = derive_safe_winner_variations(div, item["title"], tk)
                 hook_weights[item["hook_type"]] = max(hook_weights.get(item["hook_type"], 1.0), WINNER_WEIGHT)
+            elif is_below_0_5x:
+                # HQ Directive #45: IMMEDIATE 0x cull/archive for < 0.5x channel median (48h+ matured)!
+                w_val = 0.0
+                status = "archived"
+                tier = "archived_below_0_5x_median"
+                consec_bot = prev_consec + 1
+                archived_below_0_5x_count += 1
+                variations = []
+                if hook_weights.get(item["hook_type"], 1.0) <= 1.0:
+                    hook_weights[item["hook_type"]] = 0.0
             elif tk in loser_keys:
                 consec_bot = prev_consec + 1
-                if consec_bot >= 2 or (item["views"] == 0 and item["age_hours"] >= 72.0):
+                if consec_bot >= 2 or (item["views"] == 0 and item["age_hours"] >= 48.0):
                     w_val = 0.0
                     status = "archived"
                     tier = "archived_bottom_30"
+                    archived_below_0_5x_count += 1
                 else:
                     w_val = DEMOTED_WEIGHT
                     status = "demoted"
@@ -611,6 +649,7 @@ def run_weekly_hill_climb(
                 "hook_type": item["hook_type"],
                 "sample_title": item["short_label"],
                 "views": item["views"],
+                "median_ratio": round(v_ratio, 2),
                 "composite_score": item["composite_score"],
                 "weight": w_val,
                 "tier": tier,
@@ -628,7 +667,7 @@ def run_weekly_hill_climb(
         archived_items = [t for t in topic_weights_list if t["status"] == "archived"]
         demoted_items = [t for t in topic_weights_list if t["status"] == "demoted"]
         if archived_items:
-            archived_or_demoted_highlights.append(f"{DIV_KO_LABELS[div]} '{archived_items[0]['sample_title']}' 퇴출")
+            archived_or_demoted_highlights.append(f"{DIV_KO_LABELS[div]} '{archived_items[0]['sample_title']}' 0x퇴출")
         elif demoted_items:
             archived_or_demoted_highlights.append(f"{DIV_KO_LABELS[div]} '{demoted_items[0]['sample_title']}' 0.35x감산")
 
@@ -636,6 +675,9 @@ def run_weekly_hill_climb(
             "div_label_ko": DIV_KO_LABELS[div],
             "matured_48h_count": len(matured),
             "immature_held_under_48h": len(immature_under_48h),
+            "channel_median_48h_views": round(channel_median_views, 2),
+            "winners_2x_plus_count": winners_2x_plus_count,
+            "archived_below_0_5x_count": archived_below_0_5x_count,
             "web_visits_14d": div_web_visits,
             "go_clicks_14d": d_go_clicks,
             "aarrr_social_uv_14d": social_uv,
@@ -663,10 +705,13 @@ def run_weekly_hill_climb(
     )
 
     weights_payload: Dict[str, Any] = {
-        "schema_version": "hill-climber-weights-v1",
+        "schema_version": "hill-climber-weights-v2-directive45",
+        "directive_45_active_mode": DIRECTIVE_45_ACTIVE_MODE,
         "generated_at_kst": now_kst.strftime("%Y-%m-%d %H:%M:%S KST"),
         "schedule_cron_kst": "Sunday 23:10 KST (UTC: 10 14 * * 0)",
         "maturation_filter_hours": MIN_MATURATION_HOURS,
+        "median_cull_ratio": MEDIAN_CULL_RATIO,
+        "median_winner_ratio": MEDIAN_WINNER_RATIO,
         "window_days": WINDOW_DAYS,
         "scoring_formula": "0.40 * norm_views + 0.25 * norm_engagement_rate + 0.35 * norm_web_ctr",
         "quotas": {
@@ -694,7 +739,14 @@ def run_weekly_hill_climb(
     if not dry_run:
         written_paths.append(str(safe_write_rsi_weights(weights_out_path, weights_payload)))
         if mirror_div1_path and mirror_div1_path.parent.exists():
-            written_paths.append(str(safe_write_rsi_weights(mirror_div1_path, weights_payload)))
+            if mirror_div1_path.resolve() != weights_out_path.resolve():
+                written_paths.append(str(safe_write_rsi_weights(mirror_div1_path, weights_payload)))
+        root_mirror_w = ROOT.parent / "data" / ALLOWED_RSI_WRITE_FILENAME
+        if root_mirror_w.parent.exists() and root_mirror_w.resolve() != weights_out_path.resolve():
+            try:
+                written_paths.append(str(safe_write_rsi_weights(root_mirror_w, weights_payload)))
+            except Exception:
+                pass
         d1_synced = _sync_summary_to_watchdog_d1(one_line_summary)
 
     return {

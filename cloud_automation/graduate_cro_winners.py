@@ -305,10 +305,12 @@ def run_rehearsal(env: Dict[str, str]) -> Dict[str, Any]:
         )
         raise
 
-    req_live = urllib.request.Request(
+    from promo_hard_gate import enforce_internal_check_probe
+    live_probe_url, live_probe_hdrs = enforce_internal_check_probe(
         f"https://truthofmarket.com/?nocache={ts + 5}",
-        headers={"User-Agent": "DreamCompany-StaticGrad/1.0", "Cache-Control": "no-cache"},
+        {"User-Agent": "DreamCompany-StaticGrad/1.0", "Cache-Control": "no-cache"},
     )
+    req_live = urllib.request.Request(live_probe_url, headers=live_probe_hdrs)
     with urllib.request.urlopen(req_live, timeout=20) as resp:
         x_hdr = resp.headers.get("X-DC-CRO-Exp") or ""
         body = resp.read().decode("utf-8", errors="replace")

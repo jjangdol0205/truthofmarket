@@ -2,25 +2,26 @@ name: Dream Company 365-Day Cloud Auto-Promo & Watchdog
 
 on:
   schedule:
-    # Meta 4-Rule Safety: 55-min staggered Morning Slot A crons (ZERO simultaneous 5-account IG burst, ZERO sleep!)
-    # 07:17 KST (TOM) -> 08:12 KST (KFG) -> 09:07 KST (GBA) -> 10:02 KST (HERO) -> 10:57 KST (KFK)
+    # Meta 4-Rule Safety: 55-min staggered Morning Slot A crons (HQ Directive #45: TOM UI-reel retired; 17 22 keeps Mon/Thu SEO & Pinterest!)
+    # 07:17 KST (SEO/Pin wave) -> 08:12 KST (KFG) -> 09:07 KST (GBA) -> 10:02 KST (HERO) -> 10:57 KST (KFK)
     - cron: "17 22 * * *"
     - cron: "12 23 * * *"
     - cron: "7 0 * * *"
     - cron: "2 1 * * *"
     - cron: "57 1 * * *"
-    # Evening Slot B (2026-12-04 Plan B — 55-min staggered, >=11h after each division's Morning Slot A!):
-    # 19:23 KST (TOM B-roll) -> 20:18 KST (KFG B-roll) -> 21:13 KST (GBA B-roll) -> 22:08 KST (KFK Drama)
-    - cron: "23 10 * * *"
+    # Evening Slot B (HQ Directive #45: TOM reduced to Mon/Wed/Fri 3x/wk Flow Cinematic; KFG/GBA/KFK daily staggered!)
+    # 19:23 KST Mon/Wed/Fri (TOM Flow) -> 20:18 KST (KFG B-roll) -> 21:13 KST (GBA B-roll) -> 22:08 KST (KFK Drama)
+    - cron: "23 10 * * 1,3,5"
     - cron: "18 11 * * *"
     - cron: "13 12 * * *"
     - cron: "8 13 * * *"
     # Mon/Wed/Fri IG 5-Slide Carousel isolated slot: 23:03 KST (14:03 UTC — 55m after KFK Slot B, ZERO 45m collision!)
     - cron: "3 14 * * 1,3,5"
-    # Weekly Sunday 23:10 KST (Sunday 14:10 UTC) — Anti-Goodhart Hill-Climbing Weight Evolution (48h+ matured, 80/20 quota)
+    # Weekly Sunday 23:10 KST (Sunday 14:10 UTC) — Anti-Goodhart Hill-Climbing Weight Evolution (48h+ matured, 70/30 ACTIVE)
     - cron: "10 14 * * 0"
-    # Weekly Monday 06:11 KST (Sunday 21:11 UTC) — Single-Variable A/B Evolution + 45-day IG token refresh
+    # Twice-weekly Mon & Thu 06:11 KST (Sun/Wed 21:11 UTC) — ACTIVE 3-Tier Self-Learning Evolution (#45 unlocked!) + IG token refresh
     - cron: "11 21 * * 0"
+    - cron: "11 21 * * 3"
   workflow_dispatch:
     inputs:
       mode:
@@ -73,7 +74,7 @@ jobs:
       - name: Run 24/7 Cloud 5-Div Video Render + YouTube Shorts + IG Reels Pipeline
         id: video_promo
         continue-on-error: true
-        if: ${{ github.event.schedule != '10 14 * * 0' && github.event.schedule != '11 21 * * 0' && github.event.schedule != '3 14 * * 1,3,5' && github.event.inputs.mode != 'token_refresh' && github.event.inputs.mode != 'ab_evolve' && github.event.inputs.mode != 'hill_climb' && github.event.inputs.mode != 'stage2_yt_reset' }}
+        if: ${{ github.event.schedule != '10 14 * * 0' && github.event.schedule != '11 21 * * 0' && github.event.schedule != '11 21 * * 3' && github.event.schedule != '3 14 * * 1,3,5' && github.event.inputs.mode != 'token_refresh' && github.event.inputs.mode != 'ab_evolve' && github.event.inputs.mode != 'hill_climb' && github.event.inputs.mode != 'stage2_yt_reset' }}
         env:
           RUN_MODE: ${{ github.event.inputs.mode || 'daily' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -110,12 +111,12 @@ jobs:
           TARGET_SLOT="AUTO"
           TARGET_DIVS="TOM,KFG,GBA,HERO,KFK"
           case "${{ github.event.schedule }}" in
-            "17 22 * * *") TARGET_SLOT="SLOT_A"; TARGET_DIVS="TOM" ;;
+            "17 22 * * *") TARGET_SLOT="SLOT_A"; TARGET_DIVS="NONE" ;;
             "12 23 * * *") TARGET_SLOT="SLOT_A"; TARGET_DIVS="KFG" ;;
             "7 0 * * *")   TARGET_SLOT="SLOT_A"; TARGET_DIVS="GBA" ;;
             "2 1 * * *")   TARGET_SLOT="SLOT_A"; TARGET_DIVS="HERO" ;;
             "57 1 * * *")  TARGET_SLOT="SLOT_A"; TARGET_DIVS="KFK" ;;
-            "23 10 * * *") TARGET_SLOT="SLOT_B"; TARGET_DIVS="TOM" ;;
+            "23 10 * * 1,3,5") TARGET_SLOT="SLOT_B"; TARGET_DIVS="TOM" ;;
             "18 11 * * *") TARGET_SLOT="SLOT_B"; TARGET_DIVS="KFG" ;;
             "13 12 * * *") TARGET_SLOT="SLOT_B"; TARGET_DIVS="GBA" ;;
             "8 13 * * *")  TARGET_SLOT="SLOT_B"; TARGET_DIVS="KFK" ;;
@@ -126,7 +127,11 @@ jobs:
             TARGET_SLOT="SLOT_A"
           fi
           echo "Resolved TARGET_SLOT=${TARGET_SLOT} TARGET_DIVS=${TARGET_DIVS} (schedule=${{ github.event.schedule }}, mode=${{ github.event.inputs.mode }})"
-          python -u -X utf8 cloud_automation/cloud_promo_runner.py --slot "$TARGET_SLOT" --divs "$TARGET_DIVS"
+          if [ "$TARGET_DIVS" = "NONE" ]; then
+            echo "HQ Directive #45: Skipping retired TOM morning UI-reel slot (written_promo SEO/Pinterest still runs below)."
+          else
+            python -u -X utf8 cloud_automation/cloud_promo_runner.py --slot "$TARGET_SLOT" --divs "$TARGET_DIVS"
+          fi
 
       - name: Run Stage 2 YouTube Reset, R2 5-Banner Sync, HERO Ep1 & Flagship MV (Post-Quota Priority #2)
         id: yt_stage2
@@ -172,7 +177,7 @@ jobs:
       - name: Run Written Promotion Engine (Ch1 SEO+IndexNow 2x/wk · Ch2 IG 5-Slide Carousel 3x/wk · ZERO Threads/LINE)
         id: written_promo
         continue-on-error: true
-        if: ${{ github.event.schedule != '10 14 * * 0' && github.event.schedule != '11 21 * * 0' && github.event.inputs.mode != 'token_refresh' && github.event.inputs.mode != 'ab_evolve' && github.event.inputs.mode != 'hill_climb' }}
+        if: ${{ github.event.schedule != '10 14 * * 0' && github.event.schedule != '11 21 * * 0' && github.event.schedule != '11 21 * * 3' && github.event.inputs.mode != 'token_refresh' && github.event.inputs.mode != 'ab_evolve' && github.event.inputs.mode != 'hill_climb' }}
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -294,10 +299,10 @@ jobs:
         run: |
           python -u -X utf8 cloud_automation/weekly_hill_climber.py
 
-      - name: Run Weekly 3-Tier 2-Phase Promo Learning Engine (Monday 06:11 KST — Shadow 14d -> Active 70:30)
+      - name: Run Twice-Weekly 3-Tier ACTIVE Promo Learning Engine (Mon & Thu 06:11 KST — Directive #45 Unlocked!)
         id: ab_evolve
         continue-on-error: true
-        if: ${{ github.event.schedule == '11 21 * * 0' || github.event.inputs.mode == 'ab_evolve' }}
+        if: ${{ github.event.schedule == '11 21 * * 0' || github.event.schedule == '11 21 * * 3' || github.event.inputs.mode == 'ab_evolve' }}
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

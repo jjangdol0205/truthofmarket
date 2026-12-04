@@ -10,6 +10,7 @@ Deterministic Unit & Integration Tests for 2026-12-04 Chairman-Approved Plan B:
 
 from __future__ import annotations
 
+import datetime as dt
 import hashlib
 import io
 import json
@@ -40,7 +41,7 @@ def test_pillar1_dynamic_reel_cover_png_all_5_divs_unique_zero_hangul_zero_tofu(
     sample_titles = {
         "TOM": "Idle Cash Drag: 0.01% Broker Sweep vs 24-Month SGOV Buffer #Shorts",
         "KFG": "Why Averaging Parent Height Misses by 3.5 Inches on US CDC Charts #Shorts",
-        "GBA": "米国半導体・恐怖指数6.7｜新NISA老後資金を守る25年バランス統計 #Shorts",
+        "GBA": "【警告】新NISA年間360万円を一括投資して後悔する50代の共通点 #Shorts",
         "HERO": "♪ 백운호 〈어머니의 봄날〉 따뜻한 무료 트로트 라디오 무대 #백운호",
         "KFK": "초등 3~5학년 1분 무료 질병관리청 예상키와 성장속도 점검 #Shorts",
     }
@@ -122,10 +123,12 @@ def test_pillar1_publish_ig_reel_sends_cover_url_and_falls_back_to_thumb_offset(
     monkeypatch.setattr(cpr, "stage_asset_to_cloudflare_r2", _fake_stage)
     monkeypatch.setattr(cpr.urllib.request, "urlopen", _fake_urlopen)
 
+    post_cooldown_kst = dt.datetime(2026, 12, 7, 19, 30, tzinfo=cpr.KST)
     hist_a: Dict[str, Any] = {}
     res_a = cpr.publish_instagram_reel_via_r2(
         "TOM", mp4, "Calm retirement math.", "reels/2026-12-04/TOM.mp4",
         hist=hist_a, cover_png_path=cov, cover_ascii_key="covers/2026-12-04/TOM.png",
+        ab_track="slot_b_flow_broll", now_kst_override=post_cooldown_kst,
     )
     assert res_a["ok"] is True
     assert res_a["ig_thumb_mode"] == "dynamic_cover_url"
@@ -144,6 +147,7 @@ def test_pillar1_publish_ig_reel_sends_cover_url_and_falls_back_to_thumb_offset(
     res_b = cpr.publish_instagram_reel_via_r2(
         "TOM", mp4, "Calm retirement math.", "reels/2026-12-04/TOM2.mp4",
         hist={}, cover_png_path=cov, cover_ascii_key="covers/2026-12-04/TOM2.png",
+        ab_track="slot_b_flow_broll", now_kst_override=post_cooldown_kst,
     )
     assert res_b["ok"] is True
     assert res_b["ig_thumb_mode"] == "thumb_offset_500"
@@ -180,6 +184,7 @@ def test_pillar1_publish_ig_reel_sends_cover_url_and_falls_back_to_thumb_offset(
     res_c = cpr.publish_instagram_reel_via_r2(
         "TOM", mp4, "Calm retirement math.", "reels/2026-12-04/TOM3.mp4",
         hist=hist_c, cover_png_path=cov, cover_ascii_key="covers/2026-12-04/TOM3.png",
+        ab_track="slot_b_flow_broll", now_kst_override=post_cooldown_kst,
     )
     assert res_c["ok"] is True
     assert res_c["ig_thumb_mode"] == "thumb_offset_500"
@@ -315,7 +320,7 @@ def test_pillar3_slot_b_flow_broll_lru_zero_faces_zero_3d_and_fallback(tmp_path:
 def test_pillar3_daily_auto_promo_yml_staggered_slot_b_and_meta_4rule_spacing() -> None:
     wf = (DIV1_ROOT / ".github" / "workflows" / "daily-auto-promo.yml").read_text(encoding="utf-8")
     for required in (
-        '"23 10 * * *") TARGET_SLOT="SLOT_B"; TARGET_DIVS="TOM"',
+        '"23 10 * * 1,3,5") TARGET_SLOT="SLOT_B"; TARGET_DIVS="TOM"',
         '"18 11 * * *") TARGET_SLOT="SLOT_B"; TARGET_DIVS="KFG"',
         '"13 12 * * *") TARGET_SLOT="SLOT_B"; TARGET_DIVS="GBA"',
         '"8 13 * * *")  TARGET_SLOT="SLOT_B"; TARGET_DIVS="KFK"',

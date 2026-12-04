@@ -1,0 +1,101 @@
+{
+  "schema_version": "hq-directive-45-gonogo-v1",
+  "directive_id": "HQ_DIRECTIVE_45",
+  "approved_at_kst": "2026-12-04 10:25:00 KST",
+  "surgery_deployed_at_kst": "2026-12-04",
+  "evaluation_date_kst": "2026-12-18",
+  "evaluation_window_days": 14,
+  "surgeries_active": {
+    "surgery_a_21d_dedup_fail_closed": {
+      "cooldown_days": 21,
+      "similarity_threshold_max": 0.5,
+      "prefix_bypass_retired": true,
+      "sealed_topics_until": "2026-12-25",
+      "sealed_items": [
+        "KFG: milk 4 cups",
+        "KFK: dry lips, wall heel 10s, siblings 10cm",
+        "GBA: SMH Fear & Greed daily bulletin (permanent ban) & 2,000man bank repeat (21d)",
+        "TOM: SMH Fear & Greed daily bulletin (permanent ban)",
+        "HERO: song x slice 21d + same song 3d"
+      ]
+    },
+    "surgery_b_self_learning_active": {
+      "shadow_14d_unlocked_early_date": "2026-12-04",
+      "cull_below_median_ratio": 0.5,
+      "winner_above_median_ratio": 2.0,
+      "exploit_explore_quota": "70:30",
+      "d1_table": "ab_hook_evolution_log"
+    },
+    "surgery_c_division_winner_only": {
+      "KFK": "14 unique everyday-reversal topics + UI compressed strictly to final 3.0~3.5s (13~16s tail)",
+      "HERO": "song x slice 21d cooldown + 15-min longform <= 1x/week (Fri only) + Cut 4 Kakao big-font greeting card direct CTA",
+      "GBA": "SMH Fear & Greed daily bulletin 100% banned + 100% 【警告】新NISA lineup + IG 48h cooldown until 2026-12-06 19:00 KST (Flow B-roll only)",
+      "KFG": "milk 4 cups 21d seal + myth-busting lineup + IG 48h cooldown until 2026-12-06 19:00 KST (Flow B-roll only)",
+      "TOM": "Mon/Wed/Fri 3x/wk Flow cinematic ONLY (401k 5yr crash, Medicare IRMAA $2,400, 0.01% sweep) + IG 48h cooldown until 2026-12-06 19:00 KST"
+    },
+    "surgery_d_clean_telemetry_and_link_bridge": {
+      "internal_probe_query": "internal_check=1",
+      "internal_probe_header": "X-Internal-Test: 1",
+      "related_video_16x9_registry": {
+        "TOM": "lNVzQu_K-eA",
+        "KFG": "gnik5sB7Qmw",
+        "GBA": "8mN0b93eoVI",
+        "HERO": "QRMLZZzhtnE",
+        "KFK": "1E83G6oazUo"
+      },
+      "official_playlists": {
+        "TOM": "PLRvqUzuHE5UA",
+        "KFG": "PLattmg1yLNxo",
+        "GBA": "PLSA8E5dXeOu0",
+        "HERO": "PLTUIAgoq3niY",
+        "KFK": "PLCoeSUXhmidE"
+      }
+    }
+  },
+  "gonogo_criteria_2026_12_18": {
+    "global_zero_spam_gate": {
+      "duplicate_topic_violations_14d": 0,
+      "title_or_script_similarity_over_0_50": 0,
+      "ig_saves_total_14d_min": 5,
+      "d1_ab_hook_evolution_log_runs_min": 4,
+      "internal_go_pollution_events": 0
+    },
+    "by_division": {
+      "KFK": {
+        "priority": 1,
+        "go_yt_median_views_min": 150,
+        "go_external_go_clicks_14d_min": 25,
+        "go_paid_latpeed_orders_min": 1,
+        "nogo_action": "Pause UI tail completely & test 100% pure 3-line comparison + parent storytelling"
+      },
+      "HERO": {
+        "priority": 2,
+        "go_yt_median_views_min": 250,
+        "go_kakao_card_clicks_14d_min": 30,
+        "go_affiliate_or_sponsor_inquiries_min": 1,
+        "nogo_action": "Shift 100% to 20s emotional mother/hometown Shorts + Kakao card landing"
+      },
+      "GBA": {
+        "priority": 3,
+        "go_yt_median_views_min": 100,
+        "go_ig_views_recovery_min": 50,
+        "go_external_go_clicks_14d_min": 15,
+        "nogo_action": "Reduce GBA Shorts to Mon/Wed/Fri 3x/wk 【警告】 only & prioritize JP SEO/Pinterest"
+      },
+      "KFG": {
+        "priority": 4,
+        "go_yt_median_views_min": 80,
+        "go_ig_views_recovery_min": 50,
+        "go_external_go_clicks_14d_min": 20,
+        "nogo_action": "Shift KFG traffic focus to Pinterest RSS + SEO growth charts while keeping 3x/wk Shorts"
+      },
+      "TOM": {
+        "priority": 5,
+        "go_yt_median_views_min": 40,
+        "go_ig_views_recovery_min": 30,
+        "go_external_go_clicks_14d_min": 15,
+        "nogo_action": "Freeze TOM short-form video temporarily and focus 100% on SEO/Pinterest/Newsletter funnel"
+      }
+    }
+  }
+}
