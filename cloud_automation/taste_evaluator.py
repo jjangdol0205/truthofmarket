@@ -31,6 +31,7 @@ from typing import Any, Dict, List, Optional, Tuple
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from promo_hard_gate import (  # noqa: E402
     check_ai_slop_gate,
+    check_bulletin_manual_opening_gate,
     check_promo_hard_gate,
     scrub_ai_slop,
 )
@@ -188,14 +189,14 @@ _DIV_CONCRETE_OPENERS: Dict[str, List[str]] = {
         "Waking up with dry lips at 7 AM? Open-mouth sleep quietly disrupts nighttime growth rhythm by up to 2 inches.",
     ],
     "GBA": [
-        "新NISAの年間360万円枠を一括で入れた直後に36.8%下がると、老後資金の回復には数年かかります。",
-        "朝9時の寄付き直後に成行買いを繰り返す50代が、最初の5分で高値掴みしてしまう落とし穴があります。",
-        "最新の米国半導体・恐怖指数は3.7点（高値比-36.8%）、暴落の夜に慌てない25年統計を確認しましょう。",
+        "知らないと20万円損する、新NISA高配当の落とし穴と過去25年データを確認しましょう。",
+        "銀行に2,000万円置いたまま10年経つと400万円消える計算、個人向け国債との差をご存じですか？",
+        "新NISAの年間360万円枠を一括で入れた直後に36%下がると、老後資金の回復には5年かかります。",
     ],
     "TOM": [
-        "After yesterday's market close, SMH Fear and Greed hit 3.7 (-36.8% off peak) — 62 months vs 17 months historical recovery.",
-        "At age 60, a -50% tech drawdown cuts $1,000,000 to $510,000 unless a 24-month Treasury cushion absorbs withdrawals.",
-        "Idle broker cash paying 0.01% earns just $10 a year on $100,000 instead of short-term Treasury liquidity.",
+        "Leaving $100K in a 0.01% bank sweep quietly costs $4,000 a year while short Treasuries sit ready.",
+        "Why retirees wait 5 years to break even after a single tech drop unless 24 months of cash buffer withdrawals.",
+        "At age 60, a -50% tech crash turns $1,000,000 into $510,000 unless 24 months of Treasury cash cushion withdrawals.",
     ],
     "HERO": [
         "밤 10시 텅 빈 거실에서 평생 가족 위해 사신 어머님께 바치는 백운호 〈어머니의 봄날〉 첫 소절을 들려드립니다.",
@@ -295,10 +296,16 @@ def evaluate_taste(
     for code, pat in ABSTRACT_INTRO_KILL_REGEXES:
         if re.search(pat, opening_15s, flags=re.IGNORECASE):
             abstract_hits.append(code)
+    ok_bm_t, bm_t_errs = check_bulletin_manual_opening_gate(t_str)
+    ok_bm_s, bm_s_errs = check_bulletin_manual_opening_gate(s_str[:100])
+    bulletin_hits = list(dict.fromkeys(bm_t_errs + bm_s_errs))
 
     if abstract_hits:
         pts_1 = 0
         feedback.append(f"[항목1:0/25] 추상적 개론 시작 감지({','.join(abstract_hits)}) — 즉시 첫 1.5초를 구체적 시간·장면·행동으로 교체 필요")
+    elif bulletin_hits:
+        pts_1 = 3
+        feedback.append(f"[항목1:3/25] 일보·설명서·기관보고서식 제목/오프닝 감지({','.join(bulletin_hits[:3])}) — 15단어 이내 평이한 손실회피 훅으로 전면 교체 필요")
     else:
         low_open = opening_15s.lower()
         scene_hits = [m for m in CONCRETE_SCENE_MARKERS.get(lang, ()) if m.lower() in low_open]
@@ -310,7 +317,12 @@ def evaluate_taste(
         else:
             pts_1 = 8
             feedback.append("[항목1:8/25] 첫 1.5초에 구체적 일상 시간·공간·행동 장면 부족")
-    breakdown["item1_concreteness_25"] = {"score": pts_1, "max": 25, "abstract_kill_hits": abstract_hits}
+    breakdown["item1_concreteness_25"] = {
+        "score": pts_1,
+        "max": 25,
+        "abstract_kill_hits": abstract_hits,
+        "bulletin_manual_hits": bulletin_hits,
+    }
 
     # ------------------------------------------------------------------
     # Item 2: First 5s Clear Number / Common-Sense Reversal Contrast (25 pts)
@@ -496,9 +508,9 @@ def rewrite_candidate_for_taste(
         sents = [x.strip() for x in re.split(r"(?<=[.?!。？！])\s+", script) if len(x.strip()) >= 8]
         tail_body = " ".join(sents[1:3]) if len(sents) > 1 else ""
         script = f"{anchor_lead} {tail_body}".strip()
-        # Also sharpen title if weak or abstract
+        # Also sharpen title if weak, abstract, or bulletin/manual report style (score <= 3)
         if (
-            int((bd.get("item1_concreteness_25") or {}).get("score", 0)) == 0
+            int((bd.get("item1_concreteness_25") or {}).get("score", 0)) <= 3
             or len(title) < 12
             or attempt_idx >= 2
         ):

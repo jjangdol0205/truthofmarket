@@ -89,6 +89,7 @@ from zero_ai_video_composer import (  # noqa: E402
     draw_safezone_ending_cta_box,
     mix_voice_sfx_and_ducked_bgm,
     pick_highlight_token,
+    render_saveable_3line_comparison_card_png,
     synthesize_chunked_speech_with_pauses,
 )
 
@@ -1002,6 +1003,7 @@ def render_ui_with_pip_overlay_png(
     pip_avatar_png: Optional[Path],
     out_png: Path,
     show_ending_cta: bool = False,
+    share_vote_mode: bool = False,
     width: int = 1080,
     height: int = 1920,
 ) -> Dict[str, Any]:
@@ -1032,7 +1034,7 @@ def render_ui_with_pip_overlay_png(
     _draw_single_line_subtitle_pill(draw, div_u, lang, subtitle_line, width=width, height=height)
 
     if show_ending_cta:
-        draw_safezone_ending_cta_box(draw, div_u, lang, width=width, height=height)
+        draw_safezone_ending_cta_box(draw, div_u, lang, width=width, height=height, share_vote_mode=share_vote_mode)
 
     out_png.parent.mkdir(parents=True, exist_ok=True)
     img.save(out_png, format="PNG")
@@ -1556,6 +1558,27 @@ def compose_flow_character_short(
         seg_idx = 0
         ui_offsets = [0.0, 2.5, 5.0, 7.5, 1.2, 4.0, 6.5]
 
+        # Prescription 3 (2026-12-04): Pre-render crisp 2.5s '1-Sec Save' 3-Line Comparison Card MP4
+        save_card_mp4: Optional[Path] = None
+        try:
+            sc_png = wdir / "save_3line_card.png"
+            render_saveable_3line_comparison_card_png(div_u, sc_png, lang=lang, width=1080, height=1920)
+            sc_vid = wdir / "save_3line_card.mp4"
+            rsc = subprocess.run(
+                [
+                    ffmpeg, "-y", "-threads", "2",
+                    "-loop", "1", "-i", str(sc_png),
+                    "-t", "2.50", "-vf", "fps=30,format=yuv420p",
+                    "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "20",
+                    str(sc_vid),
+                ],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60,
+            )
+            if rsc.returncode == 0 and sc_vid.exists() and sc_vid.stat().st_size >= 15_000:
+                save_card_mp4 = sc_vid
+        except Exception:
+            save_card_mp4 = None
+
         while post_elapsed < post_need - 0.05:
             rem = post_need - post_elapsed
             # Cut 0 right after 4.5s zoom-in transition: KDCA 2017 / division motion chart (3.0s) so t=6.0s shows crisp chart + PiP!
@@ -1569,6 +1592,20 @@ def compose_flow_character_short(
                         "-t", f"{seg_len:.2f}",
                         "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,format=yuv420p",
                         "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "22",
+                        str(sp_out),
+                    ],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=90,
+                )
+            elif seg_idx == 1 and save_card_mp4 is not None and save_card_mp4.exists():
+                seg_len = min(2.5, rem)
+                sp_out = wdir / f"post_{seg_idx:02d}.mp4"
+                subprocess.run(
+                    [
+                        ffmpeg, "-y", "-threads", "2",
+                        "-stream_loop", "-1", "-i", str(save_card_mp4),
+                        "-t", f"{seg_len:.2f}",
+                        "-vf", "scale=1080:1920,fps=30,format=yuv420p",
+                        "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "20",
                         str(sp_out),
                     ],
                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=90,
@@ -1633,6 +1670,7 @@ def compose_flow_character_short(
         # - [0.00s ~ 4.50s]: Hook overlay (live badge + top 14~28% speech bubble + 1-line subtitle)
         # - [4.50s ~ end]:   UI overlay (live badge + top-left x=36,y=130 150px circular PiP + subtitle + final ~5s CTA)
         cta_start_t = max(total_dur - 5.2, total_dur * 0.78)
+        share_vote_start_t = max(total_dur - 2.6, cta_start_t + 1.5)
         timed_pngs: List[Tuple[float, float, Path]] = []
         hook_layout_meta: Dict[str, Any] = {}
         pip_layout_meta: Dict[str, Any] = {}
@@ -1667,19 +1705,21 @@ def compose_flow_character_short(
                         hook_layout_meta = hm
                 else:
                     is_tail = (s1 >= cta_start_t) or (ci >= len(timed_cues) - 2)
+                    is_final_share_vote = (s1 >= share_vote_start_t) or (ci == len(timed_cues) - 1)
                     pm = render_ui_with_pip_overlay_png(
-                        div_u, lang, badge_txt, ltxt, pip_avatar_png, p_ov, show_ending_cta=is_tail,
+                        div_u, lang, badge_txt, ltxt, pip_avatar_png, p_ov,
+                        show_ending_cta=is_tail, share_vote_mode=is_final_share_vote,
                     )
                     if not pip_layout_meta:
                         pip_layout_meta = pm
                 timed_pngs.append((s0, s1, p_ov))
 
-        # Fill tail gap after last subtitle so PiP + ending CTA stay rock-solid until final frame!
+        # Fill tail gap after last subtitle so PiP + ending Share/Vote CTA stay rock-solid until final frame!
         last_t1 = timed_pngs[-1][1] if timed_pngs else HOOK_CLIP_SEC
         if last_t1 < total_dur - 0.04:
             p_tail = wdir / "ov_tail.png"
             render_ui_with_pip_overlay_png(
-                div_u, lang, badge_txt, "", pip_avatar_png, p_tail, show_ending_cta=True,
+                div_u, lang, badge_txt, "", pip_avatar_png, p_tail, show_ending_cta=True, share_vote_mode=True,
             )
             timed_pngs.append((last_t1, total_dur, p_tail))
 
