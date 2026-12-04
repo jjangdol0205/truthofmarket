@@ -1,5 +1,5 @@
 {
-  "updated_at_kst": "2026-12-03T11:20:37+09:00",
+  "updated_at_kst": "2026-12-04T20:15:38+09:00",
   "urls": {
     "https://baymard.com/blog/cart-abandonment-rate": {
       "id": "INS-20261203-01",
@@ -26,6 +26,33 @@
       "bottleneck_mode": "MODE_SIGNUP",
       "title": "Three ways to add warmth to your CTA",
       "original_url": "https://marketingexamples.com/landing-page/cta-warmth",
+      "status": "PENDING"
+    },
+    "https://baymard.com/blog/credit-card-patterns": {
+      "id": "INS-20261204-01",
+      "first_seen_kst": "2026-12-04T20:15:38+09:00",
+      "source": "source_b_baymard",
+      "bottleneck_mode": "MODE_CHECKOUT",
+      "title": "Credit Card IIN Ranges & Spacing Patterns",
+      "original_url": "https://baymard.com/blog/credit-card-patterns",
+      "status": "PENDING"
+    },
+    "https://marketingexamples.com/retention/newsletter-signup-flow": {
+      "id": "INS-20261204-02",
+      "first_seen_kst": "2026-12-04T20:15:38+09:00",
+      "source": "source_a_marketingexamples",
+      "bottleneck_mode": "MODE_SIGNUP",
+      "title": "A much improved newsletter sign up flow",
+      "original_url": "https://marketingexamples.com/retention/newsletter-signup-flow",
+      "status": "PENDING"
+    },
+    "https://marketingexamples.com/landing-page/ahrefs-social-proof": {
+      "id": "INS-20261204-03",
+      "first_seen_kst": "2026-12-04T20:15:38+09:00",
+      "source": "source_a_marketingexamples",
+      "bottleneck_mode": "MODE_SIGNUP",
+      "title": "Ahrefs' Social Proof",
+      "original_url": "https://marketingexamples.com/landing-page/ahrefs-social-proof",
       "status": "PENDING"
     }
   }
