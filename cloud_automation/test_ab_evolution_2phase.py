@@ -84,7 +84,7 @@ def run_all_tests() -> None:
         heavy_go = {d: {"total_clicks": 40 if d == "TOM" else 0, "slugs": {"yt": 40 if d == "TOM" else 0}} for d in abe.DIVISIONS}
         heavy_fun = {d: {"landing_view": 30, "quiz_complete": 10, "email_signup": 5, "checkout_click": 2, "paid_success": 1, "story_submit": 0, "share_click": 0, "gift_download": 0, "total_conversions": 18} for d in abe.DIVISIONS}
 
-        for test_date, expected_day in [(dt.date(2026, 11, 25), 1), (dt.date(2026, 12, 8), 14)]:
+        for test_date, expected_day in [(dt.date(2026, 11, 25), 1), (dt.date(2026, 12, 3), 9)]:
             res1 = abe.run_promo_learning_cycle(
                 matrix_path=m1,
                 snapshot_path=tdir / f"snap_{expected_day}.json",
@@ -101,12 +101,14 @@ def run_all_tests() -> None:
 
         # Also test non-dry-run Phase 1 (disabling D1 network via empty token): matrix MUST remain byte-identical!
         orig_ingest = abe.ingest_to_central_d1
+        orig_d1_ab = abe.record_ab_hook_evolution_log_d1
         abe.ingest_to_central_d1 = lambda payload, env: {"ok": True, "mocked": True}
+        abe.record_ab_hook_evolution_log_d1 = lambda run_week, runs, acts, env: {"ok": True, "rows_written": len(runs), "mocked": True}
         try:
             res1_live = abe.run_promo_learning_cycle(
                 matrix_path=m1,
                 snapshot_path=tdir / "snap_live_p1.json",
-                eval_date=dt.date(2026, 12, 8),
+                eval_date=dt.date(2026, 12, 3),
                 dry_run=False,
                 injected_items=copy.deepcopy(heavy_items),
                 injected_go=heavy_go,
@@ -118,8 +120,8 @@ def run_all_tests() -> None:
             assert (tdir / "snap_live_p1.json").exists(), "Snapshot file must be written in Phase 1"
 
             # ------------------------------------------------------------------
-            # TEST 2: Phase 2 (`active_evolve` 2026-12-09)
-            #   - TOM passes sample gate -> promotes proof (<=2.5x), pauses bottom loss, blocks poisoned Hard Gate cell!
+            # TEST 2: Phase 2 (`active_evolve` unlocked early 2026-12-04 by HQ Directive #45!)
+            #   - TOM passes sample gate -> promotes proof (<=2.5x), pauses bottom loss (<0.5x median), blocks poisoned Hard Gate cell!
             #   - KFG fails sample gate -> 0 changes!
             # ------------------------------------------------------------------
             db2 = copy.deepcopy(base_db)
@@ -141,14 +143,14 @@ def run_all_tests() -> None:
             res2 = abe.run_promo_learning_cycle(
                 matrix_path=m2,
                 snapshot_path=tdir / "snap_p2.json",
-                eval_date=dt.date(2026, 12, 9),
+                eval_date=dt.date(2026, 12, 4),
                 dry_run=False,
                 injected_items=p2_items,
                 injected_go=p2_go,
                 injected_funnel=heavy_fun,
             )
-            assert res2["phase"] == "active_evolve", f"Expected active_evolve on 2026-12-09, got {res2['phase']}"
-            assert res2["shadow_day"] == 15
+            assert res2["phase"] == "active_evolve", f"Expected active_evolve on 2026-12-04 (#45), got {res2['phase']}"
+            assert res2["shadow_day"] == 10
             assert res2["matrix_mutated"] is True
 
             runs_by_div = {r["div_code"]: r for r in res2["runs"]}
@@ -196,6 +198,7 @@ def run_all_tests() -> None:
             assert h_high > h_low + 20.0, f"HERO custom reward function must strongly reward comments/stories/cards ({h_low} vs {h_high})"
         finally:
             abe.ingest_to_central_d1 = orig_ingest
+            abe.record_ab_hook_evolution_log_d1 = orig_d1_ab
 
     print("ALL 2-PHASE AB EVOLUTION UNIT TESTS PASSED (Phase 1 0-diff lock, Phase 2 sample gate + 70:30 + Hard Gate block + HERO reward)!")
 

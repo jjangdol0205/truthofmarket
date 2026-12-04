@@ -65,6 +65,17 @@ def fetch_external(
     if extra_headers:
         headers.update(extra_headers)
 
+    # HQ Directive #45 Surgery D: Force ?internal_check=1 & X-Internal-Test: 1 on owned domains / /go/*
+    try:
+        from promo_hard_gate import enforce_internal_check_probe
+        target_url, headers = enforce_internal_check_probe(target_url, headers)
+    except Exception:
+        if "/go/" in target_url or any(h in target_url for h in ("truthofmarket.com", "kisfitglobal.com", "getbreakai.com", "paradise-hero.com", "kidsfit.co.kr")):
+            sep_ic = "&" if "?" in target_url else "?"
+            if "internal_check=1" not in target_url:
+                target_url = f"{target_url}{sep_ic}internal_check=1"
+            headers["X-Internal-Test"] = "1"
+
     req = urllib.request.Request(target_url, headers=headers, method="GET")
     try:
         with urllib.request.urlopen(req, timeout=timeout, context=SSL_CTX) as resp:

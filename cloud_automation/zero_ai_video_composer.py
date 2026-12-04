@@ -361,11 +361,11 @@ SAVEABLE_3LINE_CARD_SPECS: Dict[str, Dict[str, Any]] = {
         "muted": (176, 188, 182),
         "accent": (218, 180, 88),
         "badge": "PAUSE & SAVE · 1-SEC CHEAT SHEET",
-        "title": "Retirement Crash Math (2000-2025)",
+        "title": "3 Silent Retirement Leaks (Age 55+)",
         "rows": [
-            ("0.01% Bank Sweep ($100K)", "$10/yr (-$4,000/yr gap)", "warn"),
-            ("100% Tech in Crash", "62 months to recover", "mid"),
-            ("SMH x XLV + 24mo SGOV", "17 months recovery", "win"),
+            ("0.01% Bank Sweep ($100K)", "$10/yr (-$4,000/yr drag)", "warn"),
+            ("Medicare IRMAA Tax Cliff", "+$2,400+/yr hidden hit", "mid"),
+            ("401(k) First-5yr Buffer", "17 mo vs 62 mo recovery", "win"),
         ],
         "footer": "truthofmarket.com  ·  Free 60-Sec Check",
     },
@@ -376,12 +376,12 @@ SAVEABLE_3LINE_CARD_SPECS: Dict[str, Dict[str, Any]] = {
         "ink": (250, 247, 240),
         "muted": (178, 190, 184),
         "accent": (222, 182, 90),
-        "badge": "1秒スクショ保存 · 3行比較メモ",
-        "title": "老後資金と暴落回復の公開データ比較",
+        "badge": "1秒スクショ保存 · 警告3行メモ",
+        "title": "50代・60代 新NISA 3大落とし穴",
         "rows": [
-            ("銀行預金 2,000万円(10年)", "物価2%で約400万円目減り", "warn"),
-            ("米国ハイテク単独の暴落", "元に戻るまで約62ヶ月", "mid"),
-            ("SMH×XLV＋国債24ヶ月枠", "過去データ約17ヶ月回復", "win"),
+            ("朝9時の成行注文・年360万一括", "高値掴みで回復長期化", "warn"),
+            ("米国ETF配当の10%米国課税", "非課税枠でも自動天引き", "mid"),
+            ("24ヶ月安全現金＋分割設計", "暴落時の取り崩しを回避", "win"),
         ],
         "footer": "getbreakai.com/jp  ·  無料60秒チェック",
     },
@@ -393,11 +393,11 @@ SAVEABLE_3LINE_CARD_SPECS: Dict[str, Dict[str, Any]] = {
         "muted": (92, 108, 100),
         "accent": (27, 67, 50),
         "badge": "PAUSE & SAVE · 1-SEC CHECKLIST",
-        "title": "US CDC Child Height Pace (Ages 4-10)",
+        "title": "3 Pediatric Growth Myths (US CDC)",
         "rows": [
             ("Parent Avg Formula Only", "+/- 3.5 in error spread", "warn"),
-            ("Open-Mouth / Late Sleep", "Pace drops ~1.6 in/yr", "mid"),
-            ("9:30 PM + Yearly Pace", "Steady 2.2 in/yr norm", "win"),
+            ("6-Month-Old Wrist X-Ray", "Shifts adult estimate 2 in", "mid"),
+            ("9:30 PM + Yearly Velocity", "Steady 2.2 in/yr norm", "win"),
         ],
         "footer": "kisfitglobal.com  ·  Free 60-Sec Check",
     },
@@ -408,12 +408,12 @@ SAVEABLE_3LINE_CARD_SPECS: Dict[str, Dict[str, Any]] = {
         "ink": (24, 38, 32),
         "muted": (92, 108, 100),
         "accent": (27, 67, 50),
-        "badge": "1초 캡처 저장 · 핵심 3줄 비교표",
-        "title": "질병관리청 초등 키 성장 점검 기준",
+        "badge": "1초 캡처 저장 · 생활 반전 3줄표",
+        "title": "집에서 놓치는 초등 키성장 3가지",
         "rows": [
-            ("입 벌린 잠 · 밤 10시 취침", "연 성장속도 4cm 미만 주의", "warn"),
+            ("높은 책상·베개·밤 9시 형광등", "척추 압박·깊은 잠 단절", "warn"),
             ("6개월 전 뼈나이 그대로 계산", "예상키 최대 ±4cm 오차", "mid"),
-            ("침실 2도↓ · 책상 · 1분 진단", "초등 표준 연 5~6cm 점검", "win"),
+            ("침실 20도·책상 3cm↓·1분 진단", "초등 표준 연 5~6cm 점검", "win"),
         ],
         "footer": "kidsfit.co.kr  ·  광고 0건 무료 진단",
     },
@@ -424,16 +424,97 @@ SAVEABLE_3LINE_CARD_SPECS: Dict[str, Dict[str, Any]] = {
         "ink": (255, 250, 238),
         "muted": (205, 214, 206),
         "accent": (238, 196, 92),
-        "badge": "저장용 안내 · 백운호 무료 라디오",
-        "title": "김쌤의 영웅 라디오 무료 이용표",
+        "badge": "큰글씨 안내 · 자식·친구 카톡 선물",
+        "title": "백운호 무료 라디오 · 카톡 안부카드",
         "rows": [
-            ("백운호 6곡 완곡 라디오", "가입·결제 없이 바로 듣기", "win"),
-            ("화·금 저녁 6시 사연 방송", "15분 연속극장 · 큰글씨 가사", "mid"),
-            ("매일 아침 무료 꽃 안부카드", "가족 단톡방 1초 공유", "win"),
+            ("오늘의 큰글씨 카톡 안부카드", "자식·친구에게 무료 보내기", "win"),
+            ("백운호 6곡 완곡 무료 라디오", "가입·결제 없이 바로 듣기", "win"),
+            ("금요일 저녁 6시 사연 방송", "주 1회 15분 극장 · 큰글씨", "mid"),
         ],
-        "footer": "paradise-hero.com  ·  무료 사랑방",
+        "footer": "paradise-hero.com  ·  큰글씨 무료 안부카드",
     },
 }
+
+KFK_HOOK_PHASE_SEC = 4.0
+KFK_UI_TAIL_MAX_SEC = 3.5
+
+
+def build_kfk_winner_timeline(total_dur: float, has_broll: bool = False) -> List[Tuple[str, float]]:
+    """
+    HQ Directive #45 Surgery C (KFK 1st Priority Timeline):
+      - `0~4s` (`4.0s`): Cinematic / everyday shock hook (Flow B-roll or high-contrast shock card; ZERO ad UI!)
+      - `4~12s` (mid body): 3-line saveable comparison card + KDCA motion chart
+      - Final `3.0~3.5s` (`13~16s` tail): Real mobile 1-min diagnosis UI recording ONLY!
+    """
+    tot = max(12.0, float(total_dur))
+    ui_tail = min(KFK_UI_TAIL_MAX_SEC, max(3.0, tot * 0.20))
+    hook_sec = min(KFK_HOOK_PHASE_SEC, max(3.5, tot - ui_tail - 5.0))
+    mid_budget = max(4.0, tot - hook_sec - ui_tail)
+    plan: List[Tuple[str, float]] = [("hook", round(hook_sec, 2))]
+    save_dur = round(min(mid_budget, max(3.5, mid_budget * 0.62)), 2)
+    chart_dur = round(max(0.0, mid_budget - save_dur), 2)
+    plan.append(("save_card", save_dur))
+    if chart_dur >= 1.5:
+        plan.append(("chart", chart_dur))
+    else:
+        plan[-1] = ("save_card", round(save_dur + chart_dur, 2))
+    plan.append(("real_ui", round(ui_tail, 2)))
+    return plan
+
+
+def render_kfk_shock_hook_card_png(
+    headline: str,
+    out_png: Path,
+    width: int = 1080,
+    height: int = 1920,
+) -> Path:
+    """Renders a crisp 0~4s non-UI everyday-shock hook frame for KFK when Flow B-roll is unavailable."""
+    img = Image.new("RGB", (width, height), (20, 34, 28))
+    draw = ImageDraw.Draw(img)
+    for y in range(height):
+        t = y / float(max(1, height - 1))
+        r = int(16 + (28 - 16) * t)
+        g = int(34 + (54 - 34) * t)
+        b = int(26 + (42 - 26) * t)
+        draw.line([(0, y), (width, y)], fill=(r, g, b))
+    draw.rounded_rectangle([64, 340, width - 64, 1180], radius=34, fill=(249, 246, 240), outline=(110, 231, 183), width=5)
+    f_badge = _pick_font("ko", 30)
+    badge = "초등 부모 90%가 놓치는 생활 습관"
+    bb = draw.textbbox((0, 0), badge, font=f_badge)
+    bw, bh = bb[2] - bb[0] + 44, bb[3] - bb[1] + 22
+    bx = (width - bw) // 2
+    draw.rounded_rectangle([bx, 392, bx + bw, 392 + bh], radius=bh // 2, fill=(27, 67, 50))
+    draw.text((bx + 22, 403 - bb[1]), badge, font=f_badge, fill=(255, 255, 255))
+
+    clean_h = re.sub(r"#\S+", "", str(headline or "집에서 놓치는 초등 키성장 반전")).strip()[:58]
+    f_h = _pick_font("ko", 58)
+    words = clean_h.split(" ")
+    lines: List[str] = []
+    cur = ""
+    for w in words:
+        cand = f"{cur} {w}".strip() if cur else w
+        if draw.textbbox((0, 0), cand, font=f_h)[2] <= (width - 210):
+            cur = cand
+        else:
+            if cur:
+                lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+    y_cur = 540
+    for ln in lines[:4]:
+        lbb = draw.textbbox((0, 0), ln, font=f_h)
+        lx = (width - (lbb[2] - lbb[0])) // 2
+        draw.text((lx, y_cur - lbb[1]), ln, font=f_h, fill=(22, 36, 30))
+        y_cur += (lbb[3] - lbb[1]) + 28
+
+    f_sub = _pick_font("ko", 32)
+    sub = "잠시 뒤 3줄 핵심 비교표로 바로 확인하세요"
+    sbb = draw.textbbox((0, 0), sub, font=f_sub)
+    draw.text(((width - (sbb[2] - sbb[0])) // 2, 1070), sub, font=f_sub, fill=(27, 67, 50))
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_png)
+    return out_png
 
 
 def render_saveable_3line_comparison_card_png(
@@ -988,53 +1069,114 @@ def compose_zero_ai_short(
         except Exception:
             save_card_mp4 = None
 
-        # Cuts 1..N (2.5s each): 0.0s immediate Real-UI segments + 3.5~6.0s 3-Line Save Card + HTML motion chart cuts
-        has_broll_intro = bool(seg_paths)
-        save_card_used = False
-        seg_idx = 1
-        ui_offsets = [0.0, 2.5, 5.0, 7.5, 1.2, 4.0, 6.5]
-        while elapsed < total_dur:
-            rem = total_dur - elapsed
-            seg_len = min(2.5, rem) if rem > 3.2 else rem
-            sp_out = wdir / f"vseg_{seg_idx:02d}.mp4"
-            # Place 2.5s 3-Line Saveable Comparison Card right at 3.5~6.0s (SLOT_B seg_idx==1) or 2.5~5.0s (SLOT_A seg_idx==2)
-            use_save_card = (
-                (not save_card_used)
-                and (save_card_mp4 is not None)
-                and ((has_broll_intro and seg_idx == 1) or ((not has_broll_intro) and seg_idx == 2))
-            )
-            # Cut #1 on SLOT_A (0.0~2.5s) is ALWAYS real-UI! Insert clean HTML motion chart on cut #4 and final cut
-            use_chart = (not use_save_card) and ((seg_idx == 4) or (rem <= 4.2 and seg_idx >= 3))
-            if use_save_card and save_card_mp4 is not None:
-                subprocess.run(
-                    [ffmpeg, "-y", "-threads", "2", "-stream_loop", "-1", "-i", str(save_card_mp4),
-                     "-t", f"{seg_len:.2f}", "-vf", "scale=1080:1920,fps=30,format=yuv420p",
-                     "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "20", str(sp_out)],
-                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=90,
+        # HQ Directive #45 Surgery C:
+        # KFK uses the Winner 3-Act Structure (0~4s cinematic/shock hook -> 5~12s 3-line save card + KDCA chart
+        # -> final 3.0~3.5s real-UI tail ONLY! Eliminates ad-like UI fatigue at 0.0s!)
+        if div_u == "KFK":
+            kfk_plan = build_kfk_winner_timeline(total_dur, has_broll=bool(slot_b_flow_broll_mp4 and Path(slot_b_flow_broll_mp4).exists()))
+            hook_card_png = wdir / "kfk_shock_hook.png"
+            render_kfk_shock_hook_card_png(lines[0] if lines else spoken_script[:48], hook_card_png)
+            for p_idx, (p_kind, p_dur) in enumerate(kfk_plan):
+                sp_out = wdir / f"vseg_kfk_{p_idx:02d}_{p_kind}.mp4"
+                if p_kind == "hook":
+                    if (
+                        slot_b_flow_broll_mp4 is not None
+                        and Path(slot_b_flow_broll_mp4).exists()
+                        and Path(slot_b_flow_broll_mp4).stat().st_size >= 20_000
+                    ):
+                        zf_val = max(1.03, min(1.07, float(slot_b_zoom_factor or 1.04)))
+                        z_delta = zf_val - 1.0
+                        z_vf = (
+                            f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,"
+                            f"scale=w='trunc(1080*(1+{z_delta:.5f}*min(t/{p_dur:.2f},1))/2)*2':"
+                            f"h='trunc(1920*(1+{z_delta:.5f}*min(t/{p_dur:.2f},1))/2)*2':eval=frame:flags=bicubic,"
+                            f"crop=1080:1920:(in_w-1080)/2:(in_h-1920)/2,format=yuv420p"
+                        )
+                        subprocess.run(
+                            [ffmpeg, "-y", "-threads", "2", "-stream_loop", "-1", "-i", str(slot_b_flow_broll_mp4),
+                             "-t", f"{p_dur:.2f}", "-vf", z_vf, "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "22", str(sp_out)],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=120,
+                        )
+                    else:
+                        subprocess.run(
+                            [ffmpeg, "-y", "-threads", "2", "-loop", "1", "-i", str(hook_card_png),
+                             "-t", f"{p_dur:.2f}", "-vf", "scale=1080:1920,fps=30,format=yuv420p",
+                             "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "20", str(sp_out)],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=90,
+                        )
+                elif p_kind == "save_card" and save_card_mp4 is not None:
+                    subprocess.run(
+                        [ffmpeg, "-y", "-threads", "2", "-stream_loop", "-1", "-i", str(save_card_mp4),
+                         "-t", f"{p_dur:.2f}", "-vf", "scale=1080:1920,fps=30,format=yuv420p",
+                         "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "20", str(sp_out)],
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=90,
+                    )
+                elif p_kind == "chart" and motion_chart_mp4.exists():
+                    subprocess.run(
+                        [ffmpeg, "-y", "-threads", "2", "-stream_loop", "-1", "-i", str(motion_chart_mp4),
+                         "-t", f"{p_dur:.2f}", "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,format=yuv420p",
+                         "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "22", str(sp_out)],
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=90,
+                    )
+                else:
+                    subprocess.run(
+                        [ffmpeg, "-y", "-threads", "2", "-ss", "0.00", "-i", str(real_ui_mp4),
+                         "-t", f"{p_dur:.2f}", "-vf", "scale=1080:1920,fps=30,format=yuv420p",
+                         "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "22", str(sp_out)],
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=90,
+                    )
+                seg_paths.append(sp_out)
+                elapsed += p_dur
+                if elapsed < total_dur - 0.3:
+                    cut_times.append(elapsed)
+        else:
+            # Cuts 1..N (2.5s each): 0.0s Flow B-roll or Real-UI segments + 3.5~6.0s 3-Line Save Card + HTML motion chart cuts
+            has_broll_intro = bool(seg_paths)
+            save_card_used = False
+            seg_idx = 1
+            ui_offsets = [0.0, 2.5, 5.0, 7.5, 1.2, 4.0, 6.5]
+            while elapsed < total_dur:
+                rem = total_dur - elapsed
+                seg_len = min(2.5, rem) if rem > 3.2 else rem
+                sp_out = wdir / f"vseg_{seg_idx:02d}.mp4"
+                # Place 2.5s 3-Line Saveable Comparison Card right at 3.5~6.0s (SLOT_B seg_idx==1) or 2.5~5.0s (SLOT_A seg_idx==2)
+                use_save_card = (
+                    (not save_card_used)
+                    and (save_card_mp4 is not None)
+                    and ((has_broll_intro and seg_idx == 1) or ((not has_broll_intro) and seg_idx == 2))
                 )
-                save_card_used = True
-            elif use_chart and motion_chart_mp4.exists():
-                subprocess.run(
-                    [ffmpeg, "-y", "-threads", "2", "-stream_loop", "-1", "-i", str(motion_chart_mp4),
-                     "-t", f"{seg_len:.2f}", "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,format=yuv420p",
-                     "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "22", str(sp_out)],
-                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=90,
-                )
-            else:
-                off = ui_offsets[(seg_idx - 1) % len(ui_offsets)] % max(0.5, ui_dur - min(seg_len, ui_dur - 0.1))
-                # Cut #1 uses 1.00 clean framing so mobile UI gauge/calculator is immediately legible at 0.0s
-                zf = "scale=1124:1998,crop=1080:1920" if (seg_idx > 1 and seg_idx % 2 == 0) else "scale=1080:1920"
-                subprocess.run(
-                    [ffmpeg, "-y", "-threads", "2", "-ss", f"{off:.2f}", "-i", str(real_ui_mp4),
-                     "-t", f"{seg_len:.2f}", "-vf", f"{zf},fps=30,format=yuv420p",
-                     "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "22", str(sp_out)],
-                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=90,
-                )
-            seg_paths.append(sp_out)
-            elapsed += seg_len
-            if elapsed < total_dur - 0.3:
-                cut_times.append(elapsed)
-            seg_idx += 1
+                # Cut #1 on SLOT_A (0.0~2.5s) is ALWAYS real-UI! Insert clean HTML motion chart on cut #4 and final cut
+                use_chart = (not use_save_card) and ((seg_idx == 4) or (rem <= 4.2 and seg_idx >= 3))
+                if use_save_card and save_card_mp4 is not None:
+                    subprocess.run(
+                        [ffmpeg, "-y", "-threads", "2", "-stream_loop", "-1", "-i", str(save_card_mp4),
+                         "-t", f"{seg_len:.2f}", "-vf", "scale=1080:1920,fps=30,format=yuv420p",
+                         "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "20", str(sp_out)],
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=90,
+                    )
+                    save_card_used = True
+                elif use_chart and motion_chart_mp4.exists():
+                    subprocess.run(
+                        [ffmpeg, "-y", "-threads", "2", "-stream_loop", "-1", "-i", str(motion_chart_mp4),
+                         "-t", f"{seg_len:.2f}", "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,format=yuv420p",
+                         "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "22", str(sp_out)],
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=90,
+                    )
+                else:
+                    off = ui_offsets[(seg_idx - 1) % len(ui_offsets)] % max(0.5, ui_dur - min(seg_len, ui_dur - 0.1))
+                    # Cut #1 uses 1.00 clean framing so mobile UI gauge/calculator is immediately legible at 0.0s
+                    zf = "scale=1124:1998,crop=1080:1920" if (seg_idx > 1 and seg_idx % 2 == 0) else "scale=1080:1920"
+                    subprocess.run(
+                        [ffmpeg, "-y", "-threads", "2", "-ss", f"{off:.2f}", "-i", str(real_ui_mp4),
+                         "-t", f"{seg_len:.2f}", "-vf", f"{zf},fps=30,format=yuv420p",
+                         "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "22", str(sp_out)],
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=90,
+                    )
+                seg_paths.append(sp_out)
+                elapsed += seg_len
+                if elapsed < total_dur - 0.3:
+                    cut_times.append(elapsed)
+                seg_idx += 1
 
         # Concatenate base video cuts cleanly
         concat_txt = wdir / "concat.txt"

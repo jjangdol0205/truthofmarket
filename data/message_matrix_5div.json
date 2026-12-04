@@ -1,6 +1,6 @@
 {
   "schema_version": "2026.11.21-matrix-5x5-v1",
-  "updated_at_kst": "2026-11-22 06:34:20 KST",
+  "updated_at_kst": "2026-12-04 10:40:14 KST",
   "allocation_policy": {
     "shorts_reels_stage_1_2_ratio": 0.8,
     "landing_and_drip_day2_stage_3_4_ratio": 0.15,
@@ -17,11 +17,135 @@
   },
   "total_cells": 125,
   "weekly_evolution_summary": {
-    "last_evaluated_at_kst": "2026-11-21 23:52:04 KST",
-    "status": "COLLECTING_SAMPLE",
-    "monday_report_line": "[이번 주 이긴 후크 TOP 1 vs 도태된 후크] 표본 수집 중 (최소 노출 300회 또는 클릭 30회 달성 시 자동 판정)",
-    "winners": [],
-    "paused_losers": []
+    "last_evaluated_at_kst": "2026-12-04 10:40:14 KST",
+    "status": "ACTIVE_EVOLVE_DIRECTIVE45_70_30_APPLIED",
+    "phase": "active_evolve",
+    "shadow_day": 10,
+    "evolution_actions": [
+      {
+        "div_code": "TOM",
+        "winner_hook_type": "pattern",
+        "winner_score": 39.45,
+        "runner_up_score": 35.15,
+        "channel_median_48h_views": 8.5,
+        "culled_below_0_5x_hooks": [],
+        "winners_2x_plus_hooks": [
+          "loss",
+          "pattern"
+        ],
+        "promoted_ids": [
+          "TOM_S1_LOSS",
+          "TOM_S1_PATTERN",
+          "TOM_S2_LOSS",
+          "TOM_S2_PATTERN"
+        ],
+        "blocked_by_hard_gate": [],
+        "paused_ids": [],
+        "relative_gap_pct": 13.1
+      },
+      {
+        "div_code": "KFG",
+        "winner_hook_type": "self",
+        "winner_score": 44.33,
+        "runner_up_score": 39.33,
+        "channel_median_48h_views": 13.0,
+        "culled_below_0_5x_hooks": [
+          "proof"
+        ],
+        "winners_2x_plus_hooks": [
+          "pattern",
+          "self"
+        ],
+        "promoted_ids": [
+          "KFG_S1_SELF",
+          "KFG_S2_SELF",
+          "KFG_S2_PATTERN"
+        ],
+        "blocked_by_hard_gate": [],
+        "paused_ids": [
+          "KFG_S1_PATTERN",
+          "KFG_S2_PROOF",
+          "KFG_S1_PROOF"
+        ],
+        "relative_gap_pct": 45.6
+      },
+      {
+        "div_code": "GBA",
+        "winner_hook_type": "self",
+        "winner_score": 31.64,
+        "runner_up_score": 28.92,
+        "channel_median_48h_views": 4.0,
+        "culled_below_0_5x_hooks": [],
+        "winners_2x_plus_hooks": [
+          "proof",
+          "self",
+          "curiosity"
+        ],
+        "promoted_ids": [
+          "GBA_S1_CURIOSITY",
+          "GBA_S1_SELF",
+          "GBA_S1_PROOF",
+          "GBA_S2_CURIOSITY",
+          "GBA_S2_SELF",
+          "GBA_S2_PROOF"
+        ],
+        "blocked_by_hard_gate": [],
+        "paused_ids": [
+          "GBA_S1_LOSS",
+          "GBA_S1_PATTERN"
+        ],
+        "relative_gap_pct": 44.4
+      },
+      {
+        "div_code": "HERO",
+        "winner_hook_type": "pattern",
+        "winner_score": 47.65,
+        "runner_up_score": 43.63,
+        "channel_median_48h_views": 93.0,
+        "culled_below_0_5x_hooks": [
+          "proof"
+        ],
+        "winners_2x_plus_hooks": [],
+        "promoted_ids": [
+          "HERO_S1_PATTERN",
+          "HERO_S2_PATTERN"
+        ],
+        "blocked_by_hard_gate": [],
+        "paused_ids": [
+          "HERO_S2_PROOF",
+          "HERO_S1_PROOF"
+        ],
+        "relative_gap_pct": 57.0
+      },
+      {
+        "div_code": "KFK",
+        "winner_hook_type": "loss",
+        "winner_score": 58.6,
+        "runner_up_score": 57.95,
+        "channel_median_48h_views": 30.0,
+        "culled_below_0_5x_hooks": [],
+        "winners_2x_plus_hooks": [
+          "self",
+          "loss",
+          "pattern"
+        ],
+        "promoted_ids": [
+          "KFK_S1_LOSS",
+          "KFK_S1_PATTERN",
+          "KFK_S2_LOSS",
+          "KFK_S2_PATTERN"
+        ],
+        "blocked_by_hard_gate": [],
+        "paused_ids": [
+          "KFK_S1_CURIOSITY",
+          "KFK_S1_SELF",
+          "KFK_S2_SELF",
+          "KFK_S2_PROOF",
+          "KFK_S1_PROOF"
+        ],
+        "relative_gap_pct": 20.6
+      }
+    ]
   },
   "divisions": {
     "TOM": {
@@ -63,7 +187,7 @@
           "utm_content": "TOM_S1_LOSS_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 2.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -135,7 +259,7 @@
           "utm_content": "TOM_S1_PATTERN_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 2.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -183,7 +307,7 @@
           "utm_content": "TOM_S2_LOSS_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 2.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -255,7 +379,7 @@
           "utm_content": "TOM_S2_PATTERN_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 2.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -741,7 +865,7 @@
           "utm_content": "KFG_S1_SELF_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 2.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -764,8 +888,8 @@
           "cta": "Check your child's free 60-second growth profile",
           "utm_content": "KFG_S1_PATTERN_v1",
           "version": 1,
-          "status": "active",
-          "weight": 1.0,
+          "status": "paused",
+          "weight": 0.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -776,7 +900,8 @@
           },
           "flow_visual_prompt": "Vertical 9:16 sunlit American kitchen table scene: a mother prepares a wholesome balanced dinner of grilled salmon, colorful steamed greens, avocado, and eggs on warm ceramic plates in golden light. Strictly zero text, zero captions, zero watermarks, zero logos, smooth cinema camera motion, photorealistic natural lighting.",
           "flow_aspect_ratio": "9:16",
-          "flow_uses_hero_refs": false
+          "flow_uses_hero_refs": false,
+          "archived_reason": "directive45_21d_duplicate_seal"
         },
         {
           "id": "KFG_S1_PROOF",
@@ -788,8 +913,8 @@
           "cta": "Plot your child on the US CDC curve free",
           "utm_content": "KFG_S1_PROOF_v1",
           "version": 1,
-          "status": "active",
-          "weight": 1.0,
+          "status": "paused",
+          "weight": 0.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -800,7 +925,8 @@
           },
           "flow_visual_prompt": "Vertical 9:16 warm editorial macro shot of delicate pencil height marks and tiny dates climbing steadily upward along a painted ivory wooden doorframe in soft morning sunbeams. Strictly zero text, zero captions, zero watermarks, zero logos, smooth cinema camera motion, photorealistic natural lighting.",
           "flow_aspect_ratio": "9:16",
-          "flow_uses_hero_refs": false
+          "flow_uses_hero_refs": false,
+          "archived_reason": "hook_below_0_5x_median_48h"
         },
         {
           "id": "KFG_S2_LOSS",
@@ -861,7 +987,7 @@
           "utm_content": "KFG_S2_SELF_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 2.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -885,7 +1011,7 @@
           "utm_content": "KFG_S2_PATTERN_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 2.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -908,8 +1034,8 @@
           "cta": "Check your child's real US CDC percentile free",
           "utm_content": "KFG_S2_PROOF_v1",
           "version": 1,
-          "status": "active",
-          "weight": 1.0,
+          "status": "paused",
+          "weight": 0.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -920,7 +1046,8 @@
           },
           "flow_visual_prompt": "Vertical 9:16 bright top-down shot of a neat linen parent journal, wooden ruler, and warm cup of chamomile tea arranged aesthetically on an ivory dining table in morning sunlight. Strictly zero text, zero captions, zero watermarks, zero logos, smooth cinema camera motion, photorealistic natural lighting.",
           "flow_aspect_ratio": "9:16",
-          "flow_uses_hero_refs": false
+          "flow_uses_hero_refs": false,
+          "archived_reason": "below_0_5x_median_48h(0.5<6.5)"
         },
         {
           "id": "KFG_S3_LOSS",
@@ -1322,8 +1449,8 @@
           "cta": "無料30秒・新NISA暴落耐性シミュレーターを試す",
           "utm_content": "GBA_S1_LOSS_v1",
           "version": 1,
-          "status": "active",
-          "weight": 1.0,
+          "status": "paused",
+          "weight": 0.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -1334,7 +1461,8 @@
           },
           "flow_visual_prompt": "Vertical 9:16 refined cinema shot inside a tranquil Tokyo wooden study at dawn: a dignified Japanese couple in their late 50s gently pouring steamed green tea while reviewing a neat paper retirement notebook in soft morning sunlight. Strictly zero text, zero captions, zero watermarks, zero logos, smooth cinema camera motion, photorealistic natural lighting.",
           "flow_aspect_ratio": "9:16",
-          "flow_uses_hero_refs": false
+          "flow_uses_hero_refs": false,
+          "archived_reason": "directive45_21d_duplicate_seal"
         },
         {
           "id": "GBA_S1_CURIOSITY",
@@ -1347,7 +1475,7 @@
           "utm_content": "GBA_S1_CURIOSITY_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 2.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -1371,7 +1499,7 @@
           "utm_content": "GBA_S1_SELF_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 2.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -1394,8 +1522,8 @@
           "cta": "無理のない配分バランスを30秒で確認",
           "utm_content": "GBA_S1_PATTERN_v1",
           "version": 1,
-          "status": "active",
-          "weight": 1.0,
+          "status": "paused",
+          "weight": 0.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -1406,7 +1534,8 @@
           },
           "flow_visual_prompt": "Vertical 9:16 serene Japanese living room scene: gentle evening rain streaks the glass while a calm 60-year-old couple enjoys quiet tea together, completely unbothered by outside rush. Strictly zero text, zero captions, zero watermarks, zero logos, smooth cinema camera motion, photorealistic natural lighting.",
           "flow_aspect_ratio": "9:16",
-          "flow_uses_hero_refs": false
+          "flow_uses_hero_refs": false,
+          "archived_reason": "bottom_20pct_gap_44.4pct"
         },
         {
           "id": "GBA_S1_PROOF",
@@ -1419,7 +1548,7 @@
           "utm_content": "GBA_S1_PROOF_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 2.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -1467,7 +1596,7 @@
           "utm_content": "GBA_S2_CURIOSITY_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 2.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -1491,7 +1620,7 @@
           "utm_content": "GBA_S2_SELF_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 2.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -1539,7 +1668,7 @@
           "utm_content": "GBA_S2_PROOF_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 2.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2025,7 +2154,7 @@
           "utm_content": "HERO_S1_PATTERN_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 1.5,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2048,8 +2177,8 @@
           "cta": "화·금·일 15분 보이는 라디오 무료 보기",
           "utm_content": "HERO_S1_PROOF_v1",
           "version": 1,
-          "status": "active",
-          "weight": 1.0,
+          "status": "paused",
+          "weight": 0.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2060,7 +2189,8 @@
           },
           "flow_visual_prompt": "Widescreen 16:9 cozy wooden radio booth scene of gentleman singer Baek Woon-ho from the reference images in emerald velvet jacket, softly smiling beside a glowing brass desk lamp, vintage microphone, and stack of handwritten listener postcards. Korean sentimental webtoon watercolor illustration style, strictly consistent face matching the reference images of dignified middle-aged Korean gentleman trot singer Baek Woon-ho, strictly zero text, zero captions, zero watermarks, seamless gentle looping motion.",
           "flow_aspect_ratio": "16:9",
-          "flow_uses_hero_refs": true
+          "flow_uses_hero_refs": true,
+          "archived_reason": "hook_below_0_5x_median_48h"
         },
         {
           "id": "HERO_S2_LOSS",
@@ -2145,7 +2275,7 @@
           "utm_content": "HERO_S2_PATTERN_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 1.5,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2168,8 +2298,8 @@
           "cta": "큰글씨 영웅 사랑방 무료 바로가기",
           "utm_content": "HERO_S2_PROOF_v1",
           "version": 1,
-          "status": "active",
-          "weight": 1.0,
+          "status": "paused",
+          "weight": 0.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2180,7 +2310,8 @@
           },
           "flow_visual_prompt": "Widescreen 16:9 luminous starry night lakeside pavilion scene of gentleman singer Baek Woon-ho from the reference images in signature emerald velvet suit singing tenderly beside lanterns reflected on tranquil Baekwoon Lake. Korean sentimental webtoon watercolor illustration style, strictly consistent face matching the reference images of dignified middle-aged Korean gentleman trot singer Baek Woon-ho, strictly zero text, zero captions, zero watermarks, seamless gentle looping motion.",
           "flow_aspect_ratio": "16:9",
-          "flow_uses_hero_refs": true
+          "flow_uses_hero_refs": true,
+          "archived_reason": "below_0_5x_median_48h(2.5<46.5)"
         },
         {
           "id": "HERO_S3_LOSS",
@@ -2583,7 +2714,7 @@
           "utm_content": "KFK_S1_LOSS_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 2.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2606,8 +2737,8 @@
           "cta": "질병관리청 기준 1분 무료 성장 진단 열기",
           "utm_content": "KFK_S1_CURIOSITY_v1",
           "version": 1,
-          "status": "active",
-          "weight": 1.0,
+          "status": "paused",
+          "weight": 0.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2618,7 +2749,8 @@
           },
           "flow_visual_prompt": "Vertical 9:16 bright sunlit Korean apartment hallway: two elementary Korean siblings standing side-by-side giggling happily next to a minimalist wooden wall height ruler in warm morning daylight. Strictly zero text, zero captions, zero watermarks, zero logos, smooth cinema camera motion, photorealistic natural lighting.",
           "flow_aspect_ratio": "9:16",
-          "flow_uses_hero_refs": false
+          "flow_uses_hero_refs": false,
+          "archived_reason": "directive45_21d_duplicate_seal"
         },
         {
           "id": "KFK_S1_SELF",
@@ -2630,8 +2762,8 @@
           "cta": "우리 아이 성장 병목 1분 무료 체크하기",
           "utm_content": "KFK_S1_SELF_v1",
           "version": 1,
-          "status": "active",
-          "weight": 1.0,
+          "status": "paused",
+          "weight": 0.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2642,7 +2774,8 @@
           },
           "flow_visual_prompt": "Vertical 9:16 realistic sunlit Korean home living room shot: an 10-year-old Korean elementary child standing barefoot against a cream wall while mom checks posture gently with a wooden ruler. Strictly zero text, zero captions, zero watermarks, zero logos, smooth cinema camera motion, photorealistic natural lighting.",
           "flow_aspect_ratio": "9:16",
-          "flow_uses_hero_refs": false
+          "flow_uses_hero_refs": false,
+          "archived_reason": "directive45_21d_duplicate_seal"
         },
         {
           "id": "KFK_S1_PATTERN",
@@ -2655,7 +2788,7 @@
           "utm_content": "KFK_S1_PATTERN_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 2.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2678,8 +2811,8 @@
           "cta": "질병관리청 도표로 우리 아이 위치 확인하기",
           "utm_content": "KFK_S1_PROOF_v1",
           "version": 1,
-          "status": "active",
-          "weight": 1.0,
+          "status": "paused",
+          "weight": 0.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2690,7 +2823,8 @@
           },
           "flow_visual_prompt": "Vertical 9:16 crisp editorial close-up of neat pencil height lines rising month-by-month on a wooden Korean doorway frame bathed in clean morning window sunlight. Strictly zero text, zero captions, zero watermarks, zero logos, smooth cinema camera motion, photorealistic natural lighting.",
           "flow_aspect_ratio": "9:16",
-          "flow_uses_hero_refs": false
+          "flow_uses_hero_refs": false,
+          "archived_reason": "bottom_20pct_gap_20.6pct"
         },
         {
           "id": "KFK_S2_LOSS",
@@ -2703,7 +2837,7 @@
           "utm_content": "KFK_S2_LOSS_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 2.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2750,8 +2884,8 @@
           "cta": "우리 아이 야간 수면 병목 무료 점검하기",
           "utm_content": "KFK_S2_SELF_v1",
           "version": 1,
-          "status": "active",
-          "weight": 1.0,
+          "status": "paused",
+          "weight": 0.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2762,7 +2896,8 @@
           },
           "flow_visual_prompt": "Vertical 9:16 calm early-morning Korean bedroom scene: soft daylight filtering through white linen curtains while an elementary child sleeps peacefully and deeply breathing quietly. Strictly zero text, zero captions, zero watermarks, zero logos, smooth cinema camera motion, photorealistic natural lighting.",
           "flow_aspect_ratio": "9:16",
-          "flow_uses_hero_refs": false
+          "flow_uses_hero_refs": false,
+          "archived_reason": "directive45_21d_duplicate_seal"
         },
         {
           "id": "KFK_S2_PATTERN",
@@ -2775,7 +2910,7 @@
           "utm_content": "KFK_S2_PATTERN_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 2.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2798,8 +2933,8 @@
           "cta": "질병관리청 최신 도표로 1분 무료 계산하기",
           "utm_content": "KFK_S2_PROOF_v1",
           "version": 1,
-          "status": "active",
-          "weight": 1.0,
+          "status": "paused",
+          "weight": 0.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2810,7 +2945,8 @@
           },
           "flow_visual_prompt": "Vertical 9:16 serene top-down shot of a tidy Korean mom's notebook, wooden ruler, and neat printed reference folder arranged on a bright oak dining table in morning sunlight. Strictly zero text, zero captions, zero watermarks, zero logos, smooth cinema camera motion, photorealistic natural lighting.",
           "flow_aspect_ratio": "9:16",
-          "flow_uses_hero_refs": false
+          "flow_uses_hero_refs": false,
+          "archived_reason": "below_0_5x_median_48h(0.0<15.0)"
         },
         {
           "id": "KFK_S3_LOSS",

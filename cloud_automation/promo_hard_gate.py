@@ -20,11 +20,13 @@ YouTube, and Instagram pipelines:
 from __future__ import annotations
 
 import datetime as dt
+import difflib
 import hashlib
 import html as _html_lib
 import random
 import re
-from typing import Any, Dict, List, Optional, Tuple
+import urllib.parse
+from typing import Any, Dict, FrozenSet, List, Optional, Set, Tuple
 
 KST = dt.timezone(dt.timedelta(hours=9))
 UTC = dt.timezone.utc
@@ -121,12 +123,19 @@ ENDING_CTA_SINGLE_PATH_BY_LANG: Dict[str, str] = {
 }
 
 ENDING_CTA_BY_DIV: Dict[str, str] = {
-    "TOM": "Check today's live 0-100 score free — tap channel icon → top link (truthofmarket.com/go/yt-fg)",
+    "TOM": "Free 60-sec retirement crash check — tap channel icon → top link (truthofmarket.com/go/yt)",
     "KFG": ENDING_CTA_SINGLE_PATH_BY_LANG["en"],
     "GBA": ENDING_CTA_SINGLE_PATH_BY_LANG["ja"],
-    "HERO": "아래 동그란 백운호 얼굴 터치 → 맨 위 파란 주소 1번 클릭!",
+    "HERO": "자식·친구에게 카톡으로 보내는 오늘의 큰글씨 안부카드 무료 받기 → paradise-hero.com",
     "KFK": ENDING_CTA_SINGLE_PATH_BY_LANG["ko"],
 }
+
+# HQ Directive #45 (2026-12-04): Fixed Cut 4 Kakao Big-Font Greeting Card Direct CTA for HERO
+HERO_CUT4_KAKAO_CARD_LINE1 = "자식·친구에게 카톡으로 보내는"
+HERO_CUT4_KAKAO_CARD_LINE2 = "오늘의 큰글씨 안부카드 무료 받기 (paradise-hero.com)"
+HERO_CUT4_KAKAO_CARD_FULL = (
+    "자식·친구에게 카톡으로 보내는 오늘의 큰글씨 안부카드 무료 받기(paradise-hero.com)"
+)
 
 # Prescription 4 (2026-12-04): Final 2.5s In-Video DM Share + 2-Choice Vote Trigger
 # Rendered strictly inside safe zone Y=1100..1250 (bottom 35%~42%, zero right-rail overlap, zero auto-comments!)
@@ -192,7 +201,8 @@ def build_seamless_loop_script(
     return f"{base}{sep}{closer}..."
 
 HERO_DJ_OUTRO_SPOKEN_KO = (
-    "어머님, 완곡과 꽃카드는 아래 백운호 얼굴 누르고 파란 주소를 누르세요."
+    "자식과 친구에게 카톡으로 보내는 오늘의 큰글씨 안부카드, "
+    "아래 백운호 얼굴 누르고 paradise-hero.com에서 무료로 받으세요."
 )
 
 
@@ -313,16 +323,399 @@ _SRT_TS_LINE_RE = re.compile(r"\d{2}:\d{2}:\d{2},\d{3}\s*-->\s*\d{2}:\d{2}:\d{2}
 _RFC3339_UTC_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 
 
-# 1d. Prescription 2 (2026-12-04): Bulletin / Manual / Institutional-Report Opening Ban
-# Blocks 0-10 view manual/report phrasing (`SMH Gauge 4.7/100`, `最新恐怖指数メモ`, `【実画面ガイド】`,
-# `실화면 안내`, `How to Check ... in 60 Seconds`, `60/40 Long Bonds`, `Drawdown History:`).
+# 1d. Prescription 2 + HQ Directive #45 (2026-12-04): Bulletin / Manual / Institutional-Report Opening Ban
+# Blocks 0-10 view manual/report phrasing AND 100% bans GBA/TOM SMH Fear & Greed daily bulletin spam.
 BULLETIN_MANUAL_OPENING_REGEXES: Tuple[Tuple[str, str, int], ...] = (
     ("ja_bulletin_memo", r"最新恐怖指数メモ|新NISA25年統計[：:]|【最新統計】|最新データ[：:]", 0),
+    ("ja_gba_smh_fg_daily_bulletin", r"米国半導体[・·\s]*恐怖(?:と強欲)?指数\s*\d|恐怖指数\s*\d+(?:\.\d+)?|SMH\s*(?:恐怖|指数|Gauge|Fear)\s*\d", re.IGNORECASE),
     ("ja_manual_guide", r"【実画面ガイド】|実画面ガイド|実画面の使い方|の使い方$", 0),
-    ("en_bulletin_gauge", r"^SMH\s+Gauge\s+\d+(?:\.\d+)?/100\b|^Drawdown\s+History\s*:|^Live\s+Data\s*:\s*SMH\s+Index|^CDC\s+Check\s*:", re.IGNORECASE),
+    ("en_bulletin_gauge", r"^SMH\s+Gauge\s+\d+(?:\.\d+)?/100\b|^SMH\s+Fear\s*&\s*Greed\s+(?:Just\s+)?Hit\s+\d|^Drawdown\s+History\s*:|^Live\s+Data\s*:\s*SMH\s+Index|^CDC\s+Check\s*:|Sub-10\s+Chip\s+Fear\s*\(\d", re.IGNORECASE),
     ("en_manual_walkthrough", r"^How\s+to\s+Check\b.{0,55}\bin\s+60\s+Seconds\b|\bWalkthrough\)$|\b60/40\s+Long\s+Bonds\b", re.IGNORECASE),
     ("ko_manual_guide", r"실화면\s*안내|실화면\s*가이드|^질병청\s*성장\s*체크\s*[·:]", 0),
 )
+
+
+# ==============================================================================
+# HQ Directive #45 (2026-12-04):
+#   - Surgery A: 21-Day Duplicate Cooldown & >0.50 Jaccard/SequenceMatcher Hard Gate (Fail-Closed)
+#   - Surgery C: IG 48h Reset Cooldown (TOM/KFG/GBA -> 2026-12-06 19:00 KST) & TOM Mon/Wed/Fri 3x/wk
+#   - Surgery D: Internal /go/ Probe Guard (?internal_check=1 + X-Internal-Test: 1) & Link Bridge Audit
+# ==============================================================================
+DUPLICATE_COOLDOWN_DAYS = 21
+DUPLICATE_SIMILARITY_MAX = 0.50
+HERO_SONG_REPEAT_COOLDOWN_DAYS = 3
+HERO_SONG_SLICE_COOLDOWN_DAYS = 21
+TOPIC_21D_SEAL_UNTIL = "2026-12-25"  # 21 days from 2026-12-04
+
+# Explicitly sealed overused topics that caused spam demotion in late Nov / early Dec 2026
+SEALED_OVERUSED_TOPICS_21D: Dict[str, Tuple[Tuple[str, str, int], ...]] = {
+    "KFG": (
+        ("kfg_milk_4cups_21d_seal", r"4\s*cups\s+of\s+(?:plain\s+)?milk|pouring\s+4\s+cups|plain\s+milk\s+a\s+day", re.IGNORECASE),
+    ),
+    "KFK": (
+        ("kfk_dry_lips_21d_seal", r"입술이?\s*바짝\s*마르|아침마다\s*입술|입술\s*마름", 0),
+        ("kfk_heel_10sec_21d_seal", r"벽\s*뒤꿈치\s*10초|뒤꿈치\s*10초", 0),
+        ("kfk_siblings_10cm_21d_seal", r"형제\s*키가?\s*(?:최종\s*)?10cm|형제\s*10cm|같은\s*엄마\s*아빠\s*밑에서\s*자랐는데", 0),
+    ),
+    "GBA": (
+        ("gba_smh_fg_bulletin_banned", r"米国半導体[・·\s]*恐怖(?:と強欲)?指数|恐怖指数\s*\d+(?:\.\d+)?|SMH\s*(?:恐怖|指数|Gauge|Fear\s*&?\s*Greed)", re.IGNORECASE),
+        ("gba_2000m_bank_21d_seal", r"退職金\s*2,?000万円.{0,18}銀行預金", 0),
+    ),
+    "TOM": (
+        ("tom_smh_fg_bulletin_banned", r"SMH\s+Fear\s*&\s*Greed\s+(?:Just\s+)?Hit\s+\d|SMH\s+Gauge\s+\d|Sub-10\s+Chip\s+Fear\s*\(\d|Today['’]?s\s+SMH\s+Fear\s*&\s*Greed", re.IGNORECASE),
+    ),
+}
+
+# Known prefixes stripped BEFORE similarity computation so prefix-swapping can NEVER bypass dedup!
+_SIMILARITY_PREFIX_STRIP_RE = re.compile(
+    r"^(?:"
+    r"【[^】]{1,22}】\s*|\[[^\]]{1,22}\]\s*|♪\s*|"
+    r"(?:Live Check|2000-2025 Math|Crash Recovery|Retiree Watch|Historical Proof|Market Stress|"
+    r"Cycle History|25-Year Check|Drawdown History|Age 60\+ Math|Nest Egg Alert|Retirement Math|"
+    r"Cash Trap Check|Crash Survival|5-Year Delay|24-Month Rule|Silent Cost|Parent Mistake|"
+    r"Tonight['’]s Check|Height Myth|Bedroom Habit|Growth Window|Before Checkup|"
+    r"Parent Guide|US CDC Pace Check|Growth Window Alert|Height Pace Check|Family Chart Brief|"
+    r"Pediatric Prep Guide|6-Month Growth Check|Update|Check|Brief|"
+    r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2}\s+(?:Data|Note|Math|View|CDC|Pace|Chart))\s*[:：·\-]\s*|"
+    r"(?:新NISA25年統計|米国半導体データ確認|老後防衛クッション比較|50代資産守り記録|下落耐性チェック|最新恐怖指数メモ|"
+    r"知らないと損する|50代からの防衛|老後資金の盲点|暴落時の手取り差|10年後の目減り|新NISAの落とし穴|"
+    r"\d{2}/\d{2}(?:統計|確認|比較|記録))\s*[：:]\s*|"
+    r"(?:질병청 성장 체크|우리 아이 키 점검|뼈나이 시차 확인|성장속도 핵심 비교|부모 필수 성장 기록|무료 예상키 체크|"
+    r"부모 착각 1위|오늘 밤 확인|숨은 키 3cm|초등 성장 함정|뼈나이 오차 주의|소아과 전 필수|"
+    r"\d{2}/\d{2}\s*(?:성장 체크|키 점검|핵심 기록))\s*[·:]\s*"
+    r")+",
+    flags=re.IGNORECASE,
+)
+
+
+def normalize_text_for_similarity(text: str) -> str:
+    """Strips hashtags, URLs, emojis, and mechanical prefixes so prefix-swaps never evade duplicate detection."""
+    s = str(text or "").strip()
+    if not s:
+        return ""
+    s = re.sub(r"https?://\S+|#\S+", " ", s)
+    s = _EMOJI_RE.sub(" ", s)
+    s = _SIMILARITY_PREFIX_STRIP_RE.sub("", s).strip()
+    s = re.sub(r"[\"'`“”‘’()\[\]{}【】<>《》〈〉|｜·•—–\-:,.;!?？！。、/\\~^*_+=]+", " ", s)
+    s = re.sub(r"\s+", " ", s).strip().lower()
+    return s
+
+
+def _tokenize_for_jaccard(norm_text: str) -> Set[str]:
+    """Builds language-aware tokens (Latin/digit words + CJK character bigrams) for accurate KO/JA/EN Jaccard."""
+    tokens: Set[str] = set()
+    if not norm_text:
+        return tokens
+    for w in re.findall(r"[a-z0-9]{2,}", norm_text):
+        tokens.add(w)
+    for run in re.findall(r"[\uac00-\ud7a3\u3040-\u30ff\u4e00-\u9fff]+", norm_text):
+        if len(run) <= 2:
+            tokens.add(run)
+        else:
+            for i in range(len(run) - 1):
+                tokens.add(run[i : i + 2])
+    return tokens
+
+
+def compute_text_similarity(text_a: str, text_b: str) -> Dict[str, float]:
+    """Computes both token Jaccard and difflib SequenceMatcher ratio on prefix-stripped core text."""
+    na = normalize_text_for_similarity(text_a)
+    nb = normalize_text_for_similarity(text_b)
+    if not na or not nb:
+        return {"jaccard": 0.0, "sequence_ratio": 0.0, "max_similarity": 0.0}
+    if na == nb:
+        return {"jaccard": 1.0, "sequence_ratio": 1.0, "max_similarity": 1.0}
+
+    ta = _tokenize_for_jaccard(na)
+    tb = _tokenize_for_jaccard(nb)
+    union = ta | tb
+    jac = (len(ta & tb) / float(len(union))) if union else 0.0
+    seq = difflib.SequenceMatcher(None, na, nb).ratio()
+    return {
+        "jaccard": round(jac, 4),
+        "sequence_ratio": round(seq, 4),
+        "max_similarity": round(max(jac, seq), 4),
+    }
+
+
+def _parse_record_date(raw_date: Any) -> Optional[dt.date]:
+    s = str(raw_date or "").strip()
+    if len(s) >= 10:
+        try:
+            return dt.date.fromisoformat(s[:10])
+        except ValueError:
+            return None
+    return None
+
+
+def check_21d_duplicate_cooldown_gate(
+    div: str,
+    topic_id: str,
+    title: str,
+    script: str = "",
+    recent_records: Optional[List[Dict[str, Any]]] = None,
+    today_date: Optional[dt.date] = None,
+    cooldown_days: int = DUPLICATE_COOLDOWN_DAYS,
+    similarity_threshold: float = DUPLICATE_SIMILARITY_MAX,
+    matrix_id: str = "",
+    hero_song_id: str = "",
+    hero_slice_id: str = "",
+) -> Tuple[bool, List[str], Dict[str, Any]]:
+    """
+    Fail-Closed HQ Directive #45 Surgery A Gate:
+      1. Enforces 21-day seal on known overused spam topics (`KFG milk 4 cups`, `KFK lips/heel/siblings`,
+         `GBA SMH Fear & Greed bulletin & 2000man bank repeat`, `TOM SMH bulletin`).
+      2. Blocks exact `topic_id` / `matrix_id` repeat within `cooldown_days` (21d).
+      3. For HERO: blocks exact `song_id:slice_id` within `21d` AND same `song_id` within `3d`.
+      4. Blocks title OR script if `max(Jaccard, SequenceMatcher) > similarity_threshold` (`0.50`)
+         against ANY upload in the last 21 days (or undated live recent channel titles).
+    """
+    div_u = str(div or "").upper().strip()
+    today_d = today_date or dt.datetime.now(KST).date()
+    reasons: List[str] = []
+    max_title_sim = 0.0
+    max_script_sim = 0.0
+    worst_match_title = ""
+
+    # 1. Explicit 21-day seal on overused topics & permanent GBA/TOM SMH bulletin ban
+    seal_until_d = dt.date.fromisoformat(TOPIC_21D_SEAL_UNTIL)
+    combined_cand = f"{title}\n{script}".strip()
+    for code, pat, flags in SEALED_OVERUSED_TOPICS_21D.get(div_u, ()):
+        is_permanent = code.endswith("_banned")
+        if (is_permanent or today_d <= seal_until_d) and re.search(pat, combined_cand, flags=flags):
+            reasons.append(f"sealed_overused_topic_21d:{code}")
+
+    tid_clean = str(topic_id or "").strip().lower()
+    mid_clean = str(matrix_id or "").strip().lower()
+    cand_song_slice = f"{hero_song_id}:{hero_slice_id}".lower() if (hero_song_id and hero_slice_id) else ""
+    cand_song_only = str(hero_song_id or "").strip().lower()
+
+    for rec in (recent_records or []):
+        if not isinstance(rec, dict):
+            continue
+        r_div = str(rec.get("div") or rec.get("div_code") or div_u).upper().strip()
+        if r_div != div_u:
+            continue
+        rec_d = _parse_record_date(rec.get("date") or rec.get("published_at"))
+        age_days: Optional[int] = (today_d - rec_d).days if rec_d is not None else 0
+        if age_days is not None and age_days >= cooldown_days:
+            continue
+        if age_days is not None and age_days < 0:
+            # Future scheduled entry is still an active collision
+            age_days = 0
+
+        r_tid = str(rec.get("topic_id") or "").strip().lower()
+        r_mid = str(rec.get("matrix_id") or "").strip().lower()
+        r_title = str(rec.get("title") or "").strip()
+        r_script = str(rec.get("spoken_script_excerpt") or rec.get("script") or rec.get("slide_body") or "").strip()
+
+        if tid_clean and r_tid and tid_clean == r_tid:
+            reasons.append(f"duplicate_topic_21d_cooldown:{tid_clean}(age={age_days}d)")
+        if mid_clean and r_mid and mid_clean == r_mid and not mid_clean.endswith("_general"):
+            reasons.append(f"duplicate_matrix_21d_cooldown:{mid_clean}(age={age_days}d)")
+
+        if div_u == "HERO":
+            r_ss = str(rec.get("hero_song_slice_key") or "").strip().lower()
+            if not r_ss and r_tid.startswith("hero_mv_"):
+                # Parse legacy hero_mv_{song_id}_{slice_id}
+                for sl_tok in ("chorus1", "chorus2", "verse1", "bridge", "ending", "outro"):
+                    if r_tid.endswith(f"_{sl_tok}"):
+                        r_ss = f"{r_tid[len('hero_mv_'):-(len(sl_tok)+1)]}:{sl_tok}"
+                        break
+            r_song = r_ss.split(":", 1)[0] if ":" in r_ss else ""
+            if cand_song_slice and r_ss and cand_song_slice == r_ss:
+                reasons.append(f"hero_song_slice_21d_cooldown:{cand_song_slice}(age={age_days}d)")
+            if cand_song_only and r_song and cand_song_only == r_song and (age_days is not None and age_days < HERO_SONG_REPEAT_COOLDOWN_DAYS):
+                reasons.append(f"hero_same_song_3d_cooldown:{cand_song_only}(age={age_days}d)")
+
+        if title and r_title:
+            tsim = compute_text_similarity(title, r_title)
+            if tsim["max_similarity"] > max_title_sim:
+                max_title_sim = tsim["max_similarity"]
+                worst_match_title = r_title[:64]
+            if tsim["max_similarity"] > similarity_threshold:
+                reasons.append(
+                    f"title_similarity_over_{similarity_threshold:.2f}:"
+                    f"jac={tsim['jaccard']:.2f},seq={tsim['sequence_ratio']:.2f}(vs={r_title[:36]!r})"
+                )
+
+        if script and r_script and len(script.strip()) >= 24 and len(r_script.strip()) >= 24:
+            ssim = compute_text_similarity(script, r_script)
+            if ssim["max_similarity"] > max_script_sim:
+                max_script_sim = ssim["max_similarity"]
+            if ssim["max_similarity"] > similarity_threshold:
+                reasons.append(
+                    f"script_similarity_over_{similarity_threshold:.2f}:"
+                    f"jac={ssim['jaccard']:.2f},seq={ssim['sequence_ratio']:.2f}"
+                )
+
+    dedup_reasons = list(dict.fromkeys(reasons))
+    return (
+        len(dedup_reasons) == 0,
+        dedup_reasons,
+        {
+            "cooldown_days": cooldown_days,
+            "similarity_threshold": similarity_threshold,
+            "max_title_similarity": max_title_sim,
+            "max_script_similarity": max_script_sim,
+            "worst_match_title": worst_match_title,
+        },
+    )
+
+
+# HQ Directive #45 Surgery C: 48-Hour Instagram Reset Cooldown (TOM / KFG / GBA: 2026-12-04 00:00 ~ 2026-12-06 19:00 KST)
+IG_48H_RESET_COOLDOWN_START_KST = "2026-12-04T00:00:00+09:00"
+IG_48H_RESET_COOLDOWN_UNTIL_KST = "2026-12-06T19:00:00+09:00"
+IG_48H_RESET_COOLDOWN_DIVS: FrozenSet[str] = frozenset({"TOM", "KFG", "GBA"})
+IG_FLOW_BROLL_ONLY_DIVS: FrozenSet[str] = frozenset({"TOM", "KFG", "GBA"})
+TOM_ALLOWED_WEEKDAYS_KST: Tuple[int, ...] = (0, 2, 4)  # Mon=0, Wed=2, Fri=4 (3x/week high-quality experiment)
+
+
+def check_ig_reset_48h_cooldown(
+    div: str,
+    now_kst: Optional[dt.datetime] = None,
+) -> Tuple[bool, str]:
+    """Returns `(allowed, reason)`. Blocks IG publish on TOM/KFG/GBA from 2026-12-04 until 2026-12-06 19:00 KST."""
+    div_u = str(div or "").upper().strip()
+    if div_u not in IG_48H_RESET_COOLDOWN_DIVS:
+        return True, "ok"
+    now_dt = now_kst or dt.datetime.now(KST)
+    if now_dt.tzinfo is None:
+        now_dt = now_dt.replace(tzinfo=KST)
+    start_dt = dt.datetime.fromisoformat(IG_48H_RESET_COOLDOWN_START_KST)
+    until_dt = dt.datetime.fromisoformat(IG_48H_RESET_COOLDOWN_UNTIL_KST)
+    if start_dt <= now_dt < until_dt:
+        rem_h = round((until_dt - now_dt).total_seconds() / 3600.0, 1)
+        return False, f"directive45_ig_48h_reset_cooldown_until_2026-12-06_1900KST(rem={rem_h}h)"
+    return True, "ok"
+
+
+def is_tom_scheduled_publish_window(
+    now_kst: Optional[dt.datetime] = None,
+    slot_id: str = "SLOT_B",
+) -> Tuple[bool, str]:
+    """
+    HQ Directive #45 Surgery C (TOM 3x/wk Low-Frequency High-Quality Reset):
+      - Allowed ONLY on Mon/Wed/Fri (`weekday in (0, 2, 4)` KST).
+      - Disables legacy daily `SLOT_A` UI-recording reels on TOM (prefers `SLOT_B` Flow cinematic).
+    """
+    now_dt = now_kst or dt.datetime.now(KST)
+    wd = now_dt.weekday()
+    if wd not in TOM_ALLOWED_WEEKDAYS_KST:
+        day_names = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+        return False, f"directive45_tom_mwf_only_skip(today={day_names[wd]})"
+    if str(slot_id or "").upper() == "SLOT_A":
+        return False, "directive45_tom_slot_a_ui_reel_retired_use_slot_b_flow"
+    return True, "ok"
+
+
+# HQ Directive #45 Surgery D: Internal `/go/` & Owned Domain Probe Hardening + Link Bridge Registry
+OWNED_PRODUCTION_HOSTS: Tuple[str, ...] = (
+    "truthofmarket.com",
+    "kisfitglobal.com",
+    "getbreakai.com",
+    "paradise-hero.com",
+    "kidsfit.co.kr",
+)
+
+FLAGSHIP_16X9_GUIDE_BY_DIV: Dict[str, Dict[str, str]] = {
+    "TOM": {"video_id": "lNVzQu_K-eA", "url": "https://www.youtube.com/watch?v=lNVzQu_K-eA"},
+    "KFG": {"video_id": "gnik5sB7Qmw", "url": "https://www.youtube.com/watch?v=gnik5sB7Qmw"},
+    "GBA": {"video_id": "8mN0b93eoVI", "url": "https://www.youtube.com/watch?v=8mN0b93eoVI"},
+    "HERO": {"video_id": "QRMLZZzhtnE", "url": "https://www.youtube.com/watch?v=QRMLZZzhtnE"},
+    "KFK": {"video_id": "1E83G6oazUo", "url": "https://www.youtube.com/watch?v=1E83G6oazUo"},
+}
+
+OFFICIAL_PLAYLIST_BY_DIV: Dict[str, str] = {
+    "TOM": "PLRvqUzuHE5UA",
+    "KFG": "PLattmg1yLNxo",
+    "GBA": "PLSA8E5dXeOu0",
+    "HERO": "PLTUIAgoq3niY",
+    "KFK": "PLCoeSUXhmidE",
+}
+
+
+def enforce_internal_check_probe(
+    url: str,
+    headers: Optional[Dict[str, str]] = None,
+) -> Tuple[str, Dict[str, str]]:
+    """
+    HQ Directive #45 Surgery D:
+    Forces `?internal_check=1` (or `&internal_check=1`) AND `X-Internal-Test: 1` header on any
+    internal probe/test HTTP request hitting `/go/` or our 5 owned production domains so D1
+    analytics (`go_clicks`, `funnel_events`) NEVER get polluted by automated scripts.
+    """
+    raw_u = str(url or "").strip()
+    out_hdrs = dict(headers or {})
+    parsed = urllib.parse.urlsplit(raw_u)
+    host = (parsed.netloc or "").lower().split(":")[0]
+    is_owned_or_go = ("/go/" in parsed.path.lower()) or any(
+        host == h or host.endswith(f".{h}") for h in OWNED_PRODUCTION_HOSTS
+    )
+    if not is_owned_or_go:
+        return raw_u, out_hdrs
+
+    out_hdrs["X-Internal-Test"] = "1"
+    q_pairs = urllib.parse.parse_qsl(parsed.query, keep_blank_values=True)
+    if not any(k == "internal_check" for k, _ in q_pairs):
+        q_pairs.append(("internal_check", "1"))
+    new_query = urllib.parse.urlencode(q_pairs)
+    safe_url = urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, parsed.path, new_query, parsed.fragment))
+    return safe_url, out_hdrs
+
+
+def build_short_link_bridge_audit(
+    div: str,
+    desc: str,
+    pinned_comment: str,
+    yt_video_id: Optional[str] = None,
+    playlist_linked_ok: bool = False,
+) -> Dict[str, Any]:
+    """
+    HQ Directive #45 Surgery D:
+    Audits that every Short carries:
+      1. Canonical 16:9 Flagship Related Video bridge URL (`FLAGSHIP_16X9_GUIDE_BY_DIV`)
+      2. Clean `/go/yt*` blue clickable link in BOTH description and first comment
+      3. Official topic playlist attachment status (`OFFICIAL_PLAYLIST_BY_DIV`)
+      4. Studio manual `relatedVideo` reminder flag (since YouTube Data API v3 rejects `relatedVideo`)
+    """
+    div_u = str(div or "").upper().strip()
+    guide = FLAGSHIP_16X9_GUIDE_BY_DIV.get(div_u) or {}
+    host = (DIV_GO_LINKS.get(div_u) or {}).get("host", "")
+    go_prefix = f"https://{host}/go/yt" if host else "/go/yt"
+    guide_url = guide.get("url", "")
+    guide_vid = guide.get("video_id", "")
+
+    desc_s = str(desc or "")
+    cmt_s = str(pinned_comment or "")
+    desc_blue_ok = go_prefix in desc_s
+    comment_blue_ok = go_prefix in cmt_s
+    desc_guide_ok = bool(guide_vid and (guide_vid in desc_s or guide_url in desc_s))
+    comment_guide_ok = bool(guide_vid and (guide_vid in cmt_s or guide_url in cmt_s))
+
+    missing: List[str] = []
+    if not desc_blue_ok:
+        missing.append("desc_missing_go_yt_blue_link")
+    if not comment_blue_ok:
+        missing.append("comment_missing_go_yt_blue_link")
+    if not (desc_guide_ok or comment_guide_ok):
+        missing.append("missing_16x9_guide_bridge_url")
+
+    return {
+        "div": div_u,
+        "yt_video_id": yt_video_id,
+        "related_video_id": guide_vid,
+        "related_video_url": guide_url,
+        "related_video_studio_pending": True,
+        "official_playlist_id": OFFICIAL_PLAYLIST_BY_DIV.get(div_u, ""),
+        "playlist_linked_ok": bool(playlist_linked_ok),
+        "blue_link_prefix": go_prefix,
+        "desc_blue_link_ok": desc_blue_ok,
+        "comment_blue_link_ok": comment_blue_ok,
+        "guide_bridge_present": bool(desc_guide_ok or comment_guide_ok),
+        "bridge_ok": len(missing) == 0,
+        "missing_items": missing,
+    }
 
 
 def check_bulletin_manual_opening_gate(text: str) -> Tuple[bool, List[str]]:
@@ -848,11 +1241,11 @@ def build_ig_caption_with_line1_cta(
     if div_u == "KFK":
         line1 = f"프로필 링크 → {short_link} (광고 없는 1분 무료 예상키 진단)"
     elif div_u == "HERO":
-        line1 = f"AI 가상가수 백운호 오리지널 곡 · 프로필 링크 → {short_link}"
+        line1 = f"자식·친구 카톡 무료 큰글씨 안부카드 · 백운호 라디오 → {short_link}"
     elif div_u == "GBA":
-        line1 = f"プロフィールのリンク → {short_link}（毎日無料の半導体恐怖指数＆新NISA統計）"
+        line1 = f"プロフィールのリンク → {short_link}（50代・60代の新NISA25年統計＆老後防衛チェック）"
     elif div_u == "TOM":
-        line1 = f"Tap @truthofmarket profile link → {short_link} (Free Daily SMH Gauge)"
+        line1 = f"Tap @truthofmarket profile link → {short_link} (Free 60s Retirement Crash Check)"
     else:  # KFG
         line1 = f"Tap @kisfitglobal profile link → {short_link} (Free 60s US CDC Height Check)"
     return f"{line1}\n\n{clean_title}\n\n{slide_body}\n\n{either_or_q}{disclosure_footer}"
@@ -1130,38 +1523,44 @@ def build_clean_social_comment(
     div_u = div.upper()
     go_url = go_url_override or build_clean_go_link(div_u, "yt")
     q = pick_rotating_comment_question(div_u, index_seed)
+    guide_url = (FLAGSHIP_16X9_GUIDE_BY_DIV.get(div_u) or {}).get("url", "")
     if div_u == "TOM":
         sample_go = build_clean_go_link("TOM", "yt_sample")
         lead = (
-            f"Free daily SMH Fear & Greed gauge + 2000-2025 stress-test: {go_url}\n"
-            f"Free 2-page sample workbook PDF: {sample_go}\n\n"
+            f"Free 60-second 2000-2025 retirement crash stress-test: {go_url}\n"
+            f"Free 2-page sample workbook PDF: {sample_go}\n"
+            f"Full 16:9 guide: {guide_url}\n\n"
             f"{q}"
         )
     elif div_u == "KFG":
         sample_go = build_clean_go_link("KFG", "yt_sample")
         lead = (
             f"Free 60-second US CDC height percentile check (no email wall, zero supplement ads): {go_url}\n"
-            f"Free 2-page printable sample PDF: {sample_go}\n\n"
+            f"Free 2-page printable sample PDF: {sample_go}\n"
+            f"Full 16:9 guide: {guide_url}\n\n"
             f"{q}"
         )
     elif div_u == "GBA":
         sample_go = build_clean_go_link("GBA", "yt_sample")
         lead = (
-            f"毎日無料の米国半導体・恐怖と強欲指数＆新NISA25年統計: {go_url}\n"
-            f"無料2ページ・サンプルPDF: {sample_go}\n\n"
+            f"無料60秒・新NISA25年統計＆老後防衛チェック: {go_url}\n"
+            f"無料2ページ・サンプルPDF: {sample_go}\n"
+            f"16:9ガイド動画: {guide_url}\n\n"
             f"{q}"
         )
     elif div_u == "HERO":
         lead = (
-            f"백운호 6곡 무료 연속듣기 · 사연 사랑방 · 카톡 무료 아침 안부카드:\n"
-            f"{go_url}\n\n"
+            f"자식·친구에게 카톡으로 보내는 오늘의 큰글씨 안부카드 무료 받기 & 백운호 6곡 라디오:\n"
+            f"{go_url}\n"
+            f"15분 라디오 1화: {guide_url}\n\n"
             f"{q}"
         )
     else:  # KFK
         sample_go = build_clean_go_link("KFK", "yt_sample")
         lead = (
             f"상업성 광고 없는 1분 무료 질병관리청 예상키·뼈나이 시차 진단: {go_url}\n"
-            f"결제 전 미리 보는 2페이지 무료 샘플 PDF: {sample_go}\n\n"
+            f"결제 전 미리 보는 2페이지 무료 샘플 PDF: {sample_go}\n"
+            f"16:9 전체 가이드: {guide_url}\n\n"
             f"{q}"
         )
     ok, errs = check_promo_hard_gate(div_u, lead, surface="youtube_comment")

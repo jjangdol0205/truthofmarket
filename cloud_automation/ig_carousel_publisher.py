@@ -471,6 +471,11 @@ def _check_meta_rule3_and_rule4_guards(
     """
     t_now = float(now_ts if now_ts is not None else time.time())
     div_u = div.upper()
+    from promo_hard_gate import check_ig_reset_48h_cooldown
+    now_kst_dt = dt.datetime.fromtimestamp(t_now, tz=KST)
+    ok_48h, reason_48h = check_ig_reset_48h_cooldown(div_u, now_kst=now_kst_dt)
+    if not ok_48h:
+        return False, reason_48h
     cool_until = float((hist.get("ig_cooldown_until") or {}).get(div_u, 0) or 0)
     if cool_until > t_now:
         return False, f"meta_12h_cooldown_active(rem={int((cool_until - t_now) / 60)}m)"

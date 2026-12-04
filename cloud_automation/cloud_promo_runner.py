@@ -61,19 +61,32 @@ from outbound_allowlist import (  # noqa: E402
     sanitize_and_classify_ig_token,
 )
 from promo_hard_gate import (  # noqa: E402
+    DUPLICATE_COOLDOWN_DAYS,
+    DUPLICATE_SIMILARITY_MAX,
     ENDING_CTA_BY_DIV,
+    FLAGSHIP_16X9_GUIDE_BY_DIV,
+    HERO_CUT4_KAKAO_CARD_FULL,
+    HERO_CUT4_KAKAO_CARD_LINE1,
+    HERO_CUT4_KAKAO_CARD_LINE2,
     HERO_DJ_OUTRO_SPOKEN_KO,
+    IG_FLOW_BROLL_ONLY_DIVS,
+    OFFICIAL_PLAYLIST_BY_DIV,
     append_ab_utm_suffix,
     build_ab_go_link,
     build_clean_go_link,
     build_clean_social_comment,
     build_ig_caption_with_line1_cta,
     build_seamless_loop_script,
+    build_short_link_bridge_audit,
+    check_21d_duplicate_cooldown_gate,
     check_hero_lyric_sync_catalog_gate,
+    check_ig_reset_48h_cooldown,
     check_promo_hard_gate,
     check_textbook_opening_gate,
     check_youtube_release_3gates,
     compute_yt_publish_at_iso,
+    enforce_internal_check_probe,
+    is_tom_scheduled_publish_window,
     normalize_japanese_tts_text,
     normalize_korean_tts_text,
     pick_rotating_comment_question,
@@ -242,20 +255,25 @@ PERSONA_TEMPLATES: Dict[str, Dict[str, Any]] = {
 
 DIV_CONFIGS: Dict[str, Dict[str, Any]] = {
     "TOM": {
-        "site": "https://truthofmarket.com/smh-fear-greed",
+        "site": "https://truthofmarket.com/",
         "study_url": "https://truthofmarket.com/",
         "sample_pdf": "https://truthofmarket.com/assets/downloads/tom_sample_2p.pdf",
         "yt_handle": "@TruthOfMarketUS",
         "ig_handle": "@truthofmarket",
         "lang": "en",
         "forbidden_domains": ["kisfitglobal.com", "getbreakai.com", "paradise-hero.com", "kidsfit.co.kr"],
-        "open_loop_cta": "📊 Today's Free SMH Fear & Greed Gauge (7 Factors, Updated Daily):",
+        "open_loop_cta": "Free 60-Second Retirement Crash Check & 2-Page Sample PDF:",
         "topics": [
-            ("tom_age62_withdrawal_loss", "At 62, Taking Withdrawals During a -36% Chip Drop Cuts 9 Years Off Your Nest Egg"),
-            ("tom_1m_crash_510k", "Retiring With $1M? How One -50% Crash Turns It Into $510K (2000-2025 Math)"),
-            ("tom_70pct_tech_65", "Why 70% Tech Felt Easy at 45, and Kept Retirees Awake at 65 (62 vs 17 Mo)"),
-            ("tom_fg_sub10_history", "SMH Fear & Greed Below 10 (-34% Off Peak): How 24 Months of T-Bills Held Up"),
-            ("tom_sweep_001_drag", "Your Broker Sweep Pays 0.01% on Idle IRA Cash: $10 a Year on $100,000"),
+            ("tom_401k_5yr_crash_math", "Why a Crash in Your First 5 Years of 401(k) Withdrawals Costs 9 Years"),
+            ("tom_medicare_irmaa_2400", "The $2,400 Medicare IRMAA Tax Cliff That Hits Retirees Two Years Late"),
+            ("tom_idle_cash_001_sweep", "Leaving $100K in a 0.01% Bank Sweep Quietly Costs $4,000 a Year"),
+            ("tom_1pct_fee_eats_28pct", "How a Quiet 1% Advisory Fee Eats 28% of a 25-Year Nest Egg"),
+            ("tom_lost_decade_2000_2010", "When US Stocks Paid 0% for 10 Years, Cash Buffers Saved Retirees"),
+            ("tom_tdf_2030_hidden_bonds", "Why Target-Date 2030 Bond Funds Dropped Right Beside Stocks in 2022"),
+            ("tom_62mo_vs_17mo_balance", "Why 100% Tech Took 62 Months to Recover vs 17 Months Balanced"),
+            ("tom_rmd_age73_bracket_jump", "How Age 73 Required Withdrawals Push Calm Retirees Into a Higher Tax Bracket"),
+            ("tom_10pct_yield_trap", "Why Chasing 10% Yield Funds Often Leaves Retirees With Less Principal"),
+            ("tom_24mo_treasury_shield", "Do Not Sell Stocks in a Slump: How 24 Months of T-Bills Held Up"),
         ],
     },
     "KFG": {
@@ -266,48 +284,64 @@ DIV_CONFIGS: Dict[str, Dict[str, Any]] = {
         "ig_handle": "@kisfitglobal",
         "lang": "en",
         "forbidden_domains": ["truthofmarket.com", "getbreakai.com", "paradise-hero.com", "kidsfit.co.kr", "iherb.com", "amazon.com"],
-        "open_loop_cta": "📏 Free 60-Second US CDC Height Percentile Check (No Email Wall, Zero Supplement Ads):",
+        "open_loop_cta": "Free 60-Second US CDC Height Percentile Check (No Email Wall, Zero Supplement Ads):",
         "topics": [
-            ("kfg_mouth_breathe_2in", "Child Wakes Up With Dry Lips? Open-Mouth Sleep Quietly Steals 2 Inches"),
-            ("kfg_parent_height_myth", "Don't Just Average Mom and Dad's Height — It Misses by 3.5 Inches"),
-            ("kfg_bone_age_6mo_shift", "Got a Wrist Bone-Age X-Ray 6 Months Ago? Why That Number Already Shifted"),
-            ("kfg_930pm_lights_out", "Why 9:30 PM vs 10:30 PM Bedtime Changes School-Age Annual Growth Inches"),
-            ("kfg_2yr_after_first_period", "Most Girls Reach Final Height 2 Years After First Period (~Age 14): 1 Check Tonight"),
-            ("kfg_puberty_bone_18mo", "During Puberty, Bone Age Can Jump 18 Months Inside Just 12 Calendar Months"),
+            ("kfg_myth_parent_avg_35in", "Don't Just Average Mom and Dad's Height — It Misses by 3.5 Inches"),
+            ("kfg_myth_first_period_2yr", "Most Girls Finish Growing 2 Years After Their First Period — Check Pace Early"),
+            ("kfg_myth_bone_age_6mo_drift", "A Wrist Bone-Age Note From 6 Months Ago Can Already Be Off by 2 Inches"),
+            ("kfg_myth_tallest_3rd_grader", "Why the Tallest 3rd Grader Often Stops Growing First in Middle School"),
+            ("kfg_myth_weekend_sleep_debt", "Sleeping In on Weekends Cannot Undo a 10:30 PM School-Night Bedtime"),
+            ("kfg_myth_morning_vs_evening_cm", "Kids Measure Half an Inch Shorter by Bedtime — Track Height Fairly"),
+            ("kfg_myth_shoe_size_spurt", "Two Shoe Sizes in 6 Months? The Growth Spurt Window Parents Often Miss"),
+            ("kfg_myth_90sec_pediatric_chart", "Pediatricians Get 90 Seconds for the Chart — Watch This Yearly Pace Number"),
+            ("kfg_myth_sweet_bedtime_snack", "Why a Sugary Snack 45 Minutes Before Bed Blunts Deep-Sleep Growth Rhythm"),
+            ("kfg_myth_puberty_18mo_jump", "During Puberty, Bone Age Can Jump 18 Months Inside 12 Calendar Months"),
         ],
     },
     "GBA": {
-        "site": "https://getbreakai.com/jp/smh-fear-greed",
+        "site": "https://getbreakai.com/jp/",
         "study_url": "https://getbreakai.com/jp/",
         "sample_pdf": "https://getbreakai.com/jp/downloads/gba_jp_sample_2p.pdf",
         "yt_handle": "@GetBreakAI",
         "ig_handle": "@getbreakai",
         "lang": "ja",
         "forbidden_domains": ["truthofmarket.com", "kisfitglobal.com", "paradise-hero.com", "kidsfit.co.kr"],
-        "open_loop_cta": "📊 毎日の無料チェック｜米国半導体・恐怖と強欲指数（7指標）:",
+        "open_loop_cta": "無料60秒・50代からの新NISA25年統計＆老後防衛チェック:",
         "topics": [
-            ("gba_2000m_inflation_400m", "退職金2,000万円を銀行預金に眠らせると年2.2%インフレで10年後に約400万円目減り"),
-            ("gba_nisa_1200m_law", "新NISA 1,800万円に米国ETFをそのまま入れると600万円分が法律上入らない事実"),
-            ("gba_50s_yen_crash_gap", "50代の新NISAで「株安×円高」が同時に来た年、取り崩し額がどれだけ縮むか実測"),
-            ("gba_nisa_10pct_us_tax", "新NISAでも米国ETFの配当に10%の米国税がかかる事実、ご存じですか？"),
-            ("gba_1000m_kokusai", "1,000万円を定期預金に置く前に、個人向け国債（変動10年）との手取り差を30秒で確認"),
+            ("gba_warn_9am_market_order", "【警告】朝9時の成行注文だけは避けてください｜50代新NISAの隠れ損失"),
+            ("gba_warn_360m_lump_sum", "【警告】新NISA年間360万円を一括投資して後悔する50代の共通点"),
+            ("gba_warn_1200m_growth_cap", "【警告】新NISA1,800万円に米国ETFを入れると600万円入らない法律の壁"),
+            ("gba_warn_10pct_us_dividend", "【警告】新NISAでも米国ETF配当に10%米国課税がかかる見落とし"),
+            ("gba_warn_bank_counter_set", "【警告】退職金が入った日に銀行窓口の定期と投信セットに署名しないで"),
+            ("gba_warn_50s_yen_double_hit", "【警告】50代の新NISAで株安と円高が同時に来た年の取り崩し罠"),
+            ("gba_warn_frequent_sell_quota", "【警告】新NISAを年内に何度も売ると360万円枠が消えるルール"),
+            ("gba_warn_10pct_yield_principal", "【警告】利回り10%の高配当ファンドで元本が減り続ける老後の算数"),
+            ("gba_warn_kokusai_vs_teiki", "【警告】1,000万円を普通預金に置く前に知るべき個人向け国債との差"),
+            ("gba_warn_24mo_cash_bucket", "【警告】暴落の年に生活費を株から売ると老後資金が5年早く尽きる理由"),
         ],
     },
     "HERO": {
-        "site": "https://paradise-hero.com/radio.html",
-        "study_url": "https://paradise-hero.com/vip.html",
+        "site": "https://paradise-hero.com/vip.html",
+        "study_url": "https://paradise-hero.com/radio.html",
         "sample_pdf": "https://paradise-hero.com/vip.html",
         "yt_handle": "@김쌤의영웅라디오",
         "ig_handle": "@paradise_hero1",
         "lang": "ko",
         "forbidden_domains": ["truthofmarket.com", "kisfitglobal.com", "getbreakai.com", "kidsfit.co.kr"],
-        "open_loop_cta": "🎵 백운호 6곡 완곡 무료 듣기 & 연속 사연 사랑방 (가입 없음) · 💐 무료 아침 안부카드:",
+        "open_loop_cta": "자식·친구에게 카톡으로 보내는 오늘의 큰글씨 안부카드 무료 받기(paradise-hero.com):",
         "topics": [
             ("hero_dawn_station_mother", "새벽 정거장 손 흔드시던 우리 엄마가 그리울 때 — 백운호 〈고향역 첫차〉"),
-            ("hero_drawer_letter_10yr", "어머니 부엌 서랍 속 편지를 10년 만에 열어본 큰아들의 답장 — 백운호 〈항구의 등불〉"),
+            ("hero_drawer_letter_10yr", "어머니 부엌 서랍 속 편지를 10년 만에 열어본 큰아들의 답장"),
             ("hero_40yr_lunchbox_father", "새벽 4시 반 첫차 타며 40년 가족을 지킨 아버님의 낡은 도시락 가방"),
-            ("hero_10pm_livingroom", "어머님, 오늘 하루도 애쓰셨지요? 밤 10시 텅 빈 거실에 백운호 첫 소절만 틀어두세요"),
+            ("hero_10pm_livingroom", "어머님, 오늘 하루도 애쓰셨지요? 밤 10시 텅 빈 거실에 첫 소절만 틀어두세요"),
             ("hero_apron_spring_memory", "꽃무늬 앞치마에 남몰래 눈물 닦으시던 어머님 이름 석 자를 오늘 불러드립니다"),
+            ("hero_hometown_persimmon_tree", "가을바람 불면 고향 마당 감나무 아래 서 계시던 할머니 생각이 납니다"),
+            ("hero_daughter_fridge_note", "명절 끝나고 시집간 딸이 친정 냉장고 문에 몰래 붙이고 간 세 줄 쪽지"),
+            ("hero_rainy_market_umbrella", "장날 비 쏟아지던 저녁, 막내 업고 비닐우산 씌워주시던 어머님의 등"),
+            ("hero_husband_white_envelope", "결혼 40년 만에 무뚝뚝한 남편이 식탁 위에 놓고 간 하얀 봉투 한 장"),
+            ("hero_son_first_paycheck", "첫 월급 타서 빨간 내복 사 오던 날 밤, 어머님이 등 돌려 우셨던 이유"),
+            ("hero_morning_porridge_pot", "속 쓰리다던 날 새벽 5시에 몰래 끓여두셨던 어머님의 따뜻한 누룽지 냄비"),
+            ("hero_old_sewing_machine", "밤늦도록 재봉틀 돌리며 자식 교복 다려주시던 우리 엄마의 굽은 어깨"),
         ],
     },
     "KFK": {
@@ -318,17 +352,84 @@ DIV_CONFIGS: Dict[str, Dict[str, Any]] = {
         "ig_handle": "@kids_fit1",
         "lang": "ko",
         "forbidden_domains": ["truthofmarket.com", "kisfitglobal.com", "getbreakai.com", "paradise-hero.com", "coupang.com", "cshop.naver.com"],
-        "open_loop_cta": "📏 1분 무료 질병관리청 예상키·뼈나이 시차 진단 (이메일 없이 즉시 확인 · 광고 0건):",
+        "open_loop_cta": "1분 무료 질병관리청 예상키·뼈나이 시차 진단 (이메일 없이 즉시 확인 · 광고 0건):",
+        # HQ Directive #45 Surgery C: 14 completely distinct everyday-reversal topics (ZERO lips/heel/siblings!)
         "topics": [
-            ("kfk_bedroom_temp_2c", "새벽마다 이불 차고 깨는 아이, 침실 온도 2도만 낮춰도 밤사이 성장 리듬이 달라집니다"),
-            ("kfk_mouth_breathe_3cm", "아침마다 입술이 바짝 마르고 물부터 찾는 초등 아이, 밤사이 숨은 키 3cm 놓치는 신호"),
-            ("kfk_desk_height_shift", "키가 안 크는 줄 알았던 초등학생, 책상 높이만 바꿨더니 벌어진 변화"),
-            ("kfk_bone_age_6mo_old", "6개월 전 찍은 우리 아이 뼈나이, 오늘 기준으론 이미 반년 더 늙었습니다"),
-            ("kfk_8cm_early_close", "1년에 8cm 컸다고 안심했다가 성장판 일찍 닫히는 아이의 공통 신호 3가지"),
-            ("kfk_wall_heel_10sec", "초등 3~5학년 부모님만 오늘 밤 꼭 확인하세요: 벽 뒤꿈치 10초 테스트"),
+            ("kfk_rev_desk_elbow_angle", "초등학생 책상 높이 3cm만 낮춰도 척추 펴지며 키 크는 자세가 달라집니다"),
+            ("kfk_rev_bedroom_temp_20c", "새벽마다 이불 차는 아이, 침실 온도 20도만 맞춰도 깊은 잠 길이가 달라집니다"),
+            ("kfk_rev_pillow_neck_4cm", "어른 베개 베고 자는 아이, 밤사이 목 각도 꺾이면 성장 리듬이 뚝 끊깁니다"),
+            ("kfk_rev_shoe_size_6mo", "신발 사이즈가 반년 만에 두 치수 커졌다면 지금이 키 급성장 골든타임 신호"),
+            ("kfk_rev_late_fruit_insulin", "잠들기 1시간 전 달콤한 과일 한 접시가 밤사이 성장호르몬을 막는 이유"),
+            ("kfk_rev_fluorescent_9pm", "밤 9시 거실 하얀 형광등 하나가 아이 뇌의 수면 시계를 1시간 늦춥니다"),
+            ("kfk_rev_backpack_weight_10pct", "초등학생 책가방 무게가 몸무게 10% 넘으면 하루 종일 척추 연골이 눌립니다"),
+            ("kfk_rev_weekend_sleepin_jetlag", "주말에 2시간 늦잠 재우면 월요일 밤 성장 리듬이 시차처럼 무너집니다"),
+            ("kfk_rev_morning_sunlight_10m", "등교 전 창가 햇빛 10분이 그날 밤 9시 30분 통잠을 부르는 과학적 이유"),
+            ("kfk_rev_chair_footrest_posture", "식탁 의자에 발이 붕 떠 있는 아이, 발받침 하나 놓았더니 달라진 자세"),
+            ("kfk_rev_dinner_protein_order", "저녁밥 국물부터 먹는 아이와 달걀·두부 먼저 먹는 아이의 밤 성장 차이"),
+            ("kfk_rev_calf_stretch_3min", "줄넘기 500개보다 자기 전 종아리 3분 스트레칭이 성장판 자극에 유리한 이유"),
+            ("kfk_rev_bone_age_6mo_lag", "6개월 전 소아과 뼈나이 수치, 오늘 그대로 넣으면 예상키가 4cm 틀어집니다"),
+            ("kfk_rev_morning_vs_night_2cm", "아침에 잰 키와 저녁에 잰 키가 1.5cm 다른 이유, 매달 1일 이렇게 재세요"),
         ],
     },
 }
+
+HERO_EMOTIONAL_ONE_LINE_OPENERS: List[str] = [
+    "새벽 정거장에서 손 흔드시던 우리 엄마가 그리운 저녁",
+    "부엌 서랍 속 낡은 쪽지를 10년 만에 꺼내 본 밤",
+    "새벽 4시 첫차로 40년 가족을 지켜낸 아버님의 뒷모습",
+    "명절 끝 딸이 냉장고 문에 몰래 붙이고 간 세 줄 인사",
+    "장날 비 쏟아지던 길목, 막내 업고 걸으시던 어머님 등",
+    "밤 10시 텅 빈 거실, 오늘 하루도 애쓰신 어머님께",
+    "가을바람 불어오면 고향 마당 감나무 아래가 떠오릅니다",
+    "첫 월급 빨간 내복 받아 들고 등 돌려 우셨던 우리 엄마",
+    "결혼 40년 무뚝뚝한 남편이 식탁에 둔 하얀 봉투 한 장",
+    "밤늦도록 재봉틀 돌리며 교복 다려주시던 엄마의 어깨",
+    "속 쓰린 날 새벽 5시 몰래 끓여두신 따뜻한 누룽지 냄비",
+    "꽃무늬 앞치마에 남몰래 눈물 닦으시던 어머님 이름 석 자",
+]
+
+
+def select_non_duplicate_candidate_or_skip(
+    div: str,
+    candidates: List[Dict[str, Any]],
+    recent_records: List[Dict[str, Any]],
+    today_date: Optional[dt.date] = None,
+    cooldown_days: int = DUPLICATE_COOLDOWN_DAYS,
+    similarity_threshold: float = DUPLICATE_SIMILARITY_MAX,
+) -> Tuple[Optional[Dict[str, Any]], List[Dict[str, Any]]]:
+    """
+    HQ Directive #45 Surgery A (Fail-Closed 21-Day Cooldown & >0.50 Similarity Selector):
+      - Tests each candidate in priority order against `check_21d_duplicate_cooldown_gate()`.
+      - Automatically advances to the next unused unique candidate when blocked.
+      - NEVER slaps a mechanical prefix to bypass! Returns `(None, rejections)` if all candidates
+        are exhausted so caller safely skips upload instead of spamming duplicates.
+    """
+    rejections: List[Dict[str, Any]] = []
+    for cand in candidates:
+        ok, reasons, meta = check_21d_duplicate_cooldown_gate(
+            div=div,
+            topic_id=str(cand.get("topic_id") or ""),
+            title=str(cand.get("title") or ""),
+            script=str(cand.get("script") or ""),
+            recent_records=recent_records,
+            today_date=today_date,
+            cooldown_days=cooldown_days,
+            similarity_threshold=similarity_threshold,
+            matrix_id=str(cand.get("matrix_id") or ""),
+            hero_song_id=str(cand.get("hero_song_id") or ""),
+            hero_slice_id=str(cand.get("hero_slice_id") or ""),
+        )
+        if ok:
+            chosen = dict(cand)
+            chosen["_dup_gate_meta"] = meta
+            return chosen, rejections
+        rejections.append({
+            "topic_id": cand.get("topic_id"),
+            "title": str(cand.get("title") or "")[:64],
+            "reasons": reasons,
+            **meta,
+        })
+    return None, rejections
 
 
 def load_history() -> Dict[str, Any]:
@@ -893,12 +994,12 @@ def render_hero_trot_music_short_mp4(
         print(f"[HERO TROT AUDIO ERR] {ra.stderr[-220:]}", flush=True)
         return None, 0.0
 
-    # Append final DJ Kim-ssaem safe-zone CTA visual cue (`sing_dur .. dur`)
+    # Append final Cut 4 DJ Kim-ssaem safe-zone Kakao Big-Font Greeting Card direct CTA (`sing_dur .. dur`)
     cues.append((
         sing_dur,
         dur - 0.05,
-        "3분 완곡 · 무료 카톡 꽃카드 안내",
-        "아래 백운호 얼굴 → 맨 위 파란 주소!",
+        HERO_CUT4_KAKAO_CARD_LINE1,
+        HERO_CUT4_KAKAO_CARD_LINE2,
     ))
     if srt_cues_out is not None:
         srt_cues_out.clear()
@@ -1404,17 +1505,24 @@ def upload_youtube_short_v3(
     except Exception as e:
         return {"ok": False, "error": str(e)}
 
-    # Deduplicate title against recent 25 channel uploads (exact + first-28-char prefix + score-jitter template prefix)
-    deduped_title = ensure_unique_yt_title(
+    # HQ Directive #45 Surgery A (Fail-Closed 21d/0.50 Gate — ZERO prefix-swap bypass on duplicate videos!)
+    live_records = [{"div": div, "title": rt} for rt in recent_live_titles]
+    ok_dup_live, dup_live_errs, dup_live_meta = check_21d_duplicate_cooldown_gate(
         div=div,
+        topic_id="",
         title=title,
-        recent_titles=recent_live_titles,
-        seed_key=f"{div}:{len(recent_live_titles)}:{dt.datetime.now(KST).strftime('%Y-%m-%d-%H')}",
-        date_str=dt.datetime.now(KST).strftime("%Y-%m-%d"),
+        script=srt_text[:280],
+        recent_records=live_records,
+        cooldown_days=DUPLICATE_COOLDOWN_DAYS,
+        similarity_threshold=DUPLICATE_SIMILARITY_MAX,
     )
-    if deduped_title != title:
-        print(f"  [YT TITLE DEDUP {div}] '{title[:48]}' -> '{deduped_title[:56]}'", flush=True)
-        title = deduped_title
+    if not ok_dup_live:
+        print(f"  [YT 21D DUPLICATE HARD BLOCK {div}] {dup_live_errs}", flush=True)
+        return {
+            "ok": False,
+            "blocked_by_21d_duplicate_gate": dup_live_errs,
+            "dup_meta": dup_live_meta,
+        }
 
     # 2. Initiate Resumable Video Upload (Zero GHA sleep! Uses `status.publishAt` golden-time ±17~43m jitter; ZERO unsupported API fields!)
     lang = DIV_LANG_MAP.get(div, "en")
@@ -1505,7 +1613,29 @@ def upload_youtube_short_v3(
         except Exception as se:
             print(f"  [YT SRT WARN {div} {vid}] {se}", flush=True)
 
-    # 4. Scheduled private videos (`privacyStatus='private'` + `publishAt`) reject `commentThreads.insert`
+    # 4. HQ Directive #45 Surgery D: Auto-link new Short into channel's Official Topic Playlist (connects to 16:9 guide!)
+    pl_id = OFFICIAL_PLAYLIST_BY_DIV.get(div.upper(), "")
+    playlist_linked_ok = False
+    if pl_id and vid:
+        try:
+            pl_payload = {
+                "snippet": {
+                    "playlistId": pl_id,
+                    "resourceId": {"kind": "youtube#video", "videoId": vid},
+                }
+            }
+            pl_req = urllib.request.Request(
+                "https://www.googleapis.com/youtube/v3/playlistItems?part=snippet",
+                data=json.dumps(pl_payload, ensure_ascii=False).encode("utf-8"),
+                method="POST",
+                headers={"Authorization": f"Bearer {atok}", "Content-Type": "application/json; charset=UTF-8"},
+            )
+            with urllib.request.urlopen(pl_req, timeout=20) as plr:
+                playlist_linked_ok = plr.status in (200, 201)
+        except Exception as ple:
+            print(f"  [YT PLAYLIST LINK WARN {div} {vid}->{pl_id}] {ple}", flush=True)
+
+    # 5. Scheduled private videos (`privacyStatus='private'` + `publishAt`) reject `commentThreads.insert`
     #    100% of the time in YouTube Data API v3; defer cleanly to `backfill_missing_yt_first_comments()`
     #    which posts the `/go/yt` comment automatically once the video goes public!
     cmt_ok = False
@@ -1517,6 +1647,8 @@ def upload_youtube_short_v3(
         "url": f"https://youtube.com/shorts/{vid}",
         "final_title": final_yt_title,
         "srt_ok": srt_ok,
+        "playlist_linked_ok": playlist_linked_ok,
+        "official_playlist_id": pl_id,
         "comment_ok": cmt_ok,
         "comment_deferred_until_public": comment_deferred,
     }
@@ -1745,16 +1877,16 @@ def _pick_cover_metric_badge(
 
     if div_u == "TOM":
         pool = [
-            f"SMH {sc_txt} ({dd})" if (sc_txt and dd) else (f"SMH {sc_txt}/100" if sc_txt else "17mo vs 62mo"),
+            "401(k) 5-Yr Crash Math",
             "17mo vs 62mo Recovery",
+            "$2,400 IRMAA Tax Cliff",
             "24-Month SGOV Buffer",
-            "2000-2025 ETF Math",
-            f"SMH Gauge {sc_txt}" if sc_txt else "60/40 vs SMH x XLV",
+            "0.01% Cash Sweep Drag",
         ]
         return pool[idx % len(pool)]
     if div_u == "GBA":
         pool = [
-            f"SMH指数 {sc_txt} ({dd})" if (sc_txt and dd) else (f"SMH指数 {sc_txt}" if sc_txt else "17ヶ月 vs 62ヶ月"),
+            "新NISA 警告チェック",
             "17ヶ月 vs 62ヶ月回復",
             "新NISA 1,800万円統計",
             "国債24ヶ月クッション",
@@ -2066,9 +2198,20 @@ def publish_instagram_reel_via_r2(
     hist: Optional[Dict[str, Any]] = None,
     cover_png_path: Optional[Path] = None,
     cover_ascii_key: str = "",
+    ab_track: str = "",
+    now_kst_override: Optional[dt.datetime] = None,
 ) -> Dict[str, Any]:
-    raw_tok = os.getenv(f"IG_ACCESS_TOKEN_{div}", "")
-    ig_uid = (os.getenv(f"IG_USER_ID_{div}", "") or ALLOWED_IG_ACCOUNTS.get(div, {}).get("ig_user_id", "")).strip()
+    div_u = str(div or "").upper().strip()
+    # HQ Directive #45 Surgery C: 48-hour IG reset cooldown on TOM / KFG / GBA until 2026-12-06 19:00 KST
+    ok_48h, reason_48h = check_ig_reset_48h_cooldown(div_u, now_kst=now_kst_override)
+    if not ok_48h:
+        return {"ok": False, "skipped": reason_48h}
+    # HQ Directive #45 Surgery C: Flow Cinematic B-roll ONLY on IG for TOM / KFG / GBA (no raw UI-recording Reels!)
+    if div_u in IG_FLOW_BROLL_ONLY_DIVS and str(ab_track or "").strip().lower() == "slot_a_realui":
+        return {"ok": False, "skipped": f"directive45_ig_flow_broll_only_for_{div_u}"}
+
+    raw_tok = os.getenv(f"IG_ACCESS_TOKEN_{div_u}", "")
+    ig_uid = (os.getenv(f"IG_USER_ID_{div_u}", "") or ALLOWED_IG_ACCOUNTS.get(div_u, {}).get("ig_user_id", "")).strip()
     try:
         ig_uid = assert_allowed_ig_target(div, ig_uid)
     except OutboundAllowlistError as oe:
@@ -2242,15 +2385,16 @@ def fetch_live_smh_fg_snapshot() -> Optional[Dict[str, Any]]:
 
     raw: Optional[Dict[str, Any]] = None
     try:
-        req = urllib.request.Request(
+        smh_url, smh_hdrs = enforce_internal_check_probe(
             f"https://truthofmarket.com/data/smh_fg_latest.json?nocache={int(time.time())}",
-            headers={
+            {
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36",
                 "Accept": "application/json",
                 "Cache-Control": "no-cache",
                 "Pragma": "no-cache",
             },
         )
+        req = urllib.request.Request(smh_url, headers=smh_hdrs)
         with urllib.request.urlopen(req, timeout=12) as r:
             live_obj = json.loads(r.read().decode("utf-8"))
             if isinstance(live_obj, dict) and live_obj.get("score") is not None:
@@ -2335,200 +2479,141 @@ def fetch_live_smh_fg_snapshot() -> Optional[Dict[str, Any]]:
 
 def build_tom_daily_smh_fg_briefing_package(
     smh_fg: Optional[Dict[str, Any]],
-    slot_id: str = "SLOT_A",
+    slot_id: str = "SLOT_B",
     rot_q_seed: int = 0,
 ) -> Dict[str, Any]:
     """
-    2026-11-27 Chairman Directive: Transforms EVERY Div 1 (`TOM` · `@TruthOfMarketUS`) Short & Reel
-    from textbook lectures into a 30-second Daily Live SMH Fear & Greed Market Briefing:
-      - `0.0s` Frame 1: Direct mobile `/smh-fear-greed` live UI + yesterday's real close (`SMH`, `XLV`, `QQQ`, `VIX` if present).
-      - `0~3s`: Live score + regime hook (100% public historical statistics, ZERO buy/sell timing — Whop compliant!).
-      - `4~24s`: 7-factor gauge walkthrough + `SMH` solo vs `SMH x XLV + SGOV` 2000-2025 drawdown recovery math.
-      - `25~32s`: Centered safe-zone (`bottom: 38%`, `Y=1100~1250`) CTA pointing to `truthofmarket.com/go/yt-fg`.
+    HQ Directive #45 Surgery C (TOM Full Reset — Mon/Wed/Fri 3x/wk Flow Cinematic):
+      - Retired failed daily SMH Fear & Greed bulletin + raw UI-recording reels 100%!
+      - Focuses strictly on concrete US retirement loss/story hooks (<=15 words, plain English):
+        * First-5-year 401(k) crash sequence-of-returns math
+        * Medicare IRMAA $2,400 two-year lookback tax cliff
+        * 0.01% idle broker cash sweep ($4,000/yr silent drag on $100K)
+        * 1% advisory fee 28% nest-egg erosion / 2000-2010 lost decade / 62 vs 17 mo recovery
+      - Includes clean `/go/yt-b` blue link + 16:9 flagship guide bridge (`lNVzQu_K-eA`).
     """
-    snap = smh_fg or {
-        "as_of_date": dt.datetime.now(KST).strftime("%Y-%m-%d"),
-        "score": 10.0,
-        "score_str": "10",
-        "label_en": "Extreme Fear",
-        "drawdown_52w_pct": "-35%",
-        "rot_20d_pct": "-25%",
-        "prices": {},
-    }
-    sc = str(snap.get("score_str") or "10")
-    sc_val = float(snap.get("score") or 10.0)
-    lbl = str(snap.get("label_en") or "Extreme Fear")
+    snap = smh_fg or {}
+    sc_val = float(snap.get("score") or 0.0) if snap.get("score") is not None else 0.0
     dd = str(snap.get("drawdown_52w_pct") or "-35%")
-    rot = str(snap.get("rot_20d_pct") or "")
-    as_of = str(snap.get("as_of_date") or "")
-    px = snap.get("prices") or {}
-    smh_px = px.get("SMH")
-    xlv_px = px.get("XLV")
-    qqq_px = px.get("QQQ")
-    vix_px = px.get("VIX")
+    as_of = str(snap.get("as_of_date") or dt.datetime.now(KST).strftime("%Y-%m-%d"))
     is_b = (str(slot_id).upper() == "SLOT_B")
-
-    # Build top live market close ribbon (strictly real verified numbers from smh_fg_latest.json!)
-    px_parts: List[str] = [f"SMH F&G {sc}/100 ({lbl})"]
-    if smh_px is not None:
-        px_parts.append(f"SMH ${float(smh_px):.2f}")
-    if xlv_px is not None:
-        px_parts.append(f"XLV ${float(xlv_px):.2f}")
-    if qqq_px is not None:
-        px_parts.append(f"QQQ ${float(qqq_px):.2f}")
-    if vix_px is not None:
-        px_parts.append(f"VIX {float(vix_px):.1f}")
-    top_live_banner = " · ".join(px_parts)
-
-    # 0~3s Hook (Prescription 2: <=15-word plain-English money/retirement loss hooks — ZERO jargon/bulletin titles!)
     angle_idx = abs(int(rot_q_seed or 0))
-    if sc_val < 10.0:
-        slot_a_pairs = [
-            (
-                "Leaving $100K in a 0.01% bank sweep quietly costs $4,000 a year #Shorts",
-                f"Leaving $100,000 in a 0.01 percent bank sweep quietly costs about $4,000 a year while chip fear sits at {sc}. Here is what 24 months of short Treasuries changed in past crashes.",
-            ),
-            (
-                "Why retirees wait 5 years to break even after a single tech drop #Shorts",
-                f"Why do retirees wait 5 full years to break even after a single {dd} tech drop? Here is how 24 months of short Treasury cash protected nest eggs in 2000, 2008, and 2022.",
-            ),
-            (
-                "Why 100% tech took 62 months to recover vs 17 months balanced #Shorts",
-                f"In past market crashes, 100 percent tech took 62 months to break even while chip stocks sit {dd} below peak today. Pairing healthcare XLV with short Treasuries cut historical recovery to 17 months.",
-            ),
-            (
-                f"Taking cash during a {dd} drop can cut 9 years off your retirement #Shorts",
-                f"Pulling monthly income during a {dd} downturn triggers sequence risk faster than most 60/40 retirees expect. Here is what 25 years of public market math actually shows.",
-            ),
-            (
-                "One -50% crash turns $1M into $510K unless 24 months of cash sit ready #Shorts",
-                f"One sharp bear market can shrink a $1,000,000 nest egg to $510,000 when withdrawals keep running. See why defensive healthcare XLV and 24-month Treasury cash held up across three crashes.",
-            ),
-            (
-                "Why 60/40 retirees lost sleep in 2022 when bonds fell with stocks #Shorts",
-                f"In 2022, traditional 60/40 bond funds fell right beside stocks just when retirees needed safety. Compare 2000, 2008, and 2022 recovery timelines against a calm two-pillar buffer.",
-            ),
-            (
-                "Do not sell stocks in a crash: how 24 months of T-Bills held up #Shorts",
-                f"Selling shares during a {dd} slump locks in permanent retirement loss. See how staging 24 months of living expenses in short Treasuries protected retirees across 25 years of data.",
-            ),
-        ]
-        slot_b_pairs = [
-            (
-                "Why retirees lose 5 years of income selling stocks during a tech drop #Shorts",
-                f"Selling stocks during a {dd} slump locks in losses that take years to rebuild. Compare solo chips against healthcare XLV and 24-month short Treasury cash across 25 years of market shocks.",
-            ),
-            (
-                "Leaving $100K idle at 0.01% pays $10 a year while inflation eats cash #Shorts",
-                f"A 0.01 percent broker sweep pays just $10 a year on $100,000. See how 24 months of short Treasuries kept retirement liquidity working during 2000, 2008, and 2022 downturns.",
-            ),
-            (
-                "62 months vs 17 months: the retirement gap most 60-year-olds miss #Shorts",
-                f"Waiting five years to break even feels endless after age 60. Look at the 62-month versus 17-month historical recovery gap while chip sentiment sits at {sc} out of 100.",
-            ),
-            (
-                "Why 70% tech felt easy at 45 and kept retirees awake at 65 #Shorts",
-                f"Holding 70 percent tech feels effortless at 45, yet a {dd} drop hits very differently at 65. Here is how healthcare XLV and T-Bills cushioned past semiconductor slumps.",
-            ),
-            (
-                "Your $1M retirement math changes fast when a crash hits in year one #Shorts",
-                f"A crash in year one of retirement hurts twice as hard as a crash in year twenty. Here is what 25 years of public ETF data show for balanced retirees versus all-tech holders.",
-            ),
-        ]
-        yt_title, hook_spoken = (
-            slot_a_pairs[angle_idx % len(slot_a_pairs)]
-            if not is_b else
-            slot_b_pairs[angle_idx % len(slot_b_pairs)]
-        )
-    else:
-        calm_pairs = [
-            (
-                "Leaving $100K in a 0.01% bank sweep quietly costs $4,000 a year #Shorts",
-                f"Sitting in a 0.01 percent broker sweep quietly costs retirees about $4,000 a year on $100,000. Compare a calm healthcare XLV and short Treasury buffer across 25 years of public data.",
-            ),
-            (
-                "Why retirees wait 5 years to break even after a single tech drop #Shorts",
-                f"Even in calm markets, one sudden tech drop took 62 months to recover in past cycles. See how pairing defensive healthcare XLV with short Treasuries smoothed retirement swings.",
-            ),
-            (
-                "Why 100% tech took 62 months to recover vs 17 months balanced #Shorts",
-                f"Why did retirees who paired growth chips with defensive healthcare sleep easier in 2008 and 2022? Check today's score of {sc} against 25 years of recovery math.",
-            ),
-            (
-                "Why 60/40 retirees lost sleep in 2022 when bonds fell with stocks #Shorts",
-                f"Traditional 60/40 dropped together in 2022. Compare how 24 months of short Treasury cash cushioned past drawdowns across 2000 to 2025.",
-            ),
-            (
-                "You do not need 40 stocks after 60: the calm 2-pillar cushion math #Shorts",
-                f"You do not need to watch 40 tickers a day after 60. See how a simple two-pillar growth and healthcare mix plus 24-month Treasury reserves held up since 2000.",
-            ),
-        ]
-        yt_title, hook_spoken = calm_pairs[angle_idx % len(calm_pairs)]
 
-    # 4~24s Real Close + 7-Factor Gauge + rotated historical proof variations (zero verbatim daily repetition!)
-    close_sentence = ""
-    if smh_px is not None and xlv_px is not None and qqq_px is not None:
-        close_sentence = f"At the latest close, SMH finished at {float(smh_px):.0f} dollars, healthcare XLV at {float(xlv_px):.0f}, and QQQ at {float(qqq_px):.0f}."
-        if vix_px is not None:
-            close_sentence += f" Market volatility VIX stood at {float(vix_px):.1f}."
-    rot_sentence = (
-        f"Over 20 sessions, semiconductors trailed defensive healthcare by {rot}, pushing all 7 gauge factors deep into stress."
-        if rot else
-        "Our free 7-factor gauge tracks momentum, 52-week drawdown, realized volatility, and defensive healthcare rotation."
+    # Top live market bulletin strip intentionally disabled (HQ Directive #45: no daily SMH bulletin framing!)
+    top_live_banner = ""
+
+    story_pairs_a = [
+        (
+            "Why a Crash in Your First 5 Years of 401(k) Withdrawals Costs 9 Years #Shorts",
+            "Two retirees start with one million dollars and take the exact same paycheck. One hits a crash in year two and runs dry nine years earlier. Sequence-of-returns math hits hardest in the first five years of retirement.",
+        ),
+        (
+            "The $2,400 Medicare IRMAA Tax Cliff That Hits Retirees Two Years Late #Shorts",
+            "Crossing a single Medicare income threshold by just one dollar can trigger over $2,400 a year in surprise Part B and Part D surcharges two years later. Calm retirees check their two-year lookback bracket before taking IRA distributions.",
+        ),
+        (
+            "Leaving $100K in a 0.01% Bank Sweep Quietly Costs $4,000 a Year #Shorts",
+            "Leaving $100,000 sitting in a 0.01 percent brokerage cash sweep pays ten dollars a year instead of roughly $4,000 in short-term Treasury liquidity. Over ten years of retirement, that silent cash drag adds up fast.",
+        ),
+        (
+            "How a Quiet 1% Advisory Fee Eats 28% of a 25-Year Nest Egg #Shorts",
+            "One percent sounds tiny on paper, yet compounded over 25 years of retirement it quietly consumes roughly 28 percent of your portfolio growth. Knowing what your simple core sleeves cost keeps more income in your household.",
+        ),
+        (
+            "When US Stocks Paid 0% for 10 Years, Cash Buffers Saved Retirees #Shorts",
+            "Between 2000 and 2010, large US stocks delivered near zero return for a full decade. Retirees who kept 24 months of short Treasury reserves avoided selling shares at the bottom.",
+        ),
+        (
+            "Why Target-Date 2030 Bond Funds Dropped Right Beside Stocks in 2022 #Shorts",
+            "In 2022, traditional 60/40 long-bond funds dropped right alongside stocks just when new retirees needed safety. Pairing defensive healthcare XLV with 24-month short Treasury reserves cushioned historical drawdowns.",
+        ),
+        (
+            "Why 100% Tech Took 62 Months to Recover vs 17 Months Balanced #Shorts",
+            "Waiting five full years to break even feels endless after age 60. Across 2000 to 2025 public market data, 100 percent tech took 62 months to recover peak losses while a balanced SMH, XLV, and Treasury mix recovered in 17 months.",
+        ),
+    ]
+    story_pairs_b = [
+        (
+            "Why Retirees Lose 5 Years of Income Selling Stocks During a Crash #Shorts",
+            "Selling equities during a 35 percent slump locks in permanent retirement loss. Staging 24 months of baseline living expenses in short-term Treasuries lets retirees ride out storms without forced selling.",
+        ),
+        (
+            "How Age 73 Required Withdrawals Push Calm Retirees Into a Higher Bracket #Shorts",
+            "Waiting until age 73 to touch a large pre-tax IRA can trigger required withdrawals that push retirees into higher tax and Medicare tiers all at once. Stress-testing withdrawal order early prevents silent surprises.",
+        ),
+        (
+            "Leaving $100K Idle at 0.01% Pays $10 a Year While Inflation Eats Cash #Shorts",
+            "Most brokerage sweep accounts still pay 0.01 percent on idle cash. That is ten dollars a year on $100,000 while short-term Treasury liquidity works quietly beside your retirement core.",
+        ),
+        (
+            "One -50% Crash Turns $1M Into $510K Unless 24 Months of Cash Sit Ready #Shorts",
+            "One deep bear market can shrink a $1,000,000 retirement account to $510,000 while monthly bills keep arriving. Compare a calm two-pillar equity core plus 24 months of short Treasury cash across 25 years of history.",
+        ),
+        (
+            "Why Chasing 10% Yield Funds Often Leaves Retirees With Less Principal #Shorts",
+            "High-yield 10 percent income funds often return your own capital while principal erodes during downturns. Reviewing 2000 to 2025 total-return crash math protects retirement longevity.",
+        ),
+    ]
+    yt_title, hook_spoken = (
+        story_pairs_b[angle_idx % len(story_pairs_b)]
+        if is_b else
+        story_pairs_a[angle_idx % len(story_pairs_a)]
     )
+
     history_pool = [
-        "Across 2000, 2008, and 2022 public market data, holding 100 percent tech took 62 months to recover peak losses. Pairing SMH with healthcare XLV and 24 months of short-term Treasury SGOV cut historical recovery to 17 months.",
-        "In 2022, traditional 60/40 long-bond portfolios dropped alongside equities. Separating 24 months of SGOV Treasury cash beside SMH and defensive healthcare XLV prevented forced selling during past drawdowns.",
-        "Historical 2000 to 2025 ETF tables show that single-sector chip drawdowns exceeded 70 percent in deep downturns, while a calm SMH, XLV, and 24-month Treasury cushion kept retirement income steady.",
-        "Sequence-of-returns risk hits hardest in the first five years of retirement. Staging 24 months of living expenses in short Treasuries beside a balanced SMH and XLV core cut past recovery time by over 70 percent.",
-        "Instead of chasing daily headlines, checking a 7-factor public regime score twice a year alongside SMH, XLV, and short Treasury reserves kept 2000 to 2025 drawdowns manageable.",
+        "Across 2000, 2008, and 2022 public ETF tables, pairing growth chips SMH with defensive healthcare XLV and 24 months of short Treasury SGOV cut historical crash recovery from 62 months down to 17 months.",
+        "In 2022, traditional long-bond funds fell beside equities. Separating 24 months of short Treasury liquidity beside a balanced SMH and XLV core prevented forced selling.",
+        "Sequence-of-returns risk hits hardest in years one through five of retirement. Writing a simple 24-month cash cushion rule on one page keeps income calm during drawdowns.",
+        "Instead of reacting to daily headlines, stress-testing your nest egg against 2000, 2008, and 2022 public market math shows exactly how many months of safety cash you need.",
+        "Public 2000 to 2025 retirement math shows that avoiding forced bear-market sales matters far more than chasing hot daily tickers.",
     ]
     history_sentence = history_pool[angle_idx % len(history_pool)]
     ending_spoken = (
-        "Check today's free 60-second stress test via our top profile link. "
-        "Send this to your spouse — 24 months of cash or 100 percent stocks? "
+        "Run the free 60-second retirement crash check via our top profile link. "
+        "Send this to your spouse: 24 months of cash or 100 percent stocks? "
         "And that is the exact reason why..."
     )
 
     spoken_script = build_seamless_loop_script(
         "TOM",
-        f"{hook_spoken} {close_sentence} {rot_sentence} {history_sentence} {ending_spoken}".strip(),
+        f"{hook_spoken} {history_sentence} {ending_spoken}".strip(),
         lang="en",
     )
-    fg_url = build_ab_go_link("TOM", "yt_fg", "slot_a_realui")
-    yt_url = build_ab_go_link("TOM", "yt", "slot_a_realui")
+    track_key = "slot_b_flow_broll" if is_b else "slot_a_realui"
+    fg_url = build_ab_go_link("TOM", "yt_fg", track_key)
+    yt_url = build_ab_go_link("TOM", "yt", track_key)
     sample_url = build_clean_go_link("TOM", "yt_sample")
-    ig_url = build_ab_go_link("TOM", "ig", "slot_a_realui")
+    ig_url = build_ab_go_link("TOM", "ig", track_key)
+    guide_url = FLAGSHIP_16X9_GUIDE_BY_DIV["TOM"]["url"]
     q_line = pick_rotating_comment_question("TOM", rot_q_seed)
 
     desc = (
-        f"Check today's live 0-100 SMH Fear & Greed score free: {fg_url}\n"
-        f"Free 2000-2025 Interactive Retirement Stress-Test & Sample PDF: {yt_url}\n\n"
+        f"Free 60-Second 2000-2025 Retirement Crash Stress-Test: {yt_url}\n"
+        f"Free 2-Page Sample Workbook PDF: {sample_url}\n"
+        f"Full 16:9 Retirement Math Guide: {guide_url}\n\n"
         f"{yt_title}\n\n"
-        f"Latest Market Close ({as_of}): {top_live_banner} | 52w drawdown {dd}\n"
+        f"{history_sentence}\n"
         f"Independent historical market statistics only (2000-2025 public ETF data) - not personalized investment advice.\n\n"
         f"{q_line}"
     )
     pinned_comment = (
-        f"1) Free Live 0-100 SMH Gauge & Interactive 60s Stress-Test: {fg_url}\n"
-        f"2) Free 2000-2025 Retirement Hub (+ 2p Sample PDF): {yt_url}\n"
-        f"Direct 2p Sample PDF Preview: {sample_url}\n\n"
+        f"1) Free 60-Second Interactive Stress-Test Tool: {fg_url}\n"
+        f"2) Free 2000-2025 Retirement Crash Math Hub: {yt_url}\n"
+        f"Direct 2-Page Sample PDF Preview: {sample_url}\n"
+        f"Full 16:9 Guide: {guide_url}\n\n"
         f"{q_line}"
     )
-    # Put the UNIQUE contrarian hook FIRST on Line 1 (prevents Meta duplicate-caption suppression!)
-    # followed immediately by Save + Profile-Link CTA on Line 2.
     clean_ig_hook = yt_title.replace("#Shorts", "").strip()
     ig_caption = (
         f"{clean_ig_hook}\n\n"
-        f"Save for market drops & tap @truthofmarket profile link (Free Live SMH Gauge {sc}/100) → {ig_url.replace('https://', '')}\n\n"
-        f"Latest Close ({as_of}): {top_live_banner} | 52w drawdown {dd}.\n"
+        f"Save for retirement planning & tap @truthofmarket profile link (Free 60s Crash Check) → {ig_url.replace('https://', '')}\n\n"
         f"{history_sentence}\n\n"
         f"{q_line}"
     )
     return {
         "yt_title": yt_title[:98],
         "spoken_script": spoken_script,
-        "slide_body": f"{hook_spoken} {close_sentence} {history_sentence}".strip(),
+        "slide_body": f"{hook_spoken} {history_sentence}".strip(),
         "description": desc,
         "pinned_comment": pinned_comment,
         "ig_caption": ig_caption,
@@ -2542,8 +2627,8 @@ def build_tom_daily_smh_fg_briefing_package(
 IG_REELS_SAVE_BIO_NUDGE: Dict[str, str] = {
     "TOM": "Save this reel & tap @truthofmarket profile link for the free 60-second retirement check.",
     "KFG": "Save for your next pediatric visit & tap @kisfitglobal profile link for the free 60-second US CDC check.",
-    "GBA": "見直し用に保存し、@getbreakai プロフィール欄のリンクから無料1分診断をお試しください。",
-    "HERO": "저장해 두시고 @paradise_hero1 상단 프로필 링크를 눌러 무료 라디오와 아침 꽃카드를 열어보세요.",
+    "GBA": "見直し用に保存し、@getbreakai プロフィール欄のリンクから無料60秒・新NISA診断をお試しください。",
+    "HERO": "저장해 두시고 @paradise_hero1 상단 프로필 링크에서 자식·친구에게 보낼 큰글씨 카톡 안부카드를 무료로 받아보세요.",
     "KFK": "오늘 저녁 체크용으로 저장하고 @kids_fit1 상단 프로필 링크에서 광고 없는 1분 무료 예상키 진단을 확인해 보세요.",
 }
 
@@ -2555,7 +2640,7 @@ def append_ig_save_bio_nudge(div: str, ig_caption: str) -> str:
     base = str(ig_caption or "").strip()
     if not nudge or not base:
         return base
-    if nudge[:18].lower() in base.lower() or "save for market drops" in base.lower():
+    if nudge[:18].lower() in base.lower() or "save for retirement planning" in base.lower() or "save for market drops" in base.lower():
         return base
     return f"{base}\n\n{nudge}"
 
@@ -2570,97 +2655,92 @@ def apply_live_smh_fg_timeliness_hook(
     smh_fg: Optional[Dict[str, Any]],
 ) -> Tuple[str, str, str, Optional[Dict[str, Any]]]:
     """
-    Injects real-time SMH Fear & Greed Index score & 52-week drawdown into TOM & GBA
-    first-3-second hook, title, and description WITHOUT mutating message_matrix_5div.json.
-    Strictly educational/statistical (0 buy/sell signals, 0 advisory, Hard Gate verified).
+    HQ Directive #45 Surgery C:
+    100% RETIRED daily SMH Fear & Greed numeric bulletin framing (`3.7/4.7/5.9`) on BOTH TOM & GBA!
+      - GBA returns ONLY proven `【警告】新NISA 함정·노후자금 실수 7선` hooks (ZERO 恐怖指数 / SMH bulletin!).
+      - TOM returns ONLY proven US retirement loss/story hooks (401k 5yr crash, Medicare IRMAA, 0.01% sweep).
     """
-    if div not in ("TOM", "GBA") or not smh_fg:
+    if div not in ("TOM", "GBA"):
         return title, slide_body, desc, None
 
-    sc = smh_fg["score_str"]
-    dd = smh_fg["drawdown_52w_pct"]
-    as_of = smh_fg["as_of_date"]
-    rot = smh_fg["rot_20d_pct"]
     ht = str(hook_type or "proof").lower()
     is_b = (slot_id == "SLOT_B")
+    guide_url = FLAGSHIP_16X9_GUIDE_BY_DIV[div]["url"]
 
     if div == "TOM":
-        lbl = smh_fg["label_en"]
         en_titles = {
             "loss": (
-                "Leaving $100K in a 0.01% bank sweep quietly costs $4,000 a year"
+                "Leaving $100K in a 0.01% Bank Sweep Quietly Costs $4,000 a Year"
                 if not is_b else
-                f"Taking cash during a {dd} drop can cut 9 years off retirement"
+                "Why a Crash in Your First 5 Years of 401(k) Withdrawals Costs 9 Years"
             ),
             "curiosity": (
-                "Why retirees wait 5 years to break even after a single tech drop"
+                "The $2,400 Medicare IRMAA Tax Cliff That Hits Retirees Two Years Late"
                 if not is_b else
-                "Why 100% tech took 62 months to recover vs 17 months balanced"
+                "Why 100% Tech Took 62 Months to Recover vs 17 Months Balanced"
             ),
             "self": (
-                f"Age 55+ watching stocks drop {dd}? Check your 24-month cash cushion"
+                "How Age 73 Required Withdrawals Push Retirees Into a Higher Tax Bracket"
                 if not is_b else
-                "One -50% crash turns $1M into $510K unless 24 months of cash sit ready"
+                "One -50% Crash Turns $1M Into $510K Unless 24 Months of Cash Sit Ready"
             ),
             "pattern": (
-                "Why 60/40 retirees lost sleep in 2022 when bonds fell with stocks"
+                "Why Target-Date 2030 Bond Funds Dropped Right Beside Stocks in 2022"
                 if not is_b else
-                "Do not sell stocks in a crash: how 24 months of T-Bills held up"
+                "Do Not Sell Stocks in a Slump: How 24 Months of T-Bills Held Up"
             ),
             "proof": (
-                "62 months vs 17 months: the crash recovery gap most retirees miss"
+                "How a Quiet 1% Advisory Fee Eats 28% of a 25-Year Nest Egg"
                 if not is_b else
-                "Your $1M retirement math changes fast when a drop hits in year one"
+                "When US Stocks Paid 0% for 10 Years, Cash Buffers Saved Retirees"
             ),
         }
-        new_title = en_titles.get(ht, en_titles["proof"])[:95]
-        lead_line = f"Leaving $100,000 in a 0.01 percent bank sweep quietly costs $4,000 a year while semiconductor fear sits at {sc} ({dd} off peak)."
+        new_title = en_titles.get(ht, en_titles["loss"])[:95]
+        lead_line = "First-5-year retirement sequence risk, Medicare IRMAA cliffs, and 0.01 percent cash sweeps quietly drain nest eggs."
         new_body = f"{lead_line} {slide_body}"
-        fg_link = build_clean_go_link("TOM", "yt_fg")
-        rot_note = f" | 20d SMH vs XLV gap: {rot}" if rot else ""
+        go_link = build_clean_go_link("TOM", "yt")
         live_block = (
-            f"SMH Fear & Greed Index ({as_of}): {sc}/100 ({lbl}) | {dd} from 52w high{rot_note}.\n"
-            f"Free daily 7-factor gauge: {fg_link}\n"
-            f"(Independent historical market statistics only — not personalized investment advice.)"
+            f"Free 60-second 2000-2025 retirement crash check: {go_link}\n"
+            f"Full 16:9 guide: {guide_url}\n"
+            f"(Independent historical market statistics only - not personalized investment advice.)"
         )
         new_desc = f"{new_title}\n\n{live_block}\n\n{slide_body}\n\n" + "\n\n".join(desc.split("\n\n")[2:])
     else:
-        lbl_ja = smh_fg["label_ja"]
+        # GBA: 100% 【警告】新NISA 함정·노후자금 실수 7선 (ZERO 恐怖指数 / SMH 3.7/4.7/5.9 / 退職金2,000万円!)
         ja_titles = {
             "loss": (
-                "知らないと20万円損する、新NISA高配当の落とし穴"
+                "【警告】朝9時の成行注文だけは避けてください｜50代新NISAの隠れ損失"
                 if not is_b else
-                "銀行に2,000万円置いたまま10年経つと400万円消える計算"
+                "【警告】暴落の年に生活費を株から売ると老後資金が5年早く尽きる理由"
             ),
             "curiosity": (
-                "新NISA1,800万円に米国ETFを入れると600万円入らない仕組み"
+                "【警告】新NISA1,800万円に米国ETFを入れると600万円入らない法律の壁"
                 if not is_b else
-                "暴落の年に取り崩すと老後資金が半分に？25年データの答え"
+                "【警告】新NISAを年内に何度も売ると360万円枠が消えるルール"
             ),
             "self": (
-                "50代・60代の新NISA、半導体34%下落で老後資金を5年止めない守り方"
+                "【警告】新NISA年間360万円を一括投資して後悔する50代の共通点"
                 if not is_b else
-                "新NISAで360万円を一括投資して後悔する50代の共通点"
+                "【警告】50代の新NISAで株安と円高が同時に来た年の取り崩し罠"
             ),
             "pattern": (
-                "1,000万円を定期預金に置く前に知るべき個人向け国債との差"
+                "【警告】退職金が入った日に銀行窓口の定期と投信セットに署名しないで"
                 if not is_b else
-                "株安と円高が同時に来た年、老後資金を守る24ヶ月現金ルール"
+                "【警告】1,000万円を普通預金に置く前に知るべき個人向け国債との差"
             ),
             "proof": (
-                "米国ハイテク単独は回復62ヶ月、防御配分なら17ヶ月だった25年統計"
+                "【警告】新NISAでも米国ETF配当に10%米国課税がかかる見落とし"
                 if not is_b else
-                "銀行窓口の退職金定期にサインする前に確認したい10年後の手取り差"
+                "【警告】利回り10%の高配当ファンドで元本が減り続ける老後の算数"
             ),
         }
-        new_title = ja_titles.get(ht, ja_titles["proof"])[:95]
-        lead_line = f"銀行に2,000万円置いたまま10年経つと約400万円分の価値が静かに目減りします。今、米国半導体は高値から{dd}（指数{sc}点）の水準です。"
+        new_title = ja_titles.get(ht, ja_titles["loss"])[:95]
+        lead_line = "50代・60代の新NISAでは、注文方法や枠のルールを1つ見落とすだけで手取りが大きく変わります。"
         new_body = f"{lead_line} {slide_body}"
-        fg_link = build_clean_go_link("GBA", "yt_fg")
-        rot_note = f"｜20日SMH対XLV差 {rot}" if rot else ""
+        go_link = build_clean_go_link("GBA", "yt")
         live_block = (
-            f"米国半導体・恐怖と強欲指数（{as_of}時点）：{sc}/100（{lbl_ja}）｜52週高値比 {dd}{rot_note}。\n"
-            f"毎日更新の無料7指標ゲージ：{fg_link}\n"
+            f"無料60秒・新NISA25年統計＆老後防衛チェック：{go_link}\n"
+            f"16:9解説ガイド：{guide_url}\n"
             f"（※過去の公開市場データに基づく教育・統計情報であり、特定銘柄の投資助言ではありません）"
         )
         new_desc = f"{new_title}\n\n{live_block}\n\n{slide_body}\n\n" + "\n\n".join(desc.split("\n\n")[2:])
@@ -2668,7 +2748,7 @@ def apply_live_smh_fg_timeliness_hook(
     ok_t, _ = check_promo_hard_gate(div, new_title, surface="youtube_title")
     ok_d, _ = check_promo_hard_gate(div, new_desc, surface="youtube_desc")
     if ok_t and ok_d:
-        return new_title, new_body, new_desc, {"smh_fg_score": smh_fg["score"], "smh_fg_as_of": as_of, "smh_fg_dd52w": dd}
+        return new_title, new_body, new_desc, None
     return title, slide_body, desc, None
 
 
@@ -2948,18 +3028,27 @@ def main() -> int:
     for div in target_divs:
         if len(planned) >= MAX_DAILY_YT_UPLOADS:
             break
-        div_max_yt = 2 if (has_proj2 or div in active_pilot_divs) else 1
+        # HQ Directive #45 Surgery C: TOM reduced to Mon/Wed/Fri 3x/wk Flow Cinematic ONLY (no Tue/Thu/Sat/Sun, no SLOT_A UI reel!)
+        if div == "TOM":
+            tom_sched_ok, tom_sched_reason = is_tom_scheduled_publish_window(now_kst, slot_id=slot_id)
+            if not tom_sched_ok:
+                print(f"  [TOM MWF SCHEDULE SKIP] {tom_sched_reason}", flush=True)
+                continue
+        div_max_yt = 1 if div == "TOM" else (2 if (has_proj2 or div in active_pilot_divs) else 1)
         yt_already = (yt_count_today.get(div, 0) >= div_max_yt) or ((today_str, slot_id, div) in yt_done_slot)
         ig_already = (today_str, slot_id, div) in ig_done_slot
         if (not dry_run) and yt_already and ig_already:
             print(f"  [IDEMPOTENT SKIP] {div:4s} already published YT (today) & IG ({slot_id})", flush=True)
             continue
         pt = PERSONA_TEMPLATES[div]
-        tid, fallback_title = pick_next_topic(div, hist, today_str)
+        recent_div_uploads = [
+            u for u in hist.get("uploads", [])
+            if str(u.get("div") or "").upper() == div
+        ]
         recent_div_mids = [
             str(u.get("matrix_id") or "").strip()
-            for u in hist.get("uploads", [])[-40:]
-            if str(u.get("div") or "").upper() == div and str(u.get("matrix_id") or "").strip()
+            for u in recent_div_uploads[-40:]
+            if str(u.get("matrix_id") or "").strip()
         ]
         cell, hill_climb_quota_mode = select_hill_climbed_cell_80_20(
             matrix_db,
@@ -2974,25 +3063,87 @@ def main() -> int:
         swarm_exp_id = str(cell.get("swarm_exp_id") or "").strip() if cell else ""
         swarm_speech_bubble = str(cell.get("swarm_speech_bubble") or "").strip() if cell else ""
         swarm_pinned_bridge = str(cell.get("swarm_pinned_comment_bridge") or "").strip() if cell else ""
-        if cell:
-            title = str(cell["hook_line"]).strip()[:95]
-            utm_content = str(cell["utm_content"]).strip()
-            slide_body = str(cell["slide_script_body"]).strip()
-            cta_line = str(cell["cta"]).strip()
-            matrix_meta = {
+
+        # HQ Directive #45 Surgery A + C: Build prioritized winner candidates & screen through 21-day + >0.50 similarity gate!
+        # NEVER bypass duplicates via prefix-swapping; auto-swap to next unused unique topic or safely skip if pool exhausted!
+        div_topics = list(DIV_CONFIGS[div]["topics"])
+        rot_offset = (doy + (1 if slot_id == "SLOT_B" else 0)) % max(1, len(div_topics))
+        rotated_topics = div_topics[rot_offset:] + div_topics[:rot_offset]
+        candidate_pool: List[Dict[str, Any]] = []
+        for t_id, t_title in rotated_topics:
+            candidate_pool.append({
+                "topic_id": t_id,
+                "title": t_title[:95],
+                "script": t_title,
+                "slide_body": t_title,
+                "cta": DIV_CONFIGS[div]["open_loop_cta"],
+                # Distinct winner-topic candidate: gate strictly by topic_id + title/script similarity + 21d seals
+                # (never false-blocked by an unrelated historical matrix_id!)
+                "matrix_id": "",
+                "telemetry_matrix_id": (cell["id"] if cell else f"{div}_S1_LOSS"),
+                "stage": (cell["stage"] if cell else 1),
+                "hook_type": (cell["hook_type"] if cell else "loss"),
+                "utm_content": (cell["utm_content"] if cell else f"{div}_S1_LOSS_v1"),
+            })
+        if cell and div != "HERO":
+            candidate_pool.append({
+                "topic_id": f"mat_{str(cell['id']).lower()}",
+                "title": str(cell["hook_line"]).strip()[:95],
+                "script": str(cell["slide_script_body"]).strip(),
+                "slide_body": str(cell["slide_script_body"]).strip(),
+                "cta": str(cell["cta"]).strip(),
                 "matrix_id": cell["id"],
+                "telemetry_matrix_id": cell["id"],
                 "stage": cell["stage"],
                 "hook_type": cell["hook_type"],
+                "utm_content": str(cell["utm_content"]).strip(),
+            })
+
+        chosen_cand: Optional[Dict[str, Any]] = None
+        dup_rejections: List[Dict[str, Any]] = []
+        if div != "HERO":
+            chosen_cand, dup_rejections = select_non_duplicate_candidate_or_skip(
+                div=div,
+                candidates=candidate_pool,
+                recent_records=recent_div_uploads,
+                today_date=now_kst.date(),
+                cooldown_days=DUPLICATE_COOLDOWN_DAYS,
+                similarity_threshold=DUPLICATE_SIMILARITY_MAX,
+            )
+            if chosen_cand is None:
+                print(
+                    f"  [DUPLICATE 21D GATE SKIP] {div:4s} all {len(candidate_pool)} candidates blocked by 21d/>0.50 gate "
+                    f"(sample={dup_rejections[0]['reasons'][:2] if dup_rejections else []}) -> safe skip (ZERO duplicate upload!)",
+                    flush=True,
+                )
+                continue
+            tid = str(chosen_cand["topic_id"])
+            title = str(chosen_cand["title"]).strip()[:95]
+            utm_content = str(chosen_cand["utm_content"]).strip()
+            slide_body = str(chosen_cand["slide_body"]).strip()
+            cta_line = str(chosen_cand["cta"]).strip()
+            matrix_meta = {
+                "matrix_id": chosen_cand.get("telemetry_matrix_id") or chosen_cand["matrix_id"] or f"{div}_S1_LOSS",
+                "stage": chosen_cand["stage"],
+                "hook_type": chosen_cand["hook_type"],
                 "utm_content": utm_content,
                 "ab_arm": "A" if day_arm == 0 else "B",
+                "dup_swaps_avoided": len(dup_rejections),
             }
         else:
-            voc_fb = pick_voice_of_8_hook(div, seed=doy, prefer_live_d1=(not dry_run), offline=dry_run)
-            title = str(voc_fb.get("safe_hook_phrase") or fallback_title).strip()[:95]
-            utm_content = f"{div}_S1_LOSS_v1"
-            slide_body = DIV_CONFIGS[div]["open_loop_cta"]
+            tid, fallback_title = pick_next_topic(div, hist, today_str)
+            title = fallback_title[:95]
+            utm_content = str(cell["utm_content"]).strip() if cell else "HERO_S1_CURIOSITY_v1"
+            slide_body = str(cell["slide_script_body"]).strip() if cell else DIV_CONFIGS[div]["open_loop_cta"]
             cta_line = DIV_CONFIGS[div]["open_loop_cta"]
-            matrix_meta = {"matrix_id": f"{div}_S1_LOSS", "stage": 1, "hook_type": "loss", "utm_content": utm_content, "ab_arm": "A"}
+            matrix_meta = {
+                "matrix_id": (cell["id"] if cell else "HERO_S1_CURIOSITY"),
+                "stage": (cell["stage"] if cell else 1),
+                "hook_type": (cell["hook_type"] if cell else "curiosity"),
+                "utm_content": utm_content,
+                "ab_arm": "A" if day_arm == 0 else "B",
+                "dup_swaps_avoided": 0,
+            }
 
         # STEP 3.3 Forced Voice of 8 Grounding (Priority #1 D1 voice_of_customer -> Priority #2 docs/voice_of_8_ledger.md)
         voc_ground = ground_copy_with_voice_of_8(
@@ -3025,14 +3176,17 @@ def main() -> int:
         if (
             cc_slot["slot_role"] == "challenger"
             and (not is_kfk_pilot_slot_b)
-            and div != "TOM"
+            and div not in ("TOM", "GBA")
             and cc_slot.get("challenger_title")
             and cc_slot.get("challenger_hook_3s")
         ):
             cand_t = str(cc_slot["challenger_title"]).strip()[:95]
             cand_b = str(cc_slot["challenger_hook_3s"]).strip()
             ok_ct, _ = validate_voice_of_8_sanctuary(div, f"{cand_t}\n{cand_b}")
-            if ok_ct:
+            ok_cdup, _, _ = check_21d_duplicate_cooldown_gate(
+                div, tid, cand_t, cand_b, recent_records=recent_div_uploads, today_date=now_kst.date()
+            )
+            if ok_ct and ok_cdup:
                 title = cand_t
                 slide_body = cand_b
         print(
@@ -3089,44 +3243,47 @@ def main() -> int:
             if div == "HERO" else ""
         )
         line1_prefix_by_div = {
-            "TOM": "Free Daily SMH Fear & Greed Gauge",
+            "TOM": "Free 60-Second 2000-2025 Retirement Crash Check",
             "KFG": "Free 60-Second US CDC Height Percentile Check",
-            "GBA": "毎日無料の米国半導体・恐怖と強欲指数＆新NISA25年統計",
-            "HERO": "AI 가상가수 백운호 오리지널 곡 · 6곡 완곡 무료 라디오 & 아침 꽃카드",
+            "GBA": "無料60秒・50代からの新NISA25年統計＆老後防衛チェック",
+            "HERO": HERO_CUT4_KAKAO_CARD_FULL,
             "KFK": "광고 없는 1분 무료 질병관리청 예상키·뼈나이 시차 진단",
         }
-        desc = f"{line1_prefix_by_div.get(div, 'Free guide')}: {utm_yt}\n\n{title}\n\n{slide_body}\n\n{pinned_comment}{disclosure_footer}"
+        guide_url_div = (FLAGSHIP_16X9_GUIDE_BY_DIV.get(div) or {}).get("url", "")
+        guide_line = (
+            f"Full 16:9 Guide: {guide_url_div}\n" if div in ("TOM", "KFG")
+            else (f"16:9解説ガイド: {guide_url_div}\n" if div == "GBA"
+                  else (f"16:9 전체 가이드: {guide_url_div}\n" if guide_url_div else ""))
+        )
+        desc = f"{line1_prefix_by_div.get(div, 'Free guide')}: {utm_yt}\n{guide_line}\n{title}\n\n{slide_body}\n\n{pinned_comment}{disclosure_footer}"
 
-        # Live SMH Fear & Greed Index timeliness hook:
-        # - TOM: Full 30-second Daily Live SMH Fear & Greed Market Briefing (`0.0s` mobile `/smh-fear-greed` UI + real close!)
-        # - GBA: Live SMH Fear & Greed timeliness hook + `0.0s` mobile `/jp/smh-fear-greed` UI!
+        # HQ Directive #45 Surgery C:
+        # - TOM: High-retention US retirement story package (401k 5yr crash, Medicare IRMAA, 0.01% sweep) — ZERO SMH daily bulletin!
+        # - GBA: 100% RETIRED SMH Fear & Greed daily bulletin override -> stays strictly on 【警告】新NISA winner lineup!
         smh_fg_meta: Optional[Dict[str, Any]] = None
         tom_brief_pkg: Optional[Dict[str, Any]] = None
         if div == "TOM":
-            live_smh_fg = fetch_live_smh_fg_snapshot()
-            tom_brief_pkg = build_tom_daily_smh_fg_briefing_package(live_smh_fg, slot_id=slot_id, rot_q_seed=rot_q_seed)
-            title = tom_brief_pkg["yt_title"]
-            slide_body = tom_brief_pkg["slide_body"]
-            desc = tom_brief_pkg["description"]
-            pinned_comment = tom_brief_pkg["pinned_comment"]
-            smh_fg_meta = {
-                "smh_fg_score": tom_brief_pkg["smh_fg_score"],
-                "smh_fg_as_of": tom_brief_pkg["smh_fg_as_of"],
-                "smh_fg_dd52w": tom_brief_pkg["smh_fg_dd52w"],
-            }
-        elif div == "GBA":
-            live_smh_fg = fetch_live_smh_fg_snapshot()
-            title, slide_body, desc, smh_fg_meta = apply_live_smh_fg_timeliness_hook(
-                div=div,
-                title=title,
-                slide_body=slide_body,
-                desc=desc,
-                hook_type=str(matrix_meta.get("hook_type") or "proof"),
-                slot_id=slot_id,
-                smh_fg=live_smh_fg,
+            tom_brief_pkg = build_tom_daily_smh_fg_briefing_package(None, slot_id=slot_id, rot_q_seed=rot_q_seed)
+            # Keep the duplicate-gate-verified winner title unless the story package is also unique within 21d
+            ok_pkg_dup, _, _ = check_21d_duplicate_cooldown_gate(
+                "TOM", tid, tom_brief_pkg["yt_title"], tom_brief_pkg["spoken_script"],
+                recent_records=recent_div_uploads, today_date=now_kst.date(),
             )
-            if not desc.splitlines()[0].strip().endswith(utm_yt) and utm_yt not in desc.splitlines()[0]:
-                desc = f"毎日無料の米国半導体・恐怖と強欲指数＆新NISA25年統計: {utm_yt}\n\n{desc}"
+            if ok_pkg_dup:
+                title = tom_brief_pkg["yt_title"]
+                slide_body = tom_brief_pkg["slide_body"]
+                desc = tom_brief_pkg["description"]
+                pinned_comment = tom_brief_pkg["pinned_comment"]
+            else:
+                # Re-sync description & IG caption to the already 21d-verified `title`
+                tom_brief_pkg["yt_title"] = title if "#shorts" in title.lower() else f"{title[:88]} #Shorts"
+                tom_brief_pkg["spoken_script"] = build_seamless_loop_script(
+                    "TOM", f"{title}. {tom_brief_pkg['slide_body']} Run our free 60-second check via the top profile link.", lang="en"
+                )
+                tom_brief_pkg["ig_caption"] = (
+                    f"{title.replace('#Shorts', '').strip()}\n\n"
+                    f"Save for retirement planning & tap @truthofmarket profile link → {utm_ig.replace('https://', '')}\n\n{either_or_q}"
+                )
 
         srt_stub = (
             f"1\n00:00:00,000 --> 00:00:04,500\n{title}\n\n"
@@ -3134,9 +3291,11 @@ def main() -> int:
             f"3\n00:00:18,200 --> 00:00:28,000\n{either_or_q}\n"
         )
 
-        # HERO Music-First Trot MV Mode: natural smile/lighting Google Flow master clip pool + real `lyria-3.5` singing + synced lyrics!
+        # HERO Music-First Trot MV Mode (HQ Directive #45 Surgery C):
+        # 1-line mother/hometown emotional story + fresh song×slice climax (21-day song×slice cooldown + 3-day same-song cooldown!)
         hero_mv_song: Optional[Dict[str, Any]] = None
         hero_mv_slice: Optional[Dict[str, Any]] = None
+        hero_song_slice_key = ""
         vocal_track: Optional[Path] = None
         vocal_highlight_sec = 0.0
         if div == "HERO":
@@ -3149,59 +3308,88 @@ def main() -> int:
             if hero_cat and hero_cat.get("songs"):
                 songs_list = hero_cat["songs"]
                 rot_idx = doy * 2 + (1 if slot_id == "SLOT_B" else 0)
-                hero_mv_song = songs_list[rot_idx % len(songs_list)]
-                slices_list = hero_mv_song.get("slices") or []
-                hero_mv_slice = slices_list[(rot_idx // len(songs_list)) % len(slices_list)] if slices_list else None
-                if hero_mv_song and hero_mv_slice:
-                    tid = f"hero_mv_{hero_mv_song['song_id']}_{hero_mv_slice['slice_id']}"
-                    # Slice-unique lyric hook + section label so all 18 (6 songs x 3 slices) MVs NEVER share a duplicate title!
-                    cues_raw = hero_mv_slice.get("cues") or []
-                    first_lyric = f"{cues_raw[0][2]} {cues_raw[0][3]}".strip() if cues_raw else hero_mv_song["hook_headline"]
-                    sl_id = str(hero_mv_slice.get("slice_id") or "")
-                    if sl_id == "chorus1":
-                        title = f"♪ 백운호 〈{hero_mv_song['title']}〉 {hero_mv_song['hook_headline']} #백운호 #트로트"[:95]
-                    elif sl_id == "verse1":
-                        title = f"♪ 백운호 〈{hero_mv_song['title']}〉 \"{first_lyric}\" 1절 첫 소절 무대 #백운호 #트로트"[:95]
-                    else:
-                        title = f"♪ 백운호 〈{hero_mv_song['title']}〉 \"{first_lyric}\" {hero_mv_slice['label']} #백운호 #트로트"[:95]
-                    # Also guard against any recent local/cloud history title collision
-                    recent_hero_t = {re.sub(r"#\S+|\s+", "", str(u.get("title") or "")).lower()[:28] for u in hist.get("uploads", [])[-25:] if u.get("div") == "HERO"}
-                    if re.sub(r"#\S+|\s+", "", title).lower()[:28] in recent_hero_t:
-                        title = f"♪ 백운호 〈{hero_mv_song['title']}〉 {hero_mv_slice['label']} · {first_lyric} #백운호 #트로트"[:95]
-                    slide_body = f"마음을 노래하는 AI 가상 트로트 가수 백운호의 {hero_mv_song['badge']} 〈{hero_mv_song['title']}〉 ({hero_mv_slice['label']})"
-                    either_or_q = pick_rotating_comment_question("HERO", rot_idx)
-                    utm_yt = build_ab_go_link("HERO", "yt", ab_track)
-                    utm_ig = build_ab_go_link("HERO", "ig", ab_track)
-                    hero_longform_by_song = {
-                        "01_mothers_spring": "https://www.youtube.com/watch?v=pWAPQDb-KRE",
-                        "03_harbor_light": "https://www.youtube.com/watch?v=DI1YG_yeWYs",
-                    }
-                    matched_mv_url = hero_longform_by_song.get(str(hero_mv_song.get("song_id") or ""), "https://www.youtube.com/watch?v=pWAPQDb-KRE")
-                    radio_ep1_url = "https://www.youtube.com/watch?v=QRMLZZzhtnE"
-                    pinned_comment = (
-                        f"백운호 〈{hero_mv_song['title']}〉 포함 6곡 무료 라디오 & 카톡 아침 안부카드:\n"
-                        f"{utm_yt}\n"
-                        f"🎬 3분 완곡 무대: {matched_mv_url} | 📻 15분 1화 라디오: {radio_ep1_url}\n\n"
-                        f"{either_or_q}"
+                hero_cands: List[Dict[str, Any]] = []
+                total_pairs = []
+                for s_i in range(len(songs_list)):
+                    s_obj = songs_list[(rot_idx + s_i) % len(songs_list)]
+                    s_slices = s_obj.get("slices") or []
+                    for sl_j in range(len(s_slices)):
+                        sl_obj = s_slices[((rot_idx // max(1, len(songs_list))) + sl_j) % len(s_slices)]
+                        total_pairs.append((s_obj, sl_obj))
+                for p_idx, (s_obj, sl_obj) in enumerate(total_pairs):
+                    opener_line = HERO_EMOTIONAL_ONE_LINE_OPENERS[(rot_idx + p_idx) % len(HERO_EMOTIONAL_ONE_LINE_OPENERS)]
+                    s_id = str(s_obj.get("song_id") or "")
+                    sl_id = str(sl_obj.get("slice_id") or "")
+                    cand_tid = f"hero_mv_{s_id}_{sl_id}"
+                    cand_title = f"{opener_line} — 백운호 〈{s_obj['title']}〉 #백운호 #트로트"[:95]
+                    hero_cands.append({
+                        "topic_id": cand_tid,
+                        "title": cand_title,
+                        "script": f"{opener_line} {s_obj['title']} {sl_obj.get('label', '')}",
+                        "hero_song_id": s_id,
+                        "hero_slice_id": sl_id,
+                        "_song": s_obj,
+                        "_slice": sl_obj,
+                        "_opener": opener_line,
+                    })
+                chosen_hero, hero_rejs = select_non_duplicate_candidate_or_skip(
+                    div="HERO",
+                    candidates=hero_cands,
+                    recent_records=recent_div_uploads,
+                    today_date=now_kst.date(),
+                    cooldown_days=DUPLICATE_COOLDOWN_DAYS,
+                    similarity_threshold=DUPLICATE_SIMILARITY_MAX,
+                )
+                if chosen_hero is None:
+                    print(
+                        f"  [DUPLICATE 21D GATE SKIP] HERO all {len(hero_cands)} song×slice candidates in 21d/3d cooldown "
+                        f"(sample={hero_rejs[0]['reasons'][:2] if hero_rejs else []}) -> safe skip!",
+                        flush=True,
                     )
-                    desc = (
-                        f"AI 가상가수 백운호 오리지널 곡 · 6곡 완곡 무료 라디오 & 아침 꽃카드 (가입 없음): {utm_yt}\n"
-                        f"🎬 3분 완곡 공식 무대: {matched_mv_url} | 📻 15분 사연 라디오 1화: {radio_ep1_url}\n\n"
-                        f"{title}\n\n{slide_body}\n\n{pinned_comment}{disclosure_footer}"
-                    )
-                    cues_srt = []
-                    _srt_sym_re = re.compile(r"[\U0001F300-\U0001FAFF\U00002600-\U000027BF]")
-                    for ci, (a, b, l1, l2) in enumerate(hero_mv_slice.get("cues") or [], start=1):
-                        c1 = _srt_sym_re.sub("", re.sub(r"https?://\S+", "", str(l1 or ""))).strip()
-                        c2 = _srt_sym_re.sub("", re.sub(r"https?://\S+", "", str(l2 or ""))).strip()
-                        cues_srt.append(f"{ci}\n{_fmt_srt_ts(float(a))} --> {_fmt_srt_ts(float(b))}\n{c1}\n{c2}\n")
-                    srt_stub = "\n".join(cues_srt) or srt_stub
-                    vocal_track = (
-                        (HERO_VOCAL_POOL_DIR / hero_mv_song["filename"])
-                        if (dry_run and (HERO_VOCAL_POOL_DIR / hero_mv_song["filename"]).exists())
-                        else ensure_hero_vocal_track(doy, r2_key_override=hero_mv_song.get("r2_key"), filename_override=hero_mv_song.get("filename"))
-                    )
-                    vocal_highlight_sec = float(hero_mv_slice.get("duration_sec", 34.0)) if (vocal_track is not None or dry_run) else 0.0
+                    continue
+                hero_mv_song = chosen_hero["_song"]
+                hero_mv_slice = chosen_hero["_slice"]
+                hero_song_slice_key = f"{chosen_hero['hero_song_id']}:{chosen_hero['hero_slice_id']}"
+                tid = str(chosen_hero["topic_id"])
+                title = str(chosen_hero["title"])
+                opener_chosen = str(chosen_hero["_opener"])
+                slide_body = (
+                    f"{opener_chosen}. AI 가상 트로트 가수 백운호 〈{hero_mv_song['title']}〉 ({hero_mv_slice['label']}). "
+                    f"{HERO_CUT4_KAKAO_CARD_FULL}"
+                )
+                either_or_q = pick_rotating_comment_question("HERO", rot_idx)
+                utm_yt = build_ab_go_link("HERO", "yt", ab_track)
+                utm_ig = build_ab_go_link("HERO", "ig", ab_track)
+                hero_longform_by_song = {
+                    "01_mothers_spring": "https://www.youtube.com/watch?v=pWAPQDb-KRE",
+                    "03_harbor_light": "https://www.youtube.com/watch?v=DI1YG_yeWYs",
+                }
+                matched_mv_url = hero_longform_by_song.get(str(hero_mv_song.get("song_id") or ""), "https://www.youtube.com/watch?v=pWAPQDb-KRE")
+                radio_ep1_url = FLAGSHIP_16X9_GUIDE_BY_DIV["HERO"]["url"]
+                pinned_comment = (
+                    f"{HERO_CUT4_KAKAO_CARD_FULL}\n"
+                    f"백운호 6곡 무료 라디오 & 큰글씨 안부카드: {utm_yt}\n"
+                    f"3분 완곡 무대: {matched_mv_url} | 15분 1화 라디오: {radio_ep1_url}\n\n"
+                    f"{either_or_q}"
+                )
+                desc = (
+                    f"{HERO_CUT4_KAKAO_CARD_FULL}: {utm_yt}\n"
+                    f"3분 완곡 공식 무대: {matched_mv_url} | 15분 사연 라디오 1화: {radio_ep1_url}\n\n"
+                    f"{title}\n\n{slide_body}\n\n{pinned_comment}{disclosure_footer}"
+                )
+                cues_srt = []
+                _srt_sym_re = re.compile(r"[\U0001F300-\U0001FAFF\U00002600-\U000027BF]")
+                for ci, (a, b, l1, l2) in enumerate(hero_mv_slice.get("cues") or [], start=1):
+                    c1 = _srt_sym_re.sub("", re.sub(r"https?://\S+", "", str(l1 or ""))).strip()
+                    c2 = _srt_sym_re.sub("", re.sub(r"https?://\S+", "", str(l2 or ""))).strip()
+                    cues_srt.append(f"{ci}\n{_fmt_srt_ts(float(a))} --> {_fmt_srt_ts(float(b))}\n{c1}\n{c2}\n")
+                srt_stub = "\n".join(cues_srt) or srt_stub
+                vocal_track = (
+                    (HERO_VOCAL_POOL_DIR / hero_mv_song["filename"])
+                    if (dry_run and (HERO_VOCAL_POOL_DIR / hero_mv_song["filename"]).exists())
+                    else ensure_hero_vocal_track(doy, r2_key_override=hero_mv_song.get("r2_key"), filename_override=hero_mv_song.get("filename"))
+                )
+                vocal_highlight_sec = float(hero_mv_slice.get("duration_sec", 34.0)) if (vocal_track is not None or dry_run) else 0.0
             if vocal_track is None and not dry_run:
                 vocal_track = ensure_hero_vocal_track(doy)
                 vocal_highlight_sec = 14.0 if vocal_track is not None else 0.0
@@ -3262,32 +3450,22 @@ def main() -> int:
                 desc = desc.replace("—", _sep)
                 srt_stub = srt_stub.replace("—", _sep)
 
-        # Pre-render anti-duplicate title guard against recent local promo history (last 25 uploads per div)
-        recent_hist_titles = [
-            str(u.get("title") or "").strip()
-            for u in hist.get("uploads", [])[-60:]
-            if str(u.get("div") or "").upper() == div and str(u.get("title") or "").strip()
-        ][-25:]
-        pre_dedup_title = title
-        title = ensure_unique_yt_title(
+        # HQ Directive #45 Surgery A: Final Fail-Closed 21-day & >0.50 title/script similarity check (ZERO prefix-swap bypass!)
+        ok_dup_final, dup_final_errs, dup_final_meta = check_21d_duplicate_cooldown_gate(
             div=div,
+            topic_id=tid,
             title=title,
-            recent_titles=recent_hist_titles,
-            seed_key=f"{today_str}:{slot_id}:{tid}:{rot_q_seed}",
-            date_str=today_str,
+            script=refined_spoken_override or pre_taste_spoken,
+            recent_records=recent_div_uploads,
+            today_date=now_kst.date(),
+            cooldown_days=DUPLICATE_COOLDOWN_DAYS,
+            similarity_threshold=DUPLICATE_SIMILARITY_MAX,
+            hero_song_id=(str(hero_mv_song.get("song_id") or "") if hero_mv_song else ""),
+            hero_slice_id=(str(hero_mv_slice.get("slice_id") or "") if hero_mv_slice else ""),
         )
-        if title != pre_dedup_title:
-            print(f"  [HIST TITLE DEDUP {div}] '{pre_dedup_title[:48]}' -> '{title[:56]}'", flush=True)
-            if pre_dedup_title in desc:
-                desc = desc.replace(pre_dedup_title, title, 1)
-            if pre_dedup_title in srt_stub:
-                srt_stub = srt_stub.replace(pre_dedup_title, title, 1)
-            if tom_brief_pkg and pre_dedup_title.replace("#Shorts", "").strip() in str(tom_brief_pkg.get("ig_caption") or ""):
-                tom_brief_pkg["ig_caption"] = str(tom_brief_pkg["ig_caption"]).replace(
-                    pre_dedup_title.replace("#Shorts", "").strip(),
-                    title.replace("#Shorts", "").strip(),
-                    1,
-                )
+        if not ok_dup_final:
+            print(f"  [DUPLICATE 21D FINAL GATE SKIP] {div} {tid}: {dup_final_errs}", flush=True)
+            continue
 
         ok_txt, errs = check_text_gate(div, title, desc, srt_stub, vocal_highlight_sec=vocal_highlight_sec)
         if not ok_txt:
@@ -3295,7 +3473,8 @@ def main() -> int:
             alerts.append(f"{div} gate blocked: {errs}")
             continue
 
-        hero_radio_day = (div == "HERO" and weekday in (1, 4))
+        # HQ Directive #45 Surgery C: HERO 15-min longform reduced to <= 1x/week (Friday ONLY!)
+        hero_radio_day = (div == "HERO" and weekday == 4)
         target_aspect = "9:16"
         vault_clip: Optional[Dict[str, Any]] = None
         bg_local_path: Optional[Path] = None
@@ -3530,6 +3709,8 @@ def main() -> int:
                                 hist=hist,
                                 cover_png_path=cover_png,
                                 cover_ascii_key=cover_key if cover_png else "",
+                                ab_track=ab_track,
+                                now_kst_override=now_kst,
                             )
                         finally:
                             try:
@@ -3568,11 +3749,32 @@ def main() -> int:
             flow_elig=flow_elig,
             ab_track=ab_track,
         )
+        # HQ Directive #45 Surgery D: Related Video (16:9 Guide) + Blue Clickable Link Bridge Audit Log
+        link_bridge_audit = build_short_link_bridge_audit(
+            div=div,
+            desc=desc,
+            pinned_comment=pinned_comment,
+            yt_video_id=yt_res.get("video_id"),
+            playlist_linked_ok=bool(yt_res.get("playlist_linked_ok")),
+        )
+        print(
+            f"  [LINK BRIDGE AUDIT] {div:4s} | bridge_ok={link_bridge_audit['bridge_ok']} "
+            f"| related_16x9={link_bridge_audit['related_video_id']} "
+            f"| playlist={link_bridge_audit['official_playlist_id']}(linked={link_bridge_audit['playlist_linked_ok']}) "
+            f"| blue_desc={link_bridge_audit['desc_blue_link_ok']} blue_cmt={link_bridge_audit['comment_blue_link_ok']}"
+            + (f" | missing={link_bridge_audit['missing_items']}" if link_bridge_audit["missing_items"] else ""),
+            flush=True,
+        )
         planned.append({
             "div": div,
             "slot": slot_id,
             "topic_id": tid,
             "title": yt_res.get("final_title") or title,
+            "spoken_script_excerpt": (refined_spoken_override or pre_taste_spoken)[:240],
+            "hero_song_slice_key": hero_song_slice_key or None,
+            "link_bridge_audit": link_bridge_audit,
+            "yt_playlist_linked_ok": bool(yt_res.get("playlist_linked_ok")),
+            "official_playlist_id": link_bridge_audit["official_playlist_id"],
             "template_mode": pt["template_mode"],
             "voice_id": pt["voice_id"],
             "signature_space": pt["signature_space"],

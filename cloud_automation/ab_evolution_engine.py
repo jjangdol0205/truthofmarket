@@ -38,6 +38,7 @@ import json
 import math
 import os
 import re
+import statistics
 import sys
 import urllib.error
 import urllib.parse
@@ -82,20 +83,31 @@ ALLOWED_PLATFORMS = (
     "go_redirect",
 )
 
-# 2-Phase Safe Activation Schedule
+# 2-Phase Safe Activation Schedule (HQ Directive #45: Chairman Approved Immediate ACTIVE Unlock 2026-12-04!)
 SHADOW_START_DATE = "2026-11-25"
-SHADOW_DAYS = 14
-ACTIVE_UNLOCK_DATE = "2026-12-09"
+SHADOW_DAYS = 9
+ACTIVE_UNLOCK_DATE = "2026-12-04"
+DIRECTIVE_45_ACTIVE_UNLOCK = True
 
-# Phase 2 Exploration/Exploitation Guardrails
+# Phase 2 Exploration/Exploitation Guardrails (HQ Directive #45: <0.5x immediate 0x cull, >=2.0x -> 70% exploit)
 EXPLORE_RATIO = 0.30
 EXPLOIT_RATIO = 0.70
 MAX_WINNER_WEIGHT = 2.5
 MIN_EXPLORE_WEIGHT = 0.75
 MIN_RELATIVE_GAP_PCT = 20.0
+MIN_MATURATION_HOURS = 48.0
+MEDIAN_CULL_RATIO = 0.50
+MEDIAN_WINNER_RATIO = 2.00
 MIN_GATE_VIDEOS = 10
 MIN_GATE_VIEWS = 500
 MIN_GATE_GO_CLICKS = 20
+
+# HQ Directive #45 Surgery C: Explicitly sealed overused cells paused immediately on ACTIVE run
+DIRECTIVE45_SEALED_MATRIX_IDS: Dict[str, Tuple[str, ...]] = {
+    "KFG": ("KFG_S1_PATTERN",),  # 'Stop pouring 4 cups of plain milk' 21d seal
+    "KFK": ("KFK_S1_CURIOSITY", "KFK_S1_SELF", "KFK_S2_SELF"),  # siblings 10cm, heel 10sec, dry lips 21d seal
+    "GBA": ("GBA_S1_LOSS",),  # 2,000만엔 bank deposit repeat 21d seal
+}
 
 
 # ==============================================================================
@@ -798,6 +810,105 @@ def ingest_to_central_d1(payload: Dict[str, Any], env: Dict[str, str], chunk_siz
 
 
 # ==============================================================================
+def record_ab_hook_evolution_log_d1(
+    run_week: str,
+    runs: List[Dict[str, Any]],
+    evolution_actions: List[Dict[str, Any]],
+    env: Dict[str, str],
+) -> Dict[str, Any]:
+    """
+    HQ Directive #45 Surgery B:
+    Persists per-division ACTIVE evolution decisions directly into Cloudflare D1 table
+    `ab_hook_evolution_log` (idempotent per `(run_week, division)`).
+    """
+    acct = env.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
+    cf_tok = env.get("CLOUDFLARE_API_TOKEN", "").strip()
+    if not (acct and cf_tok):
+        return {"ok": False, "skipped": "missing_cloudflare_d1_creds", "rows_written": 0}
+
+    act_by_div = {str(a.get("div_code") or "").upper(): a for a in (evolution_actions or [])}
+    written_divs: List[str] = []
+    errors: List[str] = []
+
+    for r in (runs or []):
+        div = str(r.get("div_code") or "").upper()
+        if not div:
+            continue
+        act = act_by_div.get(div) or {}
+        promoted_ids = list(act.get("promoted_ids") or [])
+        paused_ids = list(act.get("paused_ids") or [])
+        winner_mid = str(promoted_ids[0]) if promoted_ids else f"{div}_{str(r.get('winner_hook_type') or 'proof').upper()}"
+        winner_ht = str(r.get("winner_hook_type") or "proof")
+        winner_score = float(act.get("winner_score") or r.get("winner_score") or 0.0)
+        runner_up_score = float(act.get("runner_up_score") or r.get("runner_up_score") or 0.0)
+        rel_lift = float(act.get("relative_gap_pct") or 0.0)
+        summary_line = str(r.get("next_week_action") or "")[:240]
+        added_variants = json.dumps(
+            {
+                "phase": r.get("phase"),
+                "channel_median_48h_views": r.get("channel_median_48h_views", 0.0),
+                "culled_below_0_5x_hooks": act.get("culled_below_0_5x_hooks") or [],
+                "winners_2x_plus_hooks": act.get("winners_2x_plus_hooks") or [],
+                "promoted_ids": promoted_ids,
+                "exploit_slot_pct": int(round(EXPLOIT_RATIO * 100)),
+            },
+            ensure_ascii=False,
+        )
+        paused_json = json.dumps(paused_ids, ensure_ascii=False)
+
+        # Idempotent upsert per (run_week, division)
+        _query_d1_sql(
+            acct,
+            cf_tok,
+            "DELETE FROM ab_hook_evolution_log WHERE run_week = ? AND division = ?;",
+            [run_week, div],
+        )
+        ins_url = f"https://api.cloudflare.com/client/v4/accounts/{acct}/d1/database/{D1_DB_ID}/query"
+        ins_payload = {
+            "sql": (
+                "INSERT INTO ab_hook_evolution_log "
+                "(run_week, division, winner_matrix_id, winner_hook_type, winner_cvr, runner_up_cvr, "
+                "relative_lift_pct, paused_matrix_ids, added_variants_json, summary_line) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);"
+            ),
+            "params": [
+                run_week,
+                div,
+                winner_mid,
+                winner_ht,
+                round(winner_score, 4),
+                round(runner_up_score, 4),
+                round(rel_lift, 2),
+                paused_json,
+                added_variants,
+                summary_line,
+            ],
+        }
+        try:
+            req = urllib.request.Request(
+                ins_url,
+                data=json.dumps(ins_payload, ensure_ascii=False).encode("utf-8"),
+                headers={"Authorization": f"Bearer {cf_tok}", "Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+            if body.get("success"):
+                written_divs.append(div)
+            else:
+                errors.append(f"{div}:{str(body.get('errors'))[:120]}")
+        except Exception as exc:
+            errors.append(f"{div}:{type(exc).__name__}:{str(exc)[:100]}")
+
+    return {
+        "ok": len(written_divs) > 0 and len(errors) == 0,
+        "rows_written": len(written_divs),
+        "divisions": written_divs,
+        "errors": errors,
+    }
+
+
+# ==============================================================================
 # 8. Core 2-Phase Evaluation & Safe Evolution Orchestrator
 # ==============================================================================
 def _passes_cell_hard_gate(div: str, cell: Dict[str, Any]) -> Tuple[bool, List[str]]:
@@ -908,10 +1019,11 @@ def run_promo_learning_cycle(
             d_items.append(go_item)
             all_items.append(go_item)
 
-    # 4. Evaluate per division & apply Phase 1 Lock OR Phase 2 Safe 70:30 Evolution
+    # 4. Evaluate per division & apply Phase 1 Lock OR Phase 2 ACTIVE 70:30 Evolution (#45)
     runs: List[Dict[str, Any]] = []
     matrix_mutated = False
     evolution_actions: List[Dict[str, Any]] = []
+    now_utc_ref = now_kst.astimezone(UTC)
 
     for div in DIVISIONS:
         d_items = items_by_div[div]
@@ -923,7 +1035,64 @@ def run_promo_learning_cycle(
         sample_views = sum(int(x.get("views") or 0) for x in d_items)
         sample_go_clicks = int(d_go.get("total_clicks") or 0)
         sample_conversions = int(d_fun.get("total_conversions") or 0)
-        gate_passed = (sample_videos >= MIN_GATE_VIDEOS and sample_views >= MIN_GATE_VIEWS) or (sample_go_clicks >= MIN_GATE_GO_CLICKS)
+        # Per-division sample gate: either standard volume OR >=10 matured videos with real traffic signal
+        gate_passed = (
+            (sample_videos >= MIN_GATE_VIDEOS and sample_views >= MIN_GATE_VIEWS)
+            or (sample_go_clicks >= MIN_GATE_GO_CLICKS)
+            or (sample_videos >= MIN_GATE_VIDEOS and sample_go_clicks >= 1 and phase == "active_evolve")
+        )
+
+        # 48h+ maturation filter & channel median views (HQ Directive #45 Surgery B)
+        matured_48h: List[Dict[str, Any]] = []
+        parsed_pub_dts: List[dt.datetime] = []
+        for x in video_items:
+            ps = str(x.get("published_at") or "").strip()
+            if ps:
+                try:
+                    parsed_pub_dts.append(dt.datetime.fromisoformat(ps.replace("Z", "+00:00")))
+                except Exception:
+                    pass
+        eval_ref_utc = (
+            max(now_utc_ref, max(parsed_pub_dts) + dt.timedelta(hours=72))
+            if (injected_items is not None and parsed_pub_dts)
+            else now_utc_ref
+        )
+        for x in video_items:
+            ps = str(x.get("published_at") or "").strip()
+            if not ps:
+                matured_48h.append(x)
+                continue
+            try:
+                pdt = dt.datetime.fromisoformat(ps.replace("Z", "+00:00"))
+                age_h = (eval_ref_utc - pdt).total_seconds() / 3600.0
+                if age_h >= MIN_MATURATION_HOURS:
+                    matured_48h.append(x)
+            except Exception:
+                matured_48h.append(x)
+
+        matured_views = [max(0, int(x.get("views") or 0)) for x in matured_48h]
+        channel_median_48h = float(statistics.median(matured_views)) if matured_views else 0.0
+        views_by_ht: Dict[str, List[int]] = {}
+        views_by_mid: Dict[str, List[int]] = {}
+        for x in matured_48h:
+            ht_x = str(x.get("hook_type") or "proof")
+            if ht_x not in HOOK_TYPES:
+                ht_x = "proof"
+            v_x = max(0, int(x.get("views") or 0))
+            views_by_ht.setdefault(ht_x, []).append(v_x)
+            mid_x = str(x.get("matrix_id") or "").strip()
+            if mid_x:
+                views_by_mid.setdefault(mid_x, []).append(v_x)
+
+        culled_below_0_5x_hooks: List[str] = []
+        winners_2x_plus_hooks: List[str] = []
+        if channel_median_48h > 0:
+            for ht_k, vlist in views_by_ht.items():
+                avg_v = sum(vlist) / float(len(vlist))
+                if avg_v < (channel_median_48h * MEDIAN_CULL_RATIO):
+                    culled_below_0_5x_hooks.append(ht_k)
+                elif avg_v >= (channel_median_48h * MEDIAN_WINNER_RATIO):
+                    winners_2x_plus_hooks.append(ht_k)
 
         # Group reward_score by hook_type
         by_ht: Dict[str, List[float]] = {}
@@ -941,6 +1110,7 @@ def run_promo_learning_cycle(
 
         winner_ht = ht_ranked[0][0] if ht_ranked else "proof"
         winner_score = ht_ranked[0][1] if ht_ranked else 0.0
+        runner_up_score = ht_ranked[1][1] if len(ht_ranked) >= 2 else 0.0
         loser_ht = ht_ranked[-1][0] if len(ht_ranked) >= 2 else ""
         loser_score = ht_ranked[-1][1] if len(ht_ranked) >= 2 else 0.0
         rel_gap_pct = round(((winner_score - loser_score) / winner_score) * 100.0, 1) if (winner_score > 0 and loser_ht and loser_ht != winner_ht) else 0.0
@@ -956,7 +1126,7 @@ def run_promo_learning_cycle(
 
         if phase == "shadow_14d":
             next_action = (
-                f"Shadow 관찰 Day {shadow_day}/{SHADOW_DAYS} (2026-12-09 해금 전 매트릭스 무변경 동결 · "
+                f"Shadow 관찰 Day {shadow_day}/{SHADOW_DAYS} ({ACTIVE_UNLOCK_DATE} 해금 전 매트릭스 무변경 동결 · "
                 f"표본게이트={'충족' if gate_passed else '수집중'})"
             )
         elif not gate_passed:
@@ -965,49 +1135,100 @@ def run_promo_learning_cycle(
                 f"/go/ {sample_go_clicks}/{MIN_GATE_GO_CLICKS}) — 가중치 동결 유지"
             )
         else:
-            # Phase 2 Safe 70:30 Evolution with Fail-Closed Hard Gate!
+            # Phase 2 ACTIVE Evolution (#45): <0.5x median immediate 0x cull + >=2.0x / winner 70% exploit + Fail-Closed Hard Gate!
             cells = ((db.get("divisions") or {}).get(div) or {}).get("matrix") or []
             promoted_ids: List[str] = []
             blocked_ids: List[str] = []
             paused_ids: List[str] = []
+            winner_ht_set = set(winners_2x_plus_hooks) | {winner_ht}
+            sealed_div_ids = set(DIRECTIVE45_SEALED_MATRIX_IDS.get(div, ()))
 
+            # First: immediately archive any Directive #45 sealed spam cells or specific matrix_id < 0.5x channel median
             for c in cells:
                 if c.get("stage") not in (1, 2):
                     continue
-                if c.get("hook_type") == winner_ht and c.get("status", "active") == "active":
+                cid = str(c.get("id") or "")
+                c_ht = str(c.get("hook_type") or "")
+                if cid in sealed_div_ids:
+                    if c.get("status", "active") != "paused" or float(c.get("weight", 1.0)) != 0.0:
+                        c["status"] = "paused"
+                        c["weight"] = 0.0
+                        c["archived_reason"] = "directive45_21d_duplicate_seal"
+                        matrix_mutated = True
+                    paused_ids.append(cid)
+                    continue
+                if channel_median_48h >= 2.0 and cid in views_by_mid:
+                    avg_mid_v = sum(views_by_mid[cid]) / float(len(views_by_mid[cid]))
+                    if avg_mid_v < (channel_median_48h * MEDIAN_CULL_RATIO) and c_ht not in winner_ht_set:
+                        if c.get("status", "active") != "paused" or float(c.get("weight", 1.0)) != 0.0:
+                            c["status"] = "paused"
+                            c["weight"] = 0.0
+                            c["archived_reason"] = f"below_0_5x_median_48h({avg_mid_v:.1f}<{channel_median_48h*MEDIAN_CULL_RATIO:.1f})"
+                            matrix_mutated = True
+                        paused_ids.append(cid)
+
+            # Second: promote winners (>=2.0x median OR top reward hook_type) passing Hard Gate, preserve explore floor
+            for c in cells:
+                if c.get("stage") not in (1, 2) or c.get("status", "active") == "paused":
+                    continue
+                c_ht = str(c.get("hook_type") or "")
+                if c_ht in winner_ht_set:
                     ok_hg, hg_errs = _passes_cell_hard_gate(div, c)
                     if ok_hg:
-                        new_w = min(MAX_WINNER_WEIGHT, round(max(1.0, float(c.get("weight", 1.0))) * 1.5, 2))
+                        target_w = 2.0 if c_ht in winners_2x_plus_hooks else 1.5
+                        new_w = min(MAX_WINNER_WEIGHT, round(max(target_w, float(c.get("weight", 1.0)) * 1.5), 2))
                         if new_w != float(c.get("weight", 1.0)):
                             c["weight"] = new_w
                             matrix_mutated = True
                         promoted_ids.append(c["id"])
                     else:
                         blocked_ids.append(f"{c['id']}:{','.join(hg_errs[:2])}")
-                elif c.get("status", "active") == "active":
-                    # Guarantee exploration weight floor (>= 0.75) to preserve Explore 30% : Exploit 70%
+                else:
                     cur_w = float(c.get("weight", 1.0))
                     if cur_w < MIN_EXPLORE_WEIGHT:
                         c["weight"] = MIN_EXPLORE_WEIGHT
                         matrix_mutated = True
 
-            # Pause bottom 20% ONLY when relative gap >= 20% and >= 3 distinct active hook_types remain
+            # Third: Immediate 0x cull on hook_types strictly < 0.5x 48h channel median (preserving >= 2 active cells)
+            active_cells_now = [c for c in cells if c.get("stage") in (1, 2) and c.get("status", "active") == "active"]
+            for c_ht in culled_below_0_5x_hooks:
+                if c_ht in winner_ht_set:
+                    continue
+                for lc in list(active_cells_now):
+                    if lc.get("hook_type") == c_ht and len(active_cells_now) > 2:
+                        lc["status"] = "paused"
+                        lc["weight"] = 0.0
+                        lc["archived_reason"] = "hook_below_0_5x_median_48h"
+                        paused_ids.append(lc["id"])
+                        active_cells_now.remove(lc)
+                        matrix_mutated = True
+
+            # Fourth: Also pause bottom 20% loser hook_type when relative gap >= 20% and >= 4 distinct active hook_types remain
             active_hts = {c.get("hook_type") for c in cells if c.get("stage") in (1, 2) and c.get("status", "active") == "active"}
             if loser_ht and loser_ht != winner_ht and rel_gap_pct >= MIN_RELATIVE_GAP_PCT and len(active_hts) >= 4:
                 loser_cells = [c for c in cells if c.get("stage") in (1, 2) and c.get("hook_type") == loser_ht and c.get("status", "active") == "active"]
                 n_pause = max(1, int(math.ceil(len(loser_cells) * 0.20)))
                 for lc in loser_cells[:n_pause]:
                     lc["status"] = "paused"
+                    lc["weight"] = 0.0
+                    lc["archived_reason"] = f"bottom_20pct_gap_{rel_gap_pct}pct"
                     paused_ids.append(lc["id"])
                     matrix_mutated = True
 
+            paused_ids = list(dict.fromkeys(paused_ids))
             next_action = (
-                f"Active 진화 적용(탐색30:활용70) — 승격 {len(promoted_ids)}건(최대 {MAX_WINNER_WEIGHT}x), "
-                f"HardGate 차단 {len(blocked_ids)}건, 도태 {len(paused_ids)}건"
+                f"ACTIVE 진화(#45 해금·중앙값 {channel_median_48h:.1f}v·탐색30:활용70) — "
+                f"승격 {len(promoted_ids)}건(최대 {MAX_WINNER_WEIGHT}x), "
+                f"0x도태 {len(paused_ids)}건, HardGate차단 {len(blocked_ids)}건"
             )
             evolution_actions.append({
                 "div_code": div,
                 "winner_hook_type": winner_ht,
+                "winner_score": winner_score,
+                "runner_up_score": runner_up_score,
+                "channel_median_48h_views": round(channel_median_48h, 2),
+                "culled_below_0_5x_hooks": culled_below_0_5x_hooks,
+                "winners_2x_plus_hooks": winners_2x_plus_hooks,
                 "promoted_ids": promoted_ids,
                 "blocked_by_hard_gate": blocked_ids,
                 "paused_ids": paused_ids,
@@ -1019,11 +1240,15 @@ def run_promo_learning_cycle(
             "phase": phase,
             "shadow_day": shadow_day,
             "sample_videos": sample_videos,
+            "matured_48h_videos": len(matured_48h),
+            "channel_median_48h_views": round(channel_median_48h, 2),
             "sample_views": sample_views,
             "sample_go_clicks": sample_go_clicks,
             "sample_conversions": sample_conversions,
             "gate_passed": bool(gate_passed),
             "winner_hook_type": winner_ht,
+            "winner_score": winner_score,
+            "runner_up_score": runner_up_score,
             "winner_summary": winner_summary,
             "loser_summary": loser_summary,
             "next_week_action": next_action,
@@ -1039,7 +1264,8 @@ def run_promo_learning_cycle(
     }
 
     snapshot_obj = {
-        "schema_version": "promo-learning-3tier-v2",
+        "schema_version": "promo-learning-3tier-v3-directive45",
+        "directive_45_active_unlock": DIRECTIVE_45_ACTIVE_UNLOCK,
         "generated_at_kst": now_kst.strftime("%Y-%m-%d %H:%M:%S KST"),
         "shadow_start_date": SHADOW_START_DATE,
         "shadow_days": SHADOW_DAYS,
@@ -1059,21 +1285,41 @@ def run_promo_learning_cycle(
     }
 
     ingest_res: Dict[str, Any] = {"ok": False, "skipped": "dry_run"}
+    d1_ab_log_res: Dict[str, Any] = {"ok": False, "skipped": "dry_run", "rows_written": 0}
     if not dry_run:
         snapshot_path.parent.mkdir(parents=True, exist_ok=True)
-        snapshot_path.write_text(json.dumps(snapshot_obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        snap_json = json.dumps(snapshot_obj, ensure_ascii=False, indent=2) + "\n"
+        snapshot_path.write_text(snap_json, encoding="utf-8")
+        # Mirror snapshot to workspace root data/ when running against canonical SNAPSHOT_PATH
+        if snapshot_path.resolve() == SNAPSHOT_PATH.resolve():
+            root_mirror = ROOT.parent / "data" / "promo_learning_snapshot.json"
+            if root_mirror.parent.exists():
+                try:
+                    root_mirror.write_text(snap_json, encoding="utf-8")
+                except Exception:
+                    pass
         # STRICT Phase 1 Lock: NEVER touch message_matrix_5div.json when phase == "shadow_14d"!
         if phase == "active_evolve" and matrix_mutated:
             db["updated_at_kst"] = now_kst.strftime("%Y-%m-%d %H:%M:%S KST")
             db["weekly_evolution_summary"] = {
                 "last_evaluated_at_kst": db["updated_at_kst"],
-                "status": "ACTIVE_EVOLVE_70_30_APPLIED",
+                "status": "ACTIVE_EVOLVE_DIRECTIVE45_70_30_APPLIED",
                 "phase": phase,
                 "shadow_day": shadow_day,
                 "evolution_actions": evolution_actions,
             }
-            matrix_path.write_text(json.dumps(db, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            mat_json = json.dumps(db, ensure_ascii=False, indent=2) + "\n"
+            matrix_path.write_text(mat_json, encoding="utf-8")
+            if matrix_path.resolve() == MATRIX_PATH.resolve():
+                mat_mirror = ROOT.parent / "data" / "message_matrix_5div.json"
+                if mat_mirror.parent.exists():
+                    try:
+                        mat_mirror.write_text(mat_json, encoding="utf-8")
+                    except Exception:
+                        pass
         ingest_res = ingest_to_central_d1(ingest_payload, env)
+        if phase == "active_evolve":
+            d1_ab_log_res = record_ab_hook_evolution_log_d1(run_week, runs, evolution_actions, env)
 
     return {
         "ok": True,
@@ -1085,6 +1331,7 @@ def run_promo_learning_cycle(
         "runs": runs,
         "evolution_actions": evolution_actions,
         "ingest": ingest_res,
+        "d1_ab_hook_evolution_log": d1_ab_log_res,
         "snapshot_path": str(snapshot_path),
     }
 
