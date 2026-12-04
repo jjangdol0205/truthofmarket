@@ -84,9 +84,9 @@
     ]
   }
   </script>
-  <script src="/hq_member_crm_client.js?v=20261128ta" defer></script>
-  <script src="/tom_payment_waitlist.js?v=20261122fix2" defer></script>
-  <script type="module" crossorigin src="./assets/index-BIziPp23.js?v=20261128ta2"></script>
+  <script src="/hq_member_crm_client.js?v=20261204hq46" defer></script>
+  <script src="/tom_payment_waitlist.js?v=20261204hq46" defer></script>
+  <script type="module" crossorigin src="./assets/index-BIziPp23.js?v=20261204hq46"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-CaOpdap3.css?v=20261119whop" />
   <script src="/assets/csp/inline_e1d20875daf5.js?v=20261121vl2"></script>
   <script src="/assets/csp/csp-events.js?v=20261122sprint"></script>
@@ -365,6 +365,8 @@
                 </div>
               </div>
             </div>
+
+            <div id="pwScreen2DollarAhaBox" role="region" aria-label="Personalized Dollar Cushion and Crisis Protection Summary" style="margin-top:14px;padding:14px 16px;background:#ECFDF5;border:1.5px solid #065F46;border-radius:10px;color:#0F172A;"></div>
           </div>
 
           <div id="tom-passwordless-club-signup" class="pw-save-summary-box">
@@ -384,8 +386,8 @@
           </div>
 
           <div style="margin:14px 0 18px;padding:12px 14px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
-            <span style="font-size:0.88rem;color:#334155;"><strong>Reviewing retirement numbers with a spouse or friend?</strong> Share this free 4-step historical study explorer:</span>
-            <button type="button" style="background:#FFFFFF;color:#0F2C22;border:1.5px solid #0F2C22;border-radius:8px;padding:8px 14px;min-height:42px;font-size:0.85rem;font-weight:700;cursor:pointer;" data-csp-act="dc-share-site" data-share-div="TOM" data-share-url="https://truthofmarket.com/" data-share-title="TruthOfMarket — Free 2000-2025 SMH x XLV + SGOV Historical Study">Share Free Study Link &rarr;</button>
+            <span style="font-size:0.88rem;color:#334155;"><strong>Reviewing retirement numbers with a spouse or friend?</strong> Share your calculated 4-step historical study link:</span>
+            <button type="button" id="tomScreen2ShareBtn" style="background:#FFFFFF;color:#0F2C22;border:1.5px solid #0F2C22;border-radius:8px;padding:8px 14px;min-height:42px;font-size:0.85rem;font-weight:700;cursor:pointer;" data-csp-act="dc-share-site" data-share-div="TOM" data-share-url="https://truthofmarket.com/" data-share-title="TruthOfMarket — Free 2000-2025 SMH x XLV + SGOV Historical Study">Share My Study Link &rarr;</button>
           </div>
         </div>
       </section>
@@ -414,7 +416,7 @@
           <div class="pw-tier-card is-annual" style="border:2px solid #0F2C22;background:#F8FDF9;">
             <div>
               <div class="pw-tier-kicker" style="color:#065F46;">START HERE &middot; NO SUBSCRIPTION NEEDED</div>
-              <h3 class="pw-tier-name">No Subscription Needed &mdash; One-Time $9 (2000&ndash;2025 Full 14-Page Crash &amp; Tax Allocation Workbook PDF)</h3>
+              <h3 class="pw-tier-name">14-Page Crisis &amp; Tax Workbook PDF</h3>
               <div class="pw-tier-price">$9 <span>one-time</span></div>
               <div class="pw-tier-saving">Zero recurring billing &middot; Instant permanent PDF download</div>
               <ul class="pw-tier-list">
@@ -481,9 +483,13 @@
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;margin-bottom:18px;">
             <label for="tomCustomDollarInput" style="font-weight:700;font-size:0.95rem;color:#0F172A;">Household Sample Scale ($ USD):</label>
             <input type="number" id="tomCustomDollarInput" min="10000" max="10000000" step="10000" value="300000" style="padding:10px 14px;border:1px solid #94A3B8;border-radius:6px;font-size:1.05rem;font-weight:700;width:180px;font-variant-numeric:tabular-nums;" />
-            <button type="button" class="pw-btn-primary pw-btn-emerald" id="btnDownloadTomCustomPdf">
-              Download / Print Self-Serve Custom 4-Page PDF &rarr;
+            <button type="button" class="pw-btn-primary pw-btn-emerald" id="btnDownloadTomMaster14pPdf">
+              Download Complete 14-Page Master Workbook PDF &rarr;
             </button>
+            <button type="button" class="pw-btn-primary" id="btnDownloadTomCustomPdf" style="background:#FFFFFF;color:#0F2C22;border:1.5px solid #0F2C22;">
+              Print Custom Dollar Worksheet &rarr;
+            </button>
+            <a href="/archive" class="pw-inline-link" style="font-weight:700;">Open Member Newsletter Archive &rarr;</a>
           </div>
 
           <div id="tomScreen4DollarTable" class="pw-table-card" style="margin-bottom:18px;"></div>
@@ -550,9 +556,12 @@
           Enter the email address used during registration to reopen your saved SMH &times; XLV + SGOV historical study summary, or enter a Whop receipt / pass reference if applicable.
         </p>
         <form id="pwRestoreForm" novalidate style="display:flex;flex-direction:column;gap:12px;">
-          <input type="email" id="pwRestoreEmailInput" class="pw-email-input" style="min-width:180px;width:100%;box-sizing:border-box;" placeholder="Registered email address" autocomplete="email" />
-          <input type="text" id="pwRestoreLicenseInput" class="pw-email-input" style="min-width:180px;width:100%;box-sizing:border-box;" placeholder="Optional: Whop receipt or pass ID" autocomplete="off" />
-          <button type="submit" class="pw-btn-primary pw-btn-emerald" style="width:100%;">Restore Session &rarr;</button>
+          <input type="email" id="pwRestoreEmailInput" class="pw-email-input" style="min-width:180px;width:100%;box-sizing:border-box;" placeholder="Registered email address used at Whop checkout" autocomplete="email" />
+          <input type="text" id="pwRestoreLicenseInput" class="pw-email-input" style="min-width:180px;width:100%;box-sizing:border-box;" placeholder="Access code, Whop receipt ID, or 6-digit email OTP" autocomplete="one-time-code" />
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="submit" class="pw-btn-primary pw-btn-emerald" style="flex:1;min-width:180px;">Verify &amp; Open Vault &rarr;</button>
+            <button type="button" id="btnSendTomOtp" class="pw-btn-primary" style="background:#FFFFFF;color:#0F2C22;border:1.5px solid #0F2C22;">Email 6-Digit Code</button>
+          </div>
         </form>
         <div id="pwRestoreStatus" role="status" aria-live="polite" style="display:none;margin-top:12px;font-size:0.88rem;color:#065F46;"></div>
       </div>
@@ -583,8 +592,9 @@
       </div>
     </div>
   </div>
-  <script defer src="/assets/smh-fg-sync.js?v=20261128ta"></script>
-  <script defer src="/assets/dc-ux-addons.js?v=20261128ta"></script>
+  <script defer src="/assets/smh-fg-sync.js?v=20261204hq46"></script>
+  <script defer src="/assets/dc-ux-addons.js?v=20261204hq46"></script>
+  <script defer src="/assets/dc-vault-ui-wrapper.js?v=20261204hq46"></script>
   <script defer src="/assets/dc-share-card.js?v=20261125"></script>
 </body>
 </html>

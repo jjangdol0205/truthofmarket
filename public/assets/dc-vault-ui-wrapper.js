@@ -332,7 +332,19 @@
         return true;
       }
       var b3 = document.getElementById('btnOpenPwRestoreJp');
-      if (b3) { b3.click(); return true; }
+      if (b3) { try { b3.click(); } catch (_) {} }
+      var m3 = document.getElementById('pwRestoreModalJp');
+      if (m3) {
+        m3.classList.add('is-open');
+        var closeBtn3 = m3.querySelector('.pw-back-btn');
+        if (closeBtn3 && !closeBtn3.getAttribute('data-dc-vw-close')) {
+          closeBtn3.setAttribute('data-dc-vw-close', '1');
+          closeBtn3.addEventListener('click', function () {
+            m3.classList.remove('is-open');
+          });
+        }
+        return true;
+      }
     } else if (DIV === 'KFK') {
       var hdrBtn = document.querySelector('.atelier-header-link');
       if (hdrBtn) hdrBtn.click();
@@ -379,6 +391,13 @@
       '</div>' +
       '<div class="dc-vw-pane" data-vw-pane="checkin">' +
         '<h3>' + esc(C.checkinTitle) + '</h3>' +
+        (DIV === 'KFK'
+          ? '<p style="margin:0 0 10px;"><a href="#kfk-vip-monthly-checkin" class="dc-vw-btn dc-vw-btn-out" style="text-decoration:none;">30\uc77c \uc131\uc7a5\uc18d\ub3c4(cm/\ub144) \uc790\ub3d9 \ud310\ub3c5 \uc5f4\uae30 &rarr;</a></p>'
+          : DIV === 'KFG'
+          ? '<p style="margin:0 0 10px;"><a href="#kfg-vip-monthly-checkin" class="dc-vw-btn dc-vw-btn-out" style="text-decoration:none;">Open 30-Day US CDC Velocity Tracker &rarr;</a></p>'
+          : DIV === 'GBA'
+          ? '<p style="margin:0 0 10px;"><a href="/jp/smh-fear-greed" class="dc-vw-btn dc-vw-btn-out" style="text-decoration:none;">\u6700\u65b0SMH\u5e02\u5834\u6e29\u5ea6\u30b2\u30fc\u30b8\u3092\u78ba\u8a8d &rarr;</a></p>'
+          : '<p style="margin:0 0 10px;"><a href="/smh-fear-greed" class="dc-vw-btn dc-vw-btn-out" style="text-decoration:none;">Open Live SMH Fear &amp; Greed Gauge &rarr;</a></p>') +
         '<input type="text" id="dcVwCheckinInput" class="dc-vw-input" placeholder="' + esc(C.checkinPlaceholder) + '" />' +
         '<button type="button" id="dcVwCheckinSaveBtn" class="dc-vw-btn">' + esc(C.checkinBtn) + '</button>' +
         '<div id="dcVwCheckinList" style="margin-top:12px;"></div>' +
@@ -466,8 +485,13 @@
     }
 
     var selectedVote = 'up';
+    try {
+      var voteParam = String(new URLSearchParams((window.location && window.location.search) || '').get('vote') || '').toLowerCase();
+      if (voteParam === 'down' || voteParam === 'up') selectedVote = voteParam;
+    } catch (_) {}
     var voteBtns = shell.querySelectorAll('[data-vw-vote]');
     for (var vi = 0; vi < voteBtns.length; vi++) {
+      voteBtns[vi].classList.toggle('is-selected', (voteBtns[vi].getAttribute('data-vw-vote') || 'up') === selectedVote);
       voteBtns[vi].addEventListener('click', function () {
         selectedVote = this.getAttribute('data-vw-vote') || 'up';
         for (var k = 0; k < voteBtns.length; k++) {
@@ -544,7 +568,14 @@
     try {
       var sp = new URLSearchParams((window.location && window.location.search) || '');
       var hash = String((window.location && window.location.hash) || '').toLowerCase();
-      return hash === '#feedback' || sp.get('tab') === 'feedback';
+      var tab = String(sp.get('tab') || '').toLowerCase();
+      return (
+        hash === '#feedback' ||
+        hash === '#dc-verified-feedback' ||
+        tab === 'feedback' ||
+        tab === 'review' ||
+        sp.get('feedback') === '1'
+      );
     } catch (_) {
       return false;
     }

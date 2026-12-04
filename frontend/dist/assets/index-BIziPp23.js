@@ -7693,7 +7693,7 @@ const PW_HTML_TEMPLATE = `    <main id="tom-retirement-architect" class="pw-shel
           <span class="pw-wordmark">TRUTH OF MARKET</span>
           <span class="pw-submark">Independent Market Data &amp; Educational Research</span>
         </button>
-        <div style="display:flex;gap:14px;align-items:center;"><a href="/smh-fear-greed" class="pw-signin-link" style="text-decoration:none;color:#0F2C22;font-weight:700;">SMH Fear &amp; Greed</a><a href="/archive.html" class="pw-signin-link" style="text-decoration:none;">Research Archive</a><button type="button" class="pw-signin-link" id="btnOpenPwRestoreModal">Member Sign-In / Restore</button></div>
+        <div style="display:flex;gap:14px;align-items:center;"><a href="/archive.html" class="pw-signin-link" style="text-decoration:none;">Research Archive</a><button type="button" class="pw-signin-link" id="btnOpenPwRestoreModal">Member Sign-In / Restore</button></div>
       </header>
 
       <!-- Screen 0: Above-the-Fold Instant Start CTA + Live Market Temperature + Founding Note & 2000-2025 Simulation Table -->
@@ -8031,7 +8031,7 @@ const PW_HTML_TEMPLATE = `    <main id="tom-retirement-architect" class="pw-shel
           <div class="pw-kicker" style="color:#065F46;">PAID RESEARCH VAULT &middot; PERMANENT CROSS-DEVICE EDITION</div>
           <h2 class="pw-serif-h2" id="tomScreen4Headline">Custom Dollar SMH &times; XLV + SGOV Historical Workbook &amp; Stress-Test Edition</h2>
           <p style="margin:0 0 16px;color:#475569;font-size:0.95rem;">
-            Adjust your household sample dollar scale below to update your 1:1 educational worksheet, -35% market-crash stress test, 401(k)/IRA tax-location study roadmap, and large-print Fidelity/Schwab/Vanguard 5-minute limit-order guide.
+            Adjust your household sample dollar scale below to update your self-serve educational worksheet, -35% market-crash stress test, 401(k)/IRA tax-location study roadmap, and large-print Fidelity/Schwab/Vanguard 5-minute limit-order guide.
           </p>
 
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;margin-bottom:18px;">
@@ -8111,7 +8111,7 @@ const PW_HTML_TEMPLATE = `    <main id="tom-retirement-architect" class="pw-shel
           <input type="text" id="pwRestoreLicenseInput" class="pw-email-input" style="min-width:180px;width:100%;box-sizing:border-box;" placeholder="Access code, Whop receipt ID, or 6-digit email OTP" autocomplete="one-time-code" />
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="submit" class="pw-btn-primary pw-btn-emerald" style="flex:1;min-width:180px;">Verify &amp; Open Vault &rarr;</button>
-            <button type="button" id="btnSendTomOtp" class="pw-btn-secondary" style="background:#0F2C22;color:#FFFFFF;border:1.5px solid #0F2C22;padding:12px 18px;border-radius:8px;font-weight:700;cursor:pointer;">Email 6-Digit Code</button>
+            <button type="button" id="btnSendTomOtp" class="pw-btn-primary" style="background:#FFFFFF;color:#0F2C22;border:1.5px solid #0F2C22;">Email 6-Digit Code</button>
           </div>
         </form>
         <div id="pwRestoreStatus" role="status" aria-live="polite" style="display:none;margin-top:12px;font-size:0.88rem;color:#065F46;"></div>
@@ -8201,10 +8201,26 @@ function computePwBaseline(ans) {
   const scaleLabel = scale >= 1000000 ? "$1,000,000+" : "$" + scale.toLocaleString();
   const ddLabel = comfort === "dd10" ? "-10% Band" : comfort === "dd25" ? "-25% Band" : "-18% Band";
 
+  const smhUsd = Math.round(scale * (smh / 100));
+  const xlvUsd = Math.round(scale * (xlv / 100));
+  const sgovUsd = Math.max(0, scale - smhUsd - xlvUsd);
+  const sp500LossUsd = Math.round(scale * 0.509);
+  const studyLossUsd = Math.round(scale * (Math.abs(estCrisisDd) / 100));
+  const defendedVsSp500Usd = Math.max(0, sp500LossUsd - studyLossUsd);
+
   return {
     smh,
     xlv,
     sgov,
+    scale,
+    smhUsd,
+    xlvUsd,
+    sgovUsd,
+    estCrisisDd,
+    estRecMos,
+    sp500LossUsd,
+    studyLossUsd,
+    defendedVsSp500Usd,
     headline: `${smh}% SMH · ${xlv}% XLV · ${sgov}% SGOV Historical Study Ratio`,
     summaryLine: `Study Profile: ${objLabel} · ${scaleLabel} · ${ddLabel} · ${techLabel}`,
     ddCompareText: `~${estCrisisDd.toFixed(1)}% Hist. Crisis DD · ~${estRecMos} mos recovery`,
@@ -8255,17 +8271,17 @@ function bindPrivateWealthSingleBreathEvents(state) {
   const hydrateLiveTempBadge = () => {
     const applyOverview = (ov) => {
       if (!ov || typeof ov !== "object") return;
-      const dt = String(ov.date || "").trim();
-      const rawScore = Number(ov.fg_score);
+      const dt = String(ov.as_of_date || ov.date || "").trim();
+      const rawScore = Number(ov.score !== undefined ? ov.score : ov.fg_score);
       if (!dt || !Number.isFinite(rawScore)) return;
       const scoreInt = Math.round(rawScore);
+      const scoreDisplay = Number(rawScore).toFixed(1);
       liveTempScore = scoreInt;
       liveTempDate = dt;
-      const regRaw = String(ov.regime_en || "Neutral").trim();
-      const regText = /regime$/i.test(regRaw) ? regRaw : `${regRaw} Regime`;
+      const regRaw = String(ov.label_en || ov.regime_en || "Neutral").trim();
       const txtEl = document.getElementById("tomLiveTempText");
       if (txtEl) {
-        txtEl.textContent = `Data As Of: ${dt} · Sector Temperature: ${scoreInt} / 100 (${regText})`;
+        txtEl.textContent = `Data As Of: ${dt} · SMH Fear & Greed: ${scoreDisplay} / 100 (${regRaw}) →`;
       }
       renderScreen4PaidVault();
     };
@@ -8273,13 +8289,19 @@ function bindPrivateWealthSingleBreathEvents(state) {
     if (state && state.semiOverview) {
       applyOverview(state.semiOverview);
     }
-    fetch("/data/smh_fg_latest.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => ({ date: d.as_of_date, fg_score: d.score, regime_en: d.label_en })).catch(() => fetch("/data/semi_overview.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : Promise.reject())))
+    fetch("/data/smh_fg_latest.json?v=" + Math.floor(Date.now() / 300000), { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then(applyOverview)
       .catch(() => {
-        fetch("/static_api/semi_overview.json", { cache: "no-store" })
-          .then((r) => (r.ok ? r.json() : null))
+        fetch("/data/semi_overview.json", { cache: "no-store" })
+          .then((r) => (r.ok ? r.json() : Promise.reject()))
           .then(applyOverview)
-          .catch(() => {});
+          .catch(() => {
+            fetch("/static_api/semi_overview.json", { cache: "no-store" })
+              .then((r) => (r.ok ? r.json() : null))
+              .then(applyOverview)
+              .catch(() => {});
+          });
       });
   };
 
@@ -8331,11 +8353,100 @@ function bindPrivateWealthSingleBreathEvents(state) {
         `<span style="width:${b.sgov}%;background:#94A3B8;"></span>`;
     }
 
+    const fmtD = (n) => "$" + Math.round(Number(n) || 0).toLocaleString("en-US");
+    let ahaEl = document.getElementById("pwScreen2DollarAhaBox");
+    if (!ahaEl) {
+      const ddBox = document.querySelector("#pwFreeBaselineSummaryView .pw-drawdown-compare-box");
+      if (ddBox && ddBox.parentNode) {
+        ahaEl = document.createElement("div");
+        ahaEl.id = "pwScreen2DollarAhaBox";
+        ahaEl.setAttribute("role", "region");
+        ahaEl.setAttribute("aria-label", "Personalized Dollar Cushion and Crisis Protection Summary");
+        ddBox.parentNode.insertBefore(ahaEl, ddBox.nextSibling);
+      }
+    }
+    if (ahaEl) {
+      ahaEl.style.cssText =
+        "margin-top:14px;padding:14px 16px;background:#ECFDF5;border:1.5px solid #065F46;border-radius:10px;color:#0F172A;";
+      ahaEl.innerHTML =
+        `<div style="font-size:0.76rem;font-weight:800;letter-spacing:0.06em;color:#065F46;text-transform:uppercase;margin-bottom:8px;">DOLLAR IMPACT ON YOUR ${fmtD(b.scale)} SAMPLE SCALE</div>` +
+        `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:10px;">` +
+          `<div style="padding:10px 12px;background:#FFFFFF;border:1px solid #A7F3D0;border-radius:8px;">` +
+            `<div style="font-size:0.78rem;color:#475569;font-weight:600;">SGOV Treasury Cash Cushion (${b.sgov}%)</div>` +
+            `<strong style="font-size:1.25rem;color:#0F2C22;font-variant-numeric:tabular-nums;">${fmtD(b.sgovUsd)}</strong>` +
+            `<div style="font-size:0.78rem;color:#334155;">Held outside equities for calm withdrawals</div>` +
+          `</div>` +
+          `<div style="padding:10px 12px;background:#FFFFFF;border:1px solid #A7F3D0;border-radius:8px;">` +
+            `<div style="font-size:0.78rem;color:#475569;font-weight:600;">Historical Crisis Cushion vs. S&amp;P 500 (-50.9%)</div>` +
+            `<strong style="font-size:1.25rem;color:#065F46;font-variant-numeric:tabular-nums;">+${fmtD(b.defendedVsSp500Usd)} preserved</strong>` +
+            `<div style="font-size:0.78rem;color:#334155;">Modeled -${fmtD(b.studyLossUsd)} vs. -${fmtD(b.sp500LossUsd)} (S&amp;P 500)</div>` +
+          `</div>` +
+        `</div>` +
+        `<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid #A7F3D0;">` +
+          `<span style="font-size:0.84rem;color:#064E3B;font-weight:600;">Calm habit: review portfolio drift just twice a year (Jan &amp; Jul).</span>` +
+          `<button type="button" id="btnTomSemiAnnualIcs" style="background:#0F2C22;color:#FFFFFF;border:none;border-radius:8px;padding:8px 14px;min-height:40px;font-size:0.84rem;font-weight:700;cursor:pointer;">Add Semi-Annual Drift Review (.ics) &rarr;</button>` +
+        `</div>`;
+      const icsBtn = document.getElementById("btnTomSemiAnnualIcs");
+      if (icsBtn && !icsBtn.__icsBound) {
+        icsBtn.__icsBound = true;
+        icsBtn.addEventListener("click", downloadTomSemiAnnualIcs);
+      }
+    }
+
+    const shareBtn = document.getElementById("tomScreen2ShareBtn") || document.querySelector('[data-csp-act="dc-share-site"][data-share-div="TOM"]');
+    if (shareBtn) {
+      const shareUrl =
+        `https://truthofmarket.com/?obj=${encodeURIComponent(answers.objective)}&scale=${encodeURIComponent(String(answers.scale))}&dd=${encodeURIComponent(answers.comfort)}&tech=${encodeURIComponent(answers.techMix)}#tomMorningBellClub`;
+      shareBtn.setAttribute("data-share-url", shareUrl);
+      shareBtn.setAttribute(
+        "data-share-title",
+        `TruthOfMarket Study (${b.smh}% SMH / ${b.xlv}% XLV / ${b.sgov}% SGOV on ${fmtD(b.scale)})`
+      );
+    }
+
     const email = getSavedEmail();
     const inp = document.getElementById("pwGateEmailInput");
     if (inp && email && !inp.value) {
       inp.value = email;
     }
+  };
+
+  const downloadTomSemiAnnualIcs = () => {
+    try {
+      const b = computePwBaseline(answers);
+      const target = new Date(Date.now() + 180 * 86400000);
+      const y = target.getFullYear();
+      const m = String(target.getMonth() + 1).padStart(2, "0");
+      const d = String(target.getDate()).padStart(2, "0");
+      const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//TruthOfMarket//Semi-Annual Drift Review//EN",
+        "CALSCALE:GREGORIAN",
+        "BEGIN:VEVENT",
+        `UID:tom-drift-${y}${m}${d}@truthofmarket.com`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART:${y}${m}${d}T090000`,
+        `DTEND:${y}${m}${d}T092000`,
+        "RRULE:FREQ=MONTHLY;INTERVAL=6",
+        `SUMMARY:TruthOfMarket Semi-Annual Drift Review (${b.smh}/${b.xlv}/${b.sgov})`,
+        `DESCRIPTION:Calm 5-minute semi-annual check of your ${b.smh}% SMH / ${b.xlv}% XLV / ${b.sgov}% SGOV study ratio and live SMH Fear & Greed gauge: https://truthofmarket.com/smh-fear-greed?utm_source=ics_rebalance`,
+        "URL:https://truthofmarket.com/smh-fear-greed?utm_source=ics_rebalance",
+        "END:VEVENT",
+        "END:VCALENDAR",
+      ].join("\r\n");
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "truthofmarket-semiannual-drift-review.ics";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (_) {}
+      }, 250);
+    } catch (_) {}
   };
 
   const fmtUsd = (n) => "$" + Math.round(Number(n) || 0).toLocaleString("en-US");
@@ -8436,10 +8547,10 @@ function bindPrivateWealthSingleBreathEvents(state) {
       return;
     }
     w.document.write(
-      `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>TruthOfMarket 1:1 Custom SMH x XLV + SGOV Workbook PDF</title>` +
+      `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>TruthOfMarket Self-Serve Custom SMH x XLV + SGOV Workbook PDF</title>` +
       `<style>body{font-family:Georgia,serif;max-width:780px;margin:24px auto;padding:0 20px;color:#0f172a;font-size:16px;line-height:1.65;}h1,h2,h3{font-family:Inter,Arial,sans-serif;}table{width:100%;border-collapse:collapse;margin:12px 0;font-family:Inter,Arial,sans-serif;font-size:14px;}th,td{border:1px solid #cbd5e1;padding:9px 10px;text-align:left;}th{background:#f1f5f9;}.page-break{page-break-before:always;margin-top:28px;padding-top:18px;border-top:2px solid #0f172a;}@media print{.no-print{display:none;}}</style></head><body>` +
       `<div class="no-print" style="padding:12px;background:#ecfdf5;border:1px solid #059669;border-radius:8px;margin-bottom:18px;font-family:Arial,sans-serif;"><strong>Ready to Save as PDF:</strong> Choose <em>Save as PDF</em> in the print dialog. <button onclick="window.print()" style="margin-left:12px;padding:8px 16px;background:#065f46;color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer;">Save / Print PDF</button></div>` +
-      `<h1>TruthOfMarket &mdash; 1:1 Custom SMH &times; XLV + SGOV Educational Workbook</h1>` +
+      `<h1>TruthOfMarket &mdash; Self-Serve Custom SMH &times; XLV + SGOV Educational Workbook</h1>` +
       `<p style="font-size:13px;color:#475569;">Independent Market Data &amp; Educational Research Publisher (Strictly Non-Advisory Historical Statistics &middot; Support: hello@truthofmarket.com)</p>` +
       `<div>${dollarHtml}</div><div style="margin-top:18px;">${stressHtml}</div>` +
       `<div class="page-break">${taxHtml}</div><div class="page-break">${brokerHtml}</div><div class="page-break">${monthlyHtml}</div>` +
@@ -8711,6 +8822,13 @@ function bindPrivateWealthSingleBreathEvents(state) {
           try {
             localStorage.setItem("rsa_pro_unlocked", "true");
             localStorage.setItem("rsa_token", isSixDigitOtp ? "OTP_VERIFIED" : lic);
+            if (vres.tier) {
+              const tNorm = String(vres.tier).toLowerCase();
+              localStorage.setItem(
+                "tom_whop_active_plan",
+                tNorm === "tier3" || tNorm === "annual" ? "annual" : (tNorm === "tier1" || tNorm === "starter" ? "starter" : "monthly")
+              );
+            }
             if (state) {
               state.isProUnlocked = true;
               state.licenseKey = isSixDigitOtp ? "OTP_VERIFIED" : lic;
@@ -8811,10 +8929,17 @@ function bindPrivateWealthSingleBreathEvents(state) {
         return;
       }
       if (window.DreamCompanyCRM && typeof window.DreamCompanyCRM.deliverPaidMagicPack === "function") {
+        const activePlanKey = String(localStorage.getItem("tom_whop_active_plan") || "").toLowerCase();
+        const resolvedPlanTier =
+          activePlanKey === "annual" || activePlanKey === "tier3"
+            ? "Annual Private Research Suite ($199/yr)"
+            : activePlanKey === "starter" || activePlanKey === "tier1" || activePlanKey === "low"
+            ? "14-Page Historical Crisis Workbook ($9 One-Time)"
+            : "Monthly Research Pass ($29/mo)";
         window.DreamCompanyCRM.deliverPaidMagicPack({
           div: "TOM",
           email: em,
-          plan_tier: (localStorage.getItem("tom_whop_active_plan") === "annual") ? "Annual Research Pass ($199/yr)" : "Monthly Research Pass ($29/mo)",
+          plan_tier: resolvedPlanTier,
           order_ref: localStorage.getItem("rsa_token") || "TOM-MAGIC-LINK",
           base_url: "https://truthofmarket.com/",
           hash_anchor: "tomPaidScreen4Vault",
@@ -8855,6 +8980,35 @@ function bindPrivateWealthSingleBreathEvents(state) {
     });
   }
 
+  // Restore shared study URL query parameters (?obj=&scale=&dd=&tech=)
+  let hasSharedStudyParams = false;
+  try {
+    const qsp = new URLSearchParams(window.location.search || "");
+    const qObj = qsp.get("obj");
+    const qScale = Number(qsp.get("scale"));
+    const qDd = qsp.get("dd");
+    const qTech = qsp.get("tech");
+    if (qObj && ["growth", "balanced", "preservation"].includes(qObj)) {
+      answers.objective = qObj;
+      hasSharedStudyParams = true;
+    }
+    if (Number.isFinite(qScale) && qScale >= 10000 && qScale <= 10000000) {
+      answers.scale = qScale;
+      hasSharedStudyParams = true;
+    }
+    if (qDd && ["dd10", "dd18", "dd25"].includes(qDd)) {
+      answers.comfort = qDd;
+      hasSharedStudyParams = true;
+    }
+    if (qTech && ["tech_high", "tech_mid", "tech_low"].includes(qTech)) {
+      answers.techMix = qTech;
+      hasSharedStudyParams = true;
+    }
+    if (hasSharedStudyParams) {
+      localStorage.setItem("tom_pw_stepup_answers_v1", JSON.stringify(answers));
+    }
+  } catch (_) {}
+
   hydrateLiveTempBadge();
   syncOptionSelections();
 
@@ -8877,7 +9031,7 @@ function bindPrivateWealthSingleBreathEvents(state) {
       const v4 = document.getElementById("tomPaidScreen4Vault");
       if (v4 && v4.scrollIntoView) v4.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 150);
-  } else if (h === "#pricing" || h === "#tommorningbellclub") {
+  } else if (hasSharedStudyParams || h === "#pricing" || h === "#tommorningbellclub") {
     showScreen(2);
     if (h === "#pricing") {
       setTimeout(() => {
@@ -8887,7 +9041,6 @@ function bindPrivateWealthSingleBreathEvents(state) {
     }
   }
 }
-
 
 // --- src/main.js ---
 
