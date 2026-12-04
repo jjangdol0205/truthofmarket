@@ -30,8 +30,22 @@
       "link": "https://getbreakai.com/go/bsky",
       "status": "published_live",
       "published_at_kst": "2026-12-03T02:31:15.078071+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#EconSky",
+      "date": "2026-12-04",
+      "topic_id": "TOM_DEC_RMD_SGOV",
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n3ted7b57z2b",
+      "reply_uri": "",
+      "link": "https://truthofmarket.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-04T17:22:07.205833+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-03 02:31:15 KST"
+  "updated_at_kst": "2026-12-04 17:22:07 KST"
 }
