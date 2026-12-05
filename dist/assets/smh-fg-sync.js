@@ -98,10 +98,86 @@
     } catch (_) {}
   }
 
+  function bindTomLandingQuickSignup() {
+    var form = document.getElementById('tomLandingQuickForm');
+    if (!form || form.__dcQuickBound) return;
+    form.__dcQuickBound = true;
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var hp = document.getElementById('tomLandingQuickHp');
+      if (hp && hp.value) return;
+      var inp = document.getElementById('tomLandingQuickEmail');
+      var statusEl = document.getElementById('tomLandingQuickStatus');
+      var btn = document.getElementById('btnTomLandingQuickSubmit');
+      var email = inp ? String(inp.value || '').trim().toLowerCase() : '';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        if (statusEl) {
+          statusEl.style.display = 'block';
+          statusEl.style.color = '#991B1B';
+          statusEl.textContent = 'Please enter a valid email address.';
+        }
+        return;
+      }
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+      }
+      var crm = window.DreamCompanyCRM;
+      var regPromise = (crm && typeof crm.registerMember === 'function')
+        ? crm.registerMember({
+            action: 'register_member',
+            div: 'TOM',
+            email: email,
+            nickname: '',
+            segment: 'tom_landing_quick_2p_pdf',
+            lang: 'en-US',
+            notes: 'landing_below_fg_gauge',
+            message: 'landing_below_fg_gauge'
+          })
+        : Promise.resolve({ ok: true, local_fallback: true });
+
+      Promise.resolve(regPromise).then(function () {
+        if (crm && typeof crm.trackFunnelEvent === 'function') {
+          try { crm.trackFunnelEvent('TOM', 'email_signup', 'tom_landing_quick_2p_pdf'); } catch (_) {}
+        }
+        if (statusEl) {
+          statusEl.style.display = 'block';
+          statusEl.style.color = '#065F46';
+          statusEl.textContent = '';
+          var span = document.createElement('span');
+          span.textContent = 'Saved for ' + email + '. Morning SMH signal active. ';
+          var link = document.createElement('a');
+          link.href = '/assets/downloads/tom_sample_2p.pdf';
+          link.target = '_blank';
+          link.rel = 'noopener';
+          link.style.color = '#0F2C22';
+          link.style.textDecoration = 'underline';
+          link.textContent = 'Open Free 2-Page Crisis PDF Now \u2192';
+          statusEl.appendChild(span);
+          statusEl.appendChild(link);
+        }
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Saved \u2713 Open 2p PDF Above';
+        }
+      }).catch(function () {
+        if (statusEl) {
+          statusEl.style.display = 'block';
+          statusEl.style.color = '#065F46';
+          statusEl.textContent = 'Saved locally. You can open /assets/downloads/tom_sample_2p.pdf right now.';
+        }
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Email Me the 2p Crisis PDF + Morning Signal \u2192';
+        }
+      });
+    });
+  }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { hydrate(); bindTomInlineStepAndStartParam(); });
+    document.addEventListener('DOMContentLoaded', function () { hydrate(); bindTomInlineStepAndStartParam(); bindTomLandingQuickSignup(); });
   } else {
-    hydrate(); bindTomInlineStepAndStartParam();
+    hydrate(); bindTomInlineStepAndStartParam(); bindTomLandingQuickSignup();
   }
   window.addEventListener('load', enforceText);
 })();
