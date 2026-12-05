@@ -184,8 +184,22 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-05T12:39:53.225164+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card_midday",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-05",
+      "topic_id": "GBA_DEC_CRASH_RESILIENCE",
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n3wasfve4l2p",
+      "reply_uri": "",
+      "link": "https://getbreakai.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-05T20:57:01.109801+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-05 12:39:53 KST"
+  "updated_at_kst": "2026-12-05 20:57:01 KST"
 }
