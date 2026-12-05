@@ -490,7 +490,7 @@ def probe_media_streams(media_path: Path) -> Dict[str, Any]:
         try:
             pr = subprocess.run(
                 [ffprobe, "-v", "error", "-show_streams", "-show_format", "-of", "json", str(p)],
-                capture_output=True, text=True, timeout=20,
+                capture_output=True, text=True, timeout=60,
             )
             if pr.returncode == 0 and pr.stdout.strip():
                 data = json.loads(pr.stdout)
@@ -513,7 +513,7 @@ def probe_media_streams(media_path: Path) -> Dict[str, Any]:
 
     # Deterministic fallback via ffmpeg -i (works identically with imageio_ffmpeg)
     ffmpeg = _get_ffmpeg()
-    pr = subprocess.run([ffmpeg, "-i", str(p)], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, timeout=20)
+    pr = subprocess.run([ffmpeg, "-i", str(p)], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, timeout=60)
     err = pr.stderr or ""
     v_lines = re.findall(r"Stream #\d+:\d+[^:\n]*:\s*Video:.*", err)
     a_lines = re.findall(r"Stream #\d+:\d+[^:\n]*:\s*Audio:.*", err)
