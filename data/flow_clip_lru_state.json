@@ -16,12 +16,14 @@
     },
     "KFG_BROLL": {
       "recent_queue": [
-        "KFG_AB01_LOSS_A"
+        "KFG_AB01_LOSS_A",
+        "KFG_AB02_LOSS_B"
       ],
       "use_counts": {
-        "KFG_AB01_LOSS_A": 1
+        "KFG_AB01_LOSS_A": 1,
+        "KFG_AB02_LOSS_B": 1
       },
-      "last_episode_key": "KFG_2026-12-05_SLOT_B_KFG_S1_SELF"
+      "last_episode_key": "KFG_2026-12-06_SLOT_B_KFG_S2_SELF"
     },
     "GBA_BROLL": {
       "recent_queue": [
@@ -33,5 +35,5 @@
       "last_episode_key": "GBA_2026-12-05_SLOT_B_GBA_S2_SELF"
     }
   },
-  "updated_at_kst": "2026-12-05 06:29:21 KST"
+  "updated_at_kst": "2026-12-06 04:24:13 KST"
 }
