@@ -87,8 +87,8 @@ DIV_CLEAN_CHANNEL_BIO: Dict[str, str] = {
     ),
     "KFK": (
         "키즈핏 소아성장 아틀리에 — 상업성 상품 광고 0건.\n"
-        "질병관리청(KDCA) 공식 성장도표와 병원 뼈나이 경과 시차(Δt) 기준으로 우리 아이 1분 무료 예상키 진단과 저녁 통잠·바른자세 연구 노트를 전합니다.\n\n"
-        "📏 1분 무료 예상키 진단 (이메일 없이 즉시 확인): https://kidsfit.co.kr/\n"
+        "질병관리청(KDCA) 공식 성장도표와 병원 뼈나이 경과 시차(Δt) 기준으로 우리 아이 1분 무료 예상키 확인과 저녁 통잠·바른자세 연구 노트를 전합니다.\n\n"
+        "📏 1분 무료 예상키 확인 (이메일 없이 즉시 확인): https://kidsfit.co.kr/\n"
         "📄 결제 전 미리 보는 2p 무료 샘플 PDF: https://kidsfit.co.kr/kfk_sample_2p.pdf"
     ),
 }
@@ -124,7 +124,7 @@ DIV_PINNED_UTM_COMMENTS: Dict[str, str] = {
         "💬 어머님이 가장 그리운 계절은 봄날인가요, 가을녘인가요? 댓글로 한 줄 남겨주세요."
     ),
     "KFK": (
-        "📏 1분 무료 질병관리청 예상키·뼈나이 시차 진단 (이메일 없이 즉시 확인 · 광고 0건): "
+        "📏 1분 무료 질병관리청 예상키·뼈나이 시차 확인 (이메일 없이 즉시 확인 · 광고 0건): "
         "https://kidsfit.co.kr/?utm_source=youtube&utm_medium=shorts&utm_campaign=kfk_check\n"
         "📄 결제 전 미리 보는 2p 무료 샘플 PDF: "
         "https://kidsfit.co.kr/kfk_sample_2p.pdf\n"
@@ -621,8 +621,8 @@ def main() -> int:
                 if vid == "XI-whg0hyWs" and "02:55" in desc:
                     desc = re.sub(r"0[1-9]:\d\d[^\n]*", "", desc)
                     desc = desc.strip() + (
-                        "\n\n⏱️ 핵심 구간 안내\n00:00 우유 3잔·영양제보다 먼저 볼 1가지\n00:24 뼈나이 시차(Δt)와 질병관리청 표준키\n00:48 1분 무료 진단 & 2p 샘플 PDF 확인\n\n"
-                        "📏 1분 무료 예상키 진단 (광고 0건): https://kidsfit.co.kr/?utm_source=youtube&utm_medium=video&utm_campaign=kfk_guide\n"
+                        "\n\n⏱️ 핵심 구간 안내\n00:00 우유 3잔·영양제보다 먼저 볼 1가지\n00:24 뼈나이 시차(Δt)와 질병관리청 표준키\n00:48 1분 무료 예상키 확인 & 2p 샘플 PDF 확인\n\n"
+                        "📏 1분 무료 예상키 확인 (광고 0건): https://kidsfit.co.kr/?utm_source=youtube&utm_medium=video&utm_campaign=kfk_guide\n"
                         "📄 2p 무료 샘플 PDF: https://kidsfit.co.kr/kfk_sample_2p.pdf\n"
                     )
                     changed = True

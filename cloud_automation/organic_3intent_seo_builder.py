@@ -171,7 +171,7 @@ PAGES_15: Dict[str, List[Dict[str, Any]]] = {
             "cta_url": "https://kisfitglobal.com/assets/downloads/kfg_sample_2p.pdf",
             "cta_label": "Preview Free 2-Page US CDC Sample PDF →",
             "faq": [
-                ("What if we never took a wrist bone-age X-ray?", "No problem at all. Our free US CDC height percentile and velocity tracker works seamlessly using birth date and barefoot height alone."),
+                ("What if we never took a wrist bone-age X-ray?", "No problem at all. Our free US CDC height percentile and velocity tracker works accurately using birth date and barefoot height alone."),
                 ("Do you sell height pills or supplements?", "Never. KISFIT Studio carries zero affiliate links and zero supplement promotions."),
             ],
         },
@@ -363,7 +363,7 @@ PAGES_15: Dict[str, List[Dict[str, Any]]] = {
             "lead": "병원에서 손목 엑스레이로 뼈나이를 찍고 나왔는데, 벌써 6개월이 지났다면 오늘 우리 아이의 성장판은 그때와 같을까요? 반년 전 숫자를 그대로 믿고 계산하면 예상키가 3~4cm씩 어긋나기 쉬워요.",
             "p2": "포털 기본 키 계산기는 엄마·아빠 키를 더해 나누는 단순 공식만 보여주기 때문에, 아이의 정확한 태어난 일수 기준 질병관리청(KDCA 2017) 백분위도, 뼈나이 촬영 이후 흘러간 경과 시차(Δt)도 반영하지 못해요.",
             "p3": "키즈핏 소아성장 아틀리에는 영양제나 상업성 쇼핑 제휴 광고가 단 1건도 없어요. 오직 질병관리청 공식 성장도표와 뼈나이 경과 시차 보정을 바탕으로 1분 만에 차분하게 현재 위치를 확인하고, 필요하실 때만 2p 무료 샘플 PDF를 먼저 열어 보실 수 있게 준비했어요.",
-            "table_headers": ["비교 기준", "단순 포털 부모 평균키 계산기", "키즈핏 질병관리청 + 뼈나이 시차(Δt) 진단"],
+            "table_headers": ["비교 기준", "단순 포털 부모 평균키 계산기", "키즈핏 질병관리청 + 뼈나이 시차(Δt) 확인"],
             "rows": [
                 ["개월·일수 정밀도", "단순 만 나이 또는 부모 키 평균", "태어난 일수 보간 + 질병관리청(KDCA 2017) 공식 도표"],
                 ["뼈나이 촬영 경과 반영", "반영 불가", "촬영 시점 경과 시차(Δt) 자동 보정"],
@@ -372,13 +372,13 @@ PAGES_15: Dict[str, List[Dict[str, Any]]] = {
             ],
             "steps": [
                 "오늘 아침 기상 직후 맨발로 벽에 기대어 아이 키를 정확히 재어 보세요.",
-                "이메일 입력 없이 kidsfit.co.kr에서 1분 무료 질병관리청 백분위 진단을 바로 확인해 보세요.",
+                "이메일 입력 없이 kidsfit.co.kr에서 1분 무료 질병관리청 백분위 확인을 바로 시작해 보세요.",
                 "결제 전 2페이지 무료 샘플 PDF로 소아과 질문지와 30일 냉장고 달력 구성을 먼저 눈으로 확인해 보세요.",
             ],
             "cta_url": "https://kidsfit.co.kr/?utm_source=seo&utm_medium=seo_article&utm_campaign=kfk_vs_naver_calc",
-            "cta_label": "이메일 없이 1분 무료 예상키·뼈나이 진단하기 →",
+            "cta_label": "이메일 없이 1분 무료 예상키·뼈나이 확인하기",
             "faq": [
-                ("뼈나이 검사를 아직 안 받았는데도 무료 진단이 되나요?", "네, 뼈나이 기록이 없어도 아이 생년월일과 현재 키·몸무게만으로 질병관리청 기준 또래 백분위와 생활 병목을 바로 확인하실 수 있어요."),
+                ("뼈나이 검사를 아직 안 받았는데도 무료 확인이 되나요?", "네, 뼈나이 기록이 없어도 아이 생년월일과 현재 키·몸무게만으로 질병관리청 기준 또래 백분위와 생활 병목을 바로 확인하실 수 있어요."),
                 ("영양제 판매나 제휴 광고가 있나요?", "전혀 없어요. 키즈핏은 상업성 제휴 광고 0건 원칙을 지키는 순수 소아성장 분석 아틀리에예요."),
             ],
         },
@@ -397,7 +397,7 @@ PAGES_15: Dict[str, List[Dict[str, Any]]] = {
             ],
             "steps": [
                 "최근 6개월 동안 아이가 몇 cm 자랐는지 곱하기 2로 연간 성장속도(cm/년)를 계산해 보세요.",
-                "kidsfit.co.kr 1분 무료 진단에서 또래 백분위와 저녁 수면·구강호흡 병목을 확인해 보세요.",
+                "kidsfit.co.kr 1분 무료 성장 체크에서 또래 백분위와 저녁 수면·구강호흡 병목을 확인해 보세요.",
                 "매달 자동 성장속도 추적과 6개월 졸업장 앨범이 필요하시다면 2p 무료 샘플 확인 후 19,900원 6개월 패스를 살펴보세요.",
             ],
             "cta_url": "https://kidsfit.co.kr/kfk_sample_2p.pdf",
@@ -421,12 +421,12 @@ PAGES_15: Dict[str, List[Dict[str, Any]]] = {
                 ["3) 다음 추적 엑스레이 권장 시기는?", "불필요한 잦은 촬영을 줄이고 골든타임을 지켜요", "평소 취침 시각·구강호흡·저녁 식습관 메모"],
             ],
             "steps": [
-                "병원 가기 전날, kidsfit.co.kr 무료 1분 진단으로 질병관리청 표준키 대비 백분위를 확인해 두세요.",
+                "병원 가기 전날, kidsfit.co.kr 무료 1분 체크로 질병관리청 표준키 대비 백분위를 확인해 두세요.",
                 "위 3가지 질문과 최근 6개월 키 기록을 휴대폰 메모장이나 출력본에 적어 가세요.",
                 "진료 후 받아온 뼈나이 수치를 입력해 시차(Δt) 보정 예상키와 저녁 수면 루틴을 꾸준히 관리해 보세요.",
             ],
             "cta_url": "https://kidsfit.co.kr/?utm_source=seo&utm_medium=seo_article&utm_campaign=kfk_clinic_3qs",
-            "cta_label": "소아과 가기 전 1분 무료 성장 진단해 보기 →",
+            "cta_label": "소아과 가기 전 1분 무료 예상키 확인해 보기",
             "faq": [
                 ("형제자매가 둘 이상인데 같이 관리할 수 있나요?", "네, 39,000원 12개월 가족 마스터 패스는 최대 4명 형제자매의 사계절 성장속도와 소아과 브리핑 PDF를 한 번에 관리할 수 있어요."),
                 ("질병관리청 성장도표는 몇 년 기준인가요?", "대한민국 질병관리청(KDCA) 2017 공식 소아청소년 성장도표 기준을 엄격히 사용해요."),

@@ -209,7 +209,7 @@ OFFICIAL_TOPIC_PLAYLISTS: Dict[str, Dict[str, Any]] = {
         "title": "초등 키 성장 실전 루틴 · 수면·자세·뼈나이 핵심 가이드",
         "description": (
             "상업성 광고 없이 침실 온도, 책상 높이, 구강호흡, 뼈나이 시차 점검까지 정리한 "
-            "키즈핏 공식 재생목록입니다. 1분 무료 진단: https://kidsfit.co.kr/go/yt"
+            "키즈핏 공식 재생목록입니다. 1분 무료 예상키 확인: https://kidsfit.co.kr/go/yt"
         ),
         "video_ids": [
             "3Rwc3K0B_PE",  # Winner #1 (783v)

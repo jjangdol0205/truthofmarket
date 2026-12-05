@@ -76,7 +76,7 @@ def build_threads_post_text(div: str, matrix_db: Dict[str, Any], article_url: st
         else ("Full US CDC reference table & free 60s check:" if div_u == "KFG"
               else ("過去25年データ表＆30秒無料診断はこちら：" if div_u == "GBA"
                     else ("백운호 14분 무료 라디오 & 큰글씨 이야기 전문:" if div_u == "HERO"
-                          else "질병관리청 실데이터 표 & 30초 무료 진단:")))
+                          else "질병관리청 실데이터 표 & 30초 무료 예상키 확인:")))
     )
 
     # Keep cleanly under Threads 500-char limit while keeping 90% insight + clean bottom link
