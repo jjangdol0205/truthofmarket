@@ -248,7 +248,7 @@ def build_pin_spec(
         "KFG": "Free 60-Sec US CDC Height Check",
         "GBA": "無料30秒・新NISA暴落耐性チェック",
         "HERO": "평생 무료 백운호 라디오 & 아침 꽃카드",
-        "KFK": "광고 0건 · 1분 무료 질병관리청 예상키 진단",
+        "KFK": "광고 0건 · 1분 무료 질병관리청 예상키 확인",
     }
     cta_text = cta_label_map[div_u]
 

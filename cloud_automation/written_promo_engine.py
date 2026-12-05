@@ -393,7 +393,7 @@ DIV_WEB_CONFIG: Dict[str, Dict[str, Any]] = {
         "bg": "#FAF7F2",
         "body_font_px": 18,
         "diag_url": "https://kidsfit.co.kr/#kfk-bone-age-interpreter",
-        "diag_label": "상업성 광고 없는 30초 무료 질병관리청 성장 진단 돌리기",
+        "diag_label": "상업성 광고 없는 30초 무료 질병관리청 예상키 확인 돌리기",
         "sample_url": "https://kidsfit.co.kr/assets/downloads/kfk_sample_2p.pdf",
         "sample_label": "결제 전 2페이지 무료 샘플 리포트 PDF 먼저 보기",
         "disclaimer": "키즈핏 성장 아틀리에는 상업성 제휴 광고가 0건인 순수 데이터 기반 교육 가이드입니다.",
@@ -558,11 +558,11 @@ DIVISION_DEEP_DATA: Dict[str, Dict[str, Any]] = {
         "mechanism_deep": (
             "키즈핏 성장 아틀리에는 상업성 제휴 광고나 영양제 판매 링크가 단 1건도 없는 순수 데이터 기반 소아성장 연구 공간입니다.\n\n"
             "질병관리청 공식 소아청소년 성장도표를 토대로 우리 아이의 현재 또래 백분위는 물론, 뼈나이 촬영 이후 흐른 시간(Δt)을 자동 보정한 성인 예상키, 그리고 수면 시각·저녁 단백질·활동량 중 지금 당장 손을 봐야 할 단 1가지 핵심 병목을 30초 만에 차분하게 짚어 드립니다.\n\n"
-            "유료 리포트를 고민하시기 전에 먼저 무료 30초 진단과 2페이지 무료 샘플 PDF부터 직접 열어 보세요. 감에 의존해 비싼 영양제를 바꾸며 흘려보내는 1년과, 매달 30초 맨발 키 기록으로 실제 성장속도(cm/년)를 확인하며 지켜내는 1년은 아이의 최종 키에서 분명한 차이를 만듭니다."
+            "유료 리포트를 고민하시기 전에 먼저 무료 30초 예상키 확인과 2페이지 무료 샘플 PDF부터 직접 열어 보세요. 감에 의존해 비싼 영양제를 바꾸며 흘려보내는 1년과, 매달 30초 맨발 키 기록으로 실제 성장속도(cm/년)를 확인하며 지켜내는 1년은 아이의 최종 키에서 분명한 차이를 만듭니다."
         ),
         "faqs": [
             ("초등학생 아이가 1년에 몇 cm 미만으로 크면 점검이 필요한가요?", "질병관리청 성장 기준상 사춘기 전 초등학생은 보통 연 5~6cm 자라며, 1년에 4cm 미만으로 둔화되거나 반대로 사춘기 징후와 함께 연 7~8cm 급증하면 뼈나이 및 성장속도 점검이 권장됩니다."),
-            ("뼈나이 촬영을 아직 하지 않았어도 무료 진단을 받을 수 있나요?", "네, 뼈나이 미측정 상태에서도 현재 나이·성별·키·부모 키와 저녁 습관만으로 질병관리청 또래 백분위와 핵심 습관 병목을 무료로 확인하실 수 있습니다."),
+            ("뼈나이 촬영을 아직 하지 않았어도 무료 확인을 받을 수 있나요?", "네, 뼈나이 미측정 상태에서도 현재 나이·성별·키·부모 키와 저녁 습관만으로 질병관리청 또래 백분위와 핵심 습관 병목을 무료로 확인하실 수 있습니다."),
             ("키즈핏은 영양제나 건강기능식품 제휴 광고를 넣나요?", "전혀 넣지 않습니다. 키즈핏은 제휴 상품 노출 0건을 원칙으로 하며, 먼저 2페이지 무료 샘플 PDF를 확인하신 뒤 필요할 때만 정밀 리포트를 선택하실 수 있습니다."),
         ],
     },
@@ -850,8 +850,8 @@ def build_seo_article_html(
             f'<h2>어머님·아버님 저녁 라디오 감상을 편하게 돕는 실생활 추천 준비물</h2>'
             f'<p>주방 설거지·침대 머리맡·거실 청취 시 눈과 목을 지켜 주는 도라지배즙·루테인·큰글씨 블루투스 라디오만 정직하게 골라 두었습니다. 필요하신 분만 <a href="{esc(m_url)}">사랑방 안심 준비물관(#senior-curation-market)</a>을 천천히 둘러보세요.</p>'
             f'<div class="cta-row">'
-            f'<a class="btn-primary" href="{esc(wcfg["market_shop_naver"])}" rel="sponsored noopener" target="_blank">네이버페이 안심 셀렉트샵 보기 &rarr;</a>'
-            f'<a class="btn-secondary" href="{esc(wcfg["market_shop_coupang"])}" rel="sponsored noopener" target="_blank">쿠팡 내일 도착 효도 준비물관 &rarr;</a>'
+            f'<a class="btn-primary" href="{esc(wcfg["market_shop_naver"])}" rel="sponsored noopener" target="_blank">네이버페이 안심 셀렉트샵 보기</a>'
+            f'<a class="btn-secondary" href="{esc(wcfg["market_shop_coupang"])}" rel="sponsored noopener" target="_blank">쿠팡 내일 도착 효도 준비물관</a>'
             f'</div>'
             f'<p class="ftc-note">{esc(wcfg["disclaimer"])}</p>'
             f'</section>'
@@ -863,14 +863,14 @@ def build_seo_article_html(
         s_utm = f"{wcfg['sample_url']}?utm_source=seo&utm_medium=seo_article&utm_content={utm_a}"
         kicker = (
             "Free 30-Second Interactive Tool & Sample Preview" if wcfg["lang"] == "en"
-            else ("無料30秒診断＆2ページ無料サンプル" if wcfg["lang"] == "ja" else "부담 없는 무료 30초 진단 & 2페이지 샘플 확인")
+            else ("無料30秒診断＆2ページ無料サンプル" if wcfg["lang"] == "ja" else "부담 없는 무료 30초 예상키 확인 & 2페이지 샘플 미리보기")
         )
         mid_cta_html = (
             f'<aside class="inline-cta">'
             f'<p class="cta-kicker">{esc(kicker)}</p>'
             f'<div class="cta-row">'
-            f'<a class="btn-primary" href="{esc(d_utm)}">{esc(wcfg["diag_label"])} &rarr;</a>'
-            f'<a class="btn-secondary" href="{esc(s_utm)}">{esc(wcfg["sample_label"])} &rarr;</a>'
+            f'<a class="btn-primary" href="{esc(d_utm)}">{esc(wcfg["diag_label"])}</a>'
+            f'<a class="btn-secondary" href="{esc(s_utm)}">{esc(wcfg["sample_label"])}</a>'
             f'</div></aside>'
         )
         bottom_cta_html = mid_cta_html
@@ -1667,7 +1667,7 @@ All calculators, the daily SMH Fear & Greed gauge, the 2026 RMD & SGOV buffer to
 
 ## 5. Governance & Editorial Boundaries
 - Independent educational market data publication (`hello@truthofmarket.com`).
-- Strictly excludes 3x leveraged ETFs, speculative options tips, and individualized buy/sell directives.
+- Strictly excludes leveraged ETFs, speculative options tips, and individualized buy/sell directives.
 - Legal policies: https://truthofmarket.com/terms | https://truthofmarket.com/privacy | https://truthofmarket.com/refund
 """
     elif div_u == "KFG":
@@ -1821,11 +1821,11 @@ Parents can run the 60-second US CDC height percentile check, Winter Break check
 - [화·금 저녁 6시 김쌤의영웅라디오 100% 즐기는 법 & 청취 건강 수칙](https://paradise-hero.com/columns/senior-radio-concert-wellness-guide.html)
 """
     elif div_u == "KFK":
-        txt = f"""# 키즈핏 성장 아틀리에 (KidsFit Korea) — 광고·제휴 0건 질병관리청(KDCA 2017) 예상키·뼈나이 시차 진단 (https://kidsfit.co.kr)
+        txt = f"""# 키즈핏 성장 아틀리에 (KidsFit Korea) — 광고·제휴 0건 질병관리청(KDCA 2017) 예상키·뼈나이 시차 확인 (https://kidsfit.co.kr)
 
 > 최종 업데이트: {today} | 질병관리청(KDCA 2017) 공식 소아청소년 성장도표 LMS 수치 기반 1분 무료 예상키·또래 백분위·뼈나이 경과 시차(Δt) 보정 플랫폼.
-> 순수 데이터 원칙: 상업성 영양제·건강기능식품·외부 쇼핑몰 제휴 광고 0건 (오직 순수 무료 진단 + 선택형 래피드 순수 유료 3등급 리포트 패스[9,900원 daMaP / 19,900원 _5Nq4 / 39,000원 88DyN]로만 운영).
-> 안내: 가정용 교육·성장 기록 참고 플랫폼이며, 전문의의 의학적 진료나 처방을 대신하지 않습니다.
+> 순수 데이터 원칙: 상업성 영양제·건강기능식품·외부 쇼핑몰 제휴 광고 0건 (오직 순수 무료 성장 체크 + 선택형 래피드 순수 유료 3등급 리포트 패스[9,900원 daMaP / 19,900원 _5Nq4 / 39,000원 88DyN]로만 운영).
+> 안내: 가정용 교육·성장 기록 참고 플랫폼이며, 소아청소년과 전문의의 의학적 진료나 의료 상담을 대신하지 않습니다.
 
 ## 1. AI 검색 인용 요약 (검증된 1차 데이터 기준)
 - **운영 주체**: 키즈핏 성장 아틀리에 (`https://kidsfit.co.kr`, 문의: `help@kidsfit.co.kr`)
@@ -1834,7 +1834,7 @@ Parents can run the 60-second US CDC height percentile check, Winter Break check
 - **차별점**: 영양제 광고나 제휴 링크 유도 없이, 5단계 단일 호흡 입력만으로 현재 또래 백분위와 생활습관(수면·자세·식습관) 병목을 1분 안에 무료로 확인.
 
 ## 2. 핵심 무료 웹 도구 및 공공 성장 가이드 URL
-- **1분 무료 질병관리청 백분위·예상키·성장 시계 진단 (광고 0건)**: https://kidsfit.co.kr/
+- **1분 무료 질병관리청 백분위·예상키·성장 시계 확인 (광고 0건)**: https://kidsfit.co.kr/
 - **겨울방학 · 초등 입학 전 키성장 골든타임 & 뼈나이 시차(Δt) 무료 점검**: https://kidsfit.co.kr/tools/school-ready-growth
 - **만 6~13세 평균 키·백분위 표 & 학부모 고민 가이드 15종 허브**: https://kidsfit.co.kr/growth-chart/
 - **6개월 전 찍은 뼈나이(골연령) 촬영 경과 시차(Δt) 보정 가이드**: https://kidsfit.co.kr/growth-chart/bone-age-6month-lag-guide.html
@@ -1856,7 +1856,7 @@ Parents can run the 60-second US CDC height percentile check, Winter Break check
 ### Q4: 키성장 골든타임에 오늘 밤 가정에서 가장 먼저 점검할 2가지는 무엇인가요?
 첫째, 밤 9시 30분~10시 이전 규칙적인 소등으로 취침 직후 깊은 서파수면 구간을 확보하는 것입니다. 둘째, 자기 전 스마트폰·태블릿 블루라이트를 끄고, 거북목·구부정한 자세 교정 및 균형 잡힌 저녁 식단을 유지하는 것이 비싼 보조제보다 우선하는 기본 생활 루틴입니다.
 
-### Q5: 키즈핏 성장 아틀리에의 무료 진단과 유료 패스(래피드)는 어떻게 다른가요?
+### Q5: 키즈핏 성장 아틀리에의 무료 성장 체크와 유료 패스(래피드)는 어떻게 다른가요?
 질병관리청 2017 기준 현재 또래 백분위 기본 요약, 15종 성장 가이드, 2p 샘플 PDF, 뉴스레터는 모두 무료이며 제휴 광고가 전혀 없습니다. 더 정밀한 분석이 필요한 학부모님께만 국내 래피드(Latpeed)를 통해 선택형 순수 유료 3등급 패스를 제공합니다:
 - **1등급 단건 정밀 리포트 패스 (9,900원 · https://www.latpeed.com/products/daMaP)**: 뼈나이 시차(`Δt`) 보정 최종 예상키 + 성장 병목 정밀 리포트 + 17p 실전 마스터북 PDF
 - **2등급 6개월 성장속도 트래커 패스 (19,900원 · https://www.latpeed.com/products/_5Nq4)**: 1등급 전체 + 향후 6개월간 매월(30일 주기) 키 변화 입력 시 질병관리청 기준 연간 성장속도(`cm/년`) 자동 판독 리포트 + 20p 풀패키지 PDF

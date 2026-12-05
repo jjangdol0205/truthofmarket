@@ -292,40 +292,49 @@ def normalize_korean_tts_text(text: str) -> str:
     s = re.sub(r"\s+", " ", s).strip()
     return s.strip(", ")
 
-# 1. AI Clichés (KO / EN / JA) — Fail-Closed Regex Patterns
+# 1. AI Clichés (KO / EN / JA) — Fail-Closed Regex Patterns (Directive #57 Zero-AI v2 Parity)
 AI_CLICHE_REGEXES: Tuple[Tuple[str, str], ...] = (
-    # Korean
-    ("ko_about_to_explore", r"에\s*대해\s*알아보겠습니다|알아보겠습니다"),
+    # Korean (Directive #35 + #57 Zero-AI Editorial Book Gate v2)
+    ("ko_about_to_explore", r"에\s*대해\s*알아보겠습니다|알아보겠습니다|살펴보겠습니다"),
     ("ko_in_conclusion", r"결론적으로"),
     ("ko_very_important", r"매우\s*중요합니다"),
-    ("ko_key_points_are", r"핵심은\s*다음과\s*같습니다"),
+    ("ko_key_points_are", r"핵심은\s*다음과\s*같습니다|하는\s*것이\s*핵심입니다"),
     ("ko_stiff_honorific", r"하십니다"),
-    ("ko_summary_cliche", r"총정리|란\s*무엇인가"),
-    # English
-    ("en_fast_paced_world", r"in\s+today['’]?s\s+fast[- ]paced\s+world"),
+    ("ko_summary_cliche", r"총정리|란\s*무엇인가|달성!"),
+    ("ko_protocol", r"프로토콜"),
+    ("ko_5commandments", r"5계명"),
+    ("ko_formula_jargon", r"배합\s*공식"),
+    ("ko_cliche_diff", r"실질적\s*차이를\s*만들어냅니다"),
+    ("ko_cliche_perfect", r"완벽히\s*활용하실\s*수"),
+    ("ko_adj_hype", r"체계적인|혁신적인|압도적인|극대화하|치트키"),
+    # English (Directive #35 + #57 Zero-AI Editorial Book Gate v2)
+    ("en_fast_paced_world", r"(?:in\s+today['’]?s\s+)?fast[- ]paced\b"),
     ("en_delve", r"\bdelve(?:s|d|ing)?\b"),
     ("en_nuanced", r"\bnuanced\b"),
     ("en_unlock", r"\bunlock(?:ing|ed|s)?\b"),
-    ("en_game_changer", r"\bgame[- ]changer\b"),
+    ("en_game_changer", r"\bgame[\s-]changer\b"),
     ("en_tapestry", r"\btapestry\b"),
     ("en_embark", r"\bembark(?:s|ed|ing)?\b"),
     ("en_navigating", r"\bnavigating\b"),
     ("en_crucial", r"\bcrucial\b"),
     ("en_comprehensive_guide", r"\bcomprehensive\s+guide\b"),
-    # Japanese
+    ("en_hype_v2", r"\b(?:supercharge|skyrocket|revolutionary|unleash|effortlessly|seamlessly)\b"),
+    # Japanese (Directive #35 + #57 Zero-AI Editorial Book Gate v2)
     ("ja_very_important", r"することが非常に重要です"),
-    ("ja_in_conclusion", r"結論として"),
+    ("ja_in_conclusion", r"結論として|まとめると"),
     ("ja_how_was_it", r"いかがでしたでしょうか"),
-    ("ja_thorough_explain", r"徹底解説"),
+    ("ja_thorough_explain", r"徹底解説|完全攻略"),
+    ("ja_adj_hype", r"革新的|圧倒的"),
     ("ja_us_stock_quant", r"米国株クオンツ|クオンツ"),
 )
 
-# 1b. AI Slop Structural Tells (Standing Directive #35 — Context Hub & Binary Eval)
+# 1b. AI Slop Structural Tells (Standing Directive #35 + #57 Arrow-Chain Ban)
 AI_SLOP_STRUCTURE_REGEXES: Tuple[Tuple[str, str, int], ...] = (
     ("ko_not_just_but", r"(?:단지|단순히|단순한)\s+[^.!?\n]{1,45}?(?:이|가|을|를|은|는|만)?\s*아니라", 0),
     ("en_not_just_but", r"\b(?:not\s+just|more\s+than\s+just)\s+[^.!?\n]{1,45}?,?\s+but\b", re.IGNORECASE),
     ("ja_not_just_but", r"単なる[^。！？\n]{1,35}?ではなく", 0),
     ("ko_mechanical_triad", r"첫째[\s,:].{1,250}둘째[\s,:].{1,250}셋째[\s,:]", re.DOTALL),
+    ("arrow_chain", r"➔|→[^\n]{1,40}→", 0),
 )
 
 # 1c. P1-1 Textbook-Definition Opening Sentence Ban (Fail-Closed Regex Auto-Gate)
@@ -889,18 +898,19 @@ DIV_BANNED_REGEXES: Dict[str, Tuple[Tuple[str, str], ...]] = {
         ("affiliates", r"\b(iherb|amazon)\b"),
     ),
     "GBA": (
-        ("jp_trade_timing", r"買い時|売り時|おすすめ銘柄|買いシグナル|売りシグナル|売買タイミング"),
+        ("jp_trade_timing", r"買い時|売り時|おすすめ銘柄|買いシグナル|売りシグナル|売買タイミング|最適配分"),
         ("jp_telegram", r"t\.me|telegram"),
         ("jp_legacy_assets", r"オルカン|1489|\bVYM\b|\bSOXL\b|\bTQQQ\b"),
         ("one_to_one", r"\b1:1\b|1対1|１対１"),
-        ("jp_efficacy_guarantee", r"元本保証|確実にもうかる|必ず儲かる"),
+        ("jp_efficacy_guarantee", r"元本保証|確実にもうかる|必ず儲かる|絶対に儲かる"),
     ),
     "HERO": (
         ("real_singers", r"황영웅|임영웅|나훈아|영탁|이찬원|김호중|장민호|정동원|박서진"),
         ("paid_pg_on_hero", r"whop\.com|buy\.polar\.sh|latpeed\.com|골드\s*VIP"),
     ),
     "KFK": (
-        ("kfk_legacy_banned", r"두뇌발달|K-DST|하브루타|숨은\s*키\s*\+?\s*7cm|진단/처방"),
+        ("kfk_legacy_banned", r"두뇌발달|K-DST|하브루타|숨은\s*키\s*\+?\s*7cm"),
+        ("kfk_medical_forbidden", r"진단|처방|치료"),
         ("kfk_1to1", r"\b1:1\b|1대1"),
         ("kfk_efficacy_guarantee", r"키\s*성장\s*보장|100%\s*성장|무조건\s*크는|효능\s*보장"),
         ("kfk_sales_hype", r"최저가|할인율|특가|폭탄세일"),
@@ -949,13 +959,16 @@ def check_ai_slop_gate(
     text: str,
     max_em_dashes: int = 2,
     is_html: Optional[bool] = None,
+    max_exclamations: int = 3,
 ) -> Tuple[bool, List[str]]:
     """
-    Fail-Closed AI Slop Gate (Standing Directive #35, aligned with verify_binary_eval_gate.py --slop):
+    Fail-Closed AI Slop Gate (Standing Directive #35 + #57 Zero-AI Editorial Book Gate v2):
       - Em-dash (`—`) count > `max_em_dashes` (default 2) -> FAIL
+      - Exclamation marks (`!` + `！`) count > `max_exclamations` (default 3) -> FAIL
+      - Arrow chains (`➔` or `→...→`) -> FAIL
       - Pretentious contrast (`단지/단순히/단순한 ... 아니라`, `not just ... but`, `単なる...ではなく`) -> FAIL
       - Mechanical Korean 3-part triad (`첫째... 둘째... 셋째...`) -> FAIL
-      - KO / EN / JA AI buzzwords & clichés (`delve`, `nuanced`, `unlock`, `game-changer`, `tapestry`, `embark`, etc.) -> FAIL
+      - KO / EN / JA AI buzzwords & clichés (`verify_ebook_zero_ai_gate.py` v2 parity) -> FAIL
     """
     plain = _strip_html_for_slop_check(text, is_html=is_html)
     errors: List[str] = []
@@ -965,6 +978,10 @@ def check_ai_slop_gate(
     em_count = plain.count("—")
     if em_count > max_em_dashes:
         errors.append(f"ai_slop:em_dash_overuse({em_count}>{max_em_dashes})")
+
+    exclam_count = plain.count("!") + plain.count("！")
+    if exclam_count > max_exclamations:
+        errors.append(f"ai_slop:exclamation_overuse({exclam_count}>{max_exclamations})")
 
     for code, pat, flags in AI_SLOP_STRUCTURE_REGEXES:
         if re.search(pat, plain, flags=flags):
@@ -1027,9 +1044,10 @@ def _scrub_plain_slop_phrases(segment: str, lang: str, applied: List[str]) -> st
 
     s = re.sub(r"単なる([^。！？\n]{1,35}?)ではなく(?:、)?", _ja_contrast, s)
 
-    # 2. English AI buzzwords & clichés
+    # 2. English AI buzzwords & clichés (Directive #35 + #57 v2)
     en_word_swaps: Tuple[Tuple[str, str, str], ...] = (
         ("en_fast_paced_world", r"\bin\s+today['’]?s\s+fast[- ]paced\s+world\b", "today"),
+        ("en_fast_paced", r"\bfast[- ]paced\b", "busy"),
         ("en_delve_into", r"\bdelve(?:s|d|ing)?\s+into\b", "examine"),
         ("en_delve", r"\bdelve(?:s|d|ing)?\b", "look closely"),
         ("en_nuanced", r"\bnuanced\b", "detailed"),
@@ -1037,13 +1055,19 @@ def _scrub_plain_slop_phrases(segment: str, lang: str, applied: List[str]) -> st
         ("en_unlock_ed", r"\bunlocked\b", "opened"),
         ("en_unlock_s", r"\bunlocks\b", "opens"),
         ("en_unlock", r"\bunlock\b", "open"),
-        ("en_game_changer", r"\bgame[- ]changer\b", "turning point"),
+        ("en_game_changer", r"\bgame[\s-]changer\b", "turning point"),
         ("en_tapestry", r"\btapestry\b", "blend"),
         ("en_embark_on", r"\bembark(?:s|ed|ing)?\s+(?:on|upon)\b", "start"),
         ("en_embark", r"\bembark(?:s|ed|ing)?\b", "begin"),
         ("en_navigating", r"\bnavigating\b", "handling"),
         ("en_crucial", r"\bcrucial\b", "essential"),
         ("en_comprehensive_guide", r"\bcomprehensive\s+guide\b", "practical guide"),
+        ("en_supercharge", r"\bsupercharge\b", "strengthen"),
+        ("en_skyrocket", r"\bskyrocket\b", "rise sharply"),
+        ("en_revolutionary", r"\brevolutionary\b", "new"),
+        ("en_unleash", r"\bunleash\b", "use"),
+        ("en_effortlessly", r"\beffortlessly\b", "smoothly"),
+        ("en_seamlessly", r"\bseamlessly\b", "cleanly"),
     )
     for tag, pat, repl in en_word_swaps:
         def _en_repl(m: re.Match[str], _tag: str = tag, _repl: str = repl) -> str:
@@ -1051,19 +1075,30 @@ def _scrub_plain_slop_phrases(segment: str, lang: str, applied: List[str]) -> st
             return _preserve_case_replace(m.group(0), _repl)
         s = re.sub(pat, _en_repl, s, flags=re.IGNORECASE)
 
-    # 3. Korean & Japanese AI clichés
+    # 3. Korean & Japanese AI clichés (Directive #35 + #57 v2)
     cjk_swaps: Tuple[Tuple[str, str, str], ...] = (
         ("ko_about_to_explore", r"에\s*대해\s*알아보겠습니다", "을 차분히 살펴봅니다"),
-        ("ko_explore", r"알아보겠습니다", "살펴봅니다"),
+        ("ko_explore", r"알아보겠습니다|살펴보겠습니다", "살펴봅니다"),
         ("ko_in_conclusion", r"결론적으로\s*,?\s*", "정리하면 "),
-        ("ko_very_important", r"매우\s*중요합니다", "핵심 기준입니다"),
+        ("ko_very_important", r"매우\s*중요합니다", "중요한 기준입니다"),
         ("ko_key_points_are", r"핵심은\s*다음과\s*같습니다", "핵심 기준은 이렇습니다"),
+        ("ko_cliche_core", r"하는\s*것이\s*핵심입니다", "하는 편이 안전합니다"),
+        ("ko_cliche_diff", r"실질적\s*차이를\s*만들어냅니다", "눈에 띄는 차이를 만듭니다"),
+        ("ko_cliche_perfect", r"완벽히\s*활용하실\s*수", "바로 쓰실 수"),
+        ("ko_protocol", r"프로토콜", "점검 순서"),
+        ("ko_5commandments", r"5계명", "5가지 습관"),
+        ("ko_formula_jargon", r"배합\s*공식", "균형 식단"),
+        ("ko_adj_hype", r"체계적인|혁신적인|압도적인", "실용적인"),
+        ("ko_maximize", r"극대화하", "높이"),
+        ("ko_cheatkey", r"치트키", "핵심 방법"),
         ("ko_summary_cliche", r"총정리", "핵심 정리"),
         ("ko_what_is", r"란\s*무엇인가", "의 핵심 기준"),
         ("ja_how_was_it", r"いかがでしたでしょうか[。？?]?", "お役に立てば幸いです。"),
-        ("ja_thorough_explain", r"徹底解説", "実務整理"),
-        ("ja_in_conclusion", r"結論として[、,]?", "要点を整理すると、"),
+        ("ja_thorough_explain", r"徹底解説|完全攻略", "実務整理"),
+        ("ja_in_conclusion", r"結論として[、,]?|まとめると[、,]?", "要点を整理すると、"),
+        ("ja_adj_hype", r"革新的|圧倒的", "実用的な"),
         ("ja_very_important", r"することが非常に重要です", "することが大切です"),
+        ("arrow_heavy", r"➔", "→"),
     )
     for tag, pat, repl in cjk_swaps:
         if re.search(pat, s):
@@ -1678,7 +1713,7 @@ def build_clean_social_comment(
     else:  # KFK
         sample_go = build_clean_go_link("KFK", "yt_sample")
         lead = (
-            f"상업성 광고 없는 1분 무료 질병관리청 예상키·뼈나이 시차 진단: {go_url}\n"
+            f"상업성 광고 없는 1분 무료 질병관리청 예상키·뼈나이 시차 확인: {go_url}\n"
             f"결제 전 미리 보는 2페이지 무료 샘플 PDF: {sample_go}\n"
             f"16:9 전체 가이드: {guide_url}\n\n"
             f"{q}"

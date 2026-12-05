@@ -125,7 +125,7 @@ DIV_SENDER_META: Dict[str, Dict[str, str]] = {
         "disclaimer_kind": "non_medical",
         "disclaimer_text": (
             "[필수 면책·비의료 고지] 본 메일은 대한민국 질병관리청(KDCA 2017) 공식 성장도표와 공개 소아성장 기준에 "
-            "기반한 가정용 교육·기록 참고 정보입니다. 의사의 의학적 진료나 처방을 대신하지 않으며, 상업성 영양제·쇼핑몰 제휴 광고를 포함하지 않습니다."
+            "기반한 가정용 교육·기록 참고 정보입니다. 의사의 의학적 진료나 소아청소년과 전문 상담을 대신하지 않으며, 상업성 영양제·쇼핑몰 제휴 광고를 포함하지 않습니다."
         ),
         "unsub_label": "1클릭 수신거부 (Unsubscribe)",
     },
@@ -494,7 +494,7 @@ CALCULATOR_TAG_SEQUENCES: Dict[str, Dict[str, List[Dict[str, Any]]]] = {
                 "step": 1, "delay_days": 0,
                 "subject": "6개월 전 병원 뼈나이 결과, 오늘 시차(Δt) 보정 요약 확인",
                 "body": (
-                    "{nickname}님, 키즈핏 성장 아틀리에(kidsfit.co.kr) 1분 무료 진단을 이용해 주셔서 감사합니다.\n\n"
+                    "{nickname}님, 키즈핏 성장 아틀리에(kidsfit.co.kr) 1분 무료 예상키 확인을 이용해 주셔서 감사합니다.\n\n"
                     "병원에서 6개월~1년 전 찍은 뼈나이 숫자를 경과 시차(Δt) 보정 없이 그대로 쓰면 예상키와 남은 성장 기간 해석이 크게 흔들립니다.\n"
                     "상업성 영양제 광고 없이 정리한 질병관리청 2017 기준 2페이지 무료 샘플 PDF를 먼저 확인해 보세요.\n\n"
                     "2페이지 무료 샘플 PDF 열기: https://kidsfit.co.kr/go/yt-sample"
@@ -533,7 +533,7 @@ CALCULATOR_TAG_SEQUENCES: Dict[str, Dict[str, List[Dict[str, Any]]]] = {
                 "step": 1, "delay_days": 0,
                 "subject": "밤 9시 반 불 끄기 & 입 벌린 잠 체크 — 오늘 밤 바로 바꾸는 수면 루틴",
                 "body": (
-                    "{nickname}님, 1분 무료 진단에서 수면·호흡 병목을 선택하셨습니다.\n"
+                    "{nickname}님, 1분 무료 성장 체크에서 수면·호흡 병목을 선택하셨습니다.\n"
                     "밤 10시~새벽 2시 서파수면 구간이 깨지거나 입을 벌리고 자면 숙면 회복력이 떨어집니다. 오늘 밤 잠들기 45분 전 스마트폰·태블릿 화면 끄기부터 점검해 보세요.\n\n"
                     "무료 2페이지 수면·진료 체크 샘플 PDF: https://kidsfit.co.kr/go/yt-sample"
                 ),

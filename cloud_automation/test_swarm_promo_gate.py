@@ -127,10 +127,10 @@ def _make_valid_overlay(today: dt.date) -> Dict[str, Any]:
                         "expires_at": exp_date,
                         "hook_type": "loss",
                         "hook_line": "새벽마다 이불 차는 아이, 침실 온도 2도 낮추면 키 3cm 차이",
-                        "slide_script_body": "새벽마다 이불 차고 깨는 아이, 침실 온도 딱 2도만 낮춰도 밤사이 성장 리듬이 달라집니다. 광고 없는 1분 무료 질병관리청 예상키·뼈나이 시차 진단으로 바로 확인해 보세요.",
-                        "cta": "광고 없는 1분 무료 질병관리청 예상키·뼈나이 시차 진단으로 아래 프로필 링크에서 바로 확인해 보세요.",
+                        "slide_script_body": "새벽마다 이불 차고 깨는 아이, 침실 온도 딱 2도만 낮춰도 밤사이 성장 리듬이 달라집니다. 광고 없는 1분 무료 질병관리청 예상키·뼈나이 시차 확인으로 바로 확인해 보세요.",
+                        "cta": "광고 없는 1분 무료 질병관리청 예상키·뼈나이 시차 확인으로 아래 프로필 링크에서 바로 확인해 보세요.",
                         "speech_bubble": "침실 온도 2도 반전 공식",
-                        "pinned_comment_bridge": "광고 없는 1분 무료 질병관리청 예상키·뼈나이 시차 진단, 아래 프로필 링크에서 바로 확인해 보세요.",
+                        "pinned_comment_bridge": "광고 없는 1분 무료 질병관리청 예상키·뼈나이 시차 확인, 아래 프로필 링크에서 바로 확인해 보세요.",
                         "success_metric": "go_clicks >= 6 over 7d",
                         "rollback_trigger": "48h views < 50% median after 2 runs",
                     }

@@ -413,9 +413,9 @@ SAVEABLE_3LINE_CARD_SPECS: Dict[str, Dict[str, Any]] = {
         "rows": [
             ("높은 책상·베개·밤 9시 형광등", "척추 압박·깊은 잠 단절", "warn"),
             ("6개월 전 뼈나이 그대로 계산", "예상키 최대 ±4cm 오차", "mid"),
-            ("침실 20도·책상 3cm↓·1분 진단", "초등 표준 연 5~6cm 점검", "win"),
+            ("침실 20도·책상 3cm↓·1분 체크", "초등 표준 연 5~6cm 점검", "win"),
         ],
-        "footer": "kidsfit.co.kr  ·  광고 0건 무료 진단",
+        "footer": "kidsfit.co.kr  ·  광고 0건 무료 확인",
     },
     "HERO": {
         "lang": "ko",

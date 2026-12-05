@@ -352,7 +352,7 @@ DIV_CONFIGS: Dict[str, Dict[str, Any]] = {
         "ig_handle": "@kids_fit1",
         "lang": "ko",
         "forbidden_domains": ["truthofmarket.com", "kisfitglobal.com", "getbreakai.com", "paradise-hero.com", "coupang.com", "cshop.naver.com"],
-        "open_loop_cta": "1분 무료 질병관리청 예상키·뼈나이 시차 진단 (이메일 없이 즉시 확인 · 광고 0건):",
+        "open_loop_cta": "1분 무료 질병관리청 예상키·뼈나이 시차 확인 (이메일 없이 즉시 확인 · 광고 0건):",
         # HQ Directive #45 Surgery C: 14 completely distinct everyday-reversal topics (ZERO lips/heel/siblings!)
         "topics": [
             ("kfk_rev_desk_elbow_angle", "초등학생 책상 높이 3cm만 낮춰도 척추 펴지며 키 크는 자세가 달라집니다"),
@@ -2026,7 +2026,7 @@ _COVER_SAFE_FALLBACK_HOOK: Dict[str, str] = {
     "KFG": "60-Second US CDC Pace Check",
     "GBA": "新NISA 25年バランス統計",
     "HERO": "백운호 무료 트로트 라디오",
-    "KFK": "1분 무료 질병관리청 성장 진단",
+    "KFK": "1분 무료 질병관리청 예상키 확인",
 }
 
 
@@ -2072,7 +2072,7 @@ def _pick_cover_metric_badge(
         pool = [
             "연 5~6cm 질병관리청 기준",
             "연 4cm 미만 점검 신호",
-            "뼈나이 시차 보정 진단",
+            "뼈나이 시차 보정 확인",
             "1분 무료 성장 시계",
             "초등 골든타임 체크",
         ]
@@ -2795,7 +2795,7 @@ IG_REELS_SAVE_BIO_NUDGE: Dict[str, str] = {
     "KFG": "Save for your next pediatric visit & tap @kisfitglobal profile link for the free 60-second US CDC check.",
     "GBA": "見直し用に保存し、@getbreakai プロフィール欄のリンクから無料60秒・新NISA診断をお試しください。",
     "HERO": "저장해 두시고 @paradise_hero1 상단 프로필 링크에서 자식·친구에게 보낼 큰글씨 카톡 안부카드를 무료로 받아보세요.",
-    "KFK": "오늘 저녁 체크용으로 저장하고 @kids_fit1 상단 프로필 링크에서 광고 없는 1분 무료 예상키 진단을 확인해 보세요.",
+    "KFK": "오늘 저녁 체크용으로 저장하고 @kids_fit1 상단 프로필 링크에서 광고 없는 1분 무료 예상키를 확인해 보세요.",
 }
 
 
@@ -3420,7 +3420,7 @@ def main() -> int:
             "KFG": "Free 60-Second US CDC Height Percentile Check",
             "GBA": "無料60秒・50代からの新NISA25年統計＆老後防衛チェック",
             "HERO": HERO_CUT4_KAKAO_CARD_FULL,
-            "KFK": "광고 없는 1분 무료 질병관리청 예상키·뼈나이 시차 진단",
+            "KFK": "광고 없는 1분 무료 질병관리청 예상키·뼈나이 시차 확인",
         }
         guide_url_div = (FLAGSHIP_16X9_GUIDE_BY_DIV.get(div) or {}).get("url", "")
         guide_line = (

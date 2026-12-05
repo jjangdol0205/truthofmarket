@@ -83,7 +83,7 @@ def test_ig_reels_save_bio_nudge_localized_and_hard_gate_clean() -> None:
         "KFG": ("Don't Just Average Parent Height", "US CDC height velocity check.", "Before 9:30 PM?", "https://kisfitglobal.com/go/ig"),
         "GBA": ("新NISAの安全資金を過去25年データで確認", "SMH×XLVと個人向け国債の比較。", "預金派ですか国債派ですか？", "https://getbreakai.com/go/ig"),
         "HERO": ("백운호 어머니의 봄날 무료 라디오 무대", "화·금 저녁 6시 사연 방송 안내.", "봄날과 가을 중 어느 계절이 그리우신가요?", "https://paradise-hero.com/go/ig"),
-        "KFK": ("초등 3~5학년 벽 뒤꿈치 10초 자세 확인", "질병관리청 기준 무료 예상키 진단.", "보통 9시 반 전에 자나요?", "https://kidsfit.co.kr/go/ig"),
+        "KFK": ("초등 3~5학년 벽 뒤꿈치 10초 자세 확인", "질병관리청 기준 무료 예상키 확인.", "보통 9시 반 전에 자나요?", "https://kidsfit.co.kr/go/ig"),
     }
     expected_handle = {
         "TOM": "@truthofmarket",

@@ -87,7 +87,7 @@ CAROUSEL_BIP_NOTE: Dict[str, str] = {
     "KFG": "Behind KISFIT Studio: We kept this 100% ad-free with zero supplement sponsors so parents get calm US CDC math for up to 4 siblings.",
     "GBA": "制作ノート：50〜70代の方が暴落の夜も安心して眠れるよう、毎日無料の日本語「米国半導体・恐怖と強欲指数」を公開しています。",
     "HERO": "🎤 [내가 키운 가수 · 백운호 신곡 투표] 마음을 노래하는 AI 가상 트로트 가수 백운호의 다음 노래 주제를 댓글로 골라주세요!",
-    "KFK": "키즈핏 연구실 노트: 상업성 상품 광고 없이 질병관리청 공식 성장도표와 뼈나이 시차(Δt)만으로 1분 무료 진단을 만들었어요.",
+    "KFK": "키즈핏 연구실 노트: 상업성 상품 광고 없이 질병관리청 공식 성장도표와 뼈나이 시차(Δt)만으로 1분 무료 예상키 확인 도구를 만들었어요.",
 }
 
 CAROUSEL_OUT_DIR = ROOT / "data" / "carousel_renders"
@@ -102,7 +102,7 @@ DIV_SLIDE5_BIO_CTA: Dict[str, str] = {
     "KFG": KFG_FIXED_SLIDE5_CTA,
     "GBA": "暴落時の見直し用に保存 · プロフィール欄リンクから無料1分診断",
     "HERO": "저장해 두시고 프로필 링크에서 백운호 무료 라디오·아침꽃카드 열기",
-    "KFK": "소아과·저녁 체크용 저장 · 상단 프로필 링크에서 1분 무료 예상키 진단",
+    "KFK": "소아과·저녁 체크용 저장 · 상단 프로필 링크에서 1분 무료 예상키 확인",
 }
 
 DIV_SLIDE5_SUBLINE_FMT: Dict[str, str] = {
@@ -118,7 +118,7 @@ DIV_CAPTION_SAVE_BIO_FMT: Dict[str, str] = {
     "KFG": "Save for your next pediatric visit & tap @kisfitglobal profile link → {go_ig}",
     "GBA": "見直し用に保存し、@getbreakai プロフィール欄のリンクから無料確認 → {go_ig}",
     "HERO": "저장해 두시고 @paradise_hero1 상단 프로필 링크를 눌러 무료 라디오·꽃카드를 열어보세요 → {go_ig}",
-    "KFK": "저녁 체크용으로 저장하고 @kids_fit1 상단 프로필 링크에서 1분 무료 진단을 확인해 보세요 → {go_ig}",
+    "KFK": "저녁 체크용으로 저장하고 @kids_fit1 상단 프로필 링크에서 1분 무료 예상키를 확인해 보세요 → {go_ig}",
 }
 
 PALETTES: Dict[str, Dict[str, Tuple[int, int, int]]] = {

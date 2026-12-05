@@ -68,7 +68,7 @@ def test_p0_1_ig_caption_line1_hook_3item_checklist_final_profile_cta_and_carous
         "KFG": ("Why trusting a 1-year-old wrist X-ray note skews your child's predicted height", "US CDC velocity check.", "Before 9:30 PM?"),
         "GBA": ("【警告】新NISAの暴落局面で一番損をする50代の共通点とは？", "過去25年の公開統計データ比較。", "預金派ですか、国債派ですか？"),
         "HERO": ("어머니 주름진 손 떠오르는 밤, 백운호 〈어머니의 봄날〉 한 소절 위로", "매주 금요일 저녁 6시 백운호 사연 라디오.", "어느 계절이 가장 그리우세요?"),
-        "KFK": ("초등 아이 잠들기 전 스마트폰 20분이 밤 성장호르몬을 깎는 이유", "질병관리청 2017 기준 1분 무료 예상키 진단.", "9시 반 전에 잠드나요?"),
+        "KFK": ("초등 아이 잠들기 전 스마트폰 20분이 밤 성장호르몬을 깎는 이유", "질병관리청 2017 기준 1분 무료 예상키 확인.", "9시 반 전에 잠드나요?"),
     }
     for div, (title, body, q) in samples.items():
         cap = phg.build_ig_caption_with_line1_cta(div, title, body, q, phg.build_clean_go_link(div, "ig"))
