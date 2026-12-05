@@ -1,6 +1,6 @@
 {
   "schema_version": "flow-vault-manifest-v1",
-  "updated_at_kst": "2026-12-05 05:52:07 KST",
+  "updated_at_kst": "2026-12-05 17:57:58 KST",
   "r2_bucket": "dreamcompany-flow-vault",
   "starting_credits": 18385,
   "remaining_credits": 0,
@@ -3519,9 +3519,9 @@
       "r2_bucket": "dreamcompany-flow-vault",
       "r2_key": "flow_vault/div_4/HERO_Q27.mp4",
       "r2_synced": true,
-      "used_count": 1,
+      "used_count": 2,
       "downloaded_at_kst": "2026-11-23 23:52:34 KST",
-      "last_used_kst": "2026-11-24 04:31:08 KST"
+      "last_used_kst": "2026-12-05 17:58:02 KST"
     },
     {
       "clip_id": "HERO_Q28",
