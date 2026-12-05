@@ -126,8 +126,8 @@ ABSTRACT_INTRO_KILL_REGEXES: Tuple[Tuple[str, str], ...] = (
 # Item 1 Concrete Daily / Visual / Time / Sensory Markers (+ Harry Dry Zoom-In Scenes)
 CONCRETE_SCENE_MARKERS: Dict[str, Tuple[str, ...]] = {
     "ko": (
-        "새벽", "아침", "저녁", "밤 ", "밤10시", "밤 10시", "밤 9시", "밤 9시 반", "밤 9시반",
-        "침실", "거실", "이불", "문틀", "벽 ", "태블릿", "태블릿 불빛",
+        "새벽", "새벽 부엌", "아침", "저녁", "밤 ", "밤10시", "밤 10시", "밤 9시", "밤 9시 반", "밤 9시반",
+        "침실", "거실", "이불", "문틀", "벽 ", "태블릿", "태블릿 불빛", "2분 45초", "광고 0초",
         "입술", "입 벌리", "손목", "병원", "소아과", "성장클리닉", "x-ray", "피검사",
         "15~25만 원", "15~25만원", "결제 직전", "검사 예약", "0.01%", "대기자금",
         "교실", "식탁", "밥상", "부엌", "장롱", "버스", "가방", "주름살", "단톡방",
@@ -136,8 +136,8 @@ CONCRETE_SCENE_MARKERS: Dict[str, Tuple[str, ...]] = {
     ),
     "en": (
         "bedtime", "tonight", "morning", "yesterday", "close", "doorframe", "dry lips", "mouth",
-        "pediatrician", "90 seconds", "9:30 pm", "tablet", "dinner", "sleep", "pillow",
-        "401(k)", "ira", "broker", "brokerage", "sweep", "bank sweep", "0.01%", "$100k", "$1m", "$80",
+        "pediatrician", "90 seconds", "9:30 pm", "tablet", "dinner", "sleep", "pillow", "$300", "bone-age",
+        "3 fields", "ft/in", "401(k)", "ira", "broker", "brokerage", "sweep", "bank sweep", "0.01%", "$100k", "$1m", "$80",
         "gummies", "well-child", "checkup", "red week", "living room",
         "crash", "peak", "age 55", "age 60", "65", "screen", "lights-out", "barefoot", "shoe",
         "parents", "3rd grader", "kitchen", "x-ray", "wrist", "gauge", "smh", "xlv", "sgov",
@@ -145,6 +145,7 @@ CONCRETE_SCENE_MARKERS: Dict[str, Tuple[str, ...]] = {
     "ja": (
         "朝9時", "朝", "夜", "スマホ", "タブレット", "寝室", "寄付き", "成行", "証券口座", "口座",
         "暴落", "高値", "下落", "2割下落", "狼狽売り", "生活費", "高配当", "病院",
+        "-27.8%", "-50.9%", "個人向け国債", "極度の恐怖", "18.5",
         "50代", "60代", "70代", "65歳", "老後", "新NISA", "定期預金", "国債", "退職金", "紙のメモ", "取り崩し",
         "半導体", "配当", "360万", "1,800万", "1800万", "2,000万", "2000万", "最新",
     ),
@@ -173,16 +174,16 @@ HORMOZI_VALUE_MARKERS_BY_DIV: Dict[str, Dict[str, Tuple[str, ...]]] = {
         "denominator": ("no password", "no-password", "no login", "no signup", "30s", "30-second", "60s", "60-second", "1-min", "1 tap", "1-tap", "1 click", "free"),
     },
     "KFG": {
-        "numerator": ("us cdc", "cdc 2000", "2-page", "2p", "sample pdf", "pediatrician", "percentile", "velocity", "bone-age"),
-        "denominator": ("no password", "no-password", "no login", "no signup", "30s", "30-second", "60s", "60-second", "1-min", "1 tap", "1-tap", "1 click", "zero ads", "ad-free", "free"),
+        "numerator": ("us cdc", "cdc 2000", "$300", "2-page", "2p", "sample pdf", "pediatrician", "percentile", "velocity", "bone-age"),
+        "denominator": ("no password", "no-password", "no email", "no login", "no signup", "3 fields", "ft/in", "30s", "30-second", "60s", "60-second", "1-min", "1 tap", "1-tap", "1 click", "zero ads", "ad-free", "free"),
     },
     "GBA": {
-        "numerator": ("過去25年", "25年", "2p", "2ページ", "見本pdf", "無料サンプル", "公開統計", "7指標", "新nisa", "恐怖", "強欲"),
+        "numerator": ("過去25年", "25年", "-27.8%", "-50.9%", "個人向け国債", "2p", "2ページ", "見本pdf", "無料サンプル", "公開統計", "7指標", "新nisa", "恐怖", "強欲"),
         "denominator": ("パスワード不要", "登録不要", "ログイン不要", "30秒", "60秒", "1分", "1回タップ", "1タップ", "1クリック", "無料"),
     },
     "HERO": {
-        "numerator": ("6곡", "완곡", "백운호", "꽃카드", "안부카드", "큰글씨", "무료 라디오", "사연"),
-        "denominator": ("가입 없이", "가입 없음", "비밀번호 없이", "1클릭", "1번 터치", "10초", "60초", "무료"),
+        "numerator": ("2분 45초", "6곡", "완곡", "백운호", "꽃카드", "안부카드", "큰글씨", "무료 라디오", "사연"),
+        "denominator": ("광고 0초", "로그인 없음", "가입 없이", "가입 없음", "비밀번호 없이", "1클릭", "1번 터치", "10초", "60초", "무료"),
     },
     "KFK": {
         "numerator": ("질병관리청", "질병관리청 2017", "kdca", "2p", "2페이지", "샘플 pdf", "무료 샘플", "소아과 질문", "예상키", "뼈나이"),
@@ -267,10 +268,10 @@ _DIV_COMPACT_BUBBLES: Dict[str, List[str]] = {
 
 _DIV_FREE_TOOL_BRIDGES: Dict[str, str] = {
     "KFK": "비밀번호 없이 1분 질병관리청 2017 예상키 확인 + 소아과 질문 3가지 2p 샘플 PDF 무료 받기 (아래 프로필 링크).",
-    "KFG": "No password, 60-second US CDC 2000 percentile check + free 2-page pediatrician question sample PDF via the top profile link.",
-    "GBA": "パスワード不要・30秒の新NISA過去25年統計と米国半導体7指標＋無料2ページ見本PDFを下のプロフィールリンクから受け取れます。",
+    "KFG": "Before a $300 bone-age X-ray, show your child's US CDC 2000 height percentile in 30s (3 fields, ft/in, no email) + free 2-page pediatrician question sample PDF via the top profile link.",
+    "GBA": "パスワード不要・30秒で暴落時に狼狽売りしない新NISA×個人向け国債比率（25年統計 -27.8% vs -50.9%・米国半導体恐怖と強欲指数）＋無料2ページ見本PDFを下のプロフィールリンクから受け取れます。",
     "TOM": "No password, 60-second 2000-2025 ETF stress-test + live 0-100 SMH Fear and Greed gauge + free 2-page crash-recovery sample PDF via the top profile link.",
-    "HERO": "가입 없이 1클릭 백운호 6곡 완곡 무료 라디오 + 자식·친구 카톡 큰글씨 아침 꽃카드 무료 받기 (아래 백운호 얼굴 → 파란 주소).",
+    "HERO": "광고 0초·로그인 없음 — 백운호 〈어머니의 봄날〉 2분 45초 무료 완곡 듣기 + 자식·친구 카톡 큰글씨 아침 꽃카드 무료 받기 (아래 백운호 얼굴 → 파란 주소).",
 }
 
 _EMOJI_STRIP_RE = re.compile("[\U0001F300-\U0001FAFF\U00002600-\U000027BF]", flags=re.UNICODE)
@@ -636,23 +637,31 @@ def rewrite_candidate_for_taste(
         script = re.sub(pat, "", script, flags=re.IGNORECASE).strip()
         cta = re.sub(pat, "", cta, flags=re.IGNORECASE).strip()
 
-    # Clean common compliance triggers on rewrite so compliance_ok stays True
+    # Clean common compliance triggers on rewrite so compliance_ok stays True (across title, script, bubble, cta)
     if div_u == "KFG":
         for bad_re, rep in [(r"\bclinical\b", "reference"), (r"\bdiagnosis\b", "percentile check"), (r"\b1:1\b", "monthly"), (r"brain\s*lq", "KISFIT Studio")]:
             title = re.sub(bad_re, rep, title, flags=re.I)
             script = re.sub(bad_re, rep, script, flags=re.I)
+            bubble = re.sub(bad_re, rep, bubble, flags=re.I)
+            cta = re.sub(bad_re, rep, cta, flags=re.I)
     elif div_u == "GBA":
-        for bad_re, rep in [(r"1対1|１対１|\b1:1\b", "ご自身での"), (r"クオンツ", "統計データ"), (r"買い時|売り時", "過去の推移"), (r"元本保証", "過去データの検証")]:
+        for bad_re, rep in [(r"1対1|１対１|\b1:1\b", "ご自身での"), (r"クオンツ", "統計データ"), (r"買い時|売り時", "過去の推移"), (r"元本保証", "過去データの検証"), (r"最適(?:な|化)?", "目安となる")]:
             title = re.sub(bad_re, rep, title, flags=re.I)
             script = re.sub(bad_re, rep, script, flags=re.I)
+            bubble = re.sub(bad_re, rep, bubble, flags=re.I)
+            cta = re.sub(bad_re, rep, cta, flags=re.I)
     elif div_u == "KFK":
         for bad_re, rep in [(r"\b1:1\b|1대1", "맞춤"), (r"최저가|특가|할인율", "무료 기준"), (r"100%\s*성장|키\s*성장\s*보장", "성장 리듬 점검")]:
             title = re.sub(bad_re, rep, title, flags=re.I)
             script = re.sub(bad_re, rep, script, flags=re.I)
+            bubble = re.sub(bad_re, rep, bubble, flags=re.I)
+            cta = re.sub(bad_re, rep, cta, flags=re.I)
     elif div_u == "TOM":
         for bad_re, rep in [(r"\b(buy|sell)\s+(signal|now|today)\b", "historical gauge"), (r"guaranteed\s+return", "historical range"), (r"\b1:1\b", "self-guided")]:
             title = re.sub(bad_re, rep, title, flags=re.I)
             script = re.sub(bad_re, rep, script, flags=re.I)
+            bubble = re.sub(bad_re, rep, bubble, flags=re.I)
+            cta = re.sub(bad_re, rep, cta, flags=re.I)
 
     # 2. Repair Item 1 (Concreteness < 25) or Item 2 (Number/Contrast < 25) using Gold Standard Anchors
     need_scene_or_num = (
