@@ -267,7 +267,7 @@ def render_editorial_pin(spec: Dict[str, Any], out_path: pathlib.Path) -> int:
     div = spec["div"]
     is_jp = div == "GBA"
     if div == "KFG":
-        brand_kicker = "KISFIT STUDIO  |  US CDC 2000 GROWTH REFERENCE"
+        brand_kicker = "KISFIT Studio  |  US CDC 2000 Growth Reference"
         domain_footer = "kisfitglobal.com"
         disclaimer = "Educational US CDC growth reference for parents only; not medical advice or diagnosis."
     elif div == "GBA":
@@ -275,7 +275,7 @@ def render_editorial_pin(spec: Dict[str, Any], out_path: pathlib.Path) -> int:
         domain_footer = "getbreakai.com/jp/"
         disclaimer = "本図解は過去の公開ETF統計に基づく教育・情報提供目的の資料であり、個別の投資助言・売買推奨ではありません。"
     else:
-        brand_kicker = "TRUTH OF MARKET  |  2000-2025 HISTORICAL STUDY"
+        brand_kicker = "Truth of Market  |  2000-2025 Historical Study"
         domain_footer = "truthofmarket.com"
         disclaimer = "Independent educational historical ETF statistics only; not personalized investment advice."
 
@@ -303,12 +303,12 @@ def render_editorial_pin(spec: Dict[str, Any], out_path: pathlib.Path) -> int:
     f_cta = f("sans_bold", 26 if is_jp else 28)
     f_disc = f("sans", 16 if is_jp else 17)
 
-    # Top dark emerald brand bar
-    draw_rounded_box(draw, (64, 56, PIN_W - 64, 114), radius=10, fill=FOREST_DEEP)
+    # Top dark emerald editorial masthead strip (Directive #59: crisp print geometry, zero SaaS pills)
+    draw_rounded_box(draw, (64, 56, PIN_W - 64, 114), radius=3, fill=FOREST_DEEP)
     kb = draw.textbbox((0, 0), brand_kicker, font=f_kicker)
     draw.text(((PIN_W - (kb[2] - kb[0])) // 2, 72), brand_kicker, font=f_kicker, fill=(245, 236, 214))
 
-    # 3-Second High-Contrast Numeric Hook Pill (scroll-stopper on small mobile Pinterest thumbnails)
+    # 3-Second High-Contrast Numeric Hook Banner (editorial box, zero bubbly pill)
     stat_hook = extract_3sec_numeric_stat_hook(spec)
     eb = draw.textbbox((0, 0), stat_hook, font=f_tag)
     if (eb[2] - eb[0]) > (PIN_W - 180):
@@ -316,7 +316,7 @@ def render_editorial_pin(spec: Dict[str, Any], out_path: pathlib.Path) -> int:
         eb = draw.textbbox((0, 0), stat_hook, font=f_tag)
     ew = min(PIN_W - 128, (eb[2] - eb[0]) + 48)
     ex0 = (PIN_W - ew) // 2
-    draw_rounded_box(draw, (ex0, 130, ex0 + ew, 182), radius=26, fill=GOLD_CTA_FILL, outline=FOREST_DEEP, width=3)
+    draw_rounded_box(draw, (ex0, 130, ex0 + ew, 182), radius=4, fill=GOLD_CTA_FILL, outline=FOREST_DEEP, width=2)
     draw.text((ex0 + (ew - (eb[2] - eb[0])) // 2, 141), stat_hook, font=f_tag, fill=FOREST_DEEP)
 
     # Main Editorial Serif Headline (auto-fits giant 50/62px down to 44/54px only if >3 lines)
@@ -425,20 +425,20 @@ def render_editorial_pin(spec: Dict[str, Any], out_path: pathlib.Path) -> int:
             draw_rounded_box(
                 draw,
                 (x0, y0, x0 + cw, y0 + ch),
-                radius=14,
+                radius=4,
                 fill=SURFACE_SOFT if is_hi else SURFACE_WHITE,
                 outline=FOREST_MID if is_hi else BORDER_WARM,
                 width=2,
             )
-            tag = cell["tag"] if is_jp else cell["tag"].upper()
+            tag = cell["tag"]
             draw.text((x0 + 22, y0 + 18), tag, font=f_m_tag, fill=GOLD_DARK)
             y_cur = draw_wrapped(draw, x0 + 22, y0 + 48, cell["title"], f_m_t, FOREST_DEEP, cw - 44, line_gap=5)
             draw_wrapped(draw, x0 + 22, y_cur + 6, cell["detail"], f_m_d, INK_BODY, cw - 44, line_gap=5)
 
     elif layout == "gauge":
-        # Top visual diagram card (semi-circular gauge OR timeline/curve) + 3 structured callout rows below
+        # Top visual diagram frame (editorial hairline border) + 3 structured callout rows below
         diag_h = 355
-        draw_rounded_box(draw, (70, panel_top, PIN_W - 70, panel_top + diag_h), radius=16, fill=SURFACE_WHITE, outline=BORDER_WARM, width=2)
+        draw_rounded_box(draw, (70, panel_top, PIN_W - 70, panel_top + diag_h), radius=4, fill=SURFACE_WHITE, outline=BORDER_WARM, width=2)
         g_kind = spec.get("gauge_kind", "semicircle")
         if g_kind == "semicircle":
             cx, cy_arc, rad = PIN_W // 2, panel_top + 265, 195

@@ -2014,9 +2014,9 @@ _COVER_PALETTES: Dict[str, List[Tuple[Tuple[int, int, int], Tuple[int, int, int]
 }
 
 _COVER_BRAND_HEADER: Dict[str, str] = {
-    "TOM": "TRUTH OF MARKET",
-    "KFG": "KISFIT GROWTH STUDIO",
-    "GBA": "GETBREAK AI · 新NISA統計",
+    "TOM": "Truth of Market",
+    "KFG": "KISFIT Growth Studio",
+    "GBA": "GetBreakAI · 新NISA統計",
     "HERO": "백운호 영웅라디오",
     "KFK": "키즈핏 성장 스튜디오",
 }
@@ -2249,22 +2249,22 @@ def render_dynamic_reel_cover_png(
     )
     pill_text_col = (14, 22, 18) if is_dark else (255, 253, 248)
 
-    # Architectural background texture varied per layout_variant so consecutive covers look distinct!
+    # Editorial print cover geometry (Directive #59: zero bubbly SaaS cards, crisp hairline rules)
     if layout_variant == 0:
         for gx in range(90, W, 180):
             draw.line([(gx, 0), (gx, H)], fill=subtle_line, width=2)
-        draw.rounded_rectangle([64, 444, W - 64, 1476], radius=40, fill=card_bg, outline=accent_rgb, width=5)
-        draw.rectangle([104, 488, 228, 498], fill=accent_rgb)
+        draw.rounded_rectangle([64, 444, W - 64, 1476], radius=4, fill=card_bg, outline=accent_rgb, width=3)
+        draw.rectangle([104, 488, 228, 496], fill=accent_rgb)
     elif layout_variant == 1:
         for gy in range(180, H, 160):
             draw.line([(0, gy), (W, gy)], fill=subtle_line, width=2)
-        draw.rounded_rectangle([68, 452, W - 68, 1468], radius=34, fill=card_bg, outline=subtle_line, width=3)
-        draw.rounded_rectangle([68, 452, 102, 1468], radius=16, fill=accent_rgb)
+        draw.rounded_rectangle([68, 452, W - 68, 1468], radius=4, fill=card_bg, outline=subtle_line, width=2)
+        draw.rectangle([68, 452, 90, 1468], fill=accent_rgb)
     else:
-        draw.ellipse([W - 420, 260, W + 140, 820], outline=subtle_line, width=4)
-        draw.ellipse([-140, 1140, 420, 1700], outline=subtle_line, width=4)
-        draw.rounded_rectangle([64, 446, W - 64, 1474], radius=36, fill=card_bg, outline=accent_rgb, width=4)
-        draw.rounded_rectangle([64, 446, W - 64, 650], radius=36, fill=accent_rgb)
+        draw.line([(64, 340), (W - 64, 340)], fill=subtle_line, width=2)
+        draw.line([(64, 1580), (W - 64, 1580)], fill=subtle_line, width=2)
+        draw.rounded_rectangle([64, 446, W - 64, 1474], radius=4, fill=card_bg, outline=accent_rgb, width=3)
+        draw.rectangle([64, 446, W - 64, 650], fill=accent_rgb)
 
     # Top brand header inside 1080x1080 center square (`Y=518..568`)
     f_brand = _pick_lang_font(lang, 30)
@@ -2290,7 +2290,7 @@ def render_dynamic_reel_cover_png(
     pw, ph = mw + pad_x * 2, mh + pad_y * 2
     if layout_variant == 1:
         px, py = 146, 594
-        draw.rounded_rectangle([px, py, px + pw, py + ph], radius=22, fill=accent_rgb)
+        draw.rounded_rectangle([px, py, px + pw, py + ph], radius=4, fill=accent_rgb)
         draw.text((px + pad_x, py + pad_y - mbb[1]), metric_badge, font=f_badge, fill=pill_text_col)
     elif layout_variant == 2:
         px = (W - mw) // 2
@@ -2298,7 +2298,7 @@ def render_dynamic_reel_cover_png(
         draw.text((px, py - mbb[1]), metric_badge, font=f_badge, fill=pill_text_col)
     else:
         px, py = (W - pw) // 2, 598
-        draw.rounded_rectangle([px, py, px + pw, py + ph], radius=24, fill=accent_rgb)
+        draw.rounded_rectangle([px, py, px + pw, py + ph], radius=4, fill=accent_rgb)
         draw.text((px + pad_x, py + pad_y - mbb[1]), metric_badge, font=f_badge, fill=pill_text_col)
 
     # Giant High-Contrast 4-6 Word Hook Headline (`Y=745..1240`, strictly inside 1080x1080 center!)

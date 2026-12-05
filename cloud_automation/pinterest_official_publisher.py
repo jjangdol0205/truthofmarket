@@ -297,9 +297,9 @@ def render_pin_png_1000x1500(spec: Dict[str, Any], out_path: Path) -> Path:
     img = Image.new("RGB", (PIN_WIDTH, PIN_HEIGHT), pal["bg"])
     draw = ImageDraw.Draw(img)
 
-    # Top accent bar & editorial inner card
-    draw.rectangle([0, 0, PIN_WIDTH, 22], fill=pal["accent"])
-    draw.rounded_rectangle([46, 56, PIN_WIDTH - 46, PIN_HEIGHT - 56], radius=30, fill=pal["card"], outline=pal["accent"], width=4)
+    # Top accent bar & crisp editorial inner frame (Directive #59: zero rounded SaaS cards)
+    draw.rectangle([0, 0, PIN_WIDTH, 18], fill=pal["accent"])
+    draw.rounded_rectangle([46, 56, PIN_WIDTH - 46, PIN_HEIGHT - 56], radius=4, fill=pal["card"], outline=pal["accent"], width=2)
 
     f_eye = _load_font(lang, 26, bold=True)
     f_title = _load_font(lang, 50 if div_u == "HERO" else 46, bold=True)
@@ -333,7 +333,7 @@ def render_pin_png_1000x1500(spec: Dict[str, Any], out_path: Path) -> Path:
             break
         b_lines = _wrap_text(draw, f"{idx}. {btxt}", f_bul, PIN_WIDTH - 236)[:3]
         box_h = max(84, len(b_lines) * 38 + 34)
-        draw.rounded_rectangle([88, y, PIN_WIDTH - 88, y + box_h], radius=18, fill=(255, 255, 255), outline=(218, 224, 220), width=2)
+        draw.rounded_rectangle([88, y, PIN_WIDTH - 88, y + box_h], radius=4, fill=(255, 255, 255), outline=(218, 224, 220), width=2)
         draw.rectangle([88, y + 14, 98, y + box_h - 14], fill=pal["accent"])
         by = y + 18
         for bln in b_lines:
@@ -341,9 +341,9 @@ def render_pin_png_1000x1500(spec: Dict[str, Any], out_path: Path) -> Path:
             by += 38
         y += box_h + 22
 
-    # Bottom CTA Button Bar (`/go/pin`)
+    # Bottom Editorial CTA Bar (`/go/pin`)
     cta_y0 = PIN_HEIGHT - 252
-    draw.rounded_rectangle([88, cta_y0, PIN_WIDTH - 88, cta_y0 + 96], radius=24, fill=pal["bg"], outline=pal["accent"], width=3)
+    draw.rounded_rectangle([88, cta_y0, PIN_WIDTH - 88, cta_y0 + 96], radius=4, fill=pal["bg"], outline=pal["accent"], width=2)
     cta_lines = _wrap_text(draw, spec["cta_text"], f_cta, PIN_WIDTH - 220)[:2]
     cy = cta_y0 + (28 if len(cta_lines) == 1 else 14)
     for cln in cta_lines:
