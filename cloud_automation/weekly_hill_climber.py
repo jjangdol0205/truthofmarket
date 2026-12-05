@@ -78,6 +78,7 @@ HYPERFRAMES_PILOT_AB_REGISTRY_CANDS: Tuple[Path, ...] = (
     Path(r"D:\드림컴퍼니\1사업부\data\hyperframes_pilot_ab_registry.json"),
 )
 HYPERFRAMES_PILOT_EVAL_DAYS = 7.0
+HYPERFRAMES_PERMANENTLY_BANNED_20261201 = True  # VVIP 2026-12-01 YT mass-purge RED LIST lock
 
 # ==============================================================================
 # Core Constants & Anti-Goodhart / Diversity Quotas (HQ Directive #45 ACTIVE!)
@@ -927,7 +928,10 @@ def evaluate_hyperframes_pilot_7d_ab(
                 base_wins += 1
             compared_metrics.append("go_yt_web_ctr")
 
-        if not matured_7d:
+        if HYPERFRAMES_PERMANENTLY_BANNED_20261201:
+            # 2026-12-01 YouTube HyperFrames mass-purge: NEVER recommend scaling HyperFrames templates!
+            verdict = "BLOCKED_HYPERFRAMES_20261201_YT_PURGE"
+        elif not matured_7d:
             verdict = "MATURING_WAIT_7D"
         elif pilot_wins > base_wins:
             verdict = "PILOT_WIN_EXPAND_STAGE2"

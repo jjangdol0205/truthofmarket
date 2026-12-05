@@ -438,6 +438,7 @@ PROMO_HISTORY_PATH = ROOT / "data" / "promo_history.json"
 META_OAUTH_COOLDOWN_SEC = 12 * 3600
 META_SAME_ACCOUNT_GAP_SEC = 8 * 3600
 META_CROSS_ACCOUNT_GAP_SEC = 45 * 60
+META_MAX_IG_POSTS_PER_DIV_PER_DAY = 2  # Meta 4-Rule #3: Hard <= 2 posts/day across Reels + Carousels
 
 
 def _load_promo_history(history_path: Path = PROMO_HISTORY_PATH) -> Dict[str, Any]:
@@ -491,6 +492,20 @@ def _check_meta_rule3_and_rule4_guards(
         ots = float(raw_ts or 0)
         if ots and (t_now - ots) < META_CROSS_ACCOUNT_GAP_SEC:
             return False, f"meta_45m_cross_account_gap_guard(other={other_div},elapsed={int((t_now - ots) / 60)}m)"
+
+    # Meta Rule #3: Combined Reels + Carousels <= 2 posts per KST calendar day per account
+    today_kst = now_kst_dt.strftime("%Y-%m-%d")
+    same_day_ig = 0
+    for rec in hist.get("uploads") or []:
+        if not isinstance(rec, dict):
+            continue
+        if str(rec.get("div") or "").upper() != div_u:
+            continue
+        rec_date = str(rec.get("date") or rec.get("date_kst") or "")[:10]
+        if rec_date == today_kst and bool(rec.get("ig_ok") or rec.get("ig_id") or rec.get("ig_media_id")):
+            same_day_ig += 1
+    if same_day_ig >= META_MAX_IG_POSTS_PER_DIV_PER_DAY:
+        return False, f"meta_daily_2post_cap_reached(div={div_u},today={today_kst},count={same_day_ig})"
 
     return True, "ok"
 

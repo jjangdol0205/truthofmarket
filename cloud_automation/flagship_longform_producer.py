@@ -48,6 +48,7 @@ if sys.platform == "win32":
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from outbound_allowlist import assert_allowed_yt_channel  # noqa: E402
 from promo_hard_gate import (  # noqa: E402
+    assert_ascii_media_filename,
     build_clean_go_link,
     build_clean_social_comment,
     check_promo_hard_gate,
@@ -414,8 +415,26 @@ def record_real_pdf_scroll_16x9(div: str, pdf_path: Path, out_mp4: Path, target_
     return out_mp4
 
 
+# VVIP 2026 P0: YPP 8-Min+ (480s+) Original Longform Anchor Spec (Shorts = /go/yt funnel hook; Longform 8m+ = YPP anchor)
+YPP_LONGFORM_MIN_SEC = 480
+THUMB_PROOF_METRIC_BY_DIV: Dict[str, Tuple[str, str, str]] = {
+    "TOM": ("-27.8%", "vs -50.9% S&P", "2000-2025 Study"),
+    "KFG": ("30 SEC", "US CDC 2000", "Zero Ads · Free"),
+    "GBA": ("-27.8%", "vs -50.9%", "25年公開統計"),
+    "KFK": ("1분 무료", "질병관리청 2017", "뼈나이 시차 보정"),
+}
+
+
 def render_editorial_thumbnail_1280x720(div: str, out_png: Path) -> Path:
-    """Renders a crisp, zero-AI-face 1280x720 editorial thumbnail for the flagship 16:9 Long-Form video."""
+    """
+    Renders a High-CTR 3-Principle 1280x720 editorial thumbnail (VVIP 2026 P0):
+      1. Rule of Thirds (삼분할 구도): Left 2/3 (x=0..828) copy + negative space, Right 1/3 (x=852..1226) visual proof card.
+      2. Copy Negative Space: Generous breathing margins around 2-line headline + 1-line proof subtitle.
+      3. Mobile High-Contrast (WCAG >= 7:1): Crisp dark-on-cream or light-on-forest/navy palette, 100% ASCII filename.
+    """
+    ok_ascii, ascii_reason = assert_ascii_media_filename(str(out_png))
+    if not ok_ascii:
+        raise ValueError(f"Thumbnail filename must be 100% ASCII (VVIP P0): {ascii_reason}")
     spec = FLAGSHIP_SPECS[div]
     lang = spec["lang"]
     W, H = 1280, 720
@@ -423,28 +442,59 @@ def render_editorial_thumbnail_1280x720(div: str, out_png: Path) -> Path:
     draw = ImageDraw.Draw(img)
     acc = spec["thumb_accent"]
     ink = spec["thumb_ink"]
+    is_dark_bg = sum(spec["thumb_bg"]) < 360
 
-    # Crisp editorial frame & accent pillar
-    draw.rectangle([0, 0, 22, H], fill=acc)
-    draw.rounded_rectangle([54, 48, W - 54, H - 48], radius=24, outline=acc, width=3)
+    # 1. Left brand pillar + generous negative-space canvas (Rule of Thirds: 2/3 copy | 1/3 high-contrast visual proof)
+    draw.rectangle([0, 0, 20, H], fill=acc)
+    draw.rounded_rectangle([42, 38, W - 42, H - 38], radius=24, outline=acc, width=3)
 
-    f_eye = _pick_font(lang, 28)
-    f_h1 = _pick_font(lang, 68 if lang == "en" else 64)
-    f_sub = _pick_font(lang, 32 if lang == "en" else 30)
-    f_go = _pick_font("en", 30)
+    f_eye = _pick_font(lang, 24)
+    f_h1 = _pick_font(lang, 58 if lang == "en" else 54)
+    f_sub = _pick_font(lang, 26 if lang == "en" else 24)
+    f_go = _pick_font("en", 24)
 
-    draw.text((96, 98), spec["thumb_eyebrow"], font=f_eye, fill=acc)
-    draw.text((96, 185), spec["thumb_line1"], font=f_h1, fill=ink)
-    draw.text((96, 278), spec["thumb_line2"], font=f_h1, fill=acc)
-    draw.rectangle([96, 386, 280, 394], fill=acc)
-    draw.text((96, 424), spec["thumb_sub"], font=f_sub, fill=ink)
+    # Left 2/3 Copy Zone (x=82..810) with clear negative space
+    draw.text((82, 86), spec["thumb_eyebrow"], font=f_eye, fill=acc)
+    draw.text((82, 168), spec["thumb_line1"], font=f_h1, fill=ink)
+    draw.text((82, 248), spec["thumb_line2"], font=f_h1, fill=acc)
+    draw.rectangle([82, 344, 248, 352], fill=acc)
+    draw.text((82, 384), spec["thumb_sub"][:46], font=f_sub, fill=ink)
 
-    go_txt = f"FREE DEMO  ·  {build_clean_go_link(div, 'yt').replace('https://', '')}"
+    go_txt = f"FREE CHECK  ·  {build_clean_go_link(div, 'yt').replace('https://', '')}"
     bb = draw.textbbox((0, 0), go_txt, font=f_go)
-    bw, bh = bb[2] - bb[0] + 48, bb[3] - bb[1] + 24
-    draw.rounded_rectangle([96, 540, 96 + bw, 540 + bh], radius=14, fill=acc)
+    bw, bh = bb[2] - bb[0] + 44, bb[3] - bb[1] + 22
+    draw.rounded_rectangle([82, 536, 82 + bw, 536 + bh], radius=14, fill=acc)
     pill_fg = (15, 23, 42) if sum(acc) > 420 else (255, 255, 255)
-    draw.text((120, 552 - bb[1]), go_txt, font=f_go, fill=pill_fg)
+    draw.text((104, 546 - bb[1]), go_txt, font=f_go, fill=pill_fg)
+
+    # Right 1/3 High-Contrast Visual Proof Focal Anchor (x=862..1208 — mobile legibility magnet)
+    card_fill = (255, 255, 255) if not is_dark_bg else (22, 46, 38)
+    card_ink = (15, 44, 34) if not is_dark_bg else (250, 247, 242)
+    big_val, sub_val, foot_val = THUMB_PROOF_METRIC_BY_DIV.get(div, ("8+ MIN", "LIVE DEMO", "ORIGINAL"))
+    draw.rounded_rectangle([862, 108, 1208, 608], radius=22, fill=card_fill, outline=acc, width=4)
+    draw.rounded_rectangle([862, 108, 1208, 176], radius=22, fill=acc)
+    draw.rectangle([862, 152, 1208, 176], fill=acc)
+    f_card_top = _pick_font(lang, 22)
+    f_big = _pick_font(lang, 68 if len(big_val) <= 6 else 56)
+    f_mid = _pick_font(lang, 28)
+    f_foot = _pick_font(lang, 22)
+
+    top_lbl = "DATA PROOF" if lang == "en" else ("公開統計" if lang == "ja" else "공식 기준")
+    tb = draw.textbbox((0, 0), top_lbl, font=f_card_top)
+    draw.text((1035 - (tb[2] - tb[0]) // 2, 130), top_lbl, font=f_card_top, fill=pill_fg)
+
+    vb = draw.textbbox((0, 0), big_val, font=f_big)
+    draw.text((1035 - (vb[2] - vb[0]) // 2, 238), big_val, font=f_big, fill=acc if is_dark_bg else card_ink)
+
+    sb = draw.textbbox((0, 0), sub_val, font=f_mid)
+    draw.text((1035 - (sb[2] - sb[0]) // 2, 348), sub_val, font=f_mid, fill=card_ink)
+
+    # Miniature contrast bar comparison inside focal anchor (mobile-readable visual cue)
+    draw.rounded_rectangle([902, 424, 1168, 452], radius=8, fill=acc)
+    draw.rounded_rectangle([902, 468, 1042, 496], radius=8, fill=(148, 163, 184))
+
+    fb = draw.textbbox((0, 0), foot_val, font=f_foot)
+    draw.text((1035 - (fb[2] - fb[0]) // 2, 540), foot_val, font=f_foot, fill=card_ink)
 
     out_png.parent.mkdir(parents=True, exist_ok=True)
     img.save(out_png, format="PNG", optimize=True)

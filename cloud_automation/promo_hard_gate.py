@@ -38,6 +38,9 @@ PINTEREST_FORBIDDEN_KR_DIVS: Tuple[str, ...] = ("HERO", "KFK")
 NAVER_MANUAL_AND_BOT_FROZEN = True
 X_PAID_API_FORBIDDEN = True
 GHA_SLEEP_JITTER_FORBIDDEN = True
+HYPERFRAMES_PERMANENTLY_BANNED = True  # 2026-12-01 YouTube Hyperframes mass-purge (VVIP SSOT RED LIST)
+AUTO_DM_COMMENT_BAIT_FORBIDDEN = True  # Meta 4-Rule Safety + 2026-05 Meta auto-DM purge
+STATIC_SLIDE_REEL_FORBIDDEN = True     # IG 2-Stage: Dynamic 4K/Playwright Reels ONLY (static cards -> Carousel)
 YT_UNSUPPORTED_API_FIELDS = ("relatedVideo", "related_video")
 
 # Clean Short Redirect Endpoints (/go/yt, /go/yt-a, /go/yt-b, /go/yt-fg, /go/yt-fg-a, /go/ig, /go/ig-b)
@@ -832,13 +835,43 @@ def check_youtube_release_3gates(
     return len(errors) == 0, errors
 
 
-# 2. Global + Division Banned Terms (Polar / Whop / Legal / Brand Guardrails)
+# 2. Global + Division Banned Terms (Polar / Whop / Legal / Brand / 2026-12 VVIP RED LIST Guardrails)
 GLOBAL_BANNED_REGEXES: Tuple[Tuple[str, str], ...] = (
     ("lemonsqueezy", r"lemonsqueezy"),
     ("trycloudflare", r"trycloudflare\.com"),
     ("tofu_char", r"□"),
     ("double_nim", r"님님"),
+    ("red_list_hyperframes", r"\bhyperframes\b"),
+    ("red_list_heygen", r"\bheygen\b"),
+    ("red_list_chrome_autoblog", r"ㅇㄹㅋ|크롬\s*자동\s*발행"),
+    (
+        "meta_auto_dm_comment_bait",
+        r"(?:comment\s+[\"'“”]?[a-z0-9가-힣]{1,20}[\"'“”]?\s+(?:below\s+)?(?:and|to)\s+(?:we'?ll|i'?ll)\s+dm|"
+        r"댓글[로에]?\s*[\"'“”]?[가-힣a-z0-9]{1,12}[\"'“”]?\s*(?:남기면|달면|쓰면)\s*(?:dm|디엠|링크)|"
+        r"(?:dm|디엠)으로\s*(?:링크|자료)\s*보내드|"
+        r"コメント.{0,12}(?:DM|リンク)(?:を)?送)",
+    ),
 )
+
+
+def assert_ascii_media_filename(path_or_url: str) -> Tuple[bool, str]:
+    """
+    VVIP 2026 P0 Guardrail: Enforce 100% ASCII filenames on all thumbnails, OG images,
+    pins, and carousel assets (prevents Korean/CJK broken-image '엑박' on FB/IG/Threads/OG).
+    """
+    raw = str(path_or_url or "").strip()
+    if not raw:
+        return False, "empty_media_path"
+    parsed = urllib.parse.urlparse(raw)
+    tail = (parsed.path if parsed.scheme in ("http", "https") else raw).replace("\\", "/").rstrip("/")
+    fname = tail.rsplit("/", 1)[-1]
+    if not fname:
+        return False, "missing_filename"
+    if not fname.isascii():
+        return False, f"non_ascii_media_filename:{fname}"
+    if re.search(r"[^A-Za-z0-9._\-]", fname):
+        return False, f"unsafe_media_filename_chars:{fname}"
+    return True, fname
 
 DIV_BANNED_REGEXES: Dict[str, Tuple[Tuple[str, str], ...]] = {
     "TOM": (
