@@ -56,12 +56,15 @@ from ab_evolution_engine import (  # noqa: E402
     CENTRAL_API_BASE,
     DIVISIONS,
     SNAPSHOT_PATH,
+    VANITY_CTR_SHADOW_UNLOCK_DATE,
     _build_history_lookup,
     _load_runtime_env,
     collect_d1_funnel_events,
     collect_d1_go_clicks,
     collect_instagram_14d,
     collect_youtube_14d,
+    compute_vanity_ctr_penalty,
+    is_vanity_ctr_demotion_unlocked,
     load_matrix,
 )
 from promo_hard_gate import check_promo_hard_gate  # noqa: E402
@@ -533,8 +536,12 @@ def run_weekly_hill_climb(
         n_ctr = _minmax_norm(raw_ctr)
 
         scored: List[Dict[str, Any]] = []
+        vanity_demotion_active = is_vanity_ctr_demotion_unlocked(now_kst.date())
         for idx, it in enumerate(matured):
-            comp = round(0.40 * n_views[idx] + 0.25 * n_eng[idx] + 0.35 * n_ctr[idx], 4)
+            vanity = compute_vanity_ctr_penalty(it)
+            base_comp = 0.40 * n_views[idx] + 0.25 * n_eng[idx] + 0.35 * n_ctr[idx]
+            # Directive #56 Safety Pin #2: Slash composite score for Vanity CTR (high views/CTR, 0 /go/, 0 signups)
+            comp = round(base_comp * float(vanity["multiplier"]), 4)
             tk = _extract_topic_key(div, str(it.get("title") or ""), str(it.get("hook_type") or "proof"))
             scored.append({
                 "content_id": str(it.get("content_id") or ""),
@@ -552,6 +559,9 @@ def run_weekly_hill_climb(
                 "norm_engagement_rate": round(n_eng[idx], 4),
                 "norm_web_ctr": round(n_ctr[idx], 4),
                 "composite_score": comp,
+                "vanity_ctr_flagged": bool(vanity["is_vanity_ctr"]),
+                "vanity_ctr_multiplier": float(vanity["multiplier"]),
+                "vanity_ctr_reason": str(vanity["reason"]),
             })
 
         # Sort by Anti-Goodhart composite_score descending (tie-break by real views)
@@ -603,10 +613,20 @@ def run_weekly_hill_climb(
             prev_consec = int(prev_rec.get("consecutive_bottom_weeks") or 0)
             v_ratio = (float(item["views"]) / channel_median_views) if channel_median_views > 0 else 1.0
 
-            is_2x_winner = (channel_median_views > 0 and item["views"] >= channel_median_views * MEDIAN_WINNER_RATIO)
+            is_vanity = bool(item.get("vanity_ctr_flagged"))
+            is_2x_winner = (channel_median_views > 0 and item["views"] >= channel_median_views * MEDIAN_WINNER_RATIO) and not (is_vanity and vanity_demotion_active)
             is_below_0_5x = (channel_median_views >= 2.0 and item["views"] < channel_median_views * MEDIAN_CULL_RATIO)
 
-            if tk in winner_keys or is_2x_winner:
+            if is_vanity and vanity_demotion_active:
+                # Directive #56 Safety Pin #2 (Unlocked >= 2026-12-09): Demote high-view/CTR zero-/go/ vanity topics!
+                w_val = round(min(DEMOTED_WEIGHT, float(item.get("vanity_ctr_multiplier") or 0.30)), 2)
+                status = "demoted"
+                tier = "vanity_ctr_zero_go_demoted"
+                consec_bot = prev_consec + 1
+                variations = []
+                if hook_weights.get(item["hook_type"], 1.0) <= 1.0:
+                    hook_weights[item["hook_type"]] = min(hook_weights.get(item["hook_type"], 1.0), w_val)
+            elif tk in winner_keys or is_2x_winner:
                 w_val = WINNER_WEIGHT
                 status = "active"
                 tier = "winner_2x_plus" if is_2x_winner else "top_20_winner"

@@ -442,6 +442,110 @@ def export_seasonal_calendar_json(out_path: Path) -> Path:
     return out_path
 
 
+# ==============================================================================
+# 6. Standing Directive #56 — 4사업부(HERO · @김쌤의영웅라디오) Senior Survival
+#    (YouTube Inauthentic Content Defense) & Naver Shopping Connect Product Gate
+# ==============================================================================
+HERO_INAUTHENTIC_MIN_COMMENTARY_SEGS = 2
+HERO_INAUTHENTIC_MIN_COMMENTARY_CHARS = 180
+HERO_INAUTHENTIC_MIN_UNIQUE_SCENES = 4
+HERO_INAUTHENTIC_MAX_PORTRAIT_RATIO = 0.20
+
+HERO_SHOPPING_MIN_PRICE_KRW = 30_000
+HERO_SHOPPING_MAX_PRICE_KRW = 100_000
+HERO_SHOPPING_MIN_RATING = 4.7
+HERO_SHOPPING_MIN_REVIEWS = 100
+HERO_OFF_TOPIC_BLOCK_RE = re.compile(r"(키\s*성장|성장판|동물원|골드\s*vip|황영웅|임영웅|나훈아|lemonsqueezy)", re.I)
+
+
+def validate_hero_youtube_inauthentic_defense(
+    script_data: Dict[str, Any],
+    upload_payload: Dict[str, Any],
+) -> Tuple[bool, List[str]]:
+    """
+    YouTube Inauthentic / Repetitive Content Policy Defense Gate for Div 4 (HERO @김쌤의영웅라디오):
+      1. Requires original host commentary (`original_commentary_segments` >= 2, total >= 180 chars).
+      2. Requires viewer story reading & empathy commentary (`viewer_stories` >= 1).
+      3. Requires explicit `containsSyntheticMedia == True` in upload payload `status` (or top-level).
+      4. Enforces non-repetitive visual variety (`unique_visual_scenes >= 4`, `front_portrait_ratio <= 0.20`).
+      5. Enforces `promo_hard_gate("HERO", ...)` (zero real singers, zero paid PG links).
+    """
+    errs: List[str] = []
+    commentary_segs = [str(x).strip() for x in (script_data.get("original_commentary_segments") or []) if str(x).strip()]
+    stories = [str(x).strip() for x in (script_data.get("viewer_stories") or []) if str(x).strip()]
+    total_commentary_chars = sum(len(s) for s in commentary_segs)
+
+    if len(commentary_segs) < HERO_INAUTHENTIC_MIN_COMMENTARY_SEGS:
+        errs.append(f"inauthentic_risk_commentary_segments_lt_{HERO_INAUTHENTIC_MIN_COMMENTARY_SEGS}:{len(commentary_segs)}")
+    if total_commentary_chars < HERO_INAUTHENTIC_MIN_COMMENTARY_CHARS:
+        errs.append(f"inauthentic_risk_commentary_chars_lt_{HERO_INAUTHENTIC_MIN_COMMENTARY_CHARS}:{total_commentary_chars}")
+    if len(stories) < 1:
+        errs.append("inauthentic_risk_missing_viewer_story_commentary")
+
+    unique_scenes = int(script_data.get("unique_visual_scenes") or 0)
+    portrait_ratio = float(script_data.get("front_portrait_ratio") or 0.0)
+    if unique_scenes < HERO_INAUTHENTIC_MIN_UNIQUE_SCENES:
+        errs.append(f"inauthentic_risk_static_loop_scenes_lt_{HERO_INAUTHENTIC_MIN_UNIQUE_SCENES}:{unique_scenes}")
+    if portrait_ratio > HERO_INAUTHENTIC_MAX_PORTRAIT_RATIO + 1e-6:
+        errs.append(f"inauthentic_risk_front_portrait_ratio_gt_20pct:{portrait_ratio:.2f}")
+
+    st = upload_payload.get("status") if isinstance(upload_payload.get("status"), dict) else {}
+    syn_flag = bool(st.get("containsSyntheticMedia") or upload_payload.get("containsSyntheticMedia"))
+    if not syn_flag:
+        errs.append("missing_youtube_containsSyntheticMedia_true")
+
+    text_blob = "\n".join(commentary_segs + stories + [str(upload_payload.get("title") or ""), str(upload_payload.get("description") or "")])
+    ok_hg, hg_errs = check_promo_hard_gate("HERO", text_blob, surface="youtube_desc")
+    if not ok_hg:
+        errs.extend(hg_errs)
+
+    return len(errs) == 0, errs
+
+
+def validate_hero_naver_shopping_connect_item(
+    div: str,
+    product: Dict[str, Any],
+    disclosure_text: str,
+) -> Tuple[bool, List[str]]:
+    """
+    Div 4 (HERO) Exclusive Naver Shopping Connect High-Conversion Product Gate (Directive #56):
+      - Strictly HERO ONLY (div == 'HERO'; KFK 5사업부 제휴 0건 immediately blocked!).
+      - Price band: 30,000 ~ 100,000 KRW (고전환 객단가 3~10만 원).
+      - Rating >= 4.7, Reviews >= 100.
+      - Mandatory FTC disclosure (`네이버 쇼핑 커넥트` + `수수료`/`대가성`).
+      - Zero cover/sliding banner (`is_cover_or_sliding_banner == False`) & zero off-topic/real-singer contamination.
+    """
+    errs: List[str] = []
+    div_u = str(div or "").upper().strip()
+    if div_u != "HERO":
+        return False, [f"affiliate_strictly_hero_only_blocked_on_{div_u}"]
+
+    price = int(product.get("price_krw") or 0)
+    rating = float(product.get("rating") or 0.0)
+    reviews = int(product.get("review_count") or 0)
+    title = str(product.get("title") or "").strip()
+    is_cover_banner = bool(product.get("is_cover_or_sliding_banner", False))
+
+    if not title:
+        errs.append("missing_product_title")
+    if price < HERO_SHOPPING_MIN_PRICE_KRW or price > HERO_SHOPPING_MAX_PRICE_KRW:
+        errs.append(f"price_outside_30k_100k_band:{price}")
+    if rating < HERO_SHOPPING_MIN_RATING:
+        errs.append(f"rating_below_4_7:{rating:.2f}")
+    if reviews < HERO_SHOPPING_MIN_REVIEWS:
+        errs.append(f"reviews_below_100:{reviews}")
+    if is_cover_banner:
+        errs.append("forbidden_cover_or_sliding_banner")
+    if HERO_OFF_TOPIC_BLOCK_RE.search(f"{title} {product.get('category', '')}"):
+        errs.append("off_topic_or_prohibited_product_term")
+
+    disc = str(disclosure_text or "")
+    if ("쇼핑 커넥트" not in disc and "쇼핑커넥트" not in disc) or ("수수료" not in disc and "대가" not in disc):
+        errs.append("missing_ftc_naver_shopping_connect_disclosure")
+
+    return len(errs) == 0, errs
+
+
 if __name__ == "__main__":
     active = get_active_seasonal_triggers()
     print(f"VVIP_2026_PROMO_GUARDRAILS OK | events={len(SEASONAL_EVENT_CALENDAR_2026_2027)} | active_triggers_now={len(active)} | red_list={len(RED_LIST_PERMANENTLY_BANNED)} | hold={len(HOLD_PENDING_CHAIRMAN_APPROVAL)}")
