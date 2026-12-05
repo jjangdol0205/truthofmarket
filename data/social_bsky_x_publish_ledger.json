@@ -254,8 +254,22 @@
       "link": "https://truthofmarket.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-06T06:28:05.949536+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-06",
+      "topic_id": "KFG_DEC_WINTER_VELOCITY",
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n3xbzgtjqt26",
+      "reply_uri": "",
+      "link": "https://kisfitglobal.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-06T06:51:30.430357+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-06 06:28:05 KST"
+  "updated_at_kst": "2026-12-06 06:51:30 KST"
 }
