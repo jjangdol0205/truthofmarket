@@ -90,8 +90,8 @@ X_MEDIA_UPLOAD_V1_URL = "https://upload.twitter.com/1.1/media/upload.json"
 X_MEDIA_UPLOAD_V2_URL = "https://api.x.com/2/media/upload"
 HQ_OAUTH_VAULT_URL = "https://api.truthofmarket.com/api/admin/oauth-tokens"
 
-# Daily Caps: Bluesky 2/div/day (1 card + 1 reply), X 1/div/day ($0.015 no-link!)
-MAX_BSKY_POSTS_PER_DIV_PER_DAY = 2
+# Daily Caps: Standing Directive #52 (P1-4): Bluesky 3/div/day (2x Card winner: morning + midday, 1x Reply A/B), X 1/div/day ($0.015 no-link!)
+MAX_BSKY_POSTS_PER_DIV_PER_DAY = 3
 MAX_X_POSTS_PER_DIV_PER_DAY = 1
 MAX_POSTS_PER_DIV_PER_PLATFORM_PER_DAY = 1  # backward-compatible constant for X
 COOLDOWN_HOURS_ON_429_403 = 24
@@ -654,8 +654,8 @@ def build_social_post_spec(
     track_l = str(bsky_track or "card").lower().strip()
     if plat_l not in ("bsky", "x"):
         raise ValueError(f"Unsupported platform '{platform}' (allowed: bsky, x)")
-    if plat_l == "bsky" and track_l not in ("card", "reply"):
-        raise ValueError(f"Unsupported bsky_track '{bsky_track}' (allowed: card, reply)")
+    if plat_l == "bsky" and track_l not in ("card", "card_midday", "reply"):
+        raise ValueError(f"Unsupported bsky_track '{bsky_track}' (allowed: card, card_midday, reply)")
     if div_u not in ALLOWED_GLOBAL_SOCIAL_DIVS:
         raise ValueError(
             f"Division '{div_u}' excluded from Bluesky/X per 2026-11-29 Intent SSOT (allowed: {ALLOWED_GLOBAL_SOCIAL_DIVS})"
@@ -666,7 +666,9 @@ def build_social_post_spec(
     deep = DIVISION_DEEP_DATA[div_u]
     lang = wcfg["lang"]
 
-    seed_eff = int(week_seed) + (1 if (plat_l == "bsky" and track_l == "reply") else 0)
+    is_card_track = (plat_l == "bsky" and track_l in ("card", "card_midday"))
+    seed_offset = 2 if (plat_l == "bsky" and track_l == "card_midday") else (1 if (plat_l == "bsky" and track_l == "reply") else 0)
+    seed_eff = int(week_seed) + seed_offset
     if is_december_seasonal_window(today) and DECEMBER_SEASONAL_TOPICS.get(div_u):
         pool = DECEMBER_SEASONAL_TOPICS[div_u]
         item = pool[seed_eff % len(pool)]
@@ -704,8 +706,8 @@ def build_social_post_spec(
     )
 
     if plat_l == "bsky":
-        go_slug = "bsky-card" if track_l == "card" else "bsky-reply"
-        go_link = DIV_SOCIAL_GO_LINKS[div_u]["bsky_card" if track_l == "card" else "bsky_reply"]
+        go_slug = "bsky-card" if is_card_track else "bsky-reply"
+        go_link = DIV_SOCIAL_GO_LINKS[div_u]["bsky_card" if is_card_track else "bsky_reply"]
         single_tag = _pick_single_bsky_tag(div_u, seed_eff)
 
         # HQ Directive #46 (P0-3): Append 1-line binary-choice engagement question prompt (`pick_rotating_comment_question`)
@@ -891,7 +893,7 @@ def publish_bluesky_post(
                 "$type": "app.bsky.embed.external",
                 "external": {"uri": spec["link"], "title": spec["embed_title"], "description": spec["embed_description"]},
             }
-            if track_l == "card"
+            if track_l in ("card", "card_midday")
             else {
                 "main_embed": {"$type": "app.bsky.embed.images", "alt": spec["embed_title"]},
                 "self_reply_embed": {
@@ -943,7 +945,7 @@ def publish_bluesky_post(
             return {"ok": False, "error": "bsky_upload_blob_failed", "division": div_u, "platform": "bsky", "bsky_track": track_l}
 
         created_iso = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
-        if track_l == "card":
+        if track_l in ("card", "card_midday"):
             main_embed: Dict[str, Any] = {
                 "$type": "app.bsky.embed.external",
                 "external": {
@@ -1364,18 +1366,28 @@ def run_global_3div_social_batch(
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Dream Company Bluesky (2x/day Card vs Reply A/B) & X ($0.015 No-Link Shield) Publisher"
+        description="Dream Company Bluesky (3x/day: 2x Card Winner + 1x Reply A/B) & X ($0.015 No-Link Shield) Publisher"
     )
     parser.add_argument("--dry-run", action="store_true", help="Validate specs, PNG cards, UTF-8 tag facets & OAuth without network calls")
     parser.add_argument("--date", type=str, default="", help="Override YYYY-MM-DD date")
     parser.add_argument("--divs", type=str, default="TOM,KFG,GBA", help="Comma-separated divisions (TOM,KFG,GBA)")
     parser.add_argument("--platform", choices=["all", "bsky", "x"], default="all")
-    parser.add_argument("--bsky-track", choices=["card", "reply", "both"], default="card", help="Bluesky A/B track (morning=card, evening=reply)")
+    parser.add_argument(
+        "--bsky-track",
+        choices=["card", "card_midday", "reply", "both", "all"],
+        default="card",
+        help="Bluesky track (morning=card, lunch=card_midday, evening=reply, both=card+reply, all=3x/day)",
+    )
     args = parser.parse_args()
 
     divs = tuple(d.strip().upper() for d in args.divs.split(",") if d.strip())
     plats = ("bsky", "x") if args.platform == "all" else (args.platform,)
-    tracks = ("card", "reply") if args.bsky_track == "both" else (args.bsky_track,)
+    if args.bsky_track == "all":
+        tracks = ("card", "card_midday", "reply")
+    elif args.bsky_track == "both":
+        tracks = ("card", "reply")
+    else:
+        tracks = (args.bsky_track,)
     res = run_global_3div_social_batch(
         date_str=args.date, divs=divs, platforms=plats, bsky_tracks=tracks, dry_run=args.dry_run
     )
