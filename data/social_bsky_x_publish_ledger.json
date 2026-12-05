@@ -268,8 +268,22 @@
       "link": "https://kisfitglobal.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-06T06:51:30.430357+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "card_midday",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#EconSky",
+      "date": "2026-12-06",
+      "topic_id": "TOM_DEC_RMD_SGOV",
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n3xheu4bxp25",
+      "reply_uri": "",
+      "link": "https://truthofmarket.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-06T08:27:22.148164+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-06 06:51:30 KST"
+  "updated_at_kst": "2026-12-06 08:27:22 KST"
 }
