@@ -1782,6 +1782,108 @@ def compose_flow_character_short(
     return out_mp4, round(total_dur, 2), srt_text, render_meta
 
 
+# ==============================================================================
+# Standing Directive #56 — Flow Vault Fixed Space Sheet Registry (Lighting · Stage · Backdrop)
+# Locks spatial/lighting/lens/prop continuity alongside Character Sheets across all 5 divs!
+# ==============================================================================
+FLOW_SPACE_SHEET_REGISTRY: Dict[str, Dict[str, Any]] = {
+    "TOM": {
+        "space_id": "SPACE_TOM_PRIVATE_WEALTH_STUDY_V1",
+        "location_architecture": "Quiet sunlit walnut private-wealth library study overlooking autumn maple trees through tall mullioned windows",
+        "lighting_kelvin_rig": "3800K warm golden morning window key light from camera-left + soft 3200K brass desk lamp fill, zero harsh overhead fluorescents",
+        "stage_backdrop_props": "Solid oak desk, brass desk clock, matte cream paper notebook, ceramic coffee mug, blurred bookshelves (zero legible text/tickers on screen)",
+        "camera_lens_framing": "50mm prime lens, f/2.8 shallow depth of field, calm tripod-locked eye-level medium shot with 1.03x-1.06x micro push-in",
+        "color_palette_hex": ("#0F2C22", "#FAF7F2", "#C5A059", "#3B2F2F"),
+        "forbidden_space_artifacts": ("warped_hands", "garbled_text", "neon_trading_screens", "photorealistic_ai_elderly", "flickering_candles"),
+    },
+    "KFG": {
+        "space_id": "SPACE_KFG_CREAM_LINEN_HALLWAY_STUDIO_V1",
+        "location_architecture": "Bright warm cream-linen Scandinavian family hallway and kitchen nook with subtle wooden height-mark doorframe",
+        "lighting_kelvin_rig": "4200K soft diffused morning daylight through sheer linen curtains, gentle bounce fill, zero clinical hospital glare",
+        "stage_backdrop_props": "Light oak height wall notch, warm linen cushions, ceramic breakfast bowl, wooden desk lamp, soft indoor botanical leaf",
+        "camera_lens_framing": "35mm natural lifestyle lens, f/2.8 soft background bokeh, clean upper 14-28% negative space for safe-zone speech bubble",
+        "color_palette_hex": ("#FAF7F2", "#1B4332", "#E0D9CC", "#C5A059"),
+        "forbidden_space_artifacts": ("hospital_exam_room", "clinical_white_glare", "grotesque_3d", "photorealistic_ai_child", "garbled_text"),
+    },
+    "GBA": {
+        "space_id": "SPACE_GBA_TOKYO_SUNLIT_LIVING_STUDY_V1",
+        "location_architecture": "Serene modern Japanese hinoki-wood and warm plaster living study with soft shoji-filtered morning garden view",
+        "lighting_kelvin_rig": "4000K calm Japanese morning window light from right + warm 3000K indirect wood-cove accent light",
+        "stage_backdrop_props": "Low hinoki tea table, cast-iron teapot, minimalist cream paper ledger, subtle bonsai silhouette (zero stock-ticker wall)",
+        "camera_lens_framing": "50mm cinematic tripod lock, f/2.8 shallow depth of field, slow contemplative horizontal drift",
+        "color_palette_hex": ("#0F2C22", "#FAF7F2", "#C5A059", "#64748B"),
+        "forbidden_space_artifacts": ("warped_hands", "garbled_kanji", "neon_arcade", "photorealistic_ai_elderly", "flickering_charts"),
+    },
+    "HERO": {
+        "space_id": "SPACE_HERO_WARM_VACUUM_TUBE_CONCERT_LOUNGE_V1",
+        "location_architecture": "Nostalgic warm mahogany vacuum-tube radio booth & intimate golden-curtain trot concert stage (Korean 2D watercolor/editorial tone)",
+        "lighting_kelvin_rig": "2900K warm amber spotlight rim + glowing vacuum-tube tungsten practicals + soft emerald velvet ambient wash",
+        "stage_backdrop_props": "Classic silver condenser microphone, glowing amber vacuum-tube amp, subtle camellia blossom motif, warm velvet curtain bokeh",
+        "camera_lens_framing": "85mm portrait/stage lens feel in Korean 2D hand-painted style, slow Ken Burns zoom (<=20% front portrait, >=80% nostalgic watercolor scenes)",
+        "color_palette_hex": ("#133B2E", "#FAF7F0", "#D4AF37", "#7A2E3A"),
+        "forbidden_space_artifacts": ("western_3d", "pixar_clone", "real_celebrity_likeness", "strobe_club_laser", "garbled_hangul"),
+    },
+    "KFK": {
+        "space_id": "SPACE_KFK_WARM_KOREAN_HOME_BEDROOM_DESK_V1",
+        "location_architecture": "Cozy sunlit Korean apartment living room and child study nook with warm cream walls, birch bookcase, and cozy evening bedside lamp",
+        "lighting_kelvin_rig": "3200K warm evening amber bedside lamp (or 4200K crisp morning sunlight for wall-measure scenes), zero harsh blue fluorescent ceiling light",
+        "stage_backdrop_props": "Birch kids desk with 90-90-90 posture chair, clean hallway doorframe height mark, soft cream bedding, warm ceramic mug",
+        "camera_lens_framing": "35mm clean 2D editorial illustration / real-home framing, clear upper 14-28% wall space for 1-line speech bubble",
+        "color_palette_hex": ("#FAF7F2", "#1B4332", "#C5A059", "#334155"),
+        "forbidden_space_artifacts": ("hospital_clinic_glare", "supplement_bottles", "grotesque_3d", "warped_hands", "garbled_hangul"),
+    },
+}
+
+
+def get_space_sheet(div: str) -> Dict[str, Any]:
+    """Returns a copy of the canonical Flow Vault Fixed Space Sheet for the given division."""
+    div_u = str(div or "").upper().strip()
+    if div_u not in FLOW_SPACE_SHEET_REGISTRY:
+        raise KeyError(f"Unknown division for Flow Space Sheet: {div}")
+    return dict(FLOW_SPACE_SHEET_REGISTRY[div_u])
+
+
+def build_space_sheet_prompt_block(div: str, include_speaker_anchor: bool = True) -> str:
+    """
+    Formats the canonical Space Sheet (fixed lighting, stage, backdrop, camera lens, forbidden artifacts)
+    for deterministic injection into Google Flow prompts alongside Character Sheets.
+    """
+    div_u = str(div or "").upper().strip()
+    sp = get_space_sheet(div_u)
+    anchor_line = f"[CHARACTER ANCHOR] {DIV_SPEAKER_LABEL.get(div_u, div_u)} (consistent costume & framing)\n" if include_speaker_anchor else ""
+    banned = ", ".join(sp["forbidden_space_artifacts"])
+    palette = ", ".join(sp["color_palette_hex"])
+    return (
+        f"[SPACE SHEET LOCK: {sp['space_id']}]\n"
+        f"{anchor_line}"
+        f"- Architecture/Stage: {sp['location_architecture']}\n"
+        f"- Lighting Rig: {sp['lighting_kelvin_rig']}\n"
+        f"- Backdrop & Props: {sp['stage_backdrop_props']}\n"
+        f"- Camera & Framing: {sp['camera_lens_framing']}\n"
+        f"- Brand Palette: {palette}\n"
+        f"- Strict Negative Lock (0 allowed): {banned}, silent clip (-an), zero baked text"
+    )
+
+
+def validate_space_sheet_prompt(div: str, prompt_text: str) -> Tuple[bool, List[str]]:
+    """Fail-Closed validator ensuring a Flow prompt locks fixed lighting, stage/backdrop, and zero forbidden artifacts."""
+    div_u = str(div or "").upper().strip()
+    sp = get_space_sheet(div_u)
+    txt = str(prompt_text or "")
+    low = txt.lower()
+    errs: List[str] = []
+    if sp["space_id"].lower() not in low:
+        errs.append(f"missing_space_sheet_id:{sp['space_id']}")
+    if "lighting" not in low and "kelvin" not in low and "k " not in low:
+        errs.append("missing_fixed_lighting_spec")
+    if "stage" not in low and "backdrop" not in low and "architecture" not in low:
+        errs.append("missing_stage_or_backdrop_spec")
+    for bad in ("western_3d_pixar", "heygen", "runwayml", "hyperframes"):
+        if bad in low:
+            errs.append(f"forbidden_generator_or_style:{bad}")
+    return len(errs) == 0, errs
+
+
 if __name__ == "__main__":
     # Fast deterministic self-test (Paid API lock, Identity guard, Financial shadow lock, Pilot gate)
     try:

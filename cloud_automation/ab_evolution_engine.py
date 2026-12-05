@@ -89,6 +89,14 @@ SHADOW_DAYS = 9
 ACTIVE_UNLOCK_DATE = "2026-12-04"
 DIRECTIVE_45_ACTIVE_UNLOCK = True
 
+# Standing Directive #56 Safety Pin #2: Vanity CTR / Zero-/go/ Demotion Schedule (12/09 Shadow Unlock Preserved!)
+VANITY_CTR_SHADOW_UNLOCK_DATE = "2026-12-09"
+VANITY_CTR_MIN_VIEWS = 100
+VANITY_CTR_ILLUSION_THRESHOLD = 0.05  # e.g., 7.9% app-banner-like clickbait CTR with 0 /go/ clicks & 0 signups
+VANITY_CTR_MODERATE_MULT = 0.45       # -55% reward penalty when views>=100 & go_clicks==0 & signups==0
+VANITY_CTR_SEVERE_MULT = 0.30         # -70% reward penalty when (views>=300 or ctr>=5%) & go_clicks==0 & signups==0
+VANITY_CTR_WEIGHT_FLOOR = 0.25        # Minimum demoted weight when auto-demotion unlocks on 2026-12-09
+
 # Phase 2 Exploration/Exploitation Guardrails (HQ Directive #45: <0.5x immediate 0x cull, >=2.0x -> 70% exploit)
 EXPLORE_RATIO = 0.30
 EXPLOIT_RATIO = 0.70
@@ -682,6 +690,64 @@ def fetch_d1_metrics(account_id: str, api_token: str) -> Dict[str, Dict[str, int
     }
 
 
+def compute_vanity_ctr_penalty(item: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Standing Directive #56 Safety Pin #2 — Vanity CTR Illusion Penalty ('앱 배너 7.9% 착시' 방어):
+      Detects creatives with high views or high raw CTR (>= 5%) that generate ZERO actual
+      `/go/` web clicks AND ZERO downstream signups/conversions.
+      Returns deterministic penalty multiplier in (0.30, 0.45, 1.0) plus audit metadata.
+    """
+    views = max(0, int(item.get("views") or 0))
+    go_clicks = max(0, int(item.get("go_clicks_7d") or 0))
+    signups_convs = max(0, int(item.get("site_conversions_7d") or 0)) + max(0, int(item.get("email_signups_7d") or 0))
+    raw_ctr = float(item.get("reported_ctr") or item.get("ctr") or 0.0)
+    if raw_ctr > 1.0:
+        # Normalize percentage inputs like 7.9 -> 0.079
+        raw_ctr = raw_ctr / 100.0
+
+    if go_clicks > 0 or signups_convs > 0:
+        return {
+            "is_vanity_ctr": False,
+            "severity": "none",
+            "multiplier": 1.0,
+            "reason": "verified_funnel_activity",
+        }
+
+    if raw_ctr >= VANITY_CTR_ILLUSION_THRESHOLD and views >= 50:
+        return {
+            "is_vanity_ctr": True,
+            "severity": "severe",
+            "multiplier": VANITY_CTR_SEVERE_MULT,
+            "reason": f"vanity_ctr_illusion(ctr={raw_ctr*100:.1f}%,views={views},go=0,signups=0)",
+        }
+    if views >= 300:
+        return {
+            "is_vanity_ctr": True,
+            "severity": "severe",
+            "multiplier": VANITY_CTR_SEVERE_MULT,
+            "reason": f"vanity_high_views_zero_go(views={views},go=0,signups=0)",
+        }
+    if views >= VANITY_CTR_MIN_VIEWS:
+        return {
+            "is_vanity_ctr": True,
+            "severity": "moderate",
+            "multiplier": VANITY_CTR_MODERATE_MULT,
+            "reason": f"vanity_views_zero_go(views={views},go=0,signups=0)",
+        }
+    return {
+        "is_vanity_ctr": False,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold",
+    }
+
+
+def is_vanity_ctr_demotion_unlocked(eval_date: Optional[dt.date] = None) -> bool:
+    """Strictly honors the 2026-12-09 shadow-unlock date for automatic weight demotion."""
+    ref = eval_date or dt.datetime.now(KST).date()
+    return ref >= dt.date.fromisoformat(VANITY_CTR_SHADOW_UNLOCK_DATE)
+
+
 # ==============================================================================
 # 6. Division-Tailored Reward Functions (TOM/KFG/GBA/KFK vs HERO)
 # ==============================================================================
@@ -692,11 +758,13 @@ def compute_item_reward_score(
     div_funnel: Dict[str, int],
 ) -> float:
     """
-    Computes bounded [0..100] division-tailored reward score:
+    Computes bounded [0..100] division-tailored reward score with Vanity CTR Illusion Penalty:
       - TOM / KFG / GBA / KFK:
           Views & Engagement (40%) + `/go/` & Site Clicks (30%) + Survey/Email/Checkout/Paid Conversions (30%)
       - HERO (Baek Woon-ho):
           Views & Watch-Retention Proxy (35%) + Comments & Story Submissions (35%) + Kakao Card & Market Clicks (30%)
+      - Vanity CTR Penalty (Directive #56): Creatives with high views/CTR but 0 `/go/` clicks & 0 signups
+        are automatically penalized (`0.30x`~`0.45x`) so clickbait never outranks converting hooks.
     """
     div_u = div.upper()
     views = max(0, int(item.get("views") or 0))
@@ -707,6 +775,8 @@ def compute_item_reward_score(
     shares = max(0, int(item.get("shares") or 0))
     go_clicks = max(0, int(item.get("go_clicks_7d") or 0))
     convs = max(0, int(item.get("site_conversions_7d") or 0))
+    vanity = compute_vanity_ctr_penalty(item)
+    item["vanity_ctr_penalty"] = vanity
 
     if div_u == "HERO":
         like_ratio_bonus = min(1.0, (likes / max(1.0, float(views))) * 12.0) * 20.0
@@ -723,7 +793,10 @@ def compute_item_reward_score(
             + go_clicks
         )
         card_mkt = min(100.0, 26.0 * math.log1p(card_mkt_clicks))
-        return round(0.35 * views_ret + 0.35 * comm_story + 0.30 * card_mkt, 2)
+        raw_score = 0.35 * views_ret + 0.35 * comm_story + 0.30 * card_mkt
+        # Only penalize HERO if both /go/ clicks and senior story/card engagement are zero
+        mult = vanity["multiplier"] if (vanity["is_vanity_ctr"] and card_mkt_clicks == 0 and story_sub == 0) else 1.0
+        return round(raw_score * mult, 2)
 
     views_eng = min(
         100.0,
@@ -733,7 +806,8 @@ def compute_item_reward_score(
     clicks_part = min(100.0, 26.0 * math.log1p(go_clicks + min(landing_v, 50) * 0.25))
     paid_w = int(div_funnel.get("paid_success") or 0) * 8 + int(div_funnel.get("checkout_click") or 0) * 3
     conv_part = min(100.0, 30.0 * math.log1p(convs + paid_w * 0.25))
-    return round(0.40 * views_eng + 0.30 * clicks_part + 0.30 * conv_part, 2)
+    raw_score = 0.40 * views_eng + 0.30 * clicks_part + 0.30 * conv_part
+    return round(raw_score * vanity["multiplier"], 2)
 
 
 # ==============================================================================
@@ -1202,6 +1276,28 @@ def run_promo_learning_cycle(
                         paused_ids.append(lc["id"])
                         active_cells_now.remove(lc)
                         matrix_mutated = True
+
+            # Fifth (Directive #56 Safety Pin #2): Auto-demote Vanity CTR cells (high views/CTR but 0 /go/ & 0 signups)
+            # Strictly honors the 2026-12-09 shadow-unlock date (`is_vanity_ctr_demotion_unlocked(run_date)`)!
+            vanity_mids: Dict[str, float] = {}
+            vanity_demoted_ids: List[str] = []
+            for vx in d_items:
+                vp = vx.get("vanity_ctr_penalty") or compute_vanity_ctr_penalty(vx)
+                vmid = str(vx.get("matrix_id") or "").strip()
+                if vp.get("is_vanity_ctr") and vmid:
+                    vanity_mids[vmid] = min(vanity_mids.get(vmid, 1.0), float(vp["multiplier"]))
+            if vanity_mids and is_vanity_ctr_demotion_unlocked(run_date):
+                for vc in cells:
+                    vcid = str(vc.get("id") or "")
+                    if vcid in vanity_mids and vc.get("status", "active") == "active":
+                        cur_vw = float(vc.get("weight", 1.0))
+                        dem_vw = max(VANITY_CTR_WEIGHT_FLOOR, round(cur_vw * vanity_mids[vcid], 2))
+                        if dem_vw < cur_vw:
+                            vc["weight"] = dem_vw
+                            vc["vanity_ctr_demoted"] = True
+                            vc["vanity_ctr_reason"] = f"zero_go_zero_signup_mult_{vanity_mids[vcid]}"
+                            vanity_demoted_ids.append(vcid)
+                            matrix_mutated = True
 
             # Fourth: Also pause bottom 20% loser hook_type when relative gap >= 20% and >= 4 distinct active hook_types remain
             active_hts = {c.get("hook_type") for c in cells if c.get("stage") in (1, 2) and c.get("status", "active") == "active"}
