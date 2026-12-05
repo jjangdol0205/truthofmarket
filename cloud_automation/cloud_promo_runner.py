@@ -266,11 +266,11 @@ DIV_CONFIGS: Dict[str, Dict[str, Any]] = {
         "topics": [
             ("tom_401k_5yr_crash_math", "Why a Crash in Your First 5 Years of 401(k) Withdrawals Costs 9 Years"),
             ("tom_medicare_irmaa_2400", "The $2,400 Medicare IRMAA Tax Cliff That Hits Retirees Two Years Late"),
-            ("tom_idle_cash_001_sweep", "Leaving $100K in a 0.01% Bank Sweep Quietly Costs $4,000 a Year"),
+            ("tom_idle_cash_001_sweep", "0.01% Bank Sweep vs Short Treasuries: Illustrative ~$3,800-$4,000/yr Gap per $100K"),
             ("tom_1pct_fee_eats_28pct", "How a Quiet 1% Advisory Fee Eats 28% of a 25-Year Nest Egg"),
             ("tom_lost_decade_2000_2010", "When US Stocks Paid 0% for 10 Years, Cash Buffers Saved Retirees"),
             ("tom_tdf_2030_hidden_bonds", "Why Target-Date 2030 Bond Funds Dropped Right Beside Stocks in 2022"),
-            ("tom_62mo_vs_17mo_balance", "Why 100% Tech Took 62 Months to Recover vs 17 Months Balanced"),
+            ("tom_53mo_vs_17mo_balance", "Why 100% Tech Took 53 Months to Recover vs 17 Months Balanced"),
             ("tom_rmd_age73_bracket_jump", "How Age 73 Required Withdrawals Push Calm Retirees Into a Higher Tax Bracket"),
             ("tom_10pct_yield_trap", "Why Chasing 10% Yield Funds Often Leaves Retirees With Less Principal"),
             ("tom_24mo_treasury_shield", "Do Not Sell Stocks in a Slump: How 24 Months of T-Bills Held Up"),
@@ -284,9 +284,9 @@ DIV_CONFIGS: Dict[str, Dict[str, Any]] = {
         "ig_handle": "@kisfitglobal",
         "lang": "en",
         "forbidden_domains": ["truthofmarket.com", "getbreakai.com", "paradise-hero.com", "kidsfit.co.kr", "iherb.com", "amazon.com"],
-        "open_loop_cta": "Free 60-Second US CDC Height Percentile Check (No Email Wall, Zero Supplement Ads):",
+        "open_loop_cta": "Free 30-Second US CDC Height Percentile Check (No Email Wall, Zero Supplement Ads):",
         "topics": [
-            ("kfg_myth_parent_avg_35in", "Don't Just Average Mom and Dad's Height — It Misses by 3.5 Inches"),
+            ("kfg_myth_parent_avg_35in", "Don't Just Average Mom and Dad's Height — Tanner Range Spreads ~3.3-3.5 Inches"),
             ("kfg_myth_first_period_2yr", "Most Girls Finish Growing 2 Years After Their First Period — Check Pace Early"),
             ("kfg_myth_bone_age_6mo_drift", "A Wrist Bone-Age Note From 6 Months Ago Can Already Be Off by 2 Inches"),
             ("kfg_myth_tallest_3rd_grader", "Why the Tallest 3rd Grader Often Stops Growing First in Middle School"),
@@ -1452,7 +1452,7 @@ _DEDUP_ANGLE_PREFIXES: Dict[str, List[str]] = {
     "KFK": [
         "부모 착각 1위 · ",
         "오늘 밤 확인 · ",
-        "숨은 키 3cm · ",
+        "바른 자세 90도 · ",
         "초등 성장 함정 · ",
         "뼈나이 오차 주의 · ",
         "소아과 전 필수 · ",
@@ -2023,7 +2023,7 @@ _COVER_BRAND_HEADER: Dict[str, str] = {
 
 _COVER_SAFE_FALLBACK_HOOK: Dict[str, str] = {
     "TOM": "25-Year SMH x XLV Math",
-    "KFG": "60-Second US CDC Pace Check",
+    "KFG": "30-Second US CDC Pace Check",
     "GBA": "新NISA 25年バランス統計",
     "HERO": "백운호 무료 트로트 라디오",
     "KFK": "1분 무료 질병관리청 예상키 확인",
@@ -2044,7 +2044,7 @@ def _pick_cover_metric_badge(
     if div_u == "TOM":
         pool = [
             "401(k) 5-Yr Crash Math",
-            "17mo vs 62mo Recovery",
+            "17mo vs 53mo Recovery",
             "$2,400 IRMAA Tax Cliff",
             "24-Month SGOV Buffer",
             "0.01% Cash Sweep Drag",
@@ -2053,7 +2053,7 @@ def _pick_cover_metric_badge(
     if div_u == "GBA":
         pool = [
             "新NISA 警告チェック",
-            "17ヶ月 vs 62ヶ月回復",
+            "17ヶ月 vs 53ヶ月回復",
             "新NISA 1,800万円統計",
             "国債24ヶ月クッション",
             "2000-2025 公開データ",
@@ -2678,8 +2678,8 @@ def build_tom_daily_smh_fg_briefing_package(
             "Crossing a single Medicare income threshold by just one dollar can trigger over $2,400 a year in surprise Part B and Part D surcharges two years later. Calm retirees check their two-year lookback bracket before taking IRA distributions.",
         ),
         (
-            "Leaving $100K in a 0.01% Bank Sweep Quietly Costs $4,000 a Year #Shorts",
-            "Leaving $100,000 sitting in a 0.01 percent brokerage cash sweep pays ten dollars a year instead of roughly $4,000 in short-term Treasury liquidity. Over ten years of retirement, that silent cash drag adds up fast.",
+            "0.01% Bank Sweep vs Short Treasuries: Illustrative ~$3,800-$4,000/yr Gap per $100K #Shorts",
+            "Leaving $100,000 sitting in a 0.01 percent brokerage cash sweep pays ten dollars a year, compared with an illustrative 3.8 to 4.0 percent short-term Treasury range of roughly $3,800 to $4,000 a year. Yields fluctuate, and this is educational data, not investment advice.",
         ),
         (
             "How a Quiet 1% Advisory Fee Eats 28% of a 25-Year Nest Egg #Shorts",
@@ -2694,8 +2694,8 @@ def build_tom_daily_smh_fg_briefing_package(
             "In 2022, traditional 60/40 long-bond funds dropped right alongside stocks just when new retirees needed safety. Pairing defensive healthcare XLV with 24-month short Treasury reserves cushioned historical drawdowns.",
         ),
         (
-            "Why 100% Tech Took 62 Months to Recover vs 17 Months Balanced #Shorts",
-            "Waiting five full years to break even feels endless after age 60. Across 2000 to 2025 public market data, 100 percent tech took 62 months to recover peak losses while a balanced SMH, XLV, and Treasury mix recovered in 17 months.",
+            "Why 100% Tech Took 53 Months to Recover vs 17 Months Balanced #Shorts",
+            "Waiting over four full years to break even feels endless after age 60. Across 2000 to 2025 public market data, 100 percent tech took 53 months to recover peak losses while a balanced SMH, XLV, and Treasury mix recovered in 17 months.",
         ),
     ]
     story_pairs_b = [
@@ -2727,7 +2727,7 @@ def build_tom_daily_smh_fg_briefing_package(
     )
 
     history_pool = [
-        "Across 2000, 2008, and 2022 public ETF tables, pairing growth chips SMH with defensive healthcare XLV and 24 months of short Treasury SGOV cut historical crash recovery from 62 months down to 17 months.",
+        "Across 2000, 2008, and 2022 public ETF tables, pairing growth chips SMH with defensive healthcare XLV and 24 months of short Treasury SGOV cut historical crash recovery from 53 months down to 17 months.",
         "In 2022, traditional long-bond funds fell beside equities. Separating 24 months of short Treasury liquidity beside a balanced SMH and XLV core prevented forced selling.",
         "Sequence-of-returns risk hits hardest in years one through five of retirement. Writing a simple 24-month cash cushion rule on one page keeps income calm during drawdowns.",
         "Instead of reacting to daily headlines, stress-testing your nest egg against 2000, 2008, and 2022 public market math shows exactly how many months of safety cash you need.",
@@ -2792,7 +2792,7 @@ def build_tom_daily_smh_fg_briefing_package(
 
 IG_REELS_SAVE_BIO_NUDGE: Dict[str, str] = {
     "TOM": "Save this reel & tap @truthofmarket profile link for the free 60-second retirement check.",
-    "KFG": "Save for your next pediatric visit & tap @kisfitglobal profile link for the free 60-second US CDC check.",
+    "KFG": "Save for your next pediatric visit & tap @kisfitglobal profile link for the free 30-second US CDC check.",
     "GBA": "見直し用に保存し、@getbreakai プロフィール欄のリンクから無料60秒・新NISA診断をお試しください。",
     "HERO": "저장해 두시고 @paradise_hero1 상단 프로필 링크에서 자식·친구에게 보낼 큰글씨 카톡 안부카드를 무료로 받아보세요.",
     "KFK": "오늘 저녁 체크용으로 저장하고 @kids_fit1 상단 프로필 링크에서 광고 없는 1분 무료 예상키를 확인해 보세요.",
@@ -2844,14 +2844,14 @@ def apply_live_smh_fg_timeliness_hook(
     if div == "TOM":
         en_titles = {
             "loss": (
-                "Leaving $100K in a 0.01% Bank Sweep Quietly Costs $4,000 a Year"
+                "0.01% Bank Sweep vs Short Treasuries: Illustrative ~$3,800-$4,000/yr Gap per $100K"
                 if not is_b else
                 "Why a Crash in Your First 5 Years of 401(k) Withdrawals Costs 9 Years"
             ),
             "curiosity": (
                 "The $2,400 Medicare IRMAA Tax Cliff That Hits Retirees Two Years Late"
                 if not is_b else
-                "Why 100% Tech Took 62 Months to Recover vs 17 Months Balanced"
+                "Why 100% Tech Took 53 Months to Recover vs 17 Months Balanced"
             ),
             "self": (
                 "How Age 73 Required Withdrawals Push Retirees Into a Higher Tax Bracket"
@@ -3415,20 +3415,26 @@ def main() -> int:
             f"※ 홈페이지 내 추천 준비물관은 제휴 활동의 일환으로 일정 수수료를 제공받을 수 있습니다.\n"
             if div == "HERO" else ""
         )
-        line1_prefix_by_div = {
-            "TOM": "Free 60-Second 2000-2025 Retirement Crash Check",
-            "KFG": "Free 60-Second US CDC Height Percentile Check",
-            "GBA": "無料60秒・50代からの新NISA25年統計＆老後防衛チェック",
+        # 2026-12-06 Supreme Kaizen Council (PSC-02/04/06/08):
+        # 50:50 /go/yt vs /go/yt-sample split on SLOT_B (TOM/KFG/KFK) & 67% /go/yt-sample on GBA SLOT_B;
+        # SLOT_A stays 100% locked to baseline /go/yt through 2026-12-11!
+        from promo_hard_gate import select_youtube_go_bridge as _select_yt_bridge
+        yt_bridge = _select_yt_bridge(div, episode_seed=rot_q_seed, slot_id=slot_id)
+        line1_go_url = yt_bridge["go_url"] if slot_id == "SLOT_B" else utm_yt
+        line1_prefix = yt_bridge["label"] if slot_id == "SLOT_B" else {
+            "TOM": "Free 4-Step 2000-2025 Retirement Crash Stress Test (SMH x XLV + SGOV)",
+            "KFG": "Free 30-Second US CDC Height Percentile Check (Zero Supplements)",
+            "GBA": "無料30秒・50代からの新NISA 25年暴落統計＆安全クッション確認（教育目的）",
             "HERO": HERO_CUT4_KAKAO_CARD_FULL,
-            "KFK": "광고 없는 1분 무료 질병관리청 예상키·뼈나이 시차 확인",
-        }
+            "KFK": "영양제 광고 0건 · 1분 무료 질병관리청 예상키·뼈나이 시차 확인",
+        }.get(div, "Free guide")
         guide_url_div = (FLAGSHIP_16X9_GUIDE_BY_DIV.get(div) or {}).get("url", "")
         guide_line = (
             f"Full 16:9 Guide: {guide_url_div}\n" if div in ("TOM", "KFG")
             else (f"16:9解説ガイド: {guide_url_div}\n" if div == "GBA"
                   else (f"16:9 전체 가이드: {guide_url_div}\n" if guide_url_div else ""))
         )
-        desc = f"{line1_prefix_by_div.get(div, 'Free guide')}: {utm_yt}\n{guide_line}\n{title}\n\n{slide_body}\n\n{pinned_comment}{disclosure_footer}"
+        desc = f"{line1_prefix}: {line1_go_url}\n{guide_line}\n{title}\n\n{slide_body}\n\n{pinned_comment}{disclosure_footer}"
 
         # HQ Directive #45 Surgery C:
         # - TOM: High-retention US retirement story package (401k 5yr crash, Medicare IRMAA, 0.01% sweep) — ZERO SMH daily bulletin!

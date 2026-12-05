@@ -198,7 +198,7 @@ LONGTAIL_SEO_KEYWORDS_BY_DIV: Dict[str, Tuple[str, ...]] = {
         "24 month SGOV Treasury bill cash buffer",
         "SMH XLV retirement drawdown comparison",
         "0.01% bank sweep cash drag calculator",
-        "retiree crash recovery 17 months vs 62 months",
+        "retiree crash recovery 17 months vs 53 months",
     ),
     "GBA": (
         "新NISA 50代 60代 暴落対策 25年データ",

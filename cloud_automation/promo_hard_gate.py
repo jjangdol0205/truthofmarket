@@ -1714,7 +1714,7 @@ def build_clean_social_comment(
         sample_go = build_clean_go_link("KFK", "yt_sample")
         lead = (
             f"상업성 광고 없는 1분 무료 질병관리청 예상키·뼈나이 시차 확인: {go_url}\n"
-            f"결제 전 미리 보는 2페이지 무료 샘플 PDF: {sample_go}\n"
+            f"결제 전 2p 무료 샘플 PDF (연령별 연간 성장속도 기준표 + 소아과 진료실 질문 3선): {sample_go}\n"
             f"16:9 전체 가이드: {guide_url}\n\n"
             f"{q}"
         )
@@ -1722,6 +1722,63 @@ def build_clean_social_comment(
     if not ok:
         raise ValueError(f"Hard Gate rejected comment for {div_u}: {errs}")
     return lead
+
+
+def select_youtube_go_bridge(
+    div: str,
+    episode_seed: int,
+    slot_id: str = "SLOT_B",
+) -> Dict[str, str]:
+    """
+    2026-12-06 Supreme Kaizen Council Ruling (PSC-02/04/06/08):
+      - `SLOT_A` stays 100% locked to baseline `/go/yt` through `2026-12-11` A/B review.
+      - `SLOT_B` on `TOM`/`KFG`/`KFK`: deterministic 50:50 split between `/go/yt` (interactive tool)
+        and `/go/yt-sample` (2p sample PDF) with 1:1 destination-matched Line-1 CTA label!
+      - `SLOT_B` on `GBA`: 67% `/go/yt-sample` share (bypasses frozen mobile CTA fold through `12/12`).
+      - `HERO`: always `/go/yt-card` (6곡 무료 라디오 & 아침 큰글씨 꽃카드).
+    """
+    div_u = str(div or "TOM").upper().strip()
+    slot_u = str(slot_id or "SLOT_A").upper().strip()
+    seed = abs(int(episode_seed or 0))
+
+    if div_u == "HERO":
+        return {
+            "route_kind": "yt_card",
+            "go_url": build_clean_go_link("HERO", "yt_card"),
+            "label": "가입 없는 백운호 6곡 무료 라디오 & 아침 큰글씨 카톡 꽃카드",
+        }
+
+    use_sample = False
+    if slot_u == "SLOT_B":
+        if div_u == "GBA":
+            use_sample = (seed % 3 != 0)  # 67% /go/yt-sample bypasses 12/12 mobile fold freeze
+        elif div_u in ("TOM", "KFG", "KFK"):
+            use_sample = (seed % 2 == 1)  # 50:50 split (/go/yt vs /go/yt-sample)
+
+    if use_sample:
+        sample_labels = {
+            "TOM": "Free 2-Page 2000-2025 Retirement Crash Sample PDF (17mo vs 53mo Study, No Login)",
+            "KFG": "Free 2-Page US CDC Growth Velocity & Pediatric Checklist Sample PDF (Zero Supplements)",
+            "GBA": "無料2ページ・新NISA 25年暴落回復サンプルPDF（登録不要・教育データ）",
+            "KFK": "결제 전 2p 무료 샘플 PDF (연령별 연간 성장속도 기준표 + 소아과 진료실 질문 3선)",
+        }
+        return {
+            "route_kind": "yt_sample",
+            "go_url": build_clean_go_link(div_u, "yt_sample"),
+            "label": sample_labels.get(div_u, "Free 2-Page Sample PDF"),
+        }
+
+    tool_labels = {
+        "TOM": "Free 4-Step 2000-2025 Retirement Crash Stress Test (SMH x XLV + 24-Mo SGOV)",
+        "KFG": "Free 30-Second US CDC Height Percentile Check (Zero Supplements, No Email Wall)",
+        "GBA": "無料30秒・50代からの新NISA 25年暴落統計＆安全クッション確認（教育目的）",
+        "KFK": "영양제 광고 0건 · 1분 무료 질병관리청 예상키·뼈나이 시차 확인",
+    }
+    return {
+        "route_kind": "yt",
+        "go_url": build_clean_go_link(div_u, "yt"),
+        "label": tool_labels.get(div_u, "Free Interactive Check"),
+    }
 
 
 # 6. 1-Line 10~14 Char Subtitle Cue Splitter + Highlight Word Picker + True SRT Formatter
