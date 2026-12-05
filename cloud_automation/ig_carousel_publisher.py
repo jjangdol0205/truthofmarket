@@ -208,19 +208,19 @@ def _draw_slide_frame(div: str, lang: str, slide_num: int, eyebrow: str, title: 
     img = Image.new("RGB", (W, H), bg_col)
     draw = ImageDraw.Draw(img)
 
-    # Top accent bar & clean editorial border
-    draw.rectangle([0, 0, W, 16], fill=acc_col)
-    draw.rounded_rectangle([48, 48, W - 48, H - 48], radius=24, outline=acc_col, width=3)
+    # Top accent bar & crisp editorial print border (Directive #59: zero rounded SaaS cards)
+    draw.rectangle([0, 0, W, 14], fill=acc_col)
+    draw.rounded_rectangle([48, 48, W - 48, H - 48], radius=4, outline=acc_col, width=2)
 
     f_eye = _load_font(lang, 28, bold=True)
     f_title = _load_font(lang, 62 if is_cover else 48, bold=True)
     f_body = _load_font(lang, 38 if div == "HERO" else 34, bold=False)
     f_foot = _load_font(lang, 26, bold=True)
 
-    # Eyebrow + Slide Counter Pill
+    # Eyebrow + Crisp Page Counter Tag
     draw.text((92, 92), eyebrow, font=f_eye, fill=acc_col)
     pill_txt = f"{slide_num} / 5"
-    draw.rounded_rectangle([W - 210, 82, W - 88, 134], radius=22, fill=acc_col)
+    draw.rounded_rectangle([W - 210, 82, W - 88, 134], radius=4, fill=acc_col)
     pill_fg = (17, 24, 39) if sum(acc_col) > 420 else (255, 255, 255)
     draw.text((W - 180, 92), pill_txt, font=f_eye, fill=pill_fg)
 

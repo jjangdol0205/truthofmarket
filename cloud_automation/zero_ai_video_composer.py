@@ -487,7 +487,7 @@ def render_kfk_shock_hook_card_png(
         g = int(34 + (54 - 34) * t)
         b = int(26 + (42 - 26) * t)
         draw.line([(0, y), (width, y)], fill=(r, g, b))
-    draw.rounded_rectangle([64, 340, width - 64, 1180], radius=34, fill=(249, 246, 240), outline=(110, 231, 183), width=5)
+    draw.rounded_rectangle([64, 340, width - 64, 1180], radius=4, fill=(249, 246, 240), outline=(110, 231, 183), width=3)
     f_badge = _pick_font("ko", 30)
     badge = "초등 부모 90%가 놓치는 생활 습관"
     bb = draw.textbbox((0, 0), badge, font=f_badge)
@@ -565,16 +565,16 @@ def render_saveable_3line_comparison_card_png(
     img = Image.new("RGB", (width, height), bg)
     draw = ImageDraw.Draw(img)
 
-    # Outer editorial container strictly in safe zone (`X=64..1016`, `Y=270..1260`)
-    draw.rounded_rectangle([64, 270, width - 64, 1260], radius=36, fill=card_bg, outline=accent, width=5)
+    # Outer editorial reference container strictly in safe zone (`X=64..1016`, `Y=270..1260`)
+    draw.rounded_rectangle([64, 270, width - 64, 1260], radius=4, fill=card_bg, outline=accent, width=3)
 
-    # Top Pause & Save Pill
+    # Top Pause & Save Editorial Header Tag
     f_badge = _pick_font(lg, 30)
     bbb = draw.textbbox((0, 0), spec["badge"], font=f_badge)
     bw, bh = (bbb[2] - bbb[0]) + 56, (bbb[3] - bbb[1]) + 24
     bx = (width - bw) // 2
     by = 320
-    draw.rounded_rectangle([bx, by, bx + bw, by + bh], radius=22, fill=accent)
+    draw.rounded_rectangle([bx, by, bx + bw, by + bh], radius=4, fill=accent)
     draw.text((bx + 28, by + 12 - bbb[1]), spec["badge"], font=f_badge, fill=badge_ink)
 
     # Card Title (auto-fit inside 860px)
@@ -607,7 +607,7 @@ def render_saveable_3line_comparison_card_png(
         r_outline = accent if is_win else ((68, 92, 82) if is_dark else (212, 204, 190))
         dot_col = (224, 98, 78) if tone == "warn" else (accent if is_win else (142, 158, 152))
 
-        draw.rounded_rectangle([104, r_top, width - 104, r_bot], radius=24, fill=r_fill, outline=r_outline, width=4 if is_win else 2)
+        draw.rounded_rectangle([104, r_top, width - 104, r_bot], radius=4, fill=r_fill, outline=r_outline, width=3 if is_win else 2)
         draw.ellipse([134, r_top + 42, 162, r_top + 70], fill=dot_col)
 
         # Row label (top line)
