@@ -131,9 +131,9 @@ ENDING_CTA_SINGLE_PATH_BY_LANG: Dict[str, str] = {
 
 ENDING_CTA_RELATED_1TAP_BY_DIV: Dict[str, str] = {
     "TOM": "Tap Related Video below → No-password 60s 2000-2025 crash check + free 2p PDF (truthofmarket.com/go/yt)",
-    "KFG": "Tap Related Video below → No-password 60s US CDC height check + free 2p PDF (kisfitglobal.com/go/yt)",
-    "GBA": "下の関連動画を1回タップ → パスワード不要・30秒新NISA25年統計＋無料2p見本PDF (getbreakai.com/go/yt)",
-    "HERO": "아래 관련 동영상 1번 터치 → 자식·친구에게 카톡으로 보내는 오늘의 큰글씨 안부카드 무료 받기 (paradise-hero.com)",
+    "KFG": "Tap Related Video below → Before a $300 X-ray: Free 30s US CDC height check + 2p PDF (kisfitglobal.com/go/yt)",
+    "GBA": "下の関連動画を1回タップ → 暴落時に狼狽売りしない新NISA×国債比率を25年データで30秒確認＋無料2p見本PDF (getbreakai.com/go/yt)",
+    "HERO": "아래 관련 동영상 1번 터치 → 광고 0초·백운호 2분 45초 무료 완곡 & 카톡 큰글씨 안부카드 무료 받기 (paradise-hero.com)",
     "KFK": "아래 관련 동영상 1번 터치 → 비밀번호 없이 1분 예상키 + 소아과 질문 2p 샘플 무료 받기 (kidsfit.co.kr/go/yt)",
 }
 
@@ -1272,9 +1272,9 @@ IG_SAVE_CHECKLIST_3ITEM_BY_DIV: Dict[str, Tuple[str, str, str]] = {
 
 IG_VO8_DEFAULT_HOOK_BY_DIV: Dict[str, str] = {
     "TOM": "Save this before a -30% drop forces you to sell 401(k) shares at the bottom.",
-    "KFG": "Save this before your next pediatrician visit so 1 measurement error never fools you.",
-    "GBA": "暴落の夜に狼狽売りしないため、新NISAの3項目チェックを今すぐ保存してください。",
-    "HERO": "어머님 생각날 때 꺼내 보시도록 오늘의 위로 한 줄, 먼저 저장해 두세요.",
+    "KFG": "Before a $300 bone-age X-ray, save this 30s US CDC height percentile check (3 fields, ft/in).",
+    "GBA": "暴落時に狼狽売りしない新NISAと個人向け国債の比率（-27.8% vs -50.9%）、25年データで保存。",
+    "HERO": "광고 0초·로그인 없음 — 새벽 부엌 어머니 사연과 백운호 2분 45초 무료 완곡 라디오 먼저 저장하세요.",
     "KFK": "소아과 가기 전 꼭 꺼내 보실 수 있게, 오늘 밤 키성장 3가지 체크부터 저장하세요.",
 }
 
@@ -1318,13 +1318,13 @@ def build_ig_caption_with_line1_cta(
     if div_u == "KFK":
         final_cta = f"@kids_fit1 프로필 링크 → 비밀번호 없이 1분 예상키 + 소아과 질문 2p 무료 받기 ({short_link})"
     elif div_u == "HERO":
-        final_cta = f"@paradise_hero1 프로필 링크 → 가입 없이 큰글씨 아침 꽃카드·백운호 6곡 무료 받기 ({short_link})"
+        final_cta = f"@paradise_hero1 프로필 링크 → 광고 0초·백운호 2분 45초 무료 완곡 & 큰글씨 꽃카드 ({short_link})"
     elif div_u == "GBA":
-        final_cta = f"@getbreakai プロフィールリンク → パスワード不要・30秒新NISA統計＋無料2p見本PDF（{short_link}）"
+        final_cta = f"@getbreakai プロフィールリンク → 25年データ(-27.8% vs -50.9%)で新NISA×国債比率を30秒無料確認＋2p見本PDF（{short_link}）"
     elif div_u == "TOM":
         final_cta = f"@truthofmarket profile link → No-password 60s crash check + free 2p sample PDF ({short_link})"
     else:  # KFG
-        final_cta = f"@kisfitglobal profile link → No-password 60s US CDC check + free 2p parent PDF ({short_link})"
+        final_cta = f"@kisfitglobal profile link → Show my child's US CDC percentile (Free · 30s, ft/in, no email) + 2p PDF ({short_link})"
 
     parts = [line1, checklist_block]
     body_s = str(slide_body or "").strip()
@@ -1621,7 +1621,7 @@ def build_clean_social_comment(
     elif div_u == "KFG":
         sample_go = build_clean_go_link("KFG", "yt_sample")
         lead = (
-            f"Free 60-second US CDC height percentile check (no email wall, zero supplement ads): {go_url}\n"
+            f"Before a $300 Bone-Age X-Ray — Show My Child's US CDC Percentile (Free · 30s, 3 fields, ft/in, no email wall): {go_url}\n"
             f"Free 2-page printable sample PDF: {sample_go}\n"
             f"Full 16:9 guide: {guide_url}\n\n"
             f"{q}"
@@ -1629,17 +1629,17 @@ def build_clean_social_comment(
     elif div_u == "GBA":
         sample_go = build_clean_go_link("GBA", "yt_sample")
         lead = (
-            f"無料60秒・新NISA25年統計＆老後防衛チェック: {go_url}\n"
+            f"暴落時に狼狽売りしない新NISAと個人向け国債の比率を25年データ(-27.8% vs -50.9%)で30秒無料確認（教育目的・非投資助言）: {go_url}\n"
             f"無料2ページ・サンプルPDF: {sample_go}\n"
             f"16:9ガイド動画: {guide_url}\n\n"
             f"{q}"
         )
     elif div_u == "HERO":
         lead = (
-            f"자식·친구에게 카톡으로 보내는 오늘의 큰글씨 안부카드 무료 받기 & 백운호 공식 무료 라디오방:\n"
+            f"광고 0초·로그인 없음 — 백운호 〈어머니의 봄날〉 2분 45초 무료 완곡 듣기 & 카톡 큰글씨 안부카드:\n"
             f"{go_url}\n"
             f"3분 완곡 MV (어머니의 봄날): https://www.youtube.com/watch?v=pWAPQDb-KRE\n"
-            f"매주 금요일 저녁 6시 정규 15분 사연 라디오 1화: {guide_url}\n\n"
+            f"매주 금요일 저녁 6시 정규 15분 사연 라디오 (18:15 방송) 1화: {guide_url}\n\n"
             f"{q}"
         )
     else:  # KFK

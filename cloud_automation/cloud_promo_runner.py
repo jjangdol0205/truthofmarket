@@ -374,6 +374,7 @@ DIV_CONFIGS: Dict[str, Dict[str, Any]] = {
 }
 
 HERO_EMOTIONAL_ONE_LINE_OPENERS: List[str] = [
+    "새벽 부엌 어머니 사연과 백운호 2분 45초 무료 완곡 라디오",
     "새벽 정거장에서 손 흔드시던 우리 엄마가 그리운 저녁",
     "부엌 서랍 속 낡은 쪽지를 10년 만에 꺼내 본 밤",
     "새벽 4시 첫차로 40년 가족을 지켜낸 아버님의 뒷모습",
@@ -957,22 +958,23 @@ def build_hero_3step_flywheel_copy(
     )
     ep1_url = FLAGSHIP_16X9_GUIDE_BY_DIV["HERO"]["url"]
     radio_line = (
-        f"{HERO_LONGFORM_RADIO_SCHEDULE_LABEL} ({ep_label}): {matched_radio_url}"
+        f"{HERO_LONGFORM_RADIO_SCHEDULE_LABEL} (금 18:15 방송 · {ep_label}): {matched_radio_url}"
         if matched_radio_url == ep1_url
-        else f"{HERO_LONGFORM_RADIO_SCHEDULE_LABEL} ({ep_label}): {matched_radio_url} | 1화: {ep1_url}"
+        else f"{HERO_LONGFORM_RADIO_SCHEDULE_LABEL} (금 18:15 방송 · {ep_label}): {matched_radio_url} | 1화: {ep1_url}"
     )
     slide_body = (
-        f"{opener_chosen}. AI 가상 트로트 가수 백운호 〈{s_title}〉 ({sl_label} · 왕글씨 가사). "
-        f"3분 완곡 무대와 {HERO_LONGFORM_RADIO_SCHEDULE_LABEL}, 무료 라디오방에서 바로 이어 들으세요. "
-        f"{HERO_CUT4_KAKAO_CARD_FULL}"
+        f"{opener_chosen}. 광고 0초·로그인 없음, AI 가상 트로트 가수 백운호 〈{s_title}〉 ({sl_label} · 왕글씨 가사). "
+        f"백운호 〈어머니의 봄날〉 2분 45초 무료 완곡 듣기와 {HERO_LONGFORM_RADIO_SCHEDULE_LABEL} (18:15 방송), "
+        f"무료 라디오방에서 바로 이어 들으세요. {HERO_CUT4_KAKAO_CARD_FULL}"
     )
     pinned_comment = (
-        f"① 백운호 6곡 공식 무료 라디오방 & 큰글씨 안부카드: {utm_yt}\n"
+        f"① 광고 0초·로그인 없음 — 백운호 〈어머니의 봄날〉 2분 45초 무료 완곡 듣기 & 큰글씨 안부카드: {utm_yt}\n"
         f"② 〈{s_title}〉 3분 완곡 MV 바로 보기: {matched_mv_url}\n"
         f"③ {radio_line}\n\n"
         f"{either_or_q}"
     )
     desc = (
+        f"광고 0초·로그인 없음 · 백운호 〈어머니의 봄날〉 2분 45초 무료 완곡 듣기: {utm_yt}\n"
         f"{HERO_CUT4_KAKAO_CARD_FULL}: {utm_yt}\n"
         f"3분 완곡 MV: {matched_mv_url}\n"
         f"{radio_line}\n"

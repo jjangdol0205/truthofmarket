@@ -139,8 +139,8 @@ BSKY_FORBIDDEN_TAGS_BY_DIV: Dict[str, Tuple[str, ...]] = {
 # Standing Directive #47: Hormozi frictionless + Harry Dry Value-Received deliverable CTA
 X_NO_LINK_BIO_LINES: Dict[str, str] = {
     "TOM": "Free 60s 2000-2025 crash check + 2p sample PDF (no password) in bio",
-    "KFG": "Free 60s US CDC height check + 2p checklist PDF (no password) in bio",
-    "GBA": "パスワード不要・30秒新NISA診断＋無料2p見本PDFはプロフィールから",
+    "KFG": "Before a $300 X-ray: Free 30s US CDC check (ft/in) + 2p PDF in bio",
+    "GBA": "新NISA×国債比率を25年データで30秒無料確認＋2p見本PDFはプロフィールから",
 }
 
 HANGUL_RE = re.compile(r"[\uac00-\ud7a3]")
@@ -768,18 +768,18 @@ def build_social_post_spec(
             "No-password 60s 2000-2025 ETF stress-test + free 2-page crash-recovery sample PDF."
             if div_u == "TOM"
             else (
-                "No-password, ad-free 60s US CDC 2000 height check + free 2-page pediatrician question PDF."
+                "Before a $300 bone-age X-ray: Free 30s US CDC 2000 percentile check (3 fields, ft/in, no email) + free 2p PDF."
                 if div_u == "KFG"
-                else "パスワード不要・30秒の新NISA過去25年統計＋無料2ページ見本PDF。"
+                else "暴落時に狼狽売りしない新NISA×個人向け国債比率を25年データ(-27.8% vs -50.9%)で30秒確認＋無料2p見本PDF（教育目的・非投資助言）。"
             )
         )
         reply_text = (
             "Free 60s 2000-2025 retirement stress-test & 2-page sample PDF (no password):"
             if div_u == "TOM"
             else (
-                "Free 60s US CDC 2000 height check & 2-page pediatrician question PDF (no password):"
+                "Show your child's US CDC percentile in 30s (3 fields, ft/in, no email) + free 2p sample PDF:"
                 if div_u == "KFG"
-                else "パスワード不要・30秒の新NISA25年統計と無料2ページ見本PDFはこちらから受け取れます："
+                else "暴落時に狼狽売りしない新NISA×個人向け国債比率（25年データ -27.8% vs -50.9%）30秒無料確認＋2p見本PDF："
             )
         )
     else:

@@ -66,7 +66,7 @@ FONT_DIR = pathlib.Path(r"C:\Windows\Fonts")
 
 HANGUL_RE = re.compile(r"[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]")
 FORBIDDEN_RE = re.compile(
-    r"(guaranteed return|cure|diagnose|buy now signal|clinical|t\.me/|lemonsqueezy|買いシグナル|売りシグナル|今すぐ買う|元本保証|必ず儲かる)",
+    r"(guaranteed return|cure|diagnose|buy now signal|clinical|t\.me/|lemonsqueezy|買いシグナル|売りシグナル|今すぐ買う|元本保証|必ず儲かる|最適)",
     re.I,
 )
 CJK_RE = re.compile(r"[\u3040-\u30FF\u4E00-\u9FFF]")
@@ -842,6 +842,22 @@ INITIAL_CATALOG: Dict[str, List[Dict[str, Any]]] = {
 DAILY_POOL: Dict[str, List[Dict[str, Any]]] = {
     "KFG": [
         {
+            "slug_base": "pin-boneage-300",
+            "eyebrow": "30-Second Parent Prep (ft/in)",
+            "headline": "Before a $300 Bone-Age X-Ray: Check US CDC Height Percentile in 30s",
+            "subtitle": "Enter 3 quick fields (no email needed, ft/in supported) and preview a free 2-page parent question sheet before paying for extra imaging.",
+            "layout": "checklist",
+            "items": [
+                {"title": "1. Enter Age, Sex & Standing Height (ft/in)", "detail": "Takes 30 seconds across 3 fields with zero email gate or supplement ads."},
+                {"title": "2. Compare Against US CDC 2000 Curve", "detail": "See exact peer percentile band before deciding whether a wrist X-ray is urgent."},
+                {"title": "3. Check 12-Month Growth Pace", "detail": "Annual velocity between ages 4-10 often clarifies far more than one office reading."},
+                {"title": "4. Preview Free 2-Page Sample PDF", "detail": "Bring clear, organized questions to your next pediatrician visit."},
+            ],
+            "cta_text": "Show My Child's US CDC Percentile (Free · 30s)",
+            "rss_title": "Before a $300 Bone-Age X-Ray: Check Your Child's US CDC Height Percentile in 30s",
+            "rss_description": "Before scheduling a $300 bone-age X-ray, check your child's US CDC 2000 height percentile in 30 seconds using 3 simple fields (ft/in supported, no email required) and preview a free 2-page pediatrician question sample PDF. Educational parent reference only; not medical advice.",
+        },
+        {
             "slug_base": "pin-sleep-window",
             "eyebrow": "Sleep & Growth Rhythm",
             "headline": "Why the 9:00-11:00 PM Deep-Sleep Window Matters for Kids",
@@ -914,6 +930,27 @@ DAILY_POOL: Dict[str, List[Dict[str, Any]]] = {
         },
     ],
     "GBA": [
+        {
+            "slug_base": "pin-nisa-278",
+            "eyebrow": "2000-2025年 公開ETF統計比較",
+            "headline": "暴落時に狼狽売りしない新NISAと個人向け国債の比率を30秒確認",
+            "subtitle": "極度の恐怖圏でも慌てず継続するための過去25年最大下落データ比較（教育目的・非投資助言）。",
+            "layout": "bars",
+            "kpis": [
+                {"val": "-27.8%", "label": "SMH×XLV 最大下落"},
+                {"val": "-50.9%", "label": "S&P500 最大下落"},
+                {"val": "30秒", "label": "パスワード不要確認"},
+            ],
+            "chart_title": "2000–2025年 最大下落幅の公開統計比較（教育参考モデル）",
+            "bars": [
+                {"label": "S&P500 単独（過去25年 最大下落）", "val_text": "-50.9%", "pct": 0.90, "warn": True, "note": "大きな下落時に生活費のため取り崩すと、老後資金の回復が大きく遅れます。"},
+                {"label": "SMH×XLV 2本柱バランス（過去25年 最大下落）", "val_text": "-27.8%", "pct": 0.50, "highlight": True, "note": "成長の半導体と防衛のヘルスケアを組み合わせ、下落の深さを抑えた公開データ。"},
+                {"label": "＋個人向け国債・生活防衛キャッシュ併用", "val_text": "狼狽売り回避の目安", "pct": 0.34, "highlight": True, "note": "短期生活費を株式から切り離し、30秒確認と無料2ページ見本PDFで冷静に点検。"},
+            ],
+            "cta_text": "25年データで30秒無料確認＋2p見本PDF",
+            "rss_title": "暴落時に狼狽売りしない新NISAと個人向け国債の比率を25年データ(-27.8% vs -50.9%)で30秒確認",
+            "rss_description": "2000–2025年の公開ETF統計（SMH×XLV 最大下落 -27.8% vs S&P500 -50.9%）をもとに、暴落局面でも狼狽売りしないための新NISAと個人向け国債の比率目安を30秒で確認できる教育資料です。個別の投資助言・売買推奨ではありません。",
+        },
         {
             "slug_base": "pin-limit-order",
             "eyebrow": "落ち着いた注文とスプレッド知識",
