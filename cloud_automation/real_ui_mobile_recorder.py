@@ -58,7 +58,7 @@ DIV_REAL_UI_SPEC: Dict[str, Dict[str, Any]] = {
         "chart_bars": [
             ("SMH x XLV + SGOV", 17, "17 mo", "#C5A059"),
             ("Classic 60/40", 36, "36 mo", "#64748B"),
-            ("100% Tech Alone", 62, "62 mo", "#94A3B8"),
+            ("100% Tech Alone", 53, "53 mo", "#94A3B8"),
         ],
         "go_label": "truthofmarket.com/go/yt",
     },

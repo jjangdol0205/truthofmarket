@@ -70,11 +70,11 @@ GOLD_STANDARD_ANCHORS_BY_DIV: Dict[str, List[Dict[str, Any]]] = {
             "bubble_example": "침실 온도 2도 반전 공식",
         },
         {
-            "title": "구강호흡 숨은 키 3cm",
+            "title": "입 벌린 잠·베개 높이 체크",
             "views": 278,
-            "pattern": "생활 숫자 반전형",
-            "scene_lead": "아침마다 입술 바짝 마른 아이, 밤사이 성장호르몬과 3cm가 새고 있습니다.",
-            "bubble_example": "입 벌린 잠, 키 3cm 손실",
+            "pattern": "생활 관찰 습관형",
+            "scene_lead": "아침마다 입술이 마르고 코를 고는 아이, 베개 높이와 침실 습도부터 오늘 밤 점검해 보세요.",
+            "bubble_example": "입 벌린 잠, 침실 습도 점검",
         },
     ],
     "GBA": [
@@ -107,8 +107,8 @@ GOLD_STANDARD_ANCHORS_BY_DIV: Dict[str, List[Dict[str, Any]]] = {
             "title": "SMH Fear & Greed 3.7 (-36.8%) 25년 회복 격차",
             "views": 128,
             "pattern": "실시간 지수 대비형",
-            "scene_lead": "After yesterday's market close, SMH Fear and Greed sits at 3.7 (-36.8% off peak) — 62 months vs 17 months recovery.",
-            "bubble_example": "SMH 3.7: 62 vs 17 Mo",
+            "scene_lead": "After yesterday's market close, SMH Fear and Greed sits at 3.7 (-36.8% off peak) — 53 months vs 17 months recovery.",
+            "bubble_example": "SMH 3.7: 53 vs 17 Mo",
         },
     ],
 }

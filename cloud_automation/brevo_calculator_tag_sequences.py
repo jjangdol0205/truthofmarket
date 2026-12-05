@@ -548,7 +548,7 @@ CALCULATOR_TAG_SEQUENCES: Dict[str, Dict[str, List[Dict[str, Any]]]] = {
             },
             {
                 "step": 3, "delay_days": 5,
-                "subject": "책상 앞 숨은 키 2~3cm 지키는 90-90-90 착석 자세 체크",
+                "subject": "책상 앞 바른 척추 정렬을 돕는 90-90-90 착석 자세 체크",
                 "body": (
                     "{nickname}님, 수면과 함께 저녁 식탁 단백질·칼슘 반찬, 하루 10분 무소음 수직 점프와 척추 감압 스트레칭을 30일 체크표로 묶어 두면 아이가 스스로 재미있게 따라옵니다.\n\n"
                     "17p 마스터북 패스(9,900원) 보기: https://kidsfit.co.kr/"

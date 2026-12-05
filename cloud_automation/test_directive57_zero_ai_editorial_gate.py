@@ -223,3 +223,30 @@ def test_directive57_social_longform_community_radio_zero_ai_hits() -> None:
             failures.append(f"seo_article.{div}: {art.get('errors')}")
 
     assert not failures, f"Fleet publishing templates Zero-AI v2 failures: {failures}"
+
+
+def test_20261206_supreme_council_5050_go_router_and_numeric_parity() -> None:
+    import re
+    # 1. SLOT_A stays 100% locked to /go/yt on TOM/KFG/GBA/KFK
+    for div in ("TOM", "KFG", "GBA", "KFK"):
+        for seed in (0, 1, 2, 3):
+            b_a = phg.select_youtube_go_bridge(div, episode_seed=seed, slot_id="SLOT_A")
+            assert b_a["route_kind"] == "yt" and b_a["go_url"].endswith("/go/yt")
+
+    # 2. SLOT_B splits 50:50 on TOM/KFG/KFK & 67% /go/yt-sample on GBA
+    for div in ("TOM", "KFG", "KFK"):
+        kinds = [phg.select_youtube_go_bridge(div, episode_seed=s, slot_id="SLOT_B")["route_kind"] for s in range(4)]
+        assert kinds.count("yt") == 2 and kinds.count("yt_sample") == 2, f"{div}: {kinds}"
+    gba_kinds = [phg.select_youtube_go_bridge("GBA", episode_seed=s, slot_id="SLOT_B")["route_kind"] for s in range(6)]
+    assert gba_kinds.count("yt_sample") == 4 and gba_kinds.count("yt") == 2, f"GBA: {gba_kinds}"
+
+    # 3. HERO always uses /go/yt-card
+    b_hero = phg.select_youtube_go_bridge("HERO", episode_seed=1, slot_id="SLOT_B")
+    assert b_hero["route_kind"] == "yt_card" and b_hero["go_url"].endswith("/go/yt-card")
+
+    # 4. Zero ungrounded '62 months'/'62mo'/'62ヶ月' or unverified KFK '숨은 키 2~3cm' in core promo files
+    for fname in ("cloud_promo_runner.py", "zero_ai_video_composer.py", "build_pinterest_rss_feeds.py", "brevo_calculator_tag_sequences.py"):
+        txt = (ROOT / fname).read_text(encoding="utf-8")
+        assert not re.search(r"62\s*(?:mo(?:nths?)?|ヶ月)", txt, re.I), f"Stale 62mo found in {fname}"
+        assert not re.search(r"숨은\s*키\s*[23]", txt), f"Unverified hidden height claim found in {fname}"
+
