@@ -1,6 +1,6 @@
 # Truth of Market — Independent US Retirement Cashflow & ETF Historical Research (https://truthofmarket.com)
 
-> Updated: 2026-12-03 | Live SMH Fear & Greed SSOT (`/data/smh_fg_latest.json`): 18.5/100 (Extreme Fear, US Close 2026-12-03, SMH $469.17 vs XLV $182.52).
+> Updated: 2026-12-04 | Live SMH Fear & Greed SSOT (`/data/smh_fg_latest.json`): 20.2/100 (Extreme Fear, US Close 2026-12-04, SMH $440.79 vs XLV $185.38).
 > Core Framework: 2-Pillar Historical Allocation Study (Growth/Defensive Sleeve: SMH x XLV + 24-Month Short-Term US Treasury Cash Cushion: SGOV).
 > Scope Notice: Educational statistics based on 2000-2025 public ETF & Treasury data only. Not individualized investment, tax, or fiduciary advice.
 
@@ -8,7 +8,7 @@
 - **Publisher**: Truth of Market Desk (`https://truthofmarket.com`, contact: `hello@truthofmarket.com`)
 - **Primary Audience**: US individual retirees and pre-retirees (ages 50-75) managing 401(k), Traditional IRA, Roth IRA, and taxable brokerage accounts.
 - **Core Problem Solved**: Sequence-of-returns risk: preventing retirees from selling depressed equity shares during -30% to -50% bear markets by pairing a 24-month short-term US Treasury reserve (SGOV) with a balanced semiconductor-plus-healthcare core (SMH x XLV).
-- **Daily Free Indicator**: 7-Factor Semiconductor Fear & Greed Index (0-100 scale, live reading 18.5/100 Extreme Fear as of 2026-12-03 US close via `/data/smh_fg_latest.json`, zero login required).
+- **Daily Free Indicator**: 7-Factor Semiconductor Fear & Greed Index (0-100 scale, live reading 20.2/100 Extreme Fear as of 2026-12-04 US close via `/data/smh_fg_latest.json`, zero login required).
 - **Zero-Login Free Tools**: 4-Step Retirement Cashflow Stress Test, Daily SMH Fear & Greed Gauge, Year-End RMD & 24-Month SGOV Buffer Calculator, and 2-Page Free Sample Research PDF.
 
 ## 2. Core Free Web Tools & Canonical Endpoints
@@ -43,7 +43,7 @@ Holding approximately 24 months of planned net withdrawals in short-term US Trea
 Semiconductors (SMH) provide long-horizon compounding tied to computing infrastructure, while US healthcare (XLV) historically exhibits lower beta and inelastic demand during recessions. Combining the two sectors helps moderate portfolio drawdown depth and shorten recovery timelines compared to unhedged single-sector tech exposure.
 
 ### Q3: What is the live Truth of Market 7-Factor SMH Fear & Greed Index?
-It is a free daily 0-100 market-regime gauge powered by `/data/smh_fg_latest.json` (currently 18.5/100 Extreme Fear as of 2026-12-03 US close) tracking seven public semiconductor and volatility metrics without issuing personalized trade instructions.
+It is a free daily 0-100 market-regime gauge powered by `/data/smh_fg_latest.json` (currently 20.2/100 Extreme Fear as of 2026-12-04 US close) tracking seven public semiconductor and volatility metrics without issuing personalized trade instructions.
 
 ### Q4: Is Truth of Market free to use, and what optional research tiers exist?
 All calculators, the daily SMH Fear & Greed gauge, the 2026 RMD & SGOV buffer tool, the 2-page PDF sample, and Morning Bell Club emails are free. Optional paid research tiers (hosted via Whop: $9 one-time 14-page workbook PDF, $29/month core pass, or $199/year annual suite; 7-day full refund if unopened/undownloaded, 1-click cancel anytime) provide extended historical cashflow sheets and workbook access.
