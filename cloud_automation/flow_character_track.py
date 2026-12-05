@@ -86,6 +86,7 @@ from zero_ai_video_composer import (  # noqa: E402
     _build_concat_subtitle_list,
     _get_ffmpeg,
     _pick_font,
+    build_human_film_deai_vf,
     draw_safezone_ending_cta_box,
     mix_voice_sfx_and_ducked_bgm,
     pick_highlight_token,
@@ -1522,16 +1523,9 @@ def compose_flow_character_short(
         if not ok_srt:
             raise ValueError(f"[SHIELD 6 HARD GATE BLOCKED SRT] {div_u}: {srt_errs}")
 
-        # Segment 0 (0.0s ~ 4.5s): Silent Flow character clip with per-episode 1.03x~1.07x smooth micro-zoom!
+        # Segment 0 (0.0s ~ 4.5s): Silent Flow character clip with De-AI optical film/paper grade + organic ease zoom!
         hook_mp4 = wdir / "seg_hook_45.mp4"
-        zoom_delta = zf - 1.0
-        # Smooth continuous per-frame zoom from 1.00x -> zf across 4.5s (100% unique frame hash per episode!)
-        zoom_vf = (
-            f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,"
-            f"scale=w='trunc(1080*(1+{zoom_delta:.5f}*min(t/{HOOK_CLIP_SEC:.2f},1))/2)*2':"
-            f"h='trunc(1920*(1+{zoom_delta:.5f}*min(t/{HOOK_CLIP_SEC:.2f},1))/2)*2':eval=frame:flags=bicubic,"
-            f"crop=1080:1920:(in_w-1080)/2:(in_h-1920)/2,format=yuv420p"
-        )
+        zoom_vf = build_human_film_deai_vf(div_u, dur_sec=HOOK_CLIP_SEC, zoom_factor=zf, width=1080, height=1920)
         r_hook = subprocess.run(
             [
                 ffmpeg, "-y", "-threads", "2",

@@ -911,6 +911,45 @@ def _build_concat_subtitle_list(
     return lst_path
 
 
+def build_human_film_deai_vf(
+    div: str,
+    dur_sec: float,
+    zoom_factor: float = 1.04,
+    width: int = 1080,
+    height: int = 1920,
+) -> str:
+    """
+    Lightweight (-threads 2 safe) De-AI Optical Film/Paper Finishing Filter for Google Flow clips:
+      1. Smooth organic ease-in-out micro-zoom (`1.03x~1.07x`) with subtle natural drift
+         (eliminates robotic linear AI slider motion & guarantees unique episode frame hashes).
+      2. Matte editorial color calibration (`eq`): tames Veo's plastic HDR saturation into
+         natural 35mm Kodak documentary tones (TOM/GBA) or matte cotton-paper gouache (KFK/KFG/HERO).
+      3. Fine temporal organic grain (`noise=alls=4:allf=t+u`): breaks flat synthetic AI diffusion
+         sheen so footage reads as real camera sensor / textured print stock on mobile.
+      4. Gentle 35mm optical falloff (`vignette=PI/8`).
+    Strictly applied ONLY to Flow B-roll/character footage (never to crisp Playwright UI or text cards).
+    """
+    div_u = str(div or "TOM").upper().strip()
+    dur = max(1.0, float(dur_sec or 3.5))
+    zf = max(1.03, min(1.07, float(zoom_factor or 1.04)))
+    z_delta = zf - 1.0
+    if div_u in ("TOM", "GBA"):
+        # Calm 35mm documentary matte finish
+        eq_filter = "eq=saturation=0.90:contrast=1.03:gamma=0.98"
+        grain_strength = 4
+    else:
+        # Warm tactile hand-painted cotton paper editorial finish (HERO / KFK / KFG)
+        eq_filter = "eq=saturation=0.94:contrast=1.02:gamma=0.99"
+        grain_strength = 4
+    return (
+        f"scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},fps=30,"
+        f"scale=w='trunc({width}*(1+{z_delta:.5f}*(0.5-0.5*cos(PI*min(t/{dur:.2f},1))))/2)*2':"
+        f"h='trunc({height}*(1+{z_delta:.5f}*(0.5-0.5*cos(PI*min(t/{dur:.2f},1))))/2)*2':eval=frame:flags=bicubic,"
+        f"crop={width}:{height}:(in_w-{width})/2:(in_h-{height})/2,"
+        f"{eq_filter},noise=alls={grain_strength}:allf=t+u,vignette=PI/8,format=yuv420p"
+    )
+
+
 def _count_audio_streams(path: Path) -> int:
     """Deterministically counts audio streams via ffprobe or ffmpeg -i to enforce `-an` silent intro."""
     if not path.exists():
@@ -1007,14 +1046,8 @@ def compose_zero_ai_short(
         ):
             intro_dur = max(2.5, min(4.0, float(slot_b_broll_sec or 3.5)))
             zf_val = max(1.03, min(1.07, float(slot_b_zoom_factor or 1.04)))
-            z_delta = zf_val - 1.0
             s0 = wdir / "vseg_00_broll.mp4"
-            zoom_vf = (
-                f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,"
-                f"scale=w='trunc(1080*(1+{z_delta:.5f}*min(t/{intro_dur:.2f},1))/2)*2':"
-                f"h='trunc(1920*(1+{z_delta:.5f}*min(t/{intro_dur:.2f},1))/2)*2':eval=frame:flags=bicubic,"
-                f"crop=1080:1920:(in_w-1080)/2:(in_h-1920)/2,format=yuv420p"
-            )
+            zoom_vf = build_human_film_deai_vf(div_u, dur_sec=intro_dur, zoom_factor=zf_val, width=1080, height=1920)
             try:
                 rb = subprocess.run(
                     [
@@ -1085,13 +1118,7 @@ def compose_zero_ai_short(
                         and Path(slot_b_flow_broll_mp4).stat().st_size >= 20_000
                     ):
                         zf_val = max(1.03, min(1.07, float(slot_b_zoom_factor or 1.04)))
-                        z_delta = zf_val - 1.0
-                        z_vf = (
-                            f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,"
-                            f"scale=w='trunc(1080*(1+{z_delta:.5f}*min(t/{p_dur:.2f},1))/2)*2':"
-                            f"h='trunc(1920*(1+{z_delta:.5f}*min(t/{p_dur:.2f},1))/2)*2':eval=frame:flags=bicubic,"
-                            f"crop=1080:1920:(in_w-1080)/2:(in_h-1920)/2,format=yuv420p"
-                        )
+                        z_vf = build_human_film_deai_vf("KFK", dur_sec=p_dur, zoom_factor=zf_val, width=1080, height=1920)
                         subprocess.run(
                             [ffmpeg, "-y", "-threads", "2", "-stream_loop", "-1", "-i", str(slot_b_flow_broll_mp4),
                              "-t", f"{p_dur:.2f}", "-vf", z_vf, "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "22", str(sp_out)],
