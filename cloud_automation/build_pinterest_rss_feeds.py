@@ -184,6 +184,81 @@ def draw_rounded_box(
     draw.rounded_rectangle(xy, radius=radius, fill=fill, outline=outline, width=width)
 
 
+# Standing Directive #52 (P1-5): High-Intent Long-Tail Pinterest Search Keywords (Zero Hangul, Zero 最適, Zero Banned Words)
+LONGTAIL_SEO_KEYWORDS_BY_DIV: Dict[str, Tuple[str, ...]] = {
+    "KFG": (
+        "child height percentile calculator US CDC",
+        "bone age X-ray cost $300 checklist",
+        "kids annual growth velocity inches per year",
+        "predict child adult height ft in free",
+        "pediatrician checkup height questions 2-page PDF",
+    ),
+    "TOM": (
+        "401k sequence of returns risk 2000-2025",
+        "24 month SGOV Treasury bill cash buffer",
+        "SMH XLV retirement drawdown comparison",
+        "0.01% bank sweep cash drag calculator",
+        "retiree crash recovery 17 months vs 62 months",
+    ),
+    "GBA": (
+        "新NISA 50代 60代 暴落対策 25年データ",
+        "個人向け国債 変動10年 比率 目安",
+        "新NISA 狼狽売り 回避 SMH XLV 比較",
+        "老後資金 取り崩し 30秒 無料確認",
+        "退職金 一括投資 リスク 公開統計",
+    ),
+}
+
+GOLD_CTA_FILL = (232, 198, 114)   # High-contrast warm champagne gold CTA button (#E8C672)
+GOLD_CTA_BORDER = (182, 140, 56)  # Crisp architectural gold stroke
+
+
+def extract_3sec_numeric_stat_hook(spec: Dict[str, Any]) -> str:
+    """
+    Standing Directive #52 (P1-5): Extracts a crisp Harry Dry 3-second numeric hook badge
+    for mobile Pinterest thumbnails (zero fluff adjectives, concrete numbers only).
+    """
+    explicit = str(spec.get("stat_hook") or "").strip()
+    if explicit:
+        return explicit
+    div = str(spec.get("div") or "").upper()
+    blob = f"{spec.get('headline', '')} {spec.get('subtitle', '')}"
+    if div == "KFG":
+        if "$300" in blob:
+            return "$300 X-RAY  |  30s FREE US CDC CHECK (FT/IN)"
+        if "9:00" in blob or "9:30" in blob:
+            return "9:30 PM SLEEP  |  US CDC GROWTH VELOCITY"
+        if "1/2" in blob:
+            return "0.5 IN ERROR  |  MORNING BAREFOOT CHECK"
+        return "30s FREE  |  US CDC 2000 + 2P PARENT PDF"
+    if div == "GBA":
+        if "-27.8%" in blob or "27.8" in blob or "狼狽売り" in blob:
+            return "25年データ  |  -27.8% vs -50.9% ・ 30秒確認"
+        if "15分" in blob or "指値" in blob:
+            return "寄り付き15分回避  |  指値注文4ルール"
+        return "2000-2025統計  |  24ヶ月防衛×2本柱 30秒確認"
+    if "72%" in blob or "50/50" in blob:
+        return "50/50 -> 72% DRIFT  |  2000-2025 STUDY"
+    if "9:30" in blob or "15" in blob:
+        return "SKIP 9:30 AM  |  LIMIT ORDER 4 RULES"
+    return "2000-2025 DATA  |  60s FREE STRESS-TEST + 2P PDF"
+
+
+def enrich_rss_description_longtail(div: str, base_desc: str, idx: int = 0) -> str:
+    """Appends high-intent long-tail Pinterest search terms cleanly within Pinterest's 500-char SEO cap."""
+    desc = str(base_desc or "").strip()
+    pool = LONGTAIL_SEO_KEYWORDS_BY_DIV.get(div.upper(), ())
+    if not pool:
+        return desc[:495]
+    picks = [pool[idx % len(pool)], pool[(idx + 1) % len(pool)]]
+    missing = [kw for kw in picks if kw.lower() not in desc.lower()]
+    if not missing:
+        return desc[:495]
+    sep = " ｜ 関連キーワード: " if div.upper() == "GBA" else " | Topics: "
+    candidate = f"{desc}{sep}{' · '.join(missing)}"
+    return candidate[:495] if len(candidate) <= 495 else desc[:495]
+
+
 def render_editorial_pin(spec: Dict[str, Any], out_path: pathlib.Path) -> int:
     """Render a crisp 1000x1500 cream editorial infographic PNG tailored to spec['layout']."""
     img = Image.new("RGB", (PIN_W, PIN_H), BG_CREAM)
@@ -214,44 +289,50 @@ def render_editorial_pin(spec: Dict[str, Any], out_path: pathlib.Path) -> int:
     draw.rectangle([28, 28, PIN_W - 28, PIN_H - 28], outline=BORDER_WARM, width=3)
     draw.rectangle([40, 40, PIN_W - 40, PIN_H - 40], outline=GOLD_ACCENT, width=1)
 
-    # Top archival header strip
+    # Top archival header strip (Standing Directive #52 P1-5: Larger high-contrast mobile-scannable typography!)
     f_kicker = f("sans_bold", 20)
-    f_tag = f("sans_bold", 21)
-    f_h1 = f("serif_bold", 44 if is_jp else 54)
-    f_sub = f("sans", 24 if is_jp else 27)
+    f_tag = f("sans_bold", 23 if is_jp else 25)
+    f_h1_lg = f("serif_bold", 50 if is_jp else 62)
+    f_h1_md = f("serif_bold", 44 if is_jp else 54)
+    f_sub = f("sans", 23 if is_jp else 26)
     f_sec = f("sans_bold", 22)
     f_card_t = f("serif_bold", 26 if is_jp else 28)
     f_card_b = f("sans", 21 if is_jp else 23)
-    f_num = f("serif_bold", 38 if is_jp else 42)
+    f_num = f("serif_bold", 42 if is_jp else 46)
     f_small = f("sans", 19 if is_jp else 20)
-    f_cta = f("sans_bold", 23 if is_jp else 25)
+    f_cta = f("sans_bold", 26 if is_jp else 28)
     f_disc = f("sans", 16 if is_jp else 17)
 
     # Top dark emerald brand bar
-    draw_rounded_box(draw, (64, 64, PIN_W - 64, 126), radius=10, fill=FOREST_DEEP)
+    draw_rounded_box(draw, (64, 56, PIN_W - 64, 114), radius=10, fill=FOREST_DEEP)
     kb = draw.textbbox((0, 0), brand_kicker, font=f_kicker)
-    draw.text(((PIN_W - (kb[2] - kb[0])) // 2, 82), brand_kicker, font=f_kicker, fill=(245, 236, 214))
+    draw.text(((PIN_W - (kb[2] - kb[0])) // 2, 72), brand_kicker, font=f_kicker, fill=(245, 236, 214))
 
-    # Category pill
-    eyebrow = spec["eyebrow"] if is_jp else spec["eyebrow"].upper()
-    eb = draw.textbbox((0, 0), eyebrow, font=f_tag)
-    ew = (eb[2] - eb[0]) + 40
+    # 3-Second High-Contrast Numeric Hook Pill (scroll-stopper on small mobile Pinterest thumbnails)
+    stat_hook = extract_3sec_numeric_stat_hook(spec)
+    eb = draw.textbbox((0, 0), stat_hook, font=f_tag)
+    if (eb[2] - eb[0]) > (PIN_W - 180):
+        f_tag = f("sans_bold", 20 if is_jp else 21)
+        eb = draw.textbbox((0, 0), stat_hook, font=f_tag)
+    ew = min(PIN_W - 128, (eb[2] - eb[0]) + 48)
     ex0 = (PIN_W - ew) // 2
-    draw_rounded_box(draw, (ex0, 148, ex0 + ew, 192), radius=22, fill=SURFACE_SOFT, outline=FOREST_MID, width=2)
-    draw.text((ex0 + 20, 157), eyebrow, font=f_tag, fill=FOREST_DEEP)
+    draw_rounded_box(draw, (ex0, 130, ex0 + ew, 182), radius=26, fill=GOLD_CTA_FILL, outline=FOREST_DEEP, width=3)
+    draw.text((ex0 + (ew - (eb[2] - eb[0])) // 2, 141), stat_hook, font=f_tag, fill=FOREST_DEEP)
 
-    # Main Editorial Serif Headline
-    y = draw_wrapped(draw, 72, 208, spec["headline"], f_h1, FOREST_DEEP, PIN_W - 144, line_gap=14 if is_jp else 16, align="center")
+    # Main Editorial Serif Headline (auto-fits giant 50/62px down to 44/54px only if >3 lines)
+    h1_lines = wrap_text(draw, spec["headline"], f_h1_lg, PIN_W - 136)
+    f_h1 = f_h1_lg if len(h1_lines) <= 3 else f_h1_md
+    y = draw_wrapped(draw, 68, 198, spec["headline"], f_h1, FOREST_DEEP, PIN_W - 136, line_gap=12 if is_jp else 14, align="center")
     # Thin gold divider rule with balanced descender breathing room
+    y += 12
+    draw.line([(360, y), (640, y)], fill=GOLD_ACCENT, width=5)
     y += 16
-    draw.line([(370, y), (630, y)], fill=GOLD_ACCENT, width=4)
-    y += 20
     # Subtitle
-    y = draw_wrapped(draw, 84, y, spec["subtitle"], f_sub, INK_BODY, PIN_W - 168, line_gap=8, align="center")
-    y += 16
+    y = draw_wrapped(draw, 84, y, spec["subtitle"], f_sub, INK_BODY, PIN_W - 168, line_gap=7, align="center")
+    y += 14
 
     # Main Visual Module Panel (y .. 1255)
-    panel_top = max(y, 448)
+    panel_top = max(y, 464)
     panel_bot = 1248
     layout = spec.get("layout", "checklist")
 
@@ -419,11 +500,15 @@ def render_editorial_pin(spec: Dict[str, Any], out_path: pathlib.Path) -> int:
             draw_wrapped(draw, 106, after_t + 4, it["detail"], f_gb, INK_BODY, PIN_W - 200, line_gap=4)
             cy += ch + gap
 
-    # Bottom Editorial CTA Footer Band (1270 .. 1445)
-    draw_rounded_box(draw, (64, 1270, PIN_W - 64, 1372), radius=14, fill=FOREST_DEEP)
-    cta_line = f"{spec['cta_text']}  →  {domain_footer}" if is_jp else f"{spec['cta_text']}   ->   {domain_footer}"
+    # Bottom High-Contrast Champagne-Gold CTA Footer Band (1268 .. 1378 — tap-magnet contrast!)
+    draw_rounded_box(draw, (64, 1268, PIN_W - 64, 1378), radius=16, fill=FOREST_DEEP)
+    draw_rounded_box(draw, (76, 1278, PIN_W - 76, 1368), radius=12, fill=GOLD_CTA_FILL, outline=GOLD_CTA_BORDER, width=2)
+    cta_line = f"{spec['cta_text']}  →  {domain_footer}" if is_jp else f"{spec['cta_text']}  ->  {domain_footer}"
     cb = draw.textbbox((0, 0), cta_line, font=f_cta)
-    draw.text(((PIN_W - (cb[2] - cb[0])) // 2, 1306), cta_line, font=f_cta, fill=(255, 255, 255))
+    if (cb[2] - cb[0]) > (PIN_W - 184):
+        f_cta = f("sans_bold", 21 if is_jp else 23)
+        cb = draw.textbbox((0, 0), cta_line, font=f_cta)
+    draw.text(((PIN_W - (cb[2] - cb[0])) // 2, 1308), cta_line, font=f_cta, fill=FOREST_DEEP)
 
     # Crisp educational disclaimer
     draw_wrapped(draw, 72, 1392, disclaimer, f_disc, INK_MUTED, PIN_W - 144, line_gap=4, align="center")
@@ -1191,7 +1276,7 @@ def build_rss_2_0(div: str, items: List[Dict[str, Any]], byte_sizes: Dict[str, i
         f"    <lastBuildDate>{now_rfc}</lastBuildDate>",
         f'    <atom:link href="{xml_escape(self_rss)}" rel="self" type="application/rss+xml" />',
     ]
-    for it in items:
+    for idx_i, it in enumerate(items):
         img_url = f"{domain}/pins/{it['filename']}"
         link_url = f"{domain}/go/{it['slug']}"
         pub_dt = datetime.fromisoformat(it["pub_iso"])
@@ -1199,8 +1284,9 @@ def build_rss_2_0(div: str, items: List[Dict[str, Any]], byte_sizes: Dict[str, i
             pub_dt = pub_dt.replace(tzinfo=timezone.utc)
         pub_rfc = format_datetime(pub_dt)
         size_b = byte_sizes[it["filename"]]
+        enriched_desc = enrich_rss_description_longtail(div, it["rss_description"], idx=idx_i)
         # Validate Zero-Hangul & Zero forbidden phrases
-        check_blob = f"{it['rss_title']} {it['rss_description']} {it.get('headline', '')} {it.get('subtitle', '')}"
+        check_blob = f"{it['rss_title']} {enriched_desc} {it.get('headline', '')} {it.get('subtitle', '')}"
         if HANGUL_RE.search(check_blob):
             raise RuntimeError(f"Hangul detected in {div} RSS item {it['id']}")
         if FORBIDDEN_RE.search(check_blob):
@@ -1209,7 +1295,7 @@ def build_rss_2_0(div: str, items: List[Dict[str, Any]], byte_sizes: Dict[str, i
             "    <item>",
             f"      <title>{xml_escape(it['rss_title'])}</title>",
             f"      <link>{xml_escape(link_url)}</link>",
-            f"      <description>{xml_escape(it['rss_description'])}</description>",
+            f"      <description>{xml_escape(enriched_desc)}</description>",
             f'      <guid isPermaLink="false">{xml_escape(it["guid"])}</guid>',
             f"      <pubDate>{pub_rfc}</pubDate>",
             f'      <enclosure url="{xml_escape(img_url)}" length="{size_b}" type="image/png" />',

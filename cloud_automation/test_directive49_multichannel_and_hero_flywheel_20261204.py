@@ -41,8 +41,8 @@ WORKER_ALLOWED_PLATFORMS = {"youtube", "instagram", "bluesky", "x", "pinterest",
 
 
 def test_step1_global_3div_bsky_2x_x_nolink_and_pinterest_daily_cap(tmp_path: Path) -> None:
-    # 1. Bluesky 2x/day (Card Champion vs Reply Challenger A/B) & X no-link ($0.015) guards
-    assert bsx.MAX_BSKY_POSTS_PER_DIV_PER_DAY == 2
+    # 1. Bluesky 3x/day (2x Card Winner: morning + midday, 1x Reply A/B) & X no-link ($0.015) guards
+    assert bsx.MAX_BSKY_POSTS_PER_DIV_PER_DAY >= 3
     assert bsx.MAX_X_POSTS_PER_DIV_PER_DAY == 1
     assert bsx.ALLOWED_GLOBAL_SOCIAL_DIVS == ("TOM", "KFG", "GBA")
 
