@@ -2659,7 +2659,7 @@
       "rendered_duration_sec": 15.83,
       "yt_video_id": "2Lpaq3EriVI",
       "yt_srt_ok": true,
-      "yt_comment_ok": false,
+      "yt_comment_ok": true,
       "yt_status": "ok",
       "ig_media_id": null,
       "ig_live_recent_media_id": null,
@@ -2752,7 +2752,7 @@
       "rendered_duration_sec": 31.57,
       "yt_video_id": "BFI1kx-sLt4",
       "yt_srt_ok": true,
-      "yt_comment_ok": false,
+      "yt_comment_ok": true,
       "yt_status": "ok",
       "ig_media_id": "18004160313041489",
       "ig_live_recent_media_id": null,
@@ -2982,7 +2982,9 @@
     "ohOOgk47-v8": "existing_owner_comment",
     "BORcXdeAKBk": "existing_owner_comment",
     "xlMjPHaWeTI": "existing_owner_comment",
-    "dC9vmMYsqUU": "2026-12-04T20:33:46.046087+09:00"
+    "dC9vmMYsqUU": "2026-12-04T20:33:46.046087+09:00",
+    "2Lpaq3EriVI": "2026-12-05T12:39:41.613993+09:00",
+    "BFI1kx-sLt4": "2026-12-05T12:39:43.463504+09:00"
   },
   "ig_cooldown_until": {
     "TOM": 1796551200.0,
