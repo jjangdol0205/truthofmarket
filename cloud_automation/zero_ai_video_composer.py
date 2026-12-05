@@ -256,9 +256,11 @@ def synthesize_chunked_speech_with_pauses(
                 spoken_in = sent_txt
             if not spoken_in:
                 continue
+            # Natural human Shorts pacing: crisp +6% hook opener, +4% conversational body (eliminates sluggish AI TTS drag)
+            seg_rate = "+6%" if idx == 0 else "+4%"
             for attempt in range(2):
                 try:
-                    comm = edge_tts.Communicate(spoken_in, voice=voice_id, rate="+0%")
+                    comm = edge_tts.Communicate(spoken_in, voice=voice_id, rate=seg_rate)
                     await comm.save(str(p))
                     if p.exists() and p.stat().st_size > 800:
                         out.append((p, sent_txt, cues))
@@ -298,9 +300,17 @@ def synthesize_chunked_speech_with_pauses(
         concat_refs.append(f"[s{idx}]")
 
         if idx < len(segs) - 1:
-            fparts.append(f"anullsrc=r=44100:cl=stereo:d={pause_sentence_sec:.2f}[g{idx}]")
+            # Human-cadence breathing pause (shorter punchy 0.21s after hook questions, 0.28~0.32s after statements)
+            st_clean = sent_txt.strip()
+            if st_clean.endswith(("?", "？")):
+                gap_sec = max(0.18, min(0.24, pause_sentence_sec * 0.68))
+            elif len(st_clean) < 24:
+                gap_sec = max(0.20, min(0.26, pause_sentence_sec * 0.78))
+            else:
+                gap_sec = max(0.26, min(0.34, pause_sentence_sec * (0.94 if idx % 2 == 0 else 1.02)))
+            fparts.append(f"anullsrc=r=44100:cl=stereo:d={gap_sec:.2f}[g{idx}]")
             concat_refs.append(f"[g{idx}]")
-            cursor = cursor + dur + pause_sentence_sec
+            cursor = cursor + dur + gap_sec
         else:
             fparts.append("anullsrc=r=44100:cl=stereo:d=0.60[tail0]")
             concat_refs.append("[tail0]")
@@ -919,11 +929,11 @@ def build_human_film_deai_vf(
     height: int = 1920,
 ) -> str:
     """
-    Lightweight (-threads 2 safe) De-AI Optical Film/Paper Finishing Filter for Google Flow clips:
-      1. Smooth organic ease-in-out micro-zoom (`1.03x~1.07x`) with subtle natural drift
-         (eliminates robotic linear AI slider motion & guarantees unique episode frame hashes).
+    Lightweight (-threads 2 safe) De-AI Optical Film & Handheld Camera Finish for Google Flow clips:
+      1. Smooth organic ease-in-out micro-zoom (`1.03x~1.07x`) + real handheld optical micro-drift
+         (`sin/cos` 2-3px breathing clamped safely inside crop margin — eliminates sterile AI tripod stiffness).
       2. Matte editorial color calibration (`eq`): tames Veo's plastic HDR saturation into
-         natural 35mm Kodak documentary tones (TOM/GBA) or matte cotton-paper gouache (KFK/KFG/HERO).
+         natural 35mm Kodak documentary tones (TOM/GBA/KFK/KFG) or matte cotton-paper watercolor (HERO).
       3. Fine temporal organic grain (`noise=alls=4:allf=t+u`): breaks flat synthetic AI diffusion
          sheen so footage reads as real camera sensor / textured print stock on mobile.
       4. Gentle 35mm optical falloff (`vignette=PI/8`).
@@ -936,17 +946,29 @@ def build_human_film_deai_vf(
     if div_u in ("TOM", "GBA"):
         # Calm 35mm documentary matte finish
         eq_filter = "eq=saturation=0.90:contrast=1.03:gamma=0.98"
-        grain_strength = 4
+        crop_xy = (
+            f"x='max(0,min(in_w-{width},(in_w-{width})/2+sin(t*1.15)*3))':"
+            f"y='max(0,min(in_h-{height},(in_h-{height})/2+cos(t*0.85)*2))'"
+        )
+    elif div_u in ("KFK", "KFG"):
+        # Real lived-in 35mm home documentary matte finish (zero cartoon / zero HDR gloss)
+        eq_filter = "eq=saturation=0.91:contrast=1.03:gamma=0.98"
+        crop_xy = (
+            f"x='max(0,min(in_w-{width},(in_w-{width})/2+sin(t*1.10)*3))':"
+            f"y='max(0,min(in_h-{height},(in_h-{height})/2+cos(t*0.80)*2))'"
+        )
     else:
-        # Warm tactile hand-painted cotton paper editorial finish (HERO / KFK / KFG)
+        # HERO: Warm hand-painted Korean cotton-paper watercolor matte finish
         eq_filter = "eq=saturation=0.94:contrast=1.02:gamma=0.99"
-        grain_strength = 4
+        crop_xy = f"x='(in_w-{width})/2':y='(in_h-{height})/2'"
+    # Pre-pad 1.012x baseline scale so handheld micro-drift NEVER hits edge clipping at t=0
+    base_scale = 1.012
     return (
         f"scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},fps=30,"
-        f"scale=w='trunc({width}*(1+{z_delta:.5f}*(0.5-0.5*cos(PI*min(t/{dur:.2f},1))))/2)*2':"
-        f"h='trunc({height}*(1+{z_delta:.5f}*(0.5-0.5*cos(PI*min(t/{dur:.2f},1))))/2)*2':eval=frame:flags=bicubic,"
-        f"crop={width}:{height}:(in_w-{width})/2:(in_h-{height})/2,"
-        f"{eq_filter},noise=alls={grain_strength}:allf=t+u,vignette=PI/8,format=yuv420p"
+        f"scale=w='trunc({width}*({base_scale:.3f}+{z_delta:.5f}*(0.5-0.5*cos(PI*min(t/{dur:.2f},1))))/2)*2':"
+        f"h='trunc({height}*({base_scale:.3f}+{z_delta:.5f}*(0.5-0.5*cos(PI*min(t/{dur:.2f},1))))/2)*2':eval=frame:flags=bicubic,"
+        f"crop={width}:{height}:{crop_xy},"
+        f"{eq_filter},noise=alls=4:allf=t+u,vignette=PI/8,format=yuv420p"
     )
 
 
