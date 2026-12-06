@@ -1,6 +1,6 @@
 {
   "schema_version": "flow-vault-theme-scores-v1",
-  "updated_at_kst": "2026-12-06 11:56:53 KST",
+  "updated_at_kst": "2026-12-07 03:37:14 KST",
   "scoring_formula": "0.40*views_ratio + 0.25*engagement_norm + 0.35*go_clicks_norm (48h+ matured)",
   "themes": {
     "gba_broll_loss": {
@@ -8,10 +8,10 @@
       "episodes": 2,
       "matured_48h_episodes": 0,
       "avg_views": 9.5,
-      "median_ratio": 1.727,
+      "median_ratio": 1.583,
       "go_clicks": 0,
-      "engagement_total": 3,
-      "composite_score": 1.441,
+      "engagement_total": 4,
+      "composite_score": 1.383,
       "verdict": "OBSERVING",
       "weight": 1.0,
       "clip_ids": [
@@ -26,11 +26,11 @@
       "division": "KFG",
       "episodes": 1,
       "matured_48h_episodes": 0,
-      "avg_views": 0.0,
-      "median_ratio": 0.0,
+      "avg_views": 10.0,
+      "median_ratio": 0.714,
       "go_clicks": 0,
-      "engagement_total": 0,
-      "composite_score": 0.0,
+      "engagement_total": 1,
+      "composite_score": 1.036,
       "verdict": "OBSERVING",
       "weight": 1.0,
       "clip_ids": [
