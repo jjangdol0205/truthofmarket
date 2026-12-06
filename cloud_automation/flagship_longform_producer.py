@@ -533,8 +533,8 @@ def upload_longform_to_youtube(
             "https://whop.com/checkout/plan_xIpLzFNR8SlMz"
             if div == "TOM"
             else (
-                "\nPrintable 9-Page US CDC Child Growth Guide & 6-Month Tracker on Gumroad: "
-                "https://beable6.gumroad.com/l/kisfit-us-cdc-child-growth-guide"
+                "\nUS CDC Child Growth & Bone-Age PDF Guide ($8.99 instant PDF): "
+                "https://buy.polar.sh/polar_cl_v2pLSQbvj13RJxb57w8fqVjZ4h2C7YopmPUDr3vxfG6?locale=en"
                 if div == "KFG"
                 else ""
             )

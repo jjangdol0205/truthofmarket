@@ -171,12 +171,103 @@ ENDING_SHARE_VOTE_BY_DIV: Dict[str, str] = {
 }
 
 SEAMLESS_LOOP_CLOSER_BY_DIV: Dict[str, str] = {
-    "TOM": "And that is the exact reason why—",
-    "KFG": "And tonight is the easiest moment to check why—",
-    "GBA": "だからこそ、最初に話した通り、",
-    "HERO": "그래서 오늘도 첫 소절을 들으면,",
-    "KFK": "그래서 방금 보신 것처럼,",
+    "TOM": "Check your 25-year stress test at the link below.",
+    "KFG": "Run the free 30-second US CDC check at the link below.",
+    "GBA": "下のリンクから30秒で新NISAの25年統計を確認できます。",
+    "HERO": "화면 아래 동그란 백운호 사진 누르시고 첫 줄 파란 글씨 터치하세요.",
+    "KFK": "아래 링크에서 광고 없이 1분 무료 예상키를 바로 확인해 보세요.",
 }
+
+# Standing Directive #61 (2026-12-06 Chairman 10-Video Full Audit Hard Lock):
+#   - ZERO dangling mid-clause closers ("그래서 방금 보신 것처럼—", "だからこそ、最初に話した通り、", "reason why...")
+#   - ZERO English URL / domain readout in HERO TTS ("paradise-hero.com" / "패러다이스 대시 히어로 점 컴")
+#   - B-roll raw clip hook hard cap: 1.5s ~ 2.2s (`<= 2.2s`)
+FLOW_HOOK_MIN_SEC = 1.50
+FLOW_HOOK_MAX_SEC = 2.20
+
+VEO_REQUIRED_FULL_BLEED_9X16_CLAUSE = (
+    "full-bleed 9:16 vertical, edge-to-edge frame, no black bars, zero text, zero numbers"
+)
+VEO_REQUIRED_FULL_BLEED_16X9_CLAUSE = (
+    "full-bleed 16:9 widescreen, edge-to-edge frame, no black bars, zero text, zero numbers"
+)
+
+VEO_BANNED_FILM_BORDER_RE = re.compile(
+    r"\b(?:35\s*mm|film\s*stock|film\s*strip|vintage\s*frame|kodak\s+portra|sprocket|letterbox|pillarbox)\b",
+    re.I,
+)
+
+VEO_BANNED_SUBJECT_RE = re.compile(
+    r"\b(?:front[- ]?facing\s+face|human\s+face|smiling\s+face|smiling\s+child|smiling\s+person|"
+    r"person\s+smiling|direct\s+eye\s+contact|eye\s+contact|spoon|fork|eating\s+hand|hand\s+feeding|"
+    r"utensil|ruler\s+marks?|height\s+tick\s*marks?|height\s+notches|growth\s+ruler|tape\s+measure|"
+    r"measuring\s+tape|wall\s+clock|desk\s+clock|analog\s+clock|digital\s+clock|clock\s+face|"
+    r"text\s+close[- ]?up|letters\s+close[- ]?up|giant\s+object|oversized\s+object|colossal|gigantic|"
+    r"black\s+silhouette|singer\s+silhouette|human\s+silhouette|figure\s+silhouette)\b",
+    re.I,
+)
+
+HERO_SPOKEN_URL_FORBIDDEN_RE = re.compile(
+    r"(?:paradise[- ]?hero|https?://|www\.|\.[a-z]{2,4}\b|패러다이스|대시\s*히어로|점\s*컴|닷컴)",
+    re.I,
+)
+
+DANGLING_TRUNCATED_ENDING_RE = re.compile(
+    r"(?:처럼\s*[,—–\-]?|방금\s*보신\s*것처럼\s*[,—–\-]?|들으면\s*[,—–\-]?|"
+    r"話した通り\s*[、,—–\-]?|話した通はい|最初に話した通|"
+    r"reason\s+why\s*(?:\.\.\.|…|—|,)?|see\s+why\s*(?:\.\.\.|…|—|,)?|[,、—–\-])$",
+    re.I,
+)
+
+
+def clamp_flow_hook_duration_sec(
+    raw_sec: Optional[float] = None,
+    clip_meta: Optional[Dict[str, Any]] = None,
+) -> float:
+    """Enforces Standing Directive #61: every raw Flow B-roll opening hook is capped strictly inside 1.50~2.20s."""
+    cap = FLOW_HOOK_MAX_SEC
+    if isinstance(clip_meta, dict) and clip_meta.get("max_hook_duration_sec") is not None:
+        try:
+            cap = min(cap, float(clip_meta["max_hook_duration_sec"]))
+        except Exception:
+            pass
+    val = float(raw_sec) if (raw_sec is not None and float(raw_sec) > 0) else 2.00
+    return round(max(FLOW_HOOK_MIN_SEC, min(cap, val)), 2)
+
+
+def check_veo31_prompt_hard_gate(
+    prompt: str,
+    aspect_ratio: str = "9:16",
+    div: str = "",
+) -> Tuple[bool, List[str]]:
+    """
+    Standing Directive #61 Fail-Closed Veo 3.1 Prompt Hard Gate (runs BEFORE spending 1 Flow credit):
+      1. Zero banned film-border/burn-in tokens: `35mm`, `film stock`, `film strip`, `vintage frame`, `Kodak Portra`.
+      2. Mandatory full-bleed edge-to-edge clause:
+         - 9:16: `"full-bleed 9:16 vertical, edge-to-edge frame, no black bars, zero text, zero numbers"`
+         - 16:9: `"edge-to-edge frame, no black bars, zero text, zero numbers"` + `"full-bleed 16:9"`
+      3. Zero banned subjects: front-facing human faces/smiles, spoon/fork eating hands,
+         rulers/height tick marks/clocks/text close-ups, giant oversized objects, black/human silhouettes.
+    """
+    p = str(prompt or "").strip()
+    ar = str(aspect_ratio or "9:16").strip()
+    errs: List[str] = []
+    if len(p) < 40:
+        errs.append("veo_prompt_too_short")
+    m_film = VEO_BANNED_FILM_BORDER_RE.search(p)
+    if m_film:
+        errs.append(f"veo_banned_film_border_keyword:{m_film.group(0)}")
+    m_subj = VEO_BANNED_SUBJECT_RE.search(p)
+    if m_subj:
+        errs.append(f"veo_banned_subject:{m_subj.group(0)}")
+    p_low = p.lower()
+    if ar == "9:16":
+        if VEO_REQUIRED_FULL_BLEED_9X16_CLAUSE not in p_low:
+            errs.append("veo_missing_full_bleed_9x16_clause")
+    elif ar == "16:9":
+        if "edge-to-edge frame, no black bars, zero text, zero numbers" not in p_low or "full-bleed" not in p_low:
+            errs.append("veo_missing_full_bleed_16x9_clause")
+    return len(errs) == 0, errs
 
 
 def build_seamless_loop_script(
@@ -185,47 +276,93 @@ def build_seamless_loop_script(
     lang: Optional[str] = None,
 ) -> str:
     """
-    Prescription 4 Seamless Loop Ending:
-    Replaces abrupt sign-offs (`Thank you for watching`, `이상입니다`) and bridges the
-    final spoken line directly back into the opening 0.5s hook for 85~110% watch retention.
-    Strict Zero-Hangul on EN/JA and idempotent (never double-appends).
+    Standing Directive #61 Complete-Ending Closer (replaces truncated dangling fragments):
+      - Strips dead sign-offs (`Thanks for watching`, `이상입니다`, `ご視聴ありがとうございました`)
+        AND legacy cut-off fragments (`그래서 방금 보신 것처럼,`, `だからこそ、最初に話した通り、`, `reason why...`).
+      - Ensures every spoken script finishes on a COMPLETE grammatical sentence with proper
+        terminal punctuation (`.` / `。` / `!` / `?`) and direct CTA — ZERO half-cut endings!
+      - Strict Zero-Hangul on EN/JA and idempotent (never double-appends).
     """
     div_u = str(div or "TOM").upper().strip()
     lg = lang or ("ja" if div_u == "GBA" else ("ko" if div_u in ("HERO", "KFK") else "en"))
     base = re.sub(r"\s+", " ", str(spoken_script or "").strip())
     if not base:
         return base
-    # Strip dead abrupt sign-offs that kill loop completion
+    # Strip dead abrupt sign-offs AND legacy dangling mid-clause fragments
     abrupt_pats = (
         r"\s*(?:thanks?\s+for\s+watching[!.]*|see\s+you\s+next\s+time[!.]*|subscribe\s+for\s+more[!.]*)$",
         r"\s*(?:ご視聴ありがとうございました[。！]?|チャンネル登録お願いします[。！]?)$",
         r"\s*(?:시청해\s*주셔서\s*감사합니다[.!]?|이상입니다[.!]?|구독과\s*좋아요\s*부탁드립니다[.!]?)$",
+        r"\s*(?:and\s+that\s+is\s+the\s+exact\s+reason\s+why(?:\.\.\.|…|—|,|\.)?|"
+        r"and\s+tonight\s+is\s+the\s+easiest\s+moment\s+to\s+(?:see|check)\s+why(?:\.\.\.|…|—|,|\.)?|"
+        r"だからこそ[、,]?最初に話した通り[、,]?|"
+        r"그래서\s*방금\s*보신\s*것처럼\s*[,—.]?|"
+        r"그래서\s*오늘도\s*첫\s*소절을\s*들으면\s*[,—.]?)$",
     )
     for pat in abrupt_pats:
         base = re.sub(pat, "", base, flags=re.IGNORECASE).strip()
 
-    closer_map = {
-        "TOM": "And that is the exact reason why",
-        "KFG": "And tonight is the easiest moment to see why",
-        "GBA": "だからこそ、最初に話した通り",
-        "HERO": "그래서 오늘도 첫 소절을 들으면",
-        "KFK": "그래서 방금 보신 것처럼",
-    }
-    closer = closer_map.get(div_u, "And that is why" if lg == "en" else ("だからこそ" if lg == "ja" else "그래서"))
-    if closer.lower() in base.lower()[-70:]:
+    closer = SEAMLESS_LOOP_CLOSER_BY_DIV.get(
+        div_u,
+        "Check the free tool at the link below." if lg == "en"
+        else ("下のリンクから無料で確認できます。" if lg == "ja" else "아래 링크에서 무료로 확인해 보세요."),
+    )
+    # Idempotency & CTA deduplication: if closer or an equivalent direct link CTA already closes cleanly, just ensure terminal punctuation
+    low_tail = base.lower()[-120:]
+    has_direct_cta_already = (
+        closer.lower() in low_tail
+        or (lg == "en" and any(k in low_tail for k in ("link below", "top profile link", "top link", "profile link")))
+        or (lg == "ja" and any(k in low_tail for k in ("プロフィールリンク", "下のリンク", "見本を確認", "25年統計を確認")))
+        or (lg == "ko" and any(k in low_tail for k in ("프로필 링크", "아래 링크", "파란 글씨 터치")))
+    )
+    if has_direct_cta_already:
+        if not re.search(r"[.?!。？！]$", base):
+            base = base.rstrip(",、—–- ") + ("。" if lg == "ja" else ".")
         return base
     if lg == "ja":
         sep = "" if base.endswith(("。", "！", "？")) else "。"
-        return f"{base}{sep}{closer}、"
-    if lg == "ko":
-        sep = " " if base.endswith((".", "!", "?")) else ". "
-        return f"{base}{sep}{closer},"
+        return f"{base}{sep}{closer}"
     sep = " " if base.endswith((".", "!", "?")) else ". "
-    return f"{base}{sep}{closer}..."
+    return f"{base}{sep}{closer}"
+
 
 HERO_DJ_OUTRO_SPOKEN_KO = (
-    "자식과 친구에게 카톡으로 보내는 오늘의 큰글씨 안부카드, "
-    "아래 백운호 얼굴 누르고 paradise-hero.com에서 무료로 받으세요."
+    "화면 아래 동그란 백운호 사진 누르시고 첫 줄 파란 글씨 터치하세요."
+)
+
+
+# Standing Directive #61 (C-2): High-risk Japanese financial Kanji/mixed TTS pronunciation map
+# Applied ONLY to TTS input — on-screen PNG subtitles & .srt keep clean standard Kanji (`新NISA`, `成行注文`).
+JA_TTS_PRONUNCIATION_MAP: Tuple[Tuple[str, str], ...] = (
+    ("新NISA", "しんニーサ"),
+    ("NISA", "ニーサ"),
+    ("成行注文", "なりゆきちゅうもん"),
+    ("成行買い", "なりゆきがい"),
+    ("成行", "なりゆき"),
+    ("指値注文", "さしねちゅうもん"),
+    ("指値", "さしね"),
+    ("狼狽売り", "ろうばいうり"),
+    ("高値掴み", "たかねづかみ"),
+    ("一括投資", "いっかつとうし"),
+    ("個人向け国債", "こじんむけこくさい"),
+    ("変動10年", "へんどうじゅうねん"),
+    ("取り崩し", "とりくずし"),
+    ("目減り", "めべり"),
+    ("寄付き", "よりつき"),
+    ("米国ETF", "べいこくイーティーエフ"),
+    ("ETF", "イーティーエフ"),
+    ("SMH", "エスエムエイチ"),
+    ("XLV", "エックスエルブイ"),
+    ("SGOV", "エスジーオーブイ"),
+    ("非課税枠", "ひかぜいわく"),
+    ("成長投資枠", "せいちょうとうしわく"),
+    ("つみたて投資枠", "つみたてとうしわく"),
+    ("老後資金", "ろうごしきん"),
+    ("退職金", "たいしょくきん"),
+    ("元本", "がんぽん"),
+    ("利回り", "りまわり"),
+    ("円高", "えんだか"),
+    ("株安", "かぶやす"),
 )
 
 
@@ -234,11 +371,13 @@ def normalize_japanese_tts_text(text: str) -> str:
     Preprocesses Japanese text BEFORE Edge-TTS (`ja-JP-KeitaNeural` / `ja-JP-NanamiNeural`):
       1. Strips URLs, hashtags, emojis, and thousands-separator commas inside numbers
          (`2,000万円` -> `2000万円`, `1,200,000` -> `1200000`) so Edge-TTS never says "ニ、レレレ".
-      2. Replaces vertical pipes `｜`, `|` with natural Japanese pause `、` (zero "pipe" pronunciation).
-      3. Replaces `・`/`·` between numeric/age/year ranges (`50代・60代`, `30代・40代`) with `と`,
+      2. Applies Standing Directive #61 pronunciation dictionary (`新NISA` -> `しんニーサ`,
+         `成行注文` -> `なりゆきちゅうもん`, etc.) strictly for TTS input (Kanji stays on-screen).
+      3. Replaces vertical pipes `｜`, `|` with natural Japanese pause `、` (zero "pipe" pronunciation).
+      4. Replaces `・`/`·` between numeric/age/year ranges (`50代・60代`, `30代・40代`) with `と`,
          and all remaining `・`/`·`/`•` with `、`.
-      4. Replaces brackets `【...】`, `（...）`, `(...)` with smooth pause punctuation `、`.
-      5. Converts negative numbers (`-36.8%`, `−36.8%`) to `マイナス36点8%` and ALL decimal numbers
+      5. Replaces brackets `【...】`, `（...）`, `(...)` with smooth pause punctuation `、`.
+      6. Converts negative numbers (`-36.8%`, `−36.8%`) to `マイナス36点8%` and ALL decimal numbers
          `(\\d+)\\.(\\d+)` to `\\1点\\2` (`36.8` -> `36点8`, `3.7` -> `3点7`, `1.5%` -> `1点5%`)
          so Edge-TTS NEVER treats `.` as a sentence break! (On-screen PNG/.srt keep visual `36.8%`/`3.7`.)
     """
@@ -253,22 +392,26 @@ def normalize_japanese_tts_text(text: str) -> str:
         prev = s
         s = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", s)
     s = re.sub(r"(?<=\d),(?=\d)", "", s)
-    # 2. Pipes -> Japanese pause
+    # 2. Apply Japanese financial Kanji/mixed TTS pronunciation map (longest terms first)
+    for src_term, kana_reading in JA_TTS_PRONUNCIATION_MAP:
+        if src_term in s:
+            s = s.replace(src_term, kana_reading)
+    # 3. Pipes -> Japanese pause
     s = re.sub(r"\s*[｜|]\s*", "、", s)
-    # 3. Age / year / numeric middle-dot -> と (`50代・60代` -> `50代と60代`), remaining middle-dots -> 、
+    # 4. Age / year / numeric middle-dot -> と (`50代・60代` -> `50代と60代`), remaining middle-dots -> 、
     s = re.sub(r"(\d+(?:代|年|歳|ヶ月|か月|％|%|万円|円))\s*[・·]\s*(\d+)", r"\1と\2", s)
     s = re.sub(r"\s*[・·•]\s*", "、", s)
-    # 4. Brackets -> natural pauses
+    # 5. Brackets -> natural pauses
     s = re.sub(r"【\s*([^】]+?)\s*】", r"\1、", s)
     s = re.sub(r"（\s*([^）]+?)\s*）", r"、\1、", s)
     s = re.sub(r"\(\s*([^)]+?)\s*\)", r"、\1、", s)
-    # 5. Negative sign before digit -> マイナス
+    # 6. Negative sign before digit -> マイナス
     s = re.sub(r"(?<![A-Za-z0-9])[-−－](\d)", r"マイナス\1", s)
-    # 6. Decimal point between digits -> 点 (`36.8` -> `36点8`, `3.7` -> `3点7`, `1.5%` -> `1点5%`)
+    # 7. Decimal point between digits -> 点 (`36.8` -> `36点8`, `3.7` -> `3点7`, `1.5%` -> `1点5%`)
     s = re.sub(r"(\d+)\.(\d+)", r"\1点\2", s)
-    # 7. Strip any stray ASCII periods inside JA text so Edge-TTS never pauses unnaturally
+    # 8. Strip any stray ASCII periods inside JA text so Edge-TTS never pauses unnaturally
     s = s.replace(".", "。")
-    # 8. Collapse duplicate pauses & clean spacing
+    # 9. Collapse duplicate pauses & clean spacing
     s = re.sub(r"[、,]{2,}", "、", s)
     s = re.sub(r"、+([。！？])", r"\1", s)
     s = re.sub(r"\s+", " ", s).strip()
@@ -847,6 +990,7 @@ def check_youtube_release_3gates(
 # 2. Global + Division Banned Terms (Polar / Whop / Legal / Brand / 2026-12 VVIP RED LIST Guardrails)
 GLOBAL_BANNED_REGEXES: Tuple[Tuple[str, str], ...] = (
     ("lemonsqueezy", r"lemonsqueezy"),
+    ("gumroad_legacy_pg", r"gumroad\.com|\bgumroad\b"),
     ("trycloudflare", r"trycloudflare\.com"),
     ("tofu_char", r"□"),
     ("double_nim", r"님님"),
@@ -1907,6 +2051,154 @@ def build_synced_srt(timed_cues: List[Tuple[float, float, str]]) -> str:
     return "\n".join(blocks)
 
 
+def count_distinct_spoken_numbers(text: str) -> int:
+    """Counts distinct numeric figures in spoken copy (for Standing Directive #61 TOM <= 2 numbers rule)."""
+    s = re.sub(r"https?://\S+|#\S+", " ", str(text or ""))
+    # Normalize 401(k) so it reads as an account name rather than an extra numeric stat
+    s = re.sub(r"\b401\s*\(k\)", "four-oh-one-k", s, flags=re.I)
+    nums = re.findall(r"(?:\$|¥)?\d[\d.,]*(?:\s*(?:%|percent|mo|months?|yr|yrs|years?|k|m|in|cm))?", s, flags=re.I)
+    normed = {re.sub(r"\s+", "", n.lower().strip(".,")) for n in nums if n.strip()}
+    return len(normed)
+
+
+def dedupe_youtube_description_title(title: str, desc: str) -> str:
+    """
+    Standing Directive #61 (C-2): Guarantees a YouTube description NEVER prints the title twice.
+    Strips hashtags (`#Shorts`) before comparing lines so both exact and `#Shorts`-stripped duplicates are removed.
+    """
+    raw_desc = str(desc or "")
+    clean_t = re.sub(r"#\S+", "", str(title or "")).strip()
+    if not clean_t or not raw_desc:
+        return raw_desc
+    norm_t = re.sub(r"\s+", " ", clean_t).lower()
+    seen_title = False
+    out_lines: List[str] = []
+    for ln in raw_desc.splitlines():
+        ln_norm = re.sub(r"\s+", " ", re.sub(r"#\S+", "", ln)).strip().lower()
+        if ln_norm and ln_norm == norm_t:
+            if seen_title:
+                continue
+            seen_title = True
+        out_lines.append(ln)
+    res = "\n".join(out_lines)
+    res = re.sub(r"\n{3,}", "\n\n", res).strip()
+    return res
+
+
+def check_script_audio_integrity_gate(
+    div: str,
+    title: str,
+    spoken_script: str,
+    desc: str = "",
+    seg_count: Optional[int] = None,
+    expected_seg_count: Optional[int] = None,
+    actual_audio_dur: Optional[float] = None,
+    rendered_video_dur: Optional[float] = None,
+    lang: Optional[str] = None,
+    enforce_tom_compact: bool = True,
+) -> Tuple[bool, List[str]]:
+    """
+    Standing Directive #61 Pre-Upload Fail-Closed Integrity Gate:
+      1. Zero Segment Loss: spoken script MUST have >= 3 complete sentences (Hook + Body + CTA)
+         on TOM/KFG/GBA/KFK (or >= 2 on HERO DJ intro+outro) AND `seg_count == expected_seg_count`.
+      2. Zero Half-Cut Final Sentence: final spoken sentence MUST close with terminal punctuation
+         and NEVER end with dangling fragments (`처럼,`, `通り、`, `reason why...`, etc.);
+         rendered video duration MUST cover full audio (`rendered_video_dur >= actual_audio_dur - 0.05`).
+      3. Title-Script Core Keyword Alignment: blocks topic mismatch (e.g. '어른 베개' title with '침실 온도' audio).
+      4. HERO Zero-URL Spoken Rule: blocks any English URL / domain readout in HERO TTS.
+      5. TOM Compactness (C-4): <= 85 spoken words (~25-30s) and <= 2 distinct core numeric figures.
+      6. KFG First-2s Loss Hook & Spoken CTA (C-4): opening sentence carries title topic + spoken script includes CTA.
+      7. Zero Duplicate Title in YouTube Description (C-2).
+    """
+    div_u = str(div or "TOM").upper().strip()
+    lg = lang or ("ja" if div_u == "GBA" else ("ko" if div_u in ("HERO", "KFK") else "en"))
+    errs: List[str] = []
+
+    script = re.sub(r"\s+", " ", str(spoken_script or "").strip())
+    if not script:
+        return False, ["empty_spoken_script"]
+
+    # Split sentences cleanly for EN, KO, and space-less Japanese (`。？！`)
+    sents = [x.strip() for x in re.split(r"(?<=[.?!。？！])\s*", script) if len(x.strip()) >= 4]
+    min_sents = 2 if div_u == "HERO" else 3
+    if len(sents) < min_sents:
+        errs.append(f"body_evaporation_too_few_sentences:{len(sents)}<{min_sents}")
+
+    if seg_count is not None and expected_seg_count is not None and int(seg_count) != int(expected_seg_count):
+        errs.append(f"tts_segment_loss:{seg_count}!={expected_seg_count}")
+
+    # 2. Final sentence must NOT be truncated or dangling
+    if not re.search(r"[.?!。？！]$", script) or DANGLING_TRUNCATED_ENDING_RE.search(script):
+        errs.append("truncated_or_dangling_final_sentence")
+
+    if actual_audio_dur is not None and rendered_video_dur is not None:
+        if float(rendered_video_dur) < float(actual_audio_dur) - 0.05:
+            errs.append(f"video_truncates_audio:{rendered_video_dur:.2f}<{actual_audio_dur:.2f}")
+
+    # 3. Title <-> Script core subject-keyword alignment (filters generic div filler words so
+    #    '어른 베개' title + '침실 온도' script CANNOT sneak through on shared '아이/밤사이/성장/리듬'!)
+    clean_t = normalize_text_for_similarity(title)
+    clean_s = normalize_text_for_similarity(script)
+    generic_stop = {
+        "why", "how", "the", "your", "that", "this", "with", "from", "into", "what", "when",
+        "they", "their", "just", "most", "dont", "after", "before", "about", "first", "more",
+        "years", "year", "months", "month", "shorts", "free", "check", "data", "guide", "math",
+        "kids", "child", "retirees", "retiree", "retirement", "growth", "height", "can", "will",
+        # Generic Korean / Japanese division filler bigrams
+        "아이", "우리", "부모", "초등", "성장", "리듬", "밤사", "사이", "밤사이", "이유", "방법", "확인",
+        "달라", "라집", "집니", "니다", "합니", "습니", "됩니", "하는", "되는", "있는", "없는",
+        "신호", "체크", "무료", "오늘", "지금", "백운", "운호", "트로", "로트", "노래", "사연",
+        "50", "60", "50代", "60代", "新n", "ni", "is", "sa", "老後", "後資", "資金", "資産",
+        "警告", "隠れ", "れ損", "損失", "共通", "通点", "見落", "落と", "とし", "理由", "ルー", "ール",
+    }
+    raw_t_toks = _tokenize_for_jaccard(clean_t)
+    t_tokens = {tok for tok in raw_t_toks if tok not in generic_stop and len(tok) >= 2}
+    if not t_tokens:
+        t_tokens = {tok for tok in raw_t_toks if len(tok) >= 2}
+    s_tokens = _tokenize_for_jaccard(clean_s)
+    if t_tokens:
+        overlap = t_tokens & s_tokens
+        ratio = len(overlap) / float(len(t_tokens))
+        min_req = 1 if len(t_tokens) <= 2 else 2
+        if len(overlap) < min_req or ratio < 0.20:
+            errs.append(f"title_script_keyword_mismatch:overlap={len(overlap)}/{len(t_tokens)}({ratio:.2f})")
+
+    # 4. HERO zero English URL readout in spoken audio
+    if div_u == "HERO" and HERO_SPOKEN_URL_FORBIDDEN_RE.search(script):
+        errs.append("hero_spoken_english_url_forbidden")
+
+    # 5. TOM 25-30s compactness & <= 2 core numbers
+    if div_u == "TOM" and enforce_tom_compact:
+        words_n = len(re.findall(r"[A-Za-z0-9$%'-]+", script))
+        nums_n = count_distinct_spoken_numbers(script)
+        if words_n > 85:
+            errs.append(f"tom_script_too_long_words:{words_n}>85")
+        if nums_n > 2:
+            errs.append(f"tom_too_many_numbers:{nums_n}>2")
+
+    # 6. KFG first-2s loss hook + direct spoken CTA
+    if div_u == "KFG":
+        first_sent = sents[0] if sents else script
+        first_toks = _tokenize_for_jaccard(normalize_text_for_similarity(first_sent))
+        if t_tokens and not (t_tokens & first_toks):
+            errs.append("kfg_missing_first_2s_title_hook")
+        if not re.search(r"\b(link|profile|check|guide|pdf|below|tap)\b", script, flags=re.I):
+            errs.append("kfg_missing_spoken_cta")
+
+    # 7. YouTube description duplicate title guard
+    if desc and title:
+        norm_t_line = re.sub(r"\s+", " ", re.sub(r"#\S+", "", str(title))).strip().lower()
+        if len(norm_t_line) >= 12:
+            exact_hits = sum(
+                1 for ln in str(desc).splitlines()
+                if re.sub(r"\s+", " ", re.sub(r"#\S+", "", ln)).strip().lower() == norm_t_line
+            )
+            if exact_hits >= 2:
+                errs.append(f"yt_desc_duplicate_title:x{exact_hits}")
+
+    return len(errs) == 0, errs
+
+
 def check_hero_lyric_sync_catalog_gate(catalog: Dict[str, Any]) -> Tuple[bool, List[str]]:
     """
     Fail-Closed Lyric-Audio Sync Hard Gate for Div 4 (HERO) Baek Woon-ho MV Catalog:
@@ -2042,15 +2334,26 @@ if __name__ == "__main__":
     assert any("copypaste_template_detected" in e for e in sync_errs), f"Missing copypaste error: {sync_errs}"
     assert any("lyric_on_nonvocal_outro" in e for e in sync_errs), f"Missing nonvocal outro error: {sync_errs}"
 
-    # Japanese & Korean TTS Preprocessor & Decimal Non-Split Unit Tests (2026-11-27 12:00 KST Final Patch)
+    # Japanese & Korean TTS Preprocessor & Decimal Non-Split Unit Tests (2026-11-27 + Directive #61 JA Pronunciation Map)
     assert normalize_japanese_tts_text("2,000万円") == "2000万円"
     assert normalize_japanese_tts_text("1,200,000") == "1200000"
-    assert normalize_japanese_tts_text("新NISAの1,800万円枠、利回り1.5%と指数3.7点。") == "新NISAの1800万円枠、利回り1点5%と指数3点7点。"
+    assert normalize_japanese_tts_text("新NISAの1,800万円枠、利回り1.5%と指数3.7点。") == "しんニーサの1800万円枠、りまわり1点5%と指数3点7点。"
+    assert "なりゆきちゅうもん" in normalize_japanese_tts_text("朝9時の成行注文は避けてください。")
+    assert "しんニーサ" in normalize_japanese_tts_text("50代からの新NISA設計")
     ja_pipe_test = normalize_japanese_tts_text("50代・60代の新NISA｜半導体-36.8%（指数3.7）")
     for bad_ch in ("｜", "|", "・", "."):
         assert bad_ch not in ja_pipe_test, f"Banned TTS char {bad_ch!r} leaked in: {ja_pipe_test}"
     assert "50代と60代" in ja_pipe_test and "マイナス36点8%" in ja_pipe_test and "3点7" in ja_pipe_test, f"Unexpected JA TTS: {ja_pipe_test}"
     assert normalize_korean_tts_text("습도 50%·온도 20도｜수면체크") == "습도 50%, 온도 20도, 수면체크"
+    # Directive #61 Fail-Closed Self-Checks (Gumroad 0건, Veo 3.1 35mm block, HERO zero-URL outro)
+    assert not check_promo_hard_gate("TOM", "Grab our $19 guide on gumroad.com/l/test", surface="youtube_desc")[0]
+    assert not check_veo31_prompt_hard_gate("Shot on 35mm Kodak Portra film stock", aspect_ratio="9:16")[0]
+    assert check_veo31_prompt_hard_gate(
+        "Quiet hallway door ajar with soft blue light on dark oak floor, full-bleed 9:16 vertical, edge-to-edge frame, no black bars, zero text, zero numbers.",
+        aspect_ratio="9:16",
+    )[0]
+    assert not HERO_SPOKEN_URL_FORBIDDEN_RE.search(HERO_DJ_OUTRO_SPOKEN_KO)
+    assert clamp_flow_hook_duration_sec(3.5, {"max_hook_duration_sec": 2.2}) == 2.2
     ja_split = split_to_short_subtitle_lines("老後2,000万円問題、利回り1.5%と指数3.7点の現実。", lang="ja")
     assert any("2,000万円" in x for x in ja_split), f"2,000万円 was split! {ja_split}"
     assert any("1.5%" in x for x in ja_split), f"1.5% was split! {ja_split}"

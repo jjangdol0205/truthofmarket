@@ -105,15 +105,17 @@ def test_prescription3_saveable_3line_comparison_card_all_5_divs(tmp_path: Path)
 
 
 def test_prescription4_seamless_loop_and_share_vote_safezone_overlay(tmp_path: Path) -> None:
+    # Standing Directive #61: Complete grammatical closers with proper terminal punctuation (0 dangling mid-clause fragments!)
     for div, sample, expected_tail in [
-        ("TOM", "Leaving $100K idle costs $4,000 a year. Thanks for watching!", "And that is the exact reason why..."),
-        ("KFG", "Open-mouth sleep quietly steals 2 inches. Subscribe for more!", "And tonight is the easiest moment to see why..."),
-        ("GBA", "銀行に2,000万円置くと10年で400万円目減りします。ご視聴ありがとうございました。", "だからこそ、最初に話した通り、"),
-        ("KFK", "침실 온도 2도만 낮춰도 밤사이 성장 리듬이 달라집니다. 이상입니다.", "그래서 방금 보신 것처럼,"),
-        ("HERO", "어머님께 바치는 백운호 노래입니다. 시청해 주셔서 감사합니다.", "그래서 오늘도 첫 소절을 들으면,"),
+        ("TOM", "Leaving $100K idle costs years of income. Thanks for watching!", "Check your 25-year stress test at the link below."),
+        ("KFG", "Open-mouth sleep quietly disrupts deep sleep. Subscribe for more!", "Run the free 30-second US CDC check at the link below."),
+        ("GBA", "朝9時の成行注文は隠れ損失になります。ご視聴ありがとうございました。", "下のリンクから30秒で新NISAの25年統計を確認できます。"),
+        ("KFK", "침실 온도 2도만 낮춰도 밤사이 성장 리듬이 달라집니다. 이상입니다.", "아래 링크에서 광고 없이 1분 무료 예상키를 바로 확인해 보세요."),
+        ("HERO", "어머님께 바치는 백운호 노래입니다. 시청해 주셔서 감사합니다.", "화면 아래 동그란 백운호 사진 누르시고 첫 줄 파란 글씨 터치하세요."),
     ]:
         looped = phg.build_seamless_loop_script(div, sample)
-        assert looped.endswith(expected_tail)
+        assert looped.endswith(expected_tail), f"{div} unexpected ending: {looped!r}"
+        assert not phg.DANGLING_TRUNCATED_ENDING_RE.search(looped)
         # Idempotent — calling twice never duplicates closer
         assert phg.build_seamless_loop_script(div, looped) == looped
         if div in ("TOM", "KFG", "GBA"):

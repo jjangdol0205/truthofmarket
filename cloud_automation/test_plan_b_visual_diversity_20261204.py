@@ -270,7 +270,7 @@ def test_pillar3_slot_b_flow_broll_lru_zero_faces_zero_3d_and_fallback(tmp_path:
             )
             assert res["eligible"] is True
             assert res["ab_track"] == "slot_b_flow_broll"
-            assert res["intro_sec"] == 3.5
+            assert 1.5 <= res["intro_sec"] <= 2.2
             assert fct.MICRO_ZOOM_MIN <= res["zoom_factor"] <= fct.MICRO_ZOOM_MAX
             assert len(res["vault_clip_ids"]) == 1
             assert len(res["vault_theme_tags"]) >= 1

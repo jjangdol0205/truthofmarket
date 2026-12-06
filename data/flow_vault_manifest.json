@@ -1,6 +1,6 @@
 {
   "schema_version": "flow-vault-manifest-v1",
-  "updated_at_kst": "2026-12-06 05:30:04 KST",
+  "updated_at_kst": "2026-12-06 11:16:00 KST",
   "r2_bucket": "dreamcompany-flow-vault",
   "starting_credits": 18385,
   "remaining_credits": 0,
@@ -2689,9 +2689,9 @@
       "r2_bucket": "dreamcompany-flow-vault",
       "r2_key": "flow_vault/div_3/GBA_AB02_LOSS_B.mp4",
       "r2_synced": true,
-      "used_count": 3,
+      "used_count": 2,
       "downloaded_at_kst": "2026-11-22 15:01:50 KST",
-      "last_used_kst": "2026-12-06 05:30:04 KST"
+      "last_used_kst": "2026-12-02 17:10:35 KST"
     },
     {
       "clip_id": "GBA_AB03_CURIOSITY_A",
@@ -5369,7 +5369,9 @@
       "sha256": "6be8569f3b6a22f40d85e6709a49a4877c3206b02525969ab062f5560a269cbd",
       "used_count": 0,
       "downloaded_at_kst": "2026-12-05 17:37:12 KST",
-      "last_used_kst": ""
+      "last_used_kst": "",
+      "chairman_verdict": "S_GRADE_PASS",
+      "max_hook_duration_sec": 2.2
     },
     {
       "clip_id": "W1_KFK_F003",
@@ -5406,122 +5408,6 @@
       "sha256": "d1631910d9c12fb7a370bc2ae572844ccfae1aacbb9040c6a82e80c0e00fd9a6",
       "used_count": 0,
       "downloaded_at_kst": "2026-12-05 17:40:52 KST",
-      "last_used_kst": ""
-    },
-    {
-      "clip_id": "W1_KFK_Q001_Q2",
-      "division": "KFK",
-      "div_dir": "div_5",
-      "wave_id": 1,
-      "theme_tag": "kfk_doyun_height_wall_morning",
-      "voice_id": "KFK-1",
-      "aspect_ratio": "9:16",
-      "model": "Veo 3.1 - Quality",
-      "credit_cost": 100,
-      "width": 1080,
-      "height": 1920,
-      "resolution": "1080p",
-      "duration_sec": 7.77,
-      "audio_streams": 0,
-      "size_bytes": 1602595,
-      "local_path": "D:\\드림컴퍼니\\flow_vault\\div_5\\W1_KFK_Q001_Q2.mp4",
-      "r2_bucket": "dreamcompany-flow-vault",
-      "r2_key": "flow_vault/div_5/W1_KFK_Q001_Q2.mp4",
-      "r2_synced": true,
-      "quality_metrics": {
-        "frame_stds": [
-          85.6,
-          83.07,
-          83.05
-        ],
-        "edge_stds": [
-          15.82,
-          16.18,
-          15.9
-        ],
-        "ai_artifact_gate": {
-          "motion_diffs": [
-            9.34,
-            1.5
-          ],
-          "luma_means": [
-            101.45,
-            96.77,
-            96.35
-          ],
-          "luma_jumps": [
-            4.68,
-            0.42
-          ],
-          "sat_means": [
-            142.4,
-            145.76,
-            146.33
-          ],
-          "reasons": []
-        }
-      },
-      "sha256": "743ea22dcb36b4e6cf0256b8c399f9e5526b492c904addf5dd316dd44b3dcc49",
-      "used_count": 0,
-      "downloaded_at_kst": "2026-12-06 01:54:15 KST",
-      "last_used_kst": ""
-    },
-    {
-      "clip_id": "W1_KFG_Q001_Q2",
-      "division": "KFG",
-      "div_dir": "div_2",
-      "wave_id": 1,
-      "theme_tag": "kfg_family_growth_ruler_sunlight",
-      "voice_id": "KFG-1",
-      "aspect_ratio": "9:16",
-      "model": "Veo 3.1 - Quality",
-      "credit_cost": 100,
-      "width": 1080,
-      "height": 1920,
-      "resolution": "1080p",
-      "duration_sec": 7.77,
-      "audio_streams": 0,
-      "size_bytes": 3872639,
-      "local_path": "D:\\드림컴퍼니\\flow_vault\\div_2\\W1_KFG_Q001_Q2.mp4",
-      "r2_bucket": "dreamcompany-flow-vault",
-      "r2_key": "flow_vault/div_2/W1_KFG_Q001_Q2.mp4",
-      "r2_synced": true,
-      "quality_metrics": {
-        "frame_stds": [
-          88.88,
-          86.2,
-          86.35
-        ],
-        "edge_stds": [
-          21.75,
-          22.68,
-          28.37
-        ],
-        "ai_artifact_gate": {
-          "motion_diffs": [
-            47.67,
-            38.35
-          ],
-          "luma_means": [
-            90.84,
-            87.03,
-            84.82
-          ],
-          "luma_jumps": [
-            3.81,
-            2.21
-          ],
-          "sat_means": [
-            133.41,
-            144.22,
-            140.25
-          ],
-          "reasons": []
-        }
-      },
-      "sha256": "895669efac499f33c1a5ef397d778d1c8ccb1f04ed4047caf5eb90b211fe9bda",
-      "used_count": 0,
-      "downloaded_at_kst": "2026-12-06 01:57:13 KST",
       "last_used_kst": ""
     },
     {
@@ -5580,65 +5466,11 @@
       "sha256": "4d9f08d3b591d6f1b4fcc86f5e86d937d8f40c6e337ae6836bae073b189d12de",
       "used_count": 0,
       "downloaded_at_kst": "2026-12-06 04:39:07 KST",
-      "last_used_kst": ""
-    },
-    {
-      "clip_id": "W1_HERO_Q001_Q2",
-      "division": "HERO",
-      "div_dir": "div_4",
-      "wave_id": 1,
-      "theme_tag": "hero_stage_spotlight_baritone",
-      "voice_id": "HERO-1",
-      "aspect_ratio": "9:16",
-      "model": "Veo 3.1 - Quality",
-      "credit_cost": 100,
-      "width": 1080,
-      "height": 1920,
-      "resolution": "1080p",
-      "duration_sec": 7.77,
-      "audio_streams": 0,
-      "size_bytes": 3019474,
-      "local_path": "D:\\드림컴퍼니\\flow_vault\\div_4\\W1_HERO_Q001_Q2.mp4",
-      "r2_bucket": "dreamcompany-flow-vault",
-      "r2_key": "flow_vault/div_4/W1_HERO_Q001_Q2.mp4",
-      "r2_synced": true,
-      "quality_metrics": {
-        "frame_stds": [
-          77.4,
-          68.81,
-          64.3
-        ],
-        "edge_stds": [
-          24.96,
-          20.84,
-          12.37
-        ],
-        "ai_artifact_gate": {
-          "motion_diffs": [
-            35.22,
-            10.41
-          ],
-          "luma_means": [
-            69.27,
-            46.73,
-            38.99
-          ],
-          "luma_jumps": [
-            22.54,
-            7.74
-          ],
-          "sat_means": [
-            200.36,
-            175.26,
-            177.6
-          ],
-          "reasons": []
-        }
-      },
-      "sha256": "700aefa044bec227778d1998761147e827371d97b34cb0adabe49d869507b0ac",
-      "used_count": 0,
-      "downloaded_at_kst": "2026-12-06 04:40:08 KST",
-      "last_used_kst": ""
+      "last_used_kst": "",
+      "chairman_verdict": "CONDITIONAL_PASS_MAX_2_2S",
+      "max_hook_duration_sec": 2.2,
+      "trim_start_sec": 0.0,
+      "trim_end_sec": 2.2
     }
   ]
 }
