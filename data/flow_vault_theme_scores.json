@@ -1,21 +1,40 @@
 {
   "schema_version": "flow-vault-theme-scores-v1",
-  "updated_at_kst": "2026-12-06 03:41:41 KST",
+  "updated_at_kst": "2026-12-06 11:56:53 KST",
   "scoring_formula": "0.40*views_ratio + 0.25*engagement_norm + 0.35*go_clicks_norm (48h+ matured)",
   "themes": {
     "gba_broll_loss": {
       "division": "GBA",
-      "episodes": 1,
+      "episodes": 2,
       "matured_48h_episodes": 0,
-      "avg_views": 17.0,
-      "median_ratio": 2.833,
+      "avg_views": 9.5,
+      "median_ratio": 1.727,
       "go_clicks": 0,
-      "engagement_total": 1,
-      "composite_score": 1.623,
+      "engagement_total": 3,
+      "composite_score": 1.441,
       "verdict": "OBSERVING",
       "weight": 1.0,
       "clip_ids": [
-        "GBA_AB01_LOSS_A"
+        "GBA_AB01_LOSS_A",
+        "GBA_AB02_LOSS_B"
+      ],
+      "wave_ids": [
+        "wave_0_vault"
+      ]
+    },
+    "kfg_broll_loss": {
+      "division": "KFG",
+      "episodes": 1,
+      "matured_48h_episodes": 0,
+      "avg_views": 0.0,
+      "median_ratio": 0.0,
+      "go_clicks": 0,
+      "engagement_total": 0,
+      "composite_score": 0.0,
+      "verdict": "OBSERVING",
+      "weight": 1.0,
+      "clip_ids": [
+        "KFG_AB02_LOSS_B"
       ],
       "wave_ids": [
         "wave_0_vault"
