@@ -2061,6 +2061,9 @@ def run_multichannel_metrics_tracker(
         "d1_ingest": d1_ingest_res,
         "items": [{k: v for k, v in it.items() if k != "age_hours"} for it in all_items],
     }
+    # Standing Directive #64: Preserve external_voc_alerts written by daily_promo_crawler.py (06:30 KST)
+    if isinstance(prev_snapshot.get("external_voc_alerts"), dict):
+        report["external_voc_alerts"] = prev_snapshot["external_voc_alerts"]
 
     if not dry_run:
         _atomic_write_json(local_out_path, report)

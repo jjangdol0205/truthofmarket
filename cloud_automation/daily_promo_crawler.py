@@ -66,7 +66,11 @@ else:
 if str(CLOUD_DIR) not in sys.path:
     sys.path.insert(0, str(CLOUD_DIR))
 
-from promo_hard_gate import check_promo_hard_gate, check_textbook_opening_gate  # noqa: E402
+from promo_hard_gate import (  # noqa: E402
+    check_promo_hard_gate,
+    check_textbook_opening_gate,
+    classify_voc_intent_grade,
+)
 from voice_of_8_loader import (  # noqa: E402
     DIVISIONS,
     KFK_PRIORITY_NICHE_PHRASE,
@@ -823,6 +827,461 @@ def _atomic_write_text(path: Path, text: str) -> None:
     tmp.replace(path)
 
 
+# ---------------------------------------------------------------------------
+# Standing Directive #64: Own-Channel Pure External Viewer Comment Detector
+# (100% Read-Only across YT 5ch / IG 5acct / BSKY 3acct — ZERO auto-comments,
+#  ZERO auto-DMs, IG auto-1st-comment OFF, ZERO search.list, <=25 YT units)
+# ---------------------------------------------------------------------------
+MAX_OWN_YT_VOC_QUOTA_UNITS = 25
+OWN_YT_HANDLES_LOWER = frozenset({
+    "@truthofmarketus", "truthofmarketus",
+    "@kisfitglobal", "kisfitglobal",
+    "@getbreakai", "getbreakai",
+    "@김쌤의영웅라디오", "김쌤의영웅라디오",
+    "@kidsfit01", "kidsfit01",
+})
+OWN_IG_USERNAMES_LOWER = frozenset({
+    "truthofmarket", "kisfitglobal", "getbreakai", "paradise_hero1", "kids_fit1",
+})
+OWN_BSKY_DID_BY_DIV: Dict[str, str] = {
+    "TOM": "did:plc:qzzvybbcdhui4dvtafrb4ibe",
+    "KFG": "did:plc:myf3zgmkoe4yxdzwi6sathb5",
+    "GBA": "did:plc:hzcmv5sidoxqd6tyicfx5tzr",
+}
+OWN_BSKY_DIDS_LOWER = frozenset(v.lower() for v in OWN_BSKY_DID_BY_DIV.values())
+OWN_BSKY_HANDLES_LOWER = frozenset({
+    "truthofmarket.com", "kisfitglobal.com", "getbreakai.com",
+    "truthofmarket.bsky.social", "kisfitglobal.bsky.social", "getbreakai.bsky.social",
+})
+_BOT_AUTHOR_RE = re.compile(
+    r"(?:^|\b|_)(?:bot|automod|nightbot|streamelements|dreamcompany)(?:$|\b|_)",
+    re.IGNORECASE,
+)
+_OWN_BACKFILL_SIGNATURE_RE = re.compile(
+    r"(?:(?:truthofmarket\.com|kisfitglobal\.com|getbreakai\.com|paradise-hero\.com|kidsfit\.co\.kr)/go/|"
+    r"Free 60-second 2000-2025 retirement|"
+    r"Before a \$300 Bone-Age X-Ray|"
+    r"暴落時に狼狽売りしない新NISA|"
+    r"광고 0초·로그인 없음 — 백운호|"
+    r"상업성 광고 없는 1분 무료 질병관리청)",
+    re.IGNORECASE,
+)
+_POLL_TAP_VOTE_RE = re.compile(r"^\s*(?:[12]번?|[①②])(?:[.!~\s]*)$")
+
+
+def is_excluded_own_or_bot_comment(
+    text: str,
+    author_handle: str = "",
+    author_id: str = "",
+    own_channel_ids: Optional[set[str]] = None,
+    platform: str = "youtube",
+) -> Tuple[bool, str]:
+    """Filter out our own accounts, bots, `--backfill-comments` 1st comments, and empty/emoji-only noise."""
+    raw = str(text or "").strip()
+    if not raw:
+        return True, "empty"
+
+    ah = str(author_handle or "").strip().lower()
+    ah_bare = ah.lstrip("@")
+    aid = str(author_id or "").strip()
+    aid_low = aid.lower()
+
+    if own_channel_ids and aid and aid in own_channel_ids:
+        return True, "own_channel_id"
+    if platform == "youtube" and (ah in OWN_YT_HANDLES_LOWER or ah_bare in OWN_YT_HANDLES_LOWER):
+        return True, "own_yt_handle"
+    if platform == "instagram" and ah_bare in OWN_IG_USERNAMES_LOWER:
+        return True, "own_ig_username"
+    if platform == "bluesky" and (aid_low in OWN_BSKY_DIDS_LOWER or ah_bare in OWN_BSKY_HANDLES_LOWER):
+        return True, "own_bsky_account"
+    if ah_bare and _BOT_AUTHOR_RE.search(ah_bare):
+        return True, "bot_author"
+    if _OWN_BACKFILL_SIGNATURE_RE.search(raw):
+        return True, "own_backfill_first_comment"
+
+    return False, ""
+
+
+def _refresh_yt_token_for_div(
+    div: str,
+    env_map: Dict[str, str],
+    urlopen_fn: Callable[..., Any] = urllib.request.urlopen,
+) -> str:
+    rtok = env_map.get(f"YT_REFRESH_TOKEN_{div.upper()}", "").strip()
+    if not rtok:
+        return ""
+    for cid, csec in (
+        (env_map.get("YT_CLIENT_ID", "").strip(), env_map.get("YT_CLIENT_SECRET", "").strip()),
+        (env_map.get("YT_CLIENT_ID_2", "").strip(), env_map.get("YT_CLIENT_SECRET_2", "").strip()),
+    ):
+        if not cid or not csec:
+            continue
+        tdata = urllib.parse.urlencode(
+            {"client_id": cid, "client_secret": csec, "refresh_token": rtok, "grant_type": "refresh_token"}
+        ).encode("utf-8")
+        try:
+            req = urllib.request.Request(
+                "https://oauth2.googleapis.com/token",
+                data=tdata,
+                headers={"User-Agent": USER_AGENT},
+                method="POST",
+            )
+            with urlopen_fn(req, timeout=8) as r:
+                tok = str(json.loads(r.read().decode("utf-8", errors="replace")).get("access_token") or "").strip()
+                if tok:
+                    return tok
+        except Exception:
+            continue
+    return ""
+
+
+def _load_ig_creds_for_voc(hq_root: Path, env_map: Dict[str, str]) -> Dict[str, Tuple[str, str]]:
+    out: Dict[str, Tuple[str, str]] = {}
+    vault_p = hq_root / "shorts_automation_hq" / "data" / "instagram_api_vault.json"
+    v_divs: Dict[str, Any] = {}
+    if vault_p.exists():
+        try:
+            loaded = json.loads(vault_p.read_text(encoding="utf-8"))
+            if isinstance(loaded.get("divisions"), dict):
+                v_divs = loaded["divisions"]
+        except Exception:
+            pass
+    for div in DIVISIONS:
+        tok = env_map.get(f"IG_ACCESS_TOKEN_{div}", "").strip()
+        uid = env_map.get(f"IG_USER_ID_{div}", "").strip()
+        if not tok and isinstance(v_divs.get(div), dict):
+            tok = str(v_divs[div].get("access_token") or "").strip()
+            uid = uid or str(v_divs[div].get("ig_user_id") or "").strip()
+        if tok and uid:
+            out[div] = (uid, tok)
+    return out
+
+
+def build_external_voc_alerts_payload(
+    raw_comments: List[Dict[str, Any]],
+    own_channel_ids: Optional[set[str]] = None,
+    updated_at_kst: str = "",
+    yt_quota_units_used: int = 0,
+    offline: bool = False,
+) -> Dict[str, Any]:
+    """
+    Pure, deterministic filter & S/A/C classifier for own-channel external comments.
+      - Excludes own accounts, bots, `--backfill-comments` 1st comments, emoji-only/spam/praise noise.
+      - Retains Top-3 S/A 1-line summaries in `alerts`.
+      - When 0 real S/A comments exist -> `alerts == []` and `briefing_line == ""` (zero 08:00 noise!).
+    """
+    own_ids = set(own_channel_ids or set())
+    by_div_counts: Dict[str, int] = {d: 0 for d in DIVISIONS}
+    s_count = 0
+    a_count = 0
+    poll_votes = 0
+    excluded_count = 0
+    qualified: List[Dict[str, Any]] = []
+    seen_keys: set[str] = set()
+
+    for row in raw_comments:
+        div = str(row.get("div") or "").upper().strip()
+        if div not in by_div_counts:
+            continue
+        platform = str(row.get("platform") or "youtube").lower().strip()
+        txt = str(row.get("text") or "").strip()
+        author_h = str(row.get("author_handle") or "").strip()
+        author_id = str(row.get("author_id") or "").strip()
+
+        excl, _reason = is_excluded_own_or_bot_comment(
+            text=txt,
+            author_handle=author_h,
+            author_id=author_id,
+            own_channel_ids=own_ids,
+            platform=platform,
+        )
+        if excl:
+            excluded_count += 1
+            continue
+
+        if _POLL_TAP_VOTE_RE.match(txt):
+            poll_votes += 1
+            continue
+
+        cls = classify_voc_intent_grade(txt, div=div)
+        grade = cls["grade"]
+        if grade == "C":
+            excluded_count += 1
+            continue
+
+        clean_txt = cls["clean_text"].replace("\n", " ").strip()
+        dedupe_k = f"{div}:{platform}:{re.sub(r'[^0-9a-zA-Z가-힣ぁ-んァ-ヶ一-龥]+', '', clean_txt.lower())[:48]}"
+        if dedupe_k in seen_keys:
+            continue
+        seen_keys.add(dedupe_k)
+
+        by_div_counts[div] += 1
+        if grade == "S":
+            s_count += 1
+        else:
+            a_count += 1
+
+        qualified.append(
+            {
+                "div": div,
+                "platform": platform,
+                "grade": grade,
+                "post_id": str(row.get("post_id") or ""),
+                "author": author_h[:40],
+                "likes": int(row.get("likes", 0) or 0),
+                "published_at": str(row.get("published_at") or ""),
+                "summary": f"[{div}/{platform.upper()}/{grade}] {clean_txt[:120]}",
+                "text": clean_txt[:180],
+            }
+        )
+
+    qualified.sort(key=lambda x: (x["grade"] == "S", x["likes"], x["published_at"]), reverse=True)
+    top3 = qualified[:3]
+    total_ext = s_count + a_count
+
+    briefing_line = ""
+    if total_ext >= 1:
+        snippets = " | ".join(a["summary"] for a in top3)
+        briefing_line = f"💬 순수 외부 시청자 댓글 {total_ext}건 (S {s_count}·A {a_count}): {snippets}"
+
+    return {
+        "updated_at_kst": updated_at_kst,
+        "offline_mode": bool(offline),
+        "yt_quota_units_used": int(yt_quota_units_used),
+        "yt_quota_hard_cap": MAX_OWN_YT_VOC_QUOTA_UNITS,
+        "total_external_comments": total_ext,
+        "s_grade_count": s_count,
+        "a_grade_count": a_count,
+        "poll_votes_count": poll_votes,
+        "filtered_out_count": excluded_count,
+        "by_div": by_div_counts,
+        "alerts": top3,
+        "briefing_line": briefing_line,
+    }
+
+
+def collect_own_channel_external_voc(
+    hq_root: Path,
+    env_map: Dict[str, str],
+    now_kst: dt.datetime,
+    offline: bool = False,
+    max_yt_quota_units: int = MAX_OWN_YT_VOC_QUOTA_UNITS,
+    urlopen_fn: Callable[..., Any] = urllib.request.urlopen,
+) -> Dict[str, Any]:
+    """
+    Ultra-lightweight 100% read-only detector of pure external viewer comments across
+    our own YouTube (5ch), Instagram (5acct), and Bluesky (3acct).
+    NEVER posts comments, NEVER sends DMs, NEVER calls YouTube search endpoints.
+    """
+    updated_str = now_kst.strftime("%Y-%m-%d %H:%M:%S KST")
+    if offline:
+        return build_external_voc_alerts_payload(
+            [], own_channel_ids=set(), updated_at_kst=updated_str, yt_quota_units_used=0, offline=True
+        )
+
+    quota_cap = max(1, min(int(max_yt_quota_units), 30))
+    yt_units = 0
+    own_channel_ids: set[str] = set()
+    raw_comments: List[Dict[str, Any]] = []
+
+    # Load known recent own post IDs from existing promo_post_metrics.json (0 extra discovery quota!)
+    metrics_p = hq_root / "data" / "promo_post_metrics.json"
+    metrics_items: List[Dict[str, Any]] = []
+    if metrics_p.exists():
+        try:
+            mdata = json.loads(metrics_p.read_text(encoding="utf-8"))
+            if isinstance(mdata.get("items"), list):
+                metrics_items = mdata["items"]
+        except Exception:
+            pass
+
+    # 1. Own YouTube channels (5ch) — read-only commentThreads.list ONLY
+    for div in DIVISIONS:
+        if yt_units >= quota_cap:
+            break
+        atok = _refresh_yt_token_for_div(div, env_map, urlopen_fn=urlopen_fn)
+        if not atok:
+            continue
+        hdr = {"Authorization": f"Bearer {atok}", "Accept": "application/json", "User-Agent": USER_AGENT}
+        # Fetch own channelId (1 unit) so own replies are 100% filtered out
+        if yt_units < quota_cap:
+            yt_units += 1
+            try:
+                with urlopen_fn(
+                    urllib.request.Request(
+                        "https://www.googleapis.com/youtube/v3/channels?part=id&mine=true",
+                        headers=hdr,
+                        method="GET",
+                    ),
+                    timeout=8,
+                ) as r:
+                    ch_items = json.loads(r.read().decode("utf-8", errors="replace")).get("items") or []
+                if ch_items and ch_items[0].get("id"):
+                    own_channel_ids.add(str(ch_items[0]["id"]))
+            except Exception:
+                pass
+
+        yt_rows = [
+            it for it in metrics_items
+            if str(it.get("div_code") or "").upper() == div and str(it.get("platform") or "").lower() == "youtube"
+        ]
+        # Prioritize videos with comments > 0, then most recent (max 3 videos/div -> <=15 + 5 = 20 units total!)
+        yt_rows.sort(
+            key=lambda x: (int(x.get("comments", 0) or 0) > 0, int(x.get("comments", 0) or 0), str(x.get("published_at") or "")),
+            reverse=True,
+        )
+        for yr in yt_rows[:3]:
+            if yt_units >= quota_cap:
+                break
+            vid = str(yr.get("post_id") or "").strip()
+            if not vid:
+                continue
+            yt_units += 1
+            url = (
+                "https://www.googleapis.com/youtube/v3/commentThreads"
+                f"?part=snippet&videoId={urllib.parse.quote(vid)}&maxResults=20&order=time&textFormat=plainText"
+            )
+            try:
+                with urlopen_fn(urllib.request.Request(url, headers=hdr, method="GET"), timeout=8) as r:
+                    payload = json.loads(r.read().decode("utf-8", errors="replace"))
+                for th in payload.get("items") or []:
+                    top = ((th.get("snippet") or {}).get("topLevelComment") or {}).get("snippet") or {}
+                    raw_comments.append(
+                        {
+                            "div": div,
+                            "platform": "youtube",
+                            "post_id": vid,
+                            "text": str(top.get("textOriginal") or top.get("textDisplay") or ""),
+                            "author_handle": str(top.get("authorDisplayName") or ""),
+                            "author_id": str(((top.get("authorChannelId") or {}).get("value")) or ""),
+                            "likes": int(top.get("likeCount", 0) or 0),
+                            "published_at": str(top.get("publishedAt") or ""),
+                        }
+                    )
+            except Exception:
+                continue
+
+    # 2. Own Instagram accounts (5acct) — read-only Graph GET /{media_id}/comments ONLY (auto-1st-comment OFF!)
+    ig_creds = _load_ig_creds_for_voc(hq_root, env_map)
+    for div, (_uid, ig_tok) in ig_creds.items():
+        ig_rows = [
+            it for it in metrics_items
+            if str(it.get("div_code") or "").upper() == div and str(it.get("platform") or "").lower() == "instagram"
+        ]
+        ig_rows.sort(
+            key=lambda x: (int(x.get("comments", 0) or 0) > 0, str(x.get("published_at") or "")),
+            reverse=True,
+        )
+        for ir in ig_rows[:3]:
+            mid = str(ir.get("post_id") or "").strip()
+            if not mid:
+                continue
+            url = (
+                f"https://graph.facebook.com/v21.0/{urllib.parse.quote(mid)}/comments"
+                f"?fields=id,text,username,timestamp,like_count&limit=20&access_token={urllib.parse.quote(ig_tok)}"
+            )
+            try:
+                with urlopen_fn(
+                    urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"}, method="GET"),
+                    timeout=8,
+                ) as r:
+                    c_items = json.loads(r.read().decode("utf-8", errors="replace")).get("data") or []
+                for c in c_items:
+                    raw_comments.append(
+                        {
+                            "div": div,
+                            "platform": "instagram",
+                            "post_id": mid,
+                            "text": str(c.get("text") or ""),
+                            "author_handle": str(c.get("username") or ""),
+                            "author_id": str(c.get("id") or ""),
+                            "likes": int(c.get("like_count", 0) or 0),
+                            "published_at": str(c.get("timestamp") or ""),
+                        }
+                    )
+            except Exception:
+                continue
+
+    # 3. Own Bluesky accounts (3 global acct) — free public GET getAuthorFeed + getPostThread ($0)
+    for div, own_did in OWN_BSKY_DID_BY_DIV.items():
+        feed_url = f"https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor={urllib.parse.quote(own_did)}&limit=8"
+        try:
+            with urlopen_fn(
+                urllib.request.Request(feed_url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"}, method="GET"),
+                timeout=8,
+            ) as r:
+                feed_items = json.loads(r.read().decode("utf-8", errors="replace")).get("feed") or []
+        except Exception:
+            continue
+
+        checked_threads = 0
+        for fi in feed_items:
+            if checked_threads >= 3:
+                break
+            post = fi.get("post") or {}
+            if int(post.get("replyCount", 0) or 0) <= 0:
+                continue
+            uri = str(post.get("uri") or "").strip()
+            if not uri:
+                continue
+            checked_threads += 1
+            th_url = f"https://public.api.bsky.app/xrpc/app.bsky.feed.getPostThread?uri={urllib.parse.quote(uri)}&depth=2"
+            try:
+                with urlopen_fn(
+                    urllib.request.Request(th_url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"}, method="GET"),
+                    timeout=8,
+                ) as r:
+                    thread = json.loads(r.read().decode("utf-8", errors="replace")).get("thread") or {}
+                for rep in thread.get("replies") or []:
+                    rpost = rep.get("post") or {}
+                    rauth = rpost.get("author") or {}
+                    rrec = rpost.get("record") or {}
+                    raw_comments.append(
+                        {
+                            "div": div,
+                            "platform": "bluesky",
+                            "post_id": uri.split("/")[-1],
+                            "text": str(rrec.get("text") or ""),
+                            "author_handle": str(rauth.get("handle") or ""),
+                            "author_id": str(rauth.get("did") or ""),
+                            "likes": int(rpost.get("likeCount", 0) or 0),
+                            "published_at": str(rrec.get("createdAt") or ""),
+                        }
+                    )
+            except Exception:
+                continue
+
+    return build_external_voc_alerts_payload(
+        raw_comments,
+        own_channel_ids=own_channel_ids,
+        updated_at_kst=updated_str,
+        yt_quota_units_used=yt_units,
+        offline=False,
+    )
+
+
+def merge_external_voc_alerts_into_metrics_json(
+    hq_root: Path,
+    div1_root: Path,
+    alerts_payload: Dict[str, Any],
+) -> None:
+    """Safely merge `external_voc_alerts` into `promo_post_metrics.json` without clobbering existing fields."""
+    targets = [hq_root / "data" / "promo_post_metrics.json"]
+    if div1_root.exists() and div1_root != hq_root:
+        targets.append(div1_root / "data" / "promo_post_metrics.json")
+    for p in targets:
+        data: Dict[str, Any] = {}
+        if p.exists():
+            try:
+                loaded = json.loads(p.read_text(encoding="utf-8"))
+                if isinstance(loaded, dict):
+                    data = loaded
+            except Exception:
+                data = {}
+        data["external_voc_alerts"] = alerts_payload
+        _atomic_write_text(p, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+
+
 def run_daily_promo_crawler(
     hq_root: Path = HQ_ROOT,
     div1_root: Path = DIV1_ROOT,
@@ -940,6 +1399,15 @@ def run_daily_promo_crawler(
             "today_challenger": challenger,
         }
 
+    # 4. Standing Directive #64: Own-channel pure external viewer comment detector (read-only)
+    external_voc_alerts = collect_own_channel_external_voc(
+        hq_root=hq_root,
+        env_map=env_map,
+        now_kst=now_kst,
+        offline=offline,
+        urlopen_fn=urlopen_fn,
+    )
+
     playbook: Dict[str, Any] = {
         "schema_version": "promo-viral-playbook-v1",
         "generated_at_kst": now_kst.strftime("%Y-%m-%d %H:%M:%S KST"),
@@ -953,7 +1421,9 @@ def run_daily_promo_crawler(
             "youtube_videos_api_enriched": enriched_count,
             "youtube_outliers_found": total_outliers,
             "bluesky_signals_found": total_bsky,
+            "external_voc_comments_found": external_voc_alerts["total_external_comments"],
         },
+        "external_voc_alerts": external_voc_alerts,
         "promoted_champions": list(prev_pb.get("promoted_champions") or []),
         "demoted_tags": list(prev_pb.get("demoted_tags") or []),
         "horizontal_rollout_queue": list(prev_pb.get("horizontal_rollout_queue") or []),
@@ -973,6 +1443,7 @@ def run_daily_promo_crawler(
             _atomic_write_text(pj, json_text)
         for pm in targets_md:
             _atomic_write_text(pm, md_text)
+        merge_external_voc_alerts_into_metrics_json(hq_root, div1_root, external_voc_alerts)
 
     return playbook
 

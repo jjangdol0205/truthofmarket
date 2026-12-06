@@ -1694,116 +1694,292 @@ def compute_yt_publish_at_iso(
 # 5. 20-Pattern Rotating Conversational Comment Questions (5 divs x 20 = 100)
 COMMENT_QUESTION_BANK_20: Dict[str, List[str]] = {
     "TOM": [
-        "When markets drop 20%, do you prefer 24 months of Treasury cash or staying fully invested?",
-        "At 60+, do you check your retirement account every week or just twice a year?",
-        "For safety cash right now, do you keep it in a bank sweep or short-term Treasury bills?",
-        "Which worries you more in early retirement: a bad first crash or steady inflation?",
-        "Have you checked what interest rate your brokerage sweep actually paid last month?",
-        "If you hold a target-date fund, do you know how much long-term bond risk sits inside it?",
-        "Do you keep your retirement rebalancing dates written on a single sheet of paper?",
-        "Would a two-year cash cushion help you sleep through a rough quarter without selling?",
-        "How many separate tickers are sitting inside your 401(k) or IRA right now?",
-        "Did 2022 change how you look at traditional 60/40 bond allocations?",
-        "When headlines turn loud, do you turn off market TV or read the raw numbers?",
-        "Do you separate your monthly living cash from your long-term growth bucket?",
-        "Have you ever stress-tested your retirement balance against a 2008-style drawdown?",
-        "What percentage of your nest egg sits in cash earning less than one percent?",
-        "Do you rebalance on fixed calendar dates or only when weights drift far apart?",
-        "Which feels harder to manage after 55: saving more or protecting what you already built?",
-        "Do you track your household's exact 24-month baseline expenses in one place?",
-        "When semiconductors swing sharply, do you ignore the noise or check historical gauges?",
-        "Have you reviewed your IRA tax-location split between growth and defense this year?",
-        "If you could simplify your retirement accounts down to three core sleeves, would you?",
+        "Biggest fear at 60+: 1) a 30% first-year crash or 2) steady inflation? Reply 1 or 2.",
+        "Safety cash today: 1) bank sweep or 2) short-term T-bills (SGOV)? Reply 1 or 2.",
+        "In a 20% drop: 1) hold 24-month cash cushion or 2) stay 100% stocks? Reply 1 or 2.",
+        "How often do you check 401(k): 1) every week or 2) twice a year? Reply 1 or 2.",
+        "Rebalance rule: 1) fixed calendar dates or 2) when weights drift? Reply 1 or 2.",
+        "After 55, what feels harder: 1) saving more or 2) protecting gains? Reply 1 or 2.",
+        "When headlines turn loud: 1) mute market TV or 2) check raw data? Reply 1 or 2.",
+        "Your living-cash buffer: 1) under 12 months or 2) 24+ months? Reply 1 or 2.",
+        "Target-date funds: 1) keep one fund or 2) split 3 clear sleeves? Reply 1 or 2.",
+        "After 2022 bonds, you prefer: 1) 60/40 bonds or 2) T-bill cushion? Reply 1 or 2.",
+        "Your brokerage sweep pays: 1) under 1% cash or 2) 4%+ T-bills? Reply 1 or 2.",
+        "Your crash rule: 1) written on 1 page or 2) decided in the moment? Reply 1 or 2.",
+        "Living cash vs growth: 1) separate buckets or 2) mixed in one account? Reply 1 or 2.",
+        "Before age-60 withdrawals: 1) stress-tested 2008 or 2) not yet? Reply 1 or 2.",
+        "Total holdings in IRA/401(k): 1) under 5 ETFs or 2) 10+ tickers? Reply 1 or 2.",
+        "IRA tax location: 1) growth in Roth or 2) same mix in all accounts? Reply 1 or 2.",
+        "When chip stocks swing 25%: 1) check 25-yr data or 2) watch daily? Reply 1 or 2.",
+        "24-month household bills: 1) tracked on 1 sheet or 2) rough guess? Reply 1 or 2.",
+        "First RMD plan: 1) tap cash sleeve first or 2) sell stock shares? Reply 1 or 2.",
+        "For retirement sleep: 1) higher peak gain or 2) shallower drawdown? Reply 1 or 2.",
     ],
     "KFG": [
-        "Does your child usually fall asleep before 9:30 PM or after 10:00 PM on school nights?",
-        "Do you mark your child's height on a doorframe wall or save it in a phone note?",
-        "What feels harder at bedtime in your home: screens off or earlier lights-out?",
-        "Have you noticed your child waking up with dry lips or breathing through the mouth?",
-        "How often do you measure barefoot height at home: monthly or once a year?",
-        "Did your pediatrician have enough time to walk through the percentile curve last visit?",
-        "Which dinner habit is trickier on weekdays: steady protein or skipping late sweet snacks?",
-        "Do you have more than one child whose growth pace looks surprisingly different?",
-        "Has your child ever had a wrist bone-age check more than six months ago?",
-        "What outdoor movement or jump play does your child actually enjoy after school?",
-        "Do you measure height in the morning right after waking or in the evening?",
-        "Have you ever compared your child's yearly inches gained rather than one snapshot?",
-        "What time do bright overhead lights usually get dimmed in your house at night?",
-        "Do you keep a simple paper growth log ready before annual pediatric checkups?",
-        "Has a sudden shoe-size jump caught you off guard this school year?",
-        "What is your child's favorite high-protein dinner that takes under twenty minutes?",
-        "Do weekend bedtimes drift more than an hour later than school nights?",
-        "Have you ever felt frustrated by how many supplement ads pop up when searching height charts?",
-        "Which number do you watch more closely: percentile rank or inches gained per year?",
-        "Would a calm monthly reminder help you track growth without worrying every week?",
+        "School-night bedtime: 1) before 9:30 PM or 2) after 10:00 PM? Reply 1 or 2.",
+        "Which metric matters more: 1) percentile rank or 2) inches per year? Reply 1 or 2.",
+        "Where do you log height: 1) doorframe wall or 2) phone notes? Reply 1 or 2.",
+        "Harder bedtime habit: 1) screens off early or 2) lights out on time? Reply 1 or 2.",
+        "How often do you measure height: 1) monthly or 2) once a year? Reply 1 or 2.",
+        "Morning check: 1) closed-mouth sleep or 2) dry lips/mouth open? Reply 1 or 2.",
+        "Trickier weekday dinner: 1) steady protein or 2) skipping late sweets? Reply 1 or 2.",
+        "When do you measure barefoot height: 1) morning or 2) evening? Reply 1 or 2.",
+        "Last pediatric visit: 1) full curve walk-through or 2) rushed 5 mins? Reply 1 or 2.",
+        "Weekend bedtime drift: 1) within 30 mins or 2) over 1 hour later? Reply 1 or 2.",
+        "Before a $300 bone-age X-ray: 1) check home pace or 2) book now? Reply 1 or 2.",
+        "After-school routine: 1) outdoor jump play or 2) mostly homework? Reply 1 or 2.",
+        "Evening overhead lights: 1) dimmed by 9 PM or 2) bright until bed? Reply 1 or 2.",
+        "Before annual checkups: 1) bring a height log or 2) rely on memory? Reply 1 or 2.",
+        "First growth clue this year: 1) shoe-size jump or 2) shorter pants? Reply 1 or 2.",
+        "Siblings at home: 1) similar growth pace or 2) very different curves? Reply 1 or 2.",
+        "Height search annoyance: 1) gummy ads or 2) confusing growth charts? Reply 1 or 2.",
+        "Tracking pace you prefer: 1) calm monthly log or 2) weekly checks? Reply 1 or 2.",
+        "Fast 20-min protein dinner: 1) eggs & chicken or 2) dairy & beans? Reply 1 or 2.",
+        "Wrist bone-age X-ray: 1) checked once already or 2) never done yet? Reply 1 or 2.",
     ],
     "GBA": [
-        "新NISAの安全資金は、銀行預金と個人向け国債のどちらを軸に考えていますか？",
-        "相場が大きく揺れた夜、スマホをすぐ見ますか？それとも閉じて朝まで眠りますか？",
-        "50代からの新NISA、一括よりも毎月コツコツ整える派ですか？",
-        "成長投資枠1,200万円の上限ルール、口座を開く前にご存じでしたか？",
-        "老後資金の点検は、月に一度派ですか？年に二回派ですか？",
-        "株安と円高が同時に来た場面、紙のメモで想定したことはありますか？",
-        "向こう2年分の生活費を安全資金へ分ける考え方、安心感につながりそうですか？",
-        "証券口座の注文は、成行よりも指値で落ち着いて出す派ですか？",
-        "新NISAの非課税枠、今はどのくらいのペースで埋めていますか？",
-        "定期預金と個人向け国債（変動10年）の差、最近比べたことはありますか？",
-        "老後設計で一番気がかりなのは、暴落時の揺れ幅と物価上昇のどちらですか？",
-        "米国ETFの配当に10%の米国課税がかかる点、計算に入れていましたか？",
-        "保有銘柄の数は、少数に絞る派ですか？幅広く持つ派ですか？",
-        "2022年の株と債券の同時下落を見て、債券の見方は変わりましたか？",
-        "ご家族と老後資金の取り崩し順序について話したことはありますか？",
-        "毎朝の市場ニュース、見すぎて疲れた経験はありますか？",
-        "半導体セクターの過熱感、数字で一度見てから判断する派ですか？",
-        "退職金やまとまった資金を動かす前、過去25年の下落幅を確認されましたか？",
-        "投資のルールは頭の中だけですか？それとも紙1枚に書いていますか？",
-        "定年後の取り崩し、定額と定率のどちらが暮らしに合いそうですか？",
+        "新NISAの安全資金、どちらを重視しますか？ ①銀行預金 ②個人向け国債（①か②で教えてください）",
+        "相場が急落した夜はどうしますか？ ①すぐアプリ確認 ②閉じて朝まで待つ（①か②で教えてください）",
+        "50代からの新NISAの積み方、どちら派ですか？ ①一括投資 ②毎月コツコツ（①か②で教えてください）",
+        "老後資金の点検頻度はどちらに近いですか？ ①月に一度 ②年に二回（①か②で教えてください）",
+        "老後設計でより気がかりなのは？ ①暴落時の揺れ幅 ②物価上昇（①か②で教えてください）",
+        "証券口座の注文方法はどちら派ですか？ ①成行注文 ②指値注文（①か②で教えてください）",
+        "定年後の取り崩し、どちらが合いそうですか？ ①定額取り崩し ②定率取り崩し（①か②で教えてください）",
+        "保有銘柄の数はどちらに近いですか？ ①少数に絞る ②幅広く持つ（①か②で教えてください）",
+        "向こう2年分の生活費の置き場所は？ ①普通預金 ②個人向け国債（①か②で教えてください）",
+        "投資ルールの管理はどうしていますか？ ①頭の中だけ ②紙1枚に明記（①か②で教えてください）",
+        "成長投資枠1,200万円の上限ルール、口座開設前に？ ①知っていた ②後で知った（①か②で教えてください）",
+        "株安と円高が同時に来た想定、事前に？ ①試算済み ②まだ未確認（①か②で教えてください）",
+        "定期預金と個人向け国債（変動10年）の比較は？ ①確認済み ②これから比較（①か②で教えてください）",
+        "米国ETF配当の10%米国課税、計画に？ ①織り込み済み ②見落としていた（①か②で教えてください）",
+        "2022年の株と債券の同時下落で債券観は？ ①変わった ②変わらない（①か②で教えてください）",
+        "ご家族と老後資金の取り崩し順序は？ ①話したことがある ②まだ話していない（①か②で教えてください）",
+        "朝の市場ニュースの向き合い方は？ ①毎日チェック ②週1回だけ確認（①か②で教えてください）",
+        "半導体セクターが大きく動いた日は？ ①25年データ確認 ②そのまま静観（①か②で教えてください）",
+        "まとまった退職金を動かす前に25年下落幅を？ ①確認してから ②これから確認（①か②で教えてください）",
+        "50代・60代の守りで優先したいのは？ ①最大リターン ②下落時の安心感（①か②で教えてください）",
     ],
     "HERO": [
-        "어머님이 가장 그리운 계절은 봄날인가요, 선선한 가을녘인가요?",
-        "오늘 밤 더 듣고 싶은 백운호 노래는 〈어머니의 봄날〉인가요, 〈백운호 연가〉인가요?",
-        "아침 가족 단톡방 인사, 글자보다 꽃그림 안부카드가 더 반가우신가요?",
-        "산책길에 들으실 때 잔잔한 연가가 좋으신가요, 힘찬 응원곡이 좋으신가요?",
-        "저녁 설거지 끝내고 쉬실 때 따뜻한 차와 노래 중 무엇이 먼저 생각나세요?",
-        "백운호 6곡 가운데 어머님 마음속 1등 애창곡은 어떤 곡인가요?",
-        "옛날 고향 정거장이나 장터 길 떠올리면 가장 먼저 생각나는 분은 누구신가요?",
-        "비 오는 저녁에는 잔잔한 라디오 사연과 구수한 트로트 중 어느 쪽이 더 좋으세요?",
-        "주말 아침에 일어나시면 따뜻한 보리차부터 끓이시나요, 커피부터 내리시나요?",
-        "요즘 자주 연락 주고받는 친구분이나 자식에게 오늘 안부 한 줄 보내보셨나요?",
-        "백운호 다음 신곡으로는 고향 노래가 좋으실까요, 부부 정 노래가 좋으실까요?",
-        "라디오 들으실 때 저녁 6시가 편하신가요, 밤 9시 잠들기 전이 더 편하신가요?",
-        "어머님께서 요즘 가장 힘 나시는 소소한 일상 즐거움은 무엇인가요?",
-        "오랜만에 동네 산책 다녀오실 때 주로 어느 시간대에 걸으시나요?",
-        "가슴 뭉클한 사연을 들으시면 먼저 눈물이 나시나요, 잔잔한 미소가 나시나요?",
-        "명절 때 자식들 뒷모습 배웅하고 나면 어떤 노래가 제일 먼저 떠오르시나요?",
-        "큰글씨 가사 보시면서 따라 부르실 때 박자 맞추기 편안하셨나요?",
-        "요즘 환절기 목 관리로 따뜻한 도라지차나 생강차 챙겨 드시고 계신가요?",
-        "오늘 하루 고생한 나 자신에게 딱 한 마디 건넨다면 어떤 말을 해주고 싶으세요?",
-        "다음 14분 연속극장에서는 어떤 사연을 먼저 들려드리면 좋을까요?",
+        "오늘 마음에 남은 백운호 노래는? 1번 어머니의 봄날 vs 2번 백운호 연가 (숫자만 남겨주세요)",
+        "어머님이 가장 그리운 계절은? 1번 따뜻한 봄날 vs 2번 선선한 가을녘 (숫자만 남겨주세요)",
+        "아침 가족 단톡방 인사로 더 반가운 쪽은? 1번 짧은 글자 vs 2번 꽃그림 안부카드 (숫자만 남겨주세요)",
+        "산책길에 더 자주 틀어두시는 노래는? 1번 잔잔한 연가 vs 2번 힘찬 응원곡 (숫자만 남겨주세요)",
+        "저녁 설거지 끝내고 먼저 생각나는 건? 1번 따뜻한 차 vs 2번 구수한 트로트 (숫자만 남겨주세요)",
+        "비 오는 저녁에 더 끌리는 시간은? 1번 잔잔한 라디오 사연 vs 2번 정통 트로트 (숫자만 남겨주세요)",
+        "주말 아침에 일어나시면 먼저 찾으시는 건? 1번 따뜻한 보리차 vs 2번 향긋한 커피 (숫자만 남겨주세요)",
+        "백운호 다음 신곡으로 듣고 싶은 주제는? 1번 고향 그리움 vs 2번 부부의 정 (숫자만 남겨주세요)",
+        "라디오 듣기 가장 편한 시간대는? 1번 저녁 6시 vs 2번 밤 9시 잠들기 전 (숫자만 남겨주세요)",
+        "동네 산책은 주로 언제 다녀오세요? 1번 상쾌한 아침 vs 2번 노을 지는 저녁 (숫자만 남겨주세요)",
+        "가슴 뭉클한 사연을 들으시면 먼저 나오는 건? 1번 잔잔한 눈물 vs 2번 따뜻한 미소 (숫자만 남겨주세요)",
+        "큰글씨 가사 보실 때 더 편한 화면은? 1번 큼직한 한 줄 vs 2번 두 줄 가사 (숫자만 남겨주세요)",
+        "환절기 목 관리로 즐겨 드시는 차는? 1번 따뜻한 도라지차 vs 2번 알싸한 생강차 (숫자만 남겨주세요)",
+        "명절 뒤 자식들 배웅하고 생각나는 노래는? 1번 고향역 첫차 vs 2번 어머니의 봄날 (숫자만 남겨주세요)",
+        "주말 오후에 더 반가운 연락은? 1번 자식 전화 한 통 vs 2번 옛 친구 안부 문자 (숫자만 남겨주세요)",
+        "15분 금요일 사연 라디오, 더 좋은 구성은? 1번 사연 듬뿍 vs 2번 노래 듬뿍 (숫자만 남겨주세요)",
+        "마음이 허전한 밤에 먼저 찾으시는 건? 1번 옛 사진첩 vs 2번 잔잔한 라디오 (숫자만 남겨주세요)",
+        "어머님 손맛 중 가장 그리운 반찬은? 1번 구수한 된장찌개 vs 2번 김장 김치 (숫자만 남겨주세요)",
+        "오늘 하루 고생한 나에게 건네고 싶은 건? 1번 푹 쉬어 한마디 vs 2번 참 잘했어 칭찬 (숫자만 남겨주세요)",
+        "가족 단톡방에 먼저 나누고 싶은 선물은? 1번 오늘 백운호 노래 vs 2번 아침 꽃 안부카드 (숫자만 남겨주세요)",
     ],
     "KFK": [
-        "우리 아이 취침 시간은 보통 9시 반 이전인가요, 10시 이후인가요?",
-        "집에서 더 어려운 건 일찍 재우기인가요, 저녁 단백질 챙기기인가요?",
-        "아이 키는 매달 벽에 재 보시나요, 영유아·학교 검진 때만 확인하시나요?",
-        "우리 아이 잘 때 입을 살짝 벌리고 자거나 코를 고는 편인가요?",
-        "소아과에서 뼈나이 검사를 받아 보신 적이 있으신가요?",
-        "요즘 우리 아이가 저녁에 가장 잘 먹는 단백질 반찬은 무엇인가요?",
-        "주말 취침 시간이 평일보다 1시간 넘게 늦어지는 편인가요?",
-        "아이 키가 최근 1년 사이 몇 cm 정도 자랐는지 기록해 두셨나요?",
-        "집에서 아이와 함께 하는 저녁 스트레칭이나 줄넘기 루틴이 있으신가요?",
-        "성장클리닉 가기 전에 꼭 물어보고 싶었던 궁금증이 있으신가요?",
-        "아침에 일어나자마자 잰 키와 저녁 키 차이를 느껴 보신 적 있으세요?",
-        "아이 잠들기 전 스마트폰이나 영상 끄는 시간은 보통 몇 시인가요?",
-        "우유를 많이 먹이는데도 키 속도가 고민되신 적이 있으신가요?",
-        "형제나 자매가 있는 집이라면 두 아이 성장 속도가 꽤 다른 편인가요?",
-        "초등 고학년 들어가면서 갑자기 신발 사이즈가 훌쩍 큰 적 있으신가요?",
-        "거실 형광등을 밤 9시 넘어 은은한 조명으로 바꿔 보신 적 있으세요?",
-        "아이 키 검색할 때 영양제 광고가 너무 많아서 피곤하셨던 적 있으신가요?",
-        "우리 아이 평소 방과 후 바깥 활동 시간은 하루 몇 분 정도인가요?",
-        "성장도표 백분위 숫자와 연간 성장속도 중 어느 쪽이 더 헷갈리시나요?",
-        "매달 1일 아침 맨발 키 기록, 이번 달부터 함께 시작해 보실래요?",
+        "요즘 더 신경 쓰이는 쪽은? 1번 현재 키 백분위 vs 2번 최근 6개월 성장속도 (1번/2번으로 남겨주세요)",
+        "우리 아이 평일 취침 시간은? 1번 밤 9시 반 이전 vs 2번 밤 10시 이후 (1번/2번으로 남겨주세요)",
+        "집에서 더 챙기기 어려운 습관은? 1번 일찍 재우기 vs 2번 저녁 단백질 반찬 (1번/2번으로 남겨주세요)",
+        "아이 키는 주로 어떻게 확인하세요? 1번 매달 집에서 기록 vs 2번 영유아·학교 검진만 (1번/2번으로 남겨주세요)",
+        "아이 잘 때 호흡 모습은? 1번 입 닫고 편안히 vs 2번 입 벌림·코골이 있음 (1번/2번으로 남겨주세요)",
+        "소아과 뼈나이 검사 경험은? 1번 받아본 적 있음 vs 2번 아직 받아본 적 없음 (1번/2번으로 남겨주세요)",
+        "주말 취침 시간이 평일보다? 1번 30분 이내 비슷 vs 2번 1시간 이상 늦어짐 (1번/2번으로 남겨주세요)",
+        "최근 1년 아이 키 자란 폭은? 1번 5cm 이상 기록 vs 2번 아직 안 재봄·5cm 미만 (1번/2번으로 남겨주세요)",
+        "잠들기 전 스마트폰·영상 끄는 시간은? 1번 1시간 전 끔 vs 2번 잠들기 직전까지 (1번/2번으로 남겨주세요)",
+        "집에서 아이 키를 주로 재는 시간은? 1번 아침 기상 직후 vs 2번 저녁 씻기 전 (1번/2번으로 남겨주세요)",
+        "성장클리닉 15~25만 원 검사 전 먼저 하고 싶은 건? 1번 집에서 속도 체크 vs 2번 바로 예약 (1번/2번으로 남겨주세요)",
+        "우리 아이 저녁 단백질로 더 잘 먹는 건? 1번 계란·고기류 vs 2번 두부·생선·유제품 (1번/2번으로 남겨주세요)",
+        "밤 9시 넘어 거실 조명은? 1번 은은하게 낮춤 vs 2번 환한 형광등 유지 (1번/2번으로 남겨주세요)",
+        "방과 후 아이 바깥 신체 활동은? 1번 30분 이상 뛰어놀기 vs 2번 학원·실내 위주 (1번/2번으로 남겨주세요)",
+        "형제·자매 성장 속도를 보면? 1번 비슷하게 자람 vs 2번 둘 차이가 크게 남 (1번/2번으로 남겨주세요)",
+        "아이 키 검색할 때 더 피곤한 쪽은? 1번 영양제 광고글 vs 2번 어려운 성장표 해석 (1번/2번으로 남겨주세요)",
+        "올해 아이 성장 신호로 먼저 느낀 건? 1번 신발 사이즈 급증 vs 2번 바지 기장 짧아짐 (1번/2번으로 남겨주세요)",
+        "매달 1일 아침 맨발 키 기록, 어떻게 생각하세요? 1번 이번 달 시작 vs 2번 가끔만 확인 (1번/2번으로 남겨주세요)",
+        "우유를 잘 마시는데도 키 속도가? 1번 꾸준히 자라는 편 vs 2번 정체된 느낌 (1번/2번으로 남겨주세요)",
+        "소아과 검진 가기 전 준비물은? 1번 성장 기록 메모 지참 vs 2번 기억으로만 상담 (1번/2번으로 남겨주세요)",
     ],
 }
+
+
+def is_valid_1vs2_question(div: str, text: str) -> Tuple[bool, List[str]]:
+    """
+    Standing Directive #64 Hard Validator:
+    Ensures every comment question prompt uses 1-tap binary numbered-choice format
+    (`1) ... or 2) ...? Reply 1 or 2.` / `①... ②...（①か②で教えてください）` /
+     `1번 ... vs 2번 ... (숫자만/1번/2번)`), with zero exclamation spam and full Hard Gate pass.
+    """
+    div_u = str(div or "").upper().strip()
+    s = str(text or "").strip()
+    errs: List[str] = []
+    if not s:
+        return False, ["empty_question"]
+    if "!" in s or "！" in s:
+        errs.append("exclamation_mark_forbidden")
+    if div_u in ("TOM", "KFG"):
+        if "1)" not in s or "2)" not in s:
+            errs.append("missing_en_1_2_options")
+        if not re.search(r"1\s+or\s+2", s, re.IGNORECASE):
+            errs.append("missing_en_reply_1_or_2")
+        if len(s) > 105:
+            errs.append(f"en_question_too_long:{len(s)}")
+    elif div_u == "GBA":
+        if "①" not in s or "②" not in s:
+            errs.append("missing_ja_circled_1_2_options")
+        if "①か②" not in s:
+            errs.append("missing_ja_1_or_2_cta")
+        if "最適" in s:
+            errs.append("forbidden_gba_saiteki")
+        if len(s) > 75:
+            errs.append(f"ja_question_too_long:{len(s)}")
+    elif div_u in ("HERO", "KFK"):
+        if "1번" not in s or "2번" not in s or "vs" not in s.lower():
+            errs.append("missing_ko_1vs2_options")
+        if not ("숫자만" in s or "1번/2번" in s):
+            errs.append("missing_ko_reply_cta")
+        if len(s) > 85:
+            errs.append(f"ko_question_too_long:{len(s)}")
+    else:
+        errs.append(f"unknown_div:{div_u}")
+
+    ok_hg, hg_errs = check_promo_hard_gate(div_u, s, surface="youtube_comment")
+    if not ok_hg:
+        errs.extend(hg_errs)
+    return len(errs) == 0, errs
+
+
+# ---------------------------------------------------------------------------
+# Standing Directive #64: Shared SSOT S / A / C Rule-Based VoC Intent Classifier ($0)
+# Used by BOTH `insight_crawler.py` (niche YouTube comments) and `daily_promo_crawler.py`
+# (own-channel pure external viewer comments).
+# ---------------------------------------------------------------------------
+_VOC_SPAM_URL_RE = re.compile(
+    r"(?:https?://|www\.|t\.me/|bit\.ly|wa\.me|whatsapp|telegram|dm\s+me|subscribe\s+to\s+my|"
+    r"check\s+out\s+my\s+channel|crypto\s+profit|구독하고\s*가요|맞구독|카톡\s*문의|오픈채팅|링크\s*클릭)",
+    re.IGNORECASE,
+)
+_VOC_PRAISE_ONLY_RE = re.compile(
+    r"^(?:감사합니다|고맙습니다|잘\s*보고\s*갑니다|잘\s*봤습니다|좋은\s*(?:영상|정보|노래)\s*(?:감사합니다|고맙습니다)?|"
+    r"응원합니다|멋져요|최고예요|최고입니다|좋아요|힐링됩니다|화이팅|파이팅|"
+    r"thanks?(?:\s+a\s+lot|\s+so\s+much)?|thank\s+you(?:\s+so\s+much)?|great\s+(?:video|info|tips?|content|job)|"
+    r"nice\s*(?:video)?|awesome|love\s+(?:this|it)|amazing|helpful|good\s+video|first|nice|"
+    r"ありがとうございます|ありがとう|勉強になりました|参考になりました|素敵です|素晴らしい|最高です|応援してます|"
+    r"いいね|助かります)[.!~\s♡♥❤👍👏🔥💚✨🎵🎶😊🙏]*$",
+    re.IGNORECASE,
+)
+_VOC_CONCRETE_NUM_RE = re.compile(
+    r"(?:\$\s*\d[\d,]*(?:\.\d+)?[kKmM]?|¥\s*\d[\d,]*|₩\s*\d[\d,]*|"
+    r"\d[\d,]*(?:\.\d+)?\s*(?:만\s*원|만원|억|천원|万円|千円|円|달러|dollars?|usd|yen|%|퍼센트|프로|"
+    r"cm|mm|인치|inches?|ft|feet|kg|세|살|학년|개월|년|주|歳|代|ヶ月|か月|年|yo\b|y/o\b|years?\s*old|months?|yrs?))",
+    re.IGNORECASE,
+)
+_VOC_S_INTENT_RE = re.compile(
+    r"(?:비용|가격|얼마|어디서|구매|결제|유료|무료|샘플|비교|vs\b|차이|검사|병원|소아과|성장클리닉|뼈나이|"
+    r"예상키|백분위|성장속도|성조숙증|호르몬|리포트|가이드|체크리스트|노래\s*다운|CD|라디오\s*시간|카톡\s*카드|"
+    r"cost|price|how\s+much|worth\s+(?:paying|it)|compare|comparison|versus|\bvs\b|difference|where\s+can\s+i|"
+    r"workbook|pdf|guide|checklist|x-?ray|bone\s*age|percentile|pediatrician|endocrinologist|"
+    r"401\s*\(?k\)?|ira\b|roth|rmd|sgov|t-?bills?|treasury|rebalance|withdrawal|drawdown|smh|xlv|etf|"
+    r"いくら|費用|価格|比較|違い|どこで|無料|有料|新\s*nisa|個人向け国債|取り崩し|定額|定率|退職金|利回り|比率|証券)",
+    re.IGNORECASE,
+)
+_VOC_QUESTION_OR_PAIN_RE = re.compile(
+    r"(?:[?？]|인가요|할까요|되나요|맞나요|좋을까요|어떻게|어디서|무엇|궁금|질문|알려\s*주|고민|걱정|불안|헷갈|"
+    r"안\s*커|작은\s*편|정체|늦게\s*자|폭락|손절|무서|어렵|"
+    r"\b(?:how|why|what|when|which|should|could|would|does|do\s+you|is\s+it|can\s+i|wondering|confused|worried|scared|afraid|myth|mistake)\b|"
+    r"ですか|でしょうか|ますか|なぜ|どうすれば|どうやって|どちら|教えて|迷って|不安|心配|怖い|わからない|分からない|本当)",
+    re.IGNORECASE,
+)
+_VOC_MEANINGFUL_CHAR_RE = re.compile(r"[0-9A-Za-z가-힣ぁ-んァ-ヶ一-龥]")
+
+
+def classify_voc_intent_grade(text: str, div: str = "") -> Dict[str, Any]:
+    """
+    Standing Directive #64 Rule-Based 3-Tier VoC Classifier ($0, KO/EN/JA):
+      - `S`: Concrete personal numbers/age/assets/height/cost OR explicit pricing/comparison/tool intent
+      - `A`: Concrete misconception, pain point, or `?` curiosity question usable for next Shorts scripts
+      - `C`: Simple praise, emoji-only, ultra-short `<6` meaningful chars, or spam/URL promo -> DISCARD
+    """
+    raw = str(text or "")
+    clean = re.sub(r"\s+", " ", raw).strip()
+    meaningful_chars = _VOC_MEANINGFUL_CHAR_RE.findall(clean)
+    meaningful_len = len(meaningful_chars)
+
+    if not clean or meaningful_len < 6:
+        return {
+            "grade": "C",
+            "reason": "too_short_or_emoji_only",
+            "clean_text": clean[:240],
+            "is_question": False,
+            "has_numbers": False,
+            "div": str(div or "").upper().strip(),
+        }
+
+    if _VOC_SPAM_URL_RE.search(clean):
+        return {
+            "grade": "C",
+            "reason": "spam_or_promo_url",
+            "clean_text": clean[:240],
+            "is_question": False,
+            "has_numbers": False,
+            "div": str(div or "").upper().strip(),
+        }
+
+    has_q = ("?" in clean) or ("？" in clean) or bool(_VOC_QUESTION_OR_PAIN_RE.search(clean))
+    has_num = bool(_VOC_CONCRETE_NUM_RE.search(clean))
+    has_s_kw = bool(_VOC_S_INTENT_RE.search(clean))
+
+    if _VOC_PRAISE_ONLY_RE.match(clean) and not has_num and not has_q:
+        return {
+            "grade": "C",
+            "reason": "generic_praise_only",
+            "clean_text": clean[:240],
+            "is_question": False,
+            "has_numbers": False,
+            "div": str(div or "").upper().strip(),
+        }
+
+    # S-grade: concrete numbers + (question or domain decision/cost/comparison keyword),
+    # OR explicit cost/pricing/purchase/comparison question ("얼마", "비용", "구매", "how much", "vs", "비교", "いくら")
+    explicit_commercial_q = bool(
+        re.search(
+            r"(?:얼마|비용|가격|구매|결제|비교|how\s+much|cost|price|worth\s+paying|compare|\bvs\b|いくら|費用|価格|比較)",
+            clean,
+            re.IGNORECASE,
+        )
+    )
+    if (has_num and (has_q or has_s_kw)) or (explicit_commercial_q and (has_q or has_s_kw)):
+        return {
+            "grade": "S",
+            "reason": "concrete_numbers_or_decision_cost_intent",
+            "clean_text": clean[:240],
+            "is_question": has_q,
+            "has_numbers": has_num,
+            "div": str(div or "").upper().strip(),
+        }
+
+    # A-grade: genuine question, misconception, or pain point with substance (>= 10 meaningful chars)
+    if (has_q or has_s_kw) and meaningful_len >= 10:
+        return {
+            "grade": "A",
+            "reason": "question_or_pain_point_for_shorts",
+            "clean_text": clean[:240],
+            "is_question": has_q,
+            "has_numbers": has_num,
+            "div": str(div or "").upper().strip(),
+        }
+
+    return {
+        "grade": "C",
+        "reason": "low_signal_general_comment",
+        "clean_text": clean[:240],
+        "is_question": has_q,
+        "has_numbers": has_num,
+        "div": str(div or "").upper().strip(),
+    }
 
 
 def pick_rotating_comment_question(div: str, index_seed: int) -> str:
@@ -2269,12 +2445,24 @@ if __name__ == "__main__":
     passed_q = 0
     for d in ("TOM", "KFG", "GBA", "HERO", "KFK"):
         for idx in range(20):
+            q = pick_rotating_comment_question(d, idx)
+            ok_q, q_errs = is_valid_1vs2_question(d, q)
+            assert ok_q, f"Failed 1vs2 question {d}[{idx}]: {q_errs} :: {q}"
             c = build_clean_social_comment(d, idx)
             ok, errs = check_promo_hard_gate(d, c, surface="youtube_comment")
             assert ok, f"Failed {d}[{idx}]: {errs}"
             passed_q += 1
         pub = compute_yt_publish_at_iso(d, seed_key="smoke")
         assert pub.endswith("Z") and "T" in pub, f"Bad publishAt: {pub}"
+
+    # Directive #64 S / A / C VoC Classifier self-checks
+    assert classify_voc_intent_grade("초3 딸이 1년 동안 4cm만 자랐는데 뼈나이 검사 비용 20만원 내기 전에 확인해야 할까요?", "KFK")["grade"] == "S"
+    assert classify_voc_intent_grade("At age 62 with $800k in a 401(k), how much SGOV cash buffer vs bonds?", "TOM")["grade"] == "S"
+    assert classify_voc_intent_grade("58歳で退職金1500万円、新NISAと個人向け国債の比率はどう考えればいいですか？", "GBA")["grade"] == "S"
+    assert classify_voc_intent_grade("아이 잠들기 전 스마트폰 끄는 시간이 키 성장에 정말 영향이 있나요?", "KFK")["grade"] == "A"
+    assert classify_voc_intent_grade("감사합니다 최고예요 🔥👏", "HERO")["grade"] == "C"
+    assert classify_voc_intent_grade("Great video! Thanks!", "TOM")["grade"] == "C"
+    assert classify_voc_intent_grade("Check out https://spam.example/promo", "TOM")["grade"] == "C"
 
     # Negative fail-closed tests
     bad_cases = [

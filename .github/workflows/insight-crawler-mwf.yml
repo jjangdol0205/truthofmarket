@@ -37,6 +37,16 @@ jobs:
       - name: Run bottleneck-targeted public CRO insight crawler ($0 zero-auth)
         env:
           WATCHDOG_ADMIN_TOKEN: ${{ secrets.WATCHDOG_ADMIN_TOKEN }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CLIENT_ID_2: ${{ secrets.YT_CLIENT_ID_2 }}
+          YT_CLIENT_SECRET_2: ${{ secrets.YT_CLIENT_SECRET_2 }}
+          YT_REFRESH_TOKEN_TOM: ${{ secrets.YT_REFRESH_TOKEN_TOM }}
+          YT_REFRESH_TOKEN_KFG: ${{ secrets.YT_REFRESH_TOKEN_KFG }}
+          YT_REFRESH_TOKEN_GBA: ${{ secrets.YT_REFRESH_TOKEN_GBA }}
+          YT_REFRESH_TOKEN_HERO: ${{ secrets.YT_REFRESH_TOKEN_HERO }}
+          YT_REFRESH_TOKEN_KFK: ${{ secrets.YT_REFRESH_TOKEN_KFK }}
         run: |
           MAX_ITEMS="${{ github.event.inputs.max_items || '3' }}"
           python -u -X utf8 cloud_automation/insight_crawler.py --root . --max-items "$MAX_ITEMS"
@@ -45,7 +55,7 @@ jobs:
         run: |
           git config user.name "DreamCompany Insight Bot"
           git config user.email "bot@truthofmarket.com"
-          git add docs/insight_inbox.md data/crawled_urls_seen.json
+          git add docs/insight_inbox.md data/crawled_urls_seen.json data/niche_voc_radar_latest.json 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No new unseen insights to commit."
           else
