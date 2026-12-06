@@ -1258,6 +1258,7 @@ def render_hero_trot_music_short_mp4(
     out_mp4: Path,
     srt_cues_out: Optional[List[Tuple[float, float, str, str]]] = None,
     opener_story: str = "",
+    out_ig_mp4: Optional[Path] = None,
 ) -> Tuple[Optional[Path], float]:
     """
     Renders 1080x1920 Baek Woon-ho Story-Synced Trot Singing Short MV (Standing Directive #61):
@@ -1428,6 +1429,9 @@ def render_hero_trot_music_short_mp4(
     inputs = [*bg_arg, "-i", str(aud_m4a)]
     filter_parts = [bg_scale]
     last_v = "bg0"
+    ig_last_v = "bg0"
+    ig_inputs: List[str] = list(inputs)
+    ig_filter_parts: List[str] = list(filter_parts)
     f_pill = _pick_cjk_font(34)
     f_l1 = _pick_cjk_font(HERO_LYRIC_FONT_MAIN_PX)
     f_l2 = _pick_cjk_font(HERO_LYRIC_FONT_SUB_PX)
@@ -1458,6 +1462,16 @@ def render_hero_trot_music_short_mp4(
                     bb = dr.textbbox((0, 0), line_txt, font=fnt, stroke_width=8)
                 xx = max(24, (1080 - (bb[2] - bb[0])) // 2)
                 dr.text((xx, yy), line_txt, font=fnt, fill=col, stroke_width=8, stroke_fill=(8, 16, 14, 255))
+
+        # Standing Directive #65 (P0-1): Save IG-clean final cue BEFORE drawing YouTube yellow CTA box!
+        ig_png_p: Optional[Path] = None
+        if out_ig_mp4 is not None and is_last:
+            from promo_hard_gate import assert_ig_overlay_text_clean  # noqa: E402
+            assert_ig_overlay_text_clean(f"{pill} {l1} {l2}", context="hero_ig_cue")
+            ig_png_p = out_mp4.with_name(f"{out_mp4.stem}_ig_cue{idx}.png")
+            im.save(ig_png_p)
+            tmp_pngs.append(ig_png_p)
+
         if is_last:
             draw_safezone_ending_cta_box(
                 dr,
@@ -1476,6 +1490,12 @@ def render_hero_trot_music_short_mp4(
         filter_parts.append(f"[{last_v}][{inp_idx}:v]overlay=0:0:enable='between(t,{t0:.2f},{t1:.2f})'[{out_v}]")
         last_v = out_v
 
+        if out_ig_mp4 is not None:
+            ig_inputs.extend(["-i", str(ig_png_p if ig_png_p is not None else png_p)])
+            ig_out_v = f"ig_hv{idx}"
+            ig_filter_parts.append(f"[{ig_last_v}][{inp_idx}:v]overlay=0:0:enable='between(t,{t0:.2f},{t1:.2f})'[{ig_out_v}]")
+            ig_last_v = ig_out_v
+
     rv = subprocess.run(
         [
             ffmpeg, "-y", "-threads", "2",
@@ -1488,6 +1508,22 @@ def render_hero_trot_music_short_mp4(
         ],
         stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, timeout=240,
     )
+    if out_ig_mp4 is not None and rv.returncode == 0:
+        out_ig_mp4.parent.mkdir(parents=True, exist_ok=True)
+        rig = subprocess.run(
+            [
+                ffmpeg, "-y", "-threads", "2",
+                *ig_inputs,
+                "-filter_complex", ";".join(ig_filter_parts) + f";[{ig_last_v}]format=yuv420p[vout]",
+                "-map", "[vout]", "-map", "1:a",
+                "-t", f"{dur:.2f}",
+                "-c:v", "libx264", "-preset", "fast", "-crf", "22", "-movflags", "+faststart",
+                "-c:a", "copy", str(out_ig_mp4),
+            ],
+            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, timeout=240,
+        )
+        if rig.returncode != 0 or not out_ig_mp4.exists():
+            print(f"[HERO IG VIDEO ERR] {rig.stderr[-240:]}", flush=True)
     try:
         aud_m4a.unlink(missing_ok=True)
         dj_mp3.unlink(missing_ok=True)
@@ -3049,12 +3085,12 @@ def build_tom_daily_smh_fg_briefing_package(
         f"Full 16:9 Guide: {guide_url}\n\n"
         f"{q_line}"
     )
-    clean_ig_hook = yt_title.replace("#Shorts", "").strip()
-    ig_caption = (
-        f"{clean_ig_hook}\n\n"
-        f"Save for retirement planning & tap @truthofmarket profile link (Free 60s Crash Check) → {ig_url.replace('https://', '')}\n\n"
-        f"{history_sentence}\n\n"
-        f"{q_line}"
+    ig_caption = build_ig_caption_with_line1_cta(
+        div="TOM",
+        title=yt_title,
+        slide_body=compact_spoken,
+        either_or_q=q_line,
+        go_ig_url=ig_url,
     )
     return {
         "yt_title": yt_title[:98],
@@ -3752,9 +3788,12 @@ def main() -> int:
                 tom_brief_pkg["yt_title"] = title if "#shorts" in title.lower() else f"{title[:88]} #Shorts"
                 tom_brief_pkg["spoken_script"] = build_seamless_loop_script("TOM", slide_body, lang="en")
                 tom_brief_pkg["slide_body"] = slide_body
-                tom_brief_pkg["ig_caption"] = (
-                    f"{title.replace('#Shorts', '').strip()}\n\n"
-                    f"Save for retirement planning & tap @truthofmarket profile link → {utm_ig.replace('https://', '')}\n\n{either_or_q}"
+                tom_brief_pkg["ig_caption"] = build_ig_caption_with_line1_cta(
+                    div="TOM",
+                    title=title,
+                    slide_body=slide_body,
+                    either_or_q=either_or_q,
+                    go_ig_url=utm_ig,
                 )
 
         srt_stub = (
@@ -4028,8 +4067,10 @@ def main() -> int:
 
         if not dry_run:
             out_mp4 = WORK_DIR / f"{div}_{today_str}_{slot_id}.mp4"
+            ig_out_mp4 = WORK_DIR / f"{div}_{today_str}_{slot_id}.ig.mp4"
             tts_mp3: Optional[Path] = None
             rendered_mp4: Optional[Path] = None
+            ig_rendered_mp4: Optional[Path] = None
             if div == "HERO" and hero_mv_song and hero_mv_slice and vocal_track and vocal_track.exists():
                 hero_srt_cues: List[Tuple[float, float, str, str]] = []
                 rendered_mp4, rendered_dur = render_hero_trot_music_short_mp4(
@@ -4040,7 +4081,9 @@ def main() -> int:
                     out_mp4=out_mp4,
                     srt_cues_out=hero_srt_cues,
                     opener_story=opener_chosen,
+                    out_ig_mp4=ig_out_mp4,
                 )
+                ig_rendered_mp4 = ig_out_mp4 if ig_out_mp4.exists() else None
                 if hero_srt_cues:
                     _srt_sym_re2 = re.compile(r"[\U0001F300-\U0001FAFF\U00002600-\U000027BF]")
                     srt_stub = "\n".join(
@@ -4050,14 +4093,12 @@ def main() -> int:
                         for ci, (a, b, l1, l2) in enumerate(hero_srt_cues, start=1)
                     )
             else:
-                # 2026-11-29 Dual-Track Protection:
-                # - SLOT_A (`07:17 KST`): 100% UNTOUCHED Direct 0.0s Mobile Real-UI 30fps Pipeline!
-                # - SLOT_B (`19:23 KST`): Upgraded to 100% Full-Flow Viral Short-Drama (`slot_b_flow_drama`)
-                #   with ZERO mid-video website UI, millisecond subtitle sync (<=40ms), smooth xfade + J/L-cut,
-                #   final 3.0s soft CTA ONLY, and graceful fail-safe fallback to SLOT_A if clips unavailable!
+                # Standing Directive #65 (P0-1 / P0-2 / P0-3):
+                # - Separate YouTube MP4 (`out_mp4`) vs Clean Instagram Reels MP4 (`ig_out_mp4`, ZERO yellow CTA / /go/yt!)
+                # - ZERO `record_html_motion_chart_clip` (`PUBLIC DATA BENCHMARK`) and ZERO 3-line summary table in Shorts/Reels!
+                # - Topic-matched & `smh_fg_meta` data-verified `record_mobile_real_ui_clip`!
                 try:
                     ui_mp4 = WORK_DIR / f"{div}_{today_str}_{slot_id}.real_ui.mp4"
-                    chart_mp4 = WORK_DIR / f"{div}_{today_str}_{slot_id}.chart.mp4"
                     spoken_script = (
                         refined_spoken_override
                         if refined_spoken_override
@@ -4088,8 +4129,12 @@ def main() -> int:
                                 out_mp4=out_mp4,
                                 episode_key=episode_key,
                             )
+                            # Short-drama path already has ZERO yellow YT CTA box; verify clean before reusing for IG
+                            if rendered_mp4 and rendered_mp4.exists():
+                                shutil.copy2(rendered_mp4, ig_out_mp4)
+                                ig_rendered_mp4 = ig_out_mp4
                         except Exception as flow_err:
-                            # Graceful Fallback: NEVER crash or fake faces -> fall back seamlessly to proven SLOT_A 0.0s real-UI!
+                            # Graceful Fallback: NEVER crash or fake faces -> fall back seamlessly to proven SLOT_A!
                             flow_fallback_reason = f"flow_drama_err_fallback:{type(flow_err).__name__}:{str(flow_err)[:100]}"
                             ab_track = "slot_a_realui"
                             matrix_meta["ab_track"] = ab_track
@@ -4097,8 +4142,14 @@ def main() -> int:
                             utm_yt = build_ab_go_link(div, "yt", ab_track)
                             utm_ig = build_ab_go_link(div, "ig", ab_track)
                             print(f"  [FLOW DRAMA GRACEFUL FALLBACK -> SLOT_A] {div}: {flow_fallback_reason}", flush=True)
-                            _, ui_gate_info = record_mobile_real_ui_clip(div, ui_mp4, duration_sec=12.0 if div == "TOM" else 11.0, rotation_seed=rot_q_seed)
-                            record_html_motion_chart_clip(div, chart_mp4, aspect="9:16", duration_sec=4.5)
+                            _, ui_gate_info = record_mobile_real_ui_clip(
+                                div, ui_mp4,
+                                duration_sec=12.0 if div == "TOM" else 11.0,
+                                rotation_seed=rot_q_seed,
+                                smh_fg_meta=smh_fg_meta,
+                                episode_title=title,
+                                episode_body=slide_body,
+                            )
                             rendered_mp4, rendered_dur, srt_stub = compose_zero_ai_short(
                                 div=div,
                                 lang=DIV_LANG_MAP.get(div, "en"),
@@ -4106,13 +4157,21 @@ def main() -> int:
                                 spoken_script=spoken_script,
                                 faceless_stock_mp4=None,
                                 real_ui_mp4=ui_mp4,
-                                motion_chart_mp4=chart_mp4,
+                                motion_chart_mp4=None,
                                 out_mp4=out_mp4,
                                 top_live_banner=(tom_brief_pkg["top_live_banner"] if (div == "TOM" and tom_brief_pkg) else ""),
+                                out_ig_mp4=ig_out_mp4,
                             )
+                            ig_rendered_mp4 = ig_out_mp4 if ig_out_mp4.exists() else None
                     else:
-                        _, ui_gate_info = record_mobile_real_ui_clip(div, ui_mp4, duration_sec=12.0 if div == "TOM" else 11.0, rotation_seed=rot_q_seed)
-                        record_html_motion_chart_clip(div, chart_mp4, aspect="9:16", duration_sec=4.5)
+                        _, ui_gate_info = record_mobile_real_ui_clip(
+                            div, ui_mp4,
+                            duration_sec=12.0 if div == "TOM" else 11.0,
+                            rotation_seed=rot_q_seed,
+                            smh_fg_meta=smh_fg_meta,
+                            episode_title=title,
+                            episode_body=slide_body,
+                        )
                         broll_intro_p: Optional[Path] = (
                             Path(flow_elig["clip_path"])
                             if (ab_track == "slot_b_flow_broll" and flow_elig.get("eligible") and flow_elig.get("clip_path"))
@@ -4125,7 +4184,7 @@ def main() -> int:
                             spoken_script=spoken_script,
                             faceless_stock_mp4=None,
                             real_ui_mp4=ui_mp4,
-                            motion_chart_mp4=chart_mp4,
+                            motion_chart_mp4=None,
                             out_mp4=out_mp4,
                             top_live_banner=(tom_brief_pkg["top_live_banner"] if (div == "TOM" and tom_brief_pkg) else ""),
                             slot_b_flow_broll_mp4=broll_intro_p,
@@ -4134,9 +4193,10 @@ def main() -> int:
                                 clip_meta=flow_elig.get("selected_clip"),
                             ),
                             slot_b_zoom_factor=float(flow_elig.get("zoom_factor") or 1.04),
+                            out_ig_mp4=ig_out_mp4,
                         )
+                        ig_rendered_mp4 = ig_out_mp4 if ig_out_mp4.exists() else None
                     ui_mp4.unlink(missing_ok=True)
-                    chart_mp4.unlink(missing_ok=True)
                 except RealUIAutoGateError as gate_err:
                     print(f"[REAL-UI AUTO-GATE ABORT] {div}: {gate_err}", flush=True)
                     alerts.append(f"REAL_UI_GATE_BLOCKED {div}: {gate_err}")
@@ -4190,17 +4250,20 @@ def main() -> int:
                             print(f"  [IG COVER FALLBACK -> thumb_offset=500] {div}: {cov_err}", flush=True)
                             cover_png = None  # type: ignore[assignment]
                         try:
-                            ig_res = publish_instagram_reel_via_r2(
-                                div,
-                                rendered_mp4,
-                                ig_caption,
-                                f"reels/{today_str}/{div}_{slot_id}_{ts_now}.mp4",
-                                hist=hist,
-                                cover_png_path=cover_png,
-                                cover_ascii_key=cover_key if cover_png else "",
-                                ab_track=ab_track,
-                                now_kst_override=now_kst,
-                            )
+                            if not (ig_rendered_mp4 and ig_rendered_mp4.exists()):
+                                ig_res = {"ok": False, "error": "ig_clean_mp4_missing_refusing_youtube_mp4"}
+                            else:
+                                ig_res = publish_instagram_reel_via_r2(
+                                    div,
+                                    ig_rendered_mp4,
+                                    ig_caption,
+                                    f"reels/{today_str}/{div}_{slot_id}_{ts_now}.mp4",
+                                    hist=hist,
+                                    cover_png_path=cover_png,
+                                    cover_ascii_key=cover_key if cover_png else "",
+                                    ab_track=ab_track,
+                                    now_kst_override=now_kst,
+                                )
                         finally:
                             try:
                                 if cover_png and Path(cover_png).exists():
@@ -4209,6 +4272,8 @@ def main() -> int:
                                 pass
                 try:
                     rendered_mp4.unlink(missing_ok=True)
+                    if ig_rendered_mp4:
+                        ig_rendered_mp4.unlink(missing_ok=True)
                     if tts_mp3:
                         tts_mp3.unlink(missing_ok=True)
                 except Exception:

@@ -1012,6 +1012,7 @@ def render_ui_with_pip_overlay_png(
     share_vote_mode: bool = False,
     width: int = 1080,
     height: int = 1920,
+    platform: str = "youtube",
 ) -> Dict[str, Any]:
     """
     Shield 3 & 4 Post-4.5s Real-UI / Chart Overlay (`4.5s ~ end`):
@@ -1020,8 +1021,16 @@ def render_ui_with_pip_overlay_png(
         cleanly at top-left safe zone `(x=36, y=130)` (ZERO overlap with live badge
         or right-rail icons!).
       - 1-line synced subtitle at `Y=1365`.
-      - Final ~5s centered safe-zone yellow CTA box at `Y=1102..1250` (`bottom: 35~42%`).
+      - Final ~5s centered safe-zone yellow CTA box (`platform == "youtube"` ONLY;
+        Standing Directive #65 forces OFF on `platform == "instagram"`!).
     """
+    plat = str(platform or "youtube").strip().lower()
+    if plat == "instagram":
+        from promo_hard_gate import assert_ig_overlay_text_clean  # noqa: E402
+        show_ending_cta = False
+        assert_ig_overlay_text_clean(subtitle_line, context="flowchar_ig_subtitle")
+        assert_ig_overlay_text_clean(live_badge_text, context="flowchar_ig_badge")
+
     div_u = div.upper()
     accent_rgb = DIV_ACCENT_RGB.get(div_u, (110, 231, 183))
     img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
@@ -1557,74 +1566,24 @@ def compose_flow_character_short(
         seg_idx = 0
         ui_offsets = [0.0, 2.5, 5.0, 7.5, 1.2, 4.0, 6.5]
 
-        # Prescription 3 (2026-12-04): Pre-render crisp 2.5s '1-Sec Save' 3-Line Comparison Card MP4
-        save_card_mp4: Optional[Path] = None
-        try:
-            sc_png = wdir / "save_3line_card.png"
-            render_saveable_3line_comparison_card_png(div_u, sc_png, lang=lang, width=1080, height=1920)
-            sc_vid = wdir / "save_3line_card.mp4"
-            rsc = subprocess.run(
-                [
-                    ffmpeg, "-y", "-threads", "2",
-                    "-loop", "1", "-i", str(sc_png),
-                    "-t", "2.50", "-vf", "fps=30,format=yuv420p",
-                    "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "20",
-                    str(sc_vid),
-                ],
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60,
-            )
-            if rsc.returncode == 0 and sc_vid.exists() and sc_vid.stat().st_size >= 15_000:
-                save_card_mp4 = sc_vid
-        except Exception:
-            save_card_mp4 = None
-
+        # Standing Directive #65 (P0-2): Permanently disabled 3-line summary table & fixed bar charts!
         while post_elapsed < post_need - 0.05:
             rem = post_need - post_elapsed
-            # Cut 0 right after 4.5s zoom-in transition: KDCA 2017 / division motion chart (3.0s) so t=6.0s shows crisp chart + PiP!
-            if seg_idx == 0 and motion_chart_mp4 and motion_chart_mp4.exists():
-                seg_len = min(3.0, rem)
-                sp_out = wdir / f"post_{seg_idx:02d}.mp4"
-                subprocess.run(
-                    [
-                        ffmpeg, "-y", "-threads", "2",
-                        "-stream_loop", "-1", "-i", str(motion_chart_mp4),
-                        "-t", f"{seg_len:.2f}",
-                        "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,format=yuv420p",
-                        "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "22",
-                        str(sp_out),
-                    ],
-                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=90,
-                )
-            elif seg_idx == 1 and save_card_mp4 is not None and save_card_mp4.exists():
-                seg_len = min(2.5, rem)
-                sp_out = wdir / f"post_{seg_idx:02d}.mp4"
-                subprocess.run(
-                    [
-                        ffmpeg, "-y", "-threads", "2",
-                        "-stream_loop", "-1", "-i", str(save_card_mp4),
-                        "-t", f"{seg_len:.2f}",
-                        "-vf", "scale=1080:1920,fps=30,format=yuv420p",
-                        "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "20",
-                        str(sp_out),
-                    ],
-                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=90,
-                )
-            else:
-                seg_len = min(2.5, rem) if rem > 3.2 else rem
-                sp_out = wdir / f"post_{seg_idx:02d}.mp4"
-                off = ui_offsets[seg_idx % len(ui_offsets)] % max(0.5, ui_dur - min(seg_len, ui_dur - 0.1))
-                zf_ui = "scale=1124:1998,crop=1080:1920" if (seg_idx % 2 == 0) else "scale=1080:1920"
-                subprocess.run(
-                    [
-                        ffmpeg, "-y", "-threads", "2",
-                        "-ss", f"{off:.2f}", "-i", str(real_ui_mp4),
-                        "-t", f"{seg_len:.2f}",
-                        "-vf", f"{zf_ui},fps=30,format=yuv420p",
-                        "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "22",
-                        str(sp_out),
-                    ],
-                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=90,
-                )
+            seg_len = min(2.5, rem) if rem > 3.2 else rem
+            sp_out = wdir / f"post_{seg_idx:02d}.mp4"
+            off = ui_offsets[seg_idx % len(ui_offsets)] % max(0.5, ui_dur - min(seg_len, ui_dur - 0.1))
+            zf_ui = "scale=1124:1998,crop=1080:1920" if (seg_idx % 2 == 0) else "scale=1080:1920"
+            subprocess.run(
+                [
+                    ffmpeg, "-y", "-threads", "2",
+                    "-ss", f"{off:.2f}", "-i", str(real_ui_mp4),
+                    "-t", f"{seg_len:.2f}",
+                    "-vf", f"{zf_ui},fps=30,format=yuv420p",
+                    "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "22",
+                    str(sp_out),
+                ],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=90,
+            )
             post_segs.append(sp_out)
             post_elapsed += seg_len
             timeline_t = (HOOK_CLIP_SEC - XFADE_ZOOMIN_SEC) + post_elapsed

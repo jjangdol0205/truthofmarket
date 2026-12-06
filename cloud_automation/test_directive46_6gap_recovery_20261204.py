@@ -78,8 +78,11 @@ def test_p0_1_ig_caption_line1_hook_3item_checklist_final_profile_cta_and_carous
         assert len(line1) < 110, f"{div} Line 1 >= 110 chars ({len(line1)}): {line1}"
         assert not re.search(r"https?://|/go/|\.com|\.co\.kr", line1, re.I), f"{div} raw URL leaked on Line 1: {line1}"
         assert not re.match(r"^(?:프로필\s*링크|tap\s+@|プロフィールの?リンク)", line1, re.I), f"{div} old Line-1 anti-pattern: {line1}"
-        # 3-item save checklist lines 2-4
-        assert lines[1].startswith("1.") and lines[2].startswith("2.") and lines[3].startswith("3."), f"{div} missing 3-item checklist: {lines[1:4]}"
+        # Standing Directive #65 (P1-4): ZERO legacy fixed 1·2·3 boilerplate checklists; body + binary question + handle CTA!
+        assert not (len(lines) >= 4 and lines[1].startswith("1.") and lines[2].startswith("2.") and lines[3].startswith("3.")), (
+            f"{div} legacy boilerplate 1·2·3 checklist leaked: {lines[1:4]}"
+        )
+        assert body in cap, f"{div} episode-specific body missing from IG caption"
         assert handles[div] in last_line, f"{div} missing handle on final CTA line: {last_line}"
         ok, errs = phg.check_promo_hard_gate(div, cap, surface="ig_caption")
         assert ok, f"{div} IG caption failed Hard Gate: {errs}"

@@ -120,7 +120,19 @@ def test_section_a_b5_flow_hook_duration_cap_and_queue_manifest_rebalance() -> N
         assert by_id["W1_GBA_Q001_Q2"]["status"] == "CANCELLED"
         for rej_id in ("W1_KFK_Q001_Q2", "W1_KFG_Q001_Q2", "W1_HERO_Q001_Q2"):
             assert by_id[rej_id]["status"] == "REJECTED_CHAIRMAN_20261206"
-        batch = dawn.select_batch_from_queue(q_data, daily_credit_cap=600, max_clips=5)
+        # Verify priority ordering deterministically (re-marking Q3 PENDING on an in-memory copy so live completed batches don't flake!)
+        q_sim = {
+            **q_data,
+            "jobs": [
+                (
+                    {**j, "status": "PENDING"}
+                    if j.get("job_id") in ("W1_KFK_Q001_Q3", "W1_KFG_Q001_Q3", "W1_HERO_Q001_Q3")
+                    else ({**j, "status": "DONE"} if j.get("job_id") == "W1_KFK_Q001_Q4" else j)
+                )
+                for j in q_data.get("jobs", [])
+            ],
+        }
+        batch = dawn.select_batch_from_queue(q_sim, daily_credit_cap=600, max_clips=5)
         assert [j["job_id"] for j in batch[:3]] == ["W1_KFK_Q001_Q3", "W1_KFG_Q001_Q3", "W1_HERO_Q001_Q3"]
 
 

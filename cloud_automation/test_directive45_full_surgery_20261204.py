@@ -250,13 +250,13 @@ def test_surgery_c_kfk_14_unique_topics_seal_and_ui_tail_3s_kfg_milk_seal_hero_c
         ok_k, errs_k, _ = phg.check_21d_duplicate_cooldown_gate("KFK", "x", bad_kfk, today_date=dt.date(2026, 12, 4))
         assert not ok_k and any("sealed_overused_topic_21d" in e for e in errs_k)
 
-    # KFK video timeline (Directive #61: 1.5~2.2s raw hook cap -> mid save_card + chart -> final 3.0~3.5s real_ui ONLY!)
+    # KFK video timeline (Directive #61 + #65: 1.5~2.2s raw hook cap -> topic-matched minimal focus -> final 3.0~3.5s real_ui; ZERO save_card/chart!)
     for tot in (16.0, 22.0, 30.0):
         plan = zv.build_kfk_winner_timeline(tot)
         assert plan[0][0] == "hook" and 1.5 <= plan[0][1] <= 2.2
         assert plan[-1][0] == "real_ui" and 3.0 <= plan[-1][1] <= 3.5
         assert sum(d for k, d in plan if k == "real_ui") <= 3.5
-        assert any(k == "save_card" for k, _ in plan)
+        assert not any(k in ("save_card", "chart") for k, _ in plan)
 
     # 2. KFG: milk 4 cups 21d sealed; all KFG topics pass Hard Gate & Zero-Hangul
     ok_milk, errs_milk, _ = phg.check_21d_duplicate_cooldown_gate(

@@ -51,6 +51,7 @@ from promo_hard_gate import (  # noqa: E402
     ENDING_SHARE_VOTE_BY_DIV,
     FLOW_HOOK_MAX_SEC,
     FLOW_HOOK_MIN_SEC,
+    assert_ig_overlay_text_clean,
     build_clean_go_link,
     build_synced_srt,
     check_promo_hard_gate,
@@ -463,25 +464,21 @@ KFK_UI_TAIL_MAX_SEC = 3.5
 
 def build_kfk_winner_timeline(total_dur: float, has_broll: bool = False) -> List[Tuple[str, float]]:
     """
-    Standing Directive #61 + HQ Directive #45 Surgery C (KFK 1st Priority Timeline):
-      - `0~2.2s` (`<= 2.2s` Flow B-roll hard cap; 2.0s default): Everyday shock hook -> immediate chart/save-card cut!
-      - Mid body: 3-line saveable comparison card + KDCA motion chart
-      - Final `3.0~3.5s` tail: Real mobile 1-min diagnosis UI recording ONLY!
+    Standing Directive #65 (P0-2/P0-3) + Directive #61 KFK Ultra-Minimalist Timeline:
+      - `0~2.2s` (`<= 2.2s` Flow B-roll hard cap; 2.0s default): Unmanned real-life Flow hook!
+      - Mid body (`focus_body`): Topic-matched minimalist single-metric screen (ZERO beige 3-line table,
+        ZERO `PUBLIC DATA BENCHMARK` bar chart!).
+      - Final `3.0~3.5s` tail (`real_ui`): Clean topic-matched minimal/UI finish ONLY!
     """
     tot = max(12.0, float(total_dur))
     ui_tail = min(KFK_UI_TAIL_MAX_SEC, max(3.0, tot * 0.20))
     hook_sec = clamp_flow_hook_duration_sec(2.0 if has_broll else KFK_HOOK_PHASE_SEC)
     mid_budget = max(4.0, tot - hook_sec - ui_tail)
-    plan: List[Tuple[str, float]] = [("hook", round(hook_sec, 2))]
-    save_dur = round(min(mid_budget, max(3.5, mid_budget * 0.62)), 2)
-    chart_dur = round(max(0.0, mid_budget - save_dur), 2)
-    plan.append(("save_card", save_dur))
-    if chart_dur >= 1.5:
-        plan.append(("chart", chart_dur))
-    else:
-        plan[-1] = ("save_card", round(save_dur + chart_dur, 2))
-    plan.append(("real_ui", round(ui_tail, 2)))
-    return plan
+    return [
+        ("hook", round(hook_sec, 2)),
+        ("focus_body", round(mid_budget, 2)),
+        ("real_ui", round(ui_tail, 2)),
+    ]
 
 
 def render_kfk_shock_hook_card_png(
@@ -758,14 +755,26 @@ def render_single_line_subtitle_png(
     show_ending_cta: bool = False,
     top_live_banner: str = "",
     share_vote_mode: bool = False,
+    platform: str = "youtube",
 ) -> Path:
     """
     Renders a single-line 10~14 char (KO/JA) or 3~5 word (EN) transparent caption PNG
     strictly inside the safe zone (Shorts Y=1360..1460, Long-Form Y=930..1020),
     highlighting 1~2 key words in the division's brand accent color.
-    When `show_ending_cta=True` on vertical Shorts, renders the centered safe-zone
-    yellow CTA callout box at `Y=1100~1250` (`bottom: 35%~42%`).
+    Standing Directive #65 (P0-1) Platform Isolation:
+      - When `platform == "instagram"`: forces `show_ending_cta = False`, `footer_go_url = ""`,
+        and Fail-Closed asserts ZERO YouTube-only strings (`관련 동영상`, `Related Video`,
+        `関連動画`, `/go/yt`) in every rendered overlay text!
     """
+    plat = str(platform or "youtube").strip().lower()
+    if plat == "instagram":
+        show_ending_cta = False
+        footer_go_url = ""
+        assert_ig_overlay_text_clean(line_text, context="ig_subtitle_line")
+        if top_live_banner:
+            assert_ig_overlay_text_clean(top_live_banner, context="ig_top_live_banner")
+        assert_ig_overlay_text_clean(footer_go_url, context="ig_footer_go_url")
+
     img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
     is_vert = height > width
@@ -1013,24 +1022,25 @@ def compose_zero_ai_short(
     spoken_script: str,
     faceless_stock_mp4: Optional[Path],
     real_ui_mp4: Path,
-    motion_chart_mp4: Path,
+    motion_chart_mp4: Optional[Path],
     out_mp4: Path,
     top_live_banner: str = "",
     slot_b_flow_broll_mp4: Optional[Path] = None,
     slot_b_broll_sec: float = 2.0,
     slot_b_zoom_factor: float = 1.04,
+    out_ig_mp4: Optional[Path] = None,
 ) -> Tuple[Path, float, str]:
     """
-    Composes a complete 1080x1920 30fps Zero-AI-Tell vertical Short:
-      - SLOT_A (`slot_b_flow_broll_mp4 is None`, 100% protected): Opens DIRECTLY at 0.0s on
-        Playwright 390x844@2x mobile real-UI recording (zero unrelated stock filler!).
-      - SLOT_B Pillar 3 (`TOM`/`KFG`/`GBA` ONLY, `slot_b_flow_broll_mp4` provided): Prepends
-        `0.0~3.5s` silent (`-an`, verified `audio_streams == 0`) Flow Vault 4K B-roll with
-        per-episode micro-zoom (`1.03x~1.07x`) followed by `3.5s~end` diversified real-UI & chart!
-      - Dynamic 2.5s rhythm cuts alternating live mobile UI + crisp animated HTML motion chart.
-      - 1-line safe-zone accent-highlighted burned-in subtitles + millisecond-synced `.srt`.
-      - Final ~5s centered safe-zone (`Y=1100~1250`, `bottom: 35%~42%`) golden-yellow CTA box + arrow.
-      - Natural 0.32s speech pauses + 3 SFX + -26dB sidechaincompress ducked BGM.
+    Standing Directive #65 (P0-1 / P0-2 / P0-3) Ultra-Minimalist Dual-Platform Short/Reel Composer:
+      - `save_card` (beige 3-line table) & `motion_chart_mp4` (`PUBLIC DATA BENCHMARK` bar chart)
+        are PERMANENTLY DISABLED across all 5 divisions (`0` pixels in Shorts/Reels!).
+      - 1 screen = 1 unmanned Flow B-roll hook (`1.5~2.2s`) -> topic-matched minimalist focus / verified
+        real-UI body + 1-line synced subtitle!
+      - Strict YT vs IG MP4 separation (`out_ig_mp4`):
+        * `out_mp4` (YouTube Shorts): includes YouTube safe-zone yellow CTA box during final ~5s.
+        * `out_ig_mp4` (Instagram Reels, reused `base_visual.mp4` + `master.m4a`): `show_ending_cta=False`,
+          `footer_go_url=""`, Fail-Closed `assert_ig_overlay_text_clean` blocking `관련 동영상` / `Related Video` /
+          `関連動画` / `/go/yt`!
     """
     div_u = div.upper()
     spoken_script, _ = scrub_ai_slop(spoken_script or "", lang=lang, max_em_dashes=0, is_html=False)
@@ -1122,75 +1132,33 @@ def compose_zero_ai_short(
             elapsed += 3.0
             cut_times.append(elapsed)
 
-        # Prescription 3 (2026-12-04): Pre-render crisp 2.5s '1-Sec Save' 3-Line Comparison Card MP4
-        # Inserted at 3.5~6.0s (right after 3.5s Flow B-roll intro on SLOT_B, or Cut #2 on SLOT_A!)
-        save_card_mp4: Optional[Path] = None
-        try:
-            sc_png = wdir / "save_3line_card.png"
-            render_saveable_3line_comparison_card_png(div_u, sc_png, lang=lang, width=1080, height=1920)
-            sc_vid = wdir / "save_3line_card.mp4"
-            rsc = subprocess.run(
-                [
-                    ffmpeg, "-y", "-threads", "2",
-                    "-loop", "1", "-i", str(sc_png),
-                    "-t", "2.50", "-vf", "fps=30,format=yuv420p",
-                    "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "20",
-                    str(sc_vid),
-                ],
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60,
-            )
-            if rsc.returncode == 0 and sc_vid.exists() and sc_vid.stat().st_size >= 15_000:
-                save_card_mp4 = sc_vid
-        except Exception:
-            save_card_mp4 = None
-
-        # HQ Directive #45 Surgery C:
-        # KFK uses the Winner 3-Act Structure (0~4s cinematic/shock hook -> 5~12s 3-line save card + KDCA chart
-        # -> final 3.0~3.5s real-UI tail ONLY! Eliminates ad-like UI fatigue at 0.0s!)
+        # Standing Directive #65 (P0-2): Permanently disabled beige 3-line summary table
+        # and fixed bar charts across ALL 5 divisions in Shorts/Reels!
+        # Minimalist 1-screen layout: 1.5~2.2s unmanned Flow B-roll hook -> topic-matched minimal focus / real-UI ONLY!
         if div_u == "KFK":
             kfk_plan = build_kfk_winner_timeline(total_dur, has_broll=bool(slot_b_flow_broll_mp4 and Path(slot_b_flow_broll_mp4).exists()))
-            hook_card_png = wdir / "kfk_shock_hook.png"
-            render_kfk_shock_hook_card_png(lines[0] if lines else spoken_script[:48], hook_card_png)
             for p_idx, (p_kind, p_dur) in enumerate(kfk_plan):
                 sp_out = wdir / f"vseg_kfk_{p_idx:02d}_{p_kind}.mp4"
-                if p_kind == "hook":
-                    if (
-                        slot_b_flow_broll_mp4 is not None
-                        and Path(slot_b_flow_broll_mp4).exists()
-                        and Path(slot_b_flow_broll_mp4).stat().st_size >= 20_000
-                    ):
-                        zf_val = max(1.03, min(1.07, float(slot_b_zoom_factor or 1.04)))
-                        z_vf = build_human_film_deai_vf("KFK", dur_sec=p_dur, zoom_factor=zf_val, width=1080, height=1920)
-                        subprocess.run(
-                            [ffmpeg, "-y", "-threads", "2", "-stream_loop", "-1", "-i", str(slot_b_flow_broll_mp4),
-                             "-t", f"{p_dur:.2f}", "-vf", z_vf, "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "22", str(sp_out)],
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=120,
-                        )
-                    else:
-                        subprocess.run(
-                            [ffmpeg, "-y", "-threads", "2", "-loop", "1", "-i", str(hook_card_png),
-                             "-t", f"{p_dur:.2f}", "-vf", "scale=1080:1920,fps=30,format=yuv420p",
-                             "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "20", str(sp_out)],
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=90,
-                        )
-                elif p_kind == "save_card" and save_card_mp4 is not None:
+                if (
+                    p_kind == "hook"
+                    and slot_b_flow_broll_mp4 is not None
+                    and Path(slot_b_flow_broll_mp4).exists()
+                    and Path(slot_b_flow_broll_mp4).stat().st_size >= 20_000
+                ):
+                    zf_val = max(1.03, min(1.07, float(slot_b_zoom_factor or 1.04)))
+                    z_vf = build_human_film_deai_vf("KFK", dur_sec=p_dur, zoom_factor=zf_val, width=1080, height=1920)
                     subprocess.run(
-                        [ffmpeg, "-y", "-threads", "2", "-stream_loop", "-1", "-i", str(save_card_mp4),
-                         "-t", f"{p_dur:.2f}", "-vf", "scale=1080:1920,fps=30,format=yuv420p",
-                         "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "20", str(sp_out)],
-                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=90,
-                    )
-                elif p_kind == "chart" and motion_chart_mp4.exists():
-                    subprocess.run(
-                        [ffmpeg, "-y", "-threads", "2", "-stream_loop", "-1", "-i", str(motion_chart_mp4),
-                         "-t", f"{p_dur:.2f}", "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,format=yuv420p",
-                         "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "22", str(sp_out)],
-                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=90,
+                        [ffmpeg, "-y", "-threads", "2", "-stream_loop", "-1", "-i", str(slot_b_flow_broll_mp4),
+                         "-t", f"{p_dur:.2f}", "-vf", z_vf, "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "22", str(sp_out)],
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=120,
                     )
                 else:
+                    # Both `focus_body` and `real_ui` (and hook fallback) render cleanly from topic-matched `real_ui_mp4`
+                    off = (0.0 if p_kind != "real_ui" else max(0.0, min(2.0, ui_dur - min(p_dur, ui_dur))))
+                    zf_kfk = "scale=1112:1976,crop=1080:1920" if p_kind == "focus_body" else "scale=1080:1920"
                     subprocess.run(
-                        [ffmpeg, "-y", "-threads", "2", "-ss", "0.00", "-i", str(real_ui_mp4),
-                         "-t", f"{p_dur:.2f}", "-vf", "scale=1080:1920,fps=30,format=yuv420p",
+                        [ffmpeg, "-y", "-threads", "2", "-stream_loop", "-1", "-ss", f"{off:.2f}", "-i", str(real_ui_mp4),
+                         "-t", f"{p_dur:.2f}", "-vf", f"{zf_kfk},fps=30,format=yuv420p",
                          "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "22", str(sp_out)],
                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=90,
                     )
@@ -1199,48 +1167,22 @@ def compose_zero_ai_short(
                 if elapsed < total_dur - 0.3:
                     cut_times.append(elapsed)
         else:
-            # Cuts 1..N (2.5s each): 0.0s Flow B-roll or Real-UI segments + 3.5~6.0s 3-Line Save Card + HTML motion chart cuts
-            has_broll_intro = bool(seg_paths)
-            save_card_used = False
+            # Minimalist cuts 1..N (2.5s each): ONLY topic-matched verified `real_ui_mp4` / synchronized minimal focus!
+            # ZERO 3-line summary table (`save_card`), ZERO `PUBLIC DATA BENCHMARK` bar chart!
             seg_idx = 1
             ui_offsets = [0.0, 2.5, 5.0, 7.5, 1.2, 4.0, 6.5]
             while elapsed < total_dur:
                 rem = total_dur - elapsed
                 seg_len = min(2.5, rem) if rem > 3.2 else rem
                 sp_out = wdir / f"vseg_{seg_idx:02d}.mp4"
-                # Place 2.5s 3-Line Saveable Comparison Card right at 3.5~6.0s (SLOT_B seg_idx==1) or 2.5~5.0s (SLOT_A seg_idx==2)
-                use_save_card = (
-                    (not save_card_used)
-                    and (save_card_mp4 is not None)
-                    and ((has_broll_intro and seg_idx == 1) or ((not has_broll_intro) and seg_idx == 2))
+                off = ui_offsets[(seg_idx - 1) % len(ui_offsets)] % max(0.5, ui_dur - min(seg_len, ui_dur - 0.1))
+                zf = "scale=1124:1998,crop=1080:1920" if (seg_idx > 1 and seg_idx % 2 == 0) else "scale=1080:1920"
+                subprocess.run(
+                    [ffmpeg, "-y", "-threads", "2", "-ss", f"{off:.2f}", "-i", str(real_ui_mp4),
+                     "-t", f"{seg_len:.2f}", "-vf", f"{zf},fps=30,format=yuv420p",
+                     "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "22", str(sp_out)],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=90,
                 )
-                # Cut #1 on SLOT_A (0.0~2.5s) is ALWAYS real-UI! Insert clean HTML motion chart on cut #4 and final cut
-                use_chart = (not use_save_card) and ((seg_idx == 4) or (rem <= 4.2 and seg_idx >= 3))
-                if use_save_card and save_card_mp4 is not None:
-                    subprocess.run(
-                        [ffmpeg, "-y", "-threads", "2", "-stream_loop", "-1", "-i", str(save_card_mp4),
-                         "-t", f"{seg_len:.2f}", "-vf", "scale=1080:1920,fps=30,format=yuv420p",
-                         "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "20", str(sp_out)],
-                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=90,
-                    )
-                    save_card_used = True
-                elif use_chart and motion_chart_mp4.exists():
-                    subprocess.run(
-                        [ffmpeg, "-y", "-threads", "2", "-stream_loop", "-1", "-i", str(motion_chart_mp4),
-                         "-t", f"{seg_len:.2f}", "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,format=yuv420p",
-                         "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "22", str(sp_out)],
-                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=90,
-                    )
-                else:
-                    off = ui_offsets[(seg_idx - 1) % len(ui_offsets)] % max(0.5, ui_dur - min(seg_len, ui_dur - 0.1))
-                    # Cut #1 uses 1.00 clean framing so mobile UI gauge/calculator is immediately legible at 0.0s
-                    zf = "scale=1124:1998,crop=1080:1920" if (seg_idx > 1 and seg_idx % 2 == 0) else "scale=1080:1920"
-                    subprocess.run(
-                        [ffmpeg, "-y", "-threads", "2", "-ss", f"{off:.2f}", "-i", str(real_ui_mp4),
-                         "-t", f"{seg_len:.2f}", "-vf", f"{zf},fps=30,format=yuv420p",
-                         "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "22", str(sp_out)],
-                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=90,
-                    )
                 seg_paths.append(sp_out)
                 elapsed += seg_len
                 if elapsed < total_dur - 0.3:
@@ -1259,8 +1201,7 @@ def compose_zero_ai_short(
         # Mix Voice + SFX 3종 + -26dB sidechaincompress BGM
         master_m4a = mix_voice_sfx_and_ducked_bgm(voice_wav, total_dur, cut_times, wdir / "master.m4a")
 
-        # Render 1-line safe-zone subtitle PNGs + Safe-Zone Ending CTA Box (`Y=1100~1250`, final ~5s)
-        # Prescription 4: Final 2.5s switches cleanly to In-Video DM Share + 2-Choice Vote trigger!
+        # 1) YouTube Shorts MP4 (`out_mp4`): 1-line safe-zone subtitles + YouTube safe-zone yellow CTA box (final ~5s)
         go_short = build_clean_go_link(div_u, "yt_fg" if div_u == "TOM" else "yt").replace("https://", "")
         cta_start_t = max(total_dur - 5.2, total_dur * 0.78)
         share_vote_start_t = max(total_dur - 2.6, cta_start_t + 1.5)
@@ -1275,6 +1216,7 @@ def compose_zero_ai_short(
                 show_ending_cta=is_tail,
                 top_live_banner=top_live_banner,
                 share_vote_mode=is_final_share_vote,
+                platform="youtube",
             )
             timed_pngs.append((t0, t1, png_p))
         subs_list = _build_concat_subtitle_list(timed_pngs, total_dur, 1080, 1920, wdir)
@@ -1294,6 +1236,41 @@ def compose_zero_ai_short(
         rf = subprocess.run(cmd_final, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, timeout=240)
         if rf.returncode != 0 or not out_mp4.exists() or out_mp4.stat().st_size < 50_000:
             raise RuntimeError(f"Final Short composite failed: {rf.stderr[-280:]}")
+
+        # 2) Standing Directive #65 (P0-1) Separate Clean Instagram Reels MP4 (`out_ig_mp4`):
+        #    Reuses the exact same `base_visual.mp4` + `master.m4a` (~3s encode) with ZERO yellow CTA box,
+        #    ZERO `/go/yt`, ZERO `관련 동영상`/`Related Video`/`関連動画` (Fail-Closed enforced)!
+        if out_ig_mp4 is not None:
+            ig_dir = wdir / "ig_subs"
+            ig_dir.mkdir(parents=True, exist_ok=True)
+            ig_timed_pngs: List[Tuple[float, float, Path]] = []
+            for ci, (t0, t1, ltxt) in enumerate(timed_cues):
+                ig_png_p = render_single_line_subtitle_png(
+                    div_u, lang, ltxt, ig_dir / f"ig_sub_{ci:03d}.png",
+                    width=1080, height=1920,
+                    footer_go_url="",
+                    show_ending_cta=False,
+                    top_live_banner=top_live_banner,
+                    share_vote_mode=False,
+                    platform="instagram",
+                )
+                ig_timed_pngs.append((t0, t1, ig_png_p))
+            ig_subs_list = _build_concat_subtitle_list(ig_timed_pngs, total_dur, 1080, 1920, ig_dir)
+            out_ig_mp4.parent.mkdir(parents=True, exist_ok=True)
+            cmd_ig = [
+                ffmpeg, "-y", "-threads", "2",
+                "-i", str(base_mp4),
+                "-f", "concat", "-safe", "0", "-i", str(ig_subs_list),
+                "-i", str(master_m4a),
+                "-filter_complex", "[1:v]fps=30,format=rgba[subv];[0:v][subv]overlay=0:0:shortest=1,format=yuv420p[vout]",
+                "-map", "[vout]", "-map", "2:a",
+                "-t", f"{total_dur:.2f}",
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-movflags", "+faststart",
+                "-c:a", "copy", str(out_ig_mp4),
+            ]
+            rig = subprocess.run(cmd_ig, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, timeout=240)
+            if rig.returncode != 0 or not out_ig_mp4.exists() or out_ig_mp4.stat().st_size < 50_000:
+                raise RuntimeError(f"Final IG Reels composite failed: {rig.stderr[-280:]}")
     return out_mp4, round(total_dur, 2), srt_text
 
 
