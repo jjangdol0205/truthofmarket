@@ -32,7 +32,9 @@ jobs:
           python scripts/build_static_bundle.py
           python scripts/build_smh_fear_greed_data.py || true
 
+      # 2026-12-06 Channel Audit Freeze: @truthofmarketss frozen by default (0 real subscribers, typo 'ss', US scam sensitivity)
       - name: Broadcast English Daily Briefing to @truthofmarketss
+        if: ${{ vars.TOM_TG_CHANNEL_ENABLED == 'true' }}
         continue-on-error: true
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
