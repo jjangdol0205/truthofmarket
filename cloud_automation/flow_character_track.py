@@ -149,8 +149,20 @@ FORBIDDEN_VISUAL_TAGS: FrozenSet[str] = frozenset({
 #   intact for character drama, while unlocking zero-face architectural/nature B-roll (`0~3.5s`, `-an`,
 #   7-slot LRU cooldown) on evening `SLOT_B` for TOM/GBA and zero-grotesque family/studio B-roll for KFG.
 # Standing Directive #61: ALL raw Flow B-roll opening hooks strictly capped at 1.5~2.2s (<= 2.2s; W1_TOM_Q001_Q2 00:03 smear cut off!)
-FLOW_BROLL_SLOT_B_DIVS: FrozenSet[str] = frozenset({"TOM", "KFG", "GBA"})
+# Standing Directive #68 (2026-12-07): 3D character drama (`slot_b_flowchar`) permanently RETIRED across ALL divisions!
+# ALL TOM / KFG / GBA / KFK `SLOT_B` runs use unified `slot_b_flow_broll` (natural-light faceless B-roll 1.5~2.2s + Real-UI/single metric).
+DIRECTIVE68_CHARACTER_DRAMA_RETIRED = True
+FLOW_BROLL_SLOT_B_DIVS: FrozenSet[str] = frozenset({"TOM", "KFG", "GBA", "KFK"})
 SLOT_B_BROLL_INTRO_SEC = 2.00
+
+_DIRECTIVE68_FORBIDDEN_3D_CHAR_FACE_RE = re.compile(
+    r"(?:^|[^a-zA-Z0-9])(?:clay|claymation|3d|pixar|cartoon|anime|character|doyun|face|portrait|mother|child|boy|girl)(?:$|[^a-zA-Z0-9])",
+    re.I,
+)
+_DIRECTIVE68_HERO_FORBIDDEN_3D_RE = re.compile(
+    r"(?:^|[^a-zA-Z0-9])(?:clay|claymation|3d|pixar|cartoon|anime|doyun|western|front_facing_face)(?:$|[^a-zA-Z0-9])",
+    re.I,
+)
 
 FORBIDDEN_BROLL_FACE_TOKENS: Tuple[str, ...] = (
     "human_face",
@@ -277,16 +289,27 @@ def assert_broll_clip_safe(div: str, clip_meta: Dict[str, Any]) -> None:
         " ".join(str(t) for t in (clip_meta.get("theme_tags") or [])),
     ]
     blob = " ".join(blob_parts).lower()
+    st_u = str(clip_meta.get("status") or "").strip().upper()
+    if st_u.startswith(("REJECTED", "QUARANTINED", "DISABLED", "CANCELLED")):
+        raise IdentitySafetyError(f"[DIRECTIVE #68 BLOCKED] {div_u} clip quarantined/rejected (status={st_u}).")
+    if clip_meta.get("contains_human_face") is True or clip_meta.get("has_face") is True:
+        raise IdentitySafetyError(f"[DIRECTIVE #68 BLOCKED] {div_u} forbids human/AI face clips.")
+    if div_u == "HERO":
+        m_h = _DIRECTIVE68_HERO_FORBIDDEN_3D_RE.search(blob)
+        if m_h:
+            raise IdentitySafetyError(f"[DIRECTIVE #68 BLOCKED] HERO forbids 3D/clay/character token {m_h.group(0)!r}.")
+    else:
+        m_3d = _DIRECTIVE68_FORBIDDEN_3D_CHAR_FACE_RE.search(blob)
+        if m_3d:
+            raise IdentitySafetyError(f"[DIRECTIVE #68 BLOCKED] {div_u} forbids 3D/clay/character/face token {m_3d.group(0)!r}.")
     if div_u in ("TOM", "GBA"):
-        if clip_meta.get("contains_human_face") is True or clip_meta.get("has_face") is True:
-            raise IdentitySafetyError(f"[PILLAR 3 BLOCKED] {div_u} forbids human/AI face clips (0% face lock).")
         for tok in FORBIDDEN_BROLL_FACE_TOKENS:
             if tok in blob:
                 raise IdentitySafetyError(f"[PILLAR 3 BLOCKED] {div_u} forbids face/person token {tok!r} in B-roll clip.")
-    elif div_u == "KFG":
+    elif div_u in ("KFG", "KFK"):
         for tok in FORBIDDEN_BROLL_KFG_TOKENS:
             if tok in blob:
-                raise IdentitySafetyError(f"[PILLAR 3 BLOCKED] KFG forbids grotesque/anatomy 3D token {tok!r} in B-roll clip.")
+                raise IdentitySafetyError(f"[PILLAR 3 BLOCKED] {div_u} forbids grotesque/anatomy 3D token {tok!r} in B-roll clip.")
 
 
 def select_slot_b_flow_broll_clip(
@@ -1223,6 +1246,10 @@ def check_flow_character_eligibility(
     # Rule 1: SLOT_A is 100% locked to proven 0.0s mobile real-UI!
     if slot_u != "SLOT_B":
         return _fallback("slot_a_realui_protected")
+
+    # Rule 1b (Standing Directive #68): 3D character drama (`slot_b_flowchar`) permanently RETIRED across ALL divisions!
+    if DIRECTIVE68_CHARACTER_DRAMA_RETIRED:
+        return _fallback("directive68_3d_character_drama_retired")
 
     # Rule 2: Financial divs locked OFF through 2026-12-08 shadow_14d
     active_pilots = get_active_pilot_divs(today_kst=d_now)

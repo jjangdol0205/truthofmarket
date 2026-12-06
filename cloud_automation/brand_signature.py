@@ -213,21 +213,32 @@ def append_brand_signature(
         if series and series in raw:
             return raw
 
+        ch = str(channel or "yt").strip().lower()
         existing_em = raw.count("—")
         allow_em = (existing_em + 1) <= 2
+
+        # Standing Directive #68: On IG / IG Carousel, NEVER duplicate `/go/ig*` when base_text already
+        # carries a profile-link CTA or `/go/ig` URL! Keep clean `[Series Ep.N] Tagline` only.
+        has_ig_link_already = ch in ("ig", "ig_carousel") and bool(
+            re.search(r"/go/ig[a-z0-9_-]*|프로필\s*링크|プロフィールリンク|profile\s+link", raw, flags=re.I)
+        )
         sig = format_series_header(div, episode=episode, channel=channel, path=path, allow_em_dash=allow_em)
         if not sig:
             return raw
+        if has_ig_link_already:
+            lang = str(entry.get("lang") or "en").strip().lower()
+            ep_label = _format_ep_label(entry, episode=episode)
+            tagline = _clean_tagline_em_dash(str(entry.get("tagline") or "").strip(), lang=lang, allow_em_dash=allow_em)
+            sig = f"[{series} {ep_label}] {tagline}".strip()
 
-        ch = str(channel or "yt").strip().lower()
         cap = max_total_len if (max_total_len is not None and max_total_len > 0) else CHANNEL_MAX_LEN.get(ch, 2150)
         candidate = f"{raw.rstrip()}\n\n{sig}" if raw.strip() else sig
         if len(candidate) <= cap:
             return candidate
 
-        # Fallback to compact series+club without disturbing original hook/CTA/links
+        # Fallback to compact series(+club only if no IG link duplication) without disturbing original hook/CTA/links
         ep_label = _format_ep_label(entry, episode=episode)
-        club = _channel_club_text(str(entry.get("club") or "").strip(), channel=channel)
+        club = "" if has_ig_link_already else _channel_club_text(str(entry.get("club") or "").strip(), channel=channel)
         compact = f"[{series} {ep_label}] {club}".strip() if club else f"[{series} {ep_label}]"
         candidate_compact = f"{raw.rstrip()}\n\n{compact}" if raw.strip() else compact
         if len(candidate_compact) <= cap:

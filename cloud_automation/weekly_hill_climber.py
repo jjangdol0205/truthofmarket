@@ -369,9 +369,9 @@ def derive_safe_winner_variations(div: str, winner_title: str, topic_key: str) -
             "자식·친구에게 카톡으로 보내는 오늘의 큰글씨 안부카드 무료 받기(paradise-hero.com)",
         ],
         "GBA": [
-            "【警告】朝9時の成行注文だけは避けてください｜50代新NISAの隠れ損失",
-            "【警告】新NISA年間360万円を一括投資して後悔する50代の共通点",
-            "【警告】新NISAでも米国ETF配当に10%米国課税がかかる見落とし",
+            "朝9時の成行注文、50代の新NISAで損しやすい理由",
+            "新NISA年間360万円、一括と分割で何が変わる？",
+            "新NISAでも米国ETF配当に10%米国課税がかかる仕組み",
         ],
         "KFG": [
             "Don't Just Average Mom and Dad's Height — It Misses by 3.5 Inches",

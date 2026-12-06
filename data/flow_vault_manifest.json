@@ -5036,7 +5036,9 @@
       "sha256": "2e4dc66d8f2d0013d796abb965414a4f6fae50bc64d11be5dbb1b50a617cd58c",
       "used_count": 0,
       "downloaded_at_kst": "2026-12-05 13:10:57 KST",
-      "last_used_kst": ""
+      "last_used_kst": "",
+      "status": "QUARANTINED_DIRECTIVE68",
+      "quarantine_reason": "Directive #68 3D/character/doyun exclusion"
     },
     {
       "clip_id": "W1_KFG_Q001",

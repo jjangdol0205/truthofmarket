@@ -198,12 +198,18 @@ VEO_BANNED_FILM_BORDER_RE = re.compile(
 )
 
 VEO_BANNED_SUBJECT_RE = re.compile(
-    r"\b(?:front[- ]?facing\s+face|human\s+face|smiling\s+face|smiling\s+child|smiling\s+person|"
+    r"(?:^|[^a-zA-Z0-9])(?:front[- ]?facing\s+face|human\s+face|smiling\s+face|smiling\s+child|smiling\s+person|"
     r"person\s+smiling|direct\s+eye\s+contact|eye\s+contact|spoon|fork|eating\s+hand|hand\s+feeding|"
     r"utensil|ruler\s+marks?|height\s+tick\s*marks?|height\s+notches|growth\s+ruler|tape\s+measure|"
     r"measuring\s+tape|wall\s+clock|desk\s+clock|analog\s+clock|digital\s+clock|clock\s+face|"
     r"text\s+close[- ]?up|letters\s+close[- ]?up|giant\s+object|oversized\s+object|colossal|gigantic|"
-    r"black\s+silhouette|singer\s+silhouette|human\s+silhouette|figure\s+silhouette)\b",
+    r"black\s+silhouette|singer\s+silhouette|human\s+silhouette|figure\s+silhouette|"
+    r"clay|claymation|pixar|cartoon|anime|doyun|3d\s+(?:character|animation|render|model|style|cartoon|boy|girl|child|mother|family))(?:$|[^a-zA-Z0-9])",
+    re.I,
+)
+
+VEO_BANNED_NON_HERO_PERSON_RE = re.compile(
+    r"(?:^|[^a-zA-Z0-9])(?:3d|character|face|portrait|mother|child|boy|girl)(?:$|[^a-zA-Z0-9])",
     re.I,
 )
 
@@ -257,9 +263,29 @@ def check_veo31_prompt_hard_gate(
     m_film = VEO_BANNED_FILM_BORDER_RE.search(p)
     if m_film:
         errs.append(f"veo_banned_film_border_keyword:{m_film.group(0)}")
-    m_subj = VEO_BANNED_SUBJECT_RE.search(p)
+    # Strip explicit negative clauses ("no cartoon", "zero 3D", "no face", "no child") before positive banned-subject checks
+    p_pos = re.sub(
+        r"\b(?:no|zero|without|never|forbid(?:s|den)?)\s+(?:[a-z0-9-]+\s+){0,2}"
+        r"(?:3d|clay|claymation|pixar|cartoon|anime|character|doyun|face|faces|portrait|mother|child|boy|girl|human|people|person)\b",
+        " ",
+        p,
+        flags=re.I,
+    )
+    m_subj = VEO_BANNED_SUBJECT_RE.search(p_pos)
     if m_subj:
-        errs.append(f"veo_banned_subject:{m_subj.group(0)}")
+        errs.append(f"veo_banned_subject:{m_subj.group(0).strip()}")
+    div_u = str(div or "").upper().strip()
+    if div_u != "HERO":
+        # Allow unmanned interior possessive phrasing (e.g. "child's bedroom door" / "child's desk")
+        p_pos_room = re.sub(
+            r"\bchild(?:ren)?['’]s\s+(?:bedroom|room|desk|chair|shoes|sneakers|backpack|study|bed|pillow|closet)\b",
+            " ",
+            p_pos,
+            flags=re.I,
+        )
+        m_pers = VEO_BANNED_NON_HERO_PERSON_RE.search(p_pos_room)
+        if m_pers:
+            errs.append(f"veo_banned_3d_or_person:{m_pers.group(0).strip()}")
     p_low = p.lower()
     if ar == "9:16":
         if VEO_REQUIRED_FULL_BLEED_9X16_CLAUSE not in p_low:
@@ -1047,6 +1073,7 @@ DIV_BANNED_REGEXES: Dict[str, Tuple[Tuple[str, str], ...]] = {
         ("jp_legacy_assets", r"オルカン|1489|\bVYM\b|\bSOXL\b|\bTQQQ\b"),
         ("one_to_one", r"\b1:1\b|1対1|１対１"),
         ("jp_efficacy_guarantee", r"元本保証|確実にもうかる|必ず儲かる|絶対に儲かる"),
+        ("jp_clickbait_warning_prefix", r"【警告】"),
     ),
     "HERO": (
         ("real_singers", r"황영웅|임영웅|나훈아|영탁|이찬원|김호중|장민호|정동원|박서진"),
@@ -1525,10 +1552,12 @@ def build_ig_caption_with_line1_cta(
     short_link = raw_go.replace("https://", "").replace("http://", "")
 
     clean_title = re.sub(r"\s*#Shorts\b", "", str(title or ""), flags=re.I).strip()
+    clean_title = re.sub(r"【警告】\s*", "", clean_title).strip()
     clean_title = re.sub(r"https?://\S+|\b[a-z0-9.-]+\.(?:com|co\.kr|net|org)/\S*", "", clean_title, flags=re.I).strip()
     clean_title = re.sub(r"\s{2,}", " ", clean_title).strip(" -|·:")
 
     raw_hook = (str(voice_of_8_hook or "").strip() or clean_title or IG_VO8_DEFAULT_HOOK_BY_DIV.get(div_u, ""))
+    raw_hook = re.sub(r"【警告】\s*", "", raw_hook).strip()
     raw_hook = re.sub(r"https?://\S+|\b[a-z0-9.-]+\.(?:com|co\.kr|net|org)(?:/\S*)?", "", raw_hook, flags=re.I).strip()
     raw_hook = re.sub(r"^(?:tap\s+@\S+|프로필\s*링크|プロフィールの?リンク)[^:\n→-]*[→:\-]\s*", "", raw_hook, flags=re.I).strip()
     if not raw_hook:
@@ -1551,10 +1580,22 @@ def build_ig_caption_with_line1_cta(
 
     parts: List[str] = [line1]
     body_s = str(slide_body or "").strip()
-    # Strip any accidental YouTube-only phrase or raw /go/yt link from body
+    # Standing Directive #65 + #68: Strip YouTube-only phrases, 【警告】, raw /go/yt, and convert "link below" to native IG profile link
     if body_s:
+        body_s = re.sub(r"【警告】\s*", "", body_s).strip()
         body_s = re.sub(r"https?://[^\s]+/go/yt[^\s]*", "", body_s, flags=re.I).strip()
         body_s = re.sub(r"(?:아래\s*)?(?:관련\s*동영상|Related\s*Video|関連動画)[^\n.]*[.]?", "", body_s, flags=re.I).strip()
+        if div_u == "KFK":
+            body_s = re.sub(r"아래\s*링크(?:에서|로)?", "@kids_fit1 프로필 링크에서", body_s)
+        elif div_u == "HERO":
+            body_s = re.sub(r"아래\s*링크(?:에서|로)?", "@paradise_hero1 프로필 링크에서", body_s)
+        elif div_u == "GBA":
+            body_s = re.sub(r"下のリンク(?:から|で)?", "@getbreakai プロフィールリンクから", body_s)
+        elif div_u == "TOM":
+            body_s = re.sub(r"\b(?:at|in)\s+the\s+link\s+below\b|\bthe\s+link\s+below\b|\blink\s+below\b", "via @truthofmarket profile link", body_s, flags=re.I)
+        else:  # KFG
+            body_s = re.sub(r"\b(?:at|in)\s+the\s+link\s+below\b|\bthe\s+link\s+below\b|\blink\s+below\b", "via @kisfitglobal profile link", body_s, flags=re.I)
+        body_s = re.sub(r"\s{2,}", " ", body_s).strip()
     if body_s:
         parts.append(body_s)
 
@@ -1564,6 +1605,106 @@ def build_ig_caption_with_line1_cta(
 
     parts.append(f"{final_cta}{disclosure_footer}")
     return "\n\n".join(parts)
+
+
+_TOPIC_MATCH_STOPWORDS = frozenset({
+    # English generic words
+    "this", "that", "with", "from", "your", "have", "what", "when", "where", "which", "about",
+    "they", "them", "their", "there", "these", "those", "into", "over", "under", "after", "before",
+    "just", "more", "most", "very", "than", "then", "also", "only", "even", "much", "many", "some",
+    "free", "check", "link", "profile", "guide", "video", "shorts", "reply", "comment", "below",
+    "truthofmarket", "kisfitglobal", "getbreakai", "kidsfit", "paradise", "hero", "data", "public",
+    "reference", "sample", "click", "open", "start", "here", "today", "every", "never", "always",
+    # Korean generic words
+    "무료", "확인", "프로필", "링크", "아래", "바로", "질문", "소아과", "광고", "비밀번호", "없이",
+    "질병관리청", "기준", "예상키", "성장", "아이", "우리", "지금", "오늘", "하루", "있는", "하는",
+    "에서", "으로", "입니다", "합니다", "보세요", "남겨주세요", "어느", "쪽이", "가장", "먼저", "받기",
+    "1번", "2번", "백운호", "사랑방", "라디오", "꽃카드", "어머님",
+    "리듬", "습관", "이유", "시간", "방법", "변화", "초등학생", "초등", "함께", "계속", "반복",
+    # Japanese generic words
+    "無料", "確認", "プロフィール", "リンク", "以下", "データ", "公開", "参考", "見本", "投資",
+    "新NISA", "50代", "60代", "老後", "理由", "方法", "仕組み", "注意",
+})
+
+
+def _extract_topic_signature_tokens(text: str) -> set[str]:
+    raw = str(text or "")
+    # Drop URLs, @handles, hashtags, and standalone disclaimer/CTA lines
+    cleaned = re.sub(r"https?://\S+|\b[a-z0-9.-]+/go/[a-z0-9_-]+|@[a-z0-9_]+|#\S+", " ", raw, flags=re.I)
+    tokens: set[str] = set()
+    # Numbers with units (strongest topic anchors: 10%, 2시간, 3cm, 20도, 360万円, 9:30, 1800万円)
+    for m in re.findall(r"\d+(?:[.,:]\d+)?\s*(?:%|cm|mm|in|ft|kg|시간|분|개월|년|살|도|만\s*원|万円|ヶ月|年|歳|時|k|m)?", cleaned, flags=re.I):
+        t = re.sub(r"\s+", "", m.lower())
+        if len(t) >= 2 and t not in ("1번", "2번", "2p", "30s", "60s", "1분", "30秒", "60秒", "16:9", "9:16"):
+            tokens.add(t)
+    # Korean 2+ Hangul sequences (emit clean particle-stripped stem ONLY so stopword+particle never leaks!)
+    for m in re.findall(r"[가-힣]{2,}", cleaned):
+        stem = re.sub(r"(?:에서|으로|까지|부터|보다|처럼|하는|되는|하면|되면|이나|에는|에도|은|는|이|가|을|를|에|로|도|만|의|와|과)$", "", m)
+        tok = stem if len(stem) >= 2 else m
+        if len(tok) >= 2 and tok not in _TOPIC_MATCH_STOPWORDS:
+            tokens.add(tok)
+    # Japanese 2+ Kanji / Katakana runs
+    for m in re.findall(r"[\u4E00-\u9FFF\u30A0-\u30FF]{2,}", cleaned):
+        if m not in _TOPIC_MATCH_STOPWORDS:
+            tokens.add(m)
+    # English 4+ letter words
+    for m in re.findall(r"[a-zA-Z]{4,}", cleaned):
+        w = m.lower()
+        if w not in _TOPIC_MATCH_STOPWORDS:
+            tokens.add(w)
+    return tokens
+
+
+def assert_caption_matches_video_script(
+    div: str,
+    spoken_script: str,
+    ig_caption: str,
+    title: str = "",
+) -> Tuple[bool, List[str]]:
+    """
+    Standing Directive #68 Fail-Closed Caption-vs-Video-Script Consistency Gate:
+    Verifies the Instagram caption shares core topic keywords with the actual spoken
+    script synthesized into the MP4 (blocks mismatches like protein drama video paired
+    with weekend-sleep-in caption!).
+    """
+    div_u = str(div or "").upper().strip()
+    sc = str(spoken_script or "").strip()
+    cap = str(ig_caption or "").strip()
+    if not sc or not cap:
+        return False, ["caption_script_empty_input"]
+
+    # Exclude final CTA/signature paragraphs from caption when comparing topic body
+    cap_paras = [p.strip() for p in re.split(r"\n\s*\n", cap) if p.strip()]
+    cap_topic_parts = [
+        p for p in cap_paras
+        if not re.match(r"^(?:@\w+\s+(?:프로필|プロフィール|profile)|\[.+Ep\.\d+\]|※)", p, flags=re.I)
+    ]
+    cap_topic_text = "\n".join(cap_topic_parts[:2]) if cap_topic_parts else cap_paras[0]
+
+    sc_toks = _extract_topic_signature_tokens(sc)
+    cap_toks = _extract_topic_signature_tokens(cap_topic_text)
+    if not sc_toks or not cap_toks:
+        return True, []
+
+    # Exact token overlap OR 2-char Korean/Japanese root containment overlap
+    direct_overlap = sc_toks.intersection(cap_toks)
+    fuzzy_overlap: set[str] = set(direct_overlap)
+    if not fuzzy_overlap:
+        for st in sc_toks:
+            if len(st) < 2:
+                continue
+            for ct in cap_toks:
+                if len(ct) < 2:
+                    continue
+                if (len(st) >= 3 and st in ct) or (len(ct) >= 3 and ct in st):
+                    fuzzy_overlap.add(st if len(st) <= len(ct) else ct)
+
+    if len(fuzzy_overlap) >= 1:
+        return True, []
+
+    return False, [
+        f"caption_script_topic_mismatch({div_u}:script_tokens={sorted(sc_toks)[:5]},caption_tokens={sorted(cap_toks)[:5]})"
+    ]
 
 
 def check_promo_hard_gate(
@@ -1635,12 +1776,23 @@ def check_promo_hard_gate(
                 errors.append(f"emoji_spam_line_{idx + 1}")
                 break
 
-    # 6b. Standing Directive #65 (P1-4): IG Caption hard locks (ZERO /go/yt, ZERO YouTube Related Video, ZERO legacy 1·2·3 boilerplate!)
+    # 6b. Standing Directive #65 (P1-4) + #68: IG Caption hard locks
+    #     (ZERO /go/yt, ZERO YouTube Related Video, ZERO "link below", ZERO 【警告】, ZERO legacy 1·2·3, <=1 /go/ig*)
     if surface == "ig_caption":
         if re.search(r"/go/yt(?:-[a-z0-9_-]+)?\b", combined, flags=re.I):
             errors.append("ig_caption_contains_yt_link")
         if re.search(r"(?:관련\s*동영상|related\s*video|関連動画)", combined, flags=re.I):
             errors.append("ig_caption_contains_yt_related_video")
+        if re.search(r"아래\s*링크", combined):
+            errors.append("ig_caption_contains_youtube_below_link_ko")
+        if re.search(r"下のリンク", combined):
+            errors.append("ig_caption_contains_youtube_below_link_ja")
+        if re.search(r"\b(?:at|in)\s+the\s+link\s+below\b|\blink\s+below\b", combined, flags=re.I):
+            errors.append("ig_caption_contains_youtube_below_link_en")
+        if "【警告】" in combined:
+            errors.append("ig_caption_contains_banned_warning_prefix")
+        if len(re.findall(r"/go/ig[a-z0-9_-]*", combined, flags=re.I)) > 1:
+            errors.append("ig_caption_duplicate_go_ig_url")
         for bp_code, bp_pat in IG_LEGACY_BOILERPLATE_123_REGEXES:
             if re.search(bp_pat, combined, flags=re.I):
                 errors.append(f"ig_caption_legacy_boilerplate_123:{bp_code}")

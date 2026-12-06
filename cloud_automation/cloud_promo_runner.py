@@ -73,6 +73,7 @@ from promo_hard_gate import (  # noqa: E402
     IG_FLOW_BROLL_ONLY_DIVS,
     OFFICIAL_PLAYLIST_BY_DIV,
     append_ab_utm_suffix,
+    assert_caption_matches_video_script,
     build_ab_go_link,
     build_clean_go_link,
     build_clean_social_comment,
@@ -312,16 +313,16 @@ DIV_CONFIGS: Dict[str, Dict[str, Any]] = {
         "forbidden_domains": ["truthofmarket.com", "kisfitglobal.com", "paradise-hero.com", "kidsfit.co.kr"],
         "open_loop_cta": "無料60秒・50代からの新NISA25年統計＆老後防衛チェック:",
         "topics": [
-            ("gba_warn_9am_market_order", "【警告】朝9時の成行注文だけは避けてください｜50代新NISAの隠れ損失"),
-            ("gba_warn_360m_lump_sum", "【警告】新NISA年間360万円を一括投資して後悔する50代の共通点"),
-            ("gba_warn_1200m_growth_cap", "【警告】新NISA1,800万円に米国ETFを入れると600万円入らない法律の壁"),
-            ("gba_warn_10pct_us_dividend", "【警告】新NISAでも米国ETF配当に10%米国課税がかかる見落とし"),
-            ("gba_warn_bank_counter_set", "【警告】退職金が入った日に銀行窓口の定期と投信セットに署名しないで"),
-            ("gba_warn_50s_yen_double_hit", "【警告】50代の新NISAで株安と円高が同時に来た年の取り崩し罠"),
-            ("gba_warn_frequent_sell_quota", "【警告】新NISAを年内に何度も売ると360万円枠が消えるルール"),
-            ("gba_warn_10pct_yield_principal", "【警告】利回り10%の高配当ファンドで元本が減り続ける老後の算数"),
-            ("gba_warn_kokusai_vs_teiki", "【警告】1,000万円を普通預金に置く前に知るべき個人向け国債との差"),
-            ("gba_warn_24mo_cash_bucket", "【警告】暴落の年に生活費を株から売ると老後資金が5年早く尽きる理由"),
+            ("gba_warn_9am_market_order", "朝9時の成行注文、50代の新NISAで損しやすい理由"),
+            ("gba_warn_360m_lump_sum", "新NISA年間360万円、一括と分割で何が変わる？"),
+            ("gba_warn_1200m_growth_cap", "新NISA1,800万円に米国ETFを入れると600万円余る仕組み"),
+            ("gba_warn_10pct_us_dividend", "新NISAでも米国ETF配当に10%米国課税がかかる仕組み"),
+            ("gba_warn_bank_counter_set", "退職金が入った日、銀行の定期と投信セットを選ぶ前に知る数字"),
+            ("gba_warn_50s_yen_double_hit", "50代の新NISA、株安と円高が同時に来た年の取り崩し計算"),
+            ("gba_warn_frequent_sell_quota", "新NISAを年内に何度も売ると360万円枠はどう動く？"),
+            ("gba_warn_10pct_yield_principal", "利回り10%の高配当ファンドで元本が減る老後の算数"),
+            ("gba_warn_kokusai_vs_teiki", "1,000万円を普通預金に置く前に比べる個人向け国債との差"),
+            ("gba_warn_24mo_cash_bucket", "暴落の年に生活費を株から売ると資産寿命が5年縮む理由"),
         ],
     },
     "HERO": {
@@ -2377,7 +2378,7 @@ def _pick_cover_metric_badge(
         return pool[idx % len(pool)]
     if div_u == "GBA":
         pool = [
-            "新NISA 警告チェック",
+            "新NISA 25年統計",
             "17ヶ月 vs 53ヶ月回復",
             "新NISA 1,800万円統計",
             "国債24ヶ月クッション",
@@ -2501,6 +2502,77 @@ def _wrap_cover_lines(
     return lines[:max_lines]
 
 
+def _extract_cover_broll_bg_image(bg_video_path: Optional[Path], width: int = 1080, height: int = 1920) -> Optional[Image.Image]:
+    """Extracts a raw full-bleed natural-light frame at 0.3s from `bg_video_path` via FFmpeg (-threads 2)."""
+    if not bg_video_path:
+        return None
+    vp = Path(bg_video_path)
+    if not vp.exists() or vp.stat().st_size < 2048:
+        return None
+    try:
+        import tempfile as _tf
+        from zero_ai_video_composer import _get_ffmpeg as _zvc_get_ffmpeg  # noqa: E402
+        ffmpeg = _zvc_get_ffmpeg()
+        with _tf.TemporaryDirectory(prefix="dc_cov_") as td:
+            frame_png = Path(td) / "frame_03s.png"
+            cmd = [
+                ffmpeg, "-y", "-threads", "2",
+                "-ss", "0.30", "-i", str(vp),
+                "-frames:v", "1",
+                "-vf", f"scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height}",
+                str(frame_png),
+            ]
+            r = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
+            if r.returncode == 0 and frame_png.exists() and frame_png.stat().st_size > 1000:
+                with Image.open(frame_png) as im:
+                    return im.convert("RGB").copy()
+    except Exception:
+        return None
+    return None
+
+
+def _build_cover_1line_title(div_u: str, lang: str, raw_title: str) -> str:
+    """
+    Standing Directive #68 Option 2 (Chairman 2026-12-07 07:59 KST):
+    Builds ONE crisp Instagram-native title line:
+      - KO / JA: 10~15 characters (<= 15 chars, zero clickbait-warning-prefix/URLs/hashtags).
+      - EN: 4~6 words (<= 6 words, Zero-Hangul, zero URLs/hashtags).
+    """
+    txt = _COVER_EMOJI_STRIP_RE.sub("", str(raw_title or ""))
+    txt = re.sub(r"https?://\S+|#\S+", "", txt)
+    txt = re.sub(r"【[^】]*】|\[[^\]]*\]", " ", txt)
+    txt = txt.replace("—", " ").replace("–", "-").replace("➔", "→").replace("｜", " ").replace("|", " ")
+    txt = re.sub(r"\s+", " ", txt).strip(" -:|·•,、。")
+    if (not txt or len(txt) < 4) or (div_u in ("TOM", "KFG", "GBA") and _COVER_HANGUL_RE.search(txt)):
+        txt = _COVER_SAFE_FALLBACK_HOOK.get(div_u, "Free Data Check")
+
+    if lang == "en":
+        words = [w for w in txt.split(" ") if w][:6]
+        _en_dangling = {"by", "to", "of", "in", "on", "for", "with", "from", "at", "the", "a", "an", "or", "and", "is", "are", "that"}
+        while len(words) > 4 and words[-1].lower().rstrip(",;:-") in _en_dangling:
+            words.pop()
+        line = " ".join(words).rstrip(",;:-")
+        return line[:42].strip() or _COVER_SAFE_FALLBACK_HOOK.get(div_u, "Free Data Check")
+
+    # Korean / Japanese: keep one natural 10~15 char phrase
+    if "、" in txt or "," in txt:
+        first_clause = re.split(r"[、,]", txt)[0].strip()
+        if 7 <= len(first_clause) <= 15:
+            return first_clause
+    if lang == "ko" and " " in txt:
+        out = ""
+        for w in txt.split(" "):
+            cand = f"{out} {w}".strip() if out else w
+            if len(cand) <= 15:
+                out = cand
+            else:
+                break
+        if len(out) >= 6:
+            return out.rstrip(",;:-")
+    compact = (txt.replace(" ", "") if lang == "ja" else txt).strip()
+    return compact[:15].rstrip(" ,、·-:")
+
+
 def render_dynamic_reel_cover_png(
     div: str,
     title: str,
@@ -2510,174 +2582,103 @@ def render_dynamic_reel_cover_png(
     date_str: str = "",
     smh_fg_meta: Optional[Dict[str, Any]] = None,
     hook_override: str = "",
+    bg_video_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """
-    Pillar 1 (2026-12-04 Plan B): Generates an episode-unique 1080x1920 high-contrast
-    Instagram Reels cover PNG strictly framed inside the 1080x1080 profile grid safe zone
-    (`Y=420..1500`). Enforces Zero-Hangul on EN/JA (`TOM`, `KFG`, `GBA`), zero `□` tofu via
-    native CJK/Latin TrueType fonts, and `check_promo_hard_gate` compliance!
+    Standing Directive #68 Option 2 (Chairman 2026-12-07 07:59 KST Final Lock):
+    『자연 실사 원본 + 어두운 막 0% + 가벼운 흰 글씨 1줄(부드러운 그림자만)』
+      - Background: Untouched full-bleed natural-light B-roll frame extracted at `0.3s` from
+        `bg_video_path` (0% dark full-frame scrim, 0% card borders, 0% pill badges, 0% domain box).
+      - Typography: ONE crisp white bold Gothic line centered cleanly inside the `1080x1080`
+        profile grid safe zone (`Y=880..1020`, KO/JA <=15 chars, EN <=6 words) with soft
+        multi-pass drop shadow ONLY (ZERO background box, ZERO scrim, ZERO `□`, Zero-Hangul EN/JA).
     """
+    from PIL import ImageFilter  # noqa: E402
+
     div_u = div.upper()
     lang = DIV_LANG_MAP.get(div_u, "en")
     palettes = _COVER_PALETTES.get(div_u, _COVER_PALETTES["TOM"])
     seed_eff = abs(int(episode_seed)) + (3 if str(slot_id).upper() == "SLOT_B" else 0)
     palette_idx = seed_eff % len(palettes)
-    layout_variant = abs(int(episode_seed)) % 3
-    bg_top, bg_bot, card_bg, ink_rgb, accent_rgb = palettes[palette_idx]
+    bg_top, bg_bot, _, _, _ = palettes[palette_idx]
 
-    brand_hdr = _COVER_BRAND_HEADER.get(div_u, div_u)
-    metric_badge = _pick_cover_metric_badge(div_u, episode_seed, slot_id, smh_fg_meta=smh_fg_meta)
-    hook_text = _extract_cover_hook_text(div_u, lang, hook_override or title)
-    mmdd = (date_str[5:10].replace("-", "/") if len(date_str) >= 10 else dt.datetime.now(KST).strftime("%m/%d"))
-    slot_tag = "PM" if str(slot_id).upper() == "SLOT_B" else "AM"
-    footer_line = {
-        "TOM": f"truthofmarket.com  ·  {mmdd} {slot_tag}",
-        "KFG": f"kisfitglobal.com  ·  {mmdd} {slot_tag}",
-        "GBA": f"getbreakai.com/jp  ·  {mmdd} {slot_tag}",
-        "HERO": f"paradise-hero.com  ·  {mmdd}",
-        "KFK": f"kidsfit.co.kr  ·  {mmdd} {slot_tag}",
-    }.get(div_u, f"{mmdd} {slot_tag}")
-
-    combined_txt = f"{brand_hdr} {metric_badge} {hook_text} {footer_line}"
-    ok_gate, _ = check_promo_hard_gate(div_u, combined_txt, surface="youtube_title")
-    if (not ok_gate) or (div_u in ("TOM", "KFG", "GBA") and _COVER_HANGUL_RE.search(combined_txt)):
-        hook_text = _COVER_SAFE_FALLBACK_HOOK.get(div_u, "Free Data Check")
-        combined_txt = f"{brand_hdr} {metric_badge} {hook_text} {footer_line}"
-    if "□" in combined_txt:
-        combined_txt = combined_txt.replace("□", "")
-        hook_text = hook_text.replace("□", "")
-        metric_badge = metric_badge.replace("□", "")
+    hook_line = _build_cover_1line_title(div_u, lang, hook_override or title)
+    ok_gate, _ = check_promo_hard_gate(div_u, hook_line, surface="youtube_title")
+    if (not ok_gate) or (div_u in ("TOM", "KFG", "GBA") and _COVER_HANGUL_RE.search(hook_line)):
+        hook_line = _build_cover_1line_title(div_u, lang, _COVER_SAFE_FALLBACK_HOOK.get(div_u, "Free Data Check"))
+    hook_line = hook_line.replace("□", "").strip()
 
     W, H = 1080, 1920
-    img = Image.new("RGB", (W, H), bg_top)
-    draw = ImageDraw.Draw(img)
-
-    # Smooth vertical gradient background (fast 4px banded fill)
-    for y in range(0, H, 4):
-        t = y / float(H - 1)
-        col = (
-            int(bg_top[0] + (bg_bot[0] - bg_top[0]) * t),
-            int(bg_top[1] + (bg_bot[1] - bg_top[1]) * t),
-            int(bg_top[2] + (bg_bot[2] - bg_top[2]) * t),
-        )
-        draw.rectangle([0, y, W, min(H, y + 4)], fill=col)
-
-    is_dark = (bg_top[0] + bg_top[1] + bg_top[2]) < 300
-    subtle_line = (
-        min(255, bg_top[0] + 22),
-        min(255, bg_top[1] + 26),
-        min(255, bg_top[2] + 24),
-    ) if is_dark else (
-        max(0, bg_top[0] - 18),
-        max(0, bg_top[1] - 18),
-        max(0, bg_top[2] - 18),
-    )
-    pill_text_col = (14, 22, 18) if is_dark else (255, 253, 248)
-
-    # Editorial print cover geometry (Directive #59: zero bubbly SaaS cards, crisp hairline rules)
-    if layout_variant == 0:
-        for gx in range(90, W, 180):
-            draw.line([(gx, 0), (gx, H)], fill=subtle_line, width=2)
-        draw.rounded_rectangle([64, 444, W - 64, 1476], radius=4, fill=card_bg, outline=accent_rgb, width=3)
-        draw.rectangle([104, 488, 228, 496], fill=accent_rgb)
-    elif layout_variant == 1:
-        for gy in range(180, H, 160):
-            draw.line([(0, gy), (W, gy)], fill=subtle_line, width=2)
-        draw.rounded_rectangle([68, 452, W - 68, 1468], radius=4, fill=card_bg, outline=subtle_line, width=2)
-        draw.rectangle([68, 452, 90, 1468], fill=accent_rgb)
+    bg_img = _extract_cover_broll_bg_image(bg_video_path, width=W, height=H)
+    if bg_img is not None:
+        base_rgba = bg_img.convert("RGBA")
+        bg_mode = "live_broll_frame"
     else:
-        draw.line([(64, 340), (W - 64, 340)], fill=subtle_line, width=2)
-        draw.line([(64, 1580), (W - 64, 1580)], fill=subtle_line, width=2)
-        draw.rounded_rectangle([64, 446, W - 64, 1474], radius=4, fill=card_bg, outline=accent_rgb, width=3)
-        draw.rectangle([64, 446, W - 64, 650], fill=accent_rgb)
+        bg_mode = "editorial_gradient"
+        base_rgb = Image.new("RGB", (W, H), bg_top)
+        bdraw = ImageDraw.Draw(base_rgb)
+        for y in range(0, H, 4):
+            t = y / float(H - 1)
+            col = (
+                int(bg_top[0] + (bg_bot[0] - bg_top[0]) * t),
+                int(bg_top[1] + (bg_bot[1] - bg_top[1]) * t),
+                int(bg_top[2] + (bg_bot[2] - bg_top[2]) * t),
+            )
+            bdraw.rectangle([0, y, W, min(H, y + 4)], fill=col)
+        base_rgba = base_rgb.convert("RGBA")
 
-    # Top brand header inside 1080x1080 center square (`Y=518..568`)
-    f_brand = _pick_lang_font(lang, 30)
-    brand_col = pill_text_col if layout_variant == 2 else accent_rgb
-    if layout_variant == 1:
-        draw.text((146, 514), brand_hdr, font=f_brand, fill=brand_col)
-    else:
-        bbb = draw.textbbox((0, 0), brand_hdr, font=f_brand)
-        draw.text(((W - (bbb[2] - bbb[0])) // 2, 504 if layout_variant == 2 else 520), brand_hdr, font=f_brand, fill=brand_col)
-
-    # Live / Verified Metric Badge Pill (`Y=580..680`)
-    f_badge_sz = 44 if lang == "en" else 40
-    f_badge = _pick_lang_font(lang, f_badge_sz)
-    while f_badge_sz >= 26:
-        f_badge = _pick_lang_font(lang, f_badge_sz)
-        mbb = draw.textbbox((0, 0), metric_badge, font=f_badge)
-        if (mbb[2] - mbb[0]) <= 780:
-            break
-        f_badge_sz -= 2
-    mbb = draw.textbbox((0, 0), metric_badge, font=f_badge)
-    mw, mh = mbb[2] - mbb[0], mbb[3] - mbb[1]
-    pad_x, pad_y = 36, 18
-    pw, ph = mw + pad_x * 2, mh + pad_y * 2
-    if layout_variant == 1:
-        px, py = 146, 594
-        draw.rounded_rectangle([px, py, px + pw, py + ph], radius=4, fill=accent_rgb)
-        draw.text((px + pad_x, py + pad_y - mbb[1]), metric_badge, font=f_badge, fill=pill_text_col)
-    elif layout_variant == 2:
-        px = (W - mw) // 2
-        py = 562
-        draw.text((px, py - mbb[1]), metric_badge, font=f_badge, fill=pill_text_col)
-    else:
-        px, py = (W - pw) // 2, 598
-        draw.rounded_rectangle([px, py, px + pw, py + ph], radius=4, fill=accent_rgb)
-        draw.text((px + pad_x, py + pad_y - mbb[1]), metric_badge, font=f_badge, fill=pill_text_col)
-
-    # Giant High-Contrast 4-6 Word Hook Headline (`Y=745..1240`, strictly inside 1080x1080 center!)
-    text_max_w = 810 if layout_variant == 1 else 840
-    h_sz = 92 if lang == "en" else 86
+    # ZERO full-frame dark scrim (Option 2: preserve 100% raw natural photo light & texture!)
+    # Fit 1 crisp white line cleanly within 920px inside center safe zone (`Y=880..1020`, center Y=950)
+    text_max_w = 920
+    h_sz = 72 if lang != "en" else 66
+    probe_draw = ImageDraw.Draw(base_rgba)
     f_hook = _pick_lang_font(lang, h_sz)
-    hook_lines = _wrap_cover_lines(draw, hook_text, f_hook, text_max_w, max_lines=3)
-    while h_sz >= 54:
+    while h_sz > 44:
         f_hook = _pick_lang_font(lang, h_sz)
-        hook_lines = _wrap_cover_lines(draw, hook_text, f_hook, text_max_w, max_lines=3)
-        widest = max((draw.textbbox((0, 0), ln, font=f_hook)[2] - draw.textbbox((0, 0), ln, font=f_hook)[0]) for ln in hook_lines) if hook_lines else 0
-        if len(hook_lines) <= 3 and widest <= text_max_w:
+        lbb = probe_draw.textbbox((0, 0), hook_line, font=f_hook)
+        if (lbb[2] - lbb[0]) <= text_max_w:
             break
-        h_sz -= 4
+        h_sz -= 2
 
-    line_hs = [
-        max(56, draw.textbbox((0, 0), ln, font=f_hook)[3] - draw.textbbox((0, 0), ln, font=f_hook)[1])
-        for ln in hook_lines
-    ]
-    gap = 26
-    tot_h = sum(line_hs) + gap * max(0, len(hook_lines) - 1)
-    y_start = 740 + max(0, (510 - tot_h) // 2)
-    y_cur = y_start
-    for ln, lh in zip(hook_lines, line_hs):
-        lbb = draw.textbbox((0, 0), ln, font=f_hook)
-        lw = lbb[2] - lbb[0]
-        lx = 146 if layout_variant == 1 else (W - lw) // 2
-        draw.text((lx, y_cur - lbb[1]), ln, font=f_hook, fill=ink_rgb)
-        y_cur += lh + gap
+    lbb = probe_draw.textbbox((0, 0), hook_line, font=f_hook)
+    lw = lbb[2] - lbb[0]
+    lh = lbb[3] - lbb[1]
+    lx = max(60, (W - lw) // 2)
+    y_center = 950  # Strictly inside center `Y=880..1020` of `1080x1080` grid safe zone!
+    ty = max(880, min(1020 - lh, y_center - lh // 2)) - lbb[1]
 
-    # Clean divider + brand/date footer inside center square (`Y=1340..1430`)
-    if layout_variant == 1:
-        draw.rectangle([146, 1318, 340, 1326], fill=accent_rgb)
-        f_foot = _pick_lang_font("en", 30)
-        draw.text((146, 1360), footer_line, font=f_foot, fill=accent_rgb)
-    else:
-        draw.rectangle([(W - 220) // 2, 1318, (W + 220) // 2, 1326], fill=accent_rgb)
-        f_foot = _pick_lang_font("en", 30)
-        fbb = draw.textbbox((0, 0), footer_line, font=f_foot)
-        draw.text(((W - (fbb[2] - fbb[0])) // 2, 1360), footer_line, font=f_foot, fill=accent_rgb)
+    # Soft multi-pass drop shadow ONLY (no box, no full-frame scrim!)
+    shadow_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sdraw = ImageDraw.Draw(shadow_layer)
+    for dx, dy, alpha in ((0, 6, 175), (0, 2, 145), (-2, 4, 115), (2, 4, 115)):
+        sdraw.text((lx + dx, ty + dy), hook_line, font=f_hook, fill=(0, 0, 0, alpha))
+    shadow_layer = shadow_layer.filter(ImageFilter.GaussianBlur(radius=6))
 
+    text_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    tdraw = ImageDraw.Draw(text_layer)
+    tdraw.text((lx, ty + 2), hook_line, font=f_hook, fill=(0, 0, 0, 120))
+    tdraw.text((lx, ty), hook_line, font=f_hook, fill=(255, 255, 255, 255))
+
+    composed = Image.alpha_composite(Image.alpha_composite(base_rgba, shadow_layer), text_layer)
     out_png.parent.mkdir(parents=True, exist_ok=True)
-    img.save(out_png, format="PNG", optimize=True)
+    composed.convert("RGB").save(out_png, format="PNG", optimize=True)
     return {
         "png_path": str(out_png),
         "width": W,
         "height": H,
         "div": div_u,
         "lang": lang,
-        "hook_text": hook_text,
-        "metric_badge": metric_badge,
+        "hook_text": hook_line,
+        "hook_lines": [hook_line],
+        "font_size": h_sz,
+        "text_y": y_center,
+        "bg_mode": bg_mode,
+        "cover_style": "option2_raw_photo_1line_shadow_only",
+        "scrim_alpha": 0,
+        "metric_badge": "",
         "palette_idx": palette_idx,
-        "layout_variant": layout_variant,
-        "cover_text_all": combined_txt,
+        "layout_variant": 0,
+        "cover_text_all": hook_line,
     }
 
 
@@ -2864,38 +2865,88 @@ def publish_instagram_reel_via_r2(
 _SMH_FG_CACHE: Optional[Dict[str, Any]] = None
 
 
-def fetch_live_smh_fg_snapshot() -> Optional[Dict[str, Any]]:
+def _normalize_semi_overview_to_smh_fg(obj: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Normalizes `truthofmarket.com/data/semi_overview.json` into canonical `smh_fg` schema."""
+    if not isinstance(obj, dict):
+        return None
+    raw_score = obj.get("fg_score") if obj.get("fg_score") is not None else obj.get("score")
+    raw_date = str(obj.get("date") or obj.get("as_of_date") or "").strip()
+    if raw_score is None or not raw_date:
+        return None
+    prices = dict(obj.get("prices") or {})
+    if obj.get("smh_close") is not None:
+        prices["SMH"] = obj.get("smh_close")
+    if obj.get("xlv_close") is not None:
+        prices["XLV"] = obj.get("xlv_close")
+    if obj.get("qqq_close") is not None:
+        prices["QQQ"] = obj.get("qqq_close")
+    return {
+        "as_of_date": raw_date,
+        "score": float(raw_score),
+        "zone_key": str(obj.get("regime_code") or obj.get("zone_key") or "neutral"),
+        "label_en": str(obj.get("regime_en") or obj.get("label_en") or "Neutral"),
+        "label_ja": str(obj.get("regime_jp") or obj.get("label_ja") or "中立"),
+        "factors": obj.get("factors") or [],
+        "prices": prices,
+        "comparisons": obj.get("comparisons") or {},
+        "smh_dd_pct": obj.get("smh_dd_pct"),
+        "smh_rsi": obj.get("smh_rsi"),
+        "vol_ann_pct": obj.get("vol_ann_pct"),
+        "source": "truthofmarket_semi_overview",
+    }
+
+
+def fetch_live_smh_fg_snapshot(force_refresh: bool = False) -> Optional[Dict[str, Any]]:
     """
-    Single SSOT Reader (P0-5A): Fetches live daily SMH Fear & Greed Index strictly from
-    https://truthofmarket.com/data/smh_fg_latest.json (no-cache + browser UA), falling back
-    ONLY to the freshest local `/data/smh_fg_latest.json` copy if live edge is unreachable.
+    Single SSOT Reader (Standing Directive #68):
+      - Reads `https://truthofmarket.com/data/semi_overview.json?nocache=<ts>` FIRST as the
+        unified canonical trading-day ledger for BOTH `TOM` and `GBA`, and compares against
+        `smh_fg_latest.json` (live & local) — ALWAYS selecting the strictly newest `as_of_date`!
     """
     global _SMH_FG_CACHE
-    if _SMH_FG_CACHE is not None:
+    if (not force_refresh) and _SMH_FG_CACHE is not None:
         return _SMH_FG_CACHE or None
 
-    raw: Optional[Dict[str, Any]] = None
+    hdrs_base = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36",
+        "Accept": "application/json",
+        "Cache-Control": "no-cache",
+        "Pragma": "no-cache",
+    }
+    candidates: List[Dict[str, Any]] = []
+    ts_now = int(time.time())
+
+    # 1. Primary canonical SSOT: truthofmarket.com/data/semi_overview.json (latest EOD for TOM & GBA)
+    try:
+        semi_url, semi_hdrs = enforce_internal_check_probe(
+            f"https://truthofmarket.com/data/semi_overview.json?nocache={ts_now}",
+            dict(hdrs_base),
+        )
+        with urllib.request.urlopen(urllib.request.Request(semi_url, headers=semi_hdrs), timeout=12) as r:
+            norm = _normalize_semi_overview_to_smh_fg(json.loads(r.read().decode("utf-8")))
+            if norm:
+                candidates.append(norm)
+    except Exception:
+        pass
+
+    # 2. Secondary live check: truthofmarket.com/data/smh_fg_latest.json
     try:
         smh_url, smh_hdrs = enforce_internal_check_probe(
-            f"https://truthofmarket.com/data/smh_fg_latest.json?nocache={int(time.time())}",
-            {
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36",
-                "Accept": "application/json",
-                "Cache-Control": "no-cache",
-                "Pragma": "no-cache",
-            },
+            f"https://truthofmarket.com/data/smh_fg_latest.json?nocache={ts_now}",
+            dict(hdrs_base),
         )
-        req = urllib.request.Request(smh_url, headers=smh_hdrs)
-        with urllib.request.urlopen(req, timeout=12) as r:
+        with urllib.request.urlopen(urllib.request.Request(smh_url, headers=smh_hdrs), timeout=12) as r:
             live_obj = json.loads(r.read().decode("utf-8"))
             if isinstance(live_obj, dict) and live_obj.get("score") is not None:
-                raw = live_obj
+                candidates.append(live_obj)
     except Exception:
-        raw = None
+        pass
 
-    # Compare against local canonical /data/smh_fg_latest.json SSOT so we NEVER regress to a stale copy
-    best_local: Optional[Dict[str, Any]] = None
+    # 3. Local canonical files (semi_overview.json & smh_fg_latest.json) — NEVER regress to stale date!
     for cand in (
+        ROOT / "data" / "semi_overview.json",
+        ROOT / "dist" / "data" / "semi_overview.json",
+        Path(r"D:\드림컴퍼니\1사업부\data\semi_overview.json"),
         ROOT / "data" / "smh_fg_latest.json",
         ROOT / "dist" / "data" / "smh_fg_latest.json",
         Path(r"D:\드림컴퍼니\1사업부\data\smh_fg_latest.json"),
@@ -2904,16 +2955,22 @@ def fetch_live_smh_fg_snapshot() -> Optional[Dict[str, Any]]:
         if cand.exists():
             try:
                 obj = json.loads(cand.read_text(encoding="utf-8"))
-                if isinstance(obj, dict) and obj.get("score") is not None:
-                    if best_local is None or str(obj.get("as_of_date") or "") > str(best_local.get("as_of_date") or ""):
-                        best_local = obj
+                if cand.name == "semi_overview.json":
+                    norm = _normalize_semi_overview_to_smh_fg(obj)
+                    if norm:
+                        candidates.append(norm)
+                elif isinstance(obj, dict) and obj.get("score") is not None:
+                    candidates.append(obj)
             except Exception:
                 pass
-    if raw is None or (
-        best_local is not None
-        and str(best_local.get("as_of_date") or "") > str(raw.get("as_of_date") or "")
-    ):
-        raw = best_local
+
+    raw: Optional[Dict[str, Any]] = None
+    for c in candidates:
+        c_date = str(c.get("as_of_date") or c.get("date") or "")
+        r_date = str((raw or {}).get("as_of_date") or (raw or {}).get("date") or "")
+        # Strictly prefer newest date; on tie prefer truthofmarket_semi_overview
+        if raw is None or c_date > r_date or (c_date == r_date and c.get("source") == "truthofmarket_semi_overview"):
+            raw = c
 
     if not raw or raw.get("score") is None:
         _SMH_FG_CACHE = {}
@@ -3147,7 +3204,7 @@ def apply_live_smh_fg_timeliness_hook(
     """
     HQ Directive #45 Surgery C:
     100% RETIRED daily SMH Fear & Greed numeric bulletin framing (`3.7/4.7/5.9`) on BOTH TOM & GBA!
-      - GBA returns ONLY proven `【警告】新NISA 함정·노후자금 실수 7선` hooks (ZERO 恐怖指数 / SMH bulletin!).
+      - GBA returns ONLY proven `clickbait-warning-prefix新NISA 함정·노후자금 실수 7선` hooks (ZERO 恐怖指数 / SMH bulletin!).
       - TOM returns ONLY proven US retirement loss/story hooks (401k 5yr crash, Medicare IRMAA, 0.01% sweep).
     """
     if div not in ("TOM", "GBA"):
@@ -3196,32 +3253,32 @@ def apply_live_smh_fg_timeliness_hook(
         )
         new_desc = f"{new_title}\n\n{live_block}\n\n{slide_body}\n\n" + "\n\n".join(desc.split("\n\n")[2:])
     else:
-        # GBA: 100% 【警告】新NISA 함정·노후자금 실수 7선 (ZERO 恐怖指数 / SMH 3.7/4.7/5.9 / 退職金2,000万円!)
+        # GBA: Calm question & concrete-number New NISA lineup (Standing Directive #68: ZERO clickbait-warning-prefix clickbait!)
         ja_titles = {
             "loss": (
-                "【警告】朝9時の成行注文だけは避けてください｜50代新NISAの隠れ損失"
+                "朝9時の成行注文、50代の新NISAで損しやすい理由"
                 if not is_b else
-                "【警告】暴落の年に生活費を株から売ると老後資金が5年早く尽きる理由"
+                "暴落の年に生活費を株から売ると資産寿命が5年縮む理由"
             ),
             "curiosity": (
-                "【警告】新NISA1,800万円に米国ETFを入れると600万円入らない法律の壁"
+                "新NISA1,800万円に米国ETFを入れると600万円余る仕組み"
                 if not is_b else
-                "【警告】新NISAを年内に何度も売ると360万円枠が消えるルール"
+                "新NISAを年内に何度も売ると360万円枠はどう動く？"
             ),
             "self": (
-                "【警告】新NISA年間360万円を一括投資して後悔する50代の共通点"
+                "新NISA年間360万円、一括と分割で何が変わる？"
                 if not is_b else
-                "【警告】50代の新NISAで株安と円高が同時に来た年の取り崩し罠"
+                "50代の新NISA、株安と円高が同時に来た年の取り崩し計算"
             ),
             "pattern": (
-                "【警告】退職金が入った日に銀行窓口の定期と投信セットに署名しないで"
+                "退職金が入った日、銀行の定期と投信セットを選ぶ前に知る数字"
                 if not is_b else
-                "【警告】1,000万円を普通預金に置く前に知るべき個人向け国債との差"
+                "1,000万円を普通預金に置く前に比べる個人向け国債との差"
             ),
             "proof": (
-                "【警告】新NISAでも米国ETF配当に10%米国課税がかかる見落とし"
+                "新NISAでも米国ETF配当に10%米国課税がかかる仕組み"
                 if not is_b else
-                "【警告】利回り10%の高配当ファンドで元本が減り続ける老後の算数"
+                "利回り10%の高配当ファンドで元本が減る老後の算数"
             ),
         }
         new_title = ja_titles.get(ht, ja_titles["loss"])[:95]
@@ -3803,10 +3860,10 @@ def main() -> int:
             f"{line1_prefix}: {line1_go_url}\n{guide_line}\n{title}\n\n{slide_body}\n\n{pinned_comment}{disclosure_footer}",
         )
 
-        # HQ Directive #45 Surgery C:
-        # - TOM: High-retention US retirement story package (401k 5yr crash, Medicare IRMAA, 0.01% sweep) — ZERO SMH daily bulletin!
-        # - GBA: 100% RETIRED SMH Fear & Greed daily bulletin override -> stays strictly on 【警告】新NISA winner lineup!
-        smh_fg_meta: Optional[Dict[str, Any]] = None
+        # Standing Directive #68: Fetch canonical latest trading-day `smh_fg_meta` from
+        # `truthofmarket.com/data/semi_overview.json` for BOTH TOM and GBA so live UI date/score
+        # verification ALWAYS catches stale GBA/TOM web captures without editing web code!
+        smh_fg_meta: Optional[Dict[str, Any]] = fetch_live_smh_fg_snapshot() if div in ("TOM", "GBA") else None
         tom_brief_pkg: Optional[Dict[str, Any]] = None
         if div == "TOM":
             tom_brief_pkg = build_tom_daily_smh_fg_briefing_package(None, slot_id=slot_id, rot_q_seed=rot_q_seed)
@@ -4108,8 +4165,11 @@ def main() -> int:
             tts_mp3: Optional[Path] = None
             rendered_mp4: Optional[Path] = None
             ig_rendered_mp4: Optional[Path] = None
+            spoken_script_actual: str = ""
+            broll_intro_p: Optional[Path] = None
             if div == "HERO" and hero_mv_song and hero_mv_slice and vocal_track and vocal_track.exists():
                 hero_srt_cues: List[Tuple[float, float, str, str]] = []
+                spoken_script_actual = f"{title} {opener_chosen} {slide_body}".strip()
                 rendered_mp4, rendered_dur = render_hero_trot_music_short_mp4(
                     song=hero_mv_song,
                     sl=hero_mv_slice,
@@ -4150,89 +4210,41 @@ def main() -> int:
                     if "—" in spoken_script:
                         _sp_sep = "、" if _sp_lang == "ja" else (", " if _sp_lang == "ko" else " - ")
                         spoken_script = re.sub(r"\s*—\s*", _sp_sep, spoken_script).strip()
-                    flow_render_meta: Optional[Dict[str, Any]] = None
-                    if (
-                        ab_track == "slot_b_flowchar"
-                        and flow_elig["eligible"]
-                        and (flow_elig.get("drama_clips") or flow_elig.get("clip_path"))
-                    ):
-                        try:
-                            drama_clips = [Path(p) for p in (flow_elig.get("drama_clips") or []) if p] or [Path(flow_elig["clip_path"])]
-                            rendered_mp4, rendered_dur, srt_stub, flow_render_meta = compose_flow_short_drama_short(
-                                div=div,
-                                lang=DIV_LANG_MAP.get(div, "ko"),
-                                voice_id=pt["voice_id"],
-                                flow_clips=drama_clips,
-                                out_mp4=out_mp4,
-                                episode_key=episode_key,
-                            )
-                            # Short-drama path already has ZERO yellow YT CTA box; verify clean before reusing for IG
-                            if rendered_mp4 and rendered_mp4.exists():
-                                shutil.copy2(rendered_mp4, ig_out_mp4)
-                                ig_rendered_mp4 = ig_out_mp4
-                        except Exception as flow_err:
-                            # Graceful Fallback: NEVER crash or fake faces -> fall back seamlessly to proven SLOT_A!
-                            flow_fallback_reason = f"flow_drama_err_fallback:{type(flow_err).__name__}:{str(flow_err)[:100]}"
-                            ab_track = "slot_a_realui"
-                            matrix_meta["ab_track"] = ab_track
-                            matrix_meta["utm_content_ab"] = append_ab_utm_suffix(utm_content, ab_track)
-                            utm_yt = build_ab_go_link(div, "yt", ab_track)
-                            utm_ig = build_ab_go_link(div, "ig", ab_track)
-                            print(f"  [FLOW DRAMA GRACEFUL FALLBACK -> SLOT_A] {div}: {flow_fallback_reason}", flush=True)
-                            _, ui_gate_info = record_mobile_real_ui_clip(
-                                div, ui_mp4,
-                                duration_sec=12.0 if div == "TOM" else 11.0,
-                                rotation_seed=rot_q_seed,
-                                smh_fg_meta=smh_fg_meta,
-                                episode_title=title,
-                                episode_body=slide_body,
-                            )
-                            rendered_mp4, rendered_dur, srt_stub = compose_zero_ai_short(
-                                div=div,
-                                lang=DIV_LANG_MAP.get(div, "en"),
-                                voice_id=pt["voice_id"],
-                                spoken_script=spoken_script,
-                                faceless_stock_mp4=None,
-                                real_ui_mp4=ui_mp4,
-                                motion_chart_mp4=None,
-                                out_mp4=out_mp4,
-                                top_live_banner=(tom_brief_pkg["top_live_banner"] if (div == "TOM" and tom_brief_pkg) else ""),
-                                out_ig_mp4=ig_out_mp4,
-                            )
-                            ig_rendered_mp4 = ig_out_mp4 if ig_out_mp4.exists() else None
-                    else:
-                        _, ui_gate_info = record_mobile_real_ui_clip(
-                            div, ui_mp4,
-                            duration_sec=12.0 if div == "TOM" else 11.0,
-                            rotation_seed=rot_q_seed,
-                            smh_fg_meta=smh_fg_meta,
-                            episode_title=title,
-                            episode_body=slide_body,
-                        )
-                        broll_intro_p: Optional[Path] = (
-                            Path(flow_elig["clip_path"])
-                            if (ab_track == "slot_b_flow_broll" and flow_elig.get("eligible") and flow_elig.get("clip_path"))
-                            else None
-                        )
-                        rendered_mp4, rendered_dur, srt_stub = compose_zero_ai_short(
-                            div=div,
-                            lang=DIV_LANG_MAP.get(div, "en"),
-                            voice_id=pt["voice_id"],
-                            spoken_script=spoken_script,
-                            faceless_stock_mp4=None,
-                            real_ui_mp4=ui_mp4,
-                            motion_chart_mp4=None,
-                            out_mp4=out_mp4,
-                            top_live_banner=(tom_brief_pkg["top_live_banner"] if (div == "TOM" and tom_brief_pkg) else ""),
-                            slot_b_flow_broll_mp4=broll_intro_p,
-                            slot_b_broll_sec=clamp_flow_hook_duration_sec(
-                                flow_elig.get("intro_sec"),
-                                clip_meta=flow_elig.get("selected_clip"),
-                            ),
-                            slot_b_zoom_factor=float(flow_elig.get("zoom_factor") or 1.04),
-                            out_ig_mp4=ig_out_mp4,
-                        )
-                        ig_rendered_mp4 = ig_out_mp4 if ig_out_mp4.exists() else None
+                    spoken_script_actual = spoken_script
+                    # Standing Directive #68: 3D character drama (`slot_b_flowchar` / `compose_flow_short_drama_short`)
+                    # is PERMANENTLY RETIRED across ALL divisions! Unified faceless B-roll (1.5~2.2s) + real-UI/single metric.
+                    _, ui_gate_info = record_mobile_real_ui_clip(
+                        div, ui_mp4,
+                        duration_sec=12.0 if div == "TOM" else 11.0,
+                        rotation_seed=rot_q_seed,
+                        smh_fg_meta=smh_fg_meta,
+                        episode_title=title,
+                        episode_body=slide_body,
+                    )
+                    broll_intro_p = (
+                        Path(flow_elig["clip_path"])
+                        if (ab_track == "slot_b_flow_broll" and flow_elig.get("eligible") and flow_elig.get("clip_path"))
+                        else None
+                    )
+                    rendered_mp4, rendered_dur, srt_stub = compose_zero_ai_short(
+                        div=div,
+                        lang=DIV_LANG_MAP.get(div, "en"),
+                        voice_id=pt["voice_id"],
+                        spoken_script=spoken_script,
+                        faceless_stock_mp4=None,
+                        real_ui_mp4=ui_mp4,
+                        motion_chart_mp4=None,
+                        out_mp4=out_mp4,
+                        top_live_banner=(tom_brief_pkg["top_live_banner"] if (div == "TOM" and tom_brief_pkg) else ""),
+                        slot_b_flow_broll_mp4=broll_intro_p,
+                        slot_b_broll_sec=clamp_flow_hook_duration_sec(
+                            flow_elig.get("intro_sec"),
+                            clip_meta=flow_elig.get("selected_clip"),
+                        ),
+                        slot_b_zoom_factor=float(flow_elig.get("zoom_factor") or 1.04),
+                        out_ig_mp4=ig_out_mp4,
+                    )
+                    ig_rendered_mp4 = ig_out_mp4 if ig_out_mp4.exists() else None
                     ui_mp4.unlink(missing_ok=True)
                 except RealUIAutoGateError as gate_err:
                     print(f"[REAL-UI AUTO-GATE ABORT] {div}: {gate_err}", flush=True)
@@ -4267,12 +4279,22 @@ def main() -> int:
                     ig_caption = append_ig_save_bio_nudge(div, ig_caption)
                     ig_caption = append_brand_signature(div, ig_caption, channel="ig", max_total_len=2150)
                     ok_ig_c, ig_c_errs = check_promo_hard_gate(div, ig_caption, surface="ig_caption")
+                    ok_match, match_errs = assert_caption_matches_video_script(
+                        div, spoken_script_actual or slide_body, ig_caption, title=title
+                    )
                     if not ok_ig_c:
                         ig_res = {"ok": False, "error": f"ig_caption_hard_gate_blocked:{ig_c_errs}"}
+                    elif not ok_match:
+                        ig_res = {"ok": False, "error": f"ig_caption_script_mismatch_blocked:{match_errs}"}
                     else:
                         ts_now = int(time.time())
                         cover_png = WORK_DIR / f"{div}_{today_str}_{slot_id}_{ts_now}_cover.png"
                         cover_key = f"covers/{today_str}/{div}_{slot_id}_{ts_now}.png"
+                        cover_bg_src = (
+                            broll_intro_p
+                            if (broll_intro_p and Path(broll_intro_p).exists())
+                            else (ig_rendered_mp4 if (ig_rendered_mp4 and ig_rendered_mp4.exists()) else rendered_mp4)
+                        )
                         try:
                             cover_meta = render_dynamic_reel_cover_png(
                                 div=div,
@@ -4282,6 +4304,7 @@ def main() -> int:
                                 slot_id=slot_id,
                                 date_str=today_str,
                                 smh_fg_meta=smh_fg_meta,
+                                bg_video_path=cover_bg_src,
                             )
                         except Exception as cov_err:
                             print(f"  [IG COVER FALLBACK -> thumb_offset=500] {div}: {cov_err}", flush=True)

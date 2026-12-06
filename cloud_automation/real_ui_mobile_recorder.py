@@ -405,13 +405,16 @@ def _with_internal_check_and_nocache(url: str, ts_override: Optional[int] = None
 def verify_live_ui_matches_smh_fg_meta(
     dom_text: str,
     smh_fg_meta: Optional[Dict[str, Any]],
+    *,
+    require_score: bool = True,
 ) -> Tuple[bool, List[str]]:
     """
-    Standing Directive #65 (P0-3) Data-Consistency Gate for TOM / GBA:
+    Standing Directive #65 (P0-3) + #68 Data-Consistency Gate for TOM / GBA:
     Verifies live recorded DOM text matches `smh_fg_meta` score, date (`as_of`/`as_of_date`),
-    and SMH close price. If stale CDN cache shows yesterday's numbers (e.g. `12/02 6.7` vs
-    expected `12/03 18.5`), returns `(False, reasons)` so the stale recording is IMMEDIATELY
-    discarded and replaced with a synchronized single-metric minimal focus screen!
+    and SMH close price. If stale CDN cache shows yesterday's numbers (e.g. `2026-12-03 · 18.5`
+    on GBA vs canonical `2026-12-04 · 14.3` from `truthofmarket.com/data/semi_overview.json`),
+    returns `(False, reasons)` so the stale recording is IMMEDIATELY discarded and replaced
+    with a synchronized single-metric minimal focus screen!
     """
     if not isinstance(smh_fg_meta, dict) or not smh_fg_meta:
         return True, []
@@ -421,9 +424,10 @@ def verify_live_ui_matches_smh_fg_meta(
 
     reasons: List[str] = []
 
-    # 1. Verify score consistency (e.g. expected 18.5 vs stale 6.7)
+    # 1. Verify score consistency when required or when DOM displays Fear & Greed score context
+    has_fg_context = bool(re.search(r"fear\s*&?\s*greed|恐怖|強欲|市場温度|/\s*100", txt, re.I))
     raw_score = smh_fg_meta.get("score")
-    if raw_score is not None and str(raw_score).strip() != "":
+    if (require_score or has_fg_context) and raw_score is not None and str(raw_score).strip() != "":
         try:
             exp_sc = float(raw_score)
             exp_str_1 = f"{exp_sc:.1f}"
@@ -436,7 +440,7 @@ def verify_live_ui_matches_smh_fg_meta(
         except Exception:
             pass
 
-    # 2. Verify date consistency (e.g. expected 2026-12-03 / 12/03 vs stale 2026-12-02 / 12/02)
+    # 2. Verify date consistency (e.g. expected 2026-12-04 vs stale 2026-12-03 / 2026-12-02)
     raw_as_of = str(smh_fg_meta.get("as_of_date") or smh_fg_meta.get("as_of") or "").strip()
     m_ymd = re.search(r"(\d{4})-(\d{2})-(\d{2})", raw_as_of)
     if m_ymd:
@@ -479,32 +483,34 @@ def extract_topic_focus_metric(
     episode_title: str = "",
     episode_body: str = "",
     smh_fg_meta: Optional[Dict[str, Any]] = None,
+    prefer_smh_metric: bool = False,
 ) -> Dict[str, Any]:
     """
-    Standing Directive #65 (P0-3): Extracts ONE crisp, topic-matched core number/metric
+    Standing Directive #65 (P0-3) + #68: Extracts ONE crisp, topic-matched core number/metric
     for the ultra-minimalist single-focus Shorts/Reels screen (ZERO pill badges, ZERO 3-line tables,
     ZERO `PUBLIC DATA BENCHMARK`, ZERO Hangul on EN/JA).
     """
     div_u = str(div or "TOM").upper().strip()
     corpus = f"{episode_title or ''} {episode_body or ''}".strip()
     low = corpus.lower()
+    is_smh_topic = any(k in low for k in ("smh", "fear", "greed", "恐怖", "強欲", "半導体"))
 
-    # 1. Live synchronized SMH Fear & Greed single metric for TOM / GBA
-    if div_u in ("TOM", "GBA") and isinstance(smh_fg_meta, dict) and smh_fg_meta.get("score") is not None:
+    # 1. Live synchronized SMH Fear & Greed single metric for TOM / GBA (when SMH topic or stale gauge replacement)
+    if div_u in ("TOM", "GBA") and isinstance(smh_fg_meta, dict) and smh_fg_meta.get("score") is not None and (prefer_smh_metric or is_smh_topic or not corpus):
         sc = float(smh_fg_meta["score"])
         as_of = str(smh_fg_meta.get("as_of_date") or smh_fg_meta.get("as_of") or "").strip()
-        md_tag = as_of[5:].replace("-", "/") if re.match(r"^\d{4}-\d{2}-\d{2}$", as_of) else as_of
         prices = smh_fg_meta.get("prices") if isinstance(smh_fg_meta.get("prices"), dict) else {}
         smh_px = smh_fg_meta.get("smh_price") or prices.get("SMH")
         px_str = f"SMH ${float(smh_px):.2f}" if smh_px is not None else "SMH × XLV"
         if div_u == "GBA":
             lbl = str(smh_fg_meta.get("label_ja") or "市場温度")
-            sub = f"{lbl} · {px_str}" + (f" ({md_tag} 終値)" if md_tag else "")
-            ctx = "25年データ：SMH×XLV＋国債クッション"
+            sub = f"最新データ基準日: {as_of} · {lbl}" if as_of else f"{lbl} · {px_str}"
+            ctx = f"{px_str} · 25年公開データ基準"
         else:
             lbl = str(smh_fg_meta.get("label_en") or "Market Gauge")
+            md_tag = as_of[5:].replace("-", "/") if re.match(r"^\d{4}-\d{2}-\d{2}$", as_of) else as_of
             sub = f"{lbl} · {px_str}" + (f" ({md_tag} Close)" if md_tag else "")
-            ctx = "2000–2025 Public ETF Data · Calm Math"
+            ctx = f"As of {as_of} · 2000–2025 Public ETF Data" if as_of else "2000–2025 Public ETF Data · Calm Math"
         return {
             "hero_metric": f"{sc:.1f} / 100",
             "gauge_score": sc,
@@ -561,16 +567,18 @@ def extract_topic_focus_metric(
 
     # 4. Topic-matched single focus metric for GBA (Japanese — Zero-Hangul!)
     if div_u == "GBA":
+        as_of_ja = str((smh_fg_meta or {}).get("as_of_date") or (smh_fg_meta or {}).get("as_of") or "").strip()
+        date_ctx = f"最新データ基準日: {as_of_ja}" if as_of_ja else "2000〜2025年 公開データ参考"
         if any(k in corpus for k in ("国債", "安全資金", "24ヶ月", "2年")):
-            return {"hero_metric": "生活費 24ヶ月", "gauge_score": None, "sub_label": "暴落時に売らない安全クッション", "context_line": "過去25年データ：-27.8% vs -50.9%", "is_synced_smh": False}
+            return {"hero_metric": "生活費 24ヶ月", "gauge_score": None, "sub_label": "暴落時に売らない安全クッション", "context_line": date_ctx, "is_synced_smh": False}
         if any(k in corpus for k in ("取り崩し", "定額", "定率", "出口")):
-            return {"hero_metric": "定額 vs 定率", "gauge_score": None, "sub_label": "65歳からの資産寿命の差", "context_line": "新NISA・個人向け国債の公開統計", "is_synced_smh": False}
+            return {"hero_metric": "定額 vs 定率", "gauge_score": None, "sub_label": "65歳からの資産寿命の差", "context_line": date_ctx, "is_synced_smh": False}
         m_ja = re.search(r"(-?\d+(?:[.,]\d+)?\s*(?:万円|%|ヶ月|年|割))", corpus)
         return {
             "hero_metric": m_ja.group(1) if m_ja else "-27.8% vs -50.9%",
             "gauge_score": None,
             "sub_label": re.sub(r"#\S+", "", str(episode_title or "新NISA 25年統計")).strip()[:26],
-            "context_line": "2000〜2025年 公開データ参考",
+            "context_line": date_ctx,
             "is_synced_smh": False,
         }
 
@@ -664,6 +672,7 @@ def render_minimal_single_metric_focus_mp4(
     episode_body: str = "",
     smh_fg_meta: Optional[Dict[str, Any]] = None,
     duration_sec: float = 11.0,
+    prefer_smh_metric: bool = False,
 ) -> Tuple[Path, Dict[str, Any]]:
     """
     Standing Directive #65 (P0-3) Ultra-Minimalist Single-Focus Screen (`1080x1920 @ 30fps`):
@@ -676,7 +685,13 @@ def render_minimal_single_metric_focus_mp4(
 
     div_u = str(div or "TOM").upper().strip()
     lang = "ja" if div_u == "GBA" else ("ko" if div_u in ("KFK", "HERO") else "en")
-    focus = extract_topic_focus_metric(div_u, episode_title=episode_title, episode_body=episode_body, smh_fg_meta=smh_fg_meta)
+    focus = extract_topic_focus_metric(
+        div_u,
+        episode_title=episode_title,
+        episode_body=episode_body,
+        smh_fg_meta=smh_fg_meta,
+        prefer_smh_metric=prefer_smh_metric,
+    )
 
     is_dark = div_u in ("TOM", "GBA", "HERO")
     bg_rgb = (13, 25, 20) if is_dark else (248, 245, 238)
@@ -978,12 +993,16 @@ def _record_web_target_mobile_clip(
             page.wait_for_timeout(1200)
             gate_info = _assert_real_ui_auto_gate(page, div_u, url)
 
-            # Standing Directive #65 (P0-3): Live Data-Consistency Gate for TOM/GBA `smh_fg_meta`!
-            # If CDN/live DOM shows stale yesterday score/date/price (e.g. 12/02 6.7 vs 12/03 18.5),
-            # IMMEDIATELY discard stale web capture and switch to synchronized single-metric minimal focus screen!
+            # Standing Directive #65 (P0-3) + #68: Live Data-Consistency Gate for BOTH TOM & GBA!
+            # If CDN/live DOM shows stale yesterday score/date/price (e.g. GBA 2026-12-03 18.5 vs
+            # canonical truthofmarket.com/data/semi_overview.json 2026-12-04 14.3), IMMEDIATELY discard
+            # stale web capture and switch to synchronized single-metric minimal focus screen!
             if div_u in ("TOM", "GBA") and isinstance(smh_fg_meta, dict) and smh_fg_meta:
                 dom_text_live = str(page.evaluate("() => (document.body && document.body.innerText) || ''") or "")
-                ok_sync, sync_errs = verify_live_ui_matches_smh_fg_meta(dom_text_live, smh_fg_meta)
+                is_smh_target = str(target.get("target_id") or "").lower() in ("tom_smh_fg_gauge", "gba_smh_fg_gauge_jp") or ("smh-fear-greed" in url.lower())
+                ok_sync, sync_errs = verify_live_ui_matches_smh_fg_meta(
+                    dom_text_live, smh_fg_meta, require_score=is_smh_target
+                )
                 if not ok_sync:
                     ctx.close()
                     browser.close()
@@ -994,6 +1013,7 @@ def _record_web_target_mobile_clip(
                         episode_body=episode_body,
                         smh_fg_meta=smh_fg_meta,
                         duration_sec=duration_sec,
+                        prefer_smh_metric=is_smh_target,
                     )
                     mf_meta["stale_web_capture_rejected"] = True
                     mf_meta["stale_mismatch_reasons"] = sync_errs
