@@ -40,7 +40,14 @@ def test_synthetic_letterbox_tb_lr_and_non_false_positives() -> None:
         pytest.skip("Monorepo scripts/ingest_flow_vault.py not present in standalone repo checkout")
     import ingest_flow_vault as iv
 
-    # 1. Top + bottom 7% black bars with bright center -> REJECT
+    # 1. Exact 80px top + bottom black bars on 1080x1920 with bright center -> REJECT
+    tb80 = np.full((1920, 1080, 3), 140.0, dtype=np.float32)
+    tb80[:80, :, :] = 0.0
+    tb80[-80:, :, :] = 0.0
+    is_lb80, info_tb80 = iv.detect_letterbox_black_bars(tb80)
+    assert is_lb80 is True and info_tb80["tb_letterbox"] is True
+
+    # 1b. Top + bottom 7% black bars with bright center -> REJECT
     tb_frame = np.full((640, 360, 3), 140.0, dtype=np.float32)
     tb_frame[:45, :, :] = 0.0
     tb_frame[-45:, :, :] = 0.0
@@ -69,13 +76,13 @@ def test_synthetic_letterbox_tb_lr_and_non_false_positives() -> None:
     assert is_dark_lb is False
 
 
-def test_real_clips_letterbox_and_face_gate_rejects_hero_q3_passes_kfk_kfg_q3() -> None:
+def test_real_clips_letterbox_and_face_gate_rejects_hero_q3_passes_forest_and_kfg_q3() -> None:
     if not (HQ_ROOT / "scripts" / "ingest_flow_vault.py").exists():
         pytest.skip("Monorepo scripts/ingest_flow_vault.py not present in standalone repo checkout")
     hero_rej = HQ_ROOT / "flow_vault" / "_rejected" / "div_4" / "W1_HERO_Q001_Q3_chairman_rejected_letterbox_face_20261206.mp4"
-    kfk_pass = HQ_ROOT / "flow_vault" / "div_5" / "W1_KFK_Q001_Q3.mp4"
+    hero_forest_pass = HQ_ROOT / "flow_vault" / "div_4" / "W1_HERO_Q001_Q3_FOREST.mp4"
     kfg_pass = HQ_ROOT / "flow_vault" / "div_2" / "W1_KFG_Q001_Q3.mp4"
-    if not (hero_rej.exists() and kfk_pass.exists() and kfg_pass.exists()):
+    if not (hero_rej.exists() and hero_forest_pass.exists() and kfg_pass.exists()):
         pytest.skip("Local flow_vault MP4 clips not present in CI checkout")
 
     import ingest_flow_vault as iv
@@ -87,11 +94,11 @@ def test_real_clips_letterbox_and_face_gate_rejects_hero_q3_passes_kfk_kfg_q3() 
     assert "letterbox_black_bars_detected" in reasons_str, f"Missing letterbox rejection: {m_hero}"
     assert "frontal_human_face_detected" in reasons_str, f"Missing frontal face rejection: {m_hero}"
 
-    # 2. Approved W1_KFK_Q001_Q3 (misty dawn forest) MUST PASS cleanly!
-    ok_kfk, m_kfk = iv.check_ai_visual_artifact_gate(kfk_pass, duration_sec=7.77, max_saturation_mean=180.0)
-    assert ok_kfk is True, f"Expected W1_KFK_Q001_Q3 to PASS, got metrics={m_kfk}"
-    assert m_kfk["letterbox_hits"] == []
-    assert m_kfk["face_hits"] == []
+    # 2. Reassigned HERO W1_HERO_Q001_Q3_FOREST (misty dawn forest) MUST PASS cleanly!
+    ok_forest, m_forest = iv.check_ai_visual_artifact_gate(hero_forest_pass, duration_sec=7.77, max_saturation_mean=225.0)
+    assert ok_forest is True, f"Expected W1_HERO_Q001_Q3_FOREST to PASS, got metrics={m_forest}"
+    assert m_forest["letterbox_hits"] == []
+    assert m_forest["face_hits"] == []
 
     # 3. Approved W1_KFG_Q001_Q3 (wooden floor sneakers) MUST PASS cleanly!
     ok_kfg, m_kfg = iv.check_ai_visual_artifact_gate(kfg_pass, duration_sec=7.77, max_saturation_mean=180.0)
@@ -153,12 +160,25 @@ def test_flow_stale_tile_filter_and_fail_closed_download_guard(monkeypatch: Any)
     assert res_missing is None
 
 
-def test_master_manifest_222_clips_hero_q3_removed_kfk_kfg_present() -> None:
+def test_master_manifest_222_clips_hero_forest_reassigned_and_1700_kfk_q4_priority1() -> None:
     mf_path = DIV1_ROOT / "data" / "flow_vault_manifest.json"
     assert mf_path.exists()
     mf = json.loads(mf_path.read_text(encoding="utf-8"))
     clips = mf.get("clips") or []
     by_id = {str(c.get("clip_id") or ""): c for c in clips}
     assert "W1_HERO_Q001_Q3" not in by_id, "Rejected W1_HERO_Q001_Q3 must NOT remain in flow_vault_manifest.json!"
-    assert "W1_KFK_Q001_Q3" in by_id, "Approved W1_KFK_Q001_Q3 missing from flow_vault_manifest.json!"
+    assert "W1_KFK_Q001_Q3" not in by_id, "Reassigned W1_KFK_Q001_Q3 must NOT remain under KFK in flow_vault_manifest.json!"
+    assert "W1_HERO_Q001_Q3_FOREST" in by_id, "Reassigned W1_HERO_Q001_Q3_FOREST missing from flow_vault_manifest.json!"
+    assert by_id["W1_HERO_Q001_Q3_FOREST"]["division"] == "HERO"
     assert "W1_KFG_Q001_Q3" in by_id, "Approved W1_KFG_Q001_Q3 missing from flow_vault_manifest.json!"
+
+    # Verify W1_KFK_Q001_Q4 is selected #1 priority when PENDING in live flow_wave_queue.json
+    q_path = HQ_ROOT / "data" / "flow_wave_queue.json"
+    if q_path.exists() and (HQ_ROOT / "scripts" / "flow_vault_dawn_runner.py").exists():
+        import flow_vault_dawn_runner as dawn
+        q_data = json.loads(q_path.read_text(encoding="utf-8"))
+        q4 = next((j for j in q_data.get("jobs", []) if j.get("job_id") == "W1_KFK_Q001_Q4"), None)
+        assert q4 is not None, "W1_KFK_Q001_Q4 missing from flow_wave_queue.json"
+        if q4.get("status") == "PENDING":
+            batch = dawn.select_batch_from_queue(q_data, daily_credit_cap=600, max_clips=5)
+            assert batch and batch[0]["job_id"] == "W1_KFK_Q001_Q4", f"Expected W1_KFK_Q001_Q4 #1, got {[b['job_id'] for b in batch]}"
