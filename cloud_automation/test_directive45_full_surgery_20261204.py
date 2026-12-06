@@ -250,10 +250,10 @@ def test_surgery_c_kfk_14_unique_topics_seal_and_ui_tail_3s_kfg_milk_seal_hero_c
         ok_k, errs_k, _ = phg.check_21d_duplicate_cooldown_gate("KFK", "x", bad_kfk, today_date=dt.date(2026, 12, 4))
         assert not ok_k and any("sealed_overused_topic_21d" in e for e in errs_k)
 
-    # KFK video timeline: 0~4s hook -> mid save_card + chart -> final 3.0~3.5s real_ui ONLY!
+    # KFK video timeline (Directive #61: 1.5~2.2s raw hook cap -> mid save_card + chart -> final 3.0~3.5s real_ui ONLY!)
     for tot in (16.0, 22.0, 30.0):
         plan = zv.build_kfk_winner_timeline(tot)
-        assert plan[0][0] == "hook" and 3.5 <= plan[0][1] <= 4.0
+        assert plan[0][0] == "hook" and 1.5 <= plan[0][1] <= 2.2
         assert plan[-1][0] == "real_ui" and 3.0 <= plan[-1][1] <= 3.5
         assert sum(d for k, d in plan if k == "real_ui") <= 3.5
         assert any(k == "save_card" for k, _ in plan)
@@ -271,11 +271,12 @@ def test_surgery_c_kfk_14_unique_topics_seal_and_ui_tail_3s_kfg_milk_seal_hero_c
         ok_21, errs_21, _ = phg.check_21d_duplicate_cooldown_gate("KFG", tid, title)
         assert ok_21, f"KFG topic {tid} tripped seal: {errs_21}"
 
-    # 3. HERO: Cut 4 fixed Kakao card CTA + song x slice 21d cooldown + <=1x/wk longform (Fri only!)
+    # 3. HERO: Cut 4 fixed Kakao card CTA + Directive #61 zero-URL spoken outro + song x slice 21d cooldown + <=1x/wk longform (Fri only!)
     assert "paradise-hero.com" in phg.HERO_CUT4_KAKAO_CARD_FULL
     assert "카톡" in phg.HERO_CUT4_KAKAO_CARD_FULL and "큰글씨 안부카드" in phg.HERO_CUT4_KAKAO_CARD_FULL
     assert "paradise-hero.com" in phg.ENDING_CTA_BY_DIV["HERO"]
-    assert "큰글씨 안부카드" in phg.HERO_DJ_OUTRO_SPOKEN_KO
+    assert phg.HERO_DJ_OUTRO_SPOKEN_KO == "화면 아래 동그란 백운호 사진 누르시고 첫 줄 파란 글씨 터치하세요."
+    assert not phg.HERO_SPOKEN_URL_FORBIDDEN_RE.search(phg.HERO_DJ_OUTRO_SPOKEN_KO)
 
     hero_recent = [
         {"div": "HERO", "date": "2026-12-03", "hero_song_slice_key": "01_mothers_spring:chorus1", "title": "Old title"},

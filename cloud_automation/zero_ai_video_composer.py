@@ -49,10 +49,13 @@ from promo_hard_gate import (  # noqa: E402
     ENDING_CTA_BY_DIV,
     ENDING_CTA_SINGLE_PATH_BY_LANG,
     ENDING_SHARE_VOTE_BY_DIV,
+    FLOW_HOOK_MAX_SEC,
+    FLOW_HOOK_MIN_SEC,
     build_clean_go_link,
     build_synced_srt,
     check_promo_hard_gate,
     check_textbook_opening_gate,
+    clamp_flow_hook_duration_sec,
     normalize_japanese_tts_text,
     normalize_korean_tts_text,
     pick_highlight_token,
@@ -270,8 +273,14 @@ def synthesize_chunked_speech_with_pauses(
         return out
 
     segs = asyncio.run(_gen_all())
+    expected_spoken = sum(1 for sent_txt, _ in sentences if sent_txt.strip())
     if not segs:
         raise RuntimeError(f"edge-tts failed to synthesize any segments for {voice_id}")
+    if len(segs) < expected_spoken:
+        raise RuntimeError(
+            f"[DIRECTIVE #61 ZERO SEGMENT LOSS] edge-tts dropped {expected_spoken - len(segs)}/{expected_spoken} "
+            f"segments for {voice_id}; aborting upload to prevent body evaporation!"
+        )
 
     timed_cues: List[Tuple[float, float, str]] = []
     inputs: List[str] = []
@@ -312,9 +321,9 @@ def synthesize_chunked_speech_with_pauses(
             concat_refs.append(f"[g{idx}]")
             cursor = cursor + dur + gap_sec
         else:
-            fparts.append("anullsrc=r=44100:cl=stereo:d=0.60[tail0]")
+            fparts.append("anullsrc=r=44100:cl=stereo:d=0.65[tail0]")
             concat_refs.append("[tail0]")
-            cursor = cursor + dur + 0.60
+            cursor = cursor + dur + 0.65
 
     voice_wav = work_dir / "voice_master.wav"
     fc = ";".join(fparts) + f";{''.join(concat_refs)}concat=n={len(concat_refs)}:v=0:a=1[vout]"
@@ -322,7 +331,10 @@ def synthesize_chunked_speech_with_pauses(
     r = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, timeout=180)
     if r.returncode != 0 or not voice_wav.exists():
         raise RuntimeError(f"Voice concat failed: {r.stderr[-260:]}")
-    return voice_wav, timed_cues, cursor
+    # Probe actual rendered voice WAV duration so downstream mux NEVER truncates the final syllable!
+    actual_wav_dur = _probe_dur(voice_wav)
+    final_dur = max(cursor, actual_wav_dur + 0.10)
+    return voice_wav, timed_cues, final_dur
 
 
 def _wrap_cta_lines(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont, max_w: int) -> List[str]:
@@ -445,20 +457,20 @@ SAVEABLE_3LINE_CARD_SPECS: Dict[str, Dict[str, Any]] = {
     },
 }
 
-KFK_HOOK_PHASE_SEC = 4.0
+KFK_HOOK_PHASE_SEC = 2.2
 KFK_UI_TAIL_MAX_SEC = 3.5
 
 
 def build_kfk_winner_timeline(total_dur: float, has_broll: bool = False) -> List[Tuple[str, float]]:
     """
-    HQ Directive #45 Surgery C (KFK 1st Priority Timeline):
-      - `0~4s` (`4.0s`): Cinematic / everyday shock hook (Flow B-roll or high-contrast shock card; ZERO ad UI!)
-      - `4~12s` (mid body): 3-line saveable comparison card + KDCA motion chart
-      - Final `3.0~3.5s` (`13~16s` tail): Real mobile 1-min diagnosis UI recording ONLY!
+    Standing Directive #61 + HQ Directive #45 Surgery C (KFK 1st Priority Timeline):
+      - `0~2.2s` (`<= 2.2s` Flow B-roll hard cap; 2.0s default): Everyday shock hook -> immediate chart/save-card cut!
+      - Mid body: 3-line saveable comparison card + KDCA motion chart
+      - Final `3.0~3.5s` tail: Real mobile 1-min diagnosis UI recording ONLY!
     """
     tot = max(12.0, float(total_dur))
     ui_tail = min(KFK_UI_TAIL_MAX_SEC, max(3.0, tot * 0.20))
-    hook_sec = min(KFK_HOOK_PHASE_SEC, max(3.5, tot - ui_tail - 5.0))
+    hook_sec = clamp_flow_hook_duration_sec(2.0 if has_broll else KFK_HOOK_PHASE_SEC)
     mid_budget = max(4.0, tot - hook_sec - ui_tail)
     plan: List[Tuple[str, float]] = [("hook", round(hook_sec, 2))]
     save_dur = round(min(mid_budget, max(3.5, mid_budget * 0.62)), 2)
@@ -1005,7 +1017,7 @@ def compose_zero_ai_short(
     out_mp4: Path,
     top_live_banner: str = "",
     slot_b_flow_broll_mp4: Optional[Path] = None,
-    slot_b_broll_sec: float = 3.5,
+    slot_b_broll_sec: float = 2.0,
     slot_b_zoom_factor: float = 1.04,
 ) -> Tuple[Path, float, str]:
     """
@@ -1040,7 +1052,14 @@ def compose_zero_ai_short(
     with tempfile.TemporaryDirectory(prefix=f"dc_short_{div_u}_") as tmp:
         wdir = Path(tmp)
         voice_wav, timed_cues, total_dur = synthesize_chunked_speech_with_pauses(lines, voice_id, wdir / "tts", lang=lang)
-        total_dur = min(56.0, max(12.0, total_dur))
+        # Standing Directive #61: NEVER truncate spoken audio mid-sentence! Fail-Closed if audio > 58.5s instead of chopping!
+        actual_voice_dur = max(total_dur, _probe_dur(voice_wav))
+        if actual_voice_dur > 58.5:
+            raise ValueError(
+                f"[DIRECTIVE #61 AUDIO LENGTH OVERFLOW] {div_u}: voice_dur={actual_voice_dur:.2f}s > 58.5s; "
+                "refusing to chop final sentence!"
+            )
+        total_dur = max(12.0, actual_voice_dur + 0.15)
         srt_text = build_synced_srt(timed_cues)
         ok_srt, srt_errs = check_promo_hard_gate(div_u, "", surface="srt", srt_text=srt_text)
         if not ok_srt:
@@ -1066,7 +1085,8 @@ def compose_zero_ai_short(
             and Path(slot_b_flow_broll_mp4).exists()
             and Path(slot_b_flow_broll_mp4).stat().st_size >= 20_000
         ):
-            intro_dur = max(2.5, min(4.0, float(slot_b_broll_sec or 3.5)))
+            # Standing Directive #61: Strictly cap EVERY raw Flow B-roll opening hook at 1.50~2.20s (<=2.20s; W1_TOM_Q001_Q2 00:03 smear cut off!)
+            intro_dur = clamp_flow_hook_duration_sec(slot_b_broll_sec)
             zf_val = max(1.03, min(1.07, float(slot_b_zoom_factor or 1.04)))
             s0 = wdir / "vseg_00_broll.mp4"
             zoom_vf = build_human_film_deai_vf(div_u, dur_sec=intro_dur, zoom_factor=zf_val, width=1080, height=1920)

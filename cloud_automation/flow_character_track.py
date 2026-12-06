@@ -76,9 +76,12 @@ if sys.platform == "win32":
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from promo_hard_gate import (  # noqa: E402
     DIV_ACCENT_RGB,
+    FLOW_HOOK_MAX_SEC,
+    FLOW_HOOK_MIN_SEC,
     build_clean_go_link,
     build_synced_srt,
     check_promo_hard_gate,
+    clamp_flow_hook_duration_sec,
     scrub_ai_slop,
     split_to_short_subtitle_lines,
 )
@@ -145,8 +148,9 @@ FORBIDDEN_VISUAL_TAGS: FrozenSet[str] = frozenset({
 # - Strictly keeps `FLOW_CHAR_PILOT_DIVS == {"KFK"}` & `FINANCIAL_SHADOW_LOCKED_DIVS == {"TOM", "GBA"}`
 #   intact for character drama, while unlocking zero-face architectural/nature B-roll (`0~3.5s`, `-an`,
 #   7-slot LRU cooldown) on evening `SLOT_B` for TOM/GBA and zero-grotesque family/studio B-roll for KFG.
+# Standing Directive #61: ALL raw Flow B-roll opening hooks strictly capped at 1.5~2.2s (<= 2.2s; W1_TOM_Q001_Q2 00:03 smear cut off!)
 FLOW_BROLL_SLOT_B_DIVS: FrozenSet[str] = frozenset({"TOM", "KFG", "GBA"})
-SLOT_B_BROLL_INTRO_SEC = 3.50
+SLOT_B_BROLL_INTRO_SEC = 2.00
 
 FORBIDDEN_BROLL_FACE_TOKENS: Tuple[str, ...] = (
     "human_face",
@@ -194,7 +198,8 @@ DIV_SPEAKER_LABEL: Dict[str, str] = {
 }
 
 # Shield 2 / 3 / 4 Geometry & Timing Constants (1080x1920 vertical canvas)
-HOOK_CLIP_SEC = 4.50
+# Standing Directive #61: Raw Flow B-roll opening hook hard-capped <= 2.20s (1.50~2.20s) before real-UI/chart cut!
+HOOK_CLIP_SEC = 2.20
 XFADE_ZOOMIN_SEC = 0.30
 LRU_COOLDOWN_SLOTS = 7
 MICRO_ZOOM_MIN = 1.03
@@ -426,7 +431,7 @@ def select_slot_b_flow_broll_clip(
         "flow_fallback_reason": "",
         "selected_clip": chosen,
         "clip_path": resolved_path,
-        "intro_sec": SLOT_B_BROLL_INTRO_SEC,
+        "intro_sec": clamp_flow_hook_duration_sec(SLOT_B_BROLL_INTRO_SEC, clip_meta=chosen),
         "zoom_factor": compute_episode_micro_zoom(episode_key),
         "lru_meta": lru_meta,
         "asset_source": asset_source,

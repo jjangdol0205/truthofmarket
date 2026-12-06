@@ -69,6 +69,7 @@ from promo_hard_gate import (  # noqa: E402
     HERO_CUT4_KAKAO_CARD_LINE1,
     HERO_CUT4_KAKAO_CARD_LINE2,
     HERO_DJ_OUTRO_SPOKEN_KO,
+    HERO_SPOKEN_URL_FORBIDDEN_RE,
     IG_FLOW_BROLL_ONLY_DIVS,
     OFFICIAL_PLAYLIST_BY_DIV,
     append_ab_utm_suffix,
@@ -82,9 +83,12 @@ from promo_hard_gate import (  # noqa: E402
     check_hero_lyric_sync_catalog_gate,
     check_ig_reset_48h_cooldown,
     check_promo_hard_gate,
+    check_script_audio_integrity_gate,
     check_textbook_opening_gate,
     check_youtube_release_3gates,
+    clamp_flow_hook_duration_sec,
     compute_yt_publish_at_iso,
+    dedupe_youtube_description_title,
     enforce_internal_check_probe,
     is_tom_scheduled_publish_window,
     normalize_japanese_tts_text,
@@ -371,6 +375,227 @@ DIV_CONFIGS: Dict[str, Dict[str, Any]] = {
             ("kfk_rev_morning_vs_night_2cm", "아침에 잰 키와 저녁에 잰 키가 1.5cm 다른 이유, 매달 1일 이렇게 재세요"),
         ],
     },
+}
+
+# Standing Directive #61 (2026-12-06 Chairman 10-Video Audit):
+# Topic-matched 3-sentence spoken bodies (`Hook + Concrete Body + Direct Spoken CTA`) for ALL 44 topics!
+# Eliminates 1-sentence body evaporation, duplicate YT descriptions, KFG missing first-2s hook/CTA,
+# TOM >30s/>2-number bloat, and title-script topic mismatches (`dC9vmMYsqUU`, `D3sz-Edk55U`, `2Lpaq3EriVI`, `eyYuVshS-0Y`).
+TOPIC_BODY_EXPLAINERS: Dict[str, str] = {
+    # --- TOM (Compact 25-30s, <= 2 core numbers, complete direct CTA) ---
+    "tom_401k_5yr_crash_math": (
+        "A crash in your first 5 years of 401(k) withdrawals can cut retirement income by 9 years. "
+        "Selling falling shares to pay monthly bills permanently shrinks what can recover when markets rebound. "
+        "Keeping a calm Treasury cash cushion helps avoid forced selling. Run the free retirement stress test at the link below."
+    ),
+    "tom_medicare_irmaa_2400": (
+        "Crossing a Medicare income bracket by even a tiny margin can trigger over $2,400 a year in surprise surcharges 2 years later. "
+        "Many retirees only spot the lookback cliff after taking a large lump-sum distribution. "
+        "Mapping withdrawals early keeps more retirement cash in your pocket. Check your free retirement stress test at the link below."
+    ),
+    "tom_idle_cash_001_sweep": (
+        "Leaving $100,000 sitting in a 0.01% broker sweep pays ten dollars a year while short Treasuries offer a much wider illustrative gap. "
+        "Yields fluctuate and this is educational public data, not investment advice. "
+        "Reviewing where your emergency cash rests takes one quiet evening. Run the free retirement stress test at the link below."
+    ),
+    "tom_1pct_fee_eats_28pct": (
+        "A quiet 1% annual advisory fee compounds away roughly 28% of a long retirement nest egg. "
+        "It feels invisible on a quarterly statement, yet quietly drains years of retirement income. "
+        "Knowing your core sleeve costs puts control back in your hands. Check your free retirement stress test at the link below."
+    ),
+    "tom_lost_decade_2000_2010": (
+        "For 10 straight years after 2000, broad US stocks delivered near-flat returns while bills kept arriving. "
+        "Retirees with dedicated short Treasury reserves paid living expenses calmly without selling depressed shares. "
+        "History rewards a written buffer rule before storms arrive. Run the free retirement stress test at the link below."
+    ),
+    "tom_tdf_2030_hidden_bonds": (
+        "In 2022, traditional long-bond funds inside many target-date portfolios dropped right alongside stocks. "
+        "Retirees who expected classic bonds to absorb the shock suddenly faced double declines. "
+        "Separating short Treasury reserves from balanced equities changes how drawdowns feel. Check your free retirement stress test at the link below."
+    ),
+    "tom_53mo_vs_17mo_balance": (
+        "Waiting 53 months for an all-tech portfolio to break even feels endless after retiring. "
+        "Across public ETF history, a balanced growth, defensive healthcare, and Treasury mix recovered in 17 months. "
+        "Shorter recovery windows protect your monthly paycheck. Run the free retirement stress test at the link below."
+    ),
+    "tom_rmd_age73_bracket_jump": (
+        "Waiting until age 73 to touch a large pre-tax retirement account can force withdrawals that push you into a higher tax bracket. "
+        "Those required distributions can also lift Medicare premiums unexpectedly. "
+        "Stress-testing your withdrawal sequence early prevents silent tax cliffs. Check your free retirement stress test at the link below."
+    ),
+    "tom_10pct_yield_trap": (
+        "Chasing 10% income funds often looks comforting until principal quietly erodes during a market slump. "
+        "Many high-payout funds simply return your own capital while total balance shrinks. "
+        "Comparing total-return crash recovery protects long-term retirement stability. Run the free retirement stress test at the link below."
+    ),
+    "tom_24mo_treasury_shield": (
+        "Never sell stocks during a downturn when 24 months of Treasury bills can cover your household bills. "
+        "That calm cash runway lets your core equities wait out market storms without panic. "
+        "Write your simple two-year buffer plan before the next drop. Check your free retirement stress test at the link below."
+    ),
+    # --- KFG (First-2s immediate loss hook + concrete US CDC explanation + direct spoken CTA) ---
+    "kfg_myth_parent_avg_35in": (
+        "Averaging mom and dad's height alone can mislead parents by roughly 3.3 to 3.5 inches. "
+        "The standard Tanner mid-parental estimate is a wide family range, while yearly growth velocity shows how your child is actually tracking today. "
+        "Check your child's free 30-second US CDC height percentile and 2-page pediatrician guide at the link below."
+    ),
+    "kfg_myth_first_period_2yr": (
+        "Most girls finish growing within 2 years after their first period, leaving a shorter window than parents expect. "
+        "Tracking annual inches per year before puberty peaks helps families spot slowdowns while growth plates are still open. "
+        "Run the free 30-second US CDC height check and grab the 2-page parent guide at the link below."
+    ),
+    "kfg_myth_bone_age_6mo_drift": (
+        "Trusting a wrist bone-age X-ray note from 6 months ago can already skew adult height estimates by 2 inches. "
+        "Children's skeletal pace shifts quickly, so an older report needs elapsed-time adjustment before your next checkup. "
+        "Check your child's free 30-second US CDC height percentile and 2-page pediatrician guide at the link below."
+    ),
+    "kfg_myth_tallest_3rd_grader": (
+        "The tallest 3rd grader in class often stops growing earlier in middle school than parents expect. "
+        "An early growth spurt can close growth windows sooner, which is why tracking yearly velocity beats comparing one school photo. "
+        "Run the free 30-second US CDC height check and download the 2-page checkup guide at the link below."
+    ),
+    "kfg_myth_weekend_sleep_debt": (
+        "Sleeping in on weekends cannot undo a 10:30 PM school-night bedtime for a growing child. "
+        "Deep nighttime sleep shifts later when weekday schedules slip, disrupting the steady overnight recovery rhythm kids rely on. "
+        "Check your child's free 30-second US CDC height percentile and 2-page pediatrician guide at the link below."
+    ),
+    "kfg_myth_morning_vs_evening_cm": (
+        "Kids measure up to half an inch shorter by bedtime than they do right after waking up. "
+        "Gravity compresses spinal discs all day, so measuring barefoot within 30 minutes of waking keeps your monthly log accurate. "
+        "Run the free 30-second US CDC height check and grab the 2-page parent guide at the link below."
+    ),
+    "kfg_myth_shoe_size_spurt": (
+        "Jumping two shoe sizes in 6 months is one of the clearest early signs of a child's growth spurt window. "
+        "Feet often grow right before a major height acceleration, making it the ideal moment to lock in sleep and nutrition routines. "
+        "Check your child's free 30-second US CDC height percentile and 2-page pediatrician guide at the link below."
+    ),
+    "kfg_myth_90sec_pediatric_chart": (
+        "Pediatricians often get only 90 seconds on the wall chart, which can miss a quiet yearly growth-pace drop. "
+        "Before puberty, steady growth averages about 2.0 to 2.4 inches a year, so bringing your own velocity notes changes the visit. "
+        "Run the free 30-second US CDC height check and download the 2-page pediatrician question guide at the link below."
+    ),
+    "kfg_myth_sweet_bedtime_snack": (
+        "A sugary snack 45 minutes before bed can blunt a child's deepest overnight sleep rhythm. "
+        "Spiking blood sugar right before lights out leaves kids restless during the first hours of sleep when recovery peaks. "
+        "Check your child's free 30-second US CDC height percentile and 2-page parent guide at the link below."
+    ),
+    "kfg_myth_puberty_18mo_jump": (
+        "During puberty, a child's bone age can jump 18 months inside just 12 calendar months. "
+        "That faster bone maturation shrinks the remaining growth window quietly unless parents track height velocity every season. "
+        "Run the free 30-second US CDC height check and grab the 2-page pediatrician guide at the link below."
+    ),
+    # --- GBA (Full Japanese 3-sentence Hook + Concrete Body + Direct CTA; ZERO body evaporation!) ---
+    "gba_warn_9am_market_order": (
+        "朝9時の成行注文だけは避けてください。寄付き直後は売り買いの価格差が急に広がり、新NISAの買付単価が気づかないうちに高値掴みになりやすいのです。"
+        "指値注文と生活費2年分の安全資金を組み合わせるだけで、余計な損失を抑えられます。下のリンクから30秒で新NISAの25年統計と無料2ページ見本を確認できます。"
+    ),
+    "gba_warn_360m_lump_sum": (
+        "新NISAの年間360万円を一括投資して後悔する50代には共通点があります。投資直後に大きな下落が来ると、元本回復まで長い我慢を強いられ狼狽売りにつながりやすいのです。"
+        "時間分散と個人向け国債の安全クッションを先に分ける設計が老後資産を守ります。下のリンクから30秒で新NISAの25年統計と無料2ページ見本を確認できます。"
+    ),
+    "gba_warn_1200m_growth_cap": (
+        "新NISAの1,800万円枠に米国ETFを入れようとしても、成長投資枠の上限は1,200万円までという法律の壁があります。残り600万円は対象の投資信託専用のため、最初の配分を誤ると非課税枠を使い切れません。"
+        "50代からは成長枠とつみたて枠の役割を最初に整理しておくことが大切です。下のリンクから30秒で新NISAの25年統計と無料2ページ見本を確認できます。"
+    ),
+    "gba_warn_10pct_us_dividend": (
+        "新NISAは日本の税金がかかりませんが、米国ETFの配当には10%の米国課税が自動で差し引かれます。さらに非課税口座のため外国税額控除も使えず、手取り見込みがずれやすい見落としポイントです。"
+        "配当だけに偏らず、長期の成長と防衛資産のバランスを過去データで確かめましょう。下のリンクから30秒で新NISAの25年統計と無料2ページ見本を確認できます。"
+    ),
+    "gba_warn_bank_counter_set": (
+        "退職金が入った日に、銀行窓口の定期預金と投資信託のセット商品へそのまま署名しないでください。最初の高金利キャンペーンの裏で、手数料の高い投信が長期の老後資金を削るケースが多いのです。"
+        "まずは個人向け国債と低コスト資産の差を落ち着いて比較してから決めましょう。下のリンクから30秒で新NISAの25年統計と無料2ページ見本を確認できます。"
+    ),
+    "gba_warn_50s_yen_double_hit": (
+        "50代・60代の新NISAで株安と円高が同時に来た年、生活費を株から取り崩すと資産寿命が一気に縮みます。下落した口数を安く売り続けることで、相場が戻っても元本が回復しにくくなるからです。"
+        "生活費2年分の円キャッシュを別枠で持つ設計が、暴落時の心の余裕を作ります。下のリンクから30秒で新NISAの25年統計と無料2ページ見本を確認できます。"
+    ),
+    "gba_warn_frequent_sell_quota": (
+        "新NISAで年内に何度も売買を繰り返すと、その年の年間360万円の非課税枠はすぐ消えてしまいます。枠が復活するのは翌年以降のため、短期の乗り換えほど長期の複利チャンスを失う仕組みです。"
+        "年に2回だけ比率を点検する静かな運用ルールが50代の資産を守ります。下のリンクから30秒で新NISAの25年統計と無料2ページ見本を確認できます。"
+    ),
+    "gba_warn_10pct_yield_principal": (
+        "利回り10%の高配当ファンドは魅力的に見えますが、下落局面では自分の元本を取り崩して分配金が出ている場合があります。毎月の受取額に安心している間に、老後資金の土台そのものが目減りする算数です。"
+        "分配利回りだけでなく、過去25年の暴落回復データで資産全体の耐性を確認しましょう。下のリンクから30秒で新NISAの25年統計と無料2ページ見本を確認できます。"
+    ),
+    "gba_warn_kokusai_vs_teiki": (
+        "1,000万円を普通預金に置いたままにする前に、個人向け国債変動10年との違いを知っておくべきです。物価が上がる局面では預金の実質価値が静かに目減りしやすく、金利上昇に追随しにくい差が出ます。"
+        "生活費2年分の安全な置き場所を整えるだけで、投資資産も落ち着いて持ち続けられます。下のリンクから30秒で新NISAの25年統計と無料2ページ見本を確認できます。"
+    ),
+    "gba_warn_24mo_cash_bucket": (
+        "暴落の年に生活費を株から売ると、老後資金は想定より5年早く尽きることがあります。下落相場で取り崩す順序リスクは、退職直後の数年ほど大きなダメージを残すからです。"
+        "生活費24ヶ月分の安全資金と2本柱バランスを組み合わせた25年データを確かめてください。下のリンクから30秒で新NISAの25年統計と無料2ページ見本を確認できます。"
+    ),
+    # --- KFK (Full Korean 3-sentence Hook + Concrete Body + Direct CTA; ZERO medical/affiliate/unverified cm claims!) ---
+    "kfk_rev_desk_elbow_angle": (
+        "초등학생 책상 높이 3cm만 낮춰도 아이 어깨가 내려가고 척추 정렬이 훨씬 편안해집니다. "
+        "책상이 너무 높으면 팔꿈치가 들리고 등이 굽어 오래 앉아 있기 힘들어지므로, 팔꿈치가 90도에 맞도록 높이를 점검해 보세요. "
+        "아래 링크에서 광고 없이 1분 질병관리청 예상키와 소아과 질문 2페이지 무료 샘플을 확인해 보세요."
+    ),
+    "kfk_rev_bedroom_temp_20c": (
+        "새벽마다 이불 차는 아이, 침실 온도를 20도 안팎으로만 맞춰도 깊은 잠 유지 시간이 확연히 안정됩니다. "
+        "방이 덥고 건조하면 잠든 뒤 땀이 차서 자주 뒤척이게 되므로 잠들기 30분 전 환기와 온도 조절부터 시작해 보세요. "
+        "아래 링크에서 광고 없이 1분 질병관리청 예상키와 소아과 질문 2페이지 무료 샘플을 확인해 보세요."
+    ),
+    "kfk_rev_pillow_neck_4cm": (
+        "어른 베개 베고 자는 아이, 밤사이 목 각도가 꺾이면 깊은 잠 리듬이 자주 끊기게 됩니다. "
+        "높은 베개는 턱을 가슴 쪽으로 밀어 호흡을 답답하게 만들기 쉬우므로, 아이 어깨높이에 맞는 낮은 베개로 바꿔 주시는 것이 좋습니다. "
+        "아래 링크에서 광고 없이 1분 질병관리청 예상키와 소아과 질문 2페이지 무료 샘플을 확인해 보세요."
+    ),
+    "kfk_rev_shoe_size_6mo": (
+        "신발 사이즈가 반년 만에 두 치수 커졌다면 지금이 아이 키 급성장 시기를 점검할 중요한 신호입니다. "
+        "발이 먼저 자란 뒤 키 성장 속도가 빨라지는 경우가 많아, 이 시기에 매달 키 기록과 밤 9시 30분 취침 습관을 함께 챙겨 보세요. "
+        "아래 링크에서 광고 없이 1분 질병관리청 예상키와 소아과 질문 2페이지 무료 샘플을 확인해 보세요."
+    ),
+    "kfk_rev_late_fruit_insulin": (
+        "잠들기 1시간 전 달콤한 과일 한 접시는 밤사이 깊은 수면 리듬을 방해할 수 있습니다. "
+        "취침 직전 당분 섭취는 잠든 초반 숙면 진입을 늦추기 쉬우므로, 간식은 잠들기 최소 2시간 전에 마무리하는 습관이 좋습니다. "
+        "아래 링크에서 광고 없이 1분 질병관리청 예상키와 소아과 질문 2페이지 무료 샘플을 확인해 보세요."
+    ),
+    "kfk_rev_fluorescent_9pm": (
+        "밤 9시 거실 하얀 형광등 하나가 아이 뇌의 수면 시계를 1시간 가까이 늦출 수 있습니다. "
+        "밝고 차가운 백색 불빛은 아직 낮이라는 신호를 보내므로, 잠들기 1시간 전에는 따뜻한 간접등으로 방 조도를 낮춰 주세요. "
+        "아래 링크에서 광고 없이 1분 질병관리청 예상키와 소아과 질문 2페이지 무료 샘플을 확인해 보세요."
+    ),
+    "kfk_rev_backpack_weight_10pct": (
+        "초등학생 책가방 무게가 몸무게 10%를 넘으면 등하굣길 내내 어깨와 허리에 부담이 쌓입니다. "
+        "가방이 무거우면 자연스레 목이 앞으로 빠지는 자세가 굳어지므로, 오늘 저녁 불필요한 책과 준비물부터 함께 비워 보세요. "
+        "아래 링크에서 광고 없이 1분 질병관리청 예상키와 소아과 질문 2페이지 무료 샘플을 확인해 보세요."
+    ),
+    "kfk_rev_weekend_sleepin_jetlag": (
+        "주말에 2시간씩 늦잠을 재우면 월요일 밤 아이 수면 리듬이 시차처럼 어긋나게 됩니다. "
+        "일요일 밤 늦게 잠드는 패턴이 반복되면 평일 내내 피로가 쌓이므로, 주말 기상 시간도 평일과 1시간 이내로 맞춰 주세요. "
+        "아래 링크에서 광고 없이 1분 질병관리청 예상키와 소아과 질문 2페이지 무료 샘플을 확인해 보세요."
+    ),
+    "kfk_rev_morning_sunlight_10m": (
+        "등교 전 창가 햇빛 10분이 그날 밤 9시 30분 통잠을 부르는 가장 쉬운 생활 습관입니다. "
+        "아침에 자연광을 쬐면 생체 시계가 제시간에 맞춰져 저녁에 자연스럽게 졸음이 찾아오게 됩니다. "
+        "아래 링크에서 광고 없이 1분 질병관리청 예상키와 소아과 질문 2페이지 무료 샘플을 확인해 보세요."
+    ),
+    "kfk_rev_chair_footrest_posture": (
+        "식탁 의자에 발이 붕 떠 있는 아이, 발받침 하나만 놓아 주어도 앉는 자세가 눈에 띄게 안정됩니다. "
+        "발이 바닥에 닿지 않으면 허리가 앞으로 구부러지고 집중 시간도 짧아지므로, 발바닥이 편히 닿도록 받침대를 챙겨 보세요. "
+        "아래 링크에서 광고 없이 1분 질병관리청 예상키와 소아과 질문 2페이지 무료 샘플을 확인해 보세요."
+    ),
+    "kfk_rev_dinner_protein_order": (
+        "저녁밥 국물부터 먹는 아이와 달걀·두부 같은 단백질 반찬부터 먹는 아이는 식사 균형이 크게 달라집니다. "
+        "국물로 배를 먼저 채우면 정작 필요한 단백질 섭취량이 줄어들기 쉬우므로, 첫 숟가락에 단백질 반찬을 먼저 권해 보세요. "
+        "아래 링크에서 광고 없이 1분 질병관리청 예상키와 소아과 질문 2페이지 무료 샘플을 확인해 보세요."
+    ),
+    "kfk_rev_calf_stretch_3min": (
+        "무리한 야간 운동보다 자기 전 종아리와 허벅지 3분 스트레칭이 아이 숙면 준비에 훨씬 유리합니다. "
+        "하루 종일 뭉친 다리 근육을 부드럽게 풀어 주면 다리 불편감이 줄고 밤에 더 편안하게 잠들 수 있습니다. "
+        "아래 링크에서 광고 없이 1분 질병관리청 예상키와 소아과 질문 2페이지 무료 샘플을 확인해 보세요."
+    ),
+    "kfk_rev_bone_age_6mo_lag": (
+        "6개월 전 소아과에서 받은 뼈나이 수치를 오늘 그대로 입력하면 예상키가 4cm 가까이 틀어질 수 있습니다. "
+        "촬영 시점과 오늘 사이의 경과 기간을 반영해야 현재 기준에 맞는 질병관리청 성장 속도를 정확히 살필 수 있습니다. "
+        "아래 링크에서 광고 없이 1분 질병관리청 예상키와 소아과 질문 2페이지 무료 샘플을 확인해 보세요."
+    ),
+    "kfk_rev_morning_vs_night_2cm": (
+        "아침에 잰 키와 저녁에 잰 키가 1.5cm 가까이 차이 나는 이유는 하루 동안 척추 간격이 눌리기 때문입니다. "
+        "매달 정확한 연간 성장 속도를 비교하려면, 기상 후 30분 안에 맨발로 같은 벽면에서 측정해 기록해 보세요. "
+        "아래 링크에서 광고 없이 1분 질병관리청 예상키와 소아과 질문 2페이지 무료 샘플을 확인해 보세요."
+    ),
 }
 
 HERO_EMOTIONAL_ONE_LINE_OPENERS: List[str] = [
@@ -1032,13 +1257,18 @@ def render_hero_trot_music_short_mp4(
     song_mp3: Path,
     out_mp4: Path,
     srt_cues_out: Optional[List[Tuple[float, float, str, str]]] = None,
+    opener_story: str = "",
 ) -> Tuple[Optional[Path], float]:
     """
-    Renders 1080x1920 Music-First Baek Woon-ho Trot Singing Short MV:
-      - `0 ~ sing_dur` (~26.0s): Immediate Baek Woon-ho singing + Demucs-synced gold/white karaoke lyrics.
-      - Final `5.5 ~ 6.0s` (`sing_dur ~ total_dur`): Accompaniment smoothly ducks to `volume=0.22` while
-        DJ Kim-ssaem (`ko-KR-InJoonNeural`) gives warm voice guidance paired with centered safe-zone
-        (`Y=1100~1250`, `bottom: 35%~42%`) golden-yellow big-font CTA box + downward arrow!
+    Renders 1080x1920 Baek Woon-ho Story-Synced Trot Singing Short MV (Standing Directive #61):
+      - `0 ~ intro_dur` (`~3.2~4.2s`, first 4 seconds): Warm DJ Kim-ssaem narrates the EXACT title story
+        (`opener_story`, e.g. 명절 끝 딸의 냉장고 세 줄 인사) with giant golden story caption over softly
+        ducked (`0.26`) song accompaniment — ZERO English URLs!
+      - `intro_dur ~ intro_dur + sing_dur` (~20~24s): Full-volume Baek Woon-ho singing + Demucs-synced
+        gold/white karaoke lyrics shifted cleanly by `+intro_dur`.
+      - Final `outro_dur` (`~5.0~5.8s`): Accompaniment smoothly ducks to `volume=0.22` while DJ Kim-ssaem
+        speaks the fixed Directive #61 outro ("화면 아래 동그란 백운호 사진 누르시고 첫 줄 파란 글씨 터치하세요.",
+        ZERO English URL/domain readout!) paired with safe-zone golden CTA box.
     """
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
@@ -1048,24 +1278,57 @@ def render_hero_trot_music_short_mp4(
         except Exception:
             return None, 0.0
 
+    # Standing Directive #61 (C-3): Fail-Closed zero English URL readout check on HERO TTS!
+    if HERO_SPOKEN_URL_FORBIDDEN_RE.search(HERO_DJ_OUTRO_SPOKEN_KO):
+        raise ValueError(f"[DIRECTIVE #61 HERO SPOKEN URL BLOCKED] outro={HERO_DJ_OUTRO_SPOKEN_KO!r}")
+
     raw_dur = float(sl.get("duration_sec", 30.0))
     start_s = float(sl.get("start_sec", 41.0))
     raw_cues = [(float(a), float(b), str(c), str(d)) for a, b, c, d in (sl.get("cues") or [])]
     voc_end_raw = float(sl.get("vocal_end_rel_sec") or 26.0)
-    # Standing Directive #49 STEP 4: Clamp emotional chorus singing cleanly inside 15~30s (`HERO_CHORUS_MIN_SEC..26.5s`)
-    sing_dur = round(min(26.5, max(HERO_CHORUS_MIN_SEC, min(raw_dur - 5.5, voc_end_raw, HERO_CHORUS_MAX_SEC))), 2)
-    cues: List[Tuple[float, float, str, str]] = []
-    for t0, t1, l1, l2 in raw_cues:
-        if t0 >= sing_dur - 0.4:
-            continue
-        cues.append((t0, min(t1, sing_dur - 0.05), l1, l2))
 
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     aud_m4a = out_mp4.with_suffix(".trot.m4a")
+    intro_mp3 = out_mp4.with_suffix(".dj_intro.mp3")
+    intro_wav = out_mp4.with_suffix(".dj_intro.wav")
     dj_mp3 = out_mp4.with_suffix(".dj_outro.mp3")
     dj_wav = out_mp4.with_suffix(".dj_outro.wav")
 
-    outro_dur = 5.8
+    # 1. First-4-second Story Intro Narration matching the title (`opener_story`)
+    clean_story = re.sub(r"https?://\S+|#\S+", "", str(opener_story or "")).strip(" —-·.,")
+    clean_story = HERO_SPOKEN_URL_FORBIDDEN_RE.sub("", clean_story).strip()
+    intro_spoken = f"{clean_story}. 백운호의 노래로 위로해 드립니다." if clean_story else ""
+    if intro_spoken and HERO_SPOKEN_URL_FORBIDDEN_RE.search(intro_spoken):
+        raise ValueError(f"[DIRECTIVE #61 HERO SPOKEN URL BLOCKED] intro={intro_spoken!r}")
+
+    intro_dur = 0.0
+    intro_voice_ready = False
+    if intro_spoken:
+        got_intro = synthesize_edge_tts_mp3(intro_spoken, "ko-KR-InJoonNeural", intro_mp3, rate="+6%")
+        if got_intro and got_intro.exists():
+            ri = subprocess.run(
+                [ffmpeg, "-y", "-threads", "2", "-i", str(got_intro), "-ar", "44100", "-ac", "2", "-c:a", "pcm_s16le", str(intro_wav)],
+                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, timeout=60,
+            )
+            if ri.returncode == 0 and intro_wav.exists():
+                with wave.open(str(intro_wav), "rb") as wf:
+                    raw_intro_sec = wf.getnframes() / float(wf.getframerate())
+                intro_dur = round(max(3.0, raw_intro_sec + 0.30), 2)
+                intro_voice_ready = True
+
+    # Standing Directive #49 STEP 4 + #61: Keep singing cleanly inside 15~24s so total stays crisp ~28~34s!
+    sing_cap = 22.5 if intro_voice_ready else 26.5
+    sing_dur = round(min(sing_cap, max(HERO_CHORUS_MIN_SEC, min(raw_dur - 5.5, voc_end_raw, HERO_CHORUS_MAX_SEC))), 2)
+    cues: List[Tuple[float, float, str, str]] = []
+    if intro_voice_ready and clean_story:
+        cues.append((0.0, max(2.8, intro_dur - 0.05), clean_story[:26], f"♪ 백운호 〈{song.get('title', '어머니의 봄날')}〉"))
+    for t0, t1, l1, l2 in raw_cues:
+        if t0 >= sing_dur - 0.4:
+            continue
+        cues.append((round(intro_dur + t0, 2), round(intro_dur + min(t1, sing_dur - 0.05), 2), l1, l2))
+
+    # 2. Outro DJ Kim-ssaem Guidance (Directive #61 exact text, ZERO English URL!)
+    outro_dur = 5.2
     dj_voice_ready = False
     got_dj = synthesize_edge_tts_mp3(HERO_DJ_OUTRO_SPOKEN_KO, "ko-KR-InJoonNeural", dj_mp3, rate="+4%")
     if got_dj and got_dj.exists():
@@ -1076,28 +1339,54 @@ def render_hero_trot_music_short_mp4(
         if rd.returncode == 0 and dj_wav.exists():
             with wave.open(str(dj_wav), "rb") as wf:
                 raw_dj_sec = wf.getnframes() / float(wf.getframerate())
-            # Guarantee seg_dur >= tts_dur + 0.22s (0.40s breath cushion, compact ~5.6~6.3s outro!)
-            outro_dur = round(max(5.0, raw_dj_sec + 0.40), 2)
+            # Guarantee seg_dur >= tts_dur + 0.22s (0.45s breath cushion so outro NEVER truncates!)
+            outro_dur = round(max(4.8, raw_dj_sec + 0.45), 2)
             dj_voice_ready = True
 
-    dur = round(sing_dur + outro_dur, 2)
-    fade_duck_s = 0.45
-    vol_expr = (
-        f"if(lt(t,{sing_dur:.2f}),1.0,"
-        f"if(lt(t,{sing_dur + fade_duck_s:.2f}),1.0-0.78*(t-{sing_dur:.2f})/{fade_duck_s:.2f},0.22))"
-    )
+    sing_end = round(intro_dur + sing_dur, 2)
+    dur = round(sing_end + outro_dur, 2)
+    fade_duck_s = 0.40
+    # Start song earlier by `intro_dur` (clamped >= 0) so chorus vocals enter right as intro narration finishes!
+    audio_start_s = max(0.0, start_s - intro_dur)
+    if intro_voice_ready:
+        vol_expr = (
+            f"if(lt(t,{intro_dur:.2f}),0.26,"
+            f"if(lt(t,{intro_dur + fade_duck_s:.2f}),0.26+0.74*(t-{intro_dur:.2f})/{fade_duck_s:.2f},"
+            f"if(lt(t,{sing_end:.2f}),1.0,"
+            f"if(lt(t,{sing_end + fade_duck_s:.2f}),1.0-0.78*(t-{sing_end:.2f})/{fade_duck_s:.2f},0.22))))"
+        )
+    else:
+        vol_expr = (
+            f"if(lt(t,{sing_end:.2f}),1.0,"
+            f"if(lt(t,{sing_end + fade_duck_s:.2f}),1.0-0.78*(t-{sing_end:.2f})/{fade_duck_s:.2f},0.22))"
+        )
+
+    a_inputs = ["-ss", f"{audio_start_s:.2f}", "-t", f"{dur:.2f}", "-i", str(song_mp3)]
+    a_filters = [
+        f"[0:a]aresample=44100,aformat=channel_layouts=stereo,"
+        f"afade=t=in:st=0:d=0.4,volume='{vol_expr}':eval=frame,"
+        f"afade=t=out:st={max(1.0, dur - 1.0):.2f}:d=1.0[songduck]"
+    ]
+    mix_labels = ["[songduck]"]
+    next_a_idx = 1
+    if intro_voice_ready:
+        a_inputs.extend(["-i", str(intro_wav)])
+        a_filters.append(f"[{next_a_idx}:a]aresample=44100,aformat=channel_layouts=stereo,volume=1.18,adelay=120|120[djintro]")
+        mix_labels.append("[djintro]")
+        next_a_idx += 1
     if dj_voice_ready:
-        delay_ms = int(round((sing_dur + 0.15) * 1000))
+        delay_ms = int(round((sing_end + 0.15) * 1000))
+        a_inputs.extend(["-i", str(dj_wav)])
+        a_filters.append(f"[{next_a_idx}:a]aresample=44100,aformat=channel_layouts=stereo,volume=1.18,adelay={delay_ms}|{delay_ms}[djoutro]")
+        mix_labels.append("[djoutro]")
+        next_a_idx += 1
+
+    if len(mix_labels) > 1:
+        a_filters.append(f"{''.join(mix_labels)}amix=inputs={len(mix_labels)}:duration=first:normalize=0,alimiter=limit=0.944[aout]")
         cmd_a = [
             ffmpeg, "-y", "-threads", "2",
-            "-ss", f"{start_s:.2f}", "-t", f"{dur:.2f}", "-i", str(song_mp3),
-            "-i", str(dj_wav),
-            "-filter_complex",
-            f"[0:a]aresample=44100,aformat=channel_layouts=stereo,"
-            f"afade=t=in:st=0:d=0.5,volume='{vol_expr}':eval=frame,"
-            f"afade=t=out:st={max(1.0, dur - 1.2):.2f}:d=1.2[songduck];"
-            f"[1:a]aresample=44100,aformat=channel_layouts=stereo,volume=1.18,adelay={delay_ms}|{delay_ms}[dj];"
-            f"[songduck][dj]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.944[aout]",
+            *a_inputs,
+            "-filter_complex", ";".join(a_filters),
             "-map", "[aout]", "-t", f"{dur:.2f}",
             "-c:a", "aac", "-b:a", "192k", str(aud_m4a),
         ]
@@ -1113,17 +1402,17 @@ def render_hero_trot_music_short_mp4(
         print(f"[HERO TROT AUDIO ERR] {ra.stderr[-220:]}", flush=True)
         return None, 0.0
 
-    # Append final Cut 4 DJ Kim-ssaem safe-zone Kakao Big-Font Greeting Card direct CTA (`sing_dur .. dur`)
+    # Append final Cut 4 DJ Kim-ssaem safe-zone CTA (`sing_end .. dur`)
     cues.append((
-        sing_dur,
+        sing_end,
         dur - 0.05,
-        HERO_CUT4_KAKAO_CARD_LINE1,
-        HERO_CUT4_KAKAO_CARD_LINE2,
+        "화면 아래 동그란 백운호 사진 터치",
+        "첫 줄 파란 글씨 눌러 무료로 받으세요",
     ))
     if srt_cues_out is not None:
         srt_cues_out.clear()
         srt_cues_out.extend(cues[:-1])
-        srt_cues_out.append((sing_dur + 0.15, dur - 0.10, HERO_DJ_OUTRO_SPOKEN_KO, ""))
+        srt_cues_out.append((sing_end + 0.15, dur - 0.10, HERO_DJ_OUTRO_SPOKEN_KO, ""))
 
     # Build looped multi-clip or single-clip background
     valid_bgs = [p for p in bg_clips if p and p.exists() and p.stat().st_size > 50_000]
@@ -2668,83 +2957,71 @@ def build_tom_daily_smh_fg_briefing_package(
     # Top live market bulletin strip intentionally disabled (HQ Directive #45: no daily SMH bulletin framing!)
     top_live_banner = ""
 
+    # Standing Directive #61 (C-4): Compress EVERY TOM Short to 25-30s (~55-68 words) with <= 2 core numbers!
+    # Eliminates 56s / 10-number overload (`CEq2OkEkceQ`) & dangling truncated closers.
     story_pairs_a = [
         (
             "Why a Crash in Your First 5 Years of 401(k) Withdrawals Costs 9 Years #Shorts",
-            "Two retirees start with one million dollars and take the exact same paycheck. One hits a crash in year two and runs dry nine years earlier. Sequence-of-returns math hits hardest in the first five years of retirement.",
+            "A crash in your first 5 years of 401(k) withdrawals can cut retirement income by 9 years. Selling falling shares to pay monthly bills permanently shrinks what can bounce back later. Keeping a short Treasury reserve lets retirees wait out storms calmly. Check your free retirement stress test at the link below.",
         ),
         (
             "The $2,400 Medicare IRMAA Tax Cliff That Hits Retirees Two Years Late #Shorts",
-            "Crossing a single Medicare income threshold by just one dollar can trigger over $2,400 a year in surprise Part B and Part D surcharges two years later. Calm retirees check their two-year lookback bracket before taking IRA distributions.",
+            "Crossing a Medicare income bracket by a tiny margin can add over $2,400 a year in surprise surcharges 2 years later. Most retirees only spot the lookback cliff after taking a lump-sum distribution. Mapping withdrawal order early protects household cash flow. Check your free retirement stress test at the link below.",
         ),
         (
             "0.01% Bank Sweep vs Short Treasuries: Illustrative ~$3,800-$4,000/yr Gap per $100K #Shorts",
-            "Leaving $100,000 sitting in a 0.01 percent brokerage cash sweep pays ten dollars a year, compared with an illustrative 3.8 to 4.0 percent short-term Treasury range of roughly $3,800 to $4,000 a year. Yields fluctuate, and this is educational data, not investment advice.",
+            "Leaving $100,000 idle in a 0.01% broker sweep earns almost nothing while short-term Treasuries have historically offered a wider illustrative yield gap. Yields fluctuate and this is educational public data, not investment advice. Reviewing where your cash buffer sits takes one calm minute. Check your free retirement stress test at the link below.",
         ),
         (
             "How a Quiet 1% Advisory Fee Eats 28% of a 25-Year Nest Egg #Shorts",
-            "One percent sounds tiny on paper, yet compounded over 25 years of retirement it quietly consumes roughly 28 percent of your portfolio growth. Knowing what your simple core sleeves cost keeps more income in your household.",
+            "A quiet 1% annual advisory fee compounds away roughly 28% of a long retirement nest egg. It looks tiny on a statement, yet drains years of future household income. Knowing what your simple core sleeves cost keeps more retirement money working for you. Check your free retirement stress test at the link below.",
         ),
         (
             "When US Stocks Paid 0% for 10 Years, Cash Buffers Saved Retirees #Shorts",
-            "Between 2000 and 2010, large US stocks delivered near zero return for a full decade. Retirees who kept 24 months of short Treasury reserves avoided selling shares at the bottom.",
+            "For 10 straight years after 2000, broad US stocks delivered flat returns while monthly bills kept arriving. Retirees holding short Treasury reserves paid living expenses calmly without selling shares at the bottom. History favors a written cash cushion before downturns hit. Check your free retirement stress test at the link below.",
         ),
         (
             "Why Target-Date 2030 Bond Funds Dropped Right Beside Stocks in 2022 #Shorts",
-            "In 2022, traditional 60/40 long-bond funds dropped right alongside stocks just when new retirees needed safety. Pairing defensive healthcare XLV with 24-month short Treasury reserves cushioned historical drawdowns.",
+            "In 2022, traditional long-bond funds inside many target-date retirement portfolios fell right beside stocks. Retirees expecting classic bonds to cushion the drop suddenly saw both sides decline together. Pairing balanced equities with short Treasury reserves changes how storms feel. Check your free retirement stress test at the link below.",
         ),
         (
             "Why 100% Tech Took 53 Months to Recover vs 17 Months Balanced #Shorts",
-            "Waiting over four full years to break even feels endless after age 60. Across 2000 to 2025 public market data, 100 percent tech took 53 months to recover peak losses while a balanced SMH, XLV, and Treasury mix recovered in 17 months.",
+            "Waiting 53 months for concentrated tech stocks to break even feels endless during retirement. Across public ETF history, a balanced growth, defensive healthcare, and Treasury mix recovered in 17 months. Shorter recovery windows protect your monthly paycheck. Check your free retirement stress test at the link below.",
         ),
     ]
     story_pairs_b = [
         (
             "Why Retirees Lose 5 Years of Income Selling Stocks During a Crash #Shorts",
-            "Selling equities during a 35 percent slump locks in permanent retirement loss. Staging 24 months of baseline living expenses in short-term Treasuries lets retirees ride out storms without forced selling.",
+            "Selling stocks during a deep bear market can cost retirees 5 years of future income. Staging 24 months of living expenses in short Treasuries lets your core investments wait out storms without forced sales. Calm math beats daily headlines. Check your free retirement stress test at the link below.",
         ),
         (
             "How Age 73 Required Withdrawals Push Calm Retirees Into a Higher Bracket #Shorts",
-            "Waiting until age 73 to touch a large pre-tax IRA can trigger required withdrawals that push retirees into higher tax and Medicare tiers all at once. Stress-testing withdrawal order early prevents silent surprises.",
+            "Waiting until age 73 to touch a large pre-tax retirement account can force withdrawals into a higher tax bracket all at once. Those required payouts can also lift Medicare premiums unexpectedly. Stress-testing your withdrawal plan early prevents quiet tax cliffs. Check your free retirement stress test at the link below.",
         ),
         (
             "Leaving $100K Idle at 0.01% Pays $10 a Year While Inflation Eats Cash #Shorts",
-            "Most brokerage sweep accounts still pay 0.01 percent on idle cash. That is ten dollars a year on $100,000 while short-term Treasury liquidity works quietly beside your retirement core.",
+            "Leaving $100,000 idle in a default 0.01% brokerage sweep leaves cash losing ground to everyday living costs. Moving emergency reserves into liquid short-term Treasuries keeps safety accessible without giving up flexibility. Review your cash buffer calmly today. Check your free retirement stress test at the link below.",
         ),
         (
             "One -50% Crash Turns $1M Into $510K Unless 24 Months of Cash Sit Ready #Shorts",
-            "One deep bear market can shrink a $1,000,000 retirement account to $510,000 while monthly bills keep arriving. Compare a calm two-pillar equity core plus 24 months of short Treasury cash across 25 years of history.",
+            "One -50% bear market can shrink a retiree's account sharply right while monthly bills keep arriving. Holding 24 months of baseline living expenses in short Treasuries prevents selling shares at the bottom. Compare the calm historical cushion today. Check your free retirement stress test at the link below.",
         ),
         (
             "Why Chasing 10% Yield Funds Often Leaves Retirees With Less Principal #Shorts",
-            "High-yield 10 percent income funds often return your own capital while principal erodes during downturns. Reviewing 2000 to 2025 total-return crash math protects retirement longevity.",
+            "Chasing 10% high-yield income funds often looks comforting until principal quietly erodes during a slump. Many payouts simply hand back your own capital while total balance shrinks. Reviewing total-return crash history protects retirement longevity. Check your free retirement stress test at the link below.",
         ),
     ]
-    yt_title, hook_spoken = (
+    yt_title, compact_spoken = (
         story_pairs_b[angle_idx % len(story_pairs_b)]
         if is_b else
         story_pairs_a[angle_idx % len(story_pairs_a)]
     )
 
-    history_pool = [
-        "Across 2000, 2008, and 2022 public ETF tables, pairing growth chips SMH with defensive healthcare XLV and 24 months of short Treasury SGOV cut historical crash recovery from 53 months down to 17 months.",
-        "In 2022, traditional long-bond funds fell beside equities. Separating 24 months of short Treasury liquidity beside a balanced SMH and XLV core prevented forced selling.",
-        "Sequence-of-returns risk hits hardest in years one through five of retirement. Writing a simple 24-month cash cushion rule on one page keeps income calm during drawdowns.",
-        "Instead of reacting to daily headlines, stress-testing your nest egg against 2000, 2008, and 2022 public market math shows exactly how many months of safety cash you need.",
-        "Public 2000 to 2025 retirement math shows that avoiding forced bear-market sales matters far more than chasing hot daily tickers.",
-    ]
-    history_sentence = history_pool[angle_idx % len(history_pool)]
-    ending_spoken = (
-        "Run the free 60-second retirement crash check via our top profile link. "
-        "Send this to your spouse: 24 months of cash or 100 percent stocks? "
-        "And that is the exact reason why..."
+    history_sentence = (
+        "Public 2000-2025 ETF data shows why pairing a balanced SMH x XLV core with 24 months of short Treasury SGOV reserves "
+        "helps retirees avoid forced bear-market selling (17 months vs 53 months historical recovery)."
     )
-
-    spoken_script = build_seamless_loop_script(
-        "TOM",
-        f"{hook_spoken} {history_sentence} {ending_spoken}".strip(),
-        lang="en",
-    )
+    spoken_script = build_seamless_loop_script("TOM", compact_spoken, lang="en")
     track_key = "slot_b_flow_broll" if is_b else "slot_a_realui"
     fg_url = build_ab_go_link("TOM", "yt_fg", track_key)
     yt_url = build_ab_go_link("TOM", "yt", track_key)
@@ -2753,14 +3030,17 @@ def build_tom_daily_smh_fg_briefing_package(
     guide_url = FLAGSHIP_16X9_GUIDE_BY_DIV["TOM"]["url"]
     q_line = pick_rotating_comment_question("TOM", rot_q_seed)
 
-    desc = (
-        f"Free 60-Second 2000-2025 Retirement Crash Stress-Test: {yt_url}\n"
-        f"Free 2-Page Sample Workbook PDF: {sample_url}\n"
-        f"Full 16:9 Retirement Math Guide: {guide_url}\n\n"
-        f"{yt_title}\n\n"
-        f"{history_sentence}\n"
-        f"Independent historical market statistics only (2000-2025 public ETF data) - not personalized investment advice.\n\n"
-        f"{q_line}"
+    desc = dedupe_youtube_description_title(
+        yt_title,
+        (
+            f"Free 60-Second 2000-2025 Retirement Crash Stress-Test: {yt_url}\n"
+            f"Free 2-Page Sample Workbook PDF: {sample_url}\n"
+            f"Full 16:9 Retirement Math Guide: {guide_url}\n\n"
+            f"{yt_title}\n\n"
+            f"{history_sentence}\n"
+            f"Independent historical market statistics only (2000-2025 public ETF data) - not personalized investment advice.\n\n"
+            f"{q_line}"
+        ),
     )
     pinned_comment = (
         f"1) Free 60-Second Interactive Stress-Test Tool: {fg_url}\n"
@@ -2779,7 +3059,7 @@ def build_tom_daily_smh_fg_briefing_package(
     return {
         "yt_title": yt_title[:98],
         "spoken_script": spoken_script,
-        "slide_body": f"{hook_spoken} {history_sentence}".strip(),
+        "slide_body": compact_spoken,
         "description": desc,
         "pinned_comment": pinned_comment,
         "ig_caption": ig_caption,
@@ -2951,9 +3231,15 @@ def build_natural_spoken_hook(
     clean_t = re.sub(r"\s*[｜|]\s*", "、" if div_u == "GBA" else ", ", clean_t)
     clean_t = re.sub(r"\s+", " ", clean_t).strip(" 、,.-")
 
+    # Standing Directive #61 (C-1): If `body` ALREADY contains a complete multi-sentence Hook + Body + CTA
+    # (from `TOPIC_BODY_EXPLAINERS`), preserve it cleanly WITHOUT jumping straight to a disconnected comment question!
+    body_sents = [x.strip() for x in re.split(r"(?<=[.?!。？！])\s*", body) if len(x.strip()) >= 6]
+    has_full_body = len(body_sents) >= 3
+
     if div_u == "GBA":
-        # `apply_live_smh_fg_timeliness_hook` ALREADY prepends the natural live spoken lead to `slide_body`!
-        if body.startswith(("銀行に2,000万円", "知らないと", "最新の米国半導体")):
+        if has_full_body:
+            parts = [body]
+        elif body.startswith(("銀行に2,000万円", "知らないと", "最新の米国半導体")):
             parts = [body, q]
         elif smh_fg_meta and smh_fg_meta.get("smh_fg_score") is not None:
             sc_s = f"{float(smh_fg_meta['smh_fg_score']):.1f}".rstrip("0").rstrip(".")
@@ -2963,19 +3249,23 @@ def build_natural_spoken_hook(
         else:
             hook = f"{clean_t}。" if clean_t and clean_t[:12] not in body else ""
             parts = [hook, body, q]
-        return build_seamless_loop_script("GBA", " ".join(p for p in parts if p).strip(), lang="ja")
+        return build_seamless_loop_script("GBA", "".join(p for p in parts if p).strip(), lang="ja")
 
     if div_u == "KFK":
-        # Avoid reading bracketed/piped YT title or duplicating slide_body's opening hook
-        norm_t = normalize_korean_tts_text(clean_t)
-        if body and (not norm_t or norm_t[:10] in body or len(body) >= 45):
-            parts = [body, q]
+        if has_full_body:
+            parts = [body]
         else:
-            parts = [f"{norm_t}." if norm_t and not re.search(r"[.?!]$", norm_t) else norm_t, body, q]
+            norm_t = normalize_korean_tts_text(clean_t)
+            if body and (not norm_t or norm_t[:10] in body or len(body) >= 45):
+                parts = [body, q]
+            else:
+                parts = [f"{norm_t}." if norm_t and not re.search(r"[.?!]$", norm_t) else norm_t, body, q]
         return build_seamless_loop_script("KFK", " ".join(p for p in parts if p).strip(), lang="ko")
 
-    # KFG (English) & fallback: Matrix `slide_body` already opens with a human conversational hook
-    if body and (not clean_t or clean_t[:14].lower() in body.lower() or len(body) >= 55):
+    # KFG (English) & TOM fallback: ALWAYS preserve first-2s hook + body + direct spoken CTA!
+    if has_full_body:
+        parts = [body]
+    elif body and (not clean_t or clean_t[:14].lower() in body.lower() or len(body) >= 55):
         parts = [body, q]
     else:
         hook_en = f"{clean_t}." if clean_t and not re.search(r"[.?!]$", clean_t) else clean_t
@@ -3244,11 +3534,12 @@ def main() -> int:
         rotated_topics = div_topics[rot_offset:] + div_topics[:rot_offset]
         candidate_pool: List[Dict[str, Any]] = []
         for t_id, t_title in rotated_topics:
+            t_body = TOPIC_BODY_EXPLAINERS.get(t_id, t_title)
             candidate_pool.append({
                 "topic_id": t_id,
                 "title": t_title[:95],
-                "script": t_title,
-                "slide_body": t_title,
+                "script": t_body,
+                "slide_body": t_body,
                 "cta": DIV_CONFIGS[div]["open_loop_cta"],
                 # Distinct winner-topic candidate: gate strictly by topic_id + title/script similarity + 21d seals
                 # (never false-blocked by an unrelated historical matrix_id!)
@@ -3434,7 +3725,10 @@ def main() -> int:
             else (f"16:9解説ガイド: {guide_url_div}\n" if div == "GBA"
                   else (f"16:9 전체 가이드: {guide_url_div}\n" if guide_url_div else ""))
         )
-        desc = f"{line1_prefix}: {line1_go_url}\n{guide_line}\n{title}\n\n{slide_body}\n\n{pinned_comment}{disclosure_footer}"
+        desc = dedupe_youtube_description_title(
+            title,
+            f"{line1_prefix}: {line1_go_url}\n{guide_line}\n{title}\n\n{slide_body}\n\n{pinned_comment}{disclosure_footer}",
+        )
 
         # HQ Directive #45 Surgery C:
         # - TOM: High-retention US retirement story package (401k 5yr crash, Medicare IRMAA, 0.01% sweep) — ZERO SMH daily bulletin!
@@ -3454,11 +3748,10 @@ def main() -> int:
                 desc = tom_brief_pkg["description"]
                 pinned_comment = tom_brief_pkg["pinned_comment"]
             else:
-                # Re-sync description & IG caption to the already 21d-verified `title`
+                # Re-sync spoken script & IG caption strictly to the already 21d-verified `title` + `slide_body` (Standing Directive #61!)
                 tom_brief_pkg["yt_title"] = title if "#shorts" in title.lower() else f"{title[:88]} #Shorts"
-                tom_brief_pkg["spoken_script"] = build_seamless_loop_script(
-                    "TOM", f"{title}. {tom_brief_pkg['slide_body']} Run our free 60-second check via the top profile link.", lang="en"
-                )
+                tom_brief_pkg["spoken_script"] = build_seamless_loop_script("TOM", slide_body, lang="en")
+                tom_brief_pkg["slide_body"] = slide_body
                 tom_brief_pkg["ig_caption"] = (
                     f"{title.replace('#Shorts', '').strip()}\n\n"
                     f"Save for retirement planning & tap @truthofmarket profile link → {utm_ig.replace('https://', '')}\n\n{either_or_q}"
@@ -3573,6 +3866,7 @@ def main() -> int:
 
         # Optional 1-line fixed Brand Series Signature on YT description (fail-open, em-dash & length guarded)
         desc = append_brand_signature(div, desc, channel="yt", max_total_len=4900)
+        desc = dedupe_youtube_description_title(title, desc)
 
         # Optional non-destructive Swarm Explore 20% pinned-comment bridge (Hard-Gate verified, preserves URL & disclosures!)
         if swarm_pinned_bridge and hill_climb_quota_mode == "swarm_explore_20":
@@ -3581,7 +3875,7 @@ def main() -> int:
                 pinned_comment = f"{swarm_pinned_bridge}\n{pinned_comment}"
 
         # Device 1 (2026-11-28): `$0` Deterministic Taste Gate (100-pt Rubric, 85-pt Threshold, Max 3 Rewrites)
-        # Evaluates title/script/bubble BEFORE release on BOTH SLOT_A and SLOT_B without touching SLOT_A's 0.0s real-UI video pipeline!
+        # Standing Directive #61: NEVER accept a taste rewrite that breaks title-script coherence or loses body sentences!
         pre_taste_spoken = (
             tom_brief_pkg["spoken_script"]
             if (div == "TOM" and tom_brief_pkg)
@@ -3598,11 +3892,36 @@ def main() -> int:
         taste_speech_bubble = str(taste_res["candidate"].get("speech_bubble") or "").strip() or title[:15]
         if taste_res["attempts_used"] > 0 and taste_res["evaluation"]["compliance_ok"]:
             if div in ("KFG", "GBA", "KFK"):
-                refined_spoken_override = str(taste_res["candidate"]["spoken_script"]).strip()
-                # Apply sharper title ONLY if initial title triggered abstract-intro kill-switch
+                cand_ref_script = str(taste_res["candidate"]["spoken_script"]).strip()
+                cand_ref_title = title
                 init_b1 = (taste_res["history"][0].get("feedback") or [""])[0] if taste_res.get("history") else ""
                 if "[항목1:0/25]" in init_b1 and len(taste_res["candidate"]["title"]) >= 12:
-                    title = taste_res["candidate"]["title"][:95]
+                    cand_ref_title = taste_res["candidate"]["title"][:95]
+                ok_coh, _ = check_script_audio_integrity_gate(
+                    div=div,
+                    title=cand_ref_title,
+                    spoken_script=cand_ref_script,
+                    desc=desc,
+                    enforce_tom_compact=False,
+                )
+                if ok_coh:
+                    refined_spoken_override = cand_ref_script
+                    title = cand_ref_title
+
+        # Standing Directive #61 Pre-Upload Fail-Closed Audio/Script Integrity Gate (0 body evaporation, 0 truncated endings, 0 topic mismatch)
+        if div != "HERO":
+            final_check_spoken = refined_spoken_override or pre_taste_spoken
+            ok_int61, int61_errs = check_script_audio_integrity_gate(
+                div=div,
+                title=title,
+                spoken_script=final_check_spoken,
+                desc=desc,
+                enforce_tom_compact=(div == "TOM"),
+            )
+            if not ok_int61:
+                print(f"[DIRECTIVE #61 INTEGRITY GATE BLOCKED] {div} {tid}: {int61_errs}", flush=True)
+                alerts.append(f"{div} directive61 blocked: {int61_errs}")
+                continue
 
         # Scrub any stacked em-dashes across title+desc+srt_stub (Standing Directive #35: max 2 em-dashes combined) before Hard Gate!
         if (title.count("—") + desc.count("—") + srt_stub.count("—")) > 2:
@@ -3720,6 +4039,7 @@ def main() -> int:
                     song_mp3=vocal_track,
                     out_mp4=out_mp4,
                     srt_cues_out=hero_srt_cues,
+                    opener_story=opener_chosen,
                 )
                 if hero_srt_cues:
                     _srt_sym_re2 = re.compile(r"[\U0001F300-\U0001FAFF\U00002600-\U000027BF]")
@@ -3809,7 +4129,10 @@ def main() -> int:
                             out_mp4=out_mp4,
                             top_live_banner=(tom_brief_pkg["top_live_banner"] if (div == "TOM" and tom_brief_pkg) else ""),
                             slot_b_flow_broll_mp4=broll_intro_p,
-                            slot_b_broll_sec=SLOT_B_BROLL_INTRO_SEC,
+                            slot_b_broll_sec=clamp_flow_hook_duration_sec(
+                                flow_elig.get("intro_sec"),
+                                clip_meta=flow_elig.get("selected_clip"),
+                            ),
                             slot_b_zoom_factor=float(flow_elig.get("zoom_factor") or 1.04),
                         )
                     ui_mp4.unlink(missing_ok=True)

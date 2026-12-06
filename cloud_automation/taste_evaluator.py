@@ -233,23 +233,23 @@ DIV_LANG_MAP = {"TOM": "en", "KFG": "en", "GBA": "ja", "HERO": "ko", "KFK": "ko"
 _DIV_CONCRETE_OPENERS: Dict[str, List[str]] = {
     "KFK": [
         "새벽마다 이불 차고 깨는 아이, 침실 온도 2도만 바꿔도 밤사이 성장 리듬이 달라집니다.",
-        "아침마다 입술이 바짝 마른 초등 아이, 입 벌린 잠이 밤사이 키 3cm 손실로 이어질 수 있습니다.",
+        "아침마다 입 벌리고 자는 초등 아이, 베개 높이와 침실 습도부터 오늘 밤 점검해 보세요.",
         "6개월 전 찍은 우리 아이 손목 뼈나이, 오늘 기준으로는 이미 반년 더 흘러 오차가 4cm까지 벌어집니다.",
     ],
     "KFG": [
         "Before bedtime tonight, stop assuming parents' height decides 100% — 25% of growth is built by daily habits.",
         "Your pediatrician spent 90 seconds on the wall chart, missing the 1 yearly velocity shift that changes everything.",
-        "Waking up with dry lips at 7 AM? Open-mouth sleep quietly disrupts nighttime growth rhythm by up to 2 inches.",
+        "A 6-month-old wrist bone-age note can already miss your child's adult height estimate by 2 inches.",
     ],
     "GBA": [
-        "知らないと20万円損する、新NISA高配当の落とし穴と過去25年データを確認しましょう。",
-        "銀行に2,000万円置いたまま10年経つと400万円消える計算、個人向け国債との差をご存じですか？",
-        "新NISAの年間360万円枠を一括で入れた直後に36%下がると、老後資金の回復には5年かかります。",
+        "朝9時の成行注文だけは避けてください。寄付き直後のスプレッドで新NISAの手取りが静かに削られます。",
+        "銀行に2,000万円置いたまま10年経つとインフレで実質価値が目減りします。個人向け国債との差をご存じですか？",
+        "新NISAの年間360万円枠を一括で入れた直後に36%下がると、老後資金の回復には約53ヶ月かかります。",
     ],
     "TOM": [
-        "Leaving $100K in a 0.01% bank sweep quietly costs $4,000 a year while short Treasuries sit ready.",
-        "Why retirees wait 5 years to break even after a single tech drop unless 24 months of cash buffer withdrawals.",
-        "At age 60, a -50% tech crash turns $1,000,000 into $510,000 unless 24 months of Treasury cash cushion withdrawals.",
+        "Leaving $100K in a 0.01% bank sweep pays $10 a year while short Treasuries offer an illustrative 3.8% to 4.0% range.",
+        "Why 100% tech took 53 months to break even while a balanced mix with 24 months of cash recovered in 17 months.",
+        "At age 60, one crash in your first 5 years of withdrawals can cut retirement income by 9 years without a cash buffer.",
     ],
     "HERO": [
         "밤 10시 텅 빈 거실에서 평생 가족 위해 사신 어머님께 바치는 백운호 〈어머니의 봄날〉 첫 소절을 들려드립니다.",
@@ -259,10 +259,10 @@ _DIV_CONCRETE_OPENERS: Dict[str, List[str]] = {
 }
 
 _DIV_COMPACT_BUBBLES: Dict[str, List[str]] = {
-    "KFK": ["침실 온도 2도 공식", "입 벌린 잠, 키 3cm", "6개월 전 뼈나이 오차"],
-    "KFG": ["25% Isn't Just Genetics", "90s Checkup Missed This", "Dry Lips Cut Growth"],
-    "GBA": ["新NISA 360万円一括の罠", "朝9時の成行買い警告", "半導体指数3.7と25年統計"],
-    "TOM": ["SMH 3.7: 62 vs 17 Mo", "-50% Crash vs 24Mo Cash", "0.01% Cash Drag Math"],
+    "KFK": ["침실 온도 2도 공식", "입 벌린 잠 습도 점검", "6개월 전 뼈나이 오차"],
+    "KFG": ["25% Isn't Just Genetics", "90s Checkup Missed This", "6mo Bone-Age Drift"],
+    "GBA": ["新NISA 360万円一括の罠", "朝9時の成行注文警告", "53ヶ月 vs 17ヶ月回復差"],
+    "TOM": ["53 Mo vs 17 Mo Recovery", "First-5yr Crash Math", "0.01% Sweep Cash Gap"],
     "HERO": ["어머님 위한 봄날 위로곡", "아버님께 바치는 등불 노래", "백운호 6곡 무료 라디오"],
 }
 
@@ -663,25 +663,26 @@ def rewrite_candidate_for_taste(
             bubble = re.sub(bad_re, rep, bubble, flags=re.I)
             cta = re.sub(bad_re, rep, cta, flags=re.I)
 
-    # 2. Repair Item 1 (Concreteness < 25) or Item 2 (Number/Contrast < 25) using Gold Standard Anchors
-    need_scene_or_num = (
-        int((bd.get("item1_concreteness_25") or {}).get("score", 0)) < 25
-        or int((bd.get("item2_number_contrast_25") or {}).get("score", 0)) < 25
-    )
-    if need_scene_or_num:
+    # 2. Repair Item 1 (Concreteness) or Item 2 (Number/Contrast) WITHOUT ever destroying the original body
+    #    or causing a Title-Script topic mismatch (Standing Directive #61 C-1 fix for GBA body evaporation & dC9vmMYsqUU)!
+    item1_score = int((bd.get("item1_concreteness_25") or {}).get("score", 0))
+    item2_score = int((bd.get("item2_number_contrast_25") or {}).get("score", 0))
+    # Split cleanly for BOTH space-separated EN/KO AND space-less Japanese (`。？！`)!
+    sents = [x.strip() for x in re.split(r"(?<=[.?!。？！])\s*", script) if len(x.strip()) >= 6]
+    if item1_score <= 3 or not sents:
+        # Truly abstract/empty opener ("오늘은 ~에 대해 알아보겠습니다"): replace opener AND sync title!
         openers = _DIV_CONCRETE_OPENERS[div_u]
         anchor_lead = openers[(attempt_idx - 1) % len(openers)]
-        # Keep non-empty clean core body after replacing weak opening sentence
-        sents = [x.strip() for x in re.split(r"(?<=[.?!。？！])\s+", script) if len(x.strip()) >= 8]
-        tail_body = " ".join(sents[1:3]) if len(sents) > 1 else ""
-        script = f"{anchor_lead} {tail_body}".strip()
-        # Also sharpen title if weak, abstract, or bulletin/manual report style (score <= 3)
-        if (
-            int((bd.get("item1_concreteness_25") or {}).get("score", 0)) <= 3
-            or len(title) < 12
-            or attempt_idx >= 2
-        ):
-            title = anchor_lead[:86].rstrip(" .。!")
+        tail_body = (" " if lang != "ja" else "").join(sents[1:4]) if len(sents) > 1 else ""
+        script = f"{anchor_lead}{' ' if tail_body and lang != 'ja' else ''}{tail_body}".strip()
+        title = anchor_lead[:86].rstrip(" .。!")
+    elif item1_score < 25 or item2_score < 25:
+        # Original topic is ALREADY concrete (e.g. '어른 베개'): NEVER overwrite it with an unrelated opener!
+        # Preserve ALL original sentences intact and ensure clean terminal punctuation.
+        sep_s = "" if lang == "ja" else " "
+        script = sep_s.join(sents).strip()
+        if script and not re.search(r"[.?!。？！]$", script):
+            script += "。" if lang == "ja" else "."
 
     # 3. Repair Item 3 (Bubble Intuitiveness < 20): strictly 12~15 chars (KO/JA) or <=6 words (EN)
     if int((bd.get("item3_bubble_intuitiveness_20") or {}).get("score", 0)) < 20 or not bubble:
