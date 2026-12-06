@@ -26,6 +26,39 @@
       "cta_text": "Try Free US CDC Percentile Calculator",
       "rss_title": "How to Measure Your Child's Standing Height Accurately at Home",
       "rss_description": "Avoid common half-inch home measurement mistakes with four simple steps: morning barefoot wall alignment, flat-floor positioning, horizontal book leveling, and 30-to-90 day US CDC curve logging. Educational parent reference only; not medical advice or diagnosis.",
+      "id": "kfg-pin-20261206-01",
+      "div": "KFG",
+      "filename": "kfg-pin-20261206-01.png",
+      "slug": "pin-morning-measure-20261206",
+      "guid": "kfg-pin-20261206-01-v1",
+      "pub_iso": "2026-12-06T03:09:00+00:00"
+    },
+    {
+      "eyebrow": "Accurate Home Tracking",
+      "headline": "How to Measure Standing Height at Home Without 1/2-Inch Errors",
+      "subtitle": "Small posture and time-of-day shifts can hide two full months of real childhood height progress.",
+      "layout": "checklist",
+      "items": [
+        {
+          "title": "1. Always Measure Within 30 Minutes of Waking",
+          "detail": "Spinal discs compress up to 0.4-0.6 inches by late afternoon."
+        },
+        {
+          "title": "2. Barefoot on Hard Flat Flooring",
+          "detail": "Skip thick rugs or baseboards; align heels, calves, shoulders, and back of head."
+        },
+        {
+          "title": "3. Use a Flat Book Held Perfectly Horizontal",
+          "detail": "Keep eyes looking straight ahead (Frankfort horizontal plane) while marking lightly."
+        },
+        {
+          "title": "4. Log Every 30-90 Days on US CDC Charts",
+          "detail": "Quarterly intervals smooth out natural childhood growth pulses."
+        }
+      ],
+      "cta_text": "Try Free US CDC Percentile Calculator",
+      "rss_title": "How to Measure Your Child's Standing Height Accurately at Home",
+      "rss_description": "Avoid common half-inch home measurement mistakes with four simple steps: morning barefoot wall alignment, flat-floor positioning, horizontal book leveling, and 30-to-90 day US CDC curve logging. Educational parent reference only; not medical advice or diagnosis.",
       "id": "kfg-pin-20261205-02",
       "div": "KFG",
       "filename": "kfg-pin-20261205-02.png",
@@ -426,6 +459,59 @@
     }
   ],
   "TOM": [
+    {
+      "eyebrow": "Portfolio Drift Study",
+      "headline": "How a 50/50 Portfolio Quietly Drifts Into 72% Tech Concentration",
+      "subtitle": "Historical 2000-2025 lessons on why unadjusted bull-market winners can double crash exposure before downturns.",
+      "layout": "bars",
+      "kpis": [
+        {
+          "val": "50/50",
+          "label": "Starting Study Balance"
+        },
+        {
+          "val": "72/28",
+          "label": "Unrebalanced Bull Drift"
+        },
+        {
+          "val": "2x / yr",
+          "label": "Calm Reset Cadence"
+        }
+      ],
+      "chart_title": "ILLUSTRATIVE WEIGHT DRIFT OVER A STRONG SEMICONDUCTOR CYCLE",
+      "bars": [
+        {
+          "label": "Starting 2-Pillar Study Mix (SMH / XLV)",
+          "val_text": "50% / 50%",
+          "pct": 0.5,
+          "highlight": true,
+          "note": "Balanced growth and defensive healthcare baseline."
+        },
+        {
+          "label": "After 3-Year Bull Run Without Reset",
+          "val_text": "72% SMH / 28% XLV",
+          "pct": 0.72,
+          "warn": true,
+          "note": "Significantly deeper drawdown vulnerability if a cyclical bear market arrives."
+        },
+        {
+          "label": "After Semi-Annual Calendar Reset",
+          "val_text": "55% / 45% Band",
+          "pct": 0.55,
+          "highlight": true,
+          "note": "Systematically trims excess drift back into defensive healthcare and Treasury cash."
+        }
+      ],
+      "cta_text": "Run Free 2000-2025 Stress Test",
+      "rss_title": "How Unrebalanced Retirement Portfolios Quietly Drift Into Tech Concentration",
+      "rss_description": "See how bull-market rallies gradually push a balanced portfolio overweight into cyclical tech and why semi-annual calendar resets paired with defensive healthcare ballast historically muted severe drawdowns. Educational historical market statistics only; not financial advice.",
+      "id": "tom-pin-20261206-01",
+      "div": "TOM",
+      "filename": "tom-pin-20261206-01.png",
+      "slug": "pin-tech-drift-20261206",
+      "guid": "tom-pin-20261206-01-v1",
+      "pub_iso": "2026-12-06T03:09:00+00:00"
+    },
     {
       "eyebrow": "Portfolio Drift Study",
       "headline": "How a 50/50 Portfolio Quietly Drifts Into 72% Tech Concentration",
@@ -948,6 +1034,59 @@
     }
   ],
   "GBA": [
+    {
+      "eyebrow": "2000-2025年 公開ETF統計比較",
+      "headline": "暴落時に狼狽売りしない新NISAと個人向け国債の比率を30秒確認",
+      "subtitle": "極度の恐怖圏でも慌てず継続するための過去25年最大下落データ比較（教育目的・非投資助言）。",
+      "layout": "bars",
+      "kpis": [
+        {
+          "val": "-27.8%",
+          "label": "SMH×XLV 最大下落"
+        },
+        {
+          "val": "-50.9%",
+          "label": "S&P500 最大下落"
+        },
+        {
+          "val": "30秒",
+          "label": "パスワード不要確認"
+        }
+      ],
+      "chart_title": "2000–2025年 最大下落幅の公開統計比較（教育参考モデル）",
+      "bars": [
+        {
+          "label": "S&P500 単独（過去25年 最大下落）",
+          "val_text": "-50.9%",
+          "pct": 0.9,
+          "warn": true,
+          "note": "大きな下落時に生活費のため取り崩すと、老後資金の回復が大きく遅れます。"
+        },
+        {
+          "label": "SMH×XLV 2本柱バランス（過去25年 最大下落）",
+          "val_text": "-27.8%",
+          "pct": 0.5,
+          "highlight": true,
+          "note": "成長の半導体と防衛のヘルスケアを組み合わせ、下落の深さを抑えた公開データ。"
+        },
+        {
+          "label": "＋個人向け国債・生活防衛キャッシュ併用",
+          "val_text": "狼狽売り回避の目安",
+          "pct": 0.34,
+          "highlight": true,
+          "note": "短期生活費を株式から切り離し、30秒確認と無料2ページ見本PDFで冷静に点検。"
+        }
+      ],
+      "cta_text": "25年データで30秒無料確認＋2p見本PDF",
+      "rss_title": "暴落時に狼狽売りしない新NISAと個人向け国債の比率を25年データ(-27.8% vs -50.9%)で30秒確認",
+      "rss_description": "2000–2025年の公開ETF統計（SMH×XLV 最大下落 -27.8% vs S&P500 -50.9%）をもとに、暴落局面でも狼狽売りしないための新NISAと個人向け国債の比率目安を30秒で確認できる教育資料です。個別の投資助言・売買推奨ではありません。",
+      "id": "gba-pin-20261206-01",
+      "div": "GBA",
+      "filename": "gba-pin-20261206-01.png",
+      "slug": "pin-nisa-278-20261206",
+      "guid": "gba-pin-20261206-01-v1",
+      "pub_iso": "2026-12-06T03:09:00+00:00"
+    },
     {
       "eyebrow": "2000-2025年 公開ETF統計比較",
       "headline": "暴落時に狼狽売りしない新NISAと個人向け国債の比率を30秒確認",
