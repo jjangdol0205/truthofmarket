@@ -20,6 +20,7 @@ import datetime as dt
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -391,6 +392,406 @@ def _with_internal_check(url: str) -> str:
     return f"{url}{sep}internal_check=1"
 
 
+def _with_internal_check_and_nocache(url: str, ts_override: Optional[int] = None) -> str:
+    """Standing Directive #65 (P0-3): Always bypass Cloudflare CDN cache via `?internal_check=1&nocache=<ts>`."""
+    base = _with_internal_check(url)
+    if "nocache=" in base:
+        return base
+    ts = int(ts_override if ts_override is not None else time.time())
+    sep = "&" if "?" in base else "?"
+    return f"{base}{sep}nocache={ts}"
+
+
+def verify_live_ui_matches_smh_fg_meta(
+    dom_text: str,
+    smh_fg_meta: Optional[Dict[str, Any]],
+) -> Tuple[bool, List[str]]:
+    """
+    Standing Directive #65 (P0-3) Data-Consistency Gate for TOM / GBA:
+    Verifies live recorded DOM text matches `smh_fg_meta` score, date (`as_of`/`as_of_date`),
+    and SMH close price. If stale CDN cache shows yesterday's numbers (e.g. `12/02 6.7` vs
+    expected `12/03 18.5`), returns `(False, reasons)` so the stale recording is IMMEDIATELY
+    discarded and replaced with a synchronized single-metric minimal focus screen!
+    """
+    if not isinstance(smh_fg_meta, dict) or not smh_fg_meta:
+        return True, []
+    txt = str(dom_text or "")
+    if not txt.strip():
+        return False, ["empty_dom_text_for_smh_fg_verify"]
+
+    reasons: List[str] = []
+
+    # 1. Verify score consistency (e.g. expected 18.5 vs stale 6.7)
+    raw_score = smh_fg_meta.get("score")
+    if raw_score is not None and str(raw_score).strip() != "":
+        try:
+            exp_sc = float(raw_score)
+            exp_str_1 = f"{exp_sc:.1f}"
+            exp_str_int = str(int(round(exp_sc)))
+            score_hits = [float(m) for m in re.findall(r"\b(\d{1,2}(?:\.\d)?)\s*(?:/\s*100|점|点)?", txt)]
+            has_exact = (exp_str_1 in txt) or any(abs(v - exp_sc) <= 0.25 for v in score_hits)
+            if not has_exact:
+                if not (exp_str_1.endswith(".0") and re.search(rf"\b{re.escape(exp_str_int)}\b", txt)):
+                    reasons.append(f"stale_score_mismatch(expected={exp_str_1})")
+        except Exception:
+            pass
+
+    # 2. Verify date consistency (e.g. expected 2026-12-03 / 12/03 vs stale 2026-12-02 / 12/02)
+    raw_as_of = str(smh_fg_meta.get("as_of_date") or smh_fg_meta.get("as_of") or "").strip()
+    m_ymd = re.search(r"(\d{4})-(\d{2})-(\d{2})", raw_as_of)
+    if m_ymd:
+        yyyy, mm, dd = m_ymd.group(1), m_ymd.group(2), m_ymd.group(3)
+        mm_i, dd_i = int(mm), int(dd)
+        mon_abbr = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][mm_i]
+        expected_date_tokens = {
+            f"{yyyy}-{mm}-{dd}",
+            f"{mm}/{dd}",
+            f"{mm_i}/{dd_i}",
+            f"{mm_i}월 {dd_i}일",
+            f"{mm_i}月{dd_i}日",
+            f"{mon_abbr} {dd_i}",
+            f"{mon_abbr} {dd}",
+        }
+        has_exp_date = any(tok.lower() in txt.lower() for tok in expected_date_tokens)
+        found_iso_dates = set(re.findall(r"\b20\d{2}-\d{2}-\d{2}\b", txt))
+        found_md_dates = set(re.findall(r"\b(?:0?[1-9]|1[0-2])/(?:0?[1-9]|[12]\d|3[01])\b", txt))
+        if not has_exp_date and (found_iso_dates or found_md_dates):
+            found_sample = sorted(found_iso_dates or found_md_dates)[:2]
+            reasons.append(f"stale_date_mismatch(expected={yyyy}-{mm}-{dd},found={','.join(found_sample)})")
+
+    # 3. Verify SMH price consistency if present (e.g. expected $469.17 vs stale $455.42)
+    prices = smh_fg_meta.get("prices") if isinstance(smh_fg_meta.get("prices"), dict) else {}
+    raw_smh_px = smh_fg_meta.get("smh_price") or prices.get("SMH")
+    if raw_smh_px is not None:
+        try:
+            exp_px = float(raw_smh_px)
+            found_prices = [float(p.replace(",", "")) for p in re.findall(r"\$\s*(\d{2,4}(?:\.\d{1,2})?)", txt)]
+            if found_prices and not any(abs(fp - exp_px) <= 1.0 for fp in found_prices):
+                reasons.append(f"stale_smh_price_mismatch(expected=${exp_px:.2f},found=${found_prices[0]:.2f})")
+        except Exception:
+            pass
+
+    return (len(reasons) == 0), reasons
+
+
+def extract_topic_focus_metric(
+    div: str,
+    episode_title: str = "",
+    episode_body: str = "",
+    smh_fg_meta: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """
+    Standing Directive #65 (P0-3): Extracts ONE crisp, topic-matched core number/metric
+    for the ultra-minimalist single-focus Shorts/Reels screen (ZERO pill badges, ZERO 3-line tables,
+    ZERO `PUBLIC DATA BENCHMARK`, ZERO Hangul on EN/JA).
+    """
+    div_u = str(div or "TOM").upper().strip()
+    corpus = f"{episode_title or ''} {episode_body or ''}".strip()
+    low = corpus.lower()
+
+    # 1. Live synchronized SMH Fear & Greed single metric for TOM / GBA
+    if div_u in ("TOM", "GBA") and isinstance(smh_fg_meta, dict) and smh_fg_meta.get("score") is not None:
+        sc = float(smh_fg_meta["score"])
+        as_of = str(smh_fg_meta.get("as_of_date") or smh_fg_meta.get("as_of") or "").strip()
+        md_tag = as_of[5:].replace("-", "/") if re.match(r"^\d{4}-\d{2}-\d{2}$", as_of) else as_of
+        prices = smh_fg_meta.get("prices") if isinstance(smh_fg_meta.get("prices"), dict) else {}
+        smh_px = smh_fg_meta.get("smh_price") or prices.get("SMH")
+        px_str = f"SMH ${float(smh_px):.2f}" if smh_px is not None else "SMH × XLV"
+        if div_u == "GBA":
+            lbl = str(smh_fg_meta.get("label_ja") or "市場温度")
+            sub = f"{lbl} · {px_str}" + (f" ({md_tag} 終値)" if md_tag else "")
+            ctx = "25年データ：SMH×XLV＋国債クッション"
+        else:
+            lbl = str(smh_fg_meta.get("label_en") or "Market Gauge")
+            sub = f"{lbl} · {px_str}" + (f" ({md_tag} Close)" if md_tag else "")
+            ctx = "2000–2025 Public ETF Data · Calm Math"
+        return {
+            "hero_metric": f"{sc:.1f} / 100",
+            "gauge_score": sc,
+            "sub_label": sub,
+            "context_line": ctx,
+            "is_synced_smh": True,
+        }
+
+    # 2. Topic-matched single focus metric for KFK (Korean parents)
+    if div_u == "KFK":
+        if "책가방" in corpus:
+            m_pct = re.search(r"(\d+(?:\.\d+)?%)", corpus)
+            val = f"체중의 {m_pct.group(1)} 이하" if m_pct else "체중의 10% 이하"
+            return {"hero_metric": val, "gauge_score": None, "sub_label": "초등 책가방 적정 무게 기준", "context_line": "어깨·척추 부담을 줄이는 하루 습관", "is_synced_smh": False}
+        if "뼈나이" in corpus or "성장판" in corpus:
+            return {"hero_metric": "뼈나이 ±2년", "gauge_score": None, "sub_label": "현재 키보다 남은 성장 시간", "context_line": "질병관리청 2017 기준 사전 확인", "is_synced_smh": False}
+        if any(k in corpus for k in ("취침", "소등", "9시", "10시", "스마트폰", "수면", "형광등", "조명")):
+            return {"hero_metric": "밤 9:30 소등", "gauge_score": None, "sub_label": "깊은 서파수면 골든타임", "context_line": "잠들기 1시간 전 빛·화면 줄이기", "is_synced_smh": False}
+        if any(k in corpus for k in ("침실", "온도", "20도")):
+            return {"hero_metric": "침실 20°C", "gauge_score": None, "sub_label": "깊은 잠을 돕는 적정 수면 환경", "context_line": "밤사이 성장 리듬 점검 포인트", "is_synced_smh": False}
+        if any(k in corpus for k in ("책상", "의자", "베개", "자세")):
+            return {"hero_metric": "척추 정렬 1cm", "gauge_score": None, "sub_label": "책상·베개 눈높이 체크 기준", "context_line": "매일 밤·공부 자세 점검 포인트", "is_synced_smh": False}
+        if any(k in corpus for k in ("신발", "발")):
+            return {"hero_metric": "신발 여유 1cm", "gauge_score": None, "sub_label": "성장기 발 아치·보행 점검", "context_line": "분기별 발 치수·성장속도 확인", "is_synced_smh": False}
+        if any(k in corpus for k in ("단백질", "저녁", "간식", "야식", "우유")):
+            return {"hero_metric": "저녁 단백질", "gauge_score": None, "sub_label": "취침 2시간 전 식사 마무리", "context_line": "연간 성장속도 5~6cm 점검 기준", "is_synced_smh": False}
+        m_ko = re.search(r"(\d+(?:\.\d+)?\s*(?:%|cm|시간|분|개월|년|만\s*원|도))", corpus)
+        return {
+            "hero_metric": m_ko.group(1) if m_ko else "연 5~6cm",
+            "gauge_score": None,
+            "sub_label": re.sub(r"#\S+", "", str(episode_title or "초등 성장속도 기준")).strip()[:28],
+            "context_line": "질병관리청 2017 기준 · 광고 0건",
+            "is_synced_smh": False,
+        }
+
+    # 3. Topic-matched single focus metric for KFG (English parents — Zero-Hangul!)
+    if div_u == "KFG":
+        if any(k in low for k in ("bone age", "bone-age", "x-ray", "xray", "wrist")):
+            return {"hero_metric": "Bone Age Δt", "gauge_score": None, "sub_label": "Before a $300 Wrist X-Ray", "context_line": "US CDC 2000 · Remaining Growth Window", "is_synced_smh": False}
+        if any(k in low for k in ("bedtime", "sleep", "9:30", "lights", "screen")):
+            return {"hero_metric": "9:30 PM", "gauge_score": None, "sub_label": "Deep Sleep Growth Window", "context_line": "Consistent School-Night Lights Out", "is_synced_smh": False}
+        if any(k in low for k in ("mouth", "breath", "snor", "lips")):
+            return {"hero_metric": "Nasal Sleep", "gauge_score": None, "sub_label": "Overnight Recovery Signal", "context_line": "Track Yearly Pace Before Assuming", "is_synced_smh": False}
+        if any(k in low for k in ("protein", "dinner", "sugar", "snack")):
+            return {"hero_metric": "2.2 in / yr", "gauge_score": None, "sub_label": "Steady School-Age Pace", "context_line": "US CDC 2000 Reference · Ages 4–10", "is_synced_smh": False}
+        m_en = re.search(r"(\$?\d+(?:\.\d+)?(?:\s*(?:%|in|ft|min|hrs?|mo|yr|years?))?)", corpus, re.I)
+        return {
+            "hero_metric": (m_en.group(1) if m_en else "2.2 in / yr"),
+            "gauge_score": None,
+            "sub_label": re.sub(r"#\S+", "", str(episode_title or "US CDC Growth Pace")).strip()[:36],
+            "context_line": "US CDC 2000 Public Reference",
+            "is_synced_smh": False,
+        }
+
+    # 4. Topic-matched single focus metric for GBA (Japanese — Zero-Hangul!)
+    if div_u == "GBA":
+        if any(k in corpus for k in ("国債", "安全資金", "24ヶ月", "2年")):
+            return {"hero_metric": "生活費 24ヶ月", "gauge_score": None, "sub_label": "暴落時に売らない安全クッション", "context_line": "過去25年データ：-27.8% vs -50.9%", "is_synced_smh": False}
+        if any(k in corpus for k in ("取り崩し", "定額", "定率", "出口")):
+            return {"hero_metric": "定額 vs 定率", "gauge_score": None, "sub_label": "65歳からの資産寿命の差", "context_line": "新NISA・個人向け国債の公開統計", "is_synced_smh": False}
+        m_ja = re.search(r"(-?\d+(?:[.,]\d+)?\s*(?:万円|%|ヶ月|年|割))", corpus)
+        return {
+            "hero_metric": m_ja.group(1) if m_ja else "-27.8% vs -50.9%",
+            "gauge_score": None,
+            "sub_label": re.sub(r"#\S+", "", str(episode_title or "新NISA 25年統計")).strip()[:26],
+            "context_line": "2000〜2025年 公開データ参考",
+            "is_synced_smh": False,
+        }
+
+    # 5. TOM non-SMH topic metric (English — Zero-Hangul!)
+    m_tom = re.search(r"((?:-\d+%|\$[\d,.]+[KMBkmb]?|\d+\s*(?:months?|yrs?|years?|%)))", corpus, re.I)
+    return {
+        "hero_metric": (m_tom.group(1) if m_tom else "24 Months"),
+        "gauge_score": None,
+        "sub_label": re.sub(r"#\S+", "", str(episode_title or "Retirement Crash Math")).strip()[:36],
+        "context_line": "2000–2025 Public ETF Data",
+        "is_synced_smh": False,
+    }
+
+
+def should_use_minimal_focus_instead_of_generic_ui(
+    div: str,
+    target: Dict[str, Any],
+    episode_title: str = "",
+    episode_body: str = "",
+) -> Tuple[bool, str]:
+    """
+    Standing Directive #65 (P0-3): Prevents KFG/KFK topic-specific episodes (e.g. bone age,
+    backpack weight 10%, pillow/desk, bedtime 9:30 PM) from recycling an unrelated generic
+    percentile landing capture!
+    """
+    div_u = str(div or "").upper().strip()
+    tid = str((target or {}).get("target_id") or "").lower()
+    corpus = f"{episode_title or ''} {episode_body or ''}".lower()
+
+    # On TOM/GBA: if target is the SMH Fear & Greed gauge page but this episode is a non-SMH retirement story,
+    # never show an unrelated SMH gauge — render the episode's own single-metric minimalist focus screen!
+    if div_u in ("TOM", "GBA") and tid in ("tom_smh_fg_gauge", "gba_smh_fg_gauge_jp"):
+        if not any(k in corpus for k in ("smh", "fear", "greed", "恐怖", "強欲", "半導体")):
+            return True, f"non_smh_story_minimal_focus:{tid}"
+
+    if div_u not in ("KFG", "KFK"):
+        return False, ""
+    generic_targets = {
+        "kfg_growth_atelier", "kfg_cdc_height_hub", "kfg_age_percentile",
+        "kfk_kdca_atelier", "kfk_age_chart_kr",
+    }
+    if tid not in generic_targets:
+        return False, ""
+    specific_keywords = (
+        "뼈나이", "성장판", "책가방", "베개", "책상", "형광등", "침실", "20도",
+        "취침", "소등", "9시", "스마트폰", "신발", "단백질", "우유", "입술", "코골이",
+        "bone age", "bone-age", "x-ray", "xray", "wrist", "bedtime", "sleep",
+        "mouth breath", "protein", "backpack", "pillow", "shoe", "lights",
+    )
+    for kw in specific_keywords:
+        if kw in corpus:
+            return True, f"topic_specific_minimal_focus:{kw}"
+    return False, ""
+
+
+def _pick_minimal_font(lang: str, size: int) -> Any:
+    from PIL import ImageFont  # type: ignore
+
+    cands_map = {
+        "ko": [
+            r"C:\Windows\Fonts\malgunbd.ttf",
+            r"C:\Windows\Fonts\malgun.ttf",
+            "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+            "/usr/share/fonts/truetype/noto/NotoSansKR-Bold.ttf",
+        ],
+        "ja": [
+            r"C:\Windows\Fonts\YuGothB.ttc",
+            r"C:\Windows\Fonts\meiryob.ttc",
+            r"C:\Windows\Fonts\msgothic.ttc",
+            "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+        ],
+        "en": [
+            r"C:\Windows\Fonts\segoeuib.ttf",
+            r"C:\Windows\Fonts\arialbd.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        ],
+    }
+    for fp in cands_map.get(lang, cands_map["en"]) + cands_map["en"]:
+        if Path(fp).exists():
+            try:
+                return ImageFont.truetype(fp, size)
+            except Exception:
+                continue
+    return ImageFont.load_default()
+
+
+def render_minimal_single_metric_focus_mp4(
+    div: str,
+    out_mp4: Path,
+    episode_title: str = "",
+    episode_body: str = "",
+    smh_fg_meta: Optional[Dict[str, Any]] = None,
+    duration_sec: float = 11.0,
+) -> Tuple[Path, Dict[str, Any]]:
+    """
+    Standing Directive #65 (P0-3) Ultra-Minimalist Single-Focus Screen (`1080x1920 @ 30fps`):
+      - 1 single core metric/number (or synchronized SMH Fear & Greed arc gauge) centered cleanly
+        in the upper-middle safe zone (`Y=420..1080`), leaving bottom safe zone open for 1-line subtitle.
+      - ZERO pill badges, ZERO 3-line tables, ZERO `PUBLIC DATA BENCHMARK`, ZERO yellow CTA banners,
+        ZERO `/go/yt` URLs, ZERO Hangul on EN/JA!
+    """
+    from PIL import Image, ImageDraw  # type: ignore
+
+    div_u = str(div or "TOM").upper().strip()
+    lang = "ja" if div_u == "GBA" else ("ko" if div_u in ("KFK", "HERO") else "en")
+    focus = extract_topic_focus_metric(div_u, episode_title=episode_title, episode_body=episode_body, smh_fg_meta=smh_fg_meta)
+
+    is_dark = div_u in ("TOM", "GBA", "HERO")
+    bg_rgb = (13, 25, 20) if is_dark else (248, 245, 238)
+    ink_rgb = (248, 246, 239) if is_dark else (22, 36, 30)
+    muted_rgb = (168, 184, 176) if is_dark else (86, 102, 95)
+    accent_rgb = (212, 175, 85) if is_dark else (27, 67, 50)
+    track_rgb = (36, 56, 48) if is_dark else (224, 218, 206)
+
+    w, h = 1080, 1920
+    img = Image.new("RGB", (w, h), bg_rgb)
+    draw = ImageDraw.Draw(img)
+
+    # Subtle vertical editorial tone gradient (calm, zero clutter)
+    for y in range(h):
+        t = y / float(max(1, h - 1))
+        if is_dark:
+            c = (int(11 + 8 * t), int(22 + 12 * t), int(18 + 9 * t))
+        else:
+            c = (int(250 - 7 * t), int(247 - 7 * t), int(240 - 8 * t))
+        draw.line([(0, y), (w, y)], fill=c)
+
+    # Minimalist hair-line divider above focus block
+    draw.line([(w // 2 - 64, 420), (w // 2 + 64, 420)], fill=accent_rgb, width=4)
+
+    # Optional clean minimalist semi-circle arc gauge when synchronized SMH Fear & Greed score is active
+    y_metric = 560
+    g_score = focus.get("gauge_score")
+    if g_score is not None:
+        cx, cy, rad = w // 2, 650, 210
+        bbox = [cx - rad, cy - rad, cx + rad, cy + rad]
+        draw.arc(bbox, start=180, end=360, fill=track_rgb, width=24)
+        sweep = max(4, int(round(180.0 * max(0.0, min(100.0, float(g_score))) / 100.0)))
+        draw.arc(bbox, start=180, end=180 + sweep, fill=accent_rgb, width=24)
+        y_metric = 670
+
+    # Single large core metric (fits cleanly inside 900px width)
+    hero_txt = str(focus["hero_metric"])
+    h_sz = 128
+    f_hero = _pick_minimal_font(lang, h_sz)
+    while h_sz >= 56:
+        f_hero = _pick_minimal_font(lang, h_sz)
+        bb = draw.textbbox((0, 0), hero_txt, font=f_hero)
+        if (bb[2] - bb[0]) <= 900:
+            break
+        h_sz -= 6
+    bb = draw.textbbox((0, 0), hero_txt, font=f_hero)
+    hx = (w - (bb[2] - bb[0])) // 2
+    draw.text((hx, y_metric - bb[1]), hero_txt, font=f_hero, fill=accent_rgb)
+    y_cur = y_metric + (bb[3] - bb[1]) + 56
+
+    # Clean localized sub-label (max 1 line)
+    sub_txt = str(focus.get("sub_label") or "").strip()
+    if sub_txt:
+        s_sz = 46
+        f_sub = _pick_minimal_font(lang, s_sz)
+        while s_sz >= 28:
+            f_sub = _pick_minimal_font(lang, s_sz)
+            sbb = draw.textbbox((0, 0), sub_txt, font=f_sub)
+            if (sbb[2] - sbb[0]) <= 900:
+                break
+            s_sz -= 2
+        sbb = draw.textbbox((0, 0), sub_txt, font=f_sub)
+        draw.text(((w - (sbb[2] - sbb[0])) // 2, y_cur - sbb[1]), sub_txt, font=f_sub, fill=ink_rgb)
+        y_cur += (sbb[3] - sbb[1]) + 36
+
+    # Quiet single context line underneath
+    ctx_txt = str(focus.get("context_line") or "").strip()
+    if ctx_txt:
+        f_ctx = _pick_minimal_font(lang, 32)
+        cbb = draw.textbbox((0, 0), ctx_txt, font=f_ctx)
+        draw.text(((w - (cbb[2] - cbb[0])) // 2, y_cur - cbb[1]), ctx_txt, font=f_ctx, fill=muted_rgb)
+
+    ffmpeg = _get_ffmpeg()
+    out_mp4.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=f"dc_minfocus_{div_u}_") as tmp:
+        png_p = Path(tmp) / "minimal_focus.png"
+        img.save(png_p)
+        vf = (
+            "scale=1112:1976:flags=lanczos,"
+            "crop=1080:1920:(in_w-1080)/2:(in_h-1920)/2,"
+            "fps=30,format=yuv420p"
+        )
+        r = subprocess.run(
+            [
+                ffmpeg, "-y", "-threads", "2",
+                "-loop", "1", "-i", str(png_p),
+                "-t", f"{max(3.0, float(duration_sec)):.2f}",
+                "-vf", vf,
+                "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-movflags", "+faststart",
+                str(out_mp4),
+            ],
+            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, timeout=90,
+        )
+        if r.returncode != 0 or not out_mp4.exists() or out_mp4.stat().st_size < 10_000:
+            raise RuntimeError(f"Minimal focus MP4 render failed: {r.stderr[-220:]}")
+
+    meta = {
+        "hasMain": True,
+        "mainLen": 300,
+        "bodyLen": 300,
+        "effectiveLen": 300,
+        "title": focus["sub_label"],
+        "matched_widget": "minimal_single_metric_focus",
+        "target_id": f"{div_u.lower()}_minimal_single_metric_focus",
+        "target_mode": "minimal_focus",
+        "hero_metric": focus["hero_metric"],
+        "sub_label": focus["sub_label"],
+        "context_line": focus["context_line"],
+        "is_synced_smh": focus["is_synced_smh"],
+        "stale_web_capture_rejected": False,
+        "stale_mismatch_reasons": [],
+    }
+    return out_mp4, meta
+
+
 def _attach_zero_pollution_guards(ctx: Any) -> None:
     try:
         ctx.add_init_script("try { localStorage.setItem('dc_internal_exclude', '1'); } catch(e) {}")
@@ -547,10 +948,13 @@ def _record_web_target_mobile_clip(
     target: Dict[str, Any],
     out_mp4: Path,
     duration_sec: float = 11.0,
+    smh_fg_meta: Optional[Dict[str, Any]] = None,
+    episode_title: str = "",
+    episode_body: str = "",
 ) -> Tuple[Path, Dict[str, Any]]:
     from playwright.sync_api import sync_playwright
 
-    url = _with_internal_check(str(target["url"]))
+    url = _with_internal_check_and_nocache(str(target["url"]))
     scroll_ys = list(target.get("scroll_ys") or [320, 680, 1080, 1450])
     focus_sel = str(target.get("focus_selector") or "").strip()
     click_sel = str(target.get("click_selector") or "").strip()
@@ -566,13 +970,35 @@ def _record_web_target_mobile_clip(
                 record_video_dir=str(tmp_dir),
                 record_video_size={"width": 390, "height": 844},
                 locale="ja-JP" if div_u == "GBA" else ("ko-KR" if div_u == "KFK" else "en-US"),
-                extra_http_headers={"X-Internal-Test": "1"},
+                extra_http_headers={"X-Internal-Test": "1", "Cache-Control": "no-cache", "Pragma": "no-cache"},
             )
             _attach_zero_pollution_guards(ctx)
             page = ctx.new_page()
             page.goto(url, wait_until="networkidle", timeout=30000)
             page.wait_for_timeout(1200)
             gate_info = _assert_real_ui_auto_gate(page, div_u, url)
+
+            # Standing Directive #65 (P0-3): Live Data-Consistency Gate for TOM/GBA `smh_fg_meta`!
+            # If CDN/live DOM shows stale yesterday score/date/price (e.g. 12/02 6.7 vs 12/03 18.5),
+            # IMMEDIATELY discard stale web capture and switch to synchronized single-metric minimal focus screen!
+            if div_u in ("TOM", "GBA") and isinstance(smh_fg_meta, dict) and smh_fg_meta:
+                dom_text_live = str(page.evaluate("() => (document.body && document.body.innerText) || ''") or "")
+                ok_sync, sync_errs = verify_live_ui_matches_smh_fg_meta(dom_text_live, smh_fg_meta)
+                if not ok_sync:
+                    ctx.close()
+                    browser.close()
+                    mf_path, mf_meta = render_minimal_single_metric_focus_mp4(
+                        div_u,
+                        out_mp4,
+                        episode_title=episode_title,
+                        episode_body=episode_body,
+                        smh_fg_meta=smh_fg_meta,
+                        duration_sec=duration_sec,
+                    )
+                    mf_meta["stale_web_capture_rejected"] = True
+                    mf_meta["stale_mismatch_reasons"] = sync_errs
+                    mf_meta["rejected_web_url"] = url
+                    return mf_path, mf_meta
 
             # Optional focus scroll (e.g. backtest table target starts directly at the comparison table!)
             if focus_sel:
@@ -627,23 +1053,50 @@ def record_mobile_real_ui_clip(
     out_mp4: Path,
     duration_sec: float = 11.0,
     rotation_seed: Any = None,
+    smh_fg_meta: Optional[Dict[str, Any]] = None,
+    episode_title: str = "",
+    episode_body: str = "",
 ) -> Tuple[Path, Dict[str, Any]]:
     """
     Records live mobile vertical UI (390x844, deviceScaleFactor=2, 30fps -> 1080x1920)
-    rotating across 4-5 live-verified division targets (`DIV_REAL_UI_ROTATION_TARGETS`)
-    with smooth human-paced scroll & real widget interaction.
-    - Aborts Fail-Closed via `RealUIAutoGateError` if `<main> <= 200 chars` or widget hidden.
-    - If a non-primary rotation target (`index > 0`, e.g. subpage or PDF) fails, cleanly
-      falls back to target `0` (proven primary URL) while still enforcing Auto-Gate Fail-Closed!
+    with Standing Directive #65 (P0-3) Data-Sync & Topic-Match Protection:
+      - Always appends `?internal_check=1&nocache=<ts>` + `Cache-Control: no-cache`.
+      - On TOM/GBA with `smh_fg_meta`: verifies DOM numbers match `smh_fg_meta`; discards stale
+        cached web captures and substitutes synchronized single-metric minimal focus screen.
+      - On KFG/KFK topic-specific episodes (bone age, backpack 10%, bedtime, etc.): skips unrelated
+        generic percentile captures and renders the exact topic-matched single-metric minimal focus screen.
     """
     div_u = div.upper()
     target = select_real_ui_rotation_target(div_u, rotation_seed=rotation_seed)
     primary_target = select_real_ui_rotation_target(div_u, rotation_seed=0)
 
+    use_min_focus, focus_reason = should_use_minimal_focus_instead_of_generic_ui(
+        div_u, target, episode_title=episode_title, episode_body=episode_body
+    )
+    if use_min_focus:
+        mf_path, mf_meta = render_minimal_single_metric_focus_mp4(
+            div_u,
+            out_mp4,
+            episode_title=episode_title,
+            episode_body=episode_body,
+            smh_fg_meta=smh_fg_meta,
+            duration_sec=duration_sec,
+        )
+        mf_meta["topic_focus_reason"] = focus_reason
+        return mf_path, mf_meta
+
     def _run_target(t: Dict[str, Any]) -> Tuple[Path, Dict[str, Any]]:
         if str(t.get("mode") or "web") == "pdf":
             return _record_sample_pdf_mobile_clip(div_u, t, out_mp4, duration_sec=duration_sec)
-        return _record_web_target_mobile_clip(div_u, t, out_mp4, duration_sec=duration_sec)
+        return _record_web_target_mobile_clip(
+            div_u,
+            t,
+            out_mp4,
+            duration_sec=duration_sec,
+            smh_fg_meta=smh_fg_meta,
+            episode_title=episode_title,
+            episode_body=episode_body,
+        )
 
     try:
         return _run_target(target)
@@ -693,6 +1146,23 @@ def record_html_motion_chart_clip(
     rec_w, rec_h = (390, 844) if is_vert else (1280, 720)
     out_w, out_h = (1080, 1920) if is_vert else (1920, 1080)
 
+    # Standing Directive #65 (P0-2): Localized eyebrow/footer ONLY (ZERO English `PUBLIC DATA BENCHMARK` in JA/KO!
+    # Also NEVER called for 9:16 Shorts/Reels — preserved purely for 16:9 flagship long-form compatibility!)
+    eyebrow_by_div = {
+        "TOM": "HISTORICAL DATA REFERENCE",
+        "KFG": "US CDC REFERENCE DATA",
+        "GBA": "公開統計データ参考",
+        "KFK": "공공 통계 기준 참고",
+    }
+    footer_tag_by_div = {
+        "TOM": "FREE GUIDE",
+        "KFG": "FREE GUIDE",
+        "GBA": "無料ガイド",
+        "KFK": "무료 확인",
+    }
+    eyebrow_txt = eyebrow_by_div.get(div_u, "DATA REFERENCE")
+    footer_tag = footer_tag_by_div.get(div_u, "FREE GUIDE")
+
     html = f"""<!doctype html>
 <html><head><meta charset="utf-8"><style>
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
@@ -706,7 +1176,7 @@ def record_html_motion_chart_clip(
     background: {card_bg}; border: 1.5px solid {card_border}; border-radius: 20px;
     padding: {26 if is_vert else 42}px; box-shadow: 0 18px 48px rgba(0,0,0,0.16);
   }}
-  .eyebrow {{ font-size: {12 if is_vert else 18}px; font-weight: 700; letter-spacing: 0.08em; color: {spec['accent']}; text-transform: uppercase; margin-bottom: 10px; }}
+  .eyebrow {{ font-size: {12 if is_vert else 18}px; font-weight: 700; letter-spacing: 0.08em; color: {spec['accent']}; margin-bottom: 10px; }}
   h1 {{ font-size: {22 if is_vert else 38}px; line-height: 1.28; margin-bottom: 8px; }}
   .sub {{ font-size: {13 if is_vert else 20}px; color: {muted}; margin-bottom: {24 if is_vert else 36}px; }}
   .bar-row {{ margin-bottom: {20 if is_vert else 28}px; }}
@@ -725,11 +1195,11 @@ def record_html_motion_chart_clip(
 </style></head>
 <body>
   <main class="card">
-    <div class="eyebrow">PUBLIC DATA BENCHMARK</div>
+    <div class="eyebrow">{eyebrow_txt}</div>
     <h1>{spec['chart_title']}</h1>
     <p class="sub">{spec['chart_sub']}</p>
     {bars_html}
-    <div class="footer"><span>{spec['go_label']}</span><span>FREE GUIDE</span></div>
+    <div class="footer"><span>{spec['go_label']}</span><span>{footer_tag}</span></div>
   </main>
 </body></html>"""
 

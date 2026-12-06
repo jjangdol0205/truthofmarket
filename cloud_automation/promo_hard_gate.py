@@ -1454,41 +1454,51 @@ def build_ab_go_link(
     return cfg["yt_b"] if is_b else cfg["yt_a"]
 
 
-IG_SAVE_CHECKLIST_3ITEM_BY_DIV: Dict[str, Tuple[str, str, str]] = {
-    "TOM": (
-        "1. Keep 24 months of bills in SGOV / T-Bills so you never sell stocks in a crash",
-        "2. Compare SMH x XLV balance vs 100% tech drawdown recovery (2000-2025)",
-        "3. Save this checklist before your semi-annual 401(k) or IRA rebalance",
-    ),
-    "KFG": (
-        "1. Measure barefoot within 30 minutes of waking on hard flat floor",
-        "2. Track annual growth velocity (2.0-2.4 in/yr pre-puberty), not one snapshot",
-        "3. Save for your next pediatrician visit and adjust old bone-age X-rays",
-    ),
-    "GBA": (
-        "1. 生活費24ヶ月分の円預金・個人向け国債を株式と完全に分けて守る",
-        "2. 新NISAの成長枠と防衛資産（XLV等）の比率ズレを年2回だけ点検する",
-        "3. 暴落時の狼狽売りを防ぐメモとして保存し、ご家族とも共有する",
-    ),
-    "HERO": (
-        "1. 오늘 밤 어머님·아버님께 안부 전화 한 통 먼저 드리기",
-        "2. 자식·친구 카톡방에 보낼 큰글씨 꽃 안부카드 무료로 챙기기",
-        "3. 매주 금요일 저녁 6시 백운호 라디오 사연 방송 저장해 두기",
-    ),
-    "KFK": (
-        "1. 기상 직후 30분 이내 맨발로 매달 같은 날 아이 키 기록하기",
-        "2. 밤 9시 30분 전 소등으로 깊은 서파수면 골든타임 먼저 지키기",
-        "3. 6개월 지난 뼈나이 결과는 경과 시차(Δt) 보정 후 확인 (소아과 전 저장)",
-    ),
-}
+# Standing Directive #65 (2026-12-06):
+# - Permanently retired fixed 1·2·3 boilerplate IG checklists across all 5 divisions (`IG_SAVE_CHECKLIST_3ITEM_BY_DIV` emptied).
+# - Fail-Closed IG overlay & IG caption guards block `/go/yt`, `관련 동영상`, `Related Video`, `関連動画`, and legacy 1·2·3 copy-paste.
+IG_SAVE_CHECKLIST_3ITEM_BY_DIV: Dict[str, Tuple[str, ...]] = {}
+
+IG_FORBIDDEN_VIDEO_OVERLAY_RE = re.compile(
+    r"(?:관련\s*동영상|related\s*video|関連動画|/go/yt(?:-[a-z0-9_-]+)?\b)",
+    re.IGNORECASE,
+)
+
+IG_LEGACY_BOILERPLATE_123_REGEXES: Tuple[Tuple[str, str], ...] = (
+    ("kfk_legacy_123_barefoot", r"기상\s*직후\s*30분\s*이내\s*맨발로\s*매달\s*같은\s*날"),
+    ("kfk_legacy_123_lightsout", r"밤\s*9시\s*30분\s*전\s*소등으로\s*깊은\s*서파수면"),
+    ("kfk_legacy_123_boneage", r"6개월\s*지난\s*뼈나이\s*결과는\s*경과\s*시차"),
+    ("hero_legacy_123_call", r"오늘\s*밤\s*어머님[·\s]*아버님께\s*안부\s*전화\s*한\s*통\s*먼저\s*드리기"),
+    ("hero_legacy_123_card", r"자식[·\s]*친구\s*카톡방에\s*보낼\s*큰글씨\s*꽃\s*안부카드\s*무료로\s*챙기기"),
+    ("hero_legacy_123_radio", r"매주\s*금요일\s*저녁\s*6시\s*백운호\s*라디오\s*사연\s*방송\s*저장해\s*두기"),
+    ("tom_legacy_123_sgov", r"Keep\s+24\s+months\s+of\s+bills\s+in\s+SGOV\s*/\s*T-Bills\s+so\s+you\s+never\s+sell"),
+    ("kfg_legacy_123_barefoot", r"Measure\s+barefoot\s+within\s+30\s+minutes\s+of\s+waking\s+on\s+hard\s+flat\s+floor"),
+    ("gba_legacy_123_nisa", r"生活費24ヶ月分の円預金・個人向け国債を株式と完全に分けて守る"),
+)
+
+
+def assert_ig_overlay_text_clean(text: str, context: str = "ig_overlay") -> None:
+    """
+    Standing Directive #65 (P0-1) Fail-Closed Guard:
+    Raises `ValueError` immediately if ANY YouTube-only phrase (`관련 동영상`, `Related Video`,
+    `関連動画`, `/go/yt`) ever appears inside an Instagram Reels video overlay!
+    """
+    s = str(text or "")
+    m = IG_FORBIDDEN_VIDEO_OVERLAY_RE.search(s)
+    if m:
+        raise ValueError(
+            f"[DIRECTIVE #65 IG OVERLAY BLOCKED] {context} contains YouTube-only token {m.group(0)!r}: {s[:120]!r}"
+        )
+
 
 IG_VO8_DEFAULT_HOOK_BY_DIV: Dict[str, str] = {
     "TOM": "Save this before a -30% drop forces you to sell 401(k) shares at the bottom.",
     "KFG": "Before a $300 bone-age X-ray, save this 30s US CDC height percentile check (3 fields, ft/in).",
     "GBA": "暴落時に狼狽売りしない新NISAと個人向け国債の比率（-27.8% vs -50.9%）、25年データで保存。",
     "HERO": "광고 0초·로그인 없음 — 새벽 부엌 어머니 사연과 백운호 2분 45초 무료 완곡 라디오 먼저 저장하세요.",
-    "KFK": "소아과 가기 전 꼭 꺼내 보실 수 있게, 오늘 밤 키성장 3가지 체크부터 저장하세요.",
+    "KFK": "소아과 가기 전 꼭 꺼내 보실 수 있게, 오늘 밤 키성장 체크 포인트부터 확인해 보세요.",
 }
+
 
 def build_ig_caption_with_line1_cta(
     div: str,
@@ -1500,15 +1510,20 @@ def build_ig_caption_with_line1_cta(
     voice_of_8_hook: str = "",
 ) -> str:
     """
-    HQ Directive #46 (P0-1) IG Reels Save-First Caption Standard:
-      - Eliminates unclickable raw URL text on Line 1 (Instagram's ~125-char preview fold).
-      - Line 1 (<110 chars): Voice-of-8 curiosity / save-inducing 1-sentence hook (ZERO URLs!).
-      - Lines 2-4: Concrete 3-item saveable checklist tailored per division.
-      - Body + Either-Or Question.
-      - Final line: Native localized `@handle profile link -> free 60s check` CTA.
+    Standing Directive #65 (P1-4) Topic-Matched Clean IG Reels Caption Standard:
+      - ZERO fixed 1·2·3 boilerplate checklists (`IG_SAVE_CHECKLIST_3ITEM_BY_DIV` permanently retired!).
+      - ZERO `/go/yt` or YouTube-only `관련 동영상` / `Related Video` / `関連動画` text.
+      - Line 1 (<110 chars, ZERO URLs): Episode-specific title / core hook.
+      - Body: 2-3 topic-matched sentences (`slide_body`) 100% aligned to this video's subject.
+      - Question: 1-tap binary choice (`1번 vs 2번` / `1 or 2` / `①か②`, Directive #64).
+      - Final line: Native localized `@handle` profile link (`/go/ig`) + minimal disclosure.
     """
     div_u = div.upper()
-    short_link = str(go_ig_url or build_clean_go_link(div_u, "ig")).replace("https://", "")
+    raw_go = str(go_ig_url or "").strip()
+    if (not raw_go) or ("/go/yt" in raw_go.lower()):
+        raw_go = build_clean_go_link(div_u, "ig")
+    short_link = raw_go.replace("https://", "").replace("http://", "")
+
     clean_title = re.sub(r"\s*#Shorts\b", "", str(title or ""), flags=re.I).strip()
     clean_title = re.sub(r"https?://\S+|\b[a-z0-9.-]+\.(?:com|co\.kr|net|org)/\S*", "", clean_title, flags=re.I).strip()
     clean_title = re.sub(r"\s{2,}", " ", clean_title).strip(" -|·:")
@@ -1518,14 +1533,10 @@ def build_ig_caption_with_line1_cta(
     raw_hook = re.sub(r"^(?:tap\s+@\S+|프로필\s*링크|プロフィールの?リンク)[^:\n→-]*[→:\-]\s*", "", raw_hook, flags=re.I).strip()
     if not raw_hook:
         raw_hook = IG_VO8_DEFAULT_HOOK_BY_DIV.get(div_u, IG_VO8_DEFAULT_HOOK_BY_DIV["TOM"])
-    # Enforce strict < 110 chars on Line 1 so 100% of hook displays above Instagram's 125-char fold
     if len(raw_hook) >= 108:
         line1 = raw_hook[:105].rstrip(" ,.;:-·") + "…"
     else:
         line1 = raw_hook
-
-    checklist_items = IG_SAVE_CHECKLIST_3ITEM_BY_DIV.get(div_u, IG_SAVE_CHECKLIST_3ITEM_BY_DIV["TOM"])
-    checklist_block = "\n".join(checklist_items)
 
     if div_u == "KFK":
         final_cta = f"@kids_fit1 프로필 링크 → 비밀번호 없이 1분 예상키 + 소아과 질문 2p 무료 받기 ({short_link})"
@@ -1538,13 +1549,19 @@ def build_ig_caption_with_line1_cta(
     else:  # KFG
         final_cta = f"@kisfitglobal profile link → Show my child's US CDC percentile (Free · 30s, ft/in, no email) + 2p PDF ({short_link})"
 
-    parts = [line1, checklist_block]
+    parts: List[str] = [line1]
     body_s = str(slide_body or "").strip()
+    # Strip any accidental YouTube-only phrase or raw /go/yt link from body
+    if body_s:
+        body_s = re.sub(r"https?://[^\s]+/go/yt[^\s]*", "", body_s, flags=re.I).strip()
+        body_s = re.sub(r"(?:아래\s*)?(?:관련\s*동영상|Related\s*Video|関連動画)[^\n.]*[.]?", "", body_s, flags=re.I).strip()
     if body_s:
         parts.append(body_s)
-    q_s = str(either_or_q or "").strip()
+
+    q_s = str(either_or_q or "").strip() or pick_rotating_comment_question(div_u, 0)
     if q_s:
         parts.append(q_s)
+
     parts.append(f"{final_cta}{disclosure_footer}")
     return "\n\n".join(parts)
 
@@ -1617,6 +1634,16 @@ def check_promo_hard_gate(
             if len(_EMOJI_RE.findall(para)) > 2:
                 errors.append(f"emoji_spam_line_{idx + 1}")
                 break
+
+    # 6b. Standing Directive #65 (P1-4): IG Caption hard locks (ZERO /go/yt, ZERO YouTube Related Video, ZERO legacy 1·2·3 boilerplate!)
+    if surface == "ig_caption":
+        if re.search(r"/go/yt(?:-[a-z0-9_-]+)?\b", combined, flags=re.I):
+            errors.append("ig_caption_contains_yt_link")
+        if re.search(r"(?:관련\s*동영상|related\s*video|関連動画)", combined, flags=re.I):
+            errors.append("ig_caption_contains_yt_related_video")
+        for bp_code, bp_pat in IG_LEGACY_BOILERPLATE_123_REGEXES:
+            if re.search(bp_pat, combined, flags=re.I):
+                errors.append(f"ig_caption_legacy_boilerplate_123:{bp_code}")
 
     # 7. Strict SRT quality gate (no URLs, no emails, no emojis, must contain -->)
     if srt_text or surface == "srt":
