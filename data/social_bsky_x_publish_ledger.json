@@ -326,8 +326,53 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-06T20:54:24.977441+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#EconSky",
+      "date": "2026-12-07",
+      "topic_id": "TOM_DEC_RMD_SGOV",
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n3zkatdxsr2l",
+      "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n3zkaupsxr2l",
+      "link": "https://truthofmarket.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-07T04:24:09.302377+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-07",
+      "topic_id": "KFG_DEC_WINTER_VELOCITY",
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n3zkawv53t2b",
+      "reply_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n3zkay5kwi2v",
+      "link": "https://kisfitglobal.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-07T04:24:12.892994+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-07",
+      "topic_id": "GBA_DEC_NISA_360M",
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n3zkazuwsl2e",
+      "reply_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n3zkb35be32t",
+      "link": "https://getbreakai.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-07T04:24:16.025816+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-06 20:54:24 KST"
+  "updated_at_kst": "2026-12-07 04:24:16 KST"
 }
