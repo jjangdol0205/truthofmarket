@@ -401,8 +401,23 @@
       "link": "https://kisfitglobal.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-07T06:47:02.564900+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "card_midday",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#FinSky",
+      "date": "2026-12-07",
+      "topic_id": "TOM_DEC_TAXLOS_BALANCE",
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n3zyhkuqs324",
+      "reply_uri": "",
+      "link": "https://truthofmarket.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-07T08:38:26.212084+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-07 06:47:02 KST"
+  "updated_at_kst": "2026-12-07 08:38:26 KST"
 }
