@@ -311,8 +311,23 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-06T12:14:57.068713+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card_midday",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-06",
+      "topic_id": "GBA_DEC_NISA_360M",
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n3yr4ohxbf2w",
+      "reply_uri": "",
+      "link": "https://getbreakai.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-06T20:54:24.977441+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-06 12:14:57 KST"
+  "updated_at_kst": "2026-12-06 20:54:24 KST"
 }
