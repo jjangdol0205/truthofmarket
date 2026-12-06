@@ -3160,8 +3160,9 @@
       "hill_climb_quota_mode": "exploit_80",
       "swarm_exp_id": null,
       "hero_radio_day": false,
-      "date": "2026-12-06",
-      "status": "published_partial"
+      "date": "2026-12-05",
+      "status": "published_partial",
+      "rollover_date_backfilled": true
     },
     {
       "div": "GBA",
@@ -3253,8 +3254,9 @@
       "hill_climb_quota_mode": "exploit_80",
       "swarm_exp_id": null,
       "hero_radio_day": false,
-      "date": "2026-12-06",
-      "status": "published_partial"
+      "date": "2026-12-05",
+      "status": "published_partial",
+      "rollover_date_backfilled": true
     },
     {
       "div": "KFK",
@@ -3338,8 +3340,9 @@
       "hill_climb_quota_mode": "exploit_80",
       "swarm_exp_id": null,
       "hero_radio_day": false,
-      "date": "2026-12-06",
-      "status": "published_partial"
+      "date": "2026-12-05",
+      "status": "published_partial",
+      "rollover_date_backfilled": true
     },
     {
       "div": "KFG",

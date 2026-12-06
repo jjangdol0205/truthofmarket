@@ -3452,6 +3452,49 @@ def select_hill_climbed_cell_80_20(
     return dict(ranked[0]), "exploit_80"
 
 
+def resolve_logical_slot_date(now_kst: dt.datetime, slot_id: str) -> Tuple[dt.datetime, str]:
+    """Resolve logical KST slot date for idempotency & uploads attribution.
+    When evening `SLOT_B` (19:23~22:08 KST) is delayed past midnight by GitHub Actions
+    cron backlog and runs during `00:00 <= hour < 7` KST, attribute it to yesterday
+    (`now_kst - 1 day`) so the new day's morning `SLOT_A` and evening `SLOT_B` are
+    never falsely skipped (`yt_daily_1per_div_already_done`). `SLOT_A` always uses `now_kst`.
+    """
+    if str(slot_id or "").upper() == "SLOT_B" and 0 <= now_kst.hour < 7:
+        logical_dt = now_kst - dt.timedelta(days=1)
+        return logical_dt, logical_dt.strftime("%Y-%m-%d")
+    return now_kst, now_kst.strftime("%Y-%m-%d")
+
+
+def compute_slot_idempotency(
+    hist: Dict[str, Any],
+    logical_date_str: str,
+    slot_id: str,
+    div: str,
+    *,
+    has_proj2: bool = False,
+    active_pilot_divs: Any = (),
+) -> Tuple[bool, bool]:
+    """Return `(yt_already, ig_already)` for `(logical_date_str, slot_id, div)`."""
+    div_u = str(div or "").upper()
+    yt_count_day = 0
+    yt_done_slot = set()
+    ig_done_slot = set()
+    for u in hist.get("uploads", []):
+        u_div = str(u.get("div") or "").upper()
+        u_date = u.get("date")
+        u_slot = u.get("slot", "SLOT_A")
+        if u_date == logical_date_str and u.get("yt_video_id"):
+            if u_div == div_u:
+                yt_count_day += 1
+            yt_done_slot.add((u_date, u_slot, u_div))
+        if u.get("ig_media_id"):
+            ig_done_slot.add((u_date, u_slot, u_div))
+    div_max_yt = 1 if div_u == "TOM" else (2 if (has_proj2 or div_u in active_pilot_divs) else 1)
+    yt_already = (yt_count_day >= div_max_yt) or ((logical_date_str, slot_id, div_u) in yt_done_slot)
+    ig_already = (logical_date_str, slot_id, div_u) in ig_done_slot
+    return yt_already, ig_already
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry-run", action="store_true")
@@ -3465,10 +3508,10 @@ def main() -> int:
         target_divs = ["TOM", "KFG", "GBA", "HERO", "KFK"]
 
     now_kst = dt.datetime.now(KST)
-    today_str = now_kst.strftime("%Y-%m-%d")
     slot_id = ("SLOT_A" if now_kst.hour < 14 else "SLOT_B") if args.slot == "AUTO" else args.slot
-    doy = now_kst.timetuple().tm_yday
-    weekday = now_kst.weekday()
+    logical_dt, today_str = resolve_logical_slot_date(now_kst, slot_id)
+    doy = logical_dt.timetuple().tm_yday
+    weekday = logical_dt.weekday()
     hist = load_history()
 
     if args.backfill_comments:
@@ -3478,7 +3521,8 @@ def main() -> int:
         print(json.dumps({"mode": "backfill_comments", **bf}, ensure_ascii=False, indent=2), flush=True)
         return 0
 
-    print(f"=== Dream Company 365-Day Cloud Promo Runner v3 ({today_str} {slot_id} KST, dry_run={dry_run}) ===", flush=True)
+    rollover_note = f", rollover_from={now_kst.strftime('%Y-%m-%d %H:%M KST')}" if logical_dt.date() != now_kst.date() else ""
+    print(f"=== Dream Company 365-Day Cloud Promo Runner v3 ({today_str} {slot_id} KST{rollover_note}, dry_run={dry_run}) ===", flush=True)
     print(f"Guardrails: max_daily_yt={MAX_DAILY_YT_UPLOADS} | lyria_weekly_cap={MAX_WEEKLY_LYRIA_CALLS} (can_call={can_call_lyria_this_week(hist)}) | hero_vocal_min={HERO_MIN_VOCAL_HIGHLIGHT_SEC}s | srt_gate=STRICT", flush=True)
 
     try:
@@ -3498,19 +3542,7 @@ def main() -> int:
     #   active WIP=1 Flow pilot div (`KFK` -> 6 * 1,652 = 9,912 <= 10,000 units/day when SLOT_B omits SRT!).
     # - Dual GCP project (`YT_CLIENT_ID_2` set for HERO/KFK -> 20k/day): unlocks 2 Shorts/div/day across all 5 divs!
     has_proj2 = bool(os.getenv("YT_CLIENT_ID_2", "").strip() and os.getenv("YT_CLIENT_SECRET_2", "").strip())
-    active_pilot_divs = get_active_pilot_divs(today_kst=now_kst.date())
-    yt_count_today: Dict[str, int] = {}
-    yt_done_slot = set()
-    for u in hist.get("uploads", []):
-        if u.get("date") == today_str and u.get("yt_video_id"):
-            d0 = str(u.get("div") or "").upper()
-            yt_count_today[d0] = yt_count_today.get(d0, 0) + 1
-            yt_done_slot.add((u.get("date"), u.get("slot", "SLOT_A"), d0))
-    ig_done_slot = {
-        (u.get("date"), u.get("slot", "SLOT_A"), u.get("div"))
-        for u in hist.get("uploads", [])
-        if u.get("ig_media_id")
-    }
+    active_pilot_divs = get_active_pilot_divs(today_kst=logical_dt.date())
     # Rotate captions.insert (400 units each): on dual project HERO + 1 partner; on single project skip SRT on SLOT_B so KFK SLOT_A+SLOT_B stays < 10k!
     non_hero_divs = ["TOM", "KFG", "GBA", "KFK"]
     srt_partner_today = non_hero_divs[doy % len(non_hero_divs)]
@@ -3529,13 +3561,18 @@ def main() -> int:
             break
         # HQ Directive #45 Surgery C: TOM reduced to Mon/Wed/Fri 3x/wk Flow Cinematic ONLY (no Tue/Thu/Sat/Sun, no SLOT_A UI reel!)
         if div == "TOM":
-            tom_sched_ok, tom_sched_reason = is_tom_scheduled_publish_window(now_kst, slot_id=slot_id)
+            tom_sched_ok, tom_sched_reason = is_tom_scheduled_publish_window(logical_dt, slot_id=slot_id)
             if not tom_sched_ok:
                 print(f"  [TOM MWF SCHEDULE SKIP] {tom_sched_reason}", flush=True)
                 continue
-        div_max_yt = 1 if div == "TOM" else (2 if (has_proj2 or div in active_pilot_divs) else 1)
-        yt_already = (yt_count_today.get(div, 0) >= div_max_yt) or ((today_str, slot_id, div) in yt_done_slot)
-        ig_already = (today_str, slot_id, div) in ig_done_slot
+        yt_already, ig_already = compute_slot_idempotency(
+            hist,
+            today_str,
+            slot_id,
+            div,
+            has_proj2=has_proj2,
+            active_pilot_divs=active_pilot_divs,
+        )
         if (not dry_run) and yt_already and ig_already:
             print(f"  [IDEMPOTENT SKIP] {div:4s} already published YT (today) & IG ({slot_id})", flush=True)
             continue

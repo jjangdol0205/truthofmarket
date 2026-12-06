@@ -408,7 +408,7 @@
         "music_ducking_db": -26.0,
         "soft_cta_tail_sec": 3.0
       },
-      "soft_cta_line": "광고 없는 1분 무료 예상키 진단은 프로필 링크에서",
+      "soft_cta_line": "광고 없는 1분 무료 성장 체크는 프로필 링크에서",
       "stories": [
         {
           "story_id": "kfk_drama_doorframe_evening",
@@ -437,7 +437,7 @@
             },
             {
               "act": 5,
-              "spoken": "우리 아이 지금 위치가 궁금하다면, 광고 없는 일 분 무료 진단을 프로필 링크에서 확인해 보세요.",
+              "spoken": "우리 아이 지금 위치가 궁금하다면, 광고 없는 일 분 무료 성장 체크를 프로필 링크에서 확인해 보세요.",
               "veo_prompt": "Vertical 9:16 24mm peaceful sunlit Korean living room with sheer white curtains gently swaying in warm morning breeze, clean open lower frame, zero text."
             }
           ]

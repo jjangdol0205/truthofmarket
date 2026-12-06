@@ -29,6 +29,10 @@ on:
         description: "Run mode (daily | slot_a | slot_b | carousel | stage2_yt_reset | token_refresh | written_promo | ab_evolve | hill_climb | dry_run)"
         required: false
         default: "daily"
+      divs:
+        description: "Optional comma-separated divisions (e.g. KFG or TOM,KFG; empty = default routing)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -127,7 +131,11 @@ jobs:
           elif [ "${{ github.event.inputs.mode }}" = "slot_a" ]; then
             TARGET_SLOT="SLOT_A"
           fi
-          echo "Resolved TARGET_SLOT=${TARGET_SLOT} TARGET_DIVS=${TARGET_DIVS} (schedule=${{ github.event.schedule }}, mode=${{ github.event.inputs.mode }})"
+          INPUT_DIVS="${{ github.event.inputs.divs }}"
+          if [ -n "$INPUT_DIVS" ]; then
+            TARGET_DIVS="$INPUT_DIVS"
+          fi
+          echo "Resolved TARGET_SLOT=${TARGET_SLOT} TARGET_DIVS=${TARGET_DIVS} (schedule=${{ github.event.schedule }}, mode=${{ github.event.inputs.mode }}, divs=${{ github.event.inputs.divs }})"
           if [ "$TARGET_DIVS" = "NONE" ]; then
             echo "HQ Directive #45/#46: Skipping retired TOM morning UI-reel slot; running 5-div YT comment backfill only."
             python -u -X utf8 cloud_automation/cloud_promo_runner.py --backfill-comments
