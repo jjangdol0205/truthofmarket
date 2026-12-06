@@ -1,6 +1,6 @@
 {
   "schema_version": "flow-vault-manifest-v1",
-  "updated_at_kst": "2026-12-07 04:06:51 KST",
+  "updated_at_kst": "2026-12-07 05:30:43 KST",
   "r2_bucket": "dreamcompany-flow-vault",
   "starting_credits": 18385,
   "remaining_credits": 0,
@@ -2713,9 +2713,9 @@
       "r2_bucket": "dreamcompany-flow-vault",
       "r2_key": "flow_vault/div_3/GBA_AB03_CURIOSITY_A.mp4",
       "r2_synced": true,
-      "used_count": 1,
+      "used_count": 2,
       "downloaded_at_kst": "2026-11-22 15:01:54 KST",
-      "last_used_kst": "2026-11-25 13:54:22 KST"
+      "last_used_kst": "2026-12-07 05:30:43 KST"
     },
     {
       "clip_id": "GBA_AB04_CURIOSITY_B",
