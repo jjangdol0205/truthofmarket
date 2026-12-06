@@ -1,10 +1,10 @@
-name: Dream Company Bluesky 3x (2x Card Winner + 1x Reply A/B) & X No-Link ($0.015) Golden-Time Publisher
+name: Dream Company Bluesky 3x (2x Card Winner + 1x Reply A/B, X Officially Frozen $0) Golden-Time Publisher
 
 on:
   schedule:
     # Off-peak prime minutes (+7/+11/+17/+41m off :00/:30) to avoid GitHub Actions global cron storm drops!
-    # Standing Directive #52 (P1-4): Amplify Bluesky Card Winner to 3x/day (Morning Card + Midday Card + Evening Reply)
-    # TOM (US East): Morning 08:37 EST (22:37 KST / 13:37 UTC) -> Bsky Card + X No-Link
+    # Standing Directive #52 (P1-4) + 2026-12-06 Channel Audit: Bluesky 3x/day/div ONLY (X officially frozen at $0!)
+    # TOM (US East): Morning 08:37 EST (22:37 KST / 13:37 UTC) -> Bsky Card
     - cron: "37 13 * * *"
     # TOM (US East): Midday 12:41 EST (02:41 KST / 17:41 UTC) -> Bsky Card #2 (Winner Amplification)
     - cron: "41 17 * * *"
@@ -16,7 +16,7 @@ on:
     - cron: "11 18 * * *"
     # KFG (US East Parents): Evening 20:37 EST (10:37 KST / 01:37 UTC) -> Bsky Reply
     - cron: "37 1 * * *"
-    # GBA (Japan JST): Morning 07:37 JST (07:37 KST / 22:37 UTC) -> Bsky Card + X No-Link
+    # GBA (Japan JST): Morning 07:37 JST (07:37 KST / 22:37 UTC) -> Bsky Card
     - cron: "37 22 * * *"
     # GBA (Japan JST): Midday 12:17 JST (12:17 KST / 03:17 UTC) -> Bsky Card #2 (Winner Amplification)
     - cron: "17 3 * * *"
@@ -29,9 +29,9 @@ on:
         required: false
         default: "ALL"
       platform:
-        description: "Platform (all | bsky | x)"
+        description: "Platform (bsky | x | all — X officially frozen $0)"
         required: false
-        default: "all"
+        default: "bsky"
       bsky_track:
         description: "Bluesky track (card | card_midday | reply | both | all)"
         required: false
@@ -105,24 +105,24 @@ jobs:
         run: |
           SCHED="${{ github.event.schedule }}"
           DIVS="TOM,KFG,GBA"
-          PLAT="all"
+          PLAT="bsky"
           TRACK="card"
           EXTRA_FLAGS=""
           case "$SCHED" in
-            "37 13 * * *") DIVS="TOM"; PLAT="all";  TRACK="card"        ;;
+            "37 13 * * *") DIVS="TOM"; PLAT="bsky"; TRACK="card"        ;;
             "41 17 * * *") DIVS="TOM"; PLAT="bsky"; TRACK="card_midday" ;;
             "37 0 * * *")  DIVS="TOM"; PLAT="bsky"; TRACK="reply"       ;;
             "7 14 * * *")  DIVS="KFG"; PLAT="bsky"; TRACK="card"        ;;
             "11 18 * * *") DIVS="KFG"; PLAT="bsky"; TRACK="card_midday" ;;
             "37 1 * * *")  DIVS="KFG"; PLAT="bsky"; TRACK="reply"       ;;
-            "37 22 * * *") DIVS="GBA"; PLAT="all";  TRACK="card"        ;;
+            "37 22 * * *") DIVS="GBA"; PLAT="bsky"; TRACK="card"        ;;
             "17 3 * * *")  DIVS="GBA"; PLAT="bsky"; TRACK="card_midday" ;;
             "37 11 * * *") DIVS="GBA"; PLAT="bsky"; TRACK="reply"       ;;
           esac
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             IN_DIV="${{ github.event.inputs.div }}"
             [ "$IN_DIV" != "ALL" ] && [ -n "$IN_DIV" ] && DIVS="$IN_DIV"
-            PLAT="${{ github.event.inputs.platform || 'all' }}"
+            PLAT="${{ github.event.inputs.platform || 'bsky' }}"
             TRACK="${{ github.event.inputs.bsky_track || 'card' }}"
             if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
               EXTRA_FLAGS="--dry-run"

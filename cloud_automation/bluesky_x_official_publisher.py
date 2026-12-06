@@ -83,6 +83,19 @@ BLUESKY_PDS_BASE = "https://bsky.social"
 BLUESKY_CREATE_SESSION_URL = f"{BLUESKY_PDS_BASE}/xrpc/com.atproto.server.createSession"
 BLUESKY_UPLOAD_BLOB_URL = f"{BLUESKY_PDS_BASE}/xrpc/com.atproto.repo.uploadBlob"
 BLUESKY_CREATE_RECORD_URL = f"{BLUESKY_PDS_BASE}/xrpc/com.atproto.repo.createRecord"
+BLUESKY_UPDATE_HANDLE_URL = f"{BLUESKY_PDS_BASE}/xrpc/com.atproto.identity.updateHandle"
+
+# Immutable ATProto DIDs & official custom-domain handles (DNS `_atproto.*` TXT verified 2026-12-06)
+BLUESKY_IMMUTABLE_DIDS: Dict[str, str] = {
+    "TOM": "did:plc:qzzvybbcdhui4dvtafrb4ibe",
+    "KFG": "did:plc:myf3zgmkoe4yxdzwi6sathb5",
+    "GBA": "did:plc:hzcmv5sidoxqd6tyicfx5tzr",
+}
+BLUESKY_CUSTOM_DOMAIN_HANDLES: Dict[str, str] = {
+    "TOM": "truthofmarket.com",
+    "KFG": "kisfitglobal.com",
+    "GBA": "getbreakai.com",
+}
 
 X_API_V2_TWEETS_URL = "https://api.x.com/2/tweets"
 X_OAUTH2_TOKEN_URL = "https://api.x.com/2/oauth2/token"
@@ -846,6 +859,130 @@ def build_social_post_spec(
 # ==============================================================================
 # Official Publishers (Bluesky uploadBlob Card/Reply A/B + X $0.015 No-Link)
 # ==============================================================================
+def _bsky_create_session_with_did_fallback(
+    div_u: str,
+    handle: str,
+    app_pw: str,
+) -> Tuple[Dict[str, Any], str]:
+    """
+    Authenticates with Bluesky `createSession` using an automatic immutable-DID safety net:
+      - Tries configured `BLUESKY_HANDLE_<DIV>` first (when present), then immediately falls back
+        to `BLUESKY_IMMUTABLE_DIDS[div_u]` on HTTP 401/400 so custom-domain handle migration NEVER
+        breaks GitHub Actions when legacy `*.bsky.social` secrets have not been rotated yet!
+      - If `handle` is empty, authenticates directly via `BLUESKY_IMMUTABLE_DIDS[div_u]`.
+    """
+    immutable_did = BLUESKY_IMMUTABLE_DIDS.get(div_u, "").strip()
+    custom_dom = BLUESKY_CUSTOM_DOMAIN_HANDLES.get(div_u, "").strip()
+    candidates: List[str] = []
+    for cand in (handle.strip(), immutable_did, custom_dom):
+        if cand and cand not in candidates:
+            candidates.append(cand)
+    if not candidates:
+        raise ValueError(f"No Bluesky login identifier available for {div_u}")
+
+    last_http_err: Optional[urllib.error.HTTPError] = None
+    for idx, ident in enumerate(candidates):
+        req_s = urllib.request.Request(
+            BLUESKY_CREATE_SESSION_URL,
+            data=json.dumps({"identifier": ident, "password": app_pw}).encode("utf-8"),
+            headers={"Content-Type": "application/json", "User-Agent": "DreamCompany-BskyOfficial/2.0"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req_s, timeout=20) as rs:
+                sess = json.loads(rs.read().decode("utf-8", errors="replace"))
+            return sess, ident
+        except urllib.error.HTTPError as e:
+            last_http_err = e
+            # Retry seamlessly with immutable DID when legacy handle returns 401/400!
+            if int(e.code) in (400, 401) and idx < len(candidates) - 1:
+                print(
+                    f"[BSKY_DID_FALLBACK] div={div_u} identifier={ident!r} returned HTTP {e.code}; "
+                    f"retrying with {candidates[idx + 1]!r}",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                continue
+            raise
+    if last_http_err is not None:
+        raise last_http_err
+    raise RuntimeError(f"Bluesky createSession exhausted candidates for {div_u}")
+
+
+def _bsky_ensure_custom_domain_handle(
+    div_u: str,
+    jwt: str,
+    current_handle: str,
+) -> Dict[str, Any]:
+    """
+    Idempotent 1-time auto-migration to the official custom-domain Bluesky handle
+    (`truthofmarket.com`, `kisfitglobal.com`, `getbreakai.com`) backed by Cloudflare `_atproto` TXT.
+    Non-fatal on failure: logs a warning and lets posting proceed uninterrupted!
+    """
+    target_handle = BLUESKY_CUSTOM_DOMAIN_HANDLES.get(div_u, "").strip()
+    cur_clean = str(current_handle or "").strip()
+    if not target_handle:
+        return {"attempted": False, "updated": False, "status": "no_custom_handle_configured", "handle": cur_clean}
+    if cur_clean.lower() == target_handle.lower():
+        return {"attempted": False, "updated": False, "status": "already_custom_domain", "handle": target_handle}
+
+    req_u = urllib.request.Request(
+        BLUESKY_UPDATE_HANDLE_URL,
+        data=json.dumps({"handle": target_handle}).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {jwt}",
+            "Content-Type": "application/json",
+            "User-Agent": "DreamCompany-BskyOfficial/2.0",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req_u, timeout=20) as ru:
+            _ = ru.read()
+        print(
+            f"[BSKY_CUSTOM_HANDLE_UPDATED] div={div_u} {cur_clean!r} -> {target_handle!r}",
+            flush=True,
+        )
+        return {
+            "attempted": True,
+            "updated": True,
+            "status": "updated_to_custom_domain",
+            "from_handle": cur_clean,
+            "to_handle": target_handle,
+            "handle": target_handle,
+        }
+    except urllib.error.HTTPError as e:
+        err_body = ""
+        try:
+            err_body = e.read().decode("utf-8", errors="replace")[:160]
+        except Exception:
+            pass
+        print(
+            f"[BSKY_CUSTOM_HANDLE_WARN] div={div_u} non-fatal updateHandle HTTP {e.code} ({err_body}); continuing publish.",
+            file=sys.stderr,
+            flush=True,
+        )
+        return {
+            "attempted": True,
+            "updated": False,
+            "status": f"nonfatal_http_{int(e.code)}",
+            "detail": err_body,
+            "handle": cur_clean,
+        }
+    except Exception as exc:
+        print(
+            f"[BSKY_CUSTOM_HANDLE_WARN] div={div_u} non-fatal updateHandle err={type(exc).__name__}; continuing publish.",
+            file=sys.stderr,
+            flush=True,
+        )
+        return {
+            "attempted": True,
+            "updated": False,
+            "status": f"nonfatal_err:{type(exc).__name__}",
+            "handle": cur_clean,
+        }
+
+
 def _bsky_upload_blob(jwt: str, png_path: Path) -> Optional[Dict[str, Any]]:
     raw = png_path.read_bytes()
     if len(raw) >= BLUESKY_MAX_BLOB_BYTES:
@@ -921,23 +1058,22 @@ def publish_bluesky_post(
 
     handle = os.getenv(f"BLUESKY_HANDLE_{div_u}", "").strip()
     app_pw = os.getenv(f"BLUESKY_APP_PASSWORD_{div_u}", "").strip()
-    if not handle or not app_pw:
+    immutable_did = BLUESKY_IMMUTABLE_DIDS.get(div_u, "").strip()
+    if not app_pw or (not handle and not immutable_did):
         return {"ok": True, "skipped": "awaiting_official_bluesky_secrets", "division": div_u, "platform": "bsky", "bsky_track": track_l}
 
     try:
-        # 1. createSession
-        req_s = urllib.request.Request(
-            BLUESKY_CREATE_SESSION_URL,
-            data=json.dumps({"identifier": handle, "password": app_pw}).encode("utf-8"),
-            headers={"Content-Type": "application/json", "User-Agent": "DreamCompany-BskyOfficial/2.0"},
-            method="POST",
-        )
-        with urllib.request.urlopen(req_s, timeout=20) as rs:
-            sess = json.loads(rs.read().decode("utf-8", errors="replace"))
+        # 1. createSession (with automatic immutable DID fallback on HTTP 401/400!)
+        sess, login_identifier = _bsky_create_session_with_did_fallback(div_u, handle, app_pw)
         did = str(sess.get("did") or "")
         jwt = str(sess.get("accessJwt") or "")
+        sess_handle = str(sess.get("handle") or handle)
         if not did or not jwt:
             return {"ok": False, "error": "bsky_session_missing_did_or_jwt", "division": div_u, "platform": "bsky", "bsky_track": track_l}
+
+        # 1b. Idempotent 1-time custom-domain handle migration (non-fatal if DNS still propagating)
+        handle_sync = _bsky_ensure_custom_domain_handle(div_u, jwt, sess_handle)
+        active_handle = str(handle_sync.get("handle") or sess_handle)
 
         # 2. uploadBlob (1200x675 high-contrast PNG < 900KB)
         blob = _bsky_upload_blob(jwt, Path(spec["card_png_path"]))
@@ -1019,6 +1155,7 @@ def publish_bluesky_post(
             "division": div_u,
             "platform": "bsky",
             "bsky_track": track_l,
+            "active_handle": active_handle,
             "go_slug": spec["go_slug"],
             "single_hashtag": spec["single_hashtag"],
             "date": date_str,
@@ -1037,6 +1174,9 @@ def publish_bluesky_post(
             "division": div_u,
             "platform": "bsky",
             "bsky_track": track_l,
+            "login_identifier": login_identifier,
+            "active_handle": active_handle,
+            "handle_sync": handle_sync,
             "go_slug": spec["go_slug"],
             "uri": uri,
             "reply_uri": reply_uri,

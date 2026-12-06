@@ -250,3 +250,87 @@ def test_section_c4_tom_compact_zero_gumroad_and_kfg_first_2s_hook_cta() -> None
 
     ok_gum, errs_gum = phg.check_promo_hard_gate("TOM", "Buy $19 PDF on https://beable6.gumroad.com/l/test", surface="youtube_desc")
     assert not ok_gum and any("gumroad_legacy_pg" in e for e in errs_gum)
+
+
+def test_20261206_channel_audit_bluesky_did_custom_handle_x_and_tg_freeze(monkeypatch) -> None:
+    import io
+    import urllib.error
+    import yaml
+    import bluesky_x_official_publisher as bsx
+
+    # 1. Exact immutable DID & custom domain maps
+    assert bsx.BLUESKY_IMMUTABLE_DIDS == {
+        "TOM": "did:plc:qzzvybbcdhui4dvtafrb4ibe",
+        "KFG": "did:plc:myf3zgmkoe4yxdzwi6sathb5",
+        "GBA": "did:plc:hzcmv5sidoxqd6tyicfx5tzr",
+    }
+    assert bsx.BLUESKY_CUSTOM_DOMAIN_HANDLES == {
+        "TOM": "truthofmarket.com",
+        "KFG": "kisfitglobal.com",
+        "GBA": "getbreakai.com",
+    }
+
+    # 2. createSession 401 on stale legacy handle -> seamless automatic DID fallback!
+    calls: list[tuple[str, dict]] = []
+
+    class _FakeResp:
+        def __init__(self, payload: dict):
+            self._raw = json.dumps(payload).encode("utf-8")
+        def read(self) -> bytes:
+            return self._raw
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+
+    def fake_urlopen_fallback(req, timeout=20):
+        body = json.loads(req.data.decode("utf-8"))
+        calls.append((req.full_url, body))
+        if req.full_url == bsx.BLUESKY_CREATE_SESSION_URL and body["identifier"] == "truthofmarket.bsky.social":
+            raise urllib.error.HTTPError(req.full_url, 401, "Unauthorized", {}, io.BytesIO(b'{"error":"AuthenticationRequired"}'))
+        if req.full_url == bsx.BLUESKY_CREATE_SESSION_URL and body["identifier"] == "did:plc:qzzvybbcdhui4dvtafrb4ibe":
+            return _FakeResp({"did": "did:plc:qzzvybbcdhui4dvtafrb4ibe", "handle": "truthofmarket.bsky.social", "accessJwt": "jwt_ok"})
+        if req.full_url == bsx.BLUESKY_UPDATE_HANDLE_URL:
+            return _FakeResp({})
+        raise AssertionError(f"Unexpected call: {req.full_url} {body}")
+
+    monkeypatch.setattr(bsx.urllib.request, "urlopen", fake_urlopen_fallback)
+    sess, used_id = bsx._bsky_create_session_with_did_fallback("TOM", "truthofmarket.bsky.social", "pw123")
+    assert used_id == "did:plc:qzzvybbcdhui4dvtafrb4ibe"
+    assert sess["accessJwt"] == "jwt_ok"
+
+    # 3a. updateHandle migrates legacy handle -> custom domain
+    upd = bsx._bsky_ensure_custom_domain_handle("TOM", "jwt_ok", "truthofmarket.bsky.social")
+    assert upd["attempted"] is True and upd["updated"] is True and upd["handle"] == "truthofmarket.com"
+    assert any(u == bsx.BLUESKY_UPDATE_HANDLE_URL and b == {"handle": "truthofmarket.com"} for u, b in calls)
+
+    # 3b. Idempotent: already custom domain -> 0 API calls
+    before_n = len(calls)
+    noop = bsx._bsky_ensure_custom_domain_handle("TOM", "jwt_ok", "truthofmarket.com")
+    assert noop["attempted"] is False and noop["status"] == "already_custom_domain"
+    assert len(calls) == before_n
+
+    # 3c. Non-fatal on HTTP 400 (DNS propagation lag) -> does NOT raise!
+    def fake_urlopen_400(req, timeout=20):
+        raise urllib.error.HTTPError(req.full_url, 400, "Bad Request", {}, io.BytesIO(b'{"error":"InvalidHandle"}'))
+
+    monkeypatch.setattr(bsx.urllib.request, "urlopen", fake_urlopen_400)
+    nf = bsx._bsky_ensure_custom_domain_handle("GBA", "jwt_ok", "getbreakai.bsky.social")
+    assert nf["attempted"] is True and nf["updated"] is False and nf["status"] == "nonfatal_http_400"
+
+    # 4. X freeze in social-bsky-x-golden.yml (ALL 9 cron branches strictly PLAT="bsky")
+    wf_dir = CLOUD_DIR.parent / ".github" / "workflows"
+    golden_txt = (wf_dir / "social-bsky-x-golden.yml").read_text(encoding="utf-8")
+    assert isinstance(yaml.safe_load(golden_txt), dict)
+    assert 'PLAT="all"' not in golden_txt
+    assert golden_txt.count('PLAT="bsky"') >= 10  # default + all 9 cron cases
+
+    # 5. TOM Telegram channel (@truthofmarketss) freeze in daily_market_sync.yml
+    sync_txt = (wf_dir / "daily_market_sync.yml").read_text(encoding="utf-8")
+    sync_parsed = yaml.safe_load(sync_txt)
+    assert isinstance(sync_parsed, dict)
+    steps = sync_parsed["jobs"]["sync-market-data"]["steps"]
+    tg_step = next(s for s in steps if "Broadcast English Daily Briefing" in str(s.get("name", "")))
+    assert tg_step.get("if") == "${{ vars.TOM_TG_CHANNEL_ENABLED == 'true' }}"
+    assert tg_step.get("continue-on-error") is True
+
