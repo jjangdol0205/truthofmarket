@@ -1029,6 +1029,7 @@ def compose_zero_ai_short(
     slot_b_broll_sec: float = 2.0,
     slot_b_zoom_factor: float = 1.04,
     out_ig_mp4: Optional[Path] = None,
+    kfk_tail_real_ui_mp4: Optional[Path] = None,
 ) -> Tuple[Path, float, str]:
     """
     Standing Directive #65 (P0-1 / P0-2 / P0-3) Ultra-Minimalist Dual-Platform Short/Reel Composer:
@@ -1153,11 +1154,25 @@ def compose_zero_ai_short(
                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=120,
                     )
                 else:
-                    # Both `focus_body` and `real_ui` (and hook fallback) render cleanly from topic-matched `real_ui_mp4`
-                    off = (0.0 if p_kind != "real_ui" else max(0.0, min(2.0, ui_dur - min(p_dur, ui_dur))))
+                    # Standing Directive #69 (Task 3):
+                    # - `focus_body` (and hook fallback) renders `#65` P0-3 topic-matched single-metric `real_ui_mp4`.
+                    # - `real_ui` (final 3.5s tail) renders actual live `kidsfit.co.kr` expected-height UI
+                    #   (`kfk_tail_real_ui_mp4`) when available, falling back safely to `real_ui_mp4`!
+                    use_kfk_live_tail = (
+                        p_kind == "real_ui"
+                        and kfk_tail_real_ui_mp4 is not None
+                        and Path(kfk_tail_real_ui_mp4).exists()
+                        and Path(kfk_tail_real_ui_mp4).stat().st_size >= 4_000
+                    )
+                    src_kfk_mp4 = Path(kfk_tail_real_ui_mp4) if use_kfk_live_tail else real_ui_mp4
+                    off = (
+                        0.0
+                        if (use_kfk_live_tail or p_kind != "real_ui")
+                        else max(0.0, min(2.0, ui_dur - min(p_dur, ui_dur)))
+                    )
                     zf_kfk = "scale=1112:1976,crop=1080:1920" if p_kind == "focus_body" else "scale=1080:1920"
                     subprocess.run(
-                        [ffmpeg, "-y", "-threads", "2", "-stream_loop", "-1", "-ss", f"{off:.2f}", "-i", str(real_ui_mp4),
+                        [ffmpeg, "-y", "-threads", "2", "-stream_loop", "-1", "-ss", f"{off:.2f}", "-i", str(src_kfk_mp4),
                          "-t", f"{p_dur:.2f}", "-vf", f"{zf_kfk},fps=30,format=yuv420p",
                          "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "22", str(sp_out)],
                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=90,

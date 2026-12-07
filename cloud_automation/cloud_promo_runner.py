@@ -132,6 +132,7 @@ except Exception:  # fail-open if module absent
 from real_ui_mobile_recorder import (  # noqa: E402
     RealUIAutoGateError,
     record_html_motion_chart_clip,
+    record_kfk_expected_height_result_ui_clip,
     record_mobile_real_ui_clip,
     select_real_ui_rotation_target,
 )
@@ -2983,7 +2984,9 @@ def fetch_live_smh_fg_snapshot(force_refresh: bool = False) -> Optional[Dict[str
     rsi_raw = ""
     qqq_gap = ""
     for f in factors:
-        k = str(f.get("key") or "")
+        if not isinstance(f, dict):
+            continue
+        k = str(f.get("key") or f.get("id") or "")
         rd = str(f.get("raw_display") or "")
         m = re.search(r"([+-]?\d+(?:\.\d+)?%)", rd)
         if k == "drawdown_52w" and m:
@@ -2997,29 +3000,85 @@ def fetch_live_smh_fg_snapshot(force_refresh: bool = False) -> Optional[Dict[str
         elif k == "qqq_leadership" and m:
             qqq_gap = m.group(1)
 
-    prices = raw.get("prices") or {}
-    comps = raw.get("comparisons") or {}
+    if not dd_pct and raw.get("smh_dd_pct") is not None:
+        raw_dd = raw.get("smh_dd_pct")
+        try:
+            dd_pct = f"{float(raw_dd):.1f}%"
+        except (TypeError, ValueError):
+            dd_s_clean = str(raw_dd).strip()
+            if dd_s_clean:
+                dd_pct = dd_s_clean if dd_s_clean.endswith("%") else f"{dd_s_clean}%"
+    if not vol_raw and raw.get("vol_ann_pct") is not None:
+        try:
+            vol_raw = f"{float(raw['vol_ann_pct']):.1f}%"
+        except (TypeError, ValueError):
+            vol_raw = str(raw.get("vol_ann_pct") or "")
+    if not rsi_raw and raw.get("smh_rsi") is not None:
+        try:
+            rsi_raw = f"{float(raw['smh_rsi']):.1f}"
+        except (TypeError, ValueError):
+            rsi_raw = str(raw.get("smh_rsi") or "")
+
+    prices = raw.get("prices") if isinstance(raw.get("prices"), dict) else {}
+    raw_comps = raw.get("comparisons")
+    comp_map: Dict[str, Any] = {}
+    if isinstance(raw_comps, dict):
+        comp_map = dict(raw_comps)
+    elif isinstance(raw_comps, list):
+        _comp_key_alias = {
+            "prev_close": "prev_1d",
+            "prev_1d": "prev_1d",
+            "one_week": "prev_1w",
+            "week_ago": "prev_1w",
+            "prev_1w": "prev_1w",
+            "one_month": "prev_1m",
+            "month_ago": "prev_1m",
+            "prev_1m": "prev_1m",
+            "one_year": "prev_1y",
+            "year_ago": "prev_1y",
+        }
+        for item in raw_comps:
+            if not isinstance(item, dict):
+                continue
+            ck = _comp_key_alias.get(str(item.get("key") or "").strip().lower())
+            if not ck:
+                continue
+            val = item.get("score") if item.get("score") is not None else item.get("value")
+            comp_map[ck] = val
+
+    prev_1d = comp_map.get("prev_1d", comp_map.get("prev_close"))
+    prev_1w = comp_map.get("prev_1w", comp_map.get("one_week", comp_map.get("week_ago")))
+    prev_1m = comp_map.get("prev_1m", comp_map.get("one_month", comp_map.get("month_ago")))
+
+    sc_f = float(raw["score"])
+    dd_final = dd_pct or "-35%"
+    smh_px = prices.get("SMH")
+    xlv_px = prices.get("XLV")
     parsed = {
         "as_of_date": str(raw.get("as_of_date") or ""),
-        "score": float(raw["score"]),
-        "score_str": f"{float(raw['score']):.1f}".rstrip("0").rstrip("."),
+        "score": sc_f,
+        "smh_fg_score": sc_f,
+        "score_str": f"{sc_f:.1f}".rstrip("0").rstrip("."),
         "zone_key": str(raw.get("zone_key") or "neutral"),
         "label_en": str(raw.get("label_en") or "Neutral"),
         "label_ja": str(raw.get("label_ja") or "中立"),
-        "drawdown_52w_pct": dd_pct or "-35%",
+        "drawdown_52w_pct": dd_final,
+        "smh_fg_dd52w": dd_final,
         "rot_20d_pct": rot_pct,
         "qqq_20d_pct": qqq_gap,
         "vol_display": vol_raw,
         "rsi_display": rsi_raw,
+        "smh_price": smh_px,
+        "xlv_price": xlv_px,
         "prices": {
-            "SMH": prices.get("SMH"),
-            "XLV": prices.get("XLV"),
+            "SMH": smh_px,
+            "XLV": xlv_px,
             "QQQ": prices.get("QQQ"),
             "VIX": prices.get("VIX"),
         },
-        "prev_1d": comps.get("prev_1d"),
-        "prev_1w": comps.get("prev_1w"),
-        "prev_1m": comps.get("prev_1m"),
+        "prev_1d": prev_1d,
+        "prev_1w": prev_1w,
+        "prev_1m": prev_1m,
     }
     _SMH_FG_CACHE = parsed
     return parsed
@@ -3866,7 +3925,7 @@ def main() -> int:
         smh_fg_meta: Optional[Dict[str, Any]] = fetch_live_smh_fg_snapshot() if div in ("TOM", "GBA") else None
         tom_brief_pkg: Optional[Dict[str, Any]] = None
         if div == "TOM":
-            tom_brief_pkg = build_tom_daily_smh_fg_briefing_package(None, slot_id=slot_id, rot_q_seed=rot_q_seed)
+            tom_brief_pkg = build_tom_daily_smh_fg_briefing_package(smh_fg_meta, slot_id=slot_id, rot_q_seed=rot_q_seed)
             # Keep the duplicate-gate-verified winner title unless the story package is also unique within 21d
             ok_pkg_dup, _, _ = check_21d_duplicate_cooldown_gate(
                 "TOM", tid, tom_brief_pkg["yt_title"], tom_brief_pkg["spoken_script"],
@@ -4221,6 +4280,30 @@ def main() -> int:
                         episode_title=title,
                         episode_body=slide_body,
                     )
+                    # Standing Directive #69 (Task 3): Record live mobile `kidsfit.co.kr` 1-min free
+                    # expected-height calculation/result screen for ALL KFK Shorts/Reels (SLOT_A & SLOT_B)
+                    # so the final 3.5s (`real_ui` tail) bridges directly to the actual site UX while
+                    # mid-video `focus_body` stays on `#65` P0-3 topic-matched single-metric focus!
+                    kfk_tail_ui_mp4: Optional[Path] = None
+                    if div == "KFK":
+                        cand_tail_mp4 = WORK_DIR / f"{div}_{today_str}_{slot_id}.kfk_live_tail.mp4"
+                        try:
+                            kfk_tail_ui_mp4, kfk_tail_meta = record_kfk_expected_height_result_ui_clip(
+                                cand_tail_mp4,
+                                duration_sec=4.0,
+                            )
+                            ui_gate_info["kfk_tail_real_ui"] = {
+                                "ok": True,
+                                "target_id": kfk_tail_meta.get("target_id"),
+                                "reached_result_screen": bool(kfk_tail_meta.get("reached_result_screen")),
+                            }
+                        except Exception as tail_err:
+                            kfk_tail_ui_mp4 = None
+                            ui_gate_info["kfk_tail_real_ui"] = {
+                                "ok": False,
+                                "fallback": "topic_focus_mp4",
+                                "error": f"{type(tail_err).__name__}:{str(tail_err)[:120]}",
+                            }
                     broll_intro_p = (
                         Path(flow_elig["clip_path"])
                         if (ab_track == "slot_b_flow_broll" and flow_elig.get("eligible") and flow_elig.get("clip_path"))
@@ -4243,9 +4326,12 @@ def main() -> int:
                         ),
                         slot_b_zoom_factor=float(flow_elig.get("zoom_factor") or 1.04),
                         out_ig_mp4=ig_out_mp4,
+                        kfk_tail_real_ui_mp4=kfk_tail_ui_mp4,
                     )
                     ig_rendered_mp4 = ig_out_mp4 if ig_out_mp4.exists() else None
                     ui_mp4.unlink(missing_ok=True)
+                    if kfk_tail_ui_mp4 is not None:
+                        kfk_tail_ui_mp4.unlink(missing_ok=True)
                 except RealUIAutoGateError as gate_err:
                     print(f"[REAL-UI AUTO-GATE ABORT] {div}: {gate_err}", flush=True)
                     alerts.append(f"REAL_UI_GATE_BLOCKED {div}: {gate_err}")

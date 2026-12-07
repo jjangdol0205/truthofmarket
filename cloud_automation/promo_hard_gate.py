@@ -2259,7 +2259,7 @@ def select_youtube_go_bridge(
             "TOM": "Free 2-Page 2000-2025 Retirement Crash Sample PDF (17mo vs 53mo Study, No Login)",
             "KFG": "Free 2-Page US CDC Growth Velocity & Pediatric Checklist Sample PDF (Zero Supplements)",
             "GBA": "無料2ページ・新NISA 25年暴落回復サンプルPDF（登録不要・教育データ）",
-            "KFK": "결제 전 2p 무료 샘플 PDF (연령별 연간 성장속도 기준표 + 소아과 진료실 질문 3선)",
+            "KFK": "1분 무료 질병관리청 예상키 확인 + 결제 전 2p 무료 샘플 PDF (성장속도 기준표·소아과 질문 3선)",
         }
         return {
             "route_kind": "yt_sample",

@@ -500,8 +500,14 @@ def extract_topic_focus_metric(
         sc = float(smh_fg_meta["score"])
         as_of = str(smh_fg_meta.get("as_of_date") or smh_fg_meta.get("as_of") or "").strip()
         prices = smh_fg_meta.get("prices") if isinstance(smh_fg_meta.get("prices"), dict) else {}
-        smh_px = smh_fg_meta.get("smh_price") or prices.get("SMH")
-        px_str = f"SMH ${float(smh_px):.2f}" if smh_px is not None else "SMH × XLV"
+        smh_px = smh_fg_meta.get("smh_price") if smh_fg_meta.get("smh_price") is not None else prices.get("SMH")
+        xlv_px = smh_fg_meta.get("xlv_price") if smh_fg_meta.get("xlv_price") is not None else prices.get("XLV")
+        px_parts: List[str] = []
+        if smh_px is not None:
+            px_parts.append(f"SMH ${float(smh_px):.2f}")
+        if xlv_px is not None:
+            px_parts.append(f"XLV ${float(xlv_px):.2f}")
+        px_str = " · ".join(px_parts) if px_parts else "SMH × XLV"
         if div_u == "GBA":
             lbl = str(smh_fg_meta.get("label_ja") or "市場温度")
             sub = f"最新データ基準日: {as_of} · {lbl}" if as_of else f"{lbl} · {px_str}"
@@ -757,10 +763,17 @@ def render_minimal_single_metric_focus_mp4(
         draw.text(((w - (sbb[2] - sbb[0])) // 2, y_cur - sbb[1]), sub_txt, font=f_sub, fill=ink_rgb)
         y_cur += (sbb[3] - sbb[1]) + 36
 
-    # Quiet single context line underneath
+    # Quiet single context line underneath (auto-fit width cleanly when SMH + XLV prices are both shown)
     ctx_txt = str(focus.get("context_line") or "").strip()
     if ctx_txt:
-        f_ctx = _pick_minimal_font(lang, 32)
+        c_sz = 32
+        f_ctx = _pick_minimal_font(lang, c_sz)
+        while c_sz > 22:
+            f_ctx = _pick_minimal_font(lang, c_sz)
+            cbb = draw.textbbox((0, 0), ctx_txt, font=f_ctx)
+            if (cbb[2] - cbb[0]) <= w - 96:
+                break
+            c_sz -= 2
         cbb = draw.textbbox((0, 0), ctx_txt, font=f_ctx)
         draw.text(((w - (cbb[2] - cbb[0])) // 2, y_cur - cbb[1]), ctx_txt, font=f_ctx, fill=muted_rgb)
 
@@ -1129,6 +1142,108 @@ def record_mobile_real_ui_clip(
         ginfo["failed_rotation_target_id"] = target.get("target_id")
         ginfo["failed_rotation_error"] = f"{type(rot_err).__name__}:{str(rot_err)[:140]}"
         return mp4_p, ginfo
+
+
+def record_kfk_expected_height_result_ui_clip(
+    out_mp4: Path,
+    duration_sec: float = 4.0,
+) -> Tuple[Path, Dict[str, Any]]:
+    """
+    Standing Directive #69 (Task 3): Records the actual live `kidsfit.co.kr` mobile (390x844 @2x)
+    1-minute free KDCA expected-height calculation/result screen (`?internal_check=1&nocache=<ts>`,
+    zero D1 pollution, `<main> > 200` Fail-Closed gate) for the final 3.5s `real_ui` tail of ALL
+    KFK Shorts/Reels (`SLOT_A` & `SLOT_B`).
+    """
+    from playwright.sync_api import sync_playwright
+
+    url = _with_internal_check_and_nocache("https://kidsfit.co.kr/")
+    target_dur = max(3.5, float(duration_sec or 4.0))
+    reached_result = False
+
+    with tempfile.TemporaryDirectory(prefix="dc_kfk_tail_ui_") as tmp:
+        tmp_dir = Path(tmp)
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            t_ctx0 = time.monotonic()
+            ctx = browser.new_context(
+                viewport={"width": 390, "height": 844},
+                device_scale_factor=2,
+                record_video_dir=str(tmp_dir),
+                record_video_size={"width": 390, "height": 844},
+                locale="ko-KR",
+                extra_http_headers={"X-Internal-Test": "1", "Cache-Control": "no-cache", "Pragma": "no-cache"},
+            )
+            _attach_zero_pollution_guards(ctx)
+            page = ctx.new_page()
+            page.goto(url, wait_until="domcontentloaded", timeout=25000)
+            try:
+                page.wait_for_selector("main", timeout=12000)
+            except Exception:
+                pass
+            page.wait_for_timeout(1100)
+            gate_info = _assert_real_ui_auto_gate(page, "KFK", url)
+
+            # Drive the 1-minute free KDCA 5-step expected-height calculator cleanly to the live result card
+            try:
+                for start_sel in ("#btn-start-atelier-hero", "#btn-start-atelier-stepup"):
+                    sbtn = page.locator(start_sel).first
+                    if sbtn.count() > 0 and sbtn.is_visible(timeout=1500):
+                        sbtn.click(timeout=2500)
+                        page.wait_for_timeout(220)
+                        break
+
+                h_inp = page.locator("#child-height").first
+                if h_inp.count() > 0 and h_inp.is_visible(timeout=2000):
+                    h_inp.fill("138.8", timeout=2500)
+                w_inp = page.locator("#child-weight").first
+                if w_inp.count() > 0 and w_inp.is_visible(timeout=1500):
+                    w_inp.fill("34.5", timeout=2500)
+
+                for step_btn in ("#btn-step1-next", "#btn-step2-next", "#btn-step3-next", "#btn-step4-next", "#btn-submit-quiz"):
+                    loc = page.locator(step_btn).first
+                    if loc.count() > 0 and loc.is_visible(timeout=2000):
+                        loc.scroll_into_view_if_needed(timeout=1500)
+                        loc.click(timeout=2500)
+                        page.wait_for_timeout(200)
+
+                res_card = page.locator("#kfk-free-summary-card, #kfk-results-atelier-screen").first
+                if res_card.count() > 0 and res_card.is_visible(timeout=3500):
+                    res_card.scroll_into_view_if_needed(timeout=1500)
+                    page.wait_for_timeout(350)
+                    reached_result = True
+            except Exception:
+                reached_result = False
+
+            # Trim away initial loading + form-entry clicks so the 3.5s tail opens directly on the live result screen!
+            t_ready = max(0.0, time.monotonic() - t_ctx0 - 0.08)
+            base_y = int(page.evaluate("window.scrollY || 0") or 0)
+            page.wait_for_timeout(1200)
+            page.evaluate(f"window.scrollTo({{top: {base_y + 160}, behavior: 'smooth'}});")
+            page.wait_for_timeout(1500)
+            page.evaluate(f"window.scrollTo({{top: {base_y + 300}, behavior: 'smooth'}});")
+            page.wait_for_timeout(1700)
+
+            video = page.video
+            ctx.close()
+            browser.close()
+            webm_path = Path(video.path())
+            _transcode_webm_to_mp4(
+                webm_path,
+                out_mp4,
+                width=1080,
+                height=1920,
+                fps=30,
+                max_sec=target_dur,
+                trim_start_sec=t_ready,
+            )
+
+    gate_info["target_id"] = "kfk_live_expected_height_result_tail"
+    gate_info["target_url"] = "https://kidsfit.co.kr/"
+    gate_info["recorded_url"] = url
+    gate_info["target_mode"] = "web"
+    gate_info["reached_result_screen"] = reached_result
+    gate_info["zero_pollution"] = True
+    return out_mp4, gate_info
 
 
 def record_html_motion_chart_clip(

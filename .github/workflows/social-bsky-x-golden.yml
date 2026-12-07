@@ -33,7 +33,7 @@ on:
         required: false
         default: "bsky"
       bsky_track:
-        description: "Bluesky track (card | card_midday | reply | both | all)"
+        description: "Bluesky track (card | card_midday | reply | reply_midday | both | all)"
         required: false
         default: "card"
       dry_run:
@@ -109,12 +109,12 @@ jobs:
           TRACK="card"
           EXTRA_FLAGS=""
           case "$SCHED" in
-            "37 13 * * *") DIVS="TOM"; PLAT="bsky"; TRACK="card"        ;;
-            "41 17 * * *") DIVS="TOM"; PLAT="bsky"; TRACK="card_midday" ;;
-            "37 0 * * *")  DIVS="TOM"; PLAT="bsky"; TRACK="reply"       ;;
-            "7 14 * * *")  DIVS="KFG"; PLAT="bsky"; TRACK="card"        ;;
-            "11 18 * * *") DIVS="KFG"; PLAT="bsky"; TRACK="card_midday" ;;
-            "37 1 * * *")  DIVS="KFG"; PLAT="bsky"; TRACK="reply"       ;;
+            "37 13 * * *") DIVS="TOM"; PLAT="bsky"; TRACK="card"         ;;
+            "41 17 * * *") DIVS="TOM"; PLAT="bsky"; TRACK="reply_midday" ;;
+            "37 0 * * *")  DIVS="TOM"; PLAT="bsky"; TRACK="reply"        ;;
+            "7 14 * * *")  DIVS="KFG"; PLAT="bsky"; TRACK="card"         ;;
+            "11 18 * * *") DIVS="KFG"; PLAT="bsky"; TRACK="reply_midday" ;;
+            "37 1 * * *")  DIVS="KFG"; PLAT="bsky"; TRACK="reply"        ;;
             "37 22 * * *") DIVS="GBA"; PLAT="bsky"; TRACK="card"        ;;
             "17 3 * * *")  DIVS="GBA"; PLAT="bsky"; TRACK="card_midday" ;;
             "37 11 * * *") DIVS="GBA"; PLAT="bsky"; TRACK="reply"       ;;

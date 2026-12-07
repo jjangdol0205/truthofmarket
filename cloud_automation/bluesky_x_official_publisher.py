@@ -667,8 +667,8 @@ def build_social_post_spec(
     track_l = str(bsky_track or "card").lower().strip()
     if plat_l not in ("bsky", "x"):
         raise ValueError(f"Unsupported platform '{platform}' (allowed: bsky, x)")
-    if plat_l == "bsky" and track_l not in ("card", "card_midday", "reply"):
-        raise ValueError(f"Unsupported bsky_track '{bsky_track}' (allowed: card, card_midday, reply)")
+    if plat_l == "bsky" and track_l not in ("card", "card_midday", "reply", "reply_midday"):
+        raise ValueError(f"Unsupported bsky_track '{bsky_track}' (allowed: card, card_midday, reply, reply_midday)")
     if div_u not in ALLOWED_GLOBAL_SOCIAL_DIVS:
         raise ValueError(
             f"Division '{div_u}' excluded from Bluesky/X per 2026-11-29 Intent SSOT (allowed: {ALLOWED_GLOBAL_SOCIAL_DIVS})"
@@ -680,7 +680,10 @@ def build_social_post_spec(
     lang = wcfg["lang"]
 
     is_card_track = (plat_l == "bsky" and track_l in ("card", "card_midday"))
-    seed_offset = 2 if (plat_l == "bsky" and track_l == "card_midday") else (1 if (plat_l == "bsky" and track_l == "reply") else 0)
+    seed_offset = (
+        2 if (plat_l == "bsky" and track_l in ("card_midday", "reply_midday"))
+        else (1 if (plat_l == "bsky" and track_l == "reply") else 0)
+    )
     seed_eff = int(week_seed) + seed_offset
     if is_december_seasonal_window(today) and DECEMBER_SEASONAL_TOPICS.get(div_u):
         pool = DECEMBER_SEASONAL_TOPICS[div_u]
@@ -1118,9 +1121,9 @@ def publish_bluesky_post(
         uri = str(body.get("uri") or "")
         cid = str(body.get("cid") or "")
 
-        # 4. If `reply` track: 1s pause -> attach self-reply external card (/go/bsky-reply)
+        # 4. If `reply` or `reply_midday` track: 1s pause -> attach self-reply external card (/go/bsky-reply)
         reply_uri = ""
-        if track_l == "reply" and uri and cid:
+        if track_l in ("reply", "reply_midday") and uri and cid:
             time.sleep(1.0)
             reply_record = {
                 "$type": "app.bsky.feed.post",
@@ -1514,9 +1517,9 @@ def main() -> int:
     parser.add_argument("--platform", choices=["all", "bsky", "x"], default="all")
     parser.add_argument(
         "--bsky-track",
-        choices=["card", "card_midday", "reply", "both", "all"],
+        choices=["card", "card_midday", "reply", "reply_midday", "both", "all"],
         default="card",
-        help="Bluesky track (morning=card, lunch=card_midday, evening=reply, both=card+reply, all=3x/day)",
+        help="Bluesky track (morning=card, lunch=card_midday or reply_midday, evening=reply, both=card+reply, all=3x/day)",
     )
     args = parser.parse_args()
 
