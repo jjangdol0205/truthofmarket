@@ -446,8 +446,27 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-07T12:27:26.907642+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card_midday",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-07",
+      "topic_id": "GBA_DEC_DRAWDOWN_27VS50",
+      "headline": "最大下落率 -27.8% vs -50.9%：50代・60代の資産寿命を分ける暴落時の下げ幅",
+      "first_sentence": "最大下落率 -27.8% vs -50.9%：50代・60代の資産寿命を分ける暴落時の下げ幅",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n43gn4fexa2s",
+      "reply_uri": "",
+      "link": "https://getbreakai.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-07T22:24:44.958641+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-07 12:27:26 KST"
+  "updated_at_kst": "2026-12-07 22:24:44 KST"
 }
