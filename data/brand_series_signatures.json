@@ -1,6 +1,6 @@
 {
   "schema_version": "brand-series-signatures-v1",
-  "updated_at_kst": "2026-12-07 06:18:06 KST",
+  "updated_at_kst": "2026-12-07 13:18:52 KST",
   "maturation_protection_until": "2026-12-12",
   "divisions": {
     "TOM": {
@@ -15,7 +15,7 @@
       "lang": "en",
       "series": "KISFIT Weekly Parent Myth-Buster",
       "ep_fmt": "Ep.{n}",
-      "next_episode": 5,
+      "next_episode": 6,
       "tagline": "US CDC Growth Charts — Clear Numbers for Parents, Zero Ads.",
       "club": "Parent Growth Club (kisfitglobal.com/go/yt)"
     },
