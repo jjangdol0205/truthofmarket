@@ -1,22 +1,58 @@
 {
   "schema_version": "flow-vault-theme-scores-v1",
-  "updated_at_kst": "2026-12-07 03:37:14 KST",
+  "updated_at_kst": "2026-12-07 11:59:05 KST",
   "scoring_formula": "0.40*views_ratio + 0.25*engagement_norm + 0.35*go_clicks_norm (48h+ matured)",
   "themes": {
-    "gba_broll_loss": {
+    "gba_broll_curiosity": {
       "division": "GBA",
-      "episodes": 2,
+      "episodes": 1,
       "matured_48h_episodes": 0,
-      "avg_views": 9.5,
-      "median_ratio": 1.583,
+      "avg_views": 0.0,
+      "median_ratio": 0.0,
       "go_clicks": 0,
-      "engagement_total": 4,
-      "composite_score": 1.383,
+      "engagement_total": 1,
+      "composite_score": 0.0,
       "verdict": "OBSERVING",
       "weight": 1.0,
       "clip_ids": [
+        "GBA_AB03_CURIOSITY_A"
+      ],
+      "wave_ids": [
+        "wave_0_vault"
+      ]
+    },
+    "gba_broll_loss": {
+      "division": "GBA",
+      "episodes": 2,
+      "matured_48h_episodes": 1,
+      "avg_views": 19.0,
+      "median_ratio": 3.167,
+      "go_clicks": 0,
+      "engagement_total": 4,
+      "composite_score": 1.95,
+      "verdict": "PROMOTED_CHAMPION",
+      "weight": 2.0,
+      "clip_ids": [
         "GBA_AB01_LOSS_A",
         "GBA_AB02_LOSS_B"
+      ],
+      "wave_ids": [
+        "wave_0_vault"
+      ]
+    },
+    "kfg_broll_curiosity": {
+      "division": "KFG",
+      "episodes": 1,
+      "matured_48h_episodes": 0,
+      "avg_views": 31.0,
+      "median_ratio": 2.214,
+      "go_clicks": 0,
+      "engagement_total": 2,
+      "composite_score": 1.423,
+      "verdict": "OBSERVING",
+      "weight": 1.0,
+      "clip_ids": [
+        "KFG_AB03_CURIOSITY_A"
       ],
       "wave_ids": [
         "wave_0_vault"
@@ -26,11 +62,11 @@
       "division": "KFG",
       "episodes": 1,
       "matured_48h_episodes": 0,
-      "avg_views": 10.0,
-      "median_ratio": 0.714,
+      "avg_views": 13.0,
+      "median_ratio": 0.929,
       "go_clicks": 0,
       "engagement_total": 1,
-      "composite_score": 1.036,
+      "composite_score": 1.013,
       "verdict": "OBSERVING",
       "weight": 1.0,
       "clip_ids": [
