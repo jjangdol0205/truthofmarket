@@ -1,12 +1,12 @@
 {
-  "updated_at_kst": "2026-12-07 12:50:38 KST",
+  "updated_at_kst": "2026-12-07 17:50:20 KST",
   "sources_used": {
     "TOM": "listNotifications_auth",
     "KFG": "listNotifications_auth",
     "GBA": "listNotifications_auth"
   },
   "total_external_events": 2,
-  "new_external_events": 2,
+  "new_external_events": 0,
   "seen_uris": [
     "at://did:plc:dovsaze42sf4m5tyc43kefmi/app.bsky.feed.post/3n3pypl2bc32o",
     "at://did:plc:le4l5d5l7b2ugtqbbcmkpod3/app.bsky.feed.post/3n3xtppp2wl2c"
@@ -20,7 +20,7 @@
       "uri": "at://did:plc:le4l5d5l7b2ugtqbbcmkpod3/app.bsky.feed.post/3n3xtppp2wl2c",
       "text": "Great point on December flows. Tax-loss harvesting often triggers brief mispricing right before institutional rebalancing stabilizes — separating forced-selling pressure from structural weakness matters a lot here.",
       "created_at": "2026-12-06T03:08:11Z",
-      "is_new": true
+      "is_new": false
     },
     {
       "division": "GBA",
@@ -30,7 +30,7 @@
       "uri": "at://did:plc:dovsaze42sf4m5tyc43kefmi/app.bsky.feed.post/3n3pypl2bc32o",
       "text": "老後資産の見直し、大事ですね！私も毎年やってます。NISAの枠埋めより、自分のリスク耐性を見極める方が断然重要だと思いますよ。相場が下がっても動じない配分、見つけてくださいね！",
       "created_at": "2026-12-03T00:16:16.000Z",
-      "is_new": true
+      "is_new": false
     }
   ]
 }
