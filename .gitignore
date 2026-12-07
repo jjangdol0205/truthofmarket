@@ -56,3 +56,8 @@ flow_shorts_studio/
 *.mp4
 
 *backup_codes*
+
+# Security Plan A (2026-12-07): Paid PDFs strictly isolated in Private R2 (never commit to Git)
+assets/downloads/*master*.pdf
+dist/assets/downloads/*master*.pdf
+관심종목_백업_20261030/daily_pdf/

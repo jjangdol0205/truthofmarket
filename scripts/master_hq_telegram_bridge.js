@@ -1547,6 +1547,10 @@ async function pollBotTokenOnce(botToken, state) {
         const cb = upd.callback_query;
         const cbChatId = String(cb.message?.chat?.id || "");
         const cbFromId = String(cb.from?.id || "");
+        if (cbFromId !== String(OWNER_USER_ID)) {
+          console.warn(`[HQ Bridge] Blocked unauthorized callback_query (${botKey}) from non-owner user`);
+          continue;
+        }
         const isGroupCb = cbChatId.startsWith("-");
         if (cbFromId === String(OWNER_USER_ID) && isGroupCb) {
           state.groupChatId = cbChatId;
