@@ -1,175 +1,179 @@
 {
   "schema_version": "promo-learning-3tier-v3-directive45",
   "directive_45_active_unlock": true,
-  "generated_at_kst": "2026-12-04 10:40:14 KST",
+  "generated_at_kst": "2026-12-07 11:33:23 KST",
   "shadow_start_date": "2026-11-25",
   "shadow_days": 9,
   "active_unlock_date": "2026-12-04",
   "phase": "active_evolve",
-  "shadow_day": 10,
+  "shadow_day": 13,
   "matrix_mutated": true,
   "totals": {
-    "items": 196,
-    "views": 9770,
-    "go_clicks": 43,
-    "conversions": 8
+    "items": 188,
+    "views": 9927,
+    "go_clicks": 107,
+    "conversions": 17
   },
   "runs": [
     {
       "div_code": "TOM",
       "phase": "active_evolve",
-      "shadow_day": 10,
-      "sample_videos": 42,
-      "matured_48h_videos": 36,
-      "channel_median_48h_views": 8.5,
-      "sample_views": 436,
-      "sample_go_clicks": 9,
-      "sample_conversions": 0,
+      "shadow_day": 13,
+      "sample_videos": 36,
+      "matured_48h_videos": 35,
+      "channel_median_48h_views": 8.0,
+      "sample_views": 383,
+      "sample_go_clicks": 33,
+      "sample_conversions": 3,
       "gate_passed": true,
-      "winner_hook_type": "pattern",
-      "winner_score": 39.45,
-      "runner_up_score": 35.15,
-      "winner_summary": "pattern (평균 보상 39.45점 · 표본 2건)",
-      "loser_summary": "loss (평균 보상 34.3점 · 격차 -13.1%)",
-      "next_week_action": "ACTIVE 진화(#45 해금·중앙값 8.5v·탐색30:활용70) — 승격 4건(최대 2.5x), 0x도태 0건, HardGate차단 0건"
+      "winner_hook_type": "proof",
+      "winner_score": 35.6,
+      "runner_up_score": 35.44,
+      "winner_summary": "proof (평균 보상 35.6점 · 표본 12건)",
+      "loser_summary": "self (평균 보상 33.48점 · 격차 -6.0%)",
+      "next_week_action": "ACTIVE 진화(#45 해금·중앙값 8.0v·탐색30:활용70) — 승격 4건(최대 2.5x), 0x도태 0건, HardGate차단 0건"
     },
     {
       "div_code": "KFG",
       "phase": "active_evolve",
-      "shadow_day": 10,
-      "sample_videos": 41,
-      "matured_48h_videos": 37,
-      "channel_median_48h_views": 13.0,
-      "sample_views": 1221,
-      "sample_go_clicks": 17,
-      "sample_conversions": 0,
+      "shadow_day": 13,
+      "sample_videos": 37,
+      "matured_48h_videos": 34,
+      "channel_median_48h_views": 12.5,
+      "sample_views": 934,
+      "sample_go_clicks": 35,
+      "sample_conversions": 2,
       "gate_passed": true,
       "winner_hook_type": "self",
-      "winner_score": 44.33,
-      "runner_up_score": 39.33,
-      "winner_summary": "self (평균 보상 44.33점 · 표본 5건)",
-      "loser_summary": "proof (평균 보상 24.11점 · 격차 -45.6%)",
-      "next_week_action": "ACTIVE 진화(#45 해금·중앙값 13.0v·탐색30:활용70) — 승격 3건(최대 2.5x), 0x도태 3건, HardGate차단 0건"
+      "winner_score": 48.63,
+      "runner_up_score": 42.07,
+      "winner_summary": "self (평균 보상 48.63점 · 표본 6건)",
+      "loser_summary": "proof (평균 보상 29.07점 · 격차 -40.2%)",
+      "next_week_action": "ACTIVE 진화(#45 해금·중앙값 12.5v·탐색30:활용70) — 승격 6건(최대 2.5x), 0x도태 2건, HardGate차단 0건"
     },
     {
       "div_code": "GBA",
       "phase": "active_evolve",
-      "shadow_day": 10,
-      "sample_videos": 40,
-      "matured_48h_videos": 37,
-      "channel_median_48h_views": 4.0,
-      "sample_views": 801,
-      "sample_go_clicks": 6,
-      "sample_conversions": 0,
+      "shadow_day": 13,
+      "sample_videos": 38,
+      "matured_48h_videos": 35,
+      "channel_median_48h_views": 3.0,
+      "sample_views": 723,
+      "sample_go_clicks": 21,
+      "sample_conversions": 1,
       "gate_passed": true,
       "winner_hook_type": "self",
-      "winner_score": 31.64,
-      "runner_up_score": 28.92,
-      "winner_summary": "self (평균 보상 31.64점 · 표본 6건)",
-      "loser_summary": "pattern (평균 보상 17.58점 · 격차 -44.4%)",
-      "next_week_action": "ACTIVE 진화(#45 해금·중앙값 4.0v·탐색30:활용70) — 승격 6건(최대 2.5x), 0x도태 2건, HardGate차단 0건"
+      "winner_score": 34.04,
+      "runner_up_score": 29.73,
+      "winner_summary": "self (평균 보상 34.04점 · 표본 6건)",
+      "loser_summary": "pattern (평균 보상 22.66점 · 격차 -33.4%)",
+      "next_week_action": "ACTIVE 진화(#45 해금·중앙값 3.0v·탐색30:활용70) — 승격 7건(최대 2.5x), 0x도태 2건, HardGate차단 0건"
     },
     {
       "div_code": "HERO",
       "phase": "active_evolve",
-      "shadow_day": 10,
-      "sample_videos": 34,
-      "matured_48h_videos": 32,
-      "channel_median_48h_views": 93.0,
-      "sample_views": 4859,
-      "sample_go_clicks": 6,
+      "shadow_day": 13,
+      "sample_videos": 35,
+      "matured_48h_videos": 33,
+      "channel_median_48h_views": 83.0,
+      "sample_views": 4945,
+      "sample_go_clicks": 9,
       "sample_conversions": 0,
       "gate_passed": true,
-      "winner_hook_type": "pattern",
-      "winner_score": 47.65,
-      "runner_up_score": 43.63,
-      "winner_summary": "pattern (평균 보상 47.65점 · 표본 1건)",
-      "loser_summary": "proof (평균 보상 20.5점 · 격차 -57.0%)",
-      "next_week_action": "ACTIVE 진화(#45 해금·중앙값 93.0v·탐색30:활용70) — 승격 2건(최대 2.5x), 0x도태 2건, HardGate차단 0건"
+      "winner_hook_type": "curiosity",
+      "winner_score": 47.31,
+      "runner_up_score": 45.59,
+      "winner_summary": "curiosity (평균 보상 47.31점 · 표본 4건)",
+      "loser_summary": "proof (평균 보상 20.05점 · 격차 -57.6%)",
+      "next_week_action": "ACTIVE 진화(#45 해금·중앙값 83.0v·탐색30:활용70) — 승격 2건(최대 2.5x), 0x도태 1건, HardGate차단 0건"
     },
     {
       "div_code": "KFK",
       "phase": "active_evolve",
-      "shadow_day": 10,
-      "sample_videos": 39,
+      "shadow_day": 13,
+      "sample_videos": 42,
       "matured_48h_videos": 35,
-      "channel_median_48h_views": 30.0,
-      "sample_views": 2453,
-      "sample_go_clicks": 5,
-      "sample_conversions": 8,
+      "channel_median_48h_views": 31.0,
+      "sample_views": 2942,
+      "sample_go_clicks": 9,
+      "sample_conversions": 11,
       "gate_passed": true,
-      "winner_hook_type": "loss",
-      "winner_score": 58.6,
-      "runner_up_score": 57.95,
-      "winner_summary": "loss (평균 보상 58.6점 · 표본 9건)",
-      "loser_summary": "proof (평균 보상 46.51점 · 격차 -20.6%)",
-      "next_week_action": "ACTIVE 진화(#45 해금·중앙값 30.0v·탐색30:활용70) — 승격 4건(최대 2.5x), 0x도태 5건, HardGate차단 0건"
+      "winner_hook_type": "self",
+      "winner_score": 50.17,
+      "runner_up_score": 50.02,
+      "winner_summary": "self (평균 보상 50.17점 · 표본 13건)",
+      "loser_summary": "proof (평균 보상 41.08점 · 격차 -18.1%)",
+      "next_week_action": "ACTIVE 진화(#45 해금·중앙값 31.0v·탐색30:활용70) — 승격 2건(최대 2.5x), 0x도태 6건, HardGate차단 0건"
     }
   ],
   "evolution_actions": [
     {
       "div_code": "TOM",
-      "winner_hook_type": "pattern",
-      "winner_score": 39.45,
-      "runner_up_score": 35.15,
-      "channel_median_48h_views": 8.5,
+      "winner_hook_type": "proof",
+      "winner_score": 35.6,
+      "runner_up_score": 35.44,
+      "channel_median_48h_views": 8.0,
       "culled_below_0_5x_hooks": [],
       "winners_2x_plus_hooks": [
-        "loss",
-        "pattern"
+        "loss"
       ],
       "promoted_ids": [
         "TOM_S1_LOSS",
-        "TOM_S1_PATTERN",
+        "TOM_S1_PROOF",
         "TOM_S2_LOSS",
-        "TOM_S2_PATTERN"
+        "TOM_S2_PROOF"
       ],
       "blocked_by_hard_gate": [],
       "paused_ids": [],
-      "relative_gap_pct": 13.1
+      "relative_gap_pct": 6.0
     },
     {
       "div_code": "KFG",
       "winner_hook_type": "self",
-      "winner_score": 44.33,
-      "runner_up_score": 39.33,
-      "channel_median_48h_views": 13.0,
+      "winner_score": 48.63,
+      "runner_up_score": 42.07,
+      "channel_median_48h_views": 12.5,
       "culled_below_0_5x_hooks": [
         "proof"
       ],
       "winners_2x_plus_hooks": [
-        "pattern",
-        "self"
+        "loss",
+        "self",
+        "curiosity"
       ],
       "promoted_ids": [
+        "KFG_S1_LOSS",
+        "KFG_S1_CURIOSITY",
         "KFG_S1_SELF",
-        "KFG_S2_SELF",
-        "KFG_S2_PATTERN"
+        "KFG_S2_LOSS",
+        "KFG_S2_CURIOSITY",
+        "KFG_S2_SELF"
       ],
       "blocked_by_hard_gate": [],
       "paused_ids": [
         "KFG_S1_PATTERN",
-        "KFG_S2_PROOF",
-        "KFG_S1_PROOF"
+        "KFG_S2_PROOF"
       ],
-      "relative_gap_pct": 45.6
+      "relative_gap_pct": 40.2
     },
     {
       "div_code": "GBA",
       "winner_hook_type": "self",
-      "winner_score": 31.64,
-      "runner_up_score": 28.92,
-      "channel_median_48h_views": 4.0,
+      "winner_score": 34.04,
+      "runner_up_score": 29.73,
+      "channel_median_48h_views": 3.0,
       "culled_below_0_5x_hooks": [],
       "winners_2x_plus_hooks": [
-        "proof",
         "self",
-        "curiosity"
+        "curiosity",
+        "loss",
+        "proof"
       ],
       "promoted_ids": [
         "GBA_S1_CURIOSITY",
         "GBA_S1_SELF",
         "GBA_S1_PROOF",
+        "GBA_S2_LOSS",
         "GBA_S2_CURIOSITY",
         "GBA_S2_SELF",
         "GBA_S2_PROOF"
@@ -177,58 +181,57 @@
       "blocked_by_hard_gate": [],
       "paused_ids": [
         "GBA_S1_LOSS",
-        "GBA_S1_PATTERN"
+        "GBA_S2_PATTERN"
       ],
-      "relative_gap_pct": 44.4
+      "relative_gap_pct": 33.4
     },
     {
       "div_code": "HERO",
-      "winner_hook_type": "pattern",
-      "winner_score": 47.65,
-      "runner_up_score": 43.63,
-      "channel_median_48h_views": 93.0,
+      "winner_hook_type": "curiosity",
+      "winner_score": 47.31,
+      "runner_up_score": 45.59,
+      "channel_median_48h_views": 83.0,
       "culled_below_0_5x_hooks": [
         "proof"
       ],
       "winners_2x_plus_hooks": [],
       "promoted_ids": [
-        "HERO_S1_PATTERN",
-        "HERO_S2_PATTERN"
+        "HERO_S1_CURIOSITY",
+        "HERO_S2_CURIOSITY"
       ],
       "blocked_by_hard_gate": [],
       "paused_ids": [
-        "HERO_S2_PROOF",
-        "HERO_S1_PROOF"
+        "HERO_S2_PROOF"
       ],
-      "relative_gap_pct": 57.0
+      "relative_gap_pct": 57.6
     },
     {
       "div_code": "KFK",
-      "winner_hook_type": "loss",
-      "winner_score": 58.6,
-      "runner_up_score": 57.95,
-      "channel_median_48h_views": 30.0,
-      "culled_below_0_5x_hooks": [],
-      "winners_2x_plus_hooks": [
-        "self",
-        "loss",
+      "winner_hook_type": "self",
+      "winner_score": 50.17,
+      "runner_up_score": 50.02,
+      "channel_median_48h_views": 31.0,
+      "culled_below_0_5x_hooks": [
         "pattern"
+      ],
+      "winners_2x_plus_hooks": [
+        "loss",
+        "self"
       ],
       "promoted_ids": [
         "KFK_S1_LOSS",
-        "KFK_S1_PATTERN",
-        "KFK_S2_LOSS",
-        "KFK_S2_PATTERN"
+        "KFK_S2_LOSS"
       ],
       "blocked_by_hard_gate": [],
       "paused_ids": [
         "KFK_S1_CURIOSITY",
         "KFK_S1_SELF",
         "KFK_S2_SELF",
+        "KFK_S2_PATTERN",
         "KFK_S2_PROOF",
-        "KFK_S1_PROOF"
+        "KFK_S1_PATTERN"
       ],
-      "relative_gap_pct": 20.6
+      "relative_gap_pct": 18.1
     }
   ],
   "items": [
@@ -237,18 +240,24 @@
       "platform": "youtube_shorts",
       "content_id": "CEq2OkEkceQ",
       "title": "7-Factor Chip Gauge at 18.5/100 (-29.9%): How Balanced Mixes Handled Past Swings #Shorts",
-      "hook_type": "proof",
-      "matrix_id": "",
+      "hook_type": "self",
+      "matrix_id": "TOM_S2_SELF",
       "published_at": "2026-12-04T01:32:47Z",
-      "views": 0,
-      "views_per_day": 0.0,
+      "views": 4,
+      "views_per_day": 1.31,
       "likes": 0,
-      "comments": 0,
+      "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 20.3
+      "reward_score": 35.12,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "TOM",
@@ -258,15 +267,21 @@
       "hook_type": "proof",
       "matrix_id": "TOM_S1_PROOF",
       "published_at": "2026-12-03T00:18:15Z",
-      "views": 8,
-      "views_per_day": 7.57,
+      "views": 7,
+      "views_per_day": 1.71,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 45.04
+      "reward_score": 37.92,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "TOM",
@@ -276,15 +291,21 @@
       "hook_type": "proof",
       "matrix_id": "TOM_S2_PROOF",
       "published_at": "2026-12-02T14:11:30Z",
-      "views": 14,
-      "views_per_day": 9.47,
+      "views": 17,
+      "views_per_day": 3.77,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 47.65
+      "reward_score": 43.65,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "TOM",
@@ -294,15 +315,21 @@
       "hook_type": "self",
       "matrix_id": "",
       "published_at": "2026-12-01T15:40:22Z",
-      "views": 11,
-      "views_per_day": 4.55,
+      "views": 13,
+      "views_per_day": 2.38,
       "likes": 1,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 44.38
+      "reward_score": 42.17,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "TOM",
@@ -312,15 +339,21 @@
       "hook_type": "proof",
       "matrix_id": "",
       "published_at": "2026-12-01T13:59:26Z",
-      "views": 12,
-      "views_per_day": 4.83,
+      "views": 14,
+      "views_per_day": 2.53,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 43.53
+      "reward_score": 41.24,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "TOM",
@@ -331,14 +364,20 @@
       "matrix_id": "",
       "published_at": "2026-12-01T01:23:20Z",
       "views": 13,
-      "views_per_day": 4.32,
+      "views_per_day": 2.15,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 43.13
+      "reward_score": 40.34,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "TOM",
@@ -349,14 +388,20 @@
       "matrix_id": "",
       "published_at": "2026-11-30T14:10:12Z",
       "views": 1,
-      "views_per_day": 0.29,
+      "views_per_day": 0.15,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 29.01
+      "reward_score": 28.27,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "TOM",
@@ -367,14 +412,20 @@
       "matrix_id": "",
       "published_at": "2026-11-30T13:07:45Z",
       "views": 9,
-      "views_per_day": 2.55,
+      "views_per_day": 1.37,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 39.67
+      "reward_score": 37.64,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "TOM",
@@ -385,14 +436,20 @@
       "matrix_id": "",
       "published_at": "2026-11-30T01:43:52Z",
       "views": 4,
-      "views_per_day": 1.0,
+      "views_per_day": 0.57,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 34.19
+      "reward_score": 32.65,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "TOM",
@@ -402,15 +459,21 @@
       "hook_type": "proof",
       "matrix_id": "",
       "published_at": "2026-11-29T20:49:19Z",
-      "views": 35,
-      "views_per_day": 8.33,
+      "views": 36,
+      "views_per_day": 4.97,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 1,
+      "go_clicks_7d": 3,
       "site_conversions_7d": 0,
-      "reward_score": 49.74
+      "reward_score": 47.96,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "TOM",
@@ -420,15 +483,21 @@
       "hook_type": "proof",
       "matrix_id": "TOM_S2_PROOF",
       "published_at": "2026-11-29T00:29:28Z",
-      "views": 21,
-      "views_per_day": 4.16,
+      "views": 22,
+      "views_per_day": 2.72,
       "likes": 1,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 2,
       "site_conversions_7d": 0,
-      "reward_score": 45.49
+      "reward_score": 44.59,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "TOM",
@@ -438,15 +507,21 @@
       "hook_type": "curiosity",
       "matrix_id": "",
       "published_at": "2026-11-28T18:37:37Z",
-      "views": 12,
-      "views_per_day": 2.27,
+      "views": 15,
+      "views_per_day": 1.8,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 39.83
+      "reward_score": 39.93,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "TOM",
@@ -457,14 +532,20 @@
       "matrix_id": "TOM_S1_CURIOSITY",
       "published_at": "2026-11-28T00:18:26Z",
       "views": 16,
-      "views_per_day": 2.64,
+      "views_per_day": 1.76,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 41.21
+      "reward_score": 40.0,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "TOM",
@@ -474,15 +555,21 @@
       "hook_type": "curiosity",
       "matrix_id": "",
       "published_at": "2026-11-27T18:57:20Z",
-      "views": 15,
-      "views_per_day": 2.39,
+      "views": 16,
+      "views_per_day": 1.72,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 40.6
+      "reward_score": 39.9,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "TOM",
@@ -493,14 +580,20 @@
       "matrix_id": "TOM_S1_SELF",
       "published_at": "2026-11-27T00:23:31Z",
       "views": 17,
-      "views_per_day": 2.41,
+      "views_per_day": 1.68,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 40.94
+      "reward_score": 39.96,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "TOM",
@@ -511,14 +604,20 @@
       "matrix_id": "",
       "published_at": "2026-11-26T18:43:48Z",
       "views": 1,
-      "views_per_day": 0.14,
+      "views_per_day": 0.1,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 28.22
+      "reward_score": 27.99,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "TOM",
@@ -529,14 +628,20 @@
       "matrix_id": "TOM_S1_LOSS",
       "published_at": "2026-11-26T01:43:59Z",
       "views": 23,
-      "views_per_day": 2.88,
+      "views_per_day": 2.08,
       "likes": 0,
-      "comments": 0,
+      "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 2,
       "site_conversions_7d": 0,
-      "reward_score": 37.24
+      "reward_score": 42.11,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "TOM",
@@ -547,14 +652,20 @@
       "matrix_id": "",
       "published_at": "2026-11-25T18:47:37Z",
       "views": 8,
-      "views_per_day": 0.97,
+      "views_per_day": 0.71,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 35.63
+      "reward_score": 35.28,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "TOM",
@@ -565,14 +676,20 @@
       "matrix_id": "",
       "published_at": "2026-11-25T13:04:27Z",
       "views": 8,
-      "views_per_day": 0.94,
+      "views_per_day": 0.69,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 35.53
+      "reward_score": 35.2,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "TOM",
@@ -583,14 +700,20 @@
       "matrix_id": "TOM_S1_LOSS",
       "published_at": "2026-11-24T20:45:40Z",
       "views": 74,
-      "views_per_day": 8.04,
+      "views_per_day": 6.05,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 2,
-      "site_conversions_7d": 0,
-      "reward_score": 51.97
+      "go_clicks_7d": 6,
+      "site_conversions_7d": 1,
+      "reward_score": 58.41,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "TOM",
@@ -601,140 +724,68 @@
       "matrix_id": "2026-11-24_TOM_SLOT_A",
       "published_at": "2026-11-24T13:53:30Z",
       "views": 8,
-      "views_per_day": 0.84,
+      "views_per_day": 0.64,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 35.19
+      "reward_score": 35.01,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "TOM",
-      "platform": "youtube_shorts",
-      "content_id": "mE0jdMMMSis",
-      "title": "STOP Guessing If Your 401(k) Can Survive a -35% Crash — Test It First #401k #Shorts",
-      "hook_type": "pattern",
-      "matrix_id": "",
-      "published_at": "2026-11-22T12:30:03Z",
-      "views": 19,
-      "views_per_day": 1.65,
-      "likes": 0,
-      "comments": 1,
-      "saves": 0,
-      "shares": 0,
-      "go_clicks_7d": 0,
-      "site_conversions_7d": 0,
-      "reward_score": 39.6
-    },
-    {
-      "div_code": "TOM",
-      "platform": "youtube_shorts",
-      "content_id": "Xp4byGnOAvI",
-      "title": "Do You Know What a Target-Date Fund Actually Sells When You Withdraw Cash? #Shorts",
+      "platform": "instagram_carousel",
+      "content_id": "18078804659734933",
+      "title": "Age 58+ With $1M? How One -25% Year Hits Unbuffered 401(k)s vs a 24-Mo SGOV Cushion",
       "hook_type": "curiosity",
       "matrix_id": "",
-      "published_at": "2026-11-22T04:30:29Z",
-      "views": 8,
-      "views_per_day": 0.67,
+      "published_at": "2026-12-07T01:58:32+0000",
+      "views": 0,
+      "views_per_day": 0.0,
       "likes": 0,
-      "comments": 1,
-      "saves": 0,
-      "shares": 0,
-      "go_clicks_7d": 0,
-      "site_conversions_7d": 0,
-      "reward_score": 34.57
-    },
-    {
-      "div_code": "TOM",
-      "platform": "youtube_shorts",
-      "content_id": "hpiP6Bi-NoE",
-      "title": "1% Sounds Tiny — Until It Eats 28% of Your Entire 25-Year Nest Egg #RetirementPlanning #Shorts",
-      "hook_type": "self",
-      "matrix_id": "",
-      "published_at": "2026-11-21T14:37:01Z",
-      "views": 9,
-      "views_per_day": 0.72,
-      "likes": 0,
-      "comments": 1,
-      "saves": 0,
-      "shares": 0,
-      "go_clicks_7d": 0,
-      "site_conversions_7d": 0,
-      "reward_score": 35.03
-    },
-    {
-      "div_code": "TOM",
-      "platform": "youtube_longform",
-      "content_id": "2rPbgvTTCc8",
-      "title": "Retiring With $1M? How One 2008 Crash Cuts It to $510K — 30-Sec Retirement Guide",
-      "hook_type": "curiosity",
-      "matrix_id": "",
-      "published_at": "2026-11-21T11:11:52Z",
-      "views": 4,
-      "views_per_day": 0.32,
-      "likes": 0,
-      "comments": 1,
-      "saves": 0,
-      "shares": 0,
-      "go_clicks_7d": 0,
-      "site_conversions_7d": 0,
-      "reward_score": 31.54
-    },
-    {
-      "div_code": "TOM",
-      "platform": "youtube_shorts",
-      "content_id": "x9bkbg-cqD8",
-      "title": "Your Broker Pays 0.01% on Idle IRA Cash — That's $10 a Year on $100K #IRA #Shorts",
-      "hook_type": "proof",
-      "matrix_id": "",
-      "published_at": "2026-11-21T09:23:01Z",
-      "views": 11,
-      "views_per_day": 0.87,
-      "likes": 1,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 34.09
-    },
-    {
-      "div_code": "TOM",
-      "platform": "youtube_shorts",
-      "content_id": "WBg0kdx1bvE",
-      "title": "STOP Chasing 10% Yield Traps — How Retirees Protect Their 401(k) #401k #Shorts",
-      "hook_type": "pattern",
-      "matrix_id": "",
-      "published_at": "2026-11-20T12:30:08Z",
-      "views": 20,
-      "views_per_day": 1.48,
-      "likes": 0,
-      "comments": 1,
-      "saves": 0,
-      "shares": 0,
-      "go_clicks_7d": 0,
-      "site_conversions_7d": 0,
-      "reward_score": 39.3
+      "reward_score": 20.3,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "TOM",
       "platform": "instagram_reels",
       "content_id": "18367423297301653",
       "title": "7-Factor Chip Gauge at 18.5/100 (-29.9%): How Balanced Mixes Handled Past Swings",
-      "hook_type": "proof",
-      "matrix_id": "",
+      "hook_type": "self",
+      "matrix_id": "TOM_S2_SELF",
       "published_at": "2026-12-03T21:38:31+0000",
-      "views": 2,
-      "views_per_day": 4.0,
+      "views": 4,
+      "views_per_day": 1.25,
       "likes": 0,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 33.46
+      "reward_score": 29.68,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "TOM",
@@ -752,7 +803,13 @@
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 23.63
+      "reward_score": 23.63,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "TOM",
@@ -770,7 +827,13 @@
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 23.63
+      "reward_score": 23.63,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "TOM",
@@ -781,14 +844,20 @@
       "matrix_id": "",
       "published_at": "2026-12-01T10:55:30+0000",
       "views": 1,
-      "views_per_day": 0.38,
+      "views_per_day": 0.18,
       "likes": 1,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 27.49
+      "reward_score": 26.49,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "TOM",
@@ -799,14 +868,20 @@
       "matrix_id": "",
       "published_at": "2026-11-30T23:32:55+0000",
       "views": 2,
-      "views_per_day": 0.65,
+      "views_per_day": 0.33,
       "likes": 1,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 29.69
+      "reward_score": 28.31,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "TOM",
@@ -817,14 +892,20 @@
       "matrix_id": "",
       "published_at": "2026-11-30T02:46:56+0000",
       "views": 5,
-      "views_per_day": 1.26,
+      "views_per_day": 0.72,
       "likes": 0,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 30.18
+      "reward_score": 28.43,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "TOM",
@@ -835,14 +916,20 @@
       "matrix_id": "",
       "published_at": "2026-11-29T16:33:19+0000",
       "views": 14,
-      "views_per_day": 3.2,
+      "views_per_day": 1.89,
       "likes": 1,
       "comments": 0,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 39.85
+      "reward_score": 38.02,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "TOM",
@@ -853,14 +940,20 @@
       "matrix_id": "",
       "published_at": "2026-11-29T00:35:32+0000",
       "views": 1,
-      "views_per_day": 0.2,
+      "views_per_day": 0.12,
       "likes": 0,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 23.27
+      "reward_score": 22.83,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "TOM",
@@ -871,14 +964,20 @@
       "matrix_id": "",
       "published_at": "2026-11-28T16:34:41+0000",
       "views": 6,
-      "views_per_day": 1.12,
+      "views_per_day": 0.71,
       "likes": 1,
       "comments": 0,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 33.5
+      "reward_score": 32.68,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "TOM",
@@ -889,14 +988,20 @@
       "matrix_id": "",
       "published_at": "2026-11-28T00:37:13+0000",
       "views": 5,
-      "views_per_day": 0.83,
+      "views_per_day": 0.55,
       "likes": 1,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 32.15
+      "reward_score": 31.09,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "TOM",
@@ -914,7 +1019,13 @@
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 20.3
+      "reward_score": 20.3,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "TOM",
@@ -925,14 +1036,20 @@
       "matrix_id": "",
       "published_at": "2026-11-27T04:32:16+0000",
       "views": 13,
-      "views_per_day": 1.89,
+      "views_per_day": 1.31,
       "likes": 1,
       "comments": 0,
       "saves": 1,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 40.61
+      "reward_score": 39.73,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "TOM",
@@ -950,7 +1067,13 @@
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 23.63
+      "reward_score": 23.63,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "TOM",
@@ -961,32 +1084,68 @@
       "matrix_id": "TOM_S1_LOSS",
       "published_at": "2026-11-26T20:28:05+0000",
       "views": 6,
-      "views_per_day": 0.83,
+      "views_per_day": 0.59,
       "likes": 0,
       "comments": 0,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 29.23
+      "reward_score": 28.89,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
-      "div_code": "TOM",
-      "platform": "instagram_carousel",
-      "content_id": "17927636886446097",
-      "title": "During the 2000–2010 lost decade, US large stocks returned near 0% for 10 straight years.",
-      "hook_type": "proof",
-      "matrix_id": "TOM_S2_PROOF",
-      "published_at": "2026-11-26T19:50:00+0000",
-      "views": 0,
-      "views_per_day": 0.0,
+      "div_code": "KFG",
+      "platform": "youtube_shorts",
+      "content_id": "KricDuXfdnQ",
+      "title": "Why the Tallest 3rd Grader Often Stops Growing First in Middle School #Shorts",
+      "hook_type": "pattern",
+      "matrix_id": "KFG_S2_PATTERN",
+      "published_at": "2026-12-07T02:05:45Z",
+      "views": 1,
+      "views_per_day": 2.0,
       "likes": 0,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 20.3
+      "reward_score": 29.13,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
+    },
+    {
+      "div_code": "KFG",
+      "platform": "youtube_shorts",
+      "content_id": "HxR53iFff5w",
+      "title": "A Wrist Bone-Age Note From 6 Months Ago Can Already Be Off by 2 Inches #Shorts",
+      "hook_type": "self",
+      "matrix_id": "KFG_S2_SELF",
+      "published_at": "2026-12-06T01:13:45Z",
+      "views": 13,
+      "views_per_day": 12.32,
+      "likes": 0,
+      "comments": 1,
+      "saves": 0,
+      "shares": 0,
+      "go_clicks_7d": 0,
+      "site_conversions_7d": 0,
+      "reward_score": 49.01,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFG",
@@ -996,15 +1155,21 @@
       "hook_type": "loss",
       "matrix_id": "KFG_S2_LOSS",
       "published_at": "2026-12-04T01:07:26Z",
-      "views": 0,
-      "views_per_day": 0.0,
-      "likes": 0,
-      "comments": 0,
+      "views": 41,
+      "views_per_day": 13.4,
+      "likes": 1,
+      "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 2,
       "site_conversions_7d": 0,
-      "reward_score": 15.97
+      "reward_score": 54.82,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "KFG",
@@ -1014,15 +1179,21 @@
       "hook_type": "pattern",
       "matrix_id": "KFG_S1_PATTERN",
       "published_at": "2026-12-02T12:37:37Z",
-      "views": 26,
-      "views_per_day": 16.84,
+      "views": 29,
+      "views_per_day": 6.33,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 48.26
+      "reward_score": 47.72,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "KFG",
@@ -1033,14 +1204,20 @@
       "matrix_id": "",
       "published_at": "2026-12-01T15:26:30Z",
       "views": 56,
-      "views_per_day": 23.08,
+      "views_per_day": 10.25,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 1,
+      "go_clicks_7d": 2,
       "site_conversions_7d": 0,
-      "reward_score": 53.06
+      "reward_score": 52.65,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "KFG",
@@ -1051,14 +1228,20 @@
       "matrix_id": "KFG_S1_PATTERN",
       "published_at": "2026-12-01T12:43:37Z",
       "views": 16,
-      "views_per_day": 6.3,
+      "views_per_day": 2.87,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 41.33
+      "reward_score": 42.16,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "KFG",
@@ -1069,14 +1252,20 @@
       "matrix_id": "KFG_S1_PATTERN",
       "published_at": "2026-12-01T01:57:16Z",
       "views": 22,
-      "views_per_day": 7.36,
+      "views_per_day": 3.65,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 42.99
+      "reward_score": 44.12,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "KFG",
@@ -1087,14 +1276,20 @@
       "matrix_id": "KFG_S1_PATTERN",
       "published_at": "2026-11-30T13:35:23Z",
       "views": 13,
-      "views_per_day": 3.71,
+      "views_per_day": 1.99,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 38.02
+      "reward_score": 39.45,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFG",
@@ -1104,15 +1299,21 @@
       "hook_type": "pattern",
       "matrix_id": "KFG_S1_PATTERN",
       "published_at": "2026-11-30T12:23:48Z",
-      "views": 29,
-      "views_per_day": 8.16,
+      "views": 30,
+      "views_per_day": 4.55,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 44.26
+      "reward_score": 46.03,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "KFG",
@@ -1123,14 +1324,20 @@
       "matrix_id": "",
       "published_at": "2026-11-30T02:04:37Z",
       "views": 6,
-      "views_per_day": 1.51,
+      "views_per_day": 0.85,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 32.19
+      "reward_score": 34.57,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFG",
@@ -1140,15 +1347,21 @@
       "hook_type": "loss",
       "matrix_id": "",
       "published_at": "2026-11-29T20:49:33Z",
-      "views": 9,
-      "views_per_day": 2.14,
+      "views": 11,
+      "views_per_day": 1.52,
       "likes": 0,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 29.28
+      "reward_score": 32.68,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFG",
@@ -1158,15 +1371,21 @@
       "hook_type": "pattern",
       "matrix_id": "KFG_S1_PATTERN",
       "published_at": "2026-11-29T13:42:55Z",
-      "views": 28,
-      "views_per_day": 6.22,
+      "views": 31,
+      "views_per_day": 4.11,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 42.65
+      "reward_score": 45.58,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "KFG",
@@ -1176,15 +1395,21 @@
       "hook_type": "loss",
       "matrix_id": "",
       "published_at": "2026-11-28T18:37:31Z",
-      "views": 49,
-      "views_per_day": 9.26,
+      "views": 51,
+      "views_per_day": 6.12,
       "likes": 0,
-      "comments": 1,
+      "comments": 2,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 1,
+      "go_clicks_7d": 2,
       "site_conversions_7d": 0,
-      "reward_score": 47.26
+      "reward_score": 51.94,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "KFG",
@@ -1194,15 +1419,21 @@
       "hook_type": "pattern",
       "matrix_id": "KFG_S2_PATTERN",
       "published_at": "2026-11-28T00:47:13Z",
-      "views": 10,
-      "views_per_day": 1.66,
+      "views": 14,
+      "views_per_day": 1.54,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 33.74
+      "reward_score": 39.14,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "KFG",
@@ -1212,15 +1443,21 @@
       "hook_type": "self",
       "matrix_id": "",
       "published_at": "2026-11-27T18:57:21Z",
-      "views": 80,
-      "views_per_day": 12.74,
+      "views": 85,
+      "views_per_day": 9.12,
       "likes": 1,
-      "comments": 1,
+      "comments": 2,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 1,
+      "go_clicks_7d": 3,
       "site_conversions_7d": 0,
-      "reward_score": 51.77
+      "reward_score": 56.86,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "KFG",
@@ -1231,14 +1468,20 @@
       "matrix_id": "KFG_S1_PROOF",
       "published_at": "2026-11-27T02:11:01Z",
       "views": 14,
-      "views_per_day": 2.01,
+      "views_per_day": 1.4,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 35.34
+      "reward_score": 38.78,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "KFG",
@@ -1249,14 +1492,20 @@
       "matrix_id": "",
       "published_at": "2026-11-26T18:42:49Z",
       "views": 24,
-      "views_per_day": 3.29,
+      "views_per_day": 2.32,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 38.93
+      "reward_score": 42.18,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "KFG",
@@ -1267,14 +1516,20 @@
       "matrix_id": "KFG_S1_SELF",
       "published_at": "2026-11-26T01:02:09Z",
       "views": 3,
-      "views_per_day": 0.37,
+      "views_per_day": 0.27,
       "likes": 0,
-      "comments": 0,
+      "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 21.59
+      "reward_score": 30.71,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFG",
@@ -1285,14 +1540,20 @@
       "matrix_id": "",
       "published_at": "2026-11-25T18:47:28Z",
       "views": 2,
-      "views_per_day": 0.24,
+      "views_per_day": 0.18,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 25.48
+      "reward_score": 29.49,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFG",
@@ -1303,14 +1564,20 @@
       "matrix_id": "",
       "published_at": "2026-11-25T12:50:23Z",
       "views": 2,
-      "views_per_day": 0.23,
+      "views_per_day": 0.17,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 25.43
+      "reward_score": 29.44,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFG",
@@ -1321,14 +1588,20 @@
       "matrix_id": "KFG_S1_LOSS",
       "published_at": "2026-11-24T20:46:36Z",
       "views": 12,
-      "views_per_day": 1.3,
+      "views_per_day": 0.98,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 33.24
+      "reward_score": 36.62,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFG",
@@ -1339,140 +1612,68 @@
       "matrix_id": "2026-11-24_KFG_SLOT_A",
       "published_at": "2026-11-24T13:53:11Z",
       "views": 11,
-      "views_per_day": 1.16,
+      "views_per_day": 0.88,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 32.63
+      "reward_score": 36.08,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFG",
-      "platform": "youtube_shorts",
-      "content_id": "1Wbbt6PPyG8",
-      "title": "STOP Assuming Parent Height Decides Everything — 25% Is Built Daily #ChildGrowth #Shorts",
+      "platform": "instagram_reels",
+      "content_id": "18080368661756956",
+      "title": "Why the Tallest 3rd Grader Often Stops Growing First in Middle School",
       "hook_type": "pattern",
-      "matrix_id": "",
-      "published_at": "2026-11-22T13:00:16Z",
-      "views": 150,
-      "views_per_day": 13.01,
-      "likes": 1,
-      "comments": 1,
-      "saves": 0,
-      "shares": 0,
-      "go_clicks_7d": 2,
-      "site_conversions_7d": 0,
-      "reward_score": 54.36
-    },
-    {
-      "div_code": "KFG",
-      "platform": "youtube_shorts",
-      "content_id": "z9KSnDdeFeg",
-      "title": "Plain Pasta Night Again? Add 1 of These 3 Proteins for Overnight Growth #KidsNutrition #Shorts",
-      "hook_type": "curiosity",
-      "matrix_id": "",
-      "published_at": "2026-11-22T06:00:39Z",
-      "views": 10,
-      "views_per_day": 0.85,
-      "likes": 0,
-      "comments": 1,
-      "saves": 0,
-      "shares": 0,
-      "go_clicks_7d": 0,
-      "site_conversions_7d": 0,
-      "reward_score": 31.42
-    },
-    {
-      "div_code": "KFG",
-      "platform": "youtube_shorts",
-      "content_id": "Qwz9iTelhR4",
-      "title": "Don't Just Average Mom and Dad's Height — Here's How Doctors Actually Predict #Shorts",
-      "hook_type": "pattern",
-      "matrix_id": "",
-      "published_at": "2026-11-22T01:30:23Z",
-      "views": 183,
-      "views_per_day": 15.24,
-      "likes": 5,
-      "comments": 2,
-      "saves": 0,
-      "shares": 0,
-      "go_clicks_7d": 3,
-      "site_conversions_7d": 0,
-      "reward_score": 58.52
-    },
-    {
-      "div_code": "KFG",
-      "platform": "youtube_shorts",
-      "content_id": "uvKytaBnFbQ",
-      "title": "Dry Lips Every Morning? Open-Mouth Sleep Quietly Steals 2 Inches #ChildGrowth #Shorts",
-      "hook_type": "curiosity",
-      "matrix_id": "",
-      "published_at": "2026-11-21T14:37:37Z",
-      "views": 18,
-      "views_per_day": 1.44,
-      "likes": 0,
-      "comments": 1,
-      "saves": 0,
-      "shares": 0,
-      "go_clicks_7d": 0,
-      "site_conversions_7d": 0,
-      "reward_score": 34.61
-    },
-    {
-      "div_code": "KFG",
-      "platform": "youtube_shorts",
-      "content_id": "XFS6614BX1Y",
-      "title": "STOP This Bedtime Snack — It Quietly Blunts 70% of Night Growth Hormone #ChildGrowth #Shorts",
-      "hook_type": "pattern",
-      "matrix_id": "",
-      "published_at": "2026-11-21T09:23:03Z",
-      "views": 19,
-      "views_per_day": 1.5,
-      "likes": 0,
-      "comments": 1,
-      "saves": 0,
-      "shares": 0,
-      "go_clicks_7d": 0,
-      "site_conversions_7d": 0,
-      "reward_score": 34.9
-    },
-    {
-      "div_code": "KFG",
-      "platform": "youtube_shorts",
-      "content_id": "7h3dSp3kTck",
-      "title": "Sitting 7 Hours Daily? 10 Minutes of Jumps Wakes Up Growth Plates #ChildGrowth #Shorts",
-      "hook_type": "curiosity",
-      "matrix_id": "",
-      "published_at": "2026-11-20T13:00:07Z",
-      "views": 2,
-      "views_per_day": 0.15,
-      "likes": 0,
+      "matrix_id": "KFG_S2_PATTERN",
+      "published_at": "2026-12-06T19:08:37+0000",
+      "views": 30,
+      "views_per_day": 60.0,
+      "likes": 2,
       "comments": 0,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 19.72
+      "reward_score": 60.86,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "KFG",
       "platform": "instagram_reels",
       "content_id": "18160359856458807",
       "title": "Tap @kisfitglobal profile link → kisfitglobal.com/go/ig (Free 60s US CDC Height Check)",
-      "hook_type": "proof",
-      "matrix_id": "",
+      "hook_type": "loss",
+      "matrix_id": "KFG_S2_LOSS",
       "published_at": "2026-12-03T22:10:41+0000",
-      "views": 1,
-      "views_per_day": 2.0,
-      "likes": 0,
+      "views": 8,
+      "views_per_day": 2.51,
+      "likes": 1,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 24.81
+      "reward_score": 37.38,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFG",
@@ -1483,14 +1684,20 @@
       "matrix_id": "KFG_S1_PATTERN",
       "published_at": "2026-12-02T08:10:30+0000",
       "views": 1,
-      "views_per_day": 0.58,
+      "views_per_day": 0.21,
       "likes": 2,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 25.98
+      "reward_score": 28.6,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFG",
@@ -1501,14 +1708,20 @@
       "matrix_id": "",
       "published_at": "2026-12-01T08:42:43+0000",
       "views": 1,
-      "views_per_day": 0.37,
+      "views_per_day": 0.17,
       "likes": 2,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 25.06
+      "reward_score": 28.38,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFG",
@@ -1526,7 +1739,13 @@
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 19.3
+      "reward_score": 23.63,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFG",
@@ -1537,14 +1756,20 @@
       "matrix_id": "",
       "published_at": "2026-11-30T03:29:32+0000",
       "views": 6,
-      "views_per_day": 1.53,
+      "views_per_day": 0.86,
       "likes": 1,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 30.3
+      "reward_score": 32.66,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFG",
@@ -1555,14 +1780,20 @@
       "matrix_id": "KFG_S1_PATTERN",
       "published_at": "2026-11-29T18:01:43+0000",
       "views": 9,
-      "views_per_day": 2.08,
+      "views_per_day": 1.22,
       "likes": 2,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 34.43
+      "reward_score": 36.67,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFG",
@@ -1572,15 +1803,21 @@
       "hook_type": "self",
       "matrix_id": "",
       "published_at": "2026-11-29T03:25:52+0000",
-      "views": 117,
-      "views_per_day": 23.75,
+      "views": 118,
+      "views_per_day": 14.82,
       "likes": 1,
       "comments": 0,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 2,
+      "go_clicks_7d": 4,
       "site_conversions_7d": 0,
-      "reward_score": 54.03
+      "reward_score": 55.75,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "KFG",
@@ -1591,14 +1828,20 @@
       "matrix_id": "KFG_S2_PATTERN",
       "published_at": "2026-11-28T19:22:55+0000",
       "views": 8,
-      "views_per_day": 1.52,
+      "views_per_day": 0.96,
       "likes": 2,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 32.87
+      "reward_score": 35.59,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFG",
@@ -1609,14 +1852,20 @@
       "matrix_id": "",
       "published_at": "2026-11-28T03:48:15+0000",
       "views": 110,
-      "views_per_day": 18.61,
+      "views_per_day": 12.29,
       "likes": 2,
       "comments": 0,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 2,
+      "go_clicks_7d": 4,
       "site_conversions_7d": 0,
-      "reward_score": 54.33
+      "reward_score": 56.4,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "KFG",
@@ -1627,14 +1876,20 @@
       "matrix_id": "KFG_S1_PROOF",
       "published_at": "2026-11-27T19:42:31+0000",
       "views": 5,
-      "views_per_day": 0.8,
+      "views_per_day": 0.54,
       "likes": 0,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 24.39
+      "reward_score": 27.72,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFG",
@@ -1644,15 +1899,21 @@
       "hook_type": "curiosity",
       "matrix_id": "",
       "published_at": "2026-11-27T05:31:29+0000",
-      "views": 111,
-      "views_per_day": 16.23,
-      "likes": 0,
+      "views": 112,
+      "views_per_day": 11.34,
+      "likes": 1,
       "comments": 0,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 2,
+      "go_clicks_7d": 4,
       "site_conversions_7d": 0,
-      "reward_score": 48.25
+      "reward_score": 54.03,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "KFG",
@@ -1662,15 +1923,21 @@
       "hook_type": "proof",
       "matrix_id": "KFG_S2_PROOF",
       "published_at": "2026-11-27T04:20:52+0000",
-      "views": 1,
-      "views_per_day": 0.15,
-      "likes": 0,
+      "views": 3,
+      "views_per_day": 0.3,
+      "likes": 1,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 18.67
+      "reward_score": 28.91,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFG",
@@ -1681,14 +1948,20 @@
       "matrix_id": "KFG_S1_SELF",
       "published_at": "2026-11-26T21:29:58+0000",
       "views": 35,
-      "views_per_day": 4.88,
+      "views_per_day": 3.43,
       "likes": 1,
       "comments": 0,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 39.95
+      "reward_score": 43.03,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "KFG",
@@ -1698,6 +1971,30 @@
       "hook_type": "proof",
       "matrix_id": "KFG_S2_PROOF",
       "published_at": "2026-11-26T19:50:44+0000",
+      "views": 1,
+      "views_per_day": 0.1,
+      "likes": 0,
+      "comments": 0,
+      "saves": 0,
+      "shares": 0,
+      "go_clicks_7d": 0,
+      "site_conversions_7d": 0,
+      "reward_score": 22.71,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
+    },
+    {
+      "div_code": "GBA",
+      "platform": "youtube_shorts",
+      "content_id": "Iz-LTkl-FVU",
+      "title": "【警告】50代の新NISAで株安と円高が同時に来た年の取り崩し罠 #Shorts",
+      "hook_type": "curiosity",
+      "matrix_id": "GBA_S1_CURIOSITY",
+      "published_at": "2026-12-06T23:44:22Z",
       "views": 0,
       "views_per_day": 0.0,
       "likes": 0,
@@ -1706,25 +2003,85 @@
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 15.97
+      "reward_score": 13.3,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
-      "div_code": "KFG",
-      "platform": "instagram_reels",
-      "content_id": "18121392926039137",
-      "title": "📌 Bookmark & Compare: Growing Less Than 2 Inches a Year? The Pediatric Red-Flag Rule",
-      "hook_type": "curiosity",
-      "matrix_id": "",
-      "published_at": "2026-11-26T13:28:01+0000",
-      "views": 22,
-      "views_per_day": 2.93,
-      "likes": 0,
-      "comments": 0,
+      "div_code": "GBA",
+      "platform": "youtube_shorts",
+      "content_id": "D3sz-Edk55U",
+      "title": "【警告】新NISA年間360万円を一括投資して後悔する50代の共通点 #Shorts",
+      "hook_type": "loss",
+      "matrix_id": "GBA_S2_LOSS",
+      "published_at": "2026-12-05T22:48:23Z",
+      "views": 1,
+      "views_per_day": 0.86,
+      "likes": 1,
+      "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 32.88
+      "reward_score": 25.73,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
+    },
+    {
+      "div_code": "GBA",
+      "platform": "youtube_shorts",
+      "content_id": "2Lpaq3EriVI",
+      "title": "【警告】朝9時の成行注文だけは避けてください｜50代新NISAの隠れ損失 #Shorts",
+      "hook_type": "self",
+      "matrix_id": "GBA_S2_SELF",
+      "published_at": "2026-12-04T23:35:23Z",
+      "views": 19,
+      "views_per_day": 8.95,
+      "likes": 1,
+      "comments": 1,
+      "saves": 0,
+      "shares": 0,
+      "go_clicks_7d": 1,
+      "site_conversions_7d": 0,
+      "reward_score": 43.75,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
+    },
+    {
+      "div_code": "GBA",
+      "platform": "youtube_shorts",
+      "content_id": "fNb6-w1dPiw",
+      "title": "新NISA1,800万円に米国ETFを入れると600万円入らない仕組み #Shorts",
+      "hook_type": "curiosity",
+      "matrix_id": "GBA_S2_CURIOSITY",
+      "published_at": "2026-12-04T10:08:06Z",
+      "views": 34,
+      "views_per_day": 12.67,
+      "likes": 0,
+      "comments": 1,
+      "saves": 0,
+      "shares": 0,
+      "go_clicks_7d": 1,
+      "site_conversions_7d": 0,
+      "reward_score": 45.85,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "GBA",
@@ -1735,14 +2092,20 @@
       "matrix_id": "GBA_S1_LOSS",
       "published_at": "2026-12-02T11:06:01Z",
       "views": 70,
-      "views_per_day": 43.54,
+      "views_per_day": 15.07,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 1,
+      "go_clicks_7d": 2,
       "site_conversions_7d": 0,
-      "reward_score": 52.15
+      "reward_score": 49.85,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "GBA",
@@ -1753,14 +2116,20 @@
       "matrix_id": "",
       "published_at": "2026-12-01T23:48:24Z",
       "views": 46,
-      "views_per_day": 22.13,
+      "views_per_day": 8.99,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 45.7
+      "reward_score": 44.61,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "GBA",
@@ -1771,14 +2140,20 @@
       "matrix_id": "",
       "published_at": "2026-12-01T15:55:01Z",
       "views": 111,
-      "views_per_day": 46.12,
+      "views_per_day": 20.39,
       "likes": 3,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 1,
+      "go_clicks_7d": 3,
       "site_conversions_7d": 0,
-      "reward_score": 52.15
+      "reward_score": 56.69,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "GBA",
@@ -1788,15 +2163,21 @@
       "hook_type": "self",
       "matrix_id": "",
       "published_at": "2026-12-01T11:08:33Z",
-      "views": 42,
-      "views_per_day": 16.12,
+      "views": 44,
+      "views_per_day": 7.8,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 43.54
+      "reward_score": 43.69,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "GBA",
@@ -1814,7 +2195,13 @@
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 15.58
+      "reward_score": 18.57,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "GBA",
@@ -1825,14 +2212,20 @@
       "matrix_id": "",
       "published_at": "2026-11-30T09:58:39Z",
       "views": 2,
-      "views_per_day": 0.55,
+      "views_per_day": 0.3,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 21.24
+      "reward_score": 23.11,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "GBA",
@@ -1850,7 +2243,13 @@
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 15.58
+      "reward_score": 18.57,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "GBA",
@@ -1861,14 +2260,20 @@
       "matrix_id": "GBA_S1_LOSS",
       "published_at": "2026-11-29T22:56:56Z",
       "views": 19,
-      "views_per_day": 4.62,
+      "views_per_day": 2.66,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 34.42
+      "reward_score": 35.97,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "GBA",
@@ -1878,15 +2283,21 @@
       "hook_type": "loss",
       "matrix_id": "",
       "published_at": "2026-11-29T20:48:29Z",
-      "views": 5,
-      "views_per_day": 1.19,
+      "views": 6,
+      "views_per_day": 0.83,
       "likes": 0,
-      "comments": 1,
+      "comments": 2,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 25.26
+      "reward_score": 29.95,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "GBA",
@@ -1897,14 +2308,20 @@
       "matrix_id": "GBA_S1_LOSS",
       "published_at": "2026-11-29T11:12:03Z",
       "views": 24,
-      "views_per_day": 5.21,
+      "views_per_day": 3.14,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 35.64
+      "reward_score": 37.33,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "GBA",
@@ -1915,14 +2332,20 @@
       "matrix_id": "",
       "published_at": "2026-11-28T18:37:24Z",
       "views": 3,
-      "views_per_day": 0.57,
+      "views_per_day": 0.36,
       "likes": 0,
-      "comments": 1,
+      "comments": 2,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 22.07
+      "reward_score": 26.59,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "GBA",
@@ -1933,14 +2356,20 @@
       "matrix_id": "GBA_S2_LOSS",
       "published_at": "2026-11-28T09:55:43Z",
       "views": 11,
-      "views_per_day": 1.94,
+      "views_per_day": 1.27,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 28.95
+      "reward_score": 30.28,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "GBA",
@@ -1951,14 +2380,20 @@
       "matrix_id": "",
       "published_at": "2026-11-27T18:56:57Z",
       "views": 6,
-      "views_per_day": 0.96,
+      "views_per_day": 0.64,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 24.95
+      "reward_score": 26.8,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "GBA",
@@ -1969,14 +2404,20 @@
       "matrix_id": "GBA_S1_SELF",
       "published_at": "2026-11-26T23:41:30Z",
       "views": 1,
-      "views_per_day": 0.14,
+      "views_per_day": 0.1,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 18.22
+      "reward_score": 20.98,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "GBA",
@@ -1987,14 +2428,20 @@
       "matrix_id": "",
       "published_at": "2026-11-26T18:43:03Z",
       "views": 6,
-      "views_per_day": 0.82,
+      "views_per_day": 0.58,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 24.47
+      "reward_score": 26.56,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "GBA",
@@ -2005,14 +2452,20 @@
       "matrix_id": "GBA_S2_PATTERN",
       "published_at": "2026-11-25T23:52:45Z",
       "views": 4,
-      "views_per_day": 0.5,
+      "views_per_day": 0.36,
       "likes": 0,
-      "comments": 0,
+      "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 17.09
+      "reward_score": 24.72,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "GBA",
@@ -2023,14 +2476,20 @@
       "matrix_id": "",
       "published_at": "2026-11-25T18:47:16Z",
       "views": 2,
-      "views_per_day": 0.24,
+      "views_per_day": 0.18,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 19.82
+      "reward_score": 22.49,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "GBA",
@@ -2041,14 +2500,20 @@
       "matrix_id": "GBA_S2_CURIOSITY",
       "published_at": "2026-11-24T20:48:31Z",
       "views": 1,
-      "views_per_day": 0.11,
+      "views_per_day": 0.08,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 18.05
+      "reward_score": 20.87,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "GBA",
@@ -2058,141 +2523,69 @@
       "hook_type": "curiosity",
       "matrix_id": "2026-11-24_GBA_SLOT_A",
       "published_at": "2026-11-24T13:53:27Z",
-      "views": 1,
-      "views_per_day": 0.11,
+      "views": 2,
+      "views_per_day": 0.16,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 18.05
+      "reward_score": 22.38,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "GBA",
-      "platform": "youtube_shorts",
-      "content_id": "7gZdRwPBwTk",
-      "title": "【誤解】新NISAは60代から始めても遅い？実はあと20年以上運用できる理由 #60代 #新NISA #老後資金 #Shorts",
+      "platform": "instagram_reels",
+      "content_id": "18027699368712467",
+      "title": "【警告】50代の新NISAで株安と円高が同時に来た年の取り崩し罠",
       "hook_type": "curiosity",
-      "matrix_id": "",
-      "published_at": "2026-11-22T11:30:08Z",
-      "views": 4,
-      "views_per_day": 0.35,
-      "likes": 0,
-      "comments": 1,
-      "saves": 0,
-      "shares": 0,
-      "go_clicks_7d": 0,
-      "site_conversions_7d": 0,
-      "reward_score": 21.69
-    },
-    {
-      "div_code": "GBA",
-      "platform": "youtube_shorts",
-      "content_id": "F2IvUzQQuTA",
-      "title": "【比較】1000万円の安全資金を定期預金に置く前に知っておきたい個人向け国債の差 #個人向け国債 #定期預金 #老後資金 #Shorts",
-      "hook_type": "loss",
-      "matrix_id": "",
-      "published_at": "2026-11-22T03:30:28Z",
-      "views": 5,
-      "views_per_day": 0.42,
-      "likes": 0,
-      "comments": 1,
-      "saves": 0,
-      "shares": 0,
-      "go_clicks_7d": 0,
-      "site_conversions_7d": 0,
-      "reward_score": 22.49
-    },
-    {
-      "div_code": "GBA",
-      "platform": "youtube_shorts",
-      "content_id": "kubin8R41RI",
-      "title": "【守りながら増やす】成長株だけでは眠れない50代がヘルスケアを混ぜる理由 #新NISA #米国ETF #50代からの資産運用 #Shorts",
-      "hook_type": "self",
-      "matrix_id": "",
-      "published_at": "2026-11-21T22:58:00Z",
-      "views": 72,
-      "views_per_day": 5.94,
+      "matrix_id": "GBA_S1_CURIOSITY",
+      "published_at": "2026-12-06T20:33:10+0000",
+      "views": 0,
+      "views_per_day": 0.0,
       "likes": 1,
-      "comments": 1,
-      "saves": 0,
-      "shares": 0,
-      "go_clicks_7d": 1,
-      "site_conversions_7d": 0,
-      "reward_score": 42.36
-    },
-    {
-      "div_code": "GBA",
-      "platform": "youtube_shorts",
-      "content_id": "CAK6SMyWbaE",
-      "title": "【心の安定】相場が荒れた夜にスマホを閉じられる人のたった1つの資産配分ルール #老後資金 #資産配分 #新NISA #Shorts",
-      "hook_type": "loss",
-      "matrix_id": "",
-      "published_at": "2026-11-21T14:37:57Z",
-      "views": 14,
-      "views_per_day": 1.12,
-      "likes": 1,
-      "comments": 1,
-      "saves": 0,
-      "shares": 0,
-      "go_clicks_7d": 0,
-      "site_conversions_7d": 0,
-      "reward_score": 28.81
-    },
-    {
-      "div_code": "GBA",
-      "platform": "youtube_shorts",
-      "content_id": "OaVjd6O6ewU",
-      "title": "【警告】新NISAで頻繁に売ると『年間360万円の非課税枠』が一瞬で消える罠 #新NISA #老後資金 #Shorts",
-      "hook_type": "proof",
-      "matrix_id": "",
-      "published_at": "2026-11-21T09:23:07Z",
-      "views": 31,
-      "views_per_day": 2.44,
-      "likes": 1,
-      "comments": 1,
-      "saves": 0,
-      "shares": 0,
-      "go_clicks_7d": 0,
-      "site_conversions_7d": 0,
-      "reward_score": 33.88
-    },
-    {
-      "div_code": "GBA",
-      "platform": "youtube_shorts",
-      "content_id": "X_bkmm3Edak",
-      "title": "【警告】知らないと20万円消える？特定口座と新NISAの決定的な手取り格差 🛡️ #新NISA #老後資金 #Shorts",
-      "hook_type": "curiosity",
-      "matrix_id": "",
-      "published_at": "2026-11-20T11:30:04Z",
-      "views": 10,
-      "views_per_day": 0.74,
-      "likes": 0,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 20.09
+      "reward_score": 16.62,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "GBA",
       "platform": "instagram_reels",
       "content_id": "17875671294642252",
       "title": "プロフィールのリンク → getbreakai.com/go/ig（毎日無料の半導体恐怖指数＆新NISA統計）",
-      "hook_type": "loss",
-      "matrix_id": "",
+      "hook_type": "curiosity",
+      "matrix_id": "GBA_S2_CURIOSITY",
       "published_at": "2026-12-04T00:58:33+0000",
-      "views": 0,
-      "views_per_day": 0.0,
-      "likes": 0,
+      "views": 1,
+      "views_per_day": 0.33,
+      "likes": 1,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 10.31
+      "reward_score": 20.25,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "GBA",
@@ -2203,14 +2596,20 @@
       "matrix_id": "GBA_S1_LOSS",
       "published_at": "2026-12-02T08:13:11+0000",
       "views": 1,
-      "views_per_day": 0.58,
+      "views_per_day": 0.21,
       "likes": 1,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 18.37
+      "reward_score": 19.65,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "GBA",
@@ -2221,14 +2620,20 @@
       "matrix_id": "",
       "published_at": "2026-12-01T10:58:57+0000",
       "views": 1,
-      "views_per_day": 0.38,
+      "views_per_day": 0.18,
       "likes": 1,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 17.5
+      "reward_score": 19.49,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "GBA",
@@ -2239,14 +2644,20 @@
       "matrix_id": "",
       "published_at": "2026-11-30T23:36:38+0000",
       "views": 2,
-      "views_per_day": 0.65,
+      "views_per_day": 0.33,
       "likes": 1,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 19.7
+      "reward_score": 21.31,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "GBA",
@@ -2257,14 +2668,20 @@
       "matrix_id": "",
       "published_at": "2026-11-29T20:48:30+0000",
       "views": 2,
-      "views_per_day": 0.48,
+      "views_per_day": 0.28,
       "likes": 0,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 15.68
+      "reward_score": 17.73,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "GBA",
@@ -2275,14 +2692,20 @@
       "matrix_id": "",
       "published_at": "2026-11-29T04:12:39+0000",
       "views": 127,
-      "views_per_day": 25.95,
+      "views_per_day": 16.01,
       "likes": 1,
       "comments": 0,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 1,
+      "go_clicks_7d": 4,
       "site_conversions_7d": 0,
-      "reward_score": 49.18
+      "reward_score": 51.64,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "GBA",
@@ -2292,15 +2715,21 @@
       "hook_type": "proof",
       "matrix_id": "",
       "published_at": "2026-11-28T20:09:40+0000",
-      "views": 109,
-      "views_per_day": 20.84,
+      "views": 110,
+      "views_per_day": 13.31,
       "likes": 1,
       "comments": 0,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 1,
+      "go_clicks_7d": 3,
       "site_conversions_7d": 0,
-      "reward_score": 47.44
+      "reward_score": 49.29,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "GBA",
@@ -2311,14 +2740,20 @@
       "matrix_id": "",
       "published_at": "2026-11-28T10:36:06+0000",
       "views": 2,
-      "views_per_day": 0.36,
+      "views_per_day": 0.23,
       "likes": 0,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 15.13
+      "reward_score": 17.48,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "GBA",
@@ -2329,14 +2764,20 @@
       "matrix_id": "",
       "published_at": "2026-11-27T22:37:49+0000",
       "views": 2,
-      "views_per_day": 0.33,
+      "views_per_day": 0.22,
       "likes": 0,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 14.99
+      "reward_score": 17.43,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "GBA",
@@ -2347,14 +2788,20 @@
       "matrix_id": "",
       "published_at": "2026-11-27T10:37:24+0000",
       "views": 53,
-      "views_per_day": 8.0,
+      "views_per_day": 5.48,
       "likes": 1,
       "comments": 0,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 0,
+      "go_clicks_7d": 2,
       "site_conversions_7d": 0,
-      "reward_score": 38.07
+      "reward_score": 41.37,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "GBA",
@@ -2365,14 +2812,20 @@
       "matrix_id": "GBA_S2_PROOF",
       "published_at": "2026-11-27T04:21:34+0000",
       "views": 4,
-      "views_per_day": 0.58,
+      "views_per_day": 0.4,
       "likes": 1,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 20.75
+      "reward_score": 22.96,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "GBA",
@@ -2383,14 +2836,20 @@
       "matrix_id": "GBA_S2_PROOF",
       "published_at": "2026-11-26T19:51:27+0000",
       "views": 2,
-      "views_per_day": 0.28,
+      "views_per_day": 0.19,
       "likes": 0,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 14.75
+      "reward_score": 17.27,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "GBA",
@@ -2401,14 +2860,20 @@
       "matrix_id": "GBA_S2_PATTERN",
       "published_at": "2026-11-26T19:29:03+0000",
       "views": 2,
-      "views_per_day": 0.28,
+      "views_per_day": 0.19,
       "likes": 1,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 18.07
+      "reward_score": 20.59,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "GBA",
@@ -2419,32 +2884,68 @@
       "matrix_id": "",
       "published_at": "2026-11-26T10:50:55+0000",
       "views": 2,
-      "views_per_day": 0.26,
+      "views_per_day": 0.19,
       "likes": 1,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 17.97
+      "reward_score": 20.59,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
-      "div_code": "GBA",
-      "platform": "instagram_reels",
-      "content_id": "18013106843779768",
-      "title": "【NG行動】暴落が怖くて積立を止めた人が一番損をする残酷なデータ",
-      "hook_type": "loss",
-      "matrix_id": "",
-      "published_at": "2026-11-25T22:36:08+0000",
-      "views": 2,
-      "views_per_day": 0.25,
+      "div_code": "HERO",
+      "platform": "youtube_shorts",
+      "content_id": "evuoKmVnuYI",
+      "title": "명절 끝 딸이 냉장고 문에 몰래 붙이고 간 세 줄 인사, 백운호 〈백운호 연가〉 #백운호 #트로트 #Shorts",
+      "hook_type": "curiosity",
+      "matrix_id": "HERO_SWARM_20261128_02",
+      "published_at": "2026-12-05T22:25:32Z",
+      "views": 87,
+      "views_per_day": 74.2,
       "likes": 1,
-      "comments": 0,
+      "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 17.92
+      "reward_score": 55.1,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
+    },
+    {
+      "div_code": "HERO",
+      "platform": "youtube_shorts",
+      "content_id": "0oaxBlay77I",
+      "title": "♪ 백운호 〈고향역 첫차〉 \"희미한 가로등 불 새벽 안개 정거장에\" 1절 첫 소절 무대 #백운호 #트로트 #Shorts",
+      "hook_type": "curiosity",
+      "matrix_id": "HERO_SWARM_20261128_02",
+      "published_at": "2026-12-04T09:59:49Z",
+      "views": 37,
+      "views_per_day": 13.75,
+      "likes": 1,
+      "comments": 1,
+      "saves": 0,
+      "shares": 0,
+      "go_clicks_7d": 0,
+      "site_conversions_7d": 0,
+      "reward_score": 46.99,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "HERO",
@@ -2454,15 +2955,21 @@
       "hook_type": "loss",
       "matrix_id": "HERO_S1_LOSS",
       "published_at": "2026-12-02T08:55:43Z",
-      "views": 10,
-      "views_per_day": 5.89,
+      "views": 14,
+      "views_per_day": 2.96,
       "likes": 1,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 44.21
+      "reward_score": 40.92,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "HERO",
@@ -2472,15 +2979,21 @@
       "hook_type": "loss",
       "matrix_id": "",
       "published_at": "2026-12-01T22:24:43Z",
-      "views": 75,
-      "views_per_day": 35.1,
+      "views": 76,
+      "views_per_day": 14.69,
       "likes": 1,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 52.68
+      "reward_score": 48.03,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "HERO",
@@ -2491,14 +3004,20 @@
       "matrix_id": "",
       "published_at": "2026-12-01T09:03:11Z",
       "views": 22,
-      "views_per_day": 8.17,
+      "views_per_day": 3.84,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 40.74
+      "reward_score": 37.17,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "HERO",
@@ -2509,14 +3028,20 @@
       "matrix_id": "",
       "published_at": "2026-11-30T10:13:18Z",
       "views": 5,
-      "views_per_day": 1.37,
+      "views_per_day": 0.75,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 29.64
+      "reward_score": 27.94,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "HERO",
@@ -2527,14 +3052,20 @@
       "matrix_id": "",
       "published_at": "2026-11-30T09:12:33Z",
       "views": 37,
-      "views_per_day": 10.04,
+      "views_per_day": 5.5,
       "likes": 1,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 45.37
+      "reward_score": 42.41,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "HERO",
@@ -2545,14 +3076,20 @@
       "matrix_id": "",
       "published_at": "2026-11-30T01:33:34Z",
       "views": 17,
-      "views_per_day": 4.24,
+      "views_per_day": 2.41,
       "likes": 0,
       "comments": 2,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 42.33
+      "reward_score": 39.93,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "HERO",
@@ -2562,15 +3099,21 @@
       "hook_type": "loss",
       "matrix_id": "",
       "published_at": "2026-11-29T22:35:29Z",
-      "views": 82,
-      "views_per_day": 19.86,
+      "views": 83,
+      "views_per_day": 11.58,
       "likes": 2,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 50.76
+      "reward_score": 47.94,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "HERO",
@@ -2580,15 +3123,21 @@
       "hook_type": "self",
       "matrix_id": "",
       "published_at": "2026-11-29T20:46:27Z",
-      "views": 406,
-      "views_per_day": 96.56,
+      "views": 411,
+      "views_per_day": 56.76,
       "likes": 3,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 57.35
+      "reward_score": 57.35,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "HERO",
@@ -2599,14 +3148,20 @@
       "matrix_id": "HERO_S1_LOSS",
       "published_at": "2026-11-28T23:22:02Z",
       "views": 32,
-      "views_per_day": 6.28,
+      "views_per_day": 3.93,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 40.4
+      "reward_score": 38.22,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "HERO",
@@ -2616,15 +3171,21 @@
       "hook_type": "loss",
       "matrix_id": "",
       "published_at": "2026-11-28T18:34:45Z",
-      "views": 1367,
-      "views_per_day": 258.11,
+      "views": 1368,
+      "views_per_day": 164.17,
       "likes": 10,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 2,
       "site_conversions_7d": 0,
-      "reward_score": 59.09
+      "reward_score": 59.09,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "HERO",
@@ -2634,15 +3195,21 @@
       "hook_type": "loss",
       "matrix_id": "",
       "published_at": "2026-11-28T05:15:19Z",
-      "views": 12,
-      "views_per_day": 2.05,
+      "views": 14,
+      "views_per_day": 1.58,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 33.08
+      "reward_score": 32.52,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "HERO",
@@ -2653,14 +3220,20 @@
       "matrix_id": "HERO_S2_PATTERN",
       "published_at": "2026-11-27T22:25:12Z",
       "views": 82,
-      "views_per_day": 13.36,
+      "views_per_day": 8.94,
       "likes": 1,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 47.65
+      "reward_score": 45.59,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "HERO",
@@ -2671,14 +3244,20 @@
       "matrix_id": "",
       "published_at": "2026-11-27T18:52:56Z",
       "views": 466,
-      "views_per_day": 74.16,
+      "views_per_day": 50.0,
       "likes": 3,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 57.35
+      "reward_score": 57.35,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "HERO",
@@ -2689,14 +3268,20 @@
       "matrix_id": "HERO_S1_LOSS",
       "published_at": "2026-11-26T22:20:52Z",
       "views": 135,
-      "views_per_day": 18.91,
+      "views_per_day": 13.27,
       "likes": 2,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 51.0
+      "reward_score": 49.13,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": true,
+        "severity": "moderate",
+        "multiplier": 0.45,
+        "reason": "vanity_views_zero_go(views=135,go=0,signups=0)"
+      }
     },
     {
       "div_code": "HERO",
@@ -2707,14 +3292,20 @@
       "matrix_id": "",
       "published_at": "2026-11-26T18:39:50Z",
       "views": 465,
-      "views_per_day": 63.76,
+      "views_per_day": 45.02,
       "likes": 5,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 1,
       "site_conversions_7d": 0,
-      "reward_score": 57.35
+      "reward_score": 57.35,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "HERO",
@@ -2724,15 +3315,21 @@
       "hook_type": "self",
       "matrix_id": "",
       "published_at": "2026-11-26T11:37:48Z",
-      "views": 17,
-      "views_per_day": 2.24,
+      "views": 18,
+      "views_per_day": 1.69,
       "likes": 0,
       "comments": 2,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 39.64
+      "reward_score": 38.74,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "HERO",
@@ -2743,14 +3340,20 @@
       "matrix_id": "",
       "published_at": "2026-11-26T11:23:15Z",
       "views": 18,
-      "views_per_day": 2.37,
+      "views_per_day": 1.69,
       "likes": 1,
       "comments": 2,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 44.67
+      "reward_score": 43.41,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "HERO",
@@ -2760,33 +3363,69 @@
       "hook_type": "self",
       "matrix_id": "",
       "published_at": "2026-11-26T10:17:05Z",
-      "views": 139,
-      "views_per_day": 18.19,
+      "views": 142,
+      "views_per_day": 13.3,
       "likes": 5,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 52.64
+      "reward_score": 50.99,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": true,
+        "severity": "moderate",
+        "multiplier": 0.45,
+        "reason": "vanity_views_zero_go(views=142,go=0,signups=0)"
+      }
     },
     {
       "div_code": "HERO",
-      "platform": "youtube_longform",
-      "content_id": "O2_HvEfJoTw",
-      "title": "[심야라디오 2화] \"어머니, 이제 제가 당신 편이 되어드릴게요\" 백운호 [어머니의 봄날] 사연 3편 & 주요 소식 #백운호 #김쌤의영웅라디오",
-      "hook_type": "loss",
-      "matrix_id": "",
-      "published_at": "2026-11-22T09:00:19Z",
-      "views": 28,
-      "views_per_day": 2.39,
-      "likes": 2,
-      "comments": 1,
+      "platform": "instagram_reels",
+      "content_id": "18157304818538420",
+      "title": "명절 끝 딸이 냉장고 문에 몰래 붙이고 간 세 줄 인사, 백운호 〈백운호 연가〉 #백운호 #트로트",
+      "hook_type": "curiosity",
+      "matrix_id": "HERO_SWARM_20261128_02",
+      "published_at": "2026-12-05T08:59:21+0000",
+      "views": 107,
+      "views_per_day": 61.77,
+      "likes": 0,
+      "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 41.78
+      "reward_score": 43.57,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": true,
+        "severity": "moderate",
+        "multiplier": 0.45,
+        "reason": "vanity_views_zero_go(views=107,go=0,signups=0)"
+      }
+    },
+    {
+      "div_code": "HERO",
+      "platform": "instagram_reels",
+      "content_id": "18103546703388090",
+      "title": "AI 가상가수 백운호 오리지널 곡 · 프로필 링크 → paradise-hero.com/go/ig",
+      "hook_type": "curiosity",
+      "matrix_id": "HERO_SWARM_20261128_02",
+      "published_at": "2026-12-04T01:59:56+0000",
+      "views": 123,
+      "views_per_day": 40.68,
+      "likes": 3,
+      "comments": 0,
+      "saves": 0,
+      "shares": 0,
+      "go_clicks_7d": 0,
+      "site_conversions_7d": 0,
+      "reward_score": 43.57,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": true,
+        "severity": "moderate",
+        "multiplier": 0.45,
+        "reason": "vanity_views_zero_go(views=123,go=0,signups=0)"
+      }
     },
     {
       "div_code": "HERO",
@@ -2797,14 +3436,20 @@
       "matrix_id": "HERO_S1_LOSS",
       "published_at": "2026-12-02T08:14:18+0000",
       "views": 118,
-      "views_per_day": 68.32,
-      "likes": 1,
+      "views_per_day": 24.77,
+      "likes": 2,
       "comments": 0,
       "saves": 0,
       "shares": 1,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 43.57
+      "reward_score": 40.73,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": true,
+        "severity": "moderate",
+        "multiplier": 0.45,
+        "reason": "vanity_views_zero_go(views=118,go=0,signups=0)"
+      }
     },
     {
       "div_code": "HERO",
@@ -2815,14 +3460,20 @@
       "matrix_id": "",
       "published_at": "2026-12-01T11:00:09+0000",
       "views": 107,
-      "views_per_day": 40.97,
+      "views_per_day": 18.94,
       "likes": 0,
       "comments": 0,
       "saves": 0,
       "shares": 1,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 41.79
+      "reward_score": 37.62,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": true,
+        "severity": "moderate",
+        "multiplier": 0.45,
+        "reason": "vanity_views_zero_go(views=107,go=0,signups=0)"
+      }
     },
     {
       "div_code": "HERO",
@@ -2833,14 +3484,20 @@
       "matrix_id": "",
       "published_at": "2026-11-30T23:38:30+0000",
       "views": 148,
-      "views_per_day": 47.97,
+      "views_per_day": 24.18,
       "likes": 2,
       "comments": 0,
       "saves": 0,
       "shares": 1,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 43.57
+      "reward_score": 40.91,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": true,
+        "severity": "moderate",
+        "multiplier": 0.45,
+        "reason": "vanity_views_zero_go(views=148,go=0,signups=0)"
+      }
     },
     {
       "div_code": "HERO",
@@ -2851,14 +3508,20 @@
       "matrix_id": "",
       "published_at": "2026-11-29T21:36:30+0000",
       "views": 104,
-      "views_per_day": 24.94,
+      "views_per_day": 14.43,
       "likes": 2,
       "comments": 0,
       "saves": 0,
       "shares": 11,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 40.63
+      "reward_score": 37.72,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": true,
+        "severity": "moderate",
+        "multiplier": 0.45,
+        "reason": "vanity_views_zero_go(views=104,go=0,signups=0)"
+      }
     },
     {
       "div_code": "HERO",
@@ -2869,14 +3532,20 @@
       "matrix_id": "",
       "published_at": "2026-11-29T18:51:36+0000",
       "views": 117,
-      "views_per_day": 27.31,
+      "views_per_day": 15.98,
       "likes": 2,
       "comments": 0,
       "saves": 0,
       "shares": 2,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 41.25
+      "reward_score": 38.39,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": true,
+        "severity": "moderate",
+        "multiplier": 0.45,
+        "reason": "vanity_views_zero_go(views=117,go=0,signups=0)"
+      }
     },
     {
       "div_code": "HERO",
@@ -2887,14 +3556,20 @@
       "matrix_id": "",
       "published_at": "2026-11-29T02:39:00+0000",
       "views": 114,
-      "views_per_day": 22.98,
+      "views_per_day": 14.26,
       "likes": 1,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 39.55
+      "reward_score": 37.02,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": true,
+        "severity": "moderate",
+        "multiplier": 0.45,
+        "reason": "vanity_views_zero_go(views=114,go=0,signups=0)"
+      }
     },
     {
       "div_code": "HERO",
@@ -2905,14 +3580,20 @@
       "matrix_id": "",
       "published_at": "2026-11-28T18:36:28+0000",
       "views": 114,
-      "views_per_day": 21.53,
+      "views_per_day": 13.68,
       "likes": 2,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 39.94
+      "reward_score": 37.54,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": true,
+        "severity": "moderate",
+        "multiplier": 0.45,
+        "reason": "vanity_views_zero_go(views=114,go=0,signups=0)"
+      }
     },
     {
       "div_code": "HERO",
@@ -2923,14 +3604,20 @@
       "matrix_id": "",
       "published_at": "2026-11-28T03:01:29+0000",
       "views": 55,
-      "views_per_day": 9.25,
+      "views_per_day": 6.12,
       "likes": 2,
       "comments": 0,
       "saves": 0,
       "shares": 3,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 35.22
+      "reward_score": 33.18,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "HERO",
@@ -2941,14 +3628,20 @@
       "matrix_id": "",
       "published_at": "2026-11-27T18:55:56+0000",
       "views": 114,
-      "views_per_day": 18.15,
+      "views_per_day": 12.23,
       "likes": 2,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 39.03
+      "reward_score": 36.96,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": true,
+        "severity": "moderate",
+        "multiplier": 0.45,
+        "reason": "vanity_views_zero_go(views=114,go=0,signups=0)"
+      }
     },
     {
       "div_code": "HERO",
@@ -2959,14 +3652,20 @@
       "matrix_id": "HERO_S2_PROOF",
       "published_at": "2026-11-27T04:22:13+0000",
       "views": 2,
-      "views_per_day": 0.29,
+      "views_per_day": 0.2,
       "likes": 2,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 19.88
+      "reward_score": 19.47,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "HERO",
@@ -2977,14 +3676,20 @@
       "matrix_id": "",
       "published_at": "2026-11-27T02:45:36+0000",
       "views": 68,
-      "views_per_day": 9.78,
+      "views_per_day": 6.81,
       "likes": 0,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 33.0
+      "reward_score": 31.19,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "HERO",
@@ -2995,14 +3700,20 @@
       "matrix_id": "HERO_S2_PROOF",
       "published_at": "2026-11-26T19:52:11+0000",
       "views": 3,
-      "views_per_day": 0.41,
+      "views_per_day": 0.29,
       "likes": 2,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 21.13
+      "reward_score": 20.63,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "HERO",
@@ -3013,50 +3724,164 @@
       "matrix_id": "",
       "published_at": "2026-11-26T18:41:52+0000",
       "views": 122,
-      "views_per_day": 16.73,
+      "views_per_day": 11.81,
       "likes": 0,
       "comments": 0,
       "saves": 0,
       "shares": 3,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 37.3
+      "reward_score": 35.48,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": true,
+        "severity": "moderate",
+        "multiplier": 0.45,
+        "reason": "vanity_views_zero_go(views=122,go=0,signups=0)"
+      }
     },
     {
-      "div_code": "HERO",
-      "platform": "instagram_reels",
-      "content_id": "17915495481574893",
-      "title": "♪ 백운호 〈내 인생의 금빛 노을〉 수고했다 내 어깨야, 참 잘 살아왔구나 — 황혼의 명곡 #백운호 #트로트 #Shorts",
-      "hook_type": "self",
-      "matrix_id": "",
-      "published_at": "2026-11-26T10:03:28+0000",
-      "views": 112,
-      "views_per_day": 14.64,
-      "likes": 1,
-      "comments": 0,
-      "saves": 0,
-      "shares": 1,
-      "go_clicks_7d": 0,
-      "site_conversions_7d": 0,
-      "reward_score": 37.13
-    },
-    {
-      "div_code": "HERO",
-      "platform": "instagram_reels",
-      "content_id": "18131306839859842",
-      "title": "♪ 백운호 〈고향역 첫차〉 새벽 정거장 손 흔드시던 우리 엄마가 그리울 때 #백운호 #트로트 #Shorts",
+      "div_code": "KFK",
+      "platform": "youtube_shorts",
+      "content_id": "gYmwx23UXcg",
+      "title": "주말에 2시간 늦잠 재우면 월요일 밤 성장 리듬이 시차처럼 무너집니다 #Shorts",
       "hook_type": "loss",
-      "matrix_id": "",
-      "published_at": "2026-11-25T18:46:24+0000",
-      "views": 146,
-      "views_per_day": 17.62,
+      "matrix_id": "KFK_S2_LOSS",
+      "published_at": "2026-12-07T00:02:05Z",
+      "views": 22,
+      "views_per_day": 44.0,
       "likes": 1,
       "comments": 0,
       "saves": 0,
-      "shares": 3,
+      "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 38.62
+      "reward_score": 68.55,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
+    },
+    {
+      "div_code": "KFK",
+      "platform": "youtube_shorts",
+      "content_id": "RzFIQconaIw",
+      "title": "초등학생 책가방 무게가 몸무게 10% 넘으면 하루 종일 척추 연골이 눌립니다 #Shorts",
+      "hook_type": "pattern",
+      "matrix_id": "KFK_SWARM_20261128_02",
+      "published_at": "2026-12-06T11:18:15Z",
+      "views": 68,
+      "views_per_day": 106.93,
+      "likes": 0,
+      "comments": 1,
+      "saves": 0,
+      "shares": 0,
+      "go_clicks_7d": 0,
+      "site_conversions_7d": 0,
+      "reward_score": 72.71,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
+    },
+    {
+      "div_code": "KFK",
+      "platform": "youtube_shorts",
+      "content_id": "SoId8xWF3uw",
+      "title": "밤 9시 거실 하얀 형광등 하나가 아이 뇌의 수면 시계를 1시간 늦춥니다 #Shorts",
+      "hook_type": "pattern",
+      "matrix_id": "KFK_S2_PATTERN",
+      "published_at": "2026-12-06T00:48:58Z",
+      "views": 106,
+      "views_per_day": 98.79,
+      "likes": 1,
+      "comments": 1,
+      "saves": 0,
+      "shares": 0,
+      "go_clicks_7d": 0,
+      "site_conversions_7d": 0,
+      "reward_score": 32.72,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": true,
+        "severity": "moderate",
+        "multiplier": 0.45,
+        "reason": "vanity_views_zero_go(views=106,go=0,signups=0)"
+      }
+    },
+    {
+      "div_code": "KFK",
+      "platform": "youtube_shorts",
+      "content_id": "eyYuVshS-0Y",
+      "title": "성장클리닉 15~25만 원 검사 예약 전, 집에서 1분 먼저 확인하는 뼈나이 시차 체크 #Shorts",
+      "hook_type": "pattern",
+      "matrix_id": "KFK_S1_PATTERN",
+      "published_at": "2026-12-05T12:24:47Z",
+      "views": 126,
+      "views_per_day": 79.26,
+      "likes": 1,
+      "comments": 1,
+      "saves": 0,
+      "shares": 0,
+      "go_clicks_7d": 0,
+      "site_conversions_7d": 0,
+      "reward_score": 32.72,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": true,
+        "severity": "moderate",
+        "multiplier": 0.45,
+        "reason": "vanity_views_zero_go(views=126,go=0,signups=0)"
+      }
+    },
+    {
+      "div_code": "KFK",
+      "platform": "youtube_shorts",
+      "content_id": "BFI1kx-sLt4",
+      "title": "잠들기 1시간 전 달콤한 과일 한 접시가 밤사이 성장호르몬을 막는 이유 #Shorts",
+      "hook_type": "loss",
+      "matrix_id": "KFK_SWARM_20261128_01",
+      "published_at": "2026-12-05T00:51:09Z",
+      "views": 26,
+      "views_per_day": 12.55,
+      "likes": 1,
+      "comments": 1,
+      "saves": 0,
+      "shares": 0,
+      "go_clicks_7d": 0,
+      "site_conversions_7d": 0,
+      "reward_score": 64.62,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
+    },
+    {
+      "div_code": "KFK",
+      "platform": "youtube_shorts",
+      "content_id": "dC9vmMYsqUU",
+      "title": "어른 베개 베고 자는 아이, 밤사이 목 각도 꺾이면 성장 리듬이 뚝 끊깁니다 #Shorts",
+      "hook_type": "loss",
+      "matrix_id": "KFK_S1_LOSS",
+      "published_at": "2026-12-04T11:31:47Z",
+      "views": 99,
+      "views_per_day": 37.69,
+      "likes": 0,
+      "comments": 1,
+      "saves": 0,
+      "shares": 0,
+      "go_clicks_7d": 0,
+      "site_conversions_7d": 0,
+      "reward_score": 72.71,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFK",
@@ -3066,15 +3891,21 @@
       "hook_type": "loss",
       "matrix_id": "KFK_S2_LOSS",
       "published_at": "2026-12-03T23:58:22Z",
-      "views": 4,
-      "views_per_day": 8.0,
-      "likes": 0,
+      "views": 21,
+      "views_per_day": 6.76,
+      "likes": 1,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 53.76
+      "reward_score": 60.52,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFK",
@@ -3084,15 +3915,21 @@
       "hook_type": "self",
       "matrix_id": "KFK_S1_SELF",
       "published_at": "2026-12-02T11:38:52Z",
-      "views": 16,
-      "views_per_day": 10.09,
+      "views": 23,
+      "views_per_day": 4.98,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 58.28
+      "reward_score": 57.7,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFK",
@@ -3103,14 +3940,20 @@
       "matrix_id": "KFK_S2_SELF",
       "published_at": "2026-12-01T12:25:40Z",
       "views": 3,
-      "views_per_day": 1.18,
+      "views_per_day": 0.54,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 44.1
+      "reward_score": 44.35,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFK",
@@ -3120,15 +3963,21 @@
       "hook_type": "self",
       "matrix_id": "KFK_S1_SELF",
       "published_at": "2026-12-01T11:17:47Z",
-      "views": 30,
-      "views_per_day": 11.54,
+      "views": 31,
+      "views_per_day": 5.5,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 60.62
+      "reward_score": 58.98,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFK",
@@ -3139,14 +3988,20 @@
       "matrix_id": "KFK_S2_SELF",
       "published_at": "2026-11-30T12:42:55Z",
       "views": 13,
-      "views_per_day": 3.67,
+      "views_per_day": 1.98,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 52.24
+      "reward_score": 51.84,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFK",
@@ -3156,15 +4011,21 @@
       "hook_type": "self",
       "matrix_id": "",
       "published_at": "2026-11-30T12:27:14Z",
-      "views": 2,
-      "views_per_day": 0.56,
+      "views": 3,
+      "views_per_day": 0.46,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 41.21
+      "reward_score": 44.01,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFK",
@@ -3174,15 +4035,21 @@
       "hook_type": "self",
       "matrix_id": "",
       "published_at": "2026-11-30T07:49:01Z",
-      "views": 86,
-      "views_per_day": 22.96,
+      "views": 90,
+      "views_per_day": 13.27,
       "likes": 1,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 68.83
+      "reward_score": 68.11,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFK",
@@ -3192,15 +4059,21 @@
       "hook_type": "self",
       "matrix_id": "",
       "published_at": "2026-11-30T07:48:45Z",
-      "views": 4,
-      "views_per_day": 1.07,
+      "views": 5,
+      "views_per_day": 0.74,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 44.35
+      "reward_score": 46.19,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFK",
@@ -3210,15 +4083,21 @@
       "hook_type": "self",
       "matrix_id": "KFK_S1_SELF",
       "published_at": "2026-11-30T01:12:24Z",
-      "views": 19,
-      "views_per_day": 4.73,
+      "views": 20,
+      "views_per_day": 2.83,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 54.47
+      "reward_score": 54.5,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFK",
@@ -3236,7 +4115,13 @@
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 35.51
+      "reward_score": 37.99,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFK",
@@ -3246,15 +4131,21 @@
       "hook_type": "self",
       "matrix_id": "",
       "published_at": "2026-11-29T20:49:31Z",
-      "views": 518,
-      "views_per_day": 123.25,
+      "views": 521,
+      "views_per_day": 71.97,
       "likes": 1,
       "comments": 1,
       "saves": 0,
       "shares": 0,
-      "go_clicks_7d": 1,
+      "go_clicks_7d": 2,
       "site_conversions_7d": 2,
-      "reward_score": 74.11
+      "reward_score": 76.95,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
     },
     {
       "div_code": "KFK",
@@ -3265,14 +4156,20 @@
       "matrix_id": "KFK_SWARM_20261128_01",
       "published_at": "2026-11-29T00:54:31Z",
       "views": 32,
-      "views_per_day": 6.36,
+      "views_per_day": 3.97,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 57.38
+      "reward_score": 57.34,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFK",
@@ -3282,15 +4179,21 @@
       "hook_type": "curiosity",
       "matrix_id": "",
       "published_at": "2026-11-28T18:37:39Z",
-      "views": 39,
-      "views_per_day": 7.37,
+      "views": 40,
+      "views_per_day": 4.8,
       "likes": 0,
-      "comments": 1,
+      "comments": 2,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 58.7
+      "reward_score": 61.34,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFK",
@@ -3301,14 +4204,20 @@
       "matrix_id": "KFK_S1_CURIOSITY",
       "published_at": "2026-11-28T00:00:50Z",
       "views": 14,
-      "views_per_day": 2.31,
+      "views_per_day": 1.54,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 50.21
+      "reward_score": 50.99,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFK",
@@ -3318,15 +4227,21 @@
       "hook_type": "self",
       "matrix_id": "",
       "published_at": "2026-11-27T18:57:06Z",
-      "views": 3,
-      "views_per_day": 0.48,
+      "views": 6,
+      "views_per_day": 0.64,
       "likes": 0,
-      "comments": 1,
+      "comments": 2,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 41.62
+      "reward_score": 48.66,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFK",
@@ -3337,14 +4252,20 @@
       "matrix_id": "KFK_S2_SELF",
       "published_at": "2026-11-27T01:12:42Z",
       "views": 2,
-      "views_per_day": 0.28,
+      "views_per_day": 0.2,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 39.95
+      "reward_score": 42.01,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFK",
@@ -3355,14 +4276,20 @@
       "matrix_id": "",
       "published_at": "2026-11-26T18:42:56Z",
       "views": 2,
-      "views_per_day": 0.27,
+      "views_per_day": 0.19,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 39.9
+      "reward_score": 41.96,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFK",
@@ -3373,14 +4300,20 @@
       "matrix_id": "KFK_S2_PATTERN",
       "published_at": "2026-11-26T01:05:57Z",
       "views": 12,
-      "views_per_day": 1.5,
+      "views_per_day": 1.08,
       "likes": 1,
-      "comments": 0,
+      "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 46.1
+      "reward_score": 50.72,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFK",
@@ -3391,14 +4324,20 @@
       "matrix_id": "",
       "published_at": "2026-11-25T18:47:27Z",
       "views": 31,
-      "views_per_day": 3.74,
+      "views_per_day": 2.74,
       "likes": 1,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 55.86
+      "reward_score": 56.82,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFK",
@@ -3409,14 +4348,20 @@
       "matrix_id": "KFK_S1_PROOF",
       "published_at": "2026-11-24T20:49:36Z",
       "views": 66,
-      "views_per_day": 7.17,
+      "views_per_day": 5.39,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 59.89
+      "reward_score": 60.79,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFK",
@@ -3427,68 +4372,140 @@
       "matrix_id": "2026-11-24_KFK_SLOT_A",
       "published_at": "2026-11-24T13:53:30Z",
       "views": 9,
-      "views_per_day": 0.95,
+      "views_per_day": 0.72,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 45.77
+      "reward_score": 47.44,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFK",
-      "platform": "youtube_shorts",
-      "content_id": "ObsF6wID2w4",
-      "title": "오늘 밤 우리 아이 침실 온도는 몇 도로 맞추고 계신가요? #Shorts",
-      "hook_type": "curiosity",
-      "matrix_id": "",
-      "published_at": "2026-11-22T00:30:09Z",
-      "views": 2,
-      "views_per_day": 0.17,
-      "likes": 0,
-      "comments": 0,
-      "saves": 0,
-      "shares": 0,
-      "go_clicks_7d": 0,
-      "site_conversions_7d": 0,
-      "reward_score": 34.1
-    },
-    {
-      "div_code": "KFK",
-      "platform": "youtube_shorts",
-      "content_id": "6dYV1trQkfo",
-      "title": "하루 성장호르몬의 최대 70%는 밤 10시~새벽 2시 첫 깊은 잠에서 쏟아진다 #아이통잠 #키성장 #성장호르몬 #Shorts",
-      "hook_type": "proof",
-      "matrix_id": "",
-      "published_at": "2026-11-21T14:38:44Z",
-      "views": 23,
-      "views_per_day": 1.85,
-      "likes": 0,
-      "comments": 0,
-      "saves": 0,
-      "shares": 0,
-      "go_clicks_7d": 0,
-      "site_conversions_7d": 0,
-      "reward_score": 45.2
-    },
-    {
-      "div_code": "KFK",
-      "platform": "youtube_longform",
-      "content_id": "XI-whg0hyWs",
-      "title": "우유 3잔·영양제보다 먼저 확인할 3가지 — 1분 무료 우리 아이 성인 예상키 가이드",
+      "platform": "instagram_reels",
+      "content_id": "18138334294823561",
+      "title": "주말에 2시간 늦잠 재우면 월요일 밤 성장 리듬이 시차처럼 무너집니다",
       "hook_type": "loss",
-      "matrix_id": "",
-      "published_at": "2026-11-21T11:12:03Z",
-      "views": 13,
-      "views_per_day": 1.03,
-      "likes": 0,
-      "comments": 1,
+      "matrix_id": "KFK_S2_LOSS",
+      "published_at": "2026-12-06T21:17:58+0000",
+      "views": 114,
+      "views_per_day": 228.0,
+      "likes": 1,
+      "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 46.9
+      "reward_score": 32.72,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": true,
+        "severity": "moderate",
+        "multiplier": 0.45,
+        "reason": "vanity_views_zero_go(views=114,go=0,signups=0)"
+      }
+    },
+    {
+      "div_code": "KFK",
+      "platform": "instagram_reels",
+      "content_id": "17936796090428483",
+      "title": "초등학생 책가방 무게가 몸무게 10% 넘으면 하루 종일 척추 연골이 눌립니다",
+      "hook_type": "pattern",
+      "matrix_id": "KFK_SWARM_20261128_02",
+      "published_at": "2026-12-06T09:34:24+0000",
+      "views": 113,
+      "views_per_day": 159.59,
+      "likes": 1,
+      "comments": 0,
+      "saves": 0,
+      "shares": 0,
+      "go_clicks_7d": 0,
+      "site_conversions_7d": 0,
+      "reward_score": 32.72,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": true,
+        "severity": "moderate",
+        "multiplier": 0.45,
+        "reason": "vanity_views_zero_go(views=113,go=0,signups=0)"
+      }
+    },
+    {
+      "div_code": "KFK",
+      "platform": "instagram_reels",
+      "content_id": "18025898321730510",
+      "title": "성장클리닉 15~25만 원 검사 예약 전, 집에서 1분 먼저 확인하는 뼈나이 시차 체크",
+      "hook_type": "pattern",
+      "matrix_id": "KFK_S1_PATTERN",
+      "published_at": "2026-12-05T09:54:36+0000",
+      "views": 106,
+      "views_per_day": 62.57,
+      "likes": 0,
+      "comments": 0,
+      "saves": 0,
+      "shares": 0,
+      "go_clicks_7d": 0,
+      "site_conversions_7d": 0,
+      "reward_score": 32.15,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": true,
+        "severity": "moderate",
+        "multiplier": 0.45,
+        "reason": "vanity_views_zero_go(views=106,go=0,signups=0)"
+      }
+    },
+    {
+      "div_code": "KFK",
+      "platform": "instagram_reels",
+      "content_id": "18004160313041489",
+      "title": "잠들기 1시간 전 달콤한 과일 한 접시가 밤사이 성장호르몬을 막는 이유",
+      "hook_type": "loss",
+      "matrix_id": "KFK_SWARM_20261128_01",
+      "published_at": "2026-12-04T21:31:39+0000",
+      "views": 152,
+      "views_per_day": 68.78,
+      "likes": 1,
+      "comments": 0,
+      "saves": 2,
+      "shares": 1,
+      "go_clicks_7d": 0,
+      "site_conversions_7d": 1,
+      "reward_score": 74.05,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "verified_funnel_activity"
+      }
+    },
+    {
+      "div_code": "KFK",
+      "platform": "instagram_reels",
+      "content_id": "18350802502261401",
+      "title": "프로필 링크 → kidsfit.co.kr/go/ig (광고 없는 1분 무료 예상키 진단)",
+      "hook_type": "loss",
+      "matrix_id": "KFK_S1_LOSS",
+      "published_at": "2026-12-04T02:38:04+0000",
+      "views": 58,
+      "views_per_day": 19.35,
+      "likes": 0,
+      "comments": 0,
+      "saves": 0,
+      "shares": 0,
+      "go_clicks_7d": 0,
+      "site_conversions_7d": 0,
+      "reward_score": 62.6,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     },
     {
       "div_code": "KFK",
@@ -3496,17 +4513,23 @@
       "content_id": "17971316382209112",
       "title": "프로필 링크 → kidsfit.co.kr/go/ig-b (광고 없는 1분 무료 예상키 진단)",
       "hook_type": "loss",
-      "matrix_id": "",
+      "matrix_id": "KFK_S2_LOSS",
       "published_at": "2026-12-03T12:46:05+0000",
       "views": 105,
-      "views_per_day": 194.94,
+      "views_per_day": 29.37,
       "likes": 0,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 70.24
+      "reward_score": 30.01,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": true,
+        "severity": "moderate",
+        "multiplier": 0.45,
+        "reason": "vanity_views_zero_go(views=105,go=0,signups=0)"
+      }
     },
     {
       "div_code": "KFK",
@@ -3517,14 +4540,20 @@
       "matrix_id": "KFK_S1_SELF",
       "published_at": "2026-12-02T08:16:27+0000",
       "views": 121,
-      "views_per_day": 70.11,
+      "views_per_day": 25.41,
       "likes": 1,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 70.24
+      "reward_score": 31.27,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": true,
+        "severity": "moderate",
+        "multiplier": 0.45,
+        "reason": "vanity_views_zero_go(views=121,go=0,signups=0)"
+      }
     },
     {
       "div_code": "KFK",
@@ -3535,14 +4564,20 @@
       "matrix_id": "",
       "published_at": "2026-12-01T11:01:53+0000",
       "views": 119,
-      "views_per_day": 45.58,
+      "views_per_day": 21.07,
       "likes": 0,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 67.27
+      "reward_score": 29.23,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": true,
+        "severity": "moderate",
+        "multiplier": 0.45,
+        "reason": "vanity_views_zero_go(views=119,go=0,signups=0)"
+      }
     },
     {
       "div_code": "KFK",
@@ -3553,14 +4588,20 @@
       "matrix_id": "",
       "published_at": "2026-11-30T23:41:36+0000",
       "views": 108,
-      "views_per_day": 35.03,
+      "views_per_day": 17.65,
       "likes": 1,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 68.7
+      "reward_score": 30.13,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": true,
+        "severity": "moderate",
+        "multiplier": 0.45,
+        "reason": "vanity_views_zero_go(views=108,go=0,signups=0)"
+      }
     },
     {
       "div_code": "KFK",
@@ -3571,14 +4612,20 @@
       "matrix_id": "",
       "published_at": "2026-11-29T22:23:04+0000",
       "views": 109,
-      "views_per_day": 26.34,
+      "views_per_day": 15.19,
       "likes": 1,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 66.96
+      "reward_score": 29.74,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": true,
+        "severity": "moderate",
+        "multiplier": 0.45,
+        "reason": "vanity_views_zero_go(views=109,go=0,signups=0)"
+      }
     },
     {
       "div_code": "KFK",
@@ -3589,14 +4636,20 @@
       "matrix_id": "",
       "published_at": "2026-11-29T18:53:43+0000",
       "views": 113,
-      "views_per_day": 26.38,
+      "views_per_day": 15.44,
       "likes": 1,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 67.06
+      "reward_score": 29.82,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": true,
+        "severity": "moderate",
+        "multiplier": 0.45,
+        "reason": "vanity_views_zero_go(views=113,go=0,signups=0)"
+      }
     },
     {
       "div_code": "KFK",
@@ -3607,14 +4660,20 @@
       "matrix_id": "KFK_S1_CURIOSITY",
       "published_at": "2026-11-28T20:56:27+0000",
       "views": 113,
-      "views_per_day": 21.74,
+      "views_per_day": 13.72,
       "likes": 0,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 62.55
+      "reward_score": 28.01,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": true,
+        "severity": "moderate",
+        "multiplier": 0.45,
+        "reason": "vanity_views_zero_go(views=113,go=0,signups=0)"
+      }
     },
     {
       "div_code": "KFK",
@@ -3625,14 +4684,20 @@
       "matrix_id": "",
       "published_at": "2026-11-28T04:34:36+0000",
       "views": 108,
-      "views_per_day": 18.37,
+      "views_per_day": 12.11,
       "likes": 0,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 61.4
+      "reward_score": 27.62,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": true,
+        "severity": "moderate",
+        "multiplier": 0.45,
+        "reason": "vanity_views_zero_go(views=108,go=0,signups=0)"
+      }
     },
     {
       "div_code": "KFK",
@@ -3643,14 +4708,20 @@
       "matrix_id": "KFK_S2_SELF",
       "published_at": "2026-11-27T20:29:04+0000",
       "views": 112,
-      "views_per_day": 18.01,
+      "views_per_day": 12.1,
       "likes": 0,
       "comments": 0,
       "saves": 0,
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 61.38
+      "reward_score": 27.66,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": true,
+        "severity": "moderate",
+        "multiplier": 0.45,
+        "reason": "vanity_views_zero_go(views=112,go=0,signups=0)"
+      }
     },
     {
       "div_code": "KFK",
@@ -3668,97 +4739,13 @@
       "shares": 0,
       "go_clicks_7d": 0,
       "site_conversions_7d": 0,
-      "reward_score": 30.24
-    },
-    {
-      "div_code": "KFK",
-      "platform": "instagram_reels",
-      "content_id": "17920010139549517",
-      "title": "📋 실생활 세팅 체크! 자기 전 과일·초코우유 한 잔이 오늘 밤 성장호르몬 스위치를 꺼버립니다",
-      "hook_type": "self",
-      "matrix_id": "",
-      "published_at": "2026-11-27T03:44:45+0000",
-      "views": 122,
-      "views_per_day": 17.64,
-      "likes": 0,
-      "comments": 0,
-      "saves": 0,
-      "shares": 0,
-      "go_clicks_7d": 0,
-      "site_conversions_7d": 0,
-      "reward_score": 61.47
-    },
-    {
-      "div_code": "KFK",
-      "platform": "instagram_carousel",
-      "content_id": "17997212151066878",
-      "title": "엄마·아빠 키만 더하는 단순 유전 공식은 실제 최종 성인키와 최대 ±8cm까지 차이가 납니다.",
-      "hook_type": "proof",
-      "matrix_id": "KFK_S2_PROOF",
-      "published_at": "2026-11-26T19:52:55+0000",
-      "views": 0,
-      "views_per_day": 0.0,
-      "likes": 0,
-      "comments": 0,
-      "saves": 0,
-      "shares": 0,
-      "go_clicks_7d": 0,
-      "site_conversions_7d": 0,
-      "reward_score": 30.24
-    },
-    {
-      "div_code": "KFK",
-      "platform": "instagram_reels",
-      "content_id": "18381792313244572",
-      "title": "📏 우유 하루 3~4잔 먹이면 키 큰다? 오히려 철분 흡수와 저녁 단백질 밥맛을 막습니다.",
-      "hook_type": "pattern",
-      "matrix_id": "KFK_S2_PATTERN",
-      "published_at": "2026-11-26T19:38:35+0000",
-      "views": 153,
-      "views_per_day": 21.1,
-      "likes": 0,
-      "comments": 0,
-      "saves": 0,
-      "shares": 1,
-      "go_clicks_7d": 0,
-      "site_conversions_7d": 0,
-      "reward_score": 69.8
-    },
-    {
-      "div_code": "KFK",
-      "platform": "instagram_reels",
-      "content_id": "18183901018432665",
-      "title": "📌 [저장 필수] 비싼 영양제 사기 전에 딱 1분! 소아과가 제일 먼저 확인하는 0원짜리 3가지",
-      "hook_type": "loss",
-      "matrix_id": "",
-      "published_at": "2026-11-26T11:37:05+0000",
-      "views": 118,
-      "views_per_day": 15.55,
-      "likes": 0,
-      "comments": 0,
-      "saves": 0,
-      "shares": 0,
-      "go_clicks_7d": 0,
-      "site_conversions_7d": 0,
-      "reward_score": 60.62
-    },
-    {
-      "div_code": "KFK",
-      "platform": "instagram_reels",
-      "content_id": "18439381999148999",
-      "title": "📌 [저장 필수] 초등 2~3학년 딸 엄마 필독! 목욕할 때 꼭 확인해야 할 성조숙증 신호 3가지",
-      "hook_type": "self",
-      "matrix_id": "",
-      "published_at": "2026-11-26T01:32:52+0000",
-      "views": 109,
-      "views_per_day": 13.61,
-      "likes": 0,
-      "comments": 0,
-      "saves": 1,
-      "shares": 0,
-      "go_clicks_7d": 0,
-      "site_conversions_7d": 0,
-      "reward_score": 64.89
+      "reward_score": 32.71,
+      "vanity_ctr_penalty": {
+        "is_vanity_ctr": false,
+        "severity": "none",
+        "multiplier": 1.0,
+        "reason": "below_vanity_sample_threshold"
+      }
     }
   ]
 }

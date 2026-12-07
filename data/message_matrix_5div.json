@@ -1,6 +1,6 @@
 {
   "schema_version": "2026.11.21-matrix-5x5-v1",
-  "updated_at_kst": "2026-12-04 10:40:14 KST",
+  "updated_at_kst": "2026-12-07 11:33:23 KST",
   "allocation_policy": {
     "shorts_reels_stage_1_2_ratio": 0.8,
     "landing_and_drip_day2_stage_3_4_ratio": 0.15,
@@ -17,74 +17,78 @@
   },
   "total_cells": 125,
   "weekly_evolution_summary": {
-    "last_evaluated_at_kst": "2026-12-04 10:40:14 KST",
+    "last_evaluated_at_kst": "2026-12-07 11:33:23 KST",
     "status": "ACTIVE_EVOLVE_DIRECTIVE45_70_30_APPLIED",
     "phase": "active_evolve",
-    "shadow_day": 10,
+    "shadow_day": 13,
     "evolution_actions": [
       {
         "div_code": "TOM",
-        "winner_hook_type": "pattern",
-        "winner_score": 39.45,
-        "runner_up_score": 35.15,
-        "channel_median_48h_views": 8.5,
+        "winner_hook_type": "proof",
+        "winner_score": 35.6,
+        "runner_up_score": 35.44,
+        "channel_median_48h_views": 8.0,
         "culled_below_0_5x_hooks": [],
         "winners_2x_plus_hooks": [
-          "loss",
-          "pattern"
+          "loss"
         ],
         "promoted_ids": [
           "TOM_S1_LOSS",
-          "TOM_S1_PATTERN",
+          "TOM_S1_PROOF",
           "TOM_S2_LOSS",
-          "TOM_S2_PATTERN"
+          "TOM_S2_PROOF"
         ],
         "blocked_by_hard_gate": [],
         "paused_ids": [],
-        "relative_gap_pct": 13.1
+        "relative_gap_pct": 6.0
       },
       {
         "div_code": "KFG",
         "winner_hook_type": "self",
-        "winner_score": 44.33,
-        "runner_up_score": 39.33,
-        "channel_median_48h_views": 13.0,
+        "winner_score": 48.63,
+        "runner_up_score": 42.07,
+        "channel_median_48h_views": 12.5,
         "culled_below_0_5x_hooks": [
           "proof"
         ],
         "winners_2x_plus_hooks": [
-          "pattern",
-          "self"
+          "loss",
+          "self",
+          "curiosity"
         ],
         "promoted_ids": [
+          "KFG_S1_LOSS",
+          "KFG_S1_CURIOSITY",
           "KFG_S1_SELF",
-          "KFG_S2_SELF",
-          "KFG_S2_PATTERN"
+          "KFG_S2_LOSS",
+          "KFG_S2_CURIOSITY",
+          "KFG_S2_SELF"
         ],
         "blocked_by_hard_gate": [],
         "paused_ids": [
           "KFG_S1_PATTERN",
-          "KFG_S2_PROOF",
-          "KFG_S1_PROOF"
+          "KFG_S2_PROOF"
         ],
-        "relative_gap_pct": 45.6
+        "relative_gap_pct": 40.2
       },
       {
         "div_code": "GBA",
         "winner_hook_type": "self",
-        "winner_score": 31.64,
-        "runner_up_score": 28.92,
-        "channel_median_48h_views": 4.0,
+        "winner_score": 34.04,
+        "runner_up_score": 29.73,
+        "channel_median_48h_views": 3.0,
         "culled_below_0_5x_hooks": [],
         "winners_2x_plus_hooks": [
-          "proof",
           "self",
-          "curiosity"
+          "curiosity",
+          "loss",
+          "proof"
         ],
         "promoted_ids": [
           "GBA_S1_CURIOSITY",
           "GBA_S1_SELF",
           "GBA_S1_PROOF",
+          "GBA_S2_LOSS",
           "GBA_S2_CURIOSITY",
           "GBA_S2_SELF",
           "GBA_S2_PROOF"
@@ -92,58 +96,57 @@
         "blocked_by_hard_gate": [],
         "paused_ids": [
           "GBA_S1_LOSS",
-          "GBA_S1_PATTERN"
+          "GBA_S2_PATTERN"
         ],
-        "relative_gap_pct": 44.4
+        "relative_gap_pct": 33.4
       },
       {
         "div_code": "HERO",
-        "winner_hook_type": "pattern",
-        "winner_score": 47.65,
-        "runner_up_score": 43.63,
-        "channel_median_48h_views": 93.0,
+        "winner_hook_type": "curiosity",
+        "winner_score": 47.31,
+        "runner_up_score": 45.59,
+        "channel_median_48h_views": 83.0,
         "culled_below_0_5x_hooks": [
           "proof"
         ],
         "winners_2x_plus_hooks": [],
         "promoted_ids": [
-          "HERO_S1_PATTERN",
-          "HERO_S2_PATTERN"
+          "HERO_S1_CURIOSITY",
+          "HERO_S2_CURIOSITY"
         ],
         "blocked_by_hard_gate": [],
         "paused_ids": [
-          "HERO_S2_PROOF",
-          "HERO_S1_PROOF"
+          "HERO_S2_PROOF"
         ],
-        "relative_gap_pct": 57.0
+        "relative_gap_pct": 57.6
       },
       {
         "div_code": "KFK",
-        "winner_hook_type": "loss",
-        "winner_score": 58.6,
-        "runner_up_score": 57.95,
-        "channel_median_48h_views": 30.0,
-        "culled_below_0_5x_hooks": [],
-        "winners_2x_plus_hooks": [
-          "self",
-          "loss",
+        "winner_hook_type": "self",
+        "winner_score": 50.17,
+        "runner_up_score": 50.02,
+        "channel_median_48h_views": 31.0,
+        "culled_below_0_5x_hooks": [
           "pattern"
+        ],
+        "winners_2x_plus_hooks": [
+          "loss",
+          "self"
         ],
         "promoted_ids": [
           "KFK_S1_LOSS",
-          "KFK_S1_PATTERN",
-          "KFK_S2_LOSS",
-          "KFK_S2_PATTERN"
+          "KFK_S2_LOSS"
         ],
         "blocked_by_hard_gate": [],
         "paused_ids": [
           "KFK_S1_CURIOSITY",
           "KFK_S1_SELF",
           "KFK_S2_SELF",
+          "KFK_S2_PATTERN",
           "KFK_S2_PROOF",
-          "KFK_S1_PROOF"
+          "KFK_S1_PATTERN"
         ],
-        "relative_gap_pct": 20.6
+        "relative_gap_pct": 18.1
       }
     ]
   },
@@ -187,7 +190,7 @@
           "utm_content": "TOM_S1_LOSS_v1",
           "version": 1,
           "status": "active",
-          "weight": 2.0,
+          "weight": 2.5,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -283,7 +286,7 @@
           "utm_content": "TOM_S1_PROOF_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 1.5,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -307,7 +310,7 @@
           "utm_content": "TOM_S2_LOSS_v1",
           "version": 1,
           "status": "active",
-          "weight": 2.0,
+          "weight": 2.5,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -403,7 +406,7 @@
           "utm_content": "TOM_S2_PROOF_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 1.5,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -817,7 +820,7 @@
           "utm_content": "KFG_S1_LOSS_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 2.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -841,7 +844,7 @@
           "utm_content": "KFG_S1_CURIOSITY_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 2.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -865,7 +868,7 @@
           "utm_content": "KFG_S1_SELF_v1",
           "version": 1,
           "status": "active",
-          "weight": 2.0,
+          "weight": 2.5,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -939,7 +942,7 @@
           "utm_content": "KFG_S2_LOSS_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 2.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -963,7 +966,7 @@
           "utm_content": "KFG_S2_CURIOSITY_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 2.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -987,7 +990,7 @@
           "utm_content": "KFG_S2_SELF_v1",
           "version": 1,
           "status": "active",
-          "weight": 2.0,
+          "weight": 2.5,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -1475,7 +1478,7 @@
           "utm_content": "GBA_S1_CURIOSITY_v1",
           "version": 1,
           "status": "active",
-          "weight": 2.0,
+          "weight": 2.5,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -1499,7 +1502,7 @@
           "utm_content": "GBA_S1_SELF_v1",
           "version": 1,
           "status": "active",
-          "weight": 2.0,
+          "weight": 2.5,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -1548,7 +1551,7 @@
           "utm_content": "GBA_S1_PROOF_v1",
           "version": 1,
           "status": "active",
-          "weight": 2.0,
+          "weight": 2.5,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -1572,7 +1575,7 @@
           "utm_content": "GBA_S2_LOSS_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 2.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -1596,7 +1599,7 @@
           "utm_content": "GBA_S2_CURIOSITY_v1",
           "version": 1,
           "status": "active",
-          "weight": 2.0,
+          "weight": 2.5,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -1620,7 +1623,7 @@
           "utm_content": "GBA_S2_SELF_v1",
           "version": 1,
           "status": "active",
-          "weight": 2.0,
+          "weight": 2.5,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -1643,8 +1646,8 @@
           "cta": "低コスト2本柱の過去統計を無料確認",
           "utm_content": "GBA_S2_PATTERN_v1",
           "version": 1,
-          "status": "active",
-          "weight": 1.0,
+          "status": "paused",
+          "weight": 0.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -1655,7 +1658,8 @@
           },
           "flow_visual_prompt": "Vertical 9:16 meditative close-up of clear hot water pouring smoothly from an iron tetsubin kettle into a handcrafted stoneware cup with rising steam in sunlit silence. Strictly zero text, zero captions, zero watermarks, zero logos. Shot on 35mm Kodak Portra 400 film with 50mm lens, locked tripod, natural diffused daylight, subtle organic film grain, matte unpolished realism.",
           "flow_aspect_ratio": "9:16",
-          "flow_uses_hero_refs": false
+          "flow_uses_hero_refs": false,
+          "archived_reason": "bottom_20pct_gap_33.4pct"
         },
         {
           "id": "GBA_S2_PROOF",
@@ -1668,7 +1672,7 @@
           "utm_content": "GBA_S2_PROOF_v1",
           "version": 1,
           "status": "active",
-          "weight": 2.0,
+          "weight": 2.5,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2106,7 +2110,7 @@
           "utm_content": "HERO_S1_CURIOSITY_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 1.5,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2227,7 +2231,7 @@
           "utm_content": "HERO_S2_CURIOSITY_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 1.5,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2714,7 +2718,7 @@
           "utm_content": "KFK_S1_LOSS_v1",
           "version": 1,
           "status": "active",
-          "weight": 2.0,
+          "weight": 2.5,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2787,8 +2791,8 @@
           "cta": "광고 없는 1분 무료 성장시계 확인 열기",
           "utm_content": "KFK_S1_PATTERN_v1",
           "version": 1,
-          "status": "active",
-          "weight": 2.0,
+          "status": "paused",
+          "weight": 0.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2799,7 +2803,8 @@
           },
           "flow_visual_prompt": "Vertical 9:16 bright Korean home dinner table in warm evening light: mom serves a wholesome balanced meal of steamed rice, grilled mackerel, soft tofu stew, egg roll, and colorful vegetables with zero packaged bottles. Strictly zero text, zero captions, zero watermarks, zero logos. Hand-painted matte watercolor and gouache on textured cotton paper, natural soft room light, muted editorial tones, zero plastic sheen.",
           "flow_aspect_ratio": "9:16",
-          "flow_uses_hero_refs": false
+          "flow_uses_hero_refs": false,
+          "archived_reason": "hook_below_0_5x_median_48h"
         },
         {
           "id": "KFK_S1_PROOF",
@@ -2837,7 +2842,7 @@
           "utm_content": "KFK_S2_LOSS_v1",
           "version": 1,
           "status": "active",
-          "weight": 2.0,
+          "weight": 2.5,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2909,8 +2914,8 @@
           "cta": "우리 아이 식습관 병목 1분 무료 체크하기",
           "utm_content": "KFK_S2_PATTERN_v1",
           "version": 1,
-          "status": "active",
-          "weight": 2.0,
+          "status": "paused",
+          "weight": 0.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2921,7 +2926,8 @@
           },
           "flow_visual_prompt": "Vertical 9:16 realistic Korean living room at 8:45 PM: parents warmly place a tablet face-down on a wooden shelf and sit together reading a book with their elementary child under cozy warm lamp light. Strictly zero text, zero captions, zero watermarks, zero logos. Hand-painted matte watercolor and gouache on textured cotton paper, natural soft room light, muted editorial tones, zero plastic sheen.",
           "flow_aspect_ratio": "9:16",
-          "flow_uses_hero_refs": false
+          "flow_uses_hero_refs": false,
+          "archived_reason": "below_0_5x_median_48h(12.0<15.5)"
         },
         {
           "id": "KFK_S2_PROOF",
