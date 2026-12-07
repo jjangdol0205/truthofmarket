@@ -1,5 +1,5 @@
 {
-  "updated_at_kst": "2026-12-04T20:15:38+09:00",
+  "updated_at_kst": "2026-12-07T12:47:17+09:00",
   "urls": {
     "https://baymard.com/blog/cart-abandonment-rate": {
       "id": "INS-20261203-01",
@@ -53,6 +53,33 @@
       "bottleneck_mode": "MODE_SIGNUP",
       "title": "Ahrefs' Social Proof",
       "original_url": "https://marketingexamples.com/landing-page/ahrefs-social-proof",
+      "status": "PENDING"
+    },
+    "https://marketingexamples.com/sales/abandoned-cart": {
+      "id": "INS-20261207-01",
+      "first_seen_kst": "2026-12-07T12:47:17+09:00",
+      "source": "source_a_marketingexamples",
+      "bottleneck_mode": "MODE_CHECKOUT",
+      "title": "I love this abandoned cart hook",
+      "original_url": "https://marketingexamples.com/sales/abandoned-cart",
+      "status": "PENDING"
+    },
+    "https://news.ycombinator.com/item?id=13312320": {
+      "id": "INS-20261207-02",
+      "first_seen_kst": "2026-12-07T12:47:17+09:00",
+      "source": "source_c_hn_algolia",
+      "bottleneck_mode": "MODE_SIGNUP",
+      "title": "Ask HN: How to actually get clients when starting to freelance?",
+      "original_url": "https://news.ycombinator.com/item?id=13312320",
+      "status": "PENDING"
+    },
+    "https://baymard.com/blog/online-retailer-doubles-checkout-conversion": {
+      "id": "INS-20261207-03",
+      "first_seen_kst": "2026-12-07T12:47:17+09:00",
+      "source": "source_b_baymard",
+      "bottleneck_mode": "MODE_CHECKOUT",
+      "title": "Online Retailer Doubles Checkout Conversions",
+      "original_url": "https://baymard.com/blog/online-retailer-doubles-checkout-conversion",
       "status": "PENDING"
     }
   }

@@ -11,3 +11,24 @@
 | INS-20261204-01 | 2026-12-04 | `MODE_CHECKOUT` | https://baymard.com/blog/credit-card-patterns | 'Credit Card IIN Ranges & Spacing Patterns' 핵심 원리(IIN ranges and spacing patterns for 20 credit card types, so you can implement card type auto-detection and card number auto-forma) -> 가격·결제벽 무변경 상태에서 결제 직전 불안·모호성을 1줄 구체 구성표와 무료 2p 선확인 동선으로 제거 (근거: voice_of_8_ledger #KFK-1(뼈나이·피검사 15~25만 원 부담 전 사전 판별) · #KFK-6(과잉진료 경계·객관 수치 선확인)) | 5사업부(KFK) 결제 전환 웹 퍼널 & 가치제안 카피 | `PENDING` |
 | INS-20261204-02 | 2026-12-04 | `MODE_SIGNUP` | https://marketingexamples.com/retention/newsletter-signup-flow | 첫 방문자의 이메일 전환율(원문 12.9% 실증)은 '구독하세요' 대신 ① 무료 결과 직후 즉시 가치 증명, ② 사회적 증거(실제 데이터 근거) + 받는 내용 1줄 미리보기, ③ 1칸 원클릭 입력 배치에서 발생 (원문 근거: 21%). 5사업부(KFK) 3초 정회원 박스 헤드라인을 '뉴스레터 가입'에서 '방금 계산한 내 결과 + 요약 PDF 무료 수령'으로 전환 (근거: voice_of_8_ledger #KFK-2(뼈나이 2살 빠름 충격) · #KFK-5(1년 성장속도 정상 여부 판별)) | 5사업부(KFK) 웹 퍼널 결과 직하단 3초 무비밀번호 이메일 박스 헤드라인·CTA 카피 (WIP=1 단일 사업부) | `PENDING` |
 | INS-20261204-03 | 2026-12-04 | `MODE_SIGNUP` | https://marketingexamples.com/landing-page/ahrefs-social-proof | 추상적 칭찬 대신 '구체적 수치·공신력 출처(질병관리청 2017 / US CDC / 20년 SMH×XLV 백테스트)'를 입력창 바로 옆에 배치하면 첫 방문자 신뢰 장벽이 즉각 하락 (근거: voice_of_8_ledger #KFK-2(뼈나이 2살 빠름 충격) · #KFK-5(1년 성장속도 정상 여부 판별)) | 5사업부(KFK) 웹 퍼널 3초 가입창 인접 신뢰 배지·가치제안 카피 (WIP=1 단일 사업부) | `PENDING` |
+| INS-20261207-01 | 2026-12-07 | `MODE_CHECKOUT` | https://marketingexamples.com/sales/abandoned-cart | 결제 직전 이탈 원인의 다수는 '예상치 못한 추가 조건·복잡한 절차·신뢰 미확보'. 가격·결제창·약관/환불 성역은 그대로 두고 버튼 직상에 ① 결제 즉시 열람 가능 안내, ② 결제 전 2페이지 무료 샘플 PDF 선확인 동선으로만 안심 문구를 제한 배치해 결제 망설임을 제거 (근거: voice_of_8_ledger #KFK-1(뼈나이·피검사 15~25만 원 부담 전 사전 판별) · #KFK-6(과잉진료 경계·객관 수치 선확인)) | 5사업부(KFK) 웹 퍼널 결제 CTA 직상단 안심 문구('결제 즉시 열람 가능 + 결제 전 2페이지 무료 샘플 PDF 선확인' 한정 · 약관/환불 문구 변경 0건) | `PENDING` |
+| INS-20261207-02 | 2026-12-07 | `MODE_SIGNUP` | https://news.ycombinator.com/item?id=13312320 | 'Ask HN: How to actually get clients when starting to freelan' 핵심 원리(HN 22pts/15 comments — Hi HN, I'm a self employed guy living in Paris. I know how to code (mostly websites), and I'm pretty good a) (원문 근거: 22pts, 15comments) -> 첫 방문자가 이메일을 남길 즉각적 효익(내 결과 저장·2p 요약)을 3초 가입창 상단 1문장으로 압축 제시 (근거: voice_of_8_ledger #KFK-2(뼈나이 2살 빠름 충격) · #KFK-5(1년 성장속도 정상 여부 판별)) | 5사업부(KFK) 결과 화면 3초 정회원 웹 퍼널 & 가치제안 카피 (WIP=1 단일 사업부) | `PENDING` |
+| INS-20261207-03 | 2026-12-07 | `MODE_CHECKOUT` | https://baymard.com/blog/online-retailer-doubles-checkout-conversion | 모바일 결제 퍼널에서 '폼 입력 마찰 축소·시각적 다음 단계 안내·명확한 오류/신뢰 피드백'을 동시에 적용하면 결제 완료율이 크게 상승. 결제 링크 클릭 직전 '이메일 1칸·30초 열람 흐름'을 3단계 번호 배지로 시각화해 이탈 마찰 제거 (근거: voice_of_8_ledger #KFK-1(뼈나이·피검사 15~25만 원 부담 전 사전 판별) · #KFK-6(과잉진료 경계·객관 수치 선확인)) | 5사업부(KFK) 결제 CTA 직전 안내 박스 (WIP=1 단일 사업부 한정) | `PENDING` |
+
+<!-- DIRECTIVE64_VOC_RADAR_START -->
+## [Directive #64] 동종 니치 유튜브 S/A급 시청자 질문 VoC 레이더 (2026-12-07 · Read-Only · Quota `18/25` units)
+
+> 수집 원칙: `commentThreads.list` 전용(1유닛/호출 · `search.list` `0건` · 상한 `<=30`유닛 · C급 단순칭찬/이모지/스팸 폐기 · **08:00 텔레그램 알람 0건**). 다음 쇼츠 대본·홍보 소위원회 소재 원장.
+
+| 사업부 | 등급 | 출처 니치 영상 | 정제된 S/A급 질문·고민 원문 | 반응 |
+| :---: | :---: | :--- | :--- | :---: |
+| **TOM** | `S` | `@JosephCarlsonShow` (`YlR9qkZ_AXk`) | CostCo will be the only stock left on the planet. | 👍 `111` |
+| **TOM** | `S` | `@AzulWells` (`PDR-AfUTR6U`) | My problem is that I have the money and genuinely want to spend it, but I just don't see enough value in what's available to buy. Prices are simply too high for what you're getting | 👍 `17` |
+| **TOM** | `S` | `@AzulWells` (`PDR-AfUTR6U`) | We have 5 million in investments and zero debt. How much we are withdrawing from our portfolio? Absolutely Zero. We are living off pensions, rental income and part time work, which | 👍 `1` |
+| **KFG** | `A` | `@DoctorMike` (`cSeD5yr4x8M`) | trust me, dan and phil acknowledge how traumatizing this was in the moment, but shared this story once they were able to look back and laugh | 👍 `324` |
+| **KFG** | `A` | `@DoctorMike` (`cSeD5yr4x8M`) | For a second I thought it was going to Dan and Phils story of when PHIL ATE SUPER GLUE ! 🤣 | 👍 `237` |
+| **KFG** | `A` | `@DoctorMike` (`cSeD5yr4x8M`) | As someone who appreciates snakes (and other maligned animals of the world), that cobra is not "evil", nor is any cobra or other snake. Too many snakes suffer, and ecosystems due t | 👍 `226` |
+| **GBA** | `S` | `@fuyuko_money` (`1hvRTlSIhpc`) | 今回の内容は、4%ルールを『盲信』せずに、退職直後の『暴落❗️』という現実的なリスクまで教えてくださってます。1退職直後に暴落があっても、対策を前もって考えていれば慌てて狼狽売りしなくなる。2、4%ルールに拘らずに、3〜3.5%にする事で、資産の持続性が上がる3、生活防衛資金は、精神的安定剤につながる4、働く事も立派なリスク対策👏5、資産形成には→出口戦略🌸 | 👍 `8` |
+| **GBA** | `S` | `@fuyuko_money` (`1hvRTlSIhpc`) | 4%ではなく3〜3.5%ルールにすると、高配当株でもできそうな範囲になりますね。ただインデックスの場合は取り崩し中にも大きく増える場合もあるので、ふゆこさんの様にインデックスと高配当を混ぜた形がいいなと感じました。 | 👍 `2` |
+| **GBA** | `S` | `@fuyuko_money` (`1hvRTlSIhpc`) | あくまで今段階の想定ですが、65歳退職時点で、リスク資産と無リスク資産の比率を4:6または5:5くらいで持っておき、株価暴落時は取り崩しをリスク資産から無リスク資産に切り替えようと考えています。あと、年金生活になる前には株式インデックスから少しずつ4資産分散型に切り替えてボラティリティを抑えていきたいと考えています。出口戦略も大事ですよね。 | 👍 `1` |
+<!-- DIRECTIVE64_VOC_RADAR_END -->
