@@ -6188,5 +6188,25 @@
       "channel_median_14d": 0.0,
       "status_verdict": "OBSERVING"
     }
-  ]
+  ],
+  "external_voc_alerts": {
+    "updated_at_kst": "2026-12-07 11:49:45 KST",
+    "offline_mode": false,
+    "yt_quota_units_used": 20,
+    "yt_quota_hard_cap": 25,
+    "total_external_comments": 0,
+    "s_grade_count": 0,
+    "a_grade_count": 0,
+    "poll_votes_count": 0,
+    "filtered_out_count": 33,
+    "by_div": {
+      "TOM": 0,
+      "KFG": 0,
+      "GBA": 0,
+      "HERO": 0,
+      "KFK": 0
+    },
+    "alerts": [],
+    "briefing_line": ""
+  }
 }
