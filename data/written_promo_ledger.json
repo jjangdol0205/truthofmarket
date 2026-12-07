@@ -574,9 +574,158 @@
         "keyLocation": "https://kidsfit.co.kr/dc7a91e4f28b4c6ea513d809b7c2f418.txt"
       },
       "winner_swapped": false
+    },
+    {
+      "division": "TOM",
+      "slug": "tom-dec-rmd-sgov-2026-12-07.html",
+      "canonical_url": "https://truthofmarket.com/insights/tom-dec-rmd-sgov-2026-12-07",
+      "date_str": "2026-12-07",
+      "matrix_id_a": "TOM_DEC_RMD_SGOV",
+      "matrix_id_b": "TOM_S1_PROOF",
+      "hook_type_a": "loss",
+      "hook_type_b": "proof",
+      "headline_a": "2026 Year-End RMD & 24-Month SGOV Cash Buffer: Avoid Forced December Share Sales",
+      "headline_b": "Tax-Loss Season Retirement Math: Why a 24-Month Treasury Buffer Protects SMH x XLV",
+      "utm_content_a": "TOM_DEC_RMD_SGOV_vA",
+      "utm_content_b": "TOM_S1_PROOF_vB",
+      "visible_chars": 6025,
+      "seasonal_december": true,
+      "seasonal_tool_url": "https://truthofmarket.com/tools/rmd-sgov-buffer",
+      "written_paths": [
+        "/home/runner/work/truthofmarket/truthofmarket/insights/tom-dec-rmd-sgov-2026-12-07.html",
+        "/home/runner/work/truthofmarket/truthofmarket/dist/insights/tom-dec-rmd-sgov-2026-12-07.html"
+      ],
+      "indexnow": {
+        "ok": true,
+        "dry_run": true,
+        "host": "truthofmarket.com",
+        "urls": [
+          "https://truthofmarket.com/insights/tom-dec-rmd-sgov-2026-12-07",
+          "https://truthofmarket.com/tools/rmd-sgov-buffer",
+          "https://truthofmarket.com/llms.txt"
+        ],
+        "keyLocation": "https://truthofmarket.com/dc7a91e4f28b4c6ea513d809b7c2f418.txt"
+      },
+      "winner_swapped": false
+    },
+    {
+      "division": "KFG",
+      "slug": "kfg-dec-winter-velocity-2026-12-07.html",
+      "canonical_url": "https://kisfitglobal.com/qna/kfg-dec-winter-velocity-2026-12-07",
+      "date_str": "2026-12-07",
+      "matrix_id_a": "KFG_DEC_WINTER_VELOCITY",
+      "matrix_id_b": "KFG_S1_CURIOSITY",
+      "hook_type_a": "curiosity",
+      "hook_type_b": "curiosity",
+      "headline_a": "Winter Break Growth Velocity Check: How Holiday Bedtime Drift Affects US CDC Pace",
+      "headline_b": "Two Weeks of Late Holiday Bedtimes? Free US CDC Winter Break Growth Check for Parents",
+      "utm_content_a": "KFG_DEC_WINTER_VELOCITY_vA",
+      "utm_content_b": "KFG_S1_CURIOSITY_vB",
+      "visible_chars": 5762,
+      "seasonal_december": true,
+      "seasonal_tool_url": "https://kisfitglobal.com/tools/winter-growth-check",
+      "written_paths": [],
+      "indexnow": {
+        "ok": true,
+        "dry_run": true,
+        "host": "kisfitglobal.com",
+        "urls": [
+          "https://kisfitglobal.com/tools/winter-growth-check",
+          "https://kisfitglobal.com/llms.txt"
+        ],
+        "keyLocation": "https://kisfitglobal.com/dc7a91e4f28b4c6ea513d809b7c2f418.txt"
+      },
+      "winner_swapped": false
+    },
+    {
+      "division": "GBA",
+      "slug": "gba-dec-nisa-360m-2026-12-07.html",
+      "canonical_url": "https://getbreakai.com/jp/column/gba-dec-nisa-360m-2026-12-07",
+      "date_str": "2026-12-07",
+      "matrix_id_a": "GBA_DEC_NISA_360M",
+      "matrix_id_b": "GBA_S1_CURIOSITY",
+      "hook_type_a": "loss",
+      "hook_type_b": "curiosity",
+      "headline_a": "新NISA 12月 年間360万円枠 駆け込み点検と暴落耐性（2000〜2025年過去統計）",
+      "headline_b": "50代・60代の12月新NISA点検：無理な駆け込み投資を避ける2年分安全クッション統計",
+      "utm_content_a": "GBA_DEC_NISA_360M_vA",
+      "utm_content_b": "GBA_S1_CURIOSITY_vB",
+      "visible_chars": 2780,
+      "seasonal_december": true,
+      "seasonal_tool_url": "https://getbreakai.com/jp/tools/nisa-year-end",
+      "written_paths": [],
+      "indexnow": {
+        "ok": true,
+        "dry_run": true,
+        "host": "getbreakai.com",
+        "urls": [
+          "https://getbreakai.com/jp/tools/nisa-year-end",
+          "https://getbreakai.com/llms.txt"
+        ],
+        "keyLocation": "https://getbreakai.com/dc7a91e4f28b4c6ea513d809b7c2f418.txt"
+      },
+      "winner_swapped": false
+    },
+    {
+      "division": "HERO",
+      "slug": "hero-dec-dongji-2027-2026-12-07.html",
+      "canonical_url": "https://paradise-hero.com/story/hero-dec-dongji-2027-2026-12-07",
+      "date_str": "2026-12-07",
+      "matrix_id_a": "HERO_DEC_DONGJI_2027",
+      "matrix_id_b": "HERO_S1_LOSS",
+      "hook_type_a": "self",
+      "hook_type_b": "loss",
+      "headline_a": "12/22 동지와 2027 정미년 새해 인사: 백운호 큰글씨 아침 꽃카드·효도 라디오 사랑방",
+      "headline_b": "밤이 가장 긴 동짓날 저녁, 백운호 대표곡과 큰글씨 새해 꽃카드로 전하는 따뜻한 안부",
+      "utm_content_a": "HERO_DEC_DONGJI_2027_vA",
+      "utm_content_b": "HERO_S1_LOSS_vB",
+      "visible_chars": 3334,
+      "seasonal_december": true,
+      "seasonal_tool_url": "https://paradise-hero.com/winter-cards",
+      "written_paths": [],
+      "indexnow": {
+        "ok": true,
+        "dry_run": true,
+        "host": "paradise-hero.com",
+        "urls": [
+          "https://paradise-hero.com/winter-cards",
+          "https://paradise-hero.com/llms.txt"
+        ],
+        "keyLocation": "https://paradise-hero.com/dc7a91e4f28b4c6ea513d809b7c2f418.txt"
+      },
+      "winner_swapped": false
+    },
+    {
+      "division": "KFK",
+      "slug": "kfk-dec-winter-goldentime-2026-12-07.html",
+      "canonical_url": "https://kidsfit.co.kr/qna/kfk-dec-winter-goldentime-2026-12-07",
+      "date_str": "2026-12-07",
+      "matrix_id_a": "KFK_DEC_WINTER_GOLDENTIME",
+      "matrix_id_b": "KFK_S1_LOSS",
+      "hook_type_a": "loss",
+      "hook_type_b": "loss",
+      "headline_a": "겨울방학 키성장 골든타임 & 초등 입학 전 뼈나이 시차(Δt) 1분 무료 점검",
+      "headline_b": "겨울방학 늦잠이 키 성장 속도를 늦출까? 초등 입학 전 질병관리청 기준 3가지 체크",
+      "utm_content_a": "KFK_DEC_WINTER_GOLDENTIME_vA",
+      "utm_content_b": "KFK_S1_LOSS_vB",
+      "visible_chars": 3136,
+      "seasonal_december": true,
+      "seasonal_tool_url": "https://kidsfit.co.kr/tools/school-ready-growth",
+      "written_paths": [],
+      "indexnow": {
+        "ok": true,
+        "dry_run": true,
+        "host": "kidsfit.co.kr",
+        "urls": [
+          "https://kidsfit.co.kr/tools/school-ready-growth",
+          "https://kidsfit.co.kr/llms.txt"
+        ],
+        "keyLocation": "https://kidsfit.co.kr/dc7a91e4f28b4c6ea513d809b7c2f418.txt"
+      },
+      "winner_swapped": false
     }
   ],
-  "updated_at_kst": "2026-12-03 02:31:01 KST",
+  "updated_at_kst": "2026-12-07 12:27:07 KST",
   "last_written_ab_summary": {
     "evaluated_at_kst": "2026-12-07 11:35:03 KST",
     "status": "COLLECTING_SAMPLE",

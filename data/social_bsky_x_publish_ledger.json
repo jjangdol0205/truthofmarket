@@ -431,8 +431,23 @@
       "link": "https://kisfitglobal.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-07T09:08:59.391508+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-07",
+      "topic_id": "GBA_DEC_CRASH_RESILIENCE",
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n42fb2z4cq2j",
+      "reply_uri": "",
+      "link": "https://getbreakai.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-07T12:27:26.907642+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-07 09:08:59 KST"
+  "updated_at_kst": "2026-12-07 12:27:26 KST"
 }
