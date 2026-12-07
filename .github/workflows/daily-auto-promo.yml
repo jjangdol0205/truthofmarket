@@ -83,8 +83,8 @@ jobs:
         env:
           RUN_MODE: ${{ github.event.inputs.mode || 'daily' }}
           GEMINI_FREE_API_KEY: ${{ secrets.GEMINI_FREE_API_KEY }}
-          GEMINI_CREDIT_API_KEY: ${{ secrets.GEMINI_CREDIT_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_FREE_API_KEY || secrets.GEMINI_API_KEY }}
+          ENABLE_GEMINI_CREDIT_CRITIC: "0"
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           HQ_MASTER_EMAIL: ${{ secrets.HQ_MASTER_EMAIL || 'beable9489@gmail.com' }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

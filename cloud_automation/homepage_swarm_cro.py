@@ -940,7 +940,8 @@ def run_swarm_for_division(div: str, mode: str, no_stagger: bool = False) -> Dic
     env = load_runtime_env()
     tok = str(env.get("WATCHDOG_ADMIN_TOKEN") or "").strip()
     gemini_free_key = str(env.get("GEMINI_FREE_API_KEY") or env.get("GEMINI_API_KEY") or "").strip()
-    gemini_credit_key = str(env.get("GEMINI_CREDIT_API_KEY") or "").strip()
+    allow_credit_critic = str(env.get("ENABLE_GEMINI_CREDIT_CRITIC") or "").strip().lower() in ("1", "true", "yes")
+    gemini_credit_key = str(env.get("GEMINI_CREDIT_API_KEY") or "").strip() if allow_credit_critic else ""
     spec = DIV_SPECS[div]
 
     if mode == "rehearsal_promote_rollback":
