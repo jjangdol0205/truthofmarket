@@ -41,10 +41,11 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 _THIS_INSIGHT_DIR = Path(__file__).resolve().parent
+# Prefer HQ root `cloud_automation` mirror first so git operations inside `1사업부` never break scheduled tasks
 for _cand_cloud in (
-    _THIS_INSIGHT_DIR,
     _THIS_INSIGHT_DIR.parent / "1사업부" / "cloud_automation",
     _THIS_INSIGHT_DIR.parent / "cloud_automation",
+    _THIS_INSIGHT_DIR,
 ):
     if _cand_cloud.exists() and str(_cand_cloud) not in sys.path:
         sys.path.insert(0, str(_cand_cloud))
@@ -1086,6 +1087,22 @@ def next_insight_id(inbox_path: Path, today_ymd: str) -> int:
     return (max(nums) + 1) if nums else 1
 
 
+def _extract_inbox_norm_urls(inbox_path: Path) -> set[str]:
+    if not inbox_path.exists():
+        return set()
+    urls: set[str] = set()
+    for line in inbox_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        s = line.strip()
+        if not s.startswith("|") or not s.endswith("|"):
+            continue
+        cells = [c.strip() for c in s.strip("|").split("|")]
+        if len(cells) >= 4 and cells[3].startswith("http"):
+            nurl = normalize_url(cells[3])
+            if nurl:
+                urls.add(nurl)
+    return urls
+
+
 def append_to_insight_inbox(
     inbox_path: Path,
     seen_path: Path,
@@ -1099,10 +1116,16 @@ def append_to_insight_inbox(
     today_ymd = now_kst.strftime("%Y%m%d")
 
     seq = next_insight_id(inbox_path, today_ymd)
+    existing_inbox_urls = _extract_inbox_norm_urls(inbox_path)
+    seen_urls_map = seen_store.setdefault("urls", {})
     written_rows: List[Dict[str, str]] = []
     md_lines: List[str] = []
 
     for item in selected:
+        nurl = item.get("norm_url") or normalize_url(item.get("url", ""))
+        if not nurl or nurl in existing_inbox_urls or nurl in seen_urls_map:
+            continue
+        existing_inbox_urls.add(nurl)
         ins_id = f"INS-{today_ymd}-{seq:02d}"
         seq += 1
         tr = translate_to_dream_company_mechanism(item, bottleneck_info)
@@ -1756,16 +1779,6 @@ def run_crawl(
             dry_run=dry_run,
         )
     source_counts["directive64_niche_voc_sa"] = int(niche_voc_res.get("s_grade_total", 0)) + int(niche_voc_res.get("a_grade_total", 0))
-
-    # 2026-12-07 Chairman Mandate: Poll Bluesky external real-user replies/mentions into VoC inbox ($0, zero-auth fallback!)
-    bsky_notif_res: Dict[str, Any] = {"ok": True, "skipped": "offline"}
-    if not offline:
-        try:
-            from bluesky_profile_and_cleanup_ops import poll_bluesky_external_notifications as _poll_bsky_notifs
-            bsky_notif_res = _poll_bsky_notifs(root=root, dry_run=dry_run, use_auth=True)
-        except Exception as _bsky_err:
-            bsky_notif_res = {"ok": False, "error": f"{type(_bsky_err).__name__}:{str(_bsky_err)[:100]}"}
-    source_counts["bluesky_external_replies"] = int(bsky_notif_res.get("total_external_events", 0))
 
     result = {
         "ok": True,

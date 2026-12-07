@@ -61,7 +61,8 @@ if _PARENT_DIR.name == "cloud_automation":
 else:
     HQ_ROOT = _PARENT_DIR.parent
     DIV1_ROOT = HQ_ROOT / "1사업부" if (HQ_ROOT / "1사업부").exists() else HQ_ROOT
-    CLOUD_DIR = DIV1_ROOT / "cloud_automation" if (DIV1_ROOT / "cloud_automation").exists() else HQ_ROOT / "cloud_automation"
+    # Prefer HQ root `cloud_automation` mirror first so git resets inside `1사업부` never break scheduled tasks
+    CLOUD_DIR = HQ_ROOT / "cloud_automation" if (HQ_ROOT / "cloud_automation").exists() else DIV1_ROOT / "cloud_automation"
 
 if str(CLOUD_DIR) not in sys.path:
     sys.path.insert(0, str(CLOUD_DIR))

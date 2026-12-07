@@ -2841,11 +2841,23 @@ if __name__ == "__main__":
     assert any("1.5%" in x for x in ja_split), f"1.5% was split! {ja_split}"
     assert any("3.7" in x for x in ja_split), f"3.7 was split! {ja_split}"
     for d_cta, txt_cta in ENDING_CTA_BY_DIV.items():
-        assert "→" in txt_cta, f"Missing arrow CTA in {d_cta}: {txt_cta}"
-        assert re.search(r"related\s*video|관련\s*동영상|関連動画", txt_cta, re.I), (
-            f"Expected 1-tap Related Video arrow CTA for {d_cta}: {txt_cta}"
-        )
-    assert "관련 동영상" not in resolve_ending_cta_for_div("KFK", has_related_video=False)
-    assert "관련 동영상" in resolve_ending_cta_for_div("KFK", has_related_video=True)
+        if d_cta == "TOM":
+            # Standing Directive #70: TOM directs to clickable profile handle & first link
+            assert "→" in txt_cta and "@TruthOfMarketUS" in txt_cta and "first link in profile" in txt_cta.lower(), (
+                f"Expected Directive #70 profile-link CTA for TOM: {txt_cta}"
+            )
+        elif d_cta == "KFK":
+            # 2026-12-07 Chairman Mandate: KFK uses explicit description/pinned-comment CTA (zero vague Naver search)
+            assert txt_cta == KFK_ENDCARD_CTA_YT and "kidsfit.co.kr" in txt_cta, (
+                f"Expected Chairman Mandate KFK end-card CTA: {txt_cta}"
+            )
+        else:
+            assert "→" in txt_cta, f"Missing arrow CTA in {d_cta}: {txt_cta}"
+            assert re.search(r"related\s*video|관련\s*동영상|関連動画", txt_cta, re.I), (
+                f"Expected 1-tap Related Video arrow CTA for {d_cta}: {txt_cta}"
+            )
+    assert "관련 동영상" not in resolve_ending_cta_for_div("HERO", has_related_video=False)
+    assert "관련 동영상" in resolve_ending_cta_for_div("HERO", has_related_video=True)
+    assert resolve_ending_cta_for_div("KFK", has_related_video=True) == KFK_ENDCARD_CTA_YT
 
     print(f"PROMO_HARD_GATE SELF-TEST PASS: {passed_q}/100 comments verified, {len(bad_cases)}/{len(bad_cases)} text + sync bad cases + JA/KO TTS & decimal tests PASS.")

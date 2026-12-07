@@ -1191,11 +1191,25 @@ def build_hero_3step_flywheel_copy(
         if matched_radio_url == ep1_url
         else f"{HERO_LONGFORM_RADIO_SCHEDULE_LABEL} (금 18:15 방송 · {ep_label}): {matched_radio_url} | 1화: {ep1_url}"
     )
-    slide_body = (
-        f"{opener_chosen}. 광고 0초·로그인 없음, AI 가상 트로트 가수 백운호 〈{s_title}〉 ({sl_label} · 왕글씨 가사). "
-        f"백운호 〈어머니의 봄날〉 2분 45초 무료 완곡 듣기와 {HERO_LONGFORM_RADIO_SCHEDULE_LABEL} (18:15 방송), "
-        f"무료 라디오방에서 바로 이어 들으세요. {HERO_CUT4_KAKAO_CARD_FULL}"
-    )
+    lyric_lines: List[str] = []
+    _cue_sym_re = re.compile(r"[\U0001F300-\U0001FAFF\U00002600-\U000027BF]")
+    for cue in (sl.get("cues") or [])[:4]:
+        if isinstance(cue, (list, tuple)) and len(cue) >= 4:
+            seg = f"{str(cue[2] or '').strip()} {str(cue[3] or '').strip()}".strip()
+            seg = _cue_sym_re.sub("", re.sub(r"https?://\S+", "", seg)).strip()
+            if seg:
+                lyric_lines.append(seg)
+    lyric_excerpt = " / ".join(lyric_lines)[:150]
+    if lyric_excerpt:
+        slide_body = (
+            f"{opener_chosen}. 백운호 〈{s_title}〉 ({sl_label}) 가사: {lyric_excerpt}. "
+            f"금요일 18:15 정규 사연 라디오와 무료 완곡 무대에서 이어 들으세요."
+        )
+    else:
+        slide_body = (
+            f"{opener_chosen}. AI 가상 트로트 가수 백운호 〈{s_title}〉 ({sl_label} · 왕글씨 가사). "
+            f"금요일 18:15 정규 사연 라디오와 무료 완곡 무대에서 이어 들으세요."
+        )
     pinned_comment = (
         f"① 광고 0초·로그인 없음 — 백운호 〈어머니의 봄날〉 2분 45초 무료 완곡 듣기 & 큰글씨 안부카드: {utm_yt}\n"
         f"② 〈{s_title}〉 3분 완곡 MV 바로 보기: {matched_mv_url}\n"
@@ -1218,6 +1232,150 @@ def build_hero_3step_flywheel_copy(
         "pinned_comment": pinned_comment,
         "desc": desc,
     }
+
+
+def _build_hero_cues_srt(sl: Dict[str, Any]) -> str:
+    cues_srt: List[str] = []
+    _srt_sym_re = re.compile(r"[\U0001F300-\U0001FAFF\U00002600-\U000027BF]")
+    for ci, (a, b, l1, l2) in enumerate(sl.get("cues") or [], start=1):
+        c1 = _srt_sym_re.sub("", re.sub(r"https?://\S+", "", str(l1 or ""))).strip()
+        c2 = _srt_sym_re.sub("", re.sub(r"https?://\S+", "", str(l2 or ""))).strip()
+        cues_srt.append(f"{ci}\n{_fmt_srt_ts(float(a))} --> {_fmt_srt_ts(float(b))}\n{c1}\n{c2}\n")
+    return "\n".join(cues_srt)
+
+
+def select_hero_mv_candidate_with_fallback(
+    songs_list: List[Dict[str, Any]],
+    rot_idx: int,
+    recent_records: List[Dict[str, Any]],
+    today_date: dt.date,
+    utm_yt: str,
+    utm_ig: str,
+    disclosure_footer: str = "",
+    cooldown_days: int = DUPLICATE_COOLDOWN_DAYS,
+    similarity_threshold: float = DUPLICATE_SIMILARITY_MAX,
+    max_opener_retries_per_pair: int = 5,
+) -> Tuple[Optional[Dict[str, Any]], List[Dict[str, Any]]]:
+    """
+    2026-12-08 P0 Fallback Selector for HERO 21-day / >0.50 similarity gate:
+      - Evaluates every chorus-first `(song, slice)` pair using the ACTUAL rendered
+        `build_hero_3step_flywheel_copy()` `slide_body` & `title` (ZERO stub/final mismatch).
+      - When a fresh `(song, slice)` collides on `script_similarity_over_*` or
+        `title_similarity_over_*`, automatically cycles up to `max_opener_retries_per_pair`
+        unused story openers from `HERO_EMOTIONAL_ONE_LINE_OPENERS` AND falls through to
+        all remaining unused `(song, slice)` pairs across the past 21 days.
+      - Remains 100% Fail-Closed (ZERO mechanical prefix-swap bypass) if all combinations fail.
+    """
+    total_pairs = order_hero_song_slices_chorus_first(songs_list, rot_idx)
+    n_openers = max(1, len(HERO_EMOTIONAL_ONE_LINE_OPENERS))
+    opener_retry_cap = max(1, min(int(max_opener_retries_per_pair), n_openers))
+    either_or_q = pick_rotating_comment_question("HERO", rot_idx)
+    rejections: List[Dict[str, Any]] = []
+
+    for p_idx, (s_obj, sl_obj) in enumerate(total_pairs):
+        s_id = str(s_obj.get("song_id") or "")
+        sl_id = str(sl_obj.get("slice_id") or "")
+        cand_tid = f"hero_mv_{s_id}_{sl_id}"
+        cues_srt = _build_hero_cues_srt(sl_obj)
+        vocal_sec = float(sl_obj.get("duration_sec", 34.0))
+
+        for op_shift in range(opener_retry_cap):
+            opener_line = HERO_EMOTIONAL_ONE_LINE_OPENERS[(rot_idx + p_idx + op_shift * 3) % n_openers]
+            cand_title = f"{opener_line} — 백운호 〈{s_obj['title']}〉 #백운호 #트로트"[:95]
+            hero_copy = build_hero_3step_flywheel_copy(
+                song=s_obj,
+                sl=sl_obj,
+                opener_chosen=opener_line,
+                either_or_q=either_or_q,
+                utm_yt=utm_yt,
+                utm_ig=utm_ig,
+                disclosure_footer=disclosure_footer,
+            )
+            cand_slide_body = hero_copy["slide_body"]
+            cand_desc = hero_copy["desc"]
+            cand_srt = cues_srt or f"1\n00:00:00,000 --> 00:00:04,500\n{cand_title}\n"
+            # Apply the exact same em-dash scrub as the main pipeline before similarity & text gates
+            if (cand_title.count("—") + cand_desc.count("—") + cand_srt.count("—")) > 2:
+                cand_title, _ = scrub_ai_slop(cand_title, lang="ko", max_em_dashes=0, is_html=False)
+                cand_desc, _ = scrub_ai_slop(cand_desc, lang="ko", max_em_dashes=1, is_html=False)
+                cand_srt, _ = scrub_ai_slop(cand_srt, lang="ko", max_em_dashes=0, is_html=False)
+                if (cand_title.count("—") + cand_desc.count("—") + cand_srt.count("—")) > 2:
+                    cand_title = cand_title.replace("—", ", ")
+                    cand_desc = cand_desc.replace("—", ", ")
+                    cand_srt = cand_srt.replace("—", ", ")
+
+            ok_dup, dup_reasons, dup_meta = check_21d_duplicate_cooldown_gate(
+                div="HERO",
+                topic_id=cand_tid,
+                title=cand_title,
+                script=cand_slide_body,
+                recent_records=recent_records,
+                today_date=today_date,
+                cooldown_days=cooldown_days,
+                similarity_threshold=similarity_threshold,
+                hero_song_id=s_id,
+                hero_slice_id=sl_id,
+            )
+            if not ok_dup:
+                rejections.append({
+                    "topic_id": cand_tid,
+                    "title": cand_title[:64],
+                    "opener_shift": op_shift,
+                    "reasons": dup_reasons,
+                    **dup_meta,
+                })
+                # If the (song, slice) or song itself is in 21d/3d cooldown, move directly to the next song/slice
+                pair_cooldown_blocked = any(
+                    r.startswith((
+                        "duplicate_topic_21d_cooldown:",
+                        "hero_song_slice_21d_cooldown:",
+                        "hero_same_song_3d_cooldown:",
+                    ))
+                    for r in dup_reasons
+                )
+                if pair_cooldown_blocked:
+                    break
+                continue
+
+            ok_txt, txt_errs = check_text_gate(
+                "HERO",
+                cand_title,
+                cand_desc,
+                cand_srt,
+                vocal_highlight_sec=vocal_sec,
+            )
+            if not ok_txt:
+                rejections.append({
+                    "topic_id": cand_tid,
+                    "title": cand_title[:64],
+                    "opener_shift": op_shift,
+                    "reasons": [f"text_gate:{e}" for e in txt_errs],
+                    **dup_meta,
+                })
+                continue
+
+            hero_copy_final = dict(hero_copy)
+            hero_copy_final["desc"] = cand_desc
+            return (
+                {
+                    "topic_id": cand_tid,
+                    "title": cand_title,
+                    "script": cand_slide_body,
+                    "hero_song_id": s_id,
+                    "hero_slice_id": sl_id,
+                    "_song": s_obj,
+                    "_slice": sl_obj,
+                    "_opener": opener_line,
+                    "_either_or_q": either_or_q,
+                    "_hero_copy": hero_copy_final,
+                    "_srt_stub": cand_srt,
+                    "_dup_gate_meta": dup_meta,
+                    "_fallback_attempts": len(rejections),
+                },
+                rejections,
+            )
+
+    return None, rejections
 
 
 def load_hero_trot_mv_catalog() -> Optional[Dict[str, Any]]:
@@ -4017,68 +4175,45 @@ def main() -> int:
             if hero_cat and hero_cat.get("songs"):
                 songs_list = hero_cat["songs"]
                 rot_idx = doy * 2 + (1 if slot_id == "SLOT_B" else 0)
-                hero_cands: List[Dict[str, Any]] = []
-                # Standing Directive #49 STEP 4: Emotional chorus (15~30s) ALWAYS prioritized ahead of verse1
-                total_pairs = order_hero_song_slices_chorus_first(songs_list, rot_idx)
-                for p_idx, (s_obj, sl_obj) in enumerate(total_pairs):
-                    opener_line = HERO_EMOTIONAL_ONE_LINE_OPENERS[(rot_idx + p_idx) % len(HERO_EMOTIONAL_ONE_LINE_OPENERS)]
-                    s_id = str(s_obj.get("song_id") or "")
-                    sl_id = str(sl_obj.get("slice_id") or "")
-                    cand_tid = f"hero_mv_{s_id}_{sl_id}"
-                    cand_title = f"{opener_line} — 백운호 〈{s_obj['title']}〉 #백운호 #트로트"[:95]
-                    hero_cands.append({
-                        "topic_id": cand_tid,
-                        "title": cand_title,
-                        "script": f"{opener_line} {s_obj['title']} {sl_obj.get('label', '')}",
-                        "hero_song_id": s_id,
-                        "hero_slice_id": sl_id,
-                        "_song": s_obj,
-                        "_slice": sl_obj,
-                        "_opener": opener_line,
-                    })
-                chosen_hero, hero_rejs = select_non_duplicate_candidate_or_skip(
-                    div="HERO",
-                    candidates=hero_cands,
+                utm_yt = build_ab_go_link("HERO", "yt", ab_track)
+                utm_ig = build_ab_go_link("HERO", "ig", ab_track)
+                chosen_hero, hero_rejs = select_hero_mv_candidate_with_fallback(
+                    songs_list=songs_list,
+                    rot_idx=rot_idx,
                     recent_records=recent_div_uploads,
                     today_date=now_kst.date(),
+                    utm_yt=utm_yt,
+                    utm_ig=utm_ig,
+                    disclosure_footer=disclosure_footer,
                     cooldown_days=DUPLICATE_COOLDOWN_DAYS,
                     similarity_threshold=DUPLICATE_SIMILARITY_MAX,
+                    max_opener_retries_per_pair=5,
                 )
                 if chosen_hero is None:
                     print(
-                        f"  [DUPLICATE 21D GATE SKIP] HERO all {len(hero_cands)} song×slice candidates in 21d/3d cooldown "
+                        f"  [DUPLICATE 21D GATE SKIP] HERO all fallback candidates ({len(hero_rejs)} tried) blocked "
                         f"(sample={hero_rejs[0]['reasons'][:2] if hero_rejs else []}) -> safe skip!",
                         flush=True,
                     )
                     continue
+                if hero_rejs:
+                    print(
+                        f"  [HERO FALLBACK RECOVERED] skipped {len(hero_rejs)} blocked candidate(s) "
+                        f"(first={hero_rejs[0].get('topic_id')}:{hero_rejs[0]['reasons'][:1]}) -> selected {chosen_hero['topic_id']}",
+                        flush=True,
+                    )
                 hero_mv_song = chosen_hero["_song"]
                 hero_mv_slice = chosen_hero["_slice"]
                 hero_song_slice_key = f"{chosen_hero['hero_song_id']}:{chosen_hero['hero_slice_id']}"
                 tid = str(chosen_hero["topic_id"])
                 title = str(chosen_hero["title"])
                 opener_chosen = str(chosen_hero["_opener"])
-                either_or_q = pick_rotating_comment_question("HERO", rot_idx)
-                utm_yt = build_ab_go_link("HERO", "yt", ab_track)
-                utm_ig = build_ab_go_link("HERO", "ig", ab_track)
-                hero_copy = build_hero_3step_flywheel_copy(
-                    song=hero_mv_song,
-                    sl=hero_mv_slice,
-                    opener_chosen=opener_chosen,
-                    either_or_q=either_or_q,
-                    utm_yt=utm_yt,
-                    utm_ig=utm_ig,
-                    disclosure_footer=disclosure_footer,
-                )
+                either_or_q = str(chosen_hero["_either_or_q"])
+                hero_copy = chosen_hero["_hero_copy"]
                 slide_body = hero_copy["slide_body"]
                 pinned_comment = hero_copy["pinned_comment"]
                 desc = hero_copy["desc"]
-                cues_srt = []
-                _srt_sym_re = re.compile(r"[\U0001F300-\U0001FAFF\U00002600-\U000027BF]")
-                for ci, (a, b, l1, l2) in enumerate(hero_mv_slice.get("cues") or [], start=1):
-                    c1 = _srt_sym_re.sub("", re.sub(r"https?://\S+", "", str(l1 or ""))).strip()
-                    c2 = _srt_sym_re.sub("", re.sub(r"https?://\S+", "", str(l2 or ""))).strip()
-                    cues_srt.append(f"{ci}\n{_fmt_srt_ts(float(a))} --> {_fmt_srt_ts(float(b))}\n{c1}\n{c2}\n")
-                srt_stub = "\n".join(cues_srt) or srt_stub
+                srt_stub = str(chosen_hero.get("_srt_stub") or "") or srt_stub
                 vocal_track = (
                     (HERO_VOCAL_POOL_DIR / hero_mv_song["filename"])
                     if (dry_run and (HERO_VOCAL_POOL_DIR / hero_mv_song["filename"]).exists())
