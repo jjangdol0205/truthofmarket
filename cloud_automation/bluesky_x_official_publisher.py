@@ -43,6 +43,7 @@ import io
 import json
 import os
 from pathlib import Path
+import random
 import re
 import secrets
 import sys
@@ -165,12 +166,62 @@ FORBIDDEN_LINK_RE = re.compile(
 HASHTAG_RE = re.compile(r"#[A-Za-z0-9_\u3040-\u30ff\u4e00-\u9fff]+")
 
 
+# Permanent Spam-Prevention Lock: Third-party account auto-reply is strictly OFF!
+BLUESKY_THIRD_PARTY_AUTO_REPLY_ENABLED = False
+
+# Natural Self-Reply Delay Window (2026-12-07 Chairman Mandate: 30~90s random delay, NEVER 1s bot-spam!)
+BLUESKY_SELF_REPLY_DELAY_MIN_SEC = 30.0
+BLUESKY_SELF_REPLY_DELAY_MAX_SEC = 90.0
+BLUESKY_DUPLICATE_COOLDOWN_DAYS = 14
+
+# Current Law Fact Reference Constants (Generation & Fail-Closed Post-Validation Anchors)
+BSKY_CURRENT_LAW_FACTS: Dict[str, Dict[str, Any]] = {
+    "TOM": {
+        "statute": "SECURE 2.0 Act",
+        "rmd_start_age_current": 73,
+        "rmd_start_age_2033": 75,
+        "forbidden_outdated_rmd_ages": ("70", "70.5", "70½", "72"),
+    },
+    "GBA": {
+        "statute": "新NISA (2024~現行制度)",
+        "lifetime_limit_man_yen": 1800,
+        "growth_limit_man_yen": 1200,
+        "tsumitate_limit_man_yen": 600,
+        "annual_limit_man_yen": 360,
+    },
+}
+
+_TOM_OUTDATED_RMD_RE = re.compile(
+    r"(?:(?:rmd|required\s+minimum\s+distribution)[^.\n]{0,80}\b(?:over\s+70|age\s+70(?:\.5|½)?|70\.5|70½|age\s+72)\b|"
+    r"\b(?:retirees?\s+over\s+70|over\s+70(?:\.5|½)?|age\s+70(?:\.5|½)?|age\s+72)\b[^.\n]{0,80}(?:rmd|required\s+minimum\s+distribution))",
+    re.IGNORECASE,
+)
+_GBA_OUTDATED_NISA_PATTERNS: Tuple[Tuple[str, re.Pattern[str]], ...] = (
+    ("nisa_wrong_lifetime_limit", re.compile(r"生涯(?:非課税)?(?:保有)?(?:投資)?(?:限度)?(?:額|枠|上限)?[^\d\n]{0,6}(?:1,?200|600|800|1,?400)\s*万円")),
+    ("nisa_wrong_annual_limit", re.compile(r"年間(?:非課税)?(?:投資)?(?:枠|上限)[^\d\n]{0,6}(?:120|240|400|80)\s*万円(?!\s*[＋+])")),
+    ("nisa_wrong_growth_limit", re.compile(r"成長投資枠[^\d\n]{0,8}(?:600|1,?800|400)\s*万円")),
+    ("nisa_wrong_tsumitate_limit", re.compile(r"つみたて投資枠[^\d\n]{0,8}(?:400|1,?200|1,?800)\s*万円")),
+)
+
+
 class XLinkCostBombBlockedError(ValueError):
     """Fail-Closed Guard: Blocks any clickable URL in X text to prevent $0.20 (13.3x) cost & reach penalty."""
 
 
 class BlueskyPolicyBlockedError(ValueError):
     """Fail-Closed Guard: Blocks forbidden Bluesky tags (#MedSky on KFG), multi-hashtags, or inline URLs."""
+
+
+class BlueskyFactGateBlockedError(BlueskyPolicyBlockedError):
+    """Fail-Closed Guard: Blocks outdated US SECURE 2.0 RMD ages (70/70.5/72) or wrong Japan New NISA caps."""
+
+
+class BlueskyTruncationBlockedError(BlueskyPolicyBlockedError):
+    """Fail-Closed Guard: Blocks mid-sentence ellipsis truncation ('…'/'...') or >300 grapheme Bluesky posts."""
+
+
+class BlueskyDuplicateBlockedError(BlueskyPolicyBlockedError):
+    """Fail-Closed Guard: Blocks duplicate Bluesky headline/core sentence within the 14-day cooldown window."""
 
 
 # ==============================================================================
@@ -188,12 +239,244 @@ def assert_x_zero_links(text: str) -> str:
     return raw
 
 
+def assert_bsky_current_law_facts(div: str, text: str) -> str:
+    """
+    Guard 1 (2026-12-07 Chairman Mandate): Fail-Closed statutory fact gate.
+      - TOM: US SECURE 2.0 RMD start age is 73 (rising to 75 in 2033). Rejects 70 / 70.5 / 72!
+      - GBA: Japan New NISA limits are 生涯1,800万円 (成長投資枠1,200万円 · つみたて投資枠600万円) / 年間360万円.
+    """
+    div_u = str(div or "").upper().strip()
+    raw = str(text or "")
+    if div_u == "TOM":
+        m = _TOM_OUTDATED_RMD_RE.search(raw)
+        if m:
+            raise BlueskyFactGateBlockedError(
+                f"[BSKY_OUTDATED_RMD_AGE_BLOCKED] Outdated pre-SECURE 2.0 RMD age detected ({m.group(0)!r}); "
+                "US RMD age is 73 (75 starting in 2033)!"
+            )
+    elif div_u == "GBA":
+        for code, pat in _GBA_OUTDATED_NISA_PATTERNS:
+            m = pat.search(raw)
+            if m:
+                raise BlueskyFactGateBlockedError(
+                    f"[BSKY_OUTDATED_NISA_LIMIT_BLOCKED:{code}] Wrong New NISA figure detected ({m.group(0)!r}); "
+                    "current limits are 生涯1,800万円 (成長1,200万円・つみたて600万円) / 年間360万円!"
+                )
+    return raw
+
+
+def assert_bsky_no_truncation(text: str) -> str:
+    """
+    Guard 2a (2026-12-07 Chairman Mandate): Physically blocks mid-sentence ellipsis truncation
+    ('…' / '...') and >300 grapheme/char overflow on Bluesky posts.
+    """
+    raw = str(text or "").strip()
+    if len(raw) > BLUESKY_MAX_CHARS:
+        raise BlueskyTruncationBlockedError(
+            f"[BSKY_MAX_CHARS_EXCEEDED] len={len(raw)} > {BLUESKY_MAX_CHARS}"
+        )
+    if "…" in raw or "..." in raw:
+        raise BlueskyTruncationBlockedError(
+            f"[BSKY_ELLIPSIS_TRUNCATION_BLOCKED] Truncated ellipsis ('…'/'...') detected in Bluesky post!"
+        )
+    return raw
+
+
+def _norm_dedupe_key(s: str) -> str:
+    cleaned = HASHTAG_RE.sub("", str(s or ""))
+    cleaned = re.sub(r"[\s\W_]+", "", cleaned.lower())
+    return cleaned[:96]
+
+
+def _extract_first_core_sentence(text: str) -> str:
+    blocks = [b.strip() for b in str(text or "").split("\n\n") if b.strip()]
+    if not blocks:
+        return ""
+    # Prefer first headline or second block (body sentence) cleanly
+    first = blocks[0]
+    m = re.split(r"(?<=[.?!。？！])\s+", first)
+    return (m[0] if m else first).strip()
+
+
+def is_bsky_duplicate_within_14d(
+    ledger: Dict[str, Any],
+    div: str,
+    headline: str,
+    text: str,
+    date_str: str,
+    cooldown_days: int = BLUESKY_DUPLICATE_COOLDOWN_DAYS,
+) -> Tuple[bool, str]:
+    """Guard 2b: Returns (True, reason) if headline or core sentence was posted on `div` within 14 days."""
+    div_u = str(div or "").upper().strip()
+    try:
+        cur_d = dt.date.fromisoformat(str(date_str)[:10])
+    except Exception:
+        cur_d = dt.datetime.now(KST).date()
+    h_key = _norm_dedupe_key(headline)
+    s_key = _norm_dedupe_key(_extract_first_core_sentence(text))
+    for rec in (ledger.get("posts") or []):
+        if not isinstance(rec, dict):
+            continue
+        if str(rec.get("division") or "").upper() != div_u or str(rec.get("platform") or "").lower() != "bsky":
+            continue
+        if str(rec.get("status") or "") != "published_live":
+            continue
+        try:
+            rd = dt.date.fromisoformat(str(rec.get("date") or "")[:10])
+        except Exception:
+            continue
+        if abs((cur_d - rd).days) > cooldown_days:
+            continue
+        rec_h = _norm_dedupe_key(str(rec.get("headline") or ""))
+        rec_s = _norm_dedupe_key(str(rec.get("first_sentence") or ""))
+        if h_key and rec_h and h_key == rec_h:
+            return True, f"duplicate_headline_within_{cooldown_days}d({rec.get('date')})"
+        if s_key and rec_s and s_key == rec_s:
+            return True, f"duplicate_core_sentence_within_{cooldown_days}d({rec.get('date')})"
+    return False, ""
+
+
+def _resolve_dynamic_kfg_card_eyebrow_and_rows(headline: str, lead: str, default_rows: List[Tuple[str, str, str]]) -> Tuple[str, List[Tuple[str, str, str]]]:
+    """Guard 2c: Dynamically matches KFG 1200x675 card eyebrow & rows to the episode topic (zero fixed title)."""
+    blob = f"{headline} {lead}".lower()
+    if "bone" in blob or "x-ray" in blob or "delta" in blob:
+        return (
+            "KISFIT GLOBAL  |  BONE-AGE DELTA-T & X-RAY PREP",
+            [
+                ("Elapsed-Time Shift", "Delta-t months matter", "Adjust old wrist scans before comparing"),
+                ("Typical Clinic Cost", "$250 - $400 X-ray", "Check 6-mo home velocity first"),
+                ("Reference Standard", "US CDC 2000 Curves", "Educational parent prep; not medical advice"),
+            ],
+        )
+    if "bedtime" in blob or "sleep" in blob or "winter" in blob:
+        return (
+            "KISFIT GLOBAL  |  SLEEP RHYTHM & GROWTH VELOCITY",
+            [
+                ("School-Night Target", "Lights out <= 9:30 PM", "Aligns with early slow-wave sleep"),
+                ("Pre-Puberty Pace", "2.0 - 2.6 in/yr", "Typical steady childhood velocity"),
+                ("Screen Buffer", "45 min pre-bed", "Calmer melatonin onset on winter nights"),
+            ],
+        )
+    if "morning" in blob or "barefoot" in blob or "half an inch" in blob:
+        return (
+            "KISFIT GLOBAL  |  ACCURATE HOME MEASUREMENT",
+            [
+                ("Best Measurement Time", "Within 30 min of waking", "Before daytime spinal compression"),
+                ("Evening Drift Error", "Up to 0.5 in shorter", "Flat wall + barefoot heels together"),
+                ("Tracking Cadence", "Every 30 - 90 days", "Steady curve trend beats single days"),
+            ],
+        )
+    if "mid-parental" in blob or "sibling" in blob or "genetic" in blob:
+        return (
+            "KISFIT GLOBAL  |  FAMILY MID-PARENTAL RANGE",
+            [
+                ("Boys Formula", "(Dad + Mom + 5 in) / 2", "Natural genetic spread +/- 3.5 in"),
+                ("Girls Formula", "(Dad + Mom - 5 in) / 2", "Natural genetic spread +/- 3.5 in"),
+                ("Key Metric", "Personal Curve Stability", "Compare child to own curve, not peers"),
+            ],
+        )
+    if "pediatric" in blob or "checkup" in blob or "questions" in blob:
+        return (
+            "KISFIT GLOBAL  |  WELL-CHILD CHECKUP PREP",
+            [
+                ("12-Month Velocity", "Bring in/yr pace", "Spot trends faster in 15-min visits"),
+                ("Family Context", "Both parent heights", "Weigh genetics alongside CDC curves"),
+                ("Free 2p Prep Sheet", "Zero email wall", "kisfitglobal.com/go/bsky-reply"),
+            ],
+        )
+    if "protein" in blob or "calcium" in blob or "dinner" in blob:
+        return (
+            "KISFIT GLOBAL  |  WHOLE-FOOD GROWTH HABITS",
+            [
+                ("Bioavailable Protein", "Eggs, yogurt, fish", "Zero commercial supplement hype"),
+                ("Mineral Pairing", "Calcium + Vitamin D3", "Whole foods + 15 min outdoor play"),
+                ("Evening Timing", "Finish 2h pre-bed", "Protects deep overnight recovery"),
+            ],
+        )
+    if "backpack" in blob or "posture" in blob:
+        return (
+            "KISFIT GLOBAL  |  POSTURE & VERTICAL PLAY",
+            [
+                ("Backpack Guideline", "<= 10% body weight", "Reduces shoulder & cervical strain"),
+                ("Daily Bone Loading", "20 min vertical play", "Jump rope, basketball, outdoor run"),
+                ("Quarterly Log", "US CDC Exact-Age", "Check ft/in percentile in 30 seconds"),
+            ],
+        )
+    return ("KISFIT GLOBAL  |  US CDC 2000 GROWTH DATA SNAPSHOT", default_rows)
+
+
+def build_contextual_bsky_reply_text(
+    div_u: str,
+    headline: str,
+    lead: str,
+    seed_eff: int,
+    ledger: Optional[Dict[str, Any]] = None,
+) -> str:
+    """
+    Guard 3 (2026-12-07 Chairman Mandate): Generates a natural, topic-matched 1-sentence follow-up
+    add-on for delayed self-replies (ZERO repeated boilerplate copy-paste!).
+    """
+    blob = f"{headline} {lead}".lower()
+    if div_u == "TOM":
+        pool = [
+            "If you want to test how a 24-month SGOV cash sleeve changes first-5-year drawdown math using 2000-2025 public ETF data, the free calculator is here:",
+            "For anyone mapping SECURE 2.0 age-73 RMD timing alongside short-term Treasury liquidity, you can inspect the 25-year historical comparison here:",
+            "We put the 2000-2025 SMH x XLV + SGOV recovery periods and a 2-page printable summary table together here (no login required):",
+            "If you prefer checking sequence-of-returns math on one calm page before year-end rebalancing, the free 60-second stress-test is linked below:",
+            "To compare 60/40, all-tech, and a balanced growth-plus-healthcare sleeve across past downturns, here is the public historical workbook:",
+        ]
+        if "rmd" in blob or "73" in blob:
+            pool.insert(0, pool.pop(1))
+        elif "irmaa" in blob or "fee" in blob or "sweep" in blob:
+            pool.insert(0, pool.pop(3))
+    elif div_u == "KFG":
+        pool = [
+            "If you want to plot exact age-in-days US CDC 2000 percentiles and your family mid-parental range in ft/in (no email wall), the free tool is here:",
+            "Before booking an extra wrist X-ray, you can check elapsed-time bone-age adjustment and download our 2-page pediatrician question sheet here:",
+            "To see how your child's 6-to-12 month inches-per-year pace lines up on official US CDC curves without supplement ads, check the free reference here:",
+            "We put the morning barefoot measurement guide and 5 well-child checkup questions into a quick free 2-page printable reference here:",
+            "If winter break sleep routines shifted this week, here is the calm 30-second US CDC pace check and habit checklist for parents:",
+        ]
+        if "bone" in blob or "x-ray" in blob:
+            pool.insert(0, pool.pop(1))
+        elif "sleep" in blob or "winter" in blob or "bedtime" in blob:
+            pool.insert(0, pool.pop(4))
+        elif "pediatric" in blob or "checkup" in blob or "morning" in blob:
+            pool.insert(0, pool.pop(3))
+    else:  # GBA
+        pool = [
+            "2000〜2025年の公開ETFデータをもとに、新NISA（生涯1,800万円）と安全資金の比率を30秒で確認できる無料ページと2p見本PDFはこちらです：",
+            "暴落時に狼狽売りしないための24ヶ月分安全クッション比率（-27.8% vs -50.9%の過去統計）を静かに確認したい方はこちらからご覧いただけます：",
+            "成長投資枠1,200万円・つみたて投資枠600万円の配分を、過去25年の回復期間データとあわせて整理した教育用ページはこちらです：",
+            "50代・60代の取り崩し期に向けたSMH×XLV＋個人向け国債の過去統計シミュレーション（登録不要・無料）はこちらから確認できます：",
+            "年末の駆け込み前に家計の安全資金ラインを紙1枚で確認できる無料2p見本PDFと統計ツールはこちらにまとめています：",
+        ]
+        if "1,800" in blob or "成長投資枠" in blob:
+            pool.insert(0, pool.pop(2))
+        elif "取り崩し" in blob or "退職金" in blob:
+            pool.insert(0, pool.pop(3))
+
+    recent_replies = set()
+    if isinstance(ledger, dict):
+        for rec in (ledger.get("posts") or [])[-12:]:
+            if isinstance(rec, dict) and str(rec.get("division") or "").upper() == div_u:
+                rt = str(rec.get("reply_text") or "").strip()
+                if rt:
+                    recent_replies.add(rt)
+    for shift in range(len(pool)):
+        cand = pool[(abs(int(seed_eff)) + shift) % len(pool)]
+        if cand not in recent_replies:
+            return cand
+    return pool[abs(int(seed_eff)) % len(pool)]
+
+
 def assert_bsky_clean_text_and_single_tag(div: str, text: str) -> str:
     """
     Enforce Bluesky text policy:
       1. Zero `https://` / `http://` / `www.` / `/go/` URL strings inside post body.
       2. Exactly ONE trailing hashtag matching the division's allowlist.
       3. HARD BLOCK `#MedSky` on `KFG`.
+      4. Current Law Fact Gate (`assert_bsky_current_law_facts`) + Zero Ellipsis Truncation Gate (`assert_bsky_no_truncation`).
     """
     div_u = str(div or "").upper().strip()
     raw = str(text or "").strip()
@@ -221,6 +504,8 @@ def assert_bsky_clean_text_and_single_tag(div: str, text: str) -> str:
         raise BlueskyPolicyBlockedError(
             f"[BSKY_TAG_MUST_BE_TRAILING] Single tag '{tags[0]}' must appear at end of post text"
         )
+    assert_bsky_current_law_facts(div_u, raw)
+    assert_bsky_no_truncation(raw)
     return raw
 
 
@@ -575,6 +860,7 @@ def render_social_summary_card_1200x675(
     rows: List[Tuple[str, str, str]],
     footer_label: str,
     out_path: Path,
+    eyebrow_override: str = "",
 ) -> Tuple[Path, int]:
     """
     Renders a clean, high-contrast 1200x675 numeric comparison card PNG strictly < 900KB
@@ -600,9 +886,9 @@ def render_social_summary_card_1200x675(
     f_row_v = _load_card_font(lang, 24, bold=False)
     f_foot = _load_card_font(lang, 20, bold=False)
 
-    eyebrow = {
+    eyebrow = eyebrow_override.strip() or {
         "TOM": "TRUTH OF MARKET  |  HISTORICAL RETIREMENT DATA SNAPSHOT",
-        "KFG": "KISFIT STUDIO  |  US CDC PEDIATRIC GROWTH DATA SNAPSHOT",
+        "KFG": "KISFIT GLOBAL  |  US CDC PEDIATRIC GROWTH DATA SNAPSHOT",
         "GBA": "GETBREAKAI  |  新NISA・老後資産 過去データ比較",
     }[div_u]
     draw.text((64, 40), eyebrow, fill=pal["accent"], font=f_eye)
@@ -657,9 +943,11 @@ def build_social_post_spec(
     matrix_db: Optional[Dict[str, Any]] = None,
     bsky_track: str = "card",
     card_out_dir: Path = SOCIAL_CARD_OUT_DIR,
+    ledger: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
-    Builds a Fail-Closed verified Bluesky (`card` or `reply` track, 0 inline URLs, 1 tag)
+    Builds a Fail-Closed verified Bluesky (`card` or `reply` track, 0 inline URLs, 1 tag,
+    current-law fact guard, zero ellipsis truncation, 14-day duplicate avoidance, dynamic KFG card)
     or X (0 URLs `$0.015` shield + Bio guidance) post spec strictly for TOM / KFG / GBA.
     """
     div_u = str(div or "").upper().strip()
@@ -678,6 +966,7 @@ def build_social_post_spec(
     wcfg = DIV_WEB_CONFIG[div_u]
     deep = DIVISION_DEEP_DATA[div_u]
     lang = wcfg["lang"]
+    active_ledger = ledger if isinstance(ledger, dict) else load_social_ledger(LEDGER_PATH)
 
     is_card_track = (plat_l == "bsky" and track_l in ("card", "card_midday"))
     seed_offset = (
@@ -685,40 +974,66 @@ def build_social_post_spec(
         else (1 if (plat_l == "bsky" and track_l == "reply") else 0)
     )
     seed_eff = int(week_seed) + seed_offset
+
+    # Build combined candidate pool (December seasonal bank + evergreen matrix fallback) so 14-day dedupe NEVER repeats!
+    candidates: List[Tuple[str, str, str]] = []
     if is_december_seasonal_window(today) and DECEMBER_SEASONAL_TOPICS.get(div_u):
         pool = DECEMBER_SEASONAL_TOPICS[div_u]
-        item = pool[seed_eff % len(pool)]
-        raw_head = str(item["headline"]).strip()
-        raw_lead = str(item["lead"]).strip()
-        topic_id = str(item["id"])
-    else:
-        db = matrix_db if matrix_db is not None else json.loads(MATRIX_PATH.read_text(encoding="utf-8"))
-        arm_a, _ = select_article_ab_pair(db, div_u, week_seed=seed_eff)
-        raw_head = str(arm_a["hook_line"]).strip()
-        raw_lead = str(arm_a["slide_script_body"]).strip()
-        topic_id = str(arm_a["id"])
+        for shift in range(len(pool)):
+            it = pool[(seed_eff + shift) % len(pool)]
+            candidates.append((str(it["id"]), str(it["headline"]).strip(), str(it["lead"]).strip()))
+    db = matrix_db if matrix_db is not None else (json.loads(MATRIX_PATH.read_text(encoding="utf-8")) if MATRIX_PATH.exists() else None)
+    if db is not None:
+        for shift in range(8):
+            try:
+                arm_a, _ = select_article_ab_pair(db, div_u, week_seed=seed_eff + shift)
+                candidates.append((str(arm_a["id"]), str(arm_a["hook_line"]).strip(), str(arm_a["slide_script_body"]).strip()))
+            except Exception:
+                break
+
+    chosen = candidates[0]
+    for cand_tid, cand_h, cand_l in candidates:
+        if plat_l == "bsky":
+            is_dup, _ = is_bsky_duplicate_within_14d(active_ledger, div_u, cand_h, cand_h, today)
+            if is_dup:
+                continue
+            try:
+                assert_bsky_current_law_facts(div_u, f"{cand_h} {cand_l}")
+            except BlueskyFactGateBlockedError:
+                continue
+        chosen = (cand_tid, cand_h, cand_l)
+        break
+    topic_id, raw_head, raw_lead = chosen
 
     head, _ = scrub_ai_slop(raw_head, lang=lang, max_em_dashes=0, is_html=False)
     lead, _ = scrub_ai_slop(raw_lead, lang=lang, max_em_dashes=0, is_html=False)
     head = FORBIDDEN_LINK_RE.sub("", head.replace("—", " - ")).strip()
     lead = FORBIDDEN_LINK_RE.sub("", lead.replace("—", " - ")).strip()
+    head = head.replace("…", "").replace("...", "").strip()
+    lead = lead.replace("…", "").replace("...", "").strip()
     # Strip any stray hashtags from source headline/lead so our single-tag policy is 100% pure
     head = HASHTAG_RE.sub("", head).strip()
     lead = HASHTAG_RE.sub("", lead).strip()
 
-    # Render 1200x675 high-contrast numeric chart card PNG (< 900KB guaranteed)
+    # Render 1200x675 high-contrast numeric chart card PNG (< 900KB guaranteed, dynamic KFG theme!)
     footer_by_div = {
         "TOM": "TruthOfMarket.com  |  Educational historical data only; not investment advice.",
-        "KFG": "KISFIT Studio  |  Educational US CDC reference only; not medical advice.",
+        "KFG": "KISFIT Global  |  Educational US CDC reference only; not medical advice.",
         "GBA": "GetBreakAI  |  過去の公開データによる教育・統計情報であり投資助言ではありません。",
     }[div_u]
+    card_eyebrow = ""
+    card_rows = deep["table_rows"]
+    if div_u == "KFG":
+        card_eyebrow, card_rows = _resolve_dynamic_kfg_card_eyebrow_and_rows(head, lead, deep["table_rows"])
+
     card_fname = f"{today}_{div_u}_{plat_l}_{track_l if plat_l == 'bsky' else 'nolink'}.png"
     card_path, card_bytes = render_social_summary_card_1200x675(
         div=div_u,
         headline=head,
-        rows=deep["table_rows"],
+        rows=card_rows,
         footer_label=footer_by_div,
         out_path=card_out_dir / card_fname,
+        eyebrow_override=card_eyebrow,
     )
 
     if plat_l == "bsky":
@@ -726,54 +1041,53 @@ def build_social_post_spec(
         go_link = DIV_SOCIAL_GO_LINKS[div_u]["bsky_card" if is_card_track else "bsky_reply"]
         single_tag = _pick_single_bsky_tag(div_u, seed_eff)
 
-        # HQ Directive #46 (P0-3): Append 1-line binary-choice engagement question prompt (`pick_rotating_comment_question`)
-        # right before the single trailing hashtag to lift replies/likes & `/go/bsky-card` vs `/go/bsky-reply` CTR!
         raw_q = str(pick_rotating_comment_question(div_u, seed_eff) or "").strip()
         raw_q, _ = scrub_ai_slop(raw_q, lang=lang, max_em_dashes=0, is_html=False)
         raw_q = FORBIDDEN_LINK_RE.sub("", raw_q.replace("—", " - ")).strip()
-        raw_q = HASHTAG_RE.sub("", raw_q).strip()
+        raw_q = HASHTAG_RE.sub("", raw_q).replace("…", "").replace("...", "").strip()
         raw_q = re.sub(r"[\U0001F300-\U0001FAFF\U00002600-\U000027BF]", "", raw_q).strip()
         if len(raw_q) > 95:
-            raw_q = raw_q[:92].rstrip(" ,.;:-") + "?"
+            # Cut cleanly at word boundary without ellipsis
+            q_cut = raw_q[:92].rsplit(" ", 1)[0] if (lang != "ja" and " " in raw_q[:92]) else raw_q[:92]
+            raw_q = q_cut.rstrip(" ,.;:-?？") + ("？" if lang == "ja" else "?")
 
-        def _trim_clean(txt: str, lim: int) -> str:
-            s = txt.strip()
+        def _complete_sentence_fit(txt: str, lim: int) -> str:
+            """Fits complete sentence(s) strictly <= lim chars with ZERO mid-sentence '…'/'...' truncation!"""
+            s = re.sub(r"\s+", " ", str(txt or "")).replace("…", "").replace("...", "").strip()
             if lim <= 0 or not s:
                 return ""
             if len(s) <= lim:
-                return s.rstrip(" ,.;:-")
-            cut = s[:lim]
-            # Prefer clean sentence boundary first
-            for sep in ("。", ". ", "! ", "? "):
-                idx = cut.rfind(sep)
-                if idx >= max(24, int(lim * 0.48)):
-                    return cut[: idx + (1 if sep == "。" else 1)].strip()
-            if lang == "ja":
-                for sep in ("、", "」", "）"):
-                    idx = cut.rfind(sep)
-                    if idx >= max(18, int(lim * 0.55)):
-                        return cut[:idx].rstrip("、・") + "…"
-                return cut.rstrip(" ,.;:-、。") + "…"
-            # Clean word boundary for English (drop dangling prepositions/articles)
-            if " " in cut:
-                cut = cut.rsplit(" ", 1)[0]
-            cut = re.sub(r"\b(?:a|an|the|for|to|of|in|on|at|with|and|or|by|from|that|as)\s*$", "", cut, flags=re.I)
-            return cut.rstrip(" ,.;:-") + "…"
+                return s
+            # Extract complete sentences only
+            sents = [x.strip() for x in re.split(r"(?<=[.?!。？！])\s*", s) if x.strip()]
+            built = ""
+            for sent in sents:
+                cand = f"{built} {sent}".strip() if (built and lang != "ja") else f"{built}{sent}".strip()
+                if len(cand) <= lim:
+                    built = cand
+                else:
+                    break
+            if built:
+                return built
+            # If even first sentence is longer than lim, try clean clause boundary (':' or ';') ONLY if complete phrase
+            if ":" in s and len(s.split(":", 1)[0].strip()) <= lim and len(s.split(":", 1)[0].strip()) >= 18:
+                return s.split(":", 1)[0].strip()
+            return ""
 
-        # Target <= 285 chars (strictly <= 300 Bluesky cap) with ZERO inline URLs + 1 question prompt + 1 trailing tag!
+        # Target <= 292 chars (strictly <= 300 Bluesky cap) with ZERO inline URLs, ZERO '…' truncation + 1 trailing tag!
         def _compose_bsky(h_lim: int, l_lim: int, q_lim: int = 95) -> str:
-            h_p = _trim_clean(head, h_lim)
-            l_p = _trim_clean(lead, l_lim) if l_lim > 0 else ""
-            q_p = raw_q[:q_lim].rstrip(" ,.;:-") if (raw_q and q_lim > 0) else ""
+            h_p = _complete_sentence_fit(head, h_lim) or (head[:h_lim].rsplit(" ", 1)[0] if (lang != "ja" and " " in head[:h_lim]) else head[:h_lim]).rstrip(" ,.;:-:")
+            l_p = _complete_sentence_fit(lead, l_lim) if l_lim > 0 else ""
+            q_p = raw_q if (raw_q and len(raw_q) <= q_lim) else ""
             if q_p and not q_p.endswith(("?", "？")):
                 q_p = f"{q_p}？" if lang == "ja" else f"{q_p}?"
             chunks = [c for c in (h_p, l_p, q_p) if c]
             body = "\n\n".join(chunks)
             return f"{body}\n\n{single_tag}".strip()
 
-        text = _compose_bsky(95, 90, 95)
-        for hl, ll, ql in ((90, 75, 90), (85, 55, 85), (80, 35, 80), (75, 0, 90), (65, 0, 75)):
-            if len(text) <= 285:
+        text = _compose_bsky(95, 165, 95)
+        for hl, ll, ql in ((95, 130, 95), (90, 110, 95), (90, 95, 95), (95, 0, 95), (85, 0, 80), (85, 0, 0)):
+            if len(text) <= 292 and "…" not in text and "..." not in text:
                 break
             text = _compose_bsky(hl, ll, ql)
 
@@ -791,15 +1105,9 @@ def build_social_post_spec(
                 else "暴落時に狼狽売りしない新NISA×個人向け国債比率を25年データ(-27.8% vs -50.9%)で30秒確認＋無料2p見本PDF（教育目的・非投資助言）。"
             )
         )
-        reply_text = (
-            "Free 60s 2000-2025 retirement stress-test & 2-page sample PDF (no password):"
-            if div_u == "TOM"
-            else (
-                "Show your child's US CDC percentile in 30s (3 fields, ft/in, no email) + free 2p sample PDF:"
-                if div_u == "KFG"
-                else "暴落時に狼狽売りしない新NISA×個人向け国債比率（25年データ -27.8% vs -50.9%）30秒無料確認＋2p見本PDF："
-            )
-        )
+        reply_text = build_contextual_bsky_reply_text(div_u, head, lead, seed_eff, ledger=active_ledger)
+        assert_bsky_current_law_facts(div_u, reply_text)
+        assert_bsky_no_truncation(reply_text)
     else:
         go_slug = "x"
         go_link = DIV_SOCIAL_GO_LINKS[div_u]["x"]  # Bio profile link reference ONLY (NEVER inside tweet text!)
@@ -843,6 +1151,9 @@ def build_social_post_spec(
         "lang": lang,
         "date": today,
         "topic_id": topic_id,
+        "headline": head,
+        "first_sentence": _extract_first_core_sentence(text),
+        "card_eyebrow": card_eyebrow,
         "text": text,
         "single_hashtag": single_tag,
         "link": go_link,
@@ -1011,12 +1322,22 @@ def publish_bluesky_post(
     dry_run: bool = False,
     ledger_path: Path = LEDGER_PATH,
     now_kst: Optional[dt.datetime] = None,
+    reply_delay_override_sec: Optional[float] = None,
 ) -> Dict[str, Any]:
     div_u = spec["division"]
     date_str = spec["date"]
     track_l = str(spec.get("bsky_track") or "card").lower()
     assert_bsky_clean_text_and_single_tag(div_u, spec["text"])
+    if spec.get("reply_text"):
+        assert_bsky_current_law_facts(div_u, spec["reply_text"])
+        assert_bsky_no_truncation(spec["reply_text"])
     ledger = load_social_ledger(ledger_path)
+
+    is_dup_14d, dup_reason = is_bsky_duplicate_within_14d(
+        ledger, div_u, str(spec.get("headline") or ""), spec["text"], date_str
+    )
+    if is_dup_14d:
+        raise BlueskyDuplicateBlockedError(f"[BSKY_14D_DUPLICATE_BLOCKED] {div_u}: {dup_reason}")
 
     cd_until = get_active_cooldown_until(ledger, div_u, "bsky", now_kst=now_kst)
     if cd_until:
@@ -1121,10 +1442,17 @@ def publish_bluesky_post(
         uri = str(body.get("uri") or "")
         cid = str(body.get("cid") or "")
 
-        # 4. If `reply` or `reply_midday` track: 1s pause -> attach self-reply external card (/go/bsky-reply)
+        # 4. If `reply` or `reply_midday` track: natural 30~90s random delay -> contextual self-reply external card (/go/bsky-reply)
         reply_uri = ""
+        reply_delay_used = 0.0
         if track_l in ("reply", "reply_midday") and uri and cid:
-            time.sleep(1.0)
+            reply_delay_used = (
+                max(0.0, float(reply_delay_override_sec))
+                if reply_delay_override_sec is not None
+                else round(random.uniform(BLUESKY_SELF_REPLY_DELAY_MIN_SEC, BLUESKY_SELF_REPLY_DELAY_MAX_SEC), 2)
+            )
+            if reply_delay_used > 0.0:
+                time.sleep(reply_delay_used)
             reply_record = {
                 "$type": "app.bsky.feed.post",
                 "text": spec["reply_text"],
@@ -1163,6 +1491,10 @@ def publish_bluesky_post(
             "single_hashtag": spec["single_hashtag"],
             "date": date_str,
             "topic_id": spec["topic_id"],
+            "headline": spec.get("headline", ""),
+            "first_sentence": spec.get("first_sentence", ""),
+            "reply_text": spec.get("reply_text", "") if track_l in ("reply", "reply_midday") else "",
+            "reply_delay_sec": reply_delay_used,
             "post_uri": uri,
             "reply_uri": reply_uri,
             "link": spec["link"],

@@ -132,95 +132,341 @@ DECEMBER_SEASONAL_TOPICS: Dict[str, List[Dict[str, str]]] = {
         {
             "id": "TOM_DEC_RMD_SGOV",
             "hook_type": "loss",
-            "headline": "2026 Year-End RMD & 24-Month SGOV Cash Buffer: Avoid Forced December Share Sales",
-            "challenger": "Tax-Loss Season Retirement Math: Why a 24-Month Treasury Buffer Protects SMH x XLV",
+            "headline": "2026 Year-End RMD at Age 73 & 24-Month SGOV Buffer: Avoid Forced December Sales",
+            "challenger": "SECURE 2.0 RMD Age 73 Math: Why a 24-Month Treasury Buffer Protects SMH x XLV",
             "lead": (
-                "Every December, retirees over 70 face the same calendar squeeze: taking a Required Minimum Distribution "
-                "or rebalancing before December 31 while semiconductor stocks swing sharply. Pulling cash straight out of a down month "
-                "locks in sequence risk that can shorten portfolio longevity by years."
+                "Under SECURE 2.0, Required Minimum Distributions begin at age 73 (rising to 75 in 2033). "
+                "Pulling December RMD cash straight out of falling equities locks in sequence risk for years."
             ),
             "seasonal_note": (
-                "Before year-end brokerage cutoffs arrive, separate your 2027 living bills and upcoming RMD cash inside short-term "
-                "US Treasury liquidity (SGOV) while keeping your long-term SMH x XLV core calmly balanced. "
-                "Use our free year-end RMD and 24-month SGOV buffer tool below to run the 2000-2025 historical math in 30 seconds."
+                "Before year-end brokerage cutoffs arrive, separate your 2027 living bills and upcoming age-73 RMD cash inside short-term "
+                "US Treasury liquidity (SGOV) while keeping your long-term SMH x XLV core calmly balanced."
             ),
         },
         {
             "id": "TOM_DEC_TAXLOS_BALANCE",
             "hook_type": "proof",
-            "headline": "Tax-Loss Season SMH x XLV Calm Math: 25-Year December Rebalancing Discipline",
+            "headline": "December Rebalancing Math: 25-Year SMH x XLV Discipline Without Headline Stress",
             "challenger": "2026 Year-End 401(k) & IRA Checklist: Ring-Fencing 24 Months of Safe SGOV Cash",
             "lead": (
-                "Year-end headlines turn loud in December as investors rush to harvest losses and chase hot sectors before New Year's Eve. "
                 "Historical 2000-2025 data shows calm semi-annual rebalancing between growth (SMH) and healthcare ballast (XLV), "
-                "backed by a 24-month Treasury cushion, consistently reduced crisis drawdowns without daily screen stress."
+                "backed by a 24-month Treasury cushion, cut crisis recovery from 56 months to 17 months."
             ),
             "seasonal_note": (
-                "Review your 401(k) and IRA tax-location split once this December, confirm 24 months of baseline household bills sit safely "
-                "outside equities, and preview our free 2-page 2000-2025 historical workbook before January opens."
+                "Review your 401(k) and IRA tax-location split once this December and keep 24 months of baseline bills outside equities."
             ),
+        },
+        {
+            "id": "TOM_DEC_SEQ_RISK_5YR",
+            "hook_type": "loss",
+            "headline": "First 5 Years of 401(k) Withdrawals: How One Early Crash Cuts 9 Years of Income",
+            "challenger": "Sequence-of-Returns Math for Age 58-68 Retirees Using Short-Term Treasuries",
+            "lead": (
+                "Two retirees with identical average returns can finish with very different balances if a -30% drop hits in year one. "
+                "Holding 24 months of spending in short Treasuries avoids selling shares at market bottoms."
+            ),
+            "seasonal_note": "Test your first-five-year crash buffer against 2000-2025 historical ETF drawdowns in 60 seconds.",
+        },
+        {
+            "id": "TOM_DEC_IRMAA_CLIFF",
+            "hook_type": "curiosity",
+            "headline": "The $2,400 Medicare IRMAA Lookback Cliff Hidden in December IRA Conversions",
+            "challenger": "Two-Year Medicare MAGI Lookback: Mapping Year-End Roth & RMD Order Early",
+            "lead": (
+                "Crossing a Medicare IRMAA income bracket by even a small December distribution can trigger over $2,400 in annual surcharges two years later. "
+                "Checking modified adjusted gross income before December 31 keeps household cash flow steady."
+            ),
+            "seasonal_note": "Review IRA withdrawal order alongside a 24-month cash sleeve before brokerage year-end cutoffs.",
+        },
+        {
+            "id": "TOM_DEC_SWEEP_DRAG",
+            "hook_type": "proof",
+            "headline": "0.01% Idle Cash Sweep vs Short-Term Treasuries: The Quiet Annual Drag on $100K",
+            "challenger": "Why Retiree Safety Cash Sitting in Default Bank Sweeps Loses Purchasing Power",
+            "lead": (
+                "Leaving $100,000 of retirement safety cash in a 0.01% default brokerage sweep earns $10 a year while living costs keep rising. "
+                "Liquid short-term Treasury ETFs keep your 24-month cushion accessible without equity volatility."
+            ),
+            "seasonal_note": "Compare illustrative cash-cushion drag with our free 2000-2025 retirement balance workbook.",
+        },
+        {
+            "id": "TOM_DEC_1PCT_FEE",
+            "hook_type": "loss",
+            "headline": "How a Quiet 1% Annual Fee Erodes Roughly 28% of a 25-Year Retirement Nest Egg",
+            "challenger": "Simple 3-Sleeve Low-Cost ETF Architecture vs Layered Retirement Advisory Fees",
+            "lead": (
+                "A 1% annual fee looks small on a quarterly statement, yet compounds away nearly 28% of long-horizon retirement wealth over 25 years. "
+                "Keeping core growth, healthcare defense, and Treasury cash transparent preserves future spending."
+            ),
+            "seasonal_note": "Audit core sleeve expenses alongside 25-year drawdown resilience before the new calendar year.",
+        },
+        {
+            "id": "TOM_DEC_2022_BOND_LESSON",
+            "hook_type": "curiosity",
+            "headline": "Why Long-Term Bonds Dropped Beside Stocks in 2022 — And Short T-Bills Held Steady",
+            "challenger": "Duration Risk Inside Target-Date 2030 Funds vs 24-Month Short Treasury Reserves",
+            "lead": (
+                "During the 2022 rate surge, traditional long-duration bond funds declined right alongside equities inside many 60/40 portfolios. "
+                "Short-maturity Treasury bills sidestepped long-duration losses while funding monthly retirement bills."
+            ),
+            "seasonal_note": "Compare 2000-2025 drawdown recovery across 60/40, all-tech, and SMH x XLV + SGOV sleeves.",
+        },
+        {
+            "id": "TOM_DEC_LOST_DECADE",
+            "hook_type": "proof",
+            "headline": "2000-2010 Lost Decade Math: Why Healthcare Ballast Plus Cash Beat All-Tech Chasing",
+            "challenger": "Surviving Flat Stock Decades Without Forced Bear-Market Withdrawals",
+            "lead": (
+                "After the 2000 peak, concentrated tech needed over 56 months to recover while balanced healthcare and short Treasuries stabilized withdrawals. "
+                "A written cash-bucket rule turns scary downturns into manageable waiting periods."
+            ),
+            "seasonal_note": "Inspect 2000-2025 crisis recovery periods in our free 2-page educational sample workbook.",
+        },
+        {
+            "id": "TOM_DEC_LIMIT_ORDER",
+            "hook_type": "self",
+            "headline": "Skip the First 15 Minutes After 9:30 AM: Calm Limit-Order Hygiene for Retirees",
+            "challenger": "Four Simple ETF Execution Rules That Avoid Opening-Bell Spread Slippage",
+            "lead": (
+                "Bid-ask spreads on sector ETFs are widest right after the 9:30 AM opening bell when overnight orders collide. "
+                "Waiting until mid-morning and using plain limit orders eliminates avoidable execution slippage."
+            ),
+            "seasonal_note": "Review calm quarterly rebalancing mechanics with zero day-trading alerts.",
+        },
+        {
+            "id": "TOM_DEC_RMD_2033_PLAN",
+            "hook_type": "curiosity",
+            "headline": "SECURE 2.0 Timeline: RMD Age 73 Today, Age 75 Starting in 2033 for 1960+ Birth Years",
+            "challenger": "Mapping Your 10-Year Pre-RMD Window Between Retirement and Age 73-75",
+            "lead": (
+                "Under SECURE 2.0, retirees born in 1960 or later have until age 75 before Required Minimum Distributions start, while current cohorts start at age 73. "
+                "Using the low-income bridge years calmly helps smooth future tax brackets."
+            ),
+            "seasonal_note": "Pair your SECURE 2.0 withdrawal timeline with a dedicated 24-month Treasury reserve.",
         },
     ],
     "KFG": [
         {
             "id": "KFG_DEC_WINTER_VELOCITY",
             "hook_type": "curiosity",
-            "headline": "Winter Break Growth Velocity Check: How Holiday Bedtime Drift Affects US CDC Pace",
-            "challenger": "Two Weeks of Late Holiday Bedtimes? Free US CDC Winter Break Growth Check for Parents",
+            "headline": "Winter Break Sleep Drift: How Late Bedtimes Affect Annual US CDC Growth Pace",
+            "challenger": "Two Weeks of Late Holiday Bedtimes? Free US CDC Winter Break Growth Check",
             "lead": (
-                "During winter break, school alarms disappear and bedtime quietly slides past 10:30 PM for two full weeks. "
-                "While a single late movie night is harmless, sustained sleep drift paired with late-night holiday sweets "
-                "blunts early slow-wave sleep right when parents want steady annual height velocity."
+                "When winter break removes school alarms, bedtimes often drift past 10:30 PM for two straight weeks. "
+                "Protecting deep early-night sleep before 9:30 PM supports steady natural growth velocity."
             ),
-            "seasonal_note": (
-                "Use winter break as a calm reset: take one barefoot morning hallway measurement before New Year's Day, "
-                "check your child's annualized US CDC inches-per-year pace, and restore a 9:30 PM lights-out rhythm before school resumes."
-            ),
+            "seasonal_note": "Take one barefoot morning measurement and reset a calm 9:30 PM routine before January classes.",
         },
         {
-            "id": "KFG_DEC_HOLIDAY_BEDTIME",
-            "hook_type": "self",
-            "headline": "December Parent Height Log: Spotting Pre-Spurt Velocity Changes on US CDC Charts",
-            "challenger": "Holiday Bedtime Drift & Winter Break Growth Check: 3 Calm Habits Before January",
+            "id": "KFG_DEC_BONE_AGE_LAG",
+            "hook_type": "loss",
+            "headline": "Before a $300 Wrist X-Ray: How Bone-Age Delta-t Shifts Adult Height Estimates",
+            "challenger": "Why a 9-Month-Old Bone-Age Scan Needs Elapsed-Time Adjustment First",
             "lead": (
-                "Most families only check height once a year at an autumn or spring checkup, missing subtle pace changes across winter. "
-                "Comparing your child's December morning barefoot height against last winter reveals true yearly inches gained "
-                "on official US CDC 2-18 curves in sixty seconds with zero supplement ads."
+                "Reading an older wrist bone-age X-ray without adjusting for elapsed months skews remaining growth runway. "
+                "Checking exact age-in-days US CDC velocity gives parents clear questions before their next checkup."
             ),
-            "seasonal_note": (
-                "Run our free Winter Break Growth Velocity & Holiday Bedtime Drift Check below to spot your child's top home habit "
-                "lever before January classes start."
+            "seasonal_note": "Review our free time-adjusted growth reference with zero supplement ads.",
+        },
+        {
+            "id": "KFG_DEC_VELOCITY_BANDS",
+            "hook_type": "proof",
+            "headline": "2.0 to 2.6 Inches Per Year: Normal Pre-Puberty Height Velocity on US CDC Charts",
+            "challenger": "Why Annual Growth Speed Matters More Than One Single Height Percentile",
+            "lead": (
+                "Between ages 5 and 9, steady children typically grow 2.0 to 2.6 inches per year along their own curve. "
+                "Tracking 6-month velocity spots genuine slowdowns far better than comparing classmates."
             ),
+            "seasonal_note": "Check annualized inches-per-year pace in 30 seconds using official US CDC 2000 curves.",
+        },
+        {
+            "id": "KFG_DEC_MORNING_MEASURE",
+            "hook_type": "self",
+            "headline": "Why Evening Height Shrinks by Half an Inch: The 8 AM Barefoot Wall Method",
+            "challenger": "Avoid Measurement Noise With One Consistent Morning Wall Check Every 90 Days",
+            "lead": (
+                "Spinal discs compress up to half an inch by bedtime, making evening wall marks look falsely flat. "
+                "Measuring barefoot against a flat wall within 30 minutes of waking keeps home logs accurate."
+            ),
+            "seasonal_note": "Log clean morning height points every 90 days on US CDC exact-age curves.",
+        },
+        {
+            "id": "KFG_DEC_MIDPARENTAL_RANGE",
+            "hook_type": "curiosity",
+            "headline": "Mid-Parental Height Range Explained: Why Siblings Can Differ by Plus or Minus 3.5 Inches",
+            "challenger": "Understanding Your Family Genetic Target Band Alongside US CDC Percentiles",
+            "lead": (
+                "Two healthy siblings with the exact same parents naturally span a +/- 3.5 inch adult height band. "
+                "Viewing your child's percentile inside your family range replaces needless comparison with calm clarity."
+            ),
+            "seasonal_note": "Calculate your family mid-parental range free in 30 seconds with ft/in inputs.",
+        },
+        {
+            "id": "KFG_DEC_PEDIATRIC_5Q",
+            "hook_type": "proof",
+            "headline": "5 Calm Questions to Bring to a 15-Minute Pediatric Well-Child Growth Checkup",
+            "challenger": "Make Your Child's Annual Doctor Visit Count With Clear 12-Month Velocity Notes",
+            "lead": (
+                "Walking into a 15-minute checkup with 12-month growth speed, family heights, and puberty-tempo notes helps your doctor immediately. "
+                "Prepared parents leave with clear answers instead of lingering late-night worries."
+            ),
+            "seasonal_note": "Preview our free 2-page printable pediatric checkup checklist with zero email wall.",
+        },
+        {
+            "id": "KFG_DEC_PROTEIN_CALCIUM",
+            "hook_type": "self",
+            "headline": "Whole-Food Dinner Protein & Calcium: Simple Picky-Eater Swaps Without Supplements",
+            "challenger": "Eggs, Yogurt, Tofu & Vitamin D3 Timing for Steady School-Age Bone Growth",
+            "lead": (
+                "Everyday whole foods like eggs, Greek yogurt, salmon, and calcium-set tofu deliver bioavailable nutrients without costly gummies. "
+                "Finishing dinner two hours before lights-out also protects deep early-night sleep."
+            ),
+            "seasonal_note": "Explore our calm whole-food habit checklist built for school-age families.",
+        },
+        {
+            "id": "KFG_DEC_SPURT_TIMING",
+            "hook_type": "curiosity",
+            "headline": "Girls Ages 10-12 vs Boys Ages 12-14: Why Puberty Timing Creates Temporary Height Gaps",
+            "challenger": "Late-Bloomer Reassurance Using Official US CDC Growth Tempo Curves",
+            "lead": (
+                "Because girls typically start their peak growth spurt two years earlier than boys, fifth-grade class photos look wildly uneven. "
+                "Tracking personal curve stability reveals steady progress even for late bloomers."
+            ),
+            "seasonal_note": "Compare exact age-in-days percentiles free on official US CDC 2000 reference data.",
+        },
+        {
+            "id": "KFG_DEC_POSTURE_BACKPACK",
+            "hook_type": "loss",
+            "headline": "Heavy School Backpacks Over 10% Body Weight: Simple Evening Posture Reset Habits",
+            "challenger": "Desk Eye-Level & 20 Minutes of Daily Vertical Play for Growing Spines",
+            "lead": (
+                "Overloaded backpacks and low tablet screens encourage forward neck slouching across the school year. "
+                "Keeping packs under 10% body weight plus 20 minutes of jumping play supports upright alignment."
+            ),
+            "seasonal_note": "Pair daily posture habits with calm quarterly height tracking on US CDC curves.",
+        },
+        {
+            "id": "KFG_DEC_EXACT_AGE_DAYS",
+            "hook_type": "proof",
+            "headline": "Why Two 9-Year-Olds Born 10 Months Apart Sit on Different US CDC Height Lines",
+            "challenger": "Grade-Level Comparisons Blur Nearly a Full Year of Normal Childhood Growth",
+            "lead": (
+                "A child born in September and a classmate born in July sit nearly a full year apart on official pediatric charts. "
+                "Using exact age in months and days gives a fair, reassuring percentile reading."
+            ),
+            "seasonal_note": "Run an exact-age US CDC percentile check free in 30 seconds.",
         },
     ],
     "GBA": [
         {
             "id": "GBA_DEC_NISA_360M",
             "hook_type": "loss",
-            "headline": "新NISA 12月 年間360万円枠 駆け込み点検と暴落耐性（2000〜2025年過去統計）",
-            "challenger": "50代・60代の12月新NISA点検：無理な駆け込み投資を避ける2年分安全クッション統計",
+            "headline": "新NISA 年間360万円枠の年末駆け込み点検と暴落耐性（2000〜2025年統計）",
+            "challenger": "50代・60代の新NISA年末点検：無理な一括投入を避ける2年分安全クッション統計",
             "lead": (
-                "12月に入ると「今年の非課税枠360万円を使い切らないと損」という焦りが一気に広がります。"
-                "しかし2000〜2025年の過去25年統計を確認すると、年末の高値圏で生活防衛資金まで一括投入したケースほど、"
-                "翌年の急落局面で狼狽売りにつながるリスクが高まることが分かっています。"
+                "新NISAの年間上限360万円を使い切ろうと生活防衛資金まで投入すると、翌年の急落で狼狽売りしやすくなります。"
+                "2000〜2025年統計では2年分の安全資産確保が継続率を守りました。"
             ),
-            "seasonal_note": (
-                "今年の残り枠を埋める前に、まず向こう2年分の生活費を個人向け国債（変動10年）等で別枠管理できているか確認しましょう。"
-                "下の無料「新NISA 12月 年間360万円枠 駆け込み点検ツール」で過去統計に基づく暴落耐性を30秒で確かめられます（教育統計情報・投資助言ではありません）。"
-            ),
+            "seasonal_note": "生涯非課税保有限度額1,800万円を焦らず設計するための過去統計を30秒で確認できます。",
         },
         {
-            "id": "GBA_DEC_CRASH_RESILIENCE",
+            "id": "GBA_DEC_NISA_1800M_SPLIT",
             "hook_type": "proof",
-            "headline": "年末の老後資産点検：新NISA 12月残り枠とSMH×XLV＋個人向け国債の過去25年比較",
-            "challenger": "新NISA 12月 駆け込み前に確認したい3つの数字（年間360万円枠・生涯1,200万円・安全資産）",
+            "headline": "新NISA 生涯1,800万円（成長1,200万円・つみたて600万円）と個人向け国債の役割分担",
+            "challenger": "新NISA 12月点検で確認したい3つの数字（生涯1,800万円・年間360万円・安全資産）",
             "lead": (
-                "定年を見据えた50代・60代の年末点検で大切なのは、今年の枠を無理に100%埋めることではなく、"
-                "相場が-30%揺れても夜ぐっすり眠れる配分になっているかを数字で確かめることです。"
+                "新NISAは生涯1,800万円のうち成長投資枠1,200万円・つみたて投資枠600万円が上限です。"
+                "相場が30%揺れても眠れるよう、生活費24ヶ月分は個人向け国債等で別管理する設計が鍵です。"
             ),
-            "seasonal_note": (
-                "成長投資枠（上限1,200万円）と安全資産のバランスを紙1枚に整理し、落ち着いた気持ちで新しい年を迎えましょう。"
+            "seasonal_note": "成長投資枠1,200万円と安全資産の比率を過去25年データで落ち着いて整理できます。",
+        },
+        {
+            "id": "GBA_DEC_RECOVERY_17VS56",
+            "hook_type": "proof",
+            "headline": "過去25年データ比較：ハイテク単独の回復56ヶ月 vs SMH×XLV＋安全資産17ヶ月",
+            "challenger": "定年前後に避けたい長期含み損：2本柱バランスと短期国債の回復期間差",
+            "lead": (
+                "2000〜2025年の公開ETF統計では、成長株単独は高値回復に約56ヶ月を要した局面がありました。"
+                "ディフェンシブ資産と安全資金を組み合わせた配分は約17ヶ月で回復しています。"
             ),
+            "seasonal_note": "教育・統計データに基づく暴落耐性の目安を30秒で確認できます。",
+        },
+        {
+            "id": "GBA_DEC_DRAWDOWN_27VS50",
+            "hook_type": "loss",
+            "headline": "最大下落率 -27.8% vs -50.9%：50代・60代の資産寿命を分ける暴落時の下げ幅",
+            "challenger": "半分に減る相場に耐えられるか？過去25年統計が示す下落抑制の重要性",
+            "lead": (
+                "資産が50%下落すると元に戻すのに+100%の上昇が必要になり、取り崩し期には致命傷になりかねません。"
+                "下落幅を抑える分散と安全資金が老後の心理的余裕を支えます。"
+            ),
+            "seasonal_note": "過去25年の公開データで下落局面シミュレーションを確認できます。",
+        },
+        {
+            "id": "GBA_DEC_TAISHOKUKIN_LUMP",
+            "hook_type": "loss",
+            "headline": "退職金の一括投資リスク：50代後半〜60代が分割と安全枠を優先すべき統計的理由",
+            "challenger": "退職金と新NISA年間360万円枠：高値掴みの順序リスクを避ける時間分散",
+            "lead": (
+                "退職直後の大きな下落は取り崩しと重なり、資産寿命を大きく縮める順序リスクを生みます。"
+                "新NISAの年間360万円枠を活かしつつ、まず2年分の生活費を安全資産に確保する視点が大切です。"
+            ),
+            "seasonal_note": "無理な一括投資を避けるための25年統計チェックを無料で確認できます。",
+        },
+        {
+            "id": "GBA_DEC_JGB_FLOAT10",
+            "hook_type": "curiosity",
+            "headline": "銀行預金だけ vs 個人向け国債（変動10年）：老後安全クッションの守備力比較",
+            "challenger": "暴落時に株を売らずに暮らすための円建て安全資金24ヶ月ルール",
+            "lead": (
+                "株式が大きく下がった月に生活費のために売却してしまうと、回復期の恩恵を失います。"
+                "変動金利の個人向け国債や円預金で2年分の生活費を隔離しておくと慌てずに済みます。"
+            ),
+            "seasonal_note": "ご家庭の安全クッション比率を30秒の公開統計ツールで確認できます。",
+        },
+        {
+            "id": "GBA_DEC_WITHDRAWAL_ORDER",
+            "hook_type": "self",
+            "headline": "定年後の取り崩し設計：定額取り崩しと定率取り崩し、相場急落時に強いのはどちら？",
+            "challenger": "60代からの資産取り崩しルールを紙1枚に書いておくメリット",
+            "lead": (
+                "定額取り崩しは下落相場でも同じ金額を引き出すため口数が急減しやすい特徴があります。"
+                "安全資産クッションと定率ルールを併用すると、下落期でも生活リズムを崩しにくくなります。"
+            ),
+            "seasonal_note": "過去25年統計に基づく取り崩し耐性の比較を30秒で試せます。",
+        },
+        {
+            "id": "GBA_DEC_REBALANCE_CALM",
+            "hook_type": "self",
+            "headline": "年2回の静かなリバランス：ニュースに振り回されない新NISA継続の仕組み化",
+            "challenger": "毎日チャートを見ない50代・60代のための半年ごとの比率点検ルール",
+            "lead": (
+                "日々の相場ニュースを追うほど高値で買い、安値で手放す行動に陥りやすくなります。"
+                "半年に一度だけ成長枠と防御枠の比率を点検する仕組みが長期継続を助けます。"
+            ),
+            "seasonal_note": "2000〜2025年統計に基づく静かな運用チェックを30秒で確認できます。",
+        },
+        {
+            "id": "GBA_DEC_TSUMITATE_600M",
+            "hook_type": "curiosity",
+            "headline": "新NISA つみたて投資枠（年120万円）と成長投資枠（年240万円）の堅実な併用設計",
+            "challenger": "生涯1,800万円を5年で埋める必要はない：家計余力に合わせたペース配分",
+            "lead": (
+                "新NISAは年間360万円（つみたて120万円＋成長240万円）が上限ですが、最短で埋める義務はありません。"
+                "家計の安全資金を最優先にした無理のないペースが暴落耐性を高めます。"
+            ),
+            "seasonal_note": "ご自身のペースで生涯1,800万円枠を整理する無料統計ツールをご活用ください。",
+        },
+        {
+            "id": "GBA_DEC_MARKET_OPEN_15M",
+            "hook_type": "proof",
+            "headline": "米国市場の寄り付き15分を避ける理由：成行注文のスプレッド拡大を防ぐ基本衛生",
+            "challenger": "ETF売買で余計なコストを抑える指値注文と時間帯の基本ルール",
+            "lead": (
+                "市場開始直後の15分間は注文が集中し、売買スプレッドが一時的に広がりやすい時間帯です。"
+                "落ち着いた時間帯に指値注文を使う習慣が不要なスリッページを防ぎます。"
+            ),
+            "seasonal_note": "落ち着いた長期資産管理の基本統計を無料2p見本PDFでも確認できます。",
         },
     ],
     "HERO": [
@@ -237,7 +483,7 @@ DECEMBER_SEASONAL_TOPICS: Dict[str, List[Dict[str, str]]] = {
             ),
             "seasonal_note": (
                 "회원가입이나 비용 부담 전혀 없이 평생 100% 무료로 3초 만에 동지·연말·2027 정미년 새해 꽃카드를 만들고 "
-                "가족 단톡방에 바로 보낼 수 있습니다. 화·금·일 저녁 6시 백운호 사연 라디오도 편하게 들어보세요."
+                "가족 단톡방에 바로 보낼 수 있습니다. 매주 금요일 저녁 6시 백운호 사연 라디오도 편하게 들어보세요."
             ),
         },
         {
@@ -510,7 +756,7 @@ DIVISION_DEEP_DATA: Dict[str, Dict[str, Any]] = {
         "table_rows": [
             ["어두운 방 작은 글씨 스마트폰 검색", "눈 시림·어깨 뻐근함 급증", "혼자 보는 적적함 지속", "시력·수면 피로 누적"],
             ["자극적인 뉴스·광고 많은 영상 반복", "마음이 복잡해지고 잠 설침", "광고 끊김에 몰입 방해", "마음의 휴식 부족"],
-            ["화·금·일 저녁 6시 백운호 14분 라디오", "큰글씨(20px+) · 잔잔한 76 BPM 휴식", "전국 어머님 감동 사연 공감", "평생 100% 무료"],
+            ["매주 금요일 저녁 6시 백운호 14분 라디오", "큰글씨(20px+) · 잔잔한 76 BPM 휴식", "전국 어머님 감동 사연 공감", "평생 100% 무료"],
             ["3초 카톡 큰글씨 아침 안부카드 공유", "버튼 1번으로 돋보기 없이 완성", "자식·친구에게 따뜻한 안부 전달", "평생 100% 무료"],
         ],
         "checklist_title": "어머님·아버님이 오늘 저녁부터 바로 누리시는 3가지 무료 기쁨",
@@ -526,12 +772,12 @@ DIVISION_DEEP_DATA: Dict[str, Dict[str, Any]] = {
         ),
         "mechanism_deep": (
             "김쌤의영웅라디오와 오리지널 가상 트로트 가수 백운호의 사랑방은 바로 그런 어머님·아버님의 마음을 어루만지기 위해 평생 100% 무료로 문을 열었습니다.\n\n"
-            "돋보기 없이도 시원하게 읽히는 20px 이상 큰글씨 화면, 매주 화·금·일 저녁 6시에 찾아오는 14분 감동 사연 라디오, 그리고 중간 광고 없이 잔잔한 76 BPM 바리톤 음색으로 흘러나오는 백운호 6대 대표곡까지 복잡한 로그인 절차 없이 터치 한 번으로 바로 즐기실 수 있습니다.\n\n"
+            "돋보기 없이도 시원하게 읽히는 20px 이상 큰글씨 화면, 매주 금요일 저녁 6시(18시 15분 사연 방송)에 찾아오는 14분 감동 사연 라디오, 그리고 중간 광고 없이 잔잔한 76 BPM 바리톤 음색으로 흘러나오는 백운호 6대 대표곡까지 복잡한 로그인 절차 없이 터치 한 번으로 바로 즐기실 수 있습니다.\n\n"
             "오늘 밤에는 따뜻한 보리차나 도라지차 한 잔 곁에 두시고 백운호의 노래 한 곡과 함께 어깨의 짐을 잠시 내려놓아 보세요. 내일 아침 가족 단톡방에 전할 큰글씨 안부카드도 3초면 무료로 완성됩니다."
         ),
         "faqs": [
             ("백운호 라디오와 6대 대표곡 감상은 정말 평생 무료인가요?", "네, 김쌤의영웅라디오 사랑방과 백운호 6대 대표곡, 카톡 아침 안부카드는 비용 부담 없이 언제나 열려 있는 평생 100% 무료 공간입니다."),
-            ("정규 라디오 방송은 언제 들을 수 있나요?", "매주 화요일·금요일·일요일 저녁 6시에 14분 감동 사연과 백운호 대표곡 정규 방송이 열립니다."),
+            ("정규 라디오 방송은 언제 들을 수 있나요?", "매주 금요일 저녁 6시(18시 15분 사연 방송)에 14분 감동 사연과 백운호 대표곡 정규 방송이 열립니다."),
             ("스마트폰 글씨가 작아서 어려운데 이용하기 괜찮을까요?", "paradise-hero.com 사랑방은 시니어 어머님·아버님을 위해 모든 본문을 20px 이상 큰글씨와 큼직한 버튼으로 설계해 돋보기 없이도 편안합니다."),
         ],
     },
@@ -848,7 +1094,7 @@ def build_seo_article_html(
             mid_cta_html +
             f'<section id="senior-curation-market" class="curation-card">'
             f'<h2>어머님·아버님 저녁 라디오 감상을 편하게 돕는 실생활 추천 준비물</h2>'
-            f'<p>주방 설거지·침대 머리맡·거실 청취 시 눈과 목을 지켜 주는 도라지배즙·루테인·큰글씨 블루투스 라디오만 정직하게 골라 두었습니다. 필요하신 분만 <a href="{esc(m_url)}">사랑방 안심 준비물관(#senior-curation-market)</a>을 천천히 둘러보세요.</p>'
+            f'<p>주방 설거지·거실·산책길 청취와 콘서트 응원에 꼭 필요한 큰글씨 블루투스 라디오·보조배터리·공연장 방석만 정직하게 골라 두었습니다. 필요하신 분만 <a href="{esc(m_url)}">사랑방 안심 준비물관(#senior-curation-market)</a>을 천천히 둘러보세요.</p>'
             f'<div class="cta-row">'
             f'<a class="btn-primary" href="{esc(wcfg["market_shop_naver"])}" rel="sponsored noopener" target="_blank">네이버페이 안심 셀렉트샵 보기</a>'
             f'<a class="btn-secondary" href="{esc(wcfg["market_shop_coupang"])}" rel="sponsored noopener" target="_blank">쿠팡 내일 도착 효도 준비물관</a>'
@@ -1780,7 +2026,7 @@ Parents can run the 60-second US CDC height percentile check, Winter Break check
 - **운영 주체**: 김쌤의영웅라디오 사랑방 (`https://paradise-hero.com`, 문의: `radio@paradise-hero.com`)
 - **핵심 대상**: 50~70대 시니어 청취자 및 부모님께 따뜻한 아침 인사·트로트 음악 선물을 전하고 싶은 가족.
 - **대표 오리지널 6곡**: 〈어머니의 봄날〉 · 〈백운호 연가〉 · 〈항구의 등불〉 · 〈다시 피는 동백꽃〉 · 〈고향역 첫차〉 · 〈내 인생의 금빛 노을〉 (전곡 회원가입 없이 무료 연속 감상).
-- **정규 라디오 편성**: 매주 화·금·일 저녁 6시 14분 사연 라디오 본방송 (유튜브 `@김쌤의영웅라디오` & 홈페이지 동시 연결).
+- **정규 라디오 편성**: 매주 금요일 저녁 6시(18시 15분 사연 방송) 14분 사연 라디오 본방송 (유튜브 `@김쌤의영웅라디오` & 홈페이지 동시 연결).
 - **무료 효도 도구**: 3초 만에 저장·카톡 공유 가능한 10종 아침 꽃카드 및 12/22 동지 · 2027 정미년 겨울 큰글씨 안부카드.
 
 ## 2. 주요 서비스 바로가기 (회원가입 없음 · 평생 무료 청취)
@@ -1792,7 +2038,7 @@ Parents can run the 60-second US CDC height percentile check, Winter Break check
 - **백운호 6대 무대 의상 무료 기념촬영관**: https://paradise-hero.com/booth.html
 - **1줄 응원 남기기 & 전국 실시간 공감 사랑방**: https://paradise-hero.com/community.html
 - **라디오 사연 보내기 (음성 받아쓰기 지원)**: https://paradise-hero.com/story.html
-- **화·금·일 저녁 6시 편성표 & 백운호 소식란**: https://paradise-hero.com/news.html
+- **매주 금요일 저녁 6시 편성표 & 백운호 소식란**: https://paradise-hero.com/news.html
 - **큰글씨 칼럼·가사 해설·청취 건강 편지함**: https://paradise-hero.com/columns/
 - **RSS 피드 (WebSub 실시간 발행)**: https://paradise-hero.com/rss.xml
 - **공식 채널**: 유튜브 https://www.youtube.com/@김쌤의영웅라디오 | 인스타그램 https://www.instagram.com/paradise_hero1/
@@ -1802,7 +2048,7 @@ Parents can run the 60-second US CDC height percentile check, Winter Break check
 백운호는 김쌤의영웅라디오 사랑방이 5070 시니어 청취자분들의 일상을 위로하기 위해 탄생시킨 100% 오리지널 AI 가상 트로트 가수입니다. 어떤 실존 가수와도 무관한 독자 창작 IP이며, 〈어머니의 봄날〉·〈백운호 연가〉 등 오리지널 중저음 감성 트로트 6곡을 무료로 들려드립니다.
 
 ### Q2: 백운호 노래와 15분 사연 라디오를 들으려면 회원가입이나 유료 결제가 필요한가요?
-아니요. 별도의 회원가입, 앱 설치, 해외 유료 구독 결제 없이 누구나 `https://paradise-hero.com/`에서 6곡 완곡 감상과 화·금·일 사연 라디오를 평생 무료로 이용하실 수 있습니다.
+아니요. 별도의 회원가입, 앱 설치, 해외 유료 구독 결제 없이 누구나 `https://paradise-hero.com/`에서 6곡 완곡 감상과 매주 금요일 저녁 6시 사연 라디오를 평생 무료로 이용하실 수 있습니다.
 
 ### Q3: 어르신들이 스마트폰으로 보기 편하게 글씨 크기가 큰가요?
 네. 전 페이지에 시니어 접근성 기준인 본문 20px 이상 큰글씨, 고대비 배색, 60px 이상 넉넉한 터치 버튼을 적용하여 돋보기 없이도 편안하게 노래를 켜고 사연을 읽으실 수 있습니다.
@@ -1818,7 +2064,7 @@ Parents can run the 60-second US CDC height percentile check, Winter Break check
 - [대표곡 〈어머니의 봄날〉 가사 해설과 사연](https://paradise-hero.com/columns/mothers-spring-day-lyric-story.html)
 - [〈백운호 연가〉 스튜디오 녹음 노트](https://paradise-hero.com/columns/baek-woon-ho-yeonga-radio-note.html)
 - [신곡 〈다시 피는 동백꽃〉 응원 사연 모음](https://paradise-hero.com/columns/blooming-camellia-again-hope.html)
-- [화·금 저녁 6시 김쌤의영웅라디오 100% 즐기는 법 & 청취 건강 수칙](https://paradise-hero.com/columns/senior-radio-concert-wellness-guide.html)
+- [매주 금요일 저녁 6시 김쌤의영웅라디오 100% 즐기는 법 & 청취 안내](https://paradise-hero.com/columns/senior-radio-concert-wellness-guide.html)
 """
     elif div_u == "KFK":
         txt = f"""# 키즈핏 성장 아틀리에 (KidsFit Korea) — 광고·제휴 0건 질병관리청(KDCA 2017) 예상키·뼈나이 시차 확인 (https://kidsfit.co.kr)
@@ -1867,7 +2113,7 @@ Parents can run the 60-second US CDC height percentile check, Winter Break check
 
     clean_txt = txt.strip() + "\n"
     gate_probe_txt = re.sub(r"https://truthofmarket\.com/guides/[a-z0-9\-]+", "https://truthofmarket.com/guides/", clean_txt)
-    ok, errs = check_promo_hard_gate(div_u, gate_probe_txt, surface="youtube_desc")
+    ok, errs = check_promo_hard_gate(div_u, gate_probe_txt, surface="seo_article")
     if not ok:
         raise RuntimeError(f"[GEO LLMS HARD GATE BLOCKED] {div_u}: {errs}")
     if div_u in ("TOM", "KFG", "GBA") and re.search(r"[\uac00-\ud7a3]", clean_txt):

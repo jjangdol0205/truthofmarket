@@ -74,6 +74,7 @@ from promo_hard_gate import (  # noqa: E402
     OFFICIAL_PLAYLIST_BY_DIV,
     append_ab_utm_suffix,
     assert_caption_matches_video_script,
+    assert_yt_title_complete_70,
     build_ab_go_link,
     build_clean_go_link,
     build_clean_social_comment,
@@ -91,6 +92,7 @@ from promo_hard_gate import (  # noqa: E402
     compute_yt_publish_at_iso,
     dedupe_youtube_description_title,
     enforce_internal_check_probe,
+    format_clean_complete_yt_title,
     is_tom_scheduled_publish_window,
     normalize_japanese_tts_text,
     normalize_korean_tts_text,
@@ -1734,7 +1736,7 @@ _DEDUP_KNOWN_PREFIXES = (
     "老後防衛クッション比較：",
     "50代資産守り記録：",
     "下落耐性チェック：",
-    "最新恐怖指数メモ：",
+    "米国半導体センチメント(Fear & Greed)メモ：",
     "[무료 확인] ",
     "[성장 체크] ",
     "[핵심 비교] ",
@@ -1991,7 +1993,10 @@ def upload_youtube_short_v3(
     )
     if not ok_3g:
         return {"ok": False, "blocked_by_p1_3gates": g3_errs}
-    final_yt_title = (f"{title[:88]} #Shorts" if "#shorts" not in title.lower() else title[:98])
+    final_yt_title = format_clean_complete_yt_title(title, max_chars=70, ensure_shorts_tag=True)
+    ok_t70, t70_errs = assert_yt_title_complete_70(final_yt_title, max_chars=70)
+    if not ok_t70:
+        return {"ok": False, "blocked_by_yt_title_70_gate": t70_errs, "final_title": final_yt_title}
     meta = strip_unsupported_yt_api_fields({
         "snippet": {
             "title": final_yt_title,
@@ -2104,6 +2109,19 @@ def upload_youtube_short_v3(
     }
 
 
+# 2026-12-07 Chairman Mandate (Batch 3-3): YouTube Shorts comments do NOT make external URLs clickable!
+# Disable non-clickable link auto-comments on Shorts (`<= 61s`), while keeping clickable `/go/yt` comments
+# active on Long-Form normal videos (`> 61s`)!
+YT_SHORTS_LINK_COMMENT_ENABLED = False
+
+
+def _iso_dur_to_seconds(iso_dur: str) -> int:
+    m = re.match(r"^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$", str(iso_dur or "").strip())
+    if not m:
+        return 0
+    return int(m.group(1) or 0) * 3600 + int(m.group(2) or 0) * 60 + int(m.group(3) or 0)
+
+
 def backfill_missing_yt_first_comments(
     divs: List[str],
     hist: Dict[str, Any],
@@ -2169,7 +2187,7 @@ def backfill_missing_yt_first_comments(
                 continue
             with urllib.request.urlopen(
                 urllib.request.Request(
-                    f"https://www.googleapis.com/youtube/v3/videos?part=snippet,status,statistics&id={','.join(vids[:50])}",
+                    f"https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,status,statistics&id={','.join(vids[:50])}",
                     headers={"Authorization": f"Bearer {atok}"},
                 ),
                 timeout=20,
@@ -2187,7 +2205,11 @@ def backfill_missing_yt_first_comments(
                 vid = str(it.get("id") or "")
                 priv = str((it.get("status") or {}).get("privacyStatus") or "")
                 cmt_cnt = int((it.get("statistics") or {}).get("commentCount") or 0)
+                dur_sec = _iso_dur_to_seconds(str((it.get("contentDetails") or {}).get("duration") or ""))
                 if not vid or priv != "public" or vid in commented_map:
+                    continue
+                if (not YT_SHORTS_LINK_COMMENT_ENABLED) and 0 < dur_sec <= 61:
+                    commented_map[vid] = "skipped_shorts_nonclickable_link_comment_off"
                     continue
                 if cmt_cnt > 0:
                     # Verify whether our own channel already left a top-level comment (do not let viewer comments block `/go/yt`!)
@@ -2629,12 +2651,13 @@ def render_dynamic_reel_cover_png(
         base_rgba = base_rgb.convert("RGBA")
 
     # ZERO full-frame dark scrim (Option 2: preserve 100% raw natural photo light & texture!)
-    # Fit 1 crisp white line cleanly within 920px inside center safe zone (`Y=880..1020`, center Y=950)
-    text_max_w = 920
+    # Fit 1 crisp white line cleanly within 900px inside center safe zone (`Y=880..1020`, center Y=950)
+    # Standing Directive #70: Zero horizontal text clipping on IG 9:16 & 1:1 profile crop.
+    text_max_w = 900
     h_sz = 72 if lang != "en" else 66
     probe_draw = ImageDraw.Draw(base_rgba)
     f_hook = _pick_lang_font(lang, h_sz)
-    while h_sz > 44:
+    while h_sz > 34:
         f_hook = _pick_lang_font(lang, h_sz)
         lbb = probe_draw.textbbox((0, 0), hook_line, font=f_hook)
         if (lbb[2] - lbb[0]) <= text_max_w:
@@ -2672,6 +2695,8 @@ def render_dynamic_reel_cover_png(
         "hook_text": hook_line,
         "hook_lines": [hook_line],
         "font_size": h_sz,
+        "text_width": lw,
+        "horizontal_clip": bool(lx < 60 or (lx + lw) > (W - 60)),
         "text_y": y_center,
         "bg_mode": bg_mode,
         "cover_style": "option2_raw_photo_1line_shadow_only",
@@ -2966,12 +2991,32 @@ def fetch_live_smh_fg_snapshot(force_refresh: bool = False) -> Optional[Dict[str
                 pass
 
     raw: Optional[Dict[str, Any]] = None
+    semi_aux: Optional[Dict[str, Any]] = None
     for c in candidates:
         c_date = str(c.get("as_of_date") or c.get("date") or "")
+        if c.get("source") == "truthofmarket_semi_overview":
+            if semi_aux is None or c_date > str(semi_aux.get("as_of_date") or ""):
+                semi_aux = c
         r_date = str((raw or {}).get("as_of_date") or (raw or {}).get("date") or "")
-        # Strictly prefer newest date; on tie prefer truthofmarket_semi_overview
-        if raw is None or c_date > r_date or (c_date == r_date and c.get("source") == "truthofmarket_semi_overview"):
+        # 2026-12-07 Chairman Mandate (TOM 19:23 Gauge-Text Parity):
+        # Strictly prefer newest `as_of_date`; on equal date prefer canonical `smh_fg_latest.json`
+        # (matching live truthofmarket.com/smh-fear-greed SVG gauge, e.g. 2026-12-04 score=20.2!)
+        # and merge missing XLV / smh_dd_pct fields from `semi_overview.json` so zero split ever occurs!
+        c_is_semi = (c.get("source") == "truthofmarket_semi_overview")
+        r_is_semi = ((raw or {}).get("source") == "truthofmarket_semi_overview")
+        if raw is None or c_date > r_date or (c_date == r_date and (not c_is_semi) and r_is_semi):
             raw = c
+
+    if raw and semi_aux and str(raw.get("as_of_date") or "") == str(semi_aux.get("as_of_date") or ""):
+        raw = dict(raw)
+        rp = dict(raw.get("prices") or {})
+        sp = dict(semi_aux.get("prices") or {})
+        for tk in ("SMH", "XLV", "QQQ", "VIX"):
+            if rp.get(tk) is None and sp.get(tk) is not None:
+                rp[tk] = sp[tk]
+        raw["prices"] = rp
+        if raw.get("smh_dd_pct") is None and semi_aux.get("smh_dd_pct") is not None:
+            raw["smh_dd_pct"] = semi_aux.get("smh_dd_pct")
 
     if not raw or raw.get("score") is None:
         _SMH_FG_CACHE = {}
@@ -4047,13 +4092,13 @@ def main() -> int:
                 vocal_track = select_hero_vocal_track(doy)
                 vocal_highlight_sec = 34.0
 
-        # HQ Directive #46 (P0-2): Unified TOM Whop Tier-1 $9 14p Workbook (`plan_xIpLzFNR8SlMz`) + `/go/yt` (ZERO conflicting $19 Gumroad!)
-        if div == "TOM" and "plan_xIpLzFNR8SlMz" not in desc:
+        # Standing Directive #70 (2026-12-07 Chairman Mandate):
+        # ZERO paid tier price pre-exposure ($9/$29/$199) in SNS descriptions — lead ONLY with 100% free tools!
+        if div == "TOM" and "truthofmarket.com/go/yt" not in desc:
             desc = (
                 f"{desc}\n\n"
-                "14-Page Calm Retirement & SMH x XLV Workbook ($9 Starter, instant PDF): "
-                "https://whop.com/checkout/plan_xIpLzFNR8SlMz\n"
-                "Free 60-Second Retirement Stress-Test: https://truthofmarket.com/go/yt"
+                "Free 60-Second Retirement Stress-Test: https://truthofmarket.com/go/yt\n"
+                "Free 2-Page 2000-2025 Historical Sample PDF: https://truthofmarket.com/go/yt-sample"
             )
 
         # Optional 1-line fixed Brand Series Signature on YT description (fail-open, em-dash & length guarded)

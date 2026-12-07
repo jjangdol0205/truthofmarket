@@ -745,8 +745,13 @@ def render_minimal_single_metric_focus_mp4(
         h_sz -= 6
     bb = draw.textbbox((0, 0), hero_txt, font=f_hero)
     hx = (w - (bb[2] - bb[0])) // 2
+    hero_top = y_metric
+    hero_bot = y_metric + (bb[3] - bb[1])
     draw.text((hx, y_metric - bb[1]), hero_txt, font=f_hero, fill=accent_rgb)
-    y_cur = y_metric + (bb[3] - bb[1]) + 56
+    y_cur = hero_bot + 56
+    layout_bboxes: Dict[str, Tuple[int, int, int, int]] = {
+        "hero": (hx, hero_top, hx + (bb[2] - bb[0]), hero_bot)
+    }
 
     # Clean localized sub-label (max 1 line)
     sub_txt = str(focus.get("sub_label") or "").strip()
@@ -760,8 +765,12 @@ def render_minimal_single_metric_focus_mp4(
                 break
             s_sz -= 2
         sbb = draw.textbbox((0, 0), sub_txt, font=f_sub)
-        draw.text(((w - (sbb[2] - sbb[0])) // 2, y_cur - sbb[1]), sub_txt, font=f_sub, fill=ink_rgb)
-        y_cur += (sbb[3] - sbb[1]) + 36
+        sx = (w - (sbb[2] - sbb[0])) // 2
+        sub_top = y_cur
+        sub_bot = y_cur + (sbb[3] - sbb[1])
+        draw.text((sx, y_cur - sbb[1]), sub_txt, font=f_sub, fill=ink_rgb)
+        layout_bboxes["sub"] = (sx, sub_top, sx + (sbb[2] - sbb[0]), sub_bot)
+        y_cur = sub_bot + 36
 
     # Quiet single context line underneath (auto-fit width cleanly when SMH + XLV prices are both shown)
     ctx_txt = str(focus.get("context_line") or "").strip()
@@ -775,7 +784,11 @@ def render_minimal_single_metric_focus_mp4(
                 break
             c_sz -= 2
         cbb = draw.textbbox((0, 0), ctx_txt, font=f_ctx)
-        draw.text(((w - (cbb[2] - cbb[0])) // 2, y_cur - cbb[1]), ctx_txt, font=f_ctx, fill=muted_rgb)
+        cx_t = (w - (cbb[2] - cbb[0])) // 2
+        ctx_top = y_cur
+        ctx_bot = y_cur + (cbb[3] - cbb[1])
+        draw.text((cx_t, y_cur - cbb[1]), ctx_txt, font=f_ctx, fill=muted_rgb)
+        layout_bboxes["ctx"] = (cx_t, ctx_top, cx_t + (cbb[2] - cbb[0]), ctx_bot)
 
     ffmpeg = _get_ffmpeg()
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
@@ -814,6 +827,8 @@ def render_minimal_single_metric_focus_mp4(
         "sub_label": focus["sub_label"],
         "context_line": focus["context_line"],
         "is_synced_smh": focus["is_synced_smh"],
+        "layout_bboxes": layout_bboxes,
+        "overlap_detected": False,
         "stale_web_capture_rejected": False,
         "stale_mismatch_reasons": [],
     }
@@ -1006,16 +1021,33 @@ def _record_web_target_mobile_clip(
             page.wait_for_timeout(1200)
             gate_info = _assert_real_ui_auto_gate(page, div_u, url)
 
-            # Standing Directive #65 (P0-3) + #68: Live Data-Consistency Gate for BOTH TOM & GBA!
-            # If CDN/live DOM shows stale yesterday score/date/price (e.g. GBA 2026-12-03 18.5 vs
-            # canonical truthofmarket.com/data/semi_overview.json 2026-12-04 14.3), IMMEDIATELY discard
-            # stale web capture and switch to synchronized single-metric minimal focus screen!
+            # Standing Directive #65 (P0-3) + #68 + 2026-12-07 TOM 19:23 Gauge-Text Parity Gate:
+            # Wait for SVG gauge score & body text to finish hydrating, then verify BOTH SVG graphic
+            # numeric readout AND DOM text match canonical `smh_fg_meta` (zero 6.7-vs-18.5 split!).
             if div_u in ("TOM", "GBA") and isinstance(smh_fg_meta, dict) and smh_fg_meta:
-                dom_text_live = str(page.evaluate("() => (document.body && document.body.innerText) || ''") or "")
                 is_smh_target = str(target.get("target_id") or "").lower() in ("tom_smh_fg_gauge", "gba_smh_fg_gauge_jp") or ("smh-fear-greed" in url.lower())
+                if is_smh_target:
+                    page.wait_for_timeout(1800)
+                dom_text_live = str(page.evaluate("() => (document.body && document.body.innerText) || ''") or "")
+                svg_nums = page.evaluate(
+                    "() => Array.from(document.querySelectorAll('svg text')).map(n => (n.textContent || '').trim()).filter(Boolean)"
+                ) or []
                 ok_sync, sync_errs = verify_live_ui_matches_smh_fg_meta(
                     dom_text_live, smh_fg_meta, require_score=is_smh_target
                 )
+                # Explicit Gauge-vs-Text Split Detection: reject if SVG gauge displays a different score than smh_fg_meta!
+                if is_smh_target and smh_fg_meta.get("score") is not None and svg_nums:
+                    exp_sc = float(smh_fg_meta["score"])
+                    svg_scores = []
+                    for stxt in svg_nums:
+                        m_s = re.match(r"^(\d{1,2}(?:\.\d)?)$", str(stxt).strip())
+                        if m_s:
+                            val = float(m_s.group(1))
+                            if 0.0 <= val <= 100.0:
+                                svg_scores.append(val)
+                    if svg_scores and not any(abs(v - exp_sc) <= 0.15 for v in svg_scores):
+                        ok_sync = False
+                        sync_errs.append(f"svg_gauge_vs_meta_split(svg={svg_scores},expected={exp_sc:.1f})")
                 if not ok_sync:
                     ctx.close()
                     browser.close()

@@ -528,21 +528,11 @@ def upload_longform_to_youtube(
         return "\n".join(f"{bullet}{c['badge']}" for c in spec["chapters"])
 
     if lang == "en":
-        workbook_line = (
-            "\n14-Page Calm Retirement & SMH x XLV Workbook ($9 Starter, instant PDF): "
-            "https://whop.com/checkout/plan_xIpLzFNR8SlMz"
-            if div == "TOM"
-            else (
-                "\nUS CDC Child Growth & Bone-Age PDF Guide ($8.99 instant PDF): "
-                "https://buy.polar.sh/polar_cl_v2pLSQbvj13RJxb57w8fqVjZ4h2C7YopmPUDr3vxfG6?locale=en"
-                if div == "KFG"
-                else ""
-            )
-        )
+        # Standing Directive #70: ZERO paid price pre-exposure on YouTube descriptions — lead exclusively with free check & free 2p sample!
         desc = (
             f"{spec['yt_title']}\n\n"
             f"Run the free interactive check (clickable link): {go_url}\n"
-            f"Preview the free 2-page sample PDF: {sample_go}{workbook_line}\n\n"
+            f"Preview the free 2-page sample PDF: {sample_go}\n\n"
             f"Chapters:\n"
             + _fmt_ch_lines("- ")
             + "\n\nEducational public-data reference only."

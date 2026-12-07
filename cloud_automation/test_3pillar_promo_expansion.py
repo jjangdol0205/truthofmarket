@@ -204,7 +204,7 @@ def test_6_5div_geo_llms_txt_quality_size_and_guardrails():
         n_bytes = len(txt.encode("utf-8"))
         assert n_bytes >= 5000, f"[{div}] Expected enriched GEO /llms.txt >= 5,000 bytes, got {n_bytes}"
         gate_probe_txt = re.sub(r"https://truthofmarket\.com/guides/[a-z0-9\-]+", "https://truthofmarket.com/guides/", txt)
-        ok, errs = phg.check_promo_hard_gate(div, gate_probe_txt, surface="youtube_desc")
+        ok, errs = phg.check_promo_hard_gate(div, gate_probe_txt, surface="seo_article")
         assert ok, f"[{div}] GEO llms.txt failed promo_hard_gate: {errs}"
         for global_bad in ("beable9489", "lemonsqueezy", "PW-RSI", "t.me/truthofmarketss", "황영웅", "임영웅", "売買シグナル", "クオンツ"):
             assert global_bad not in txt, f"[{div}] Legacy/banned token '{global_bad}' found in llms.txt"

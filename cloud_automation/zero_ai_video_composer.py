@@ -51,6 +51,9 @@ from promo_hard_gate import (  # noqa: E402
     ENDING_SHARE_VOTE_BY_DIV,
     FLOW_HOOK_MAX_SEC,
     FLOW_HOOK_MIN_SEC,
+    KFK_ENDCARD_CTA_IG,
+    KFK_ENDCARD_CTA_YT,
+    KFK_VAGUE_BRAND_SEARCH_RE,
     assert_ig_overlay_text_clean,
     build_clean_go_link,
     build_synced_srt,
@@ -744,6 +747,54 @@ def draw_safezone_ending_cta_box(
     draw.polygon(arrow_pts, fill=(255, 224, 72, 255), outline=(18, 24, 34, 255))
 
 
+def draw_kfk_ig_endcard_cta_box(
+    draw: ImageDraw.ImageDraw,
+    width: int = 1080,
+    height: int = 1920,
+    cta_text: str = KFK_ENDCARD_CTA_IG,
+) -> None:
+    """
+    2026-12-07 Chairman Mandate (Div 5 KFK IG Reels 2~3s Live-UI End-Card):
+    Renders `@kids_fit1 프로필 링크 터치 → 1분 무료 예상키 확인` cleanly in deep forest emerald
+    (#0F2C22) + pure white bold text inside safe zone Y=1102..1234 — strictly ZERO YouTube yellow
+    CTA pixels (#65 P0-1 compliant!) and ZERO `/go/yt` or `관련 동영상`!
+    """
+    if height <= width:
+        return
+    assert_ig_overlay_text_clean(cta_text, context="kfk_ig_endcard_cta")
+    box_x0, box_x1 = 68, width - 68
+    inner_w = (box_x1 - box_x0) - 56
+    font_sz = 36
+    font = _pick_font("ko", font_sz)
+    lines = _wrap_cta_lines(draw, cta_text, font, inner_w)
+    while font_sz >= 24:
+        font = _pick_font("ko", font_sz)
+        lines = _wrap_cta_lines(draw, cta_text, font, inner_w)
+        if len(lines) <= 2 and all((draw.textbbox((0, 0), ln, font=font)[2] - draw.textbbox((0, 0), ln, font=font)[0]) <= inner_w for ln in lines):
+            break
+        font_sz -= 2
+    line_heights = [(draw.textbbox((0, 0), ln, font=font)[3] - draw.textbbox((0, 0), ln, font=font)[1]) for ln in lines]
+    gap = 10 if len(lines) > 1 else 0
+    tot_h = sum(line_heights) + gap
+    box_h = max(96, min(132, tot_h + 36))
+    by0 = 1102
+    by1 = by0 + box_h
+    draw.rounded_rectangle([box_x0 + 4, by0 + 6, box_x1 + 4, by1 + 6], radius=22, fill=(0, 0, 0, 165))
+    draw.rounded_rectangle(
+        [box_x0, by0, box_x1, by1],
+        radius=22,
+        fill=(15, 44, 34, 246),
+        outline=(110, 231, 183, 255),
+        width=4,
+    )
+    y_txt = by0 + (box_h - tot_h) // 2
+    for ln, lh in zip(lines, line_heights):
+        bb = draw.textbbox((0, 0), ln, font=font)
+        tx = (width - (bb[2] - bb[0])) // 2
+        draw.text((tx, y_txt - bb[1]), ln, font=font, fill=(255, 255, 255, 255))
+        y_txt += lh + gap
+
+
 def render_single_line_subtitle_png(
     div: str,
     lang: str,
@@ -756,6 +807,7 @@ def render_single_line_subtitle_png(
     top_live_banner: str = "",
     share_vote_mode: bool = False,
     platform: str = "youtube",
+    ig_endcard_cta: str = "",
 ) -> Path:
     """
     Renders a single-line 10~14 char (KO/JA) or 3~5 word (EN) transparent caption PNG
@@ -833,7 +885,14 @@ def render_single_line_subtitle_png(
         draw.text((tx, ty), line_text, font=font, fill=(255, 255, 255, 255), stroke_width=5, stroke_fill=(8, 12, 16, 255))
 
     if is_vert and show_ending_cta:
-        draw_safezone_ending_cta_box(draw, div, lang, width=width, height=height, share_vote_mode=share_vote_mode)
+        cta_ov = KFK_ENDCARD_CTA_YT if (div.upper() == "KFK" and plat == "youtube") else ""
+        draw_safezone_ending_cta_box(
+            draw, div, lang, width=width, height=height,
+            cta_text_override=cta_ov,
+            share_vote_mode=(False if (div.upper() == "KFK" and plat == "youtube") else share_vote_mode),
+        )
+    elif is_vert and plat == "instagram" and ig_endcard_cta:
+        draw_kfk_ig_endcard_cta_box(draw, width=width, height=height, cta_text=ig_endcard_cta)
     elif footer_go_url and not is_vert:
         # P0-5B CJK Tofu Fix: ALWAYS use `_pick_font(lang, ...)` (NOT `"en"`) so KO/JA chapter badges render crisp with ZERO □ tofu!
         go_sz = 26
@@ -1171,10 +1230,23 @@ def compose_zero_ai_short(
                         else max(0.0, min(2.0, ui_dur - min(p_dur, ui_dur)))
                     )
                     zf_kfk = "scale=1112:1976,crop=1080:1920" if p_kind == "focus_body" else "scale=1080:1920"
+                    # FFmpeg 7.1 bug guard: NEVER use `-stream_loop -1` (can hang indefinitely when `-t` wraps source!).
+                    # Use deterministic finite concat copies when `p_dur + off` exceeds source duration (~1.5s fast!).
+                    src_dur = max(0.5, _probe_dur(src_kfk_mp4))
+                    if src_dur >= (off + p_dur + 0.05):
+                        ff_in = (["-ss", f"{off:.2f}"] if off > 0.05 else []) + ["-i", str(src_kfk_mp4)]
+                    else:
+                        n_reps = max(2, int((off + p_dur) / src_dur) + 2)
+                        rep_list = wdir / f"rep_kfk_{p_idx:02d}.txt"
+                        rep_list.write_text(
+                            "\n".join(f"file '{Path(src_kfk_mp4).resolve().as_posix()}'" for _ in range(n_reps)) + "\n",
+                            encoding="utf-8",
+                        )
+                        ff_in = ["-f", "concat", "-safe", "0", "-i", str(rep_list)] + (["-ss", f"{off:.2f}"] if off > 0.05 else [])
                     subprocess.run(
-                        [ffmpeg, "-y", "-threads", "2", "-stream_loop", "-1", "-ss", f"{off:.2f}", "-i", str(src_kfk_mp4),
+                        [ffmpeg, "-y", "-threads", "2", *ff_in,
                          "-t", f"{p_dur:.2f}", "-vf", f"{zf_kfk},fps=30,format=yuv420p",
-                         "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "22", str(sp_out)],
+                         "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", str(sp_out)],
                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=90,
                     )
                 seg_paths.append(sp_out)
@@ -1259,7 +1331,9 @@ def compose_zero_ai_short(
             ig_dir = wdir / "ig_subs"
             ig_dir.mkdir(parents=True, exist_ok=True)
             ig_timed_pngs: List[Tuple[float, float, Path]] = []
+            ig_endcard_start_t = max(total_dur - 3.2, total_dur * 0.78)
             for ci, (t0, t1, ltxt) in enumerate(timed_cues):
+                is_kfk_ig_tail = (div_u == "KFK") and ((t1 >= ig_endcard_start_t) or (ci == len(timed_cues) - 1))
                 ig_png_p = render_single_line_subtitle_png(
                     div_u, lang, ltxt, ig_dir / f"ig_sub_{ci:03d}.png",
                     width=1080, height=1920,
@@ -1268,6 +1342,7 @@ def compose_zero_ai_short(
                     top_live_banner=top_live_banner,
                     share_vote_mode=False,
                     platform="instagram",
+                    ig_endcard_cta=(KFK_ENDCARD_CTA_IG if is_kfk_ig_tail else ""),
                 )
                 ig_timed_pngs.append((t0, t1, ig_png_p))
             ig_subs_list = _build_concat_subtitle_list(ig_timed_pngs, total_dur, 1080, 1920, ig_dir)

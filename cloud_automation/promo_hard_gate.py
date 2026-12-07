@@ -132,12 +132,26 @@ ENDING_CTA_SINGLE_PATH_BY_LANG: Dict[str, str] = {
     "ja": "下の丸いチャンネルアイコンをタップ → 一番上の青いリンクをタップ！",
 }
 
+# 2026-12-07 Chairman Mandate (Div 5 KFK Explicit End-Card & No Vague Brand-Name Search Guard):
+KFK_ENDCARD_CTA_YT = "설명란 첫 줄 · 고정 댓글 링크에서 1분 무료 확인 (kidsfit.co.kr)"
+KFK_ENDCARD_CTA_IG = "@kids_fit1 프로필 링크 터치 → 1분 무료 예상키 확인"
+KFK_IG_LINE1_CTA = "@kids_fit1 프로필 링크에서 무료 1분 예상키·백분위 확인"
+
+# Fail-Closed Regex blocking vague "search Kidsfit on Naver" prompts (competitors own generic '키즈핏' SERP!)
+KFK_VAGUE_BRAND_SEARCH_RE = re.compile(
+    r"(?:네이버(?:에|에서)?\s*['\"‘’“”]?키즈핏['\"‘’“”]?\s*(?:을|를)?\s*검색|"
+    r"검색창(?:에|에서)\s*['\"‘’“”]?키즈핏['\"‘’“”]?|"
+    r"['\"‘’“”]?키즈핏['\"‘’“”]?\s*(?:을|를)?\s*검색해|"
+    r"키즈핏\s*검색\s*(?:해|하|로))",
+    re.IGNORECASE,
+)
+
 ENDING_CTA_RELATED_1TAP_BY_DIV: Dict[str, str] = {
-    "TOM": "Tap Related Video below → No-password 60s 2000-2025 crash check + free 2p PDF (truthofmarket.com/go/yt)",
+    "TOM": "Tap @TruthOfMarketUS → Tap first link in profile",
     "KFG": "Tap Related Video below → Before a $300 X-ray: Free 30s US CDC height check + 2p PDF (kisfitglobal.com/go/yt)",
     "GBA": "下の関連動画を1回タップ → 暴落時に狼狽売りしない新NISA×国債比率を25年データで30秒確認＋無料2p見本PDF (getbreakai.com/go/yt)",
     "HERO": "아래 관련 동영상 1번 터치 → 광고 0초·백운호 2분 45초 무료 완곡 & 카톡 큰글씨 안부카드 무료 받기 (paradise-hero.com)",
-    "KFK": "아래 관련 동영상 1번 터치 → 비밀번호 없이 1분 예상키 + 소아과 질문 2p 샘플 무료 받기 (kidsfit.co.kr/go/yt)",
+    "KFK": KFK_ENDCARD_CTA_YT,
 }
 
 ENDING_CTA_BY_DIV: Dict[str, str] = dict(ENDING_CTA_RELATED_1TAP_BY_DIV)
@@ -412,6 +426,7 @@ def normalize_japanese_tts_text(text: str) -> str:
         return ""
     s = re.sub(r"https?://\S+|#\S+", "", s)
     s = _EMOJI_RE.sub("", s)
+    s = s.replace("力が消えます", "目減りします")
     # 1. Remove thousands commas inside digits repeatedly (1,200,000 -> 1200000, 2,000万円 -> 2000万円)
     prev = None
     while prev != s:
@@ -456,6 +471,7 @@ def normalize_korean_tts_text(text: str) -> str:
         return ""
     s = re.sub(r"https?://\S+|#\S+", "", s)
     s = _EMOJI_RE.sub("", s)
+    s = s.replace("力が消えます", "目減りします")
     s = re.sub(r"\s*[·・•｜|]\s*", ", ", s)
     s = re.sub(r",\s*,+", ", ", s)
     s = re.sub(r"\s+", " ", s).strip()
@@ -1074,10 +1090,13 @@ DIV_BANNED_REGEXES: Dict[str, Tuple[Tuple[str, str], ...]] = {
         ("one_to_one", r"\b1:1\b|1対1|１対１"),
         ("jp_efficacy_guarantee", r"元本保証|確実にもうかる|必ず儲かる|絶対に儲かる"),
         ("jp_clickbait_warning_prefix", r"【警告】"),
+        ("gba_vix_kyofu_shisu_forbidden", r"(?<!米国半導体)恐怖指数"),
+        ("gba_korean_translationese", r"力が消えます"),
     ),
     "HERO": (
         ("real_singers", r"황영웅|임영웅|나훈아|영탁|이찬원|김호중|장민호|정동원|박서진"),
         ("paid_pg_on_hero", r"whop\.com|buy\.polar\.sh|latpeed\.com|골드\s*VIP"),
+        ("hero_health_supplement_pitch_forbidden", r"어머님필수|무릎과\s*눈이|관절[^\n]{0,10}홍삼|홍삼[^\n]{0,10}루테인|루테인\s*쇼핑"),
     ),
     "KFK": (
         ("kfk_legacy_banned", r"두뇌발달|K-DST|하브루타|숨은\s*키\s*\+?\s*7cm"),
@@ -1086,6 +1105,7 @@ DIV_BANNED_REGEXES: Dict[str, Tuple[Tuple[str, str], ...]] = {
         ("kfk_efficacy_guarantee", r"키\s*성장\s*보장|100%\s*성장|무조건\s*크는|효능\s*보장"),
         ("kfk_sales_hype", r"최저가|할인율|특가|폭탄세일"),
         ("kfk_affiliates", r"쿠팡|네이버페이|쇼핑커넥트|링크프라이스|아이클타임|칼마디|락토바이오"),
+        ("kfk_excessive_medical_fear_forbidden", r"성장판\s*잠김|성장판이\s*닫혀버|영구적으로\s*멈"),
     ),
 }
 
@@ -1096,6 +1116,80 @@ BOT_TAG_LEAK_REGEXES: Tuple[Tuple[str, str], ...] = (
     ("date_slot_title_tag", r"[\(\【]\s*\d{1,2}[./]\d{1,2}\s*[#・]?\s*[ABC]\s*[\)\】]"),
     ("exposed_utm_query", r"utm_(?:source|medium|campaign|content)="),
 )
+
+# 3b. Standing Directive #70 (2026-12-07 Chairman Mandate):
+# ZERO paid tier price pre-exposure in SNS descriptions, captions, subtitles, or Shorts!
+# Always pitch 100% free simulator / free 2p sample benefit first before website visit.
+SNS_PAID_PRICE_PREEXPOSURE_RE = re.compile(
+    r"(?:(?:유료\s*)?(?:9,900|19,900|25,000|39,000)\s*원|"
+    r"래피드\s*\d+단계|"
+    r"\$(?:8\.99|19\.99|49(?:\.00)?|29(?:/mo)?|199(?:/yr)?)\b|"
+    r"\$9\b(?!\s*(?:am|pm|yr|years?|k\b))|"
+    r"(?:¥|￥)(?:1,480|4,400|29,800)|"
+    r"(?:1,480|4,400|29,800)\s*円)",
+    re.IGNORECASE,
+)
+
+# 3c. Standing Directive #70 / KFG Word-Complete <=70-char YouTube Shorts Title Formatter & Gate
+YT_SHORTS_TITLE_MAX_CHARS = 70
+
+
+def format_clean_complete_yt_title(
+    raw_title: str,
+    max_chars: int = YT_SHORTS_TITLE_MAX_CHARS,
+    ensure_shorts_tag: bool = True,
+) -> str:
+    """
+    Formats a YouTube Shorts title strictly <= `max_chars` (default 70) on clean word/clause
+    boundaries so mid-word truncations like `'growth wave is c #Shorts'` can NEVER happen!
+    """
+    t = re.sub(r"\s+", " ", str(raw_title or "")).strip()
+    t = re.sub(r"\s*#Shorts\b", "", t, flags=re.IGNORECASE).strip()
+    t = t.replace("力が消えます", "目減りします")
+    t = re.sub(r"【警告】\s*", "", t).strip()
+    suffix = " #Shorts" if ensure_shorts_tag else ""
+    budget = max(20, int(max_chars) - len(suffix))
+    if len(t) <= budget:
+        return f"{t.rstrip(' ,.;:-·—')}{suffix}".strip()
+
+    is_cjk = bool(re.search(r"[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7a3]", t))
+    cut = t[:budget]
+    # Try natural clause break first
+    for sep in (" — ", " - ", ": ", "：", "｜", "|", "。", ". ", "? ", "？", "! "):
+        idx = cut.rfind(sep)
+        if idx >= max(20, int(budget * 0.55)):
+            cand = cut[: idx + (1 if sep in ("。", "？") else 0)].strip(" ,.;:-·—:")
+            if cand:
+                return f"{cand}{suffix}".strip()
+    if not is_cjk:
+        if " " in cut:
+            cut = cut.rsplit(" ", 1)[0]
+        # Strip dangling English stop/preposition/article words at end
+        cut = re.sub(
+            r"\b(?:a|an|the|in|on|at|to|for|of|by|with|from|and|or|is|are|was|were|be|your|my|every|this|that)\s*$",
+            "",
+            cut,
+            flags=re.IGNORECASE,
+        ).strip(" ,.;:-·—:")
+    else:
+        cut = cut.rstrip(" ,.;:-·—、をのにがはでと")
+    return f"{cut}{suffix}".strip()
+
+
+def assert_yt_title_complete_70(title: str, max_chars: int = YT_SHORTS_TITLE_MAX_CHARS) -> Tuple[bool, List[str]]:
+    """Fail-Closed verifier rejecting >70-char or mid-word truncated YouTube Shorts titles."""
+    errs: List[str] = []
+    t = str(title or "").strip()
+    if not t:
+        return False, ["yt_title_empty"]
+    if len(t) > max_chars:
+        errs.append(f"yt_title_exceeds_{max_chars}_chars(len={len(t)})")
+    body = re.sub(r"\s*#Shorts\b", "", t, flags=re.IGNORECASE).strip()
+    if re.search(r"\b(?:is\s+[a-z]{1,2}|inche|inch|every|hoping\s+for\s+extra\s+height\s+in)$", body, flags=re.I):
+        errs.append("yt_title_truncated_mid_word")
+    if body.endswith(("…", "...")):
+        errs.append("yt_title_ellipsis_truncated")
+    return len(errs) == 0, errs
 
 _EMOJI_RE = re.compile(
     "["
@@ -1568,7 +1662,10 @@ def build_ig_caption_with_line1_cta(
         line1 = raw_hook
 
     if div_u == "KFK":
-        final_cta = f"@kids_fit1 프로필 링크 → 비밀번호 없이 1분 예상키 + 소아과 질문 2p 무료 받기 ({short_link})"
+        # 2026-12-07 Chairman Mandate: Fix Line 1 to explicit @kids_fit1 profile-link CTA (zero URLs on Line 1,
+        # zero vague '네이버에 키즈핏 검색', single /go/ig at end CTA, episode title & body preserved!)
+        line1 = KFK_IG_LINE1_CTA
+        final_cta = f"@kids_fit1 프로필 링크 → 1분 무료 예상키·소아과 질문 2p 확인 ({short_link})"
     elif div_u == "HERO":
         final_cta = f"@paradise_hero1 프로필 링크 → 광고 0초·백운호 2분 45초 무료 완곡 & 큰글씨 꽃카드 ({short_link})"
     elif div_u == "GBA":
@@ -1579,6 +1676,8 @@ def build_ig_caption_with_line1_cta(
         final_cta = f"@kisfitglobal profile link → Show my child's US CDC percentile (Free · 30s, ft/in, no email) + 2p PDF ({short_link})"
 
     parts: List[str] = [line1]
+    if div_u == "KFK" and clean_title and clean_title not in line1:
+        parts.append(clean_title)
     body_s = str(slide_body or "").strip()
     # Standing Directive #65 + #68: Strip YouTube-only phrases, 【警告】, raw /go/yt, and convert "link below" to native IG profile link
     if body_s:
@@ -1763,11 +1862,27 @@ def check_promo_hard_gate(
     if div_u in ("TOM", "KFG", "GBA") and re.search(r"[\uac00-\ud7a3]", combined):
         errors.append(f"hangul_leak_in_{div_u}")
 
-    # 5. Bot-tag & Long-UTM ban on public social surfaces
+    # 5. Bot-tag & Long-UTM ban on public social surfaces + #70 Paid Price Pre-Exposure + KFK vague brand search
     if surface in ("youtube_title", "youtube_desc", "youtube_comment", "ig_caption", "srt"):
         for code, pat in BOT_TAG_LEAK_REGEXES:
             if re.search(pat, combined):
                 errors.append(f"automation_tell:{code}")
+    if surface in (
+        "youtube_title",
+        "youtube_desc",
+        "youtube_comment",
+        "ig_caption",
+        "srt",
+        "youtube_script",
+        "short_script",
+        "bsky",
+        "pinterest",
+        "cover",
+    ):
+        if SNS_PAID_PRICE_PREEXPOSURE_RE.search(combined):
+            errors.append("directive70_sns_paid_price_preexposure_forbidden")
+        if div_u == "KFK" and KFK_VAGUE_BRAND_SEARCH_RE.search(combined):
+            errors.append("kfk_vague_naver_brand_search_forbidden")
 
     # 6. Emoji spam check (max 2 emojis per paragraph)
     if surface in ("youtube_desc", "youtube_comment", "ig_caption", "seo_article", "pseo_page"):

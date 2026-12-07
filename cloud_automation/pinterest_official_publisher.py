@@ -265,7 +265,7 @@ def build_pin_spec(
 
     # Fail-closed Hard Gate verification BEFORE any render or API call
     combined = f"{clean_title}\n{desc}\n{alt_text}\n" + "\n".join(bullets)
-    ok, errs = check_promo_hard_gate(div_u, combined, surface="ig_caption")
+    ok, errs = check_promo_hard_gate(div_u, combined, surface="pinterest")
     if not ok:
         raise RuntimeError(f"[PINTEREST HARD GATE BLOCKED] {div_u}: {errs}")
 
@@ -289,7 +289,25 @@ def build_pin_spec(
 
 
 def render_pin_png_1000x1500(spec: Dict[str, Any], out_path: Path) -> Path:
-    """Renders a crisp 1000x1500 (2:3) high-contrast vertical Pinterest infographic PNG (zero `□` tofu)."""
+    """
+    2026-12-07 Chairman Mandate: Dedicated 1000x1500 Mobile-236px High-Readability Pinterest Poster
+    (top wordmark + 1-2 giant 136-176px hero stats + bold <=8w title + bottom official domain; zero 10-12px tables!).
+    """
+    div_u = spec["division"]
+    from build_pinterest_rss_feeds import render_editorial_pin as _render_mobile236_pin
+
+    _render_mobile236_pin(
+        {
+            "div": div_u,
+            "headline": spec.get("title", ""),
+            "subtitle": spec.get("lead", ""),
+        },
+        out_path,
+    )
+    return out_path
+
+
+def _legacy_render_pin_png_unused(spec: Dict[str, Any], out_path: Path) -> Path:
     div_u = spec["division"]
     lang = spec["lang"]
     pal = PIN_PALETTES[div_u]

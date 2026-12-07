@@ -29,11 +29,11 @@ on:
         required: false
         default: "ALL"
       platform:
-        description: "Platform (bsky | x | all — X officially frozen $0)"
+        description: "Platform (bsky | bsky_ops | x | all — X officially frozen $0)"
         required: false
         default: "bsky"
       bsky_track:
-        description: "Bluesky track (card | card_midday | reply | reply_midday | both | all)"
+        description: "Bluesky track (card | card_midday | reply | reply_midday | both | all | ops_all)"
         required: false
         default: "card"
       dry_run:
@@ -129,7 +129,12 @@ jobs:
             fi
           fi
           echo "Running Golden-Time Social Batch: DIVS=${DIVS} PLAT=${PLAT} TRACK=${TRACK} ${EXTRA_FLAGS}"
-          python -u -X utf8 cloud_automation/bluesky_x_official_publisher.py --divs "$DIVS" --platform "$PLAT" --bsky-track "$TRACK" $EXTRA_FLAGS
+          if [ "$PLAT" = "bsky_ops" ] || [ "$TRACK" = "ops_all" ]; then
+            python -u -X utf8 cloud_automation/bluesky_profile_and_cleanup_ops.py --all-ops $EXTRA_FLAGS
+          else
+            python -u -X utf8 cloud_automation/bluesky_x_official_publisher.py --divs "$DIVS" --platform "$PLAT" --bsky-track "$TRACK" $EXTRA_FLAGS
+            python -u -X utf8 cloud_automation/bluesky_profile_and_cleanup_ops.py --poll-notifications $EXTRA_FLAGS || true
+          fi
 
       - name: Persist updated social_bsky_x_publish_ledger.json (HQ #46 Retry-Safe Push)
         if: always()
@@ -137,6 +142,7 @@ jobs:
           git config user.name "DreamCompany Cloud Bot"
           git config user.email "hello@truthofmarket.com"
           [ -e data/social_bsky_x_publish_ledger.json ] && git add data/social_bsky_x_publish_ledger.json || true
+          [ -e data/bluesky_external_notifications.json ] && git add data/bluesky_external_notifications.json || true
           if ! git diff --cached --quiet; then
             git commit -m "chore(social): update bsky/x golden-time publish ledger [skip ci]"
             for attempt in 1 2 3; do

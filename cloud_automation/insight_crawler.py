@@ -1757,6 +1757,16 @@ def run_crawl(
         )
     source_counts["directive64_niche_voc_sa"] = int(niche_voc_res.get("s_grade_total", 0)) + int(niche_voc_res.get("a_grade_total", 0))
 
+    # 2026-12-07 Chairman Mandate: Poll Bluesky external real-user replies/mentions into VoC inbox ($0, zero-auth fallback!)
+    bsky_notif_res: Dict[str, Any] = {"ok": True, "skipped": "offline"}
+    if not offline:
+        try:
+            from bluesky_profile_and_cleanup_ops import poll_bluesky_external_notifications as _poll_bsky_notifs
+            bsky_notif_res = _poll_bsky_notifs(root=root, dry_run=dry_run, use_auth=True)
+        except Exception as _bsky_err:
+            bsky_notif_res = {"ok": False, "error": f"{type(_bsky_err).__name__}:{str(_bsky_err)[:100]}"}
+    source_counts["bluesky_external_replies"] = int(bsky_notif_res.get("total_external_events", 0))
+
     result = {
         "ok": True,
         "timestamp_kst": dt.datetime.now(KST).isoformat(timespec="seconds"),

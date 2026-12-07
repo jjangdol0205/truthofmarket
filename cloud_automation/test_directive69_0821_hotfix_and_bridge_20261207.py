@@ -49,8 +49,10 @@ def test_task1_live_non_mocked_semi_overview_snapshot_and_tom_briefing() -> None
     snap = runner.fetch_live_smh_fg_snapshot(force_refresh=True)
     assert isinstance(snap, dict) and snap, "Live fetch_live_smh_fg_snapshot returned None/empty!"
     assert snap["as_of_date"] == "2026-12-04", f"Unexpected live as_of_date: {snap['as_of_date']}"
-    assert abs(float(snap["score"]) - 14.3) < 0.05, f"Unexpected score: {snap['score']}"
-    assert abs(float(snap["smh_fg_score"]) - 14.3) < 0.05, f"Unexpected smh_fg_score: {snap.get('smh_fg_score')}"
+    # Directive #70 canonical snapshot unity: prefers live webpage SVG gauge source `smh_fg_latest.json` (20.2)
+    # while still merging `semi_overview.json` list-typed comparisons (`SMH $440.79`, `XLV $185.38`, `-34.1%`).
+    assert abs(float(snap["score"]) - 20.2) < 0.05, f"Unexpected score: {snap['score']}"
+    assert abs(float(snap["smh_fg_score"]) - 20.2) < 0.05, f"Unexpected smh_fg_score: {snap.get('smh_fg_score')}"
     assert abs(float(snap["prices"]["SMH"]) - 440.79) < 0.05, f"Unexpected SMH price: {snap['prices']}"
     assert abs(float(snap["prices"]["XLV"]) - 185.38) < 0.05, f"Unexpected XLV price: {snap['prices']}"
     assert abs(float(snap["smh_price"]) - 440.79) < 0.05
@@ -64,7 +66,7 @@ def test_task1_live_non_mocked_semi_overview_snapshot_and_tom_briefing() -> None
     assert isinstance(badge_tom, str) and len(badge_tom) > 3
 
     pkg = runner.build_tom_daily_smh_fg_briefing_package(snap, slot_id="SLOT_B", rot_q_seed=1)
-    assert abs(float(pkg["smh_fg_score"]) - 14.3) < 0.05
+    assert abs(float(pkg["smh_fg_score"]) - 20.2) < 0.05
     assert pkg["smh_fg_as_of"] == "2026-12-04"
     assert pkg["smh_fg_dd52w"] == "-34.1%"
 
@@ -80,7 +82,7 @@ def test_task1_xlv_and_smh_displayed_on_tom_and_gba_synchronized_fallback(tmp_pa
     assert snap is not None
 
     tom_focus = rui.extract_topic_focus_metric("TOM", smh_fg_meta=snap, prefer_smh_metric=True)
-    assert tom_focus["hero_metric"] == "14.3 / 100"
+    assert tom_focus["hero_metric"] == "20.2 / 100"
     assert "SMH $440.79" in tom_focus["sub_label"]
     assert "XLV $185.38" in tom_focus["sub_label"]
     assert "12/04" in tom_focus["sub_label"]
@@ -88,7 +90,7 @@ def test_task1_xlv_and_smh_displayed_on_tom_and_gba_synchronized_fallback(tmp_pa
     assert not HANGUL_RE.search(tom_focus["hero_metric"] + tom_focus["sub_label"] + tom_focus["context_line"])
 
     gba_focus = rui.extract_topic_focus_metric("GBA", smh_fg_meta=snap, prefer_smh_metric=True)
-    assert gba_focus["hero_metric"] == "14.3 / 100"
+    assert gba_focus["hero_metric"] == "20.2 / 100"
     assert "最新データ基準日: 2026-12-04" in gba_focus["sub_label"]
     assert "SMH $440.79" in gba_focus["context_line"]
     assert "XLV $185.38" in gba_focus["context_line"]

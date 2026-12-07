@@ -310,8 +310,7 @@ def build_global_pin_spec(div: str, date_str: str = "", variant_idx: int = 0) ->
                 "description": (
                     "Track your child's barefoot morning height each month and compare annual growth pace (in/yr) against official US CDC 2000 tables. "
                     "Start with our free 30-second height check or preview our printable child growth tracker PDF guide.\n\n"
-                    f"Free 30-Second US CDC Height Check: {link}\n"
-                    "US CDC Child Growth & Bone-Age PDF Guide ($8.99): https://buy.polar.sh/polar_cl_v2pLSQbvj13RJxb57w8fqVjZ4h2C7YopmPUDr3vxfG6?locale=en\n\n"
+                    f"Free 30-Second US CDC Height Check & 2-Page Printable Sample PDF: {link}\n\n"
                     "Independent educational parenting reference based on public US CDC 2000 tables. Not medical advice."
                 ),
                 "alt_text": "Printable child growth tracker PDF checklist and official US CDC 2000 annual height velocity chart for parents.",
@@ -506,11 +505,25 @@ def _draw_smh_semicircle_gauge(draw: ImageDraw.ImageDraw, cx: int, cy: int, radi
 
 def render_magazine_pin_1000x1500(spec: Dict[str, Any], out_path: Path) -> Path:
     """
-    Renders a bespoke magazine-grade 1000x1500 (2:3) public-data infographic PNG (0% AI faces, 0 □ tofu):
-      - TOM: Dark Emerald + Gold private wealth sheet with 0-100 SMH Gauge + 2000-2025 recovery bars
-      - KFG: Warm Cream Linen + Forest Emerald boutique studio sheet with US CDC velocity chart + Delta-t card
-      - GBA: Deep Tokyo Emerald + Champagne Gold sheet with 新NISA 1,800万円 split bar + 25-year recovery chart
+    2026-12-07 Chairman Mandate: Renders the dedicated 1000x1500 Mobile-236px High-Readability
+    Pinterest vertical poster (top wordmark + 1-2 giant 136-176px numbers + bold <=8w title + domain)
+    via `build_pinterest_rss_feeds.render_editorial_pin` so ZERO 10-12px dense tables appear on Pinterest!
     """
+    div_u = assert_global_pinterest_allowed(spec["division"])
+    from build_pinterest_rss_feeds import render_editorial_pin as _render_mobile236_pin
+
+    _render_mobile236_pin(
+        {
+            "div": div_u,
+            "headline": spec.get("title", ""),
+            "subtitle": spec.get("subtitle", ""),
+        },
+        out_path,
+    )
+    return out_path
+
+
+def _legacy_render_magazine_pin_unused_placeholder(spec: Dict[str, Any], out_path: Path) -> Path:
     div_u = assert_global_pinterest_allowed(spec["division"])
     lang = spec["lang"]
     W, H = PIN_WIDTH, PIN_HEIGHT
@@ -755,7 +768,7 @@ def render_magazine_pin_1000x1500(spec: Dict[str, Any], out_path: Path) -> Path:
         # 3-Column Strip
         my0 = c_y0 + 368
         col_w = (W - 156 - 32) // 3
-        metrics_ja = [("2年分", "安全資金クッション"), ("年2回", "穏やかな定期点検"), ("無料", "毎日更新・恐怖指数")]
+        metrics_ja = [("2年分", "安全資金クッション"), ("年2回", "穏やかな定期点検"), ("無料", "米国半導体センチメント")]
         for i, (m_big, m_sub) in enumerate(metrics_ja):
             mx0 = 78 + i * (col_w + 16)
             draw.rounded_rectangle([mx0, my0, mx0 + col_w, my0 + 98], radius=16, fill=(20, 44, 35), outline=(66, 102, 86), width=2)

@@ -259,25 +259,157 @@ def enrich_rss_description_longtail(div: str, base_desc: str, idx: int = 0) -> s
     return candidate[:495] if len(candidate) <= 495 else desc[:495]
 
 
-def render_editorial_pin(spec: Dict[str, Any], out_path: pathlib.Path) -> int:
-    """Render a crisp 1000x1500 cream editorial infographic PNG tailored to spec['layout']."""
-    img = Image.new("RGB", (PIN_W, PIN_H), BG_CREAM)
-    draw = ImageDraw.Draw(img)
+def extract_pinterest_mobile236_spec(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    2026-12-07 Chairman Mandate (Mobile 236px High-Readability 1000x1500 Pin Standard):
+      - Permanently replaces dense 10-12px tables / tiny footnotes / multi-paragraph checklists.
+      - Strictly 4 high-contrast architectural elements legible at 236px mobile feed width:
+          1. Small brand wordmark (top)
+          2. 1-2 giant hero numbers (136-176px ultra-bold) + short micro-label
+          3. Crisp bold 1-line title (58-70px, <= 8 words EN / concise JA)
+          4. Official domain 1-line (bottom)
+    """
+    div = str(spec.get("div") or spec.get("division") or "TOM").upper().strip()
+    is_jp = (div == "GBA")
+    raw_h = str(spec.get("headline") or spec.get("title") or "").strip()
+    raw_sub = str(spec.get("subtitle") or spec.get("lead") or "").strip()
+    blob = f"{raw_h} {raw_sub}".lower()
 
-    div = spec["div"]
-    is_jp = div == "GBA"
     if div == "KFG":
-        brand_kicker = "KISFIT Studio  |  US CDC 2000 Growth Reference"
-        domain_footer = "kisfitglobal.com"
-        disclaimer = "Educational US CDC growth reference for parents only; not medical advice or diagnosis."
+        wordmark = "KISFIT GLOBAL"
+        domain = "kisfitglobal.com"
+        if "$300" in blob or "bone" in blob or "x-ray" in blob or "delta" in blob:
+            hero_num, hero_vs, micro = "$300", "30s FREE", "CHECK BEFORE WRIST X-RAY"
+            short_title = "Check Bone-Age Lag Before X-Ray"
+        elif "velocity" in blob or "in/yr" in blob or "pace" in blob or "2.2" in blob or "2.6" in blob:
+            hero_num, hero_vs, micro = "2.2-2.6\"", "PER YEAR", "US CDC AGES 5-9 PACE"
+            short_title = "Normal Childhood Height Growth Speed"
+        elif "9:30" in blob or "bedtime" in blob or "sleep" in blob or "habit" in blob:
+            hero_num, hero_vs, micro = "9:30 PM", "LIGHTS OUT", "DEEP SLEEP GROWTH WINDOW"
+            short_title = "7 Evening Habits Supporting Height"
+        elif "0.5" in blob or "1/2" in blob or "morning" in blob or "barefoot" in blob:
+            hero_num, hero_vs, micro = "0.5 IN", "8 AM CHECK", "EVENING SPINAL SHRINK GAP"
+            short_title = "Measure Height Barefoot at 8 AM"
+        elif "5 question" in blob or "checkup" in blob or "pediatric" in blob or "visit" in blob:
+            hero_num, hero_vs, micro = "5 Qs", "15 MIN", "WELL-CHILD CHECKUP PREP"
+            short_title = "5 Questions for Your Pediatrician"
+        elif "milk" in blob or "24 oz" in blob or "protein" in blob or "calcium" in blob or "meal" in blob:
+            hero_num, hero_vs, micro = "24 OZ", "MAX MILK", "SAVE ROOM FOR DINNER IRON"
+            short_title = "Whole-Food Protein & Calcium Grid"
+        else:
+            hero_num, hero_vs, micro = "+/- 3.5\"", "US CDC", "FAMILY MID-PARENTAL RANGE"
+            short_title = "Free 30s US CDC Height Check"
     elif div == "GBA":
-        brand_kicker = "GetBreakAI Japan  |  2000-2025年 公開ETF統計データ"
-        domain_footer = "getbreakai.com/jp/"
-        disclaimer = "本図解は過去の公開ETF統計に基づく教育・情報提供目的の資料であり、個別の投資助言・売買推奨ではありません。"
-    else:
-        brand_kicker = "Truth of Market  |  2000-2025 Historical Study"
-        domain_footer = "truthofmarket.com"
-        disclaimer = "Independent educational historical ETF statistics only; not personalized investment advice."
+        wordmark = "GETBREAKAI 日本"
+        domain = "getbreakai.com/jp/"
+        if "17" in blob or "53" in blob or "56" in blob or "回復" in raw_h:
+            hero_num, hero_vs, micro = "17ヶ月", "対 56ヶ月", "2000〜2025年 高値回復期間"
+            short_title = "新NISA 暴落回復 25年統計"
+        elif "1,800" in raw_h or "1800" in blob or "360" in blob:
+            hero_num, hero_vs, micro = "1,800万円", "年360万円", "新NISA 生涯非課税・成長1,200万"
+            short_title = "50代の新NISA 安全枠設計"
+        elif "15分" in raw_h or "指値" in raw_h or "成行" in raw_h:
+            hero_num, hero_vs, micro = "寄り付き15分", "指値注文", "成行スプレッド拡大を回避"
+            short_title = "朝9時15分を避けるETF基本"
+        elif "国債" in raw_h or "24ヶ月" in raw_h or "2年" in raw_h:
+            hero_num, hero_vs, micro = "24ヶ月分", "個人向け国債", "暴落時に売らない安全クッション"
+            short_title = "老後資産を守る2年分防衛枠"
+        else:
+            hero_num, hero_vs, micro = "-27.8%", "対 -50.9%", "25年データ 最大下落幅の差"
+            short_title = "新NISA 狼狽売りを防ぐ比率"
+    else:  # TOM
+        wordmark = "TRUTH OF MARKET"
+        domain = "truthofmarket.com"
+        if "17" in blob or "53" in blob or "56" in blob or "recovery" in blob:
+            hero_num, hero_vs, micro = "17 mo", "vs 56 mo", "2000-2025 CRASH RECOVERY"
+            short_title = "Balanced Portfolio vs All-Tech Recovery"
+        elif "rmd" in blob or "73" in blob or "75" in blob:
+            hero_num, hero_vs, micro = "AGE 73", "2033: 75", "SECURE 2.0 RMD + SGOV BUFFER"
+            short_title = "Avoid Forced December RMD Sales"
+        elif "0.01%" in blob or "sweep" in blob or "$10" in blob:
+            hero_num, hero_vs, micro = "0.01%", "CASH DRAG", "IDLE BANK SWEEP ON $100K"
+            short_title = "Stop Idle Retirement Sweep Drag"
+        elif "24" in blob or "sgov" in blob or "cash" in blob or "buffer" in blob:
+            hero_num, hero_vs, micro = "24 MO", "SGOV CASH", "NO FORCED CRASH SELLING"
+            short_title = "24-Month Treasury Retirement Buffer"
+        elif "9:30" in blob or "15" in blob or "limit" in blob:
+            hero_num, hero_vs, micro = "15 MIN", "SKIP OPEN", "USE LIMIT ORDERS AFTER 9:45 AM"
+            short_title = "Skip Opening-Bell ETF Spreads"
+        elif "72%" in blob or "50/50" in blob or "drift" in blob:
+            hero_num, hero_vs, micro = "50 -> 72%", "DRIFT", "UNREBALANCED TECH EXPOSURE"
+            short_title = "Calm Semi-Annual Rebalancing Math"
+        else:
+            hero_num, hero_vs, micro = "-27.8%", "vs -50.9%", "2000-2025 MAX DRAWDOWN"
+            short_title = "25-Year Retirement Crash Protection"
+
+    # Enforce strict <= 8 words on EN titles
+    if not is_jp:
+        words = short_title.split()
+        if len(words) > 8:
+            short_title = " ".join(words[:8])
+
+    return {
+        "div": div,
+        "is_jp": is_jp,
+        "wordmark": wordmark,
+        "hero_num": hero_num,
+        "hero_vs": hero_vs,
+        "micro_label": micro,
+        "bold_title": short_title,
+        "domain": domain,
+    }
+
+
+def render_editorial_pin(spec: Dict[str, Any], out_path: pathlib.Path) -> int:
+    """
+    2026-12-07 Chairman Mandate: Dedicated 1000x1500 Mobile-236px High-Readability Pinterest Poster.
+    Strictly 4 crisp elements (ZERO 10-12px dense tables, ZERO tiny footnotes, ZERO long paragraphs):
+      1. Top small brand wordmark
+      2. 1-2 giant ultra-high-contrast hero numbers (136-176px) + concise micro-label
+      3. Bold 1-line / ultra-short title (58-70px, <= 8 words EN / concise JA)
+      4. Official domain 1-line footer
+    """
+    m = extract_pinterest_mobile236_spec(spec)
+    div = m["div"]
+    is_jp = m["is_jp"]
+
+    # High-contrast editorial palettes tuned for 236px mobile thumbnail pop
+    if div == "KFG":
+        bg = BG_CREAM                   # Warm cream linen (#FAF7F2)
+        card_bg = FOREST_DEEP           # Deep forest hero block (#0F2C22)
+        hero_fg = (255, 255, 255)       # Pure crisp white
+        vs_bg = GOLD_CTA_FILL           # Warm champagne gold (#E8C672)
+        vs_fg = FOREST_DEEP
+        title_fg = FOREST_DEEP
+        wordmark_fg = FOREST_MID
+        accent = GOLD_ACCENT
+        domain_bg = FOREST_DEEP
+        domain_fg = (248, 244, 232)
+    elif div == "GBA":
+        bg = (12, 22, 34)               # Deep Tokyo midnight navy
+        card_bg = (22, 38, 56)          # Elevated navy panel
+        hero_fg = (244, 204, 102)       # High-contrast warm gold
+        vs_bg = (244, 204, 102)
+        vs_fg = (12, 22, 34)
+        title_fg = (255, 255, 255)
+        wordmark_fg = (212, 226, 240)
+        accent = (244, 204, 102)
+        domain_bg = (244, 204, 102)
+        domain_fg = (12, 22, 34)
+    else:  # TOM
+        bg = (11, 28, 22)               # Private wealth dark emerald
+        card_bg = (20, 48, 38)          # Architectural emerald panel
+        hero_fg = (242, 204, 110)       # Champagne gold giant numeral
+        vs_bg = (242, 204, 110)
+        vs_fg = (11, 28, 22)
+        title_fg = (255, 255, 255)
+        wordmark_fg = (206, 224, 215)
+        accent = (242, 204, 110)
+        domain_bg = (242, 204, 110)
+        domain_fg = (11, 28, 22)
+
+    img = Image.new("RGB", (PIN_W, PIN_H), bg)
+    draw = ImageDraw.Draw(img)
 
     def f(style: str, size: int) -> ImageFont.FreeTypeFont:
         if is_jp:
@@ -285,233 +417,92 @@ def render_editorial_pin(spec: Dict[str, Any], out_path: pathlib.Path) -> int:
             return load_font(jp_style, size)
         return load_font(style, size)
 
-    # Outer architectural frame + subtle gold corner accents
-    draw.rectangle([28, 28, PIN_W - 28, PIN_H - 28], outline=BORDER_WARM, width=3)
-    draw.rectangle([40, 40, PIN_W - 40, PIN_H - 40], outline=GOLD_ACCENT, width=1)
+    # Clean top/bottom architectural bars & subtle outer hairline
+    draw.rectangle([0, 0, PIN_W, 18], fill=accent)
+    draw.rectangle([0, PIN_H - 18, PIN_W, PIN_H], fill=accent)
+    draw.rectangle([38, 38, PIN_W - 38, PIN_H - 38], outline=accent, width=2)
 
-    # Top archival header strip (Standing Directive #52 P1-5: Larger high-contrast mobile-scannable typography!)
-    f_kicker = f("sans_bold", 20)
-    f_tag = f("sans_bold", 23 if is_jp else 25)
-    f_h1_lg = f("serif_bold", 50 if is_jp else 62)
-    f_h1_md = f("serif_bold", 44 if is_jp else 54)
-    f_sub = f("sans", 23 if is_jp else 26)
-    f_sec = f("sans_bold", 22)
-    f_card_t = f("serif_bold", 26 if is_jp else 28)
-    f_card_b = f("sans", 21 if is_jp else 23)
-    f_num = f("serif_bold", 42 if is_jp else 46)
-    f_small = f("sans", 19 if is_jp else 20)
-    f_cta = f("sans_bold", 26 if is_jp else 28)
-    f_disc = f("sans", 16 if is_jp else 17)
+    # 1. Top Small Brand Wordmark (y=88)
+    f_wm = f("sans_bold", 30 if not is_jp else 32)
+    wbb = draw.textbbox((0, 0), m["wordmark"], font=f_wm)
+    draw.text(((PIN_W - (wbb[2] - wbb[0])) // 2, 96 - wbb[1]), m["wordmark"], font=f_wm, fill=wordmark_fg)
+    draw.line([(390, 152), (610, 152)], fill=accent, width=4)
 
-    # Top dark emerald editorial masthead strip (Directive #59: crisp print geometry, zero SaaS pills)
-    draw_rounded_box(draw, (64, 56, PIN_W - 64, 114), radius=3, fill=FOREST_DEEP)
-    kb = draw.textbbox((0, 0), brand_kicker, font=f_kicker)
-    draw.text(((PIN_W - (kb[2] - kb[0])) // 2, 72), brand_kicker, font=f_kicker, fill=(245, 236, 214))
+    # 2. Giant High-Contrast Hero Number Block (y=210..845 — 136-176px giant stat!)
+    draw_rounded_box(draw, (68, 210, PIN_W - 68, 845), radius=24, fill=card_bg, outline=accent, width=4)
 
-    # 3-Second High-Contrast Numeric Hook Banner (editorial box, zero bubbly pill)
-    stat_hook = extract_3sec_numeric_stat_hook(spec)
-    eb = draw.textbbox((0, 0), stat_hook, font=f_tag)
-    if (eb[2] - eb[0]) > (PIN_W - 180):
-        f_tag = f("sans_bold", 20 if is_jp else 21)
-        eb = draw.textbbox((0, 0), stat_hook, font=f_tag)
-    ew = min(PIN_W - 128, (eb[2] - eb[0]) + 48)
-    ex0 = (PIN_W - ew) // 2
-    draw_rounded_box(draw, (ex0, 130, ex0 + ew, 182), radius=4, fill=GOLD_CTA_FILL, outline=FOREST_DEEP, width=2)
-    draw.text((ex0 + (ew - (eb[2] - eb[0])) // 2, 141), stat_hook, font=f_tag, fill=FOREST_DEEP)
+    # Fit giant primary number strictly in 132..178px inside inner panel
+    hero_sz = 176 if len(m["hero_num"]) <= 6 else (152 if len(m["hero_num"]) <= 8 else 132)
+    f_hero = f("sans_bold", hero_sz)
+    while hero_sz > 120:
+        f_hero = f("sans_bold", hero_sz)
+        hbb = draw.textbbox((0, 0), m["hero_num"], font=f_hero)
+        if (hbb[2] - hbb[0]) <= (PIN_W - 210):
+            break
+        hero_sz -= 6
+    hbb = draw.textbbox((0, 0), m["hero_num"], font=f_hero)
+    hw, hh = hbb[2] - hbb[0], hbb[3] - hbb[1]
+    draw.text(((PIN_W - hw) // 2, 315 - hbb[1]), m["hero_num"], font=f_hero, fill=hero_fg)
 
-    # Main Editorial Serif Headline (auto-fits giant 50/62px down to 44/54px only if >3 lines)
-    h1_lines = wrap_text(draw, spec["headline"], f_h1_lg, PIN_W - 136)
-    f_h1 = f_h1_lg if len(h1_lines) <= 3 else f_h1_md
-    y = draw_wrapped(draw, 68, 198, spec["headline"], f_h1, FOREST_DEEP, PIN_W - 136, line_gap=12 if is_jp else 14, align="center")
-    # Thin gold divider rule with balanced descender breathing room
-    y += 12
-    draw.line([(360, y), (640, y)], fill=GOLD_ACCENT, width=5)
-    y += 16
-    # Subtitle
-    y = draw_wrapped(draw, 84, y, spec["subtitle"], f_sub, INK_BODY, PIN_W - 168, line_gap=7, align="center")
-    y += 14
+    # Secondary comparison / anchor stat badge (large 68-80px — super readable at 236px!)
+    vs_sz = 72 if not is_jp else 64
+    f_vs = f("sans_bold", vs_sz)
+    while vs_sz > 48:
+        f_vs = f("sans_bold", vs_sz)
+        vbb = draw.textbbox((0, 0), m["hero_vs"], font=f_vs)
+        if (vbb[2] - vbb[0]) <= (PIN_W - 280):
+            break
+        vs_sz -= 4
+    vbb = draw.textbbox((0, 0), m["hero_vs"], font=f_vs)
+    vw, vh = vbb[2] - vbb[0], vbb[3] - vbb[1]
+    bx0 = (PIN_W - (vw + 84)) // 2
+    by0 = 560
+    draw_rounded_box(draw, (bx0, by0, bx0 + vw + 84, by0 + vh + 44), radius=16, fill=vs_bg)
+    draw.text(((PIN_W - vw) // 2, by0 + 22 - vbb[1]), m["hero_vs"], font=f_vs, fill=vs_fg)
 
-    # Main Visual Module Panel (y .. 1255)
-    panel_top = max(y, 464)
-    panel_bot = 1248
-    layout = spec.get("layout", "checklist")
+    # Concise micro-label underneath inside hero panel (38px bold)
+    m_sz = 38 if not is_jp else 36
+    f_mic = f("sans_bold", m_sz)
+    while m_sz > 28:
+        f_mic = f("sans_bold", m_sz)
+        mbb = draw.textbbox((0, 0), m["micro_label"], font=f_mic)
+        if (mbb[2] - mbb[0]) <= (PIN_W - 210):
+            break
+        m_sz -= 2
+    mbb = draw.textbbox((0, 0), m["micro_label"], font=f_mic)
+    draw.text(
+        ((PIN_W - (mbb[2] - mbb[0])) // 2, 745 - mbb[1]),
+        m["micro_label"],
+        font=f_mic,
+        fill=(232, 240, 236) if div == "KFG" else (220, 232, 228),
+    )
 
-    if layout == "checklist":
-        items = spec["items"]
-        n = len(items)
-        avail_h = panel_bot - panel_top
-        gap = 12 if n >= 6 else 14
-        card_h = min(146, (avail_h - gap * (n - 1)) // n)
-        cy = panel_top
-        for idx, it in enumerate(items, 1):
-            draw_rounded_box(draw, (70, cy, PIN_W - 70, cy + card_h), radius=14, fill=SURFACE_WHITE, outline=BORDER_WARM, width=2)
-            # Number medallion
-            mx, my = 96, cy + (card_h - 54) // 2
-            draw_rounded_box(draw, (mx, my, mx + 54, my + 54), radius=27, fill=FOREST_MID)
-            num_s = f"{idx:02d}"
-            nb = draw.textbbox((0, 0), num_s, font=f_sec)
-            draw.text((mx + (54 - (nb[2] - nb[0])) // 2, my + 13), num_s, font=f_sec, fill=(255, 255, 255))
-            # Title & detail
-            tx = 170
-            tw = PIN_W - 70 - tx - 22
-            f_it_t = f("serif_bold", (22 if n <= 5 else 19) if is_jp else (25 if n <= 5 else 21))
-            f_it_b = f("sans", (19 if n <= 5 else 17) if is_jp else (21 if n <= 5 else 18))
-            t_y = cy + (16 if n <= 5 else 9)
-            after_t = draw_wrapped(draw, tx, t_y, it["title"], f_it_t, FOREST_DEEP, tw, line_gap=4)
-            draw_wrapped(draw, tx, after_t + 3, it["detail"], f_it_b, INK_BODY, tw, line_gap=4)
-            cy += card_h + gap
+    # 3. Bold High-Contrast Headline (58-70px, max 2 short lines, <= 8 words EN!)
+    t_sz = 68 if not is_jp else 64
+    f_title = f("sans_bold", t_sz)
+    while t_sz > 56:
+        f_title = f("sans_bold", t_sz)
+        t_lines = wrap_text(draw, m["bold_title"], f_title, PIN_W - 148)
+        if len(t_lines) <= 2:
+            break
+        t_sz -= 4
+    t_lines = wrap_text(draw, m["bold_title"], f_title, PIN_W - 148)[:2]
+    ty = 965 if len(t_lines) == 1 else 920
+    for ln in t_lines:
+        lbb = draw.textbbox((0, 0), ln, font=f_title)
+        draw.text(((PIN_W - (lbb[2] - lbb[0])) // 2, ty - lbb[1]), ln, font=f_title, fill=title_fg)
+        ty += (lbb[3] - lbb[1]) + 28
 
-    elif layout == "bars":
-        # Top summary metric strip (3 KPI tiles)
-        kpis = spec.get("kpis", [])
-        if kpis:
-            kw = (PIN_W - 140 - 24) // 3
-            for i, kp in enumerate(kpis[:3]):
-                kx0 = 70 + i * (kw + 12)
-                is_hi = i == 0
-                bg_c = FOREST_DEEP if is_hi else SURFACE_WHITE
-                fg_n = (245, 226, 175) if is_hi else FOREST_DEEP
-                fg_l = (226, 240, 232) if is_hi else INK_MUTED
-                draw_rounded_box(draw, (kx0, panel_top, kx0 + kw, panel_top + 146), radius=14, fill=bg_c, outline=FOREST_MID if is_hi else BORDER_WARM, width=2)
-                vb = draw.textbbox((0, 0), kp["val"], font=f_num)
-                draw.text((kx0 + (kw - (vb[2] - vb[0])) // 2, panel_top + 24), kp["val"], font=f_num, fill=fg_n)
-                draw_wrapped(draw, kx0 + 14, panel_top + 86, kp["label"], f_small, fg_l, kw - 28, line_gap=4, align="center")
-            chart_top = panel_top + 174
-        else:
-            chart_top = panel_top
-
-        # Card with horizontal comparative bars
-        draw_rounded_box(draw, (70, chart_top, PIN_W - 70, panel_bot), radius=16, fill=SURFACE_WHITE, outline=BORDER_WARM, width=2)
-        draw.text((100, chart_top + 24), spec.get("chart_title", "REFERENCE COMPARISON"), font=f_sec, fill=GOLD_DARK)
-        bars = spec["bars"]
-        by = chart_top + 74
-        step_h = (panel_bot - by - 36) // max(1, len(bars))
-        bar_max_w = PIN_W - 220
-        f_bar_lbl = f("sans_bold", 21 if is_jp else 24)
-        f_bar_note = f("sans", 17 if is_jp else 19)
-        for b in bars:
-            label = b["label"]
-            val_txt = b["val_text"]
-            pct = max(0.08, min(1.0, float(b["pct"])))
-            color = FOREST_MID if b.get("highlight") else (RUST_SOFT if b.get("warn") else SLATE_BAR)
-            draw.text((100, by), label, font=f_bar_lbl, fill=INK_DARK)
-            vb = draw.textbbox((0, 0), val_txt, font=f_bar_lbl)
-            draw.text((PIN_W - 100 - (vb[2] - vb[0]), by), val_txt, font=f_bar_lbl, fill=color)
-            bar_y = by + 38
-            draw_rounded_box(draw, (100, bar_y, 100 + bar_max_w, bar_y + 34), radius=10, fill=BAR_TRACK)
-            fill_w = max(36, int(bar_max_w * pct))
-            draw_rounded_box(draw, (100, bar_y, 100 + fill_w, bar_y + 34), radius=10, fill=color)
-            if b.get("note"):
-                draw.text((100, bar_y + 42), b["note"], font=f_bar_note, fill=INK_MUTED)
-            by += step_h
-
-    elif layout == "matrix":
-        # 2-column x 3-row structured visual grid
-        cells = spec["cells"]
-        cols = 2
-        rows = math.ceil(len(cells) / 2)
-        gap_x, gap_y = 20, 20
-        cw = (PIN_W - 140 - gap_x) // 2
-        ch = (panel_bot - panel_top - gap_y * (rows - 1)) // rows
-        f_m_tag = f("sans_bold", 18 if is_jp else 19)
-        f_m_t = f("serif_bold", 23 if is_jp else 27)
-        f_m_d = f("sans", 19 if is_jp else 21)
-        for idx, cell in enumerate(cells):
-            r = idx // cols
-            c = idx % cols
-            x0 = 70 + c * (cw + gap_x)
-            y0 = panel_top + r * (ch + gap_y)
-            is_hi = bool(cell.get("highlight"))
-            draw_rounded_box(
-                draw,
-                (x0, y0, x0 + cw, y0 + ch),
-                radius=4,
-                fill=SURFACE_SOFT if is_hi else SURFACE_WHITE,
-                outline=FOREST_MID if is_hi else BORDER_WARM,
-                width=2,
-            )
-            tag = cell["tag"]
-            draw.text((x0 + 22, y0 + 18), tag, font=f_m_tag, fill=GOLD_DARK)
-            y_cur = draw_wrapped(draw, x0 + 22, y0 + 48, cell["title"], f_m_t, FOREST_DEEP, cw - 44, line_gap=5)
-            draw_wrapped(draw, x0 + 22, y_cur + 6, cell["detail"], f_m_d, INK_BODY, cw - 44, line_gap=5)
-
-    elif layout == "gauge":
-        # Top visual diagram frame (editorial hairline border) + 3 structured callout rows below
-        diag_h = 355
-        draw_rounded_box(draw, (70, panel_top, PIN_W - 70, panel_top + diag_h), radius=4, fill=SURFACE_WHITE, outline=BORDER_WARM, width=2)
-        g_kind = spec.get("gauge_kind", "semicircle")
-        if g_kind == "semicircle":
-            cx, cy_arc, rad = PIN_W // 2, panel_top + 265, 195
-            zones = [
-                (180, 216, (185, 28, 28), "0-24\nExtreme Fear"),
-                (216, 252, (217, 119, 6), "25-44\nFear"),
-                (252, 288, (100, 116, 139), "45-55\nNeutral"),
-                (288, 324, (21, 128, 61), "56-75\nGreed"),
-                (324, 360, (15, 44, 34), "76-100\nExt. Greed"),
-            ]
-            bbox_arc = [cx - rad, cy_arc - rad, cx + rad, cy_arc + rad]
-            for a0, a1, col, _lbl in zones:
-                draw.arc(bbox_arc, start=a0, end=a1, fill=col, width=38)
-            c_txt = spec.get("gauge_center", "0 - 100")
-            f_gc = f("serif_bold", 44 if is_jp else 48)
-            cb = draw.textbbox((0, 0), c_txt, font=f_gc)
-            draw.text((cx - (cb[2] - cb[0]) // 2, cy_arc - 72), c_txt, font=f_gc, fill=FOREST_DEEP)
-            sub_g = spec.get("gauge_sub", "7 Objective Public ETF Structure Indicators")
-            f_gs = f("sans_bold", 20 if is_jp else 21)
-            sb = draw.textbbox((0, 0), sub_g, font=f_gs)
-            draw.text((cx - (sb[2] - sb[0]) // 2, cy_arc + 20), sub_g, font=f_gs, fill=INK_BODY)
-        else:
-            gx0, gy0, gx1, gy1 = 125, panel_top + 48, PIN_W - 125, panel_top + diag_h - 62
-            draw.line([(gx0, gy1), (gx1, gy1)], fill=INK_MUTED, width=3)
-            draw.line([(gx0, gy0), (gx0, gy1)], fill=INK_MUTED, width=3)
-            for frac in (0.25, 0.5, 0.75):
-                gy = int(gy1 - (gy1 - gy0) * frac)
-                draw.line([(gx0, gy), (gx1, gy)], fill=BAR_TRACK, width=2)
-            curves = [
-                (0.88, GOLD_ACCENT, "90th"),
-                (0.62, FOREST_DEEP, "50th"),
-                (0.36, SLATE_BAR, "10th"),
-            ]
-            for scale, col, lbl in curves:
-                pts = []
-                for step in range(9):
-                    t = step / 8.0
-                    px = int(gx0 + (gx1 - gx0) * t)
-                    py = int(gy1 - (gy1 - gy0) * (0.14 + scale * (0.22 + 0.68 * (t ** 0.85))))
-                    pts.append((px, py))
-                draw.line(pts, fill=col, width=6 if col == FOREST_DEEP else 4)
-                draw.text((pts[-1][0] + 10, pts[-1][1] - 12), lbl, font=f("sans_bold", 19), fill=col)
-            diag_cap = spec.get("gauge_sub", "Exact Age-in-Days Curve + Mid-Parental Range (+/- 3.5 in)")
-            f_dc = f("sans_bold", 20 if is_jp else 21)
-            dcb = draw.textbbox((0, 0), diag_cap, font=f_dc)
-            draw.text(((PIN_W - (dcb[2] - dcb[0])) // 2, gy1 + 18), diag_cap, font=f_dc, fill=FOREST_DEEP)
-
-        # 3 insight cards below diagram
-        cards = spec["items"][:3]
-        cy = panel_top + diag_h + 22
-        gap = 16
-        ch = (panel_bot - cy - gap * (len(cards) - 1)) // max(1, len(cards))
-        f_gt = f("serif_bold", 23 if is_jp else 26)
-        f_gb = f("sans", 20 if is_jp else 22)
-        for idx, it in enumerate(cards, 1):
-            draw_rounded_box(draw, (70, cy, PIN_W - 70, cy + ch), radius=14, fill=SURFACE_WHITE, outline=BORDER_WARM, width=2)
-            draw.rectangle([70, cy, 84, cy + ch], fill=GOLD_ACCENT if idx == 2 else FOREST_MID)
-            after_t = draw_wrapped(draw, 106, cy + 16, it["title"], f_gt, FOREST_DEEP, PIN_W - 200, line_gap=4)
-            draw_wrapped(draw, 106, after_t + 4, it["detail"], f_gb, INK_BODY, PIN_W - 200, line_gap=4)
-            cy += ch + gap
-
-    # Bottom High-Contrast Champagne-Gold CTA Footer Band (1268 .. 1378 — tap-magnet contrast!)
-    draw_rounded_box(draw, (64, 1268, PIN_W - 64, 1378), radius=16, fill=FOREST_DEEP)
-    draw_rounded_box(draw, (76, 1278, PIN_W - 76, 1368), radius=12, fill=GOLD_CTA_FILL, outline=GOLD_CTA_BORDER, width=2)
-    cta_line = f"{spec['cta_text']}  →  {domain_footer}" if is_jp else f"{spec['cta_text']}  ->  {domain_footer}"
-    cb = draw.textbbox((0, 0), cta_line, font=f_cta)
-    if (cb[2] - cb[0]) > (PIN_W - 184):
-        f_cta = f("sans_bold", 21 if is_jp else 23)
-        cb = draw.textbbox((0, 0), cta_line, font=f_cta)
-    draw.text(((PIN_W - (cb[2] - cb[0])) // 2, 1308), cta_line, font=f_cta, fill=FOREST_DEEP)
-
-    # Crisp educational disclaimer
-    draw_wrapped(draw, 72, 1392, disclaimer, f_disc, INK_MUTED, PIN_W - 144, line_gap=4, align="center")
+    # 4. Bottom Official Domain 1-Line Band (y=1240..1360)
+    draw_rounded_box(draw, (110, 1235, PIN_W - 110, 1365), radius=18, fill=domain_bg)
+    f_dom = f("sans_bold", 44)
+    dbb = draw.textbbox((0, 0), m["domain"], font=f_dom)
+    draw.text(
+        ((PIN_W - (dbb[2] - dbb[0])) // 2, 1235 + (130 - (dbb[3] - dbb[1])) // 2 - dbb[1]),
+        m["domain"],
+        font=f_dom,
+        fill=domain_fg,
+    )
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     img.save(out_path, format="PNG", optimize=True)
