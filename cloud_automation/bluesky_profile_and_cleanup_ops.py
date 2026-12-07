@@ -646,6 +646,25 @@ def _fetch_live_tom_smh_fg_snapshot() -> Dict[str, Any]:
     }
 
 
+def _http_json(
+    url: str,
+    payload: Optional[Dict[str, Any]] = None,
+    headers: Optional[Dict[str, str]] = None,
+    method: str = "POST",
+) -> Dict[str, Any]:
+    hdrs = {"User-Agent": "DreamCompany-BskyOps/1.0", "Accept": "application/json"}
+    if headers:
+        hdrs.update(headers)
+    data = None
+    if payload is not None:
+        hdrs["Content-Type"] = "application/json"
+        data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    req = urllib.request.Request(url, data=data, headers=hdrs, method=method)
+    with urllib.request.urlopen(req, timeout=25) as r:
+        raw = r.read().decode("utf-8", errors="replace")
+        return json.loads(raw) if raw.strip() else {}
+
+
 def _bsky_list_all_records(jwt: str, did: str, limit: int = 100) -> List[Dict[str, Any]]:
     """Lists authenticated `app.bsky.feed.post` records directly from the user's PDS repo."""
     qs = urllib.parse.urlencode({"repo": did, "collection": "app.bsky.feed.post", "limit": limit})
@@ -724,9 +743,7 @@ def publish_tom_flagship_smh_card(dry_run: bool = False) -> Dict[str, Any]:
             "link_uri": "https://truthofmarket.com/go/bsky",
         }
 
-    handle, pw = _get_bsky_creds("TOM")
-    sess = _bsky_create_session_with_did_fallback(handle, pw, BLUESKY_IMMUTABLE_DIDS["TOM"])
-    jwt, did = sess["accessJwt"], sess["did"]
+    did, jwt, _ = _create_div_session("TOM")
 
     # Idempotency check: skip if a non-reply flagship with this SMH price & score already exists
     recs = _bsky_list_all_records(jwt, did, limit=50)
@@ -912,9 +929,7 @@ def cleanup_and_refresh_kfg_timeline(dry_run: bool = False) -> Dict[str, Any]:
             "flagships_to_publish": [sp["key"] for sp in kfg_flagships if sp["key"] not in kept],
         }
 
-    handle, pw = _get_bsky_creds("KFG")
-    sess = _bsky_create_session_with_did_fallback(handle, pw, BLUESKY_IMMUTABLE_DIDS["KFG"])
-    jwt, did = sess["accessJwt"], sess["did"]
+    did, jwt, _ = _create_div_session("KFG")
 
     recs = _bsky_list_all_records(jwt, did, limit=100)
     milk_cnt, to_del, existing_clean = _classify_records(recs)
