@@ -33,7 +33,7 @@ on:
         required: false
         default: "bsky"
       bsky_track:
-        description: "Bluesky track (card | card_midday | reply | reply_midday | both | all | ops_all)"
+        description: "Bluesky track (card | card_midday | reply | reply_midday | both | all | ops_all | timeline_polish)"
         required: false
         default: "card"
       dry_run:
@@ -129,7 +129,9 @@ jobs:
             fi
           fi
           echo "Running Golden-Time Social Batch: DIVS=${DIVS} PLAT=${PLAT} TRACK=${TRACK} ${EXTRA_FLAGS}"
-          if [ "$PLAT" = "bsky_ops" ] || [ "$TRACK" = "ops_all" ]; then
+          if [ "$TRACK" = "timeline_polish" ]; then
+            python -u -X utf8 cloud_automation/bluesky_profile_and_cleanup_ops.py --timeline-polish $EXTRA_FLAGS
+          elif [ "$PLAT" = "bsky_ops" ] || [ "$TRACK" = "ops_all" ]; then
             python -u -X utf8 cloud_automation/bluesky_profile_and_cleanup_ops.py --all-ops $EXTRA_FLAGS
           else
             python -u -X utf8 cloud_automation/bluesky_x_official_publisher.py --divs "$DIVS" --platform "$PLAT" --bsky-track "$TRACK" $EXTRA_FLAGS
