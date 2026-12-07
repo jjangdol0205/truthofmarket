@@ -1,0 +1,61 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-07",
+      "ran_at_kst": "2026-12-07T10:58:38.754841+09:00",
+      "results": [
+        {
+          "division": "TOM",
+          "matrix_id": "TOM_S1_LOSS",
+          "publish": {
+            "ok": true,
+            "status": "published_carousel_live",
+            "media_id": "18078804659734933",
+            "children": 5
+          }
+        },
+        {
+          "division": "HERO",
+          "matrix_id": "HERO_S1_CURIOSITY",
+          "publish": {
+            "ok": true,
+            "skipped": "meta_45m_cross_account_gap_guard(other=TOM,elapsed=0m)",
+            "status": "deferred_by_meta_4rule_guard:meta_45m_cross_account_gap_guard(other=TOM,elapsed=0m)",
+            "slide_count": 5
+          }
+        },
+        {
+          "division": "KFG",
+          "matrix_id": "KFG_S2_PATTERN",
+          "publish": {
+            "ok": true,
+            "skipped": "meta_8h_gap_guard(elapsed=409m)",
+            "status": "deferred_by_meta_4rule_guard:meta_8h_gap_guard(elapsed=409m)",
+            "slide_count": 5
+          }
+        },
+        {
+          "division": "GBA",
+          "matrix_id": "GBA_S1_SELF",
+          "publish": {
+            "ok": true,
+            "skipped": "meta_8h_gap_guard(elapsed=325m)",
+            "status": "deferred_by_meta_4rule_guard:meta_8h_gap_guard(elapsed=325m)",
+            "slide_count": 5
+          }
+        },
+        {
+          "division": "KFK",
+          "matrix_id": "KFK_S1_LOSS",
+          "publish": {
+            "ok": true,
+            "skipped": "meta_8h_gap_guard(elapsed=280m)",
+            "status": "deferred_by_meta_4rule_guard:meta_8h_gap_guard(elapsed=280m)",
+            "slide_count": 5
+          }
+        }
+      ]
+    }
+  ],
+  "updated_at_kst": "2026-12-07T10:58:38.754855+09:00"
+}
