@@ -82,7 +82,9 @@ jobs:
         if: ${{ github.event.schedule != '10 14 * * 0' && github.event.schedule != '11 21 * * 0' && github.event.schedule != '11 21 * * 3' && github.event.schedule != '27 20 * * 0,2,4' && github.event.inputs.mode != 'token_refresh' && github.event.inputs.mode != 'ab_evolve' && github.event.inputs.mode != 'hill_climb' && github.event.inputs.mode != 'stage2_yt_reset' && github.event.inputs.mode != 'carousel' }}
         env:
           RUN_MODE: ${{ github.event.inputs.mode || 'daily' }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_FREE_API_KEY: ${{ secrets.GEMINI_FREE_API_KEY }}
+          GEMINI_CREDIT_API_KEY: ${{ secrets.GEMINI_CREDIT_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_FREE_API_KEY || secrets.GEMINI_API_KEY }}
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           HQ_MASTER_EMAIL: ${{ secrets.HQ_MASTER_EMAIL || 'beable9489@gmail.com' }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

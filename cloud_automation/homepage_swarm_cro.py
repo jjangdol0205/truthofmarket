@@ -58,7 +58,9 @@ CENTRAL_API_BASE = "https://api.truthofmarket.com"
 WATCHDOG_AUDIT_URL = "https://hq-watchdog-worker.hq-api-worker.workers.dev/reliability-audit"
 
 MAX_GEMINI_CALLS_PER_DIV = 3
+MAX_CREDIT_CALLS_PER_DIV = 2
 GEMINI_MODEL_CHAIN: Tuple[str, ...] = ("gemini-2.5-flash", "gemini-2.5-flash-lite")
+GEMINI_CREDIT_MODEL_CHAIN: Tuple[str, ...] = ("gemini-2.5-pro", "gemini-2.5-flash")
 STAGGER_SECONDS_BY_DIV: Dict[str, int] = {
     "TOM": 0,
     "KFG": 25,
@@ -469,17 +471,36 @@ def validate_candidate_stage1(div: str, zone_id: str, slot_id: str, text: str, c
 
 
 # ==============================================================================
-# Gemini Free-Tier Client (Budget-Capped <= 3 Calls/Div + Model Fallback)
+# Gemini 2-Key Budget Client (Free Proposer + Hard-Capped Credit Visual Critic -> Free Fallback)
 # ==============================================================================
 class GeminiBudgetClient:
-    def __init__(self, api_key: str, max_calls: int = MAX_GEMINI_CALLS_PER_DIV):
-        self.api_key = str(api_key or "").strip()
+    def __init__(
+        self,
+        api_key: str,
+        max_calls: int = MAX_GEMINI_CALLS_PER_DIV,
+        credit_api_key: str = "",
+        max_credit_calls: int = MAX_CREDIT_CALLS_PER_DIV,
+    ):
+        self.free_api_key = str(api_key or "").strip()
+        self.credit_api_key = str(credit_api_key or "").strip()
+        self.api_key = self.free_api_key
         self.max_calls = max_calls
+        self.max_credit_calls = max_credit_calls
         self.calls_used = 0
+        self.free_calls_used = 0
+        self.credit_calls_used = 0
         self.last_model_used = ""
+        self.last_key_tier = ""
 
-    def generate_json(self, prompt_text: str, image_paths: Optional[List[Path]] = None) -> Optional[Dict[str, Any]]:
-        if not self.api_key or self.calls_used >= self.max_calls:
+    def generate_json(
+        self,
+        prompt_text: str,
+        image_paths: Optional[List[Path]] = None,
+        use_credit: bool = False,
+    ) -> Optional[Dict[str, Any]]:
+        if self.calls_used >= self.max_calls:
+            return None
+        if not self.free_api_key and not (use_credit and self.credit_api_key):
             return None
         parts: List[Dict[str, Any]] = [{"text": prompt_text}]
         for ip in (image_paths or []):
@@ -496,17 +517,29 @@ class GeminiBudgetClient:
         }
         self.calls_used += 1
 
-        for model in GEMINI_MODEL_CHAIN:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={urllib.parse.quote(self.api_key)}"
+        # Build ordered (tier, key, model) attempt plan:
+        # - Routine Proposer (`use_credit=False`): strictly Free key ($0)
+        # - High-value Visual Critic (`use_credit=True`): Credit key up to hard cap -> auto fallback to Free key
+        route_plan: List[Tuple[str, str, str]] = []
+        if use_credit and self.credit_api_key and self.credit_calls_used < self.max_credit_calls:
+            for m in GEMINI_CREDIT_MODEL_CHAIN:
+                route_plan.append(("credit", self.credit_api_key, m))
+        if self.free_api_key:
+            for m in GEMINI_MODEL_CHAIN:
+                route_plan.append(("free", self.free_api_key, m))
+
+        credit_attempted = False
+        for tier, key_to_use, model in route_plan:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={urllib.parse.quote(key_to_use)}"
             for attempt in range(2):
                 req = urllib.request.Request(
                     url,
                     data=json.dumps(req_body).encode("utf-8"),
-                    headers={"Content-Type": "application/json", "User-Agent": "DC-SwarmCRO/1.0"},
+                    headers={"Content-Type": "application/json", "User-Agent": "DC-SwarmCRO/1.1"},
                     method="POST",
                 )
                 try:
-                    with urllib.request.urlopen(req, timeout=45) as resp:
+                    with urllib.request.urlopen(req, timeout=60 if tier == "credit" else 45) as resp:
                         raw = json.loads(resp.read().decode("utf-8"))
                     txt = (
                         raw.get("candidates", [{}])[0]
@@ -516,10 +549,18 @@ class GeminiBudgetClient:
                     )
                     if not txt:
                         continue
+                    if tier == "credit":
+                        self.credit_calls_used += 1
+                    else:
+                        self.free_calls_used += 1
                     self.last_model_used = model
+                    self.last_key_tier = tier
                     cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", txt.strip())
                     return json.loads(cleaned)
                 except urllib.error.HTTPError as e:
+                    if tier == "credit" and not credit_attempted:
+                        credit_attempted = True
+                        self.credit_calls_used += 1
                     if e.code == 429 and attempt == 0:
                         time.sleep(8)
                         continue
@@ -898,7 +939,8 @@ def classify_critic_noop_event(
 def run_swarm_for_division(div: str, mode: str, no_stagger: bool = False) -> Dict[str, Any]:
     env = load_runtime_env()
     tok = str(env.get("WATCHDOG_ADMIN_TOKEN") or "").strip()
-    gemini_key = str(env.get("GEMINI_API_KEY") or "").strip()
+    gemini_free_key = str(env.get("GEMINI_FREE_API_KEY") or env.get("GEMINI_API_KEY") or "").strip()
+    gemini_credit_key = str(env.get("GEMINI_CREDIT_API_KEY") or "").strip()
     spec = DIV_SPECS[div]
 
     if mode == "rehearsal_promote_rollback":
@@ -942,8 +984,13 @@ def run_swarm_for_division(div: str, mode: str, no_stagger: bool = False) -> Dic
     except Exception:
         pass
 
-    # Agent 2 (Copy & UX Proposer — Gemini API, 1 call)
-    gemini = GeminiBudgetClient(gemini_key, max_calls=MAX_GEMINI_CALLS_PER_DIV)
+    # Agent 2 (Copy & UX Proposer — Free-Tier Key $0) + Stage 2 Visual Critic (Credit Key -> Free Fallback)
+    gemini = GeminiBudgetClient(
+        gemini_free_key,
+        max_calls=MAX_GEMINI_CALLS_PER_DIV,
+        credit_api_key=gemini_credit_key,
+        max_credit_calls=MAX_CREDIT_CALLS_PER_DIV,
+    )
     word_limit_note = f", max_words={zspec.get('max_words')} (STRICT — count every space-separated token including arrows)" if spec["lang"] == "en" and zspec.get("max_words") else ""
     seo_h1_note = f"\nSEO H1 requirement (STRICT): MUST match regex {spec['seo_h1_regex']}." if slot_id == "hero_h1" else ""
     reject_avoid_note = (
@@ -1089,6 +1136,7 @@ def run_swarm_for_division(div: str, mode: str, no_stagger: bool = False) -> Dic
                     Path(pw_cur["shots"]["before_desktop"]),
                     Path(pw_cur["shots"]["after_desktop"]),
                 ],
+                use_credit=True,
             )
 
         if not cur_critic:
