@@ -972,26 +972,37 @@ def check_textbook_opening_gate(text: str) -> Tuple[bool, List[str]]:
     return len(errs) == 0, errs
 
 
+# 2026-12-08 Chairman 20:00 KST Mandate (Repair #2):
+# Burn-in large subtitles are ALREADY rendered inside every Short MP4; uploading a separate
+# external CC track (`captions.insert`) causes double overlapping subtitles -> HARD BLOCKED!
+YT_SHORTS_EXTERNAL_CC_UPLOAD_ENABLED = False
+
+
 def check_youtube_release_3gates(
     div: str,
     srt_text: str,
     pinned_comment: str,
     publish_at_iso: str = "",
     require_publish_at: bool = True,
-    upload_srt: bool = True,
+    upload_srt: bool = False,
+    has_burnin_subtitles: bool = True,
     now_utc: Optional[dt.datetime] = None,
 ) -> Tuple[bool, List[str]]:
     """
-    P1-1 Mandatory 3-Gate Fail-Closed YouTube Release Validator:
-      (a) Synchronized official `.srt` caption upload mandatory (`upload_srt=True`, zero ASR-only!)
-      (b) First pinned comment MUST carry the division's clean `/go/yt*` blue link (zero raw UTM/bot tags)
+    P1-1 + 2026-12-08 Repair #2 Fail-Closed YouTube Release Validator:
+      (a) Synchronized `.srt` timing text MUST remain valid for internal Burn-in subtitles,
+          AND external CC track upload (`upload_srt=True`) MUST be False whenever
+          `has_burnin_subtitles=True` (prevents double overlapping subtitles!).
+      (b) First comment MUST pass `youtube_comment` Hard Gate (and carry `/go/yt*` on Long-Form).
       (c) `status.publishAt` random staggered future RFC3339 UTC timestamp (`sleep 0s`) when `require_publish_at=True`.
     """
     div_u = str(div or "").upper()
     errors: List[str] = []
 
-    # Gate (a): Official .srt mandatory
-    if not upload_srt:
+    # Gate (a): Valid synced `.srt` for burn-in subtitles + HARD BAN on duplicate external CC upload over burn-in!
+    if has_burnin_subtitles and upload_srt:
+        errors.append("gate_a_duplicate_external_cc_over_burnin_forbidden")
+    elif (not has_burnin_subtitles) and (not upload_srt):
         errors.append("gate_a_official_srt_upload_disabled_asr_only_forbidden")
     s_clean = str(srt_text or "").strip()
     if not s_clean or not _SRT_TS_LINE_RE.search(s_clean):

@@ -900,6 +900,7 @@ def select_flow_vault_clip(
     aspect_ratio: str = "9:16",
     ab_arm: Optional[str] = None,
     increment: bool = False,
+    story_text: str = "",
 ) -> Optional[Dict[str, Any]]:
     div_u = div.upper()
     ht_l = str(hook_type or "loss").lower()
@@ -909,11 +910,19 @@ def select_flow_vault_clip(
     if not pool:
         return None
 
-    def _rank(c: Dict[str, Any]) -> Tuple[int, int, int, int, str]:
+    semantic_tags: List[str] = []
+    if story_text and div_u == "HERO":
+        from topic_bundle_guard import extract_hero_semantic_asset_tags, score_clip_semantic_match
+        semantic_tags = extract_hero_semantic_asset_tags(story_text)
+    else:
+        score_clip_semantic_match = None  # type: ignore
+
+    def _rank(c: Dict[str, Any]) -> Tuple[int, int, int, int, int, str]:
+        sem_penalty = -score_clip_semantic_match(c, semantic_tags) if (semantic_tags and score_clip_semantic_match) else 0
         arm_miss = 0 if (ab_arm and c.get("ab_arm") == ab_arm) else (1 if ab_arm else 0)
         ht_miss = 0 if str(c.get("hook_type", "")).lower() == ht_l else 1
         st_miss = 0 if int(c.get("stage", 0)) == int(stage) else (1 if int(c.get("stage", 0)) in (1, 2) else 2)
-        return (int(c.get("used_count", 0)), arm_miss, ht_miss, st_miss, str(c.get("clip_id", "")))
+        return (sem_penalty, int(c.get("used_count", 0)), arm_miss, ht_miss, st_miss, str(c.get("clip_id", "")))
 
     pool.sort(key=_rank)
     chosen = pool[0]
@@ -1210,26 +1219,29 @@ def build_hero_3step_flywheel_copy(
             f"{opener_chosen}. AI 가상 트로트 가수 백운호 〈{s_title}〉 ({sl_label} · 왕글씨 가사). "
             f"금요일 18:15 정규 사연 라디오와 무료 완곡 무대에서 이어 들으세요."
         )
+    # 2026-12-08 Chairman 20:00 KST Repair #3: Dynamic `{s_title}` binding (ZERO hardcoded 〈어머니의 봄날〉!)
+    # + Senior-friendly 2-link compression (① free song/card lounge `/go/yt-a` 1x, ② Friday 15m radio 1x ONLY!)
+    from topic_bundle_guard import build_atomic_topic_bundle
+    hero_bundle = build_atomic_topic_bundle("HERO", f"hero_mv_{s_id}", f"{opener_chosen} 〈{s_title}〉", body=slide_body, song_title=s_title)
+    hero_q = hero_bundle["comment_question"]
     pinned_comment = (
-        f"① 광고 0초·로그인 없음 — 백운호 〈어머니의 봄날〉 2분 45초 무료 완곡 듣기 & 큰글씨 안부카드: {utm_yt}\n"
-        f"② 〈{s_title}〉 3분 완곡 MV 바로 보기: {matched_mv_url}\n"
-        f"③ {radio_line}\n\n"
-        f"{either_or_q}"
+        f"{hero_q}\n"
+        f"① 광고 0초·로그인 없음 · 백운호 〈{s_title}〉 무료 완곡·큰글씨 꽃카드 라디오방: {utm_yt}\n"
+        f"② 매주 금요일 저녁 6시 15분 정규 15분 사연 라디오 ({ep_label} 바로 듣기): {matched_radio_url}"
     )
     desc = (
-        f"광고 0초·로그인 없음 · 백운호 〈어머니의 봄날〉 2분 45초 무료 완곡 듣기: {utm_yt}\n"
-        f"{HERO_CUT4_KAKAO_CARD_FULL}: {utm_yt}\n"
-        f"3분 완곡 MV: {matched_mv_url}\n"
-        f"{radio_line}\n"
-        f"공식 라디오방 (인스타 @paradise_hero1): {utm_ig}\n\n"
-        f"{opener_chosen} — 백운호 〈{s_title}〉\n\n{slide_body}\n\n{pinned_comment}{disclosure_footer}"
+        f"① 광고 0초·로그인 없음 · 백운호 〈{s_title}〉 무료 완곡·큰글씨 꽃카드 라디오방: {utm_yt}\n"
+        f"② 매주 금요일 저녁 6시 15분 정규 15분 사연 라디오 ({ep_label} 바로 듣기): {matched_radio_url}\n\n"
+        f"{opener_chosen} — 백운호 〈{s_title}〉\n\n{slide_body}\n\n{hero_q}{disclosure_footer}"
     )
     return {
+        "song_title": s_title,
         "matched_mv_url": matched_mv_url,
         "matched_radio_url": matched_radio_url,
         "radio_ep_label": ep_label,
         "slide_body": slide_body,
         "pinned_comment": pinned_comment,
+        "comment_question": hero_q,
         "desc": desc,
     }
 
@@ -2076,9 +2088,15 @@ def upload_youtube_short_v3(
     desc: str,
     srt_text: str,
     pinned_comment: str,
-    upload_srt: bool = True,
+    upload_srt: bool = False,
+    has_burnin_subtitles: bool = True,
 ) -> Dict[str, Any]:
-    """Official YouTube Data API v3 Resumable Short Upload + Official .srt Caption + UTM Either/Or Comment."""
+    """Official YouTube Data API v3 Resumable Short Upload (ZERO duplicate external CC over Burn-in subtitles!)."""
+    if has_burnin_subtitles and upload_srt:
+        return {
+            "ok": False,
+            "blocked_by_duplicate_cc_gate": "external_cc_upload_forbidden_over_burnin_subtitles",
+        }
     atok = _refresh_yt_token(div)
     if not atok:
         return {"ok": False, "skipped": "missing_yt_oauth_secrets"}
@@ -2137,9 +2155,9 @@ def upload_youtube_short_v3(
     # 2. Initiate Resumable Video Upload (Zero GHA sleep! Uses `status.publishAt` golden-time ±17~43m jitter; ZERO unsupported API fields!)
     lang = DIV_LANG_MAP.get(div, "en")
     publish_at_iso = compute_yt_publish_at_iso(div, seed_key=title[:40])
-    # P1-1 Fail-Closed 3-Gate Release Enforcement:
-    # (a) Official .srt ALWAYS required (`upload_srt=True`, zero ASR-only!)
-    # (b) First comment clean `/go/yt*` blue link mandatory
+    # P1-1 + 2026-12-08 Repair #2 Fail-Closed 3-Gate Release Enforcement:
+    # (a) Valid synced `.srt` timing text for Burn-in subtitles + HARD BAN on duplicate external CC upload!
+    # (b) First comment clean Hard-Gate validated
     # (c) `status.publishAt` random staggered future UTC (`sleep 0s`)
     ok_3g, g3_errs = check_youtube_release_3gates(
         div=div,
@@ -2148,6 +2166,7 @@ def upload_youtube_short_v3(
         publish_at_iso=publish_at_iso,
         require_publish_at=True,
         upload_srt=bool(upload_srt),
+        has_burnin_subtitles=bool(has_burnin_subtitles),
     )
     if not ok_3g:
         return {"ok": False, "blocked_by_p1_3gates": g3_errs}
@@ -2204,9 +2223,9 @@ def upload_youtube_short_v3(
     except Exception as e:
         return {"ok": False, "error": str(e)}
 
-    # 3. Upload Official .srt Caption (quota-budgeted: 400 units each; HERO always prioritized!)
+    # 3. Repair #2 Hard Lock: NEVER upload external CC (`captions.insert`) when Burn-in subtitles exist!
     srt_ok = False
-    if upload_srt:
+    if upload_srt and (not has_burnin_subtitles):
         try:
             boundary = "----DreamCompanyCloudSRT2026"
             cmeta = json.dumps({"snippet": {"videoId": vid, "language": lang, "name": f"Official {lang.upper()}", "isDraft": False}})
@@ -2267,10 +2286,13 @@ def upload_youtube_short_v3(
     }
 
 
-# 2026-12-07 Chairman Mandate (Batch 3-3): YouTube Shorts comments do NOT make external URLs clickable!
-# Disable non-clickable link auto-comments on Shorts (`<= 61s`), while keeping clickable `/go/yt` comments
-# active on Long-Form normal videos (`> 61s`)!
+# 2026-12-08 Chairman 20:00 KST Repair #1 (Post-Publish Comment Sweep):
+# - Shorts (`<= 61s`): Do NOT spam non-clickable raw URLs, DO post topic_id-matched 1/2 interactive question
+#   + free calculator/lounge pointer right after `publishAt` transitions `private -> public`!
+# - Long-Form (`> 61s`): Post clickable `/go/yt` bridge comment.
+# - Always emit YouTube Studio 1-tap pin URL (`https://studio.youtube.com/video/{vid}/comments`).
 YT_SHORTS_LINK_COMMENT_ENABLED = False
+YT_SHORTS_ENGAGEMENT_COMMENT_ENABLED = True
 
 
 def _iso_dur_to_seconds(iso_dur: str) -> int:
@@ -2287,18 +2309,24 @@ def backfill_missing_yt_first_comments(
     max_per_div: int = 35,
 ) -> Dict[str, Any]:
     """
-    P0-1 / Directive #46 P0-2 Catch-Up Comment Backfill:
-      - Scans the latest `max_per_div` uploads on each allowlisted YouTube channel PLUS any
-        ledger-recorded `yt_video_id` with `yt_comment_ok != True` (up to 50/batch).
-      - For every currently PUBLIC video not yet confirmed in `yt_commented_vids`:
-        * If `commentCount == 0`, posts the Hard-Gate-validated `/go/yt` comment immediately.
-        * If `commentCount > 0` (e.g. a viewer commented before backfill ran), checks
-          `commentThreads.list` to verify whether our own channel (`ch_id`) already posted
-          our `/go/yt` bridge comment; if NOT, posts it cleanly so viewer comments never
-          cause permanent `/go/yt` comment skips!
+    Post-Publish Comment Sweep (2026-12-08 Repair #1):
+      - Scans latest `max_per_div` uploads + ledger `uploads` where `privacyStatus == 'public'`
+        and own-channel top-level comments == 0 (resolves `publishAt` private upload 403!).
+      - Shorts (`<= 61s`): posts topic_id-matched 1/2 interactive question + free tool/lounge pointer
+        (zero non-clickable raw URL spam!) via `topic_bundle_guard.build_post_publish_short_first_comment`.
+      - Long-Form (`> 61s`): posts clickable `/go/yt` bridge comment.
+      - Returns `studio_pin_urls` (`https://studio.youtube.com/video/{vid}/comments`) for daily briefing / Telegram!
     """
+    from topic_bundle_guard import build_post_publish_short_first_comment
+
     commented_map: Dict[str, str] = hist.setdefault("yt_commented_vids", {})
+    upload_meta_by_vid: Dict[str, Dict[str, Any]] = {
+        str(u.get("yt_video_id") or "").strip(): u
+        for u in (hist.get("uploads") or [])
+        if isinstance(u, dict) and str(u.get("yt_video_id") or "").strip()
+    }
     posted: List[Dict[str, Any]] = []
+    studio_pin_urls: List[str] = []
     errors: List[str] = []
     doy = dt.datetime.now(KST).timetuple().tm_yday
 
@@ -2330,7 +2358,6 @@ def backfill_missing_yt_first_comments(
                 timeout=20,
             ) as pr:
                 vids = [it["contentDetails"]["videoId"] for it in (json.loads(pr.read().decode("utf-8")).get("items") or []) if it.get("contentDetails", {}).get("videoId")]
-            # Also include any promo_history uploads for this div still missing confirmed `/go/yt` comment
             seen_v = set(vids)
             for u in reversed(hist.get("uploads", [])):
                 if str(u.get("div") or "").upper() != div_u:
@@ -2364,13 +2391,15 @@ def backfill_missing_yt_first_comments(
                 priv = str((it.get("status") or {}).get("privacyStatus") or "")
                 cmt_cnt = int((it.get("statistics") or {}).get("commentCount") or 0)
                 dur_sec = _iso_dur_to_seconds(str((it.get("contentDetails") or {}).get("duration") or ""))
-                if not vid or priv != "public" or vid in commented_map:
+                if not vid or priv != "public":
                     continue
-                if (not YT_SHORTS_LINK_COMMENT_ENABLED) and 0 < dur_sec <= 61:
-                    commented_map[vid] = "skipped_shorts_nonclickable_link_comment_off"
+                prev_mark = str(commented_map.get(vid) or "")
+                if prev_mark and prev_mark != "skipped_shorts_nonclickable_link_comment_off":
+                    continue
+                is_short = (0 < dur_sec <= 61)
+                if is_short and (not YT_SHORTS_ENGAGEMENT_COMMENT_ENABLED):
                     continue
                 if cmt_cnt > 0:
-                    # Verify whether our own channel already left a top-level comment (do not let viewer comments block `/go/yt`!)
                     owner_already_commented = False
                     try:
                         with urllib.request.urlopen(
@@ -2389,7 +2418,6 @@ def backfill_missing_yt_first_comments(
                                 owner_already_commented = True
                                 break
                     except Exception:
-                        # Fail-safe: avoid duplicate spam if thread inspection fails
                         owner_already_commented = True
                     if owner_already_commented:
                         commented_map[vid] = "existing_owner_comment"
@@ -2397,20 +2425,27 @@ def backfill_missing_yt_first_comments(
                             if u.get("yt_video_id") == vid:
                                 u["yt_comment_ok"] = True
                         continue
-                go_url = f"https://{_go_hosts[div_u]}/go/yt"
-                cmt_text = build_clean_social_comment(div_u, index_seed=doy + idx, go_url_override=go_url)
-                if div_u == "HERO" and "안심 준비물관" not in cmt_text:
-                    cmt_text = (
-                        f"{cmt_text}\n\n"
-                        "💚 어머님·아버님 효도 선물 & 공연 응원 안심 준비물관도 사랑방에서 편하게 보실 수 있습니다 "
-                        "(수수료 제공 안내 포함): https://paradise-hero.com/go/yt"
+
+                sn_v = it.get("snippet") or {}
+                v_title = str(sn_v.get("title") or "")
+                v_desc = str(sn_v.get("description") or "")
+                u_meta = upload_meta_by_vid.get(vid) or {}
+                v_tid = str(u_meta.get("topic_id") or "")
+                if is_short:
+                    cmt_text = build_post_publish_short_first_comment(
+                        div_u, v_tid, v_title, body=v_desc
                     )
+                else:
+                    go_url = f"https://{_go_hosts[div_u]}/go/yt"
+                    cmt_text = build_clean_social_comment(div_u, index_seed=doy + idx, go_url_override=go_url)
                 ok_c, c_errs = check_promo_hard_gate(div_u, cmt_text, surface="youtube_comment")
                 if not ok_c:
                     errors.append(f"{div_u}:{vid}:hard_gate:{c_errs}")
                     continue
+                pin_url = f"https://studio.youtube.com/video/{vid}/comments"
                 if dry_run:
-                    posted.append({"div": div_u, "video_id": vid, "dry_run": True})
+                    posted.append({"div": div_u, "video_id": vid, "is_short": is_short, "studio_pin_url": pin_url, "comment_preview": cmt_text[:120], "dry_run": True})
+                    studio_pin_urls.append(f"{div_u} {vid}: {pin_url}")
                     continue
                 payload = json.dumps(
                     {"snippet": {"channelId": ch_id, "videoId": vid, "topLevelComment": {"snippet": {"textOriginal": cmt_text}}}},
@@ -2425,13 +2460,14 @@ def backfill_missing_yt_first_comments(
                 try:
                     with urllib.request.urlopen(treq, timeout=25) as tr:
                         if tr.status in (200, 201):
+                            tbody = json.loads(tr.read().decode("utf-8", errors="replace"))
                             commented_map[vid] = dt.datetime.now(KST).isoformat()
                             for u in hist.get("uploads", []):
                                 if u.get("yt_video_id") == vid:
                                     u["yt_comment_ok"] = True
-                            posted.append({"div": div_u, "video_id": vid, "ok": True})
+                            posted.append({"div": div_u, "video_id": vid, "comment_id": tbody.get("id"), "is_short": is_short, "studio_pin_url": pin_url, "ok": True})
+                            studio_pin_urls.append(f"{div_u} {vid}: {pin_url}")
                 except urllib.error.HTTPError as he:
-                    # Isolate single commentsDisabled / 403 video so remaining videos still get backfilled
                     errors.append(f"{div_u}:{vid}:HTTP_{he.code}")
                     if he.code == 403:
                         try:
@@ -2447,11 +2483,21 @@ def backfill_missing_yt_first_comments(
         except Exception as exc:
             errors.append(f"{div_u}:{type(exc).__name__}:{str(exc)[:120]}")
 
-    # Trim commented map cleanly
     if len(commented_map) > 500:
         for old_k in list(commented_map.keys())[:-500]:
             commented_map.pop(old_k, None)
-    return {"ok": len(errors) == 0, "posted_count": len(posted), "posted": posted, "errors": errors}
+    if (not dry_run) and studio_pin_urls:
+        send_hq_telegram_alert(
+            "[Post-Publish Comment Sweep · YouTube Studio 원탭 고정]\n"
+            + "\n".join(f"📌 {ln}" for ln in studio_pin_urls[:10])
+        )
+    return {
+        "ok": len(errors) == 0,
+        "posted_count": len(posted),
+        "posted": posted,
+        "studio_pin_urls": studio_pin_urls,
+        "errors": errors,
+    }
 
 
 def send_hq_telegram_alert(text: str) -> None:
@@ -4094,12 +4140,14 @@ def main() -> int:
         matrix_meta["ab_track"] = ab_track
         matrix_meta["utm_content_ab"] = utm_content_ab
 
-        # 2026-11-27 Shield 7: A/B separated clean short `/go/yt-a` vs `/go/yt-b` & `/go/ig` vs `/go/ig-b`!
+        # 2026-11-27 Shield 7 + 2026-12-08 Single `topic_id` Atomic Lock (ZERO cross-topic mismatch!)
         utm_yt = build_ab_go_link(div, "yt", ab_track)
         utm_ig = build_ab_go_link(div, "ig", ab_track)
         rot_q_seed = doy * 2 + (1 if slot_id == "SLOT_B" else 0)
-        either_or_q = pick_rotating_comment_question(div, rot_q_seed)
-        pinned_comment = build_clean_social_comment(div, index_seed=rot_q_seed, go_url_override=utm_yt)
+        from topic_bundle_guard import build_atomic_topic_bundle, validate_atomic_topic_bundle
+        atomic_bundle = build_atomic_topic_bundle(div, tid, title, body=slide_body)
+        either_or_q = atomic_bundle["comment_question"]
+        pinned_comment = f"{either_or_q}\n{atomic_bundle['free_cta_pointer']} ({utm_yt})"
 
         disclosure_footer = (
             f"\n※ {pt['ai_disclosure_line']}\n"
@@ -4318,6 +4366,24 @@ def main() -> int:
             alerts.append(f"{div} frame_spec blocked: {frame_spec_chk['errors']}")
             continue
 
+        # 2026-12-08 Repair #3 Fail-Closed Single `topic_id` Lock + HERO Dynamic `{song_title}` & 2-Link Gate
+        from real_ui_mobile_recorder import extract_topic_focus_metric as _extract_focus_metric
+        _cur_focus_metric = _extract_focus_metric(div, title, slide_body, smh_fg_meta=smh_fg_meta)
+        _cur_song_title = str((hero_mv_song or {}).get("title") or "") if div == "HERO" else ""
+        ok_tb, tb_errs = validate_atomic_topic_bundle(
+            div=div,
+            topic_id=tid,
+            title=title,
+            focus_metric=_cur_focus_metric,
+            desc=desc,
+            comment_question=either_or_q,
+            song_title=_cur_song_title,
+        )
+        if not ok_tb:
+            print(f"[ATOMIC_TOPIC_BUNDLE_BLOCKED] {div} {tid}: {tb_errs}", flush=True)
+            alerts.append(f"{div} topic_bundle blocked: {tb_errs}")
+            continue
+
         # Standing Directive #61 Pre-Upload Fail-Closed Audio/Script Integrity Gate (0 body evaporation, 0 truncated endings, 0 topic mismatch)
         if div != "HERO":
             final_check_spoken = refined_spoken_override or pre_taste_spoken
@@ -4384,6 +4450,7 @@ def main() -> int:
                 aspect_ratio=target_aspect,
                 ab_arm=str(matrix_meta["ab_arm"]),
                 increment=(not dry_run),
+                story_text=f"{title} {opener_chosen} {slide_body}",
             )
             if vault_clip:
                 if not dry_run:
@@ -4562,9 +4629,12 @@ def main() -> int:
                 if yt_already:
                     yt_res = {"ok": False, "skipped": "yt_daily_1per_div_already_done"}
                 else:
-                    # P1-1 Hard Mandate: Official synchronized .srt upload is 100% MANDATORY on EVERY Short (ZERO ASR-only!)
-                    do_srt = True
-                    yt_res = upload_youtube_short_v3(div, rendered_mp4, title, desc, srt_stub, pinned_comment, upload_srt=do_srt)
+                    # 2026-12-08 Repair #2 Hard Gate: NEVER upload external CC (`captions.insert`) over Burn-in Shorts!
+                    do_srt = False
+                    yt_res = upload_youtube_short_v3(
+                        div, rendered_mp4, title, desc, srt_stub, pinned_comment,
+                        upload_srt=do_srt, has_burnin_subtitles=True,
+                    )
                 if ig_already:
                     ig_res = {"ok": False, "skipped": "ig_slot_already_done"}
                 else:
@@ -4759,6 +4829,12 @@ def main() -> int:
             if k not in existing_keys:
                 hist.setdefault("uploads", []).append(item)
         hist["uploads"] = hist["uploads"][-240:]
+        # 2026-12-08 Repair #1: Automatic Post-Publish Comment Sweep on EVERY normal runner cycle!
+        try:
+            sweep_res = backfill_missing_yt_first_comments(target_divs, hist, dry_run=False, max_per_div=15)
+            print(f"  [POST-PUBLISH COMMENT SWEEP] posted={sweep_res.get('posted_count', 0)} pins={sweep_res.get('studio_pin_urls', [])}", flush=True)
+        except Exception as sw_err:
+            print(f"  [POST-PUBLISH COMMENT SWEEP WARN] {sw_err}", flush=True)
         save_history(hist)
         if flow_manifest_dirty and flow_manifest_path:
             flow_manifest["updated_at_kst"] = now_kst.strftime("%Y-%m-%d %H:%M:%S KST")

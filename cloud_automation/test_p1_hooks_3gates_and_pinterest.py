@@ -119,7 +119,30 @@ def test_p1_1_youtube_release_3gates_fail_closed():
     valid_comment = "Free 60-sec US CDC height check: https://kisfitglobal.com/go/yt-a"
     future_iso = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-    # Happy path passes all 3 gates
+    # Happy path passes all 3 gates:
+    # (1) Burn-in Shorts (2026-12-08 Repair #2): external CC upload MUST be False (zero double subtitles!)
+    ok_sh, errs_sh = phg.check_youtube_release_3gates(
+        div="KFG",
+        srt_text=valid_srt,
+        pinned_comment=valid_comment,
+        publish_at_iso=future_iso,
+        require_publish_at=True,
+        upload_srt=False,
+        has_burnin_subtitles=True,
+    )
+    assert ok_sh and not errs_sh, f"Expected Burn-in Short 3-gate payload to pass, got: {errs_sh}"
+    ok_dup_cc, errs_dup_cc = phg.check_youtube_release_3gates(
+        div="KFG",
+        srt_text=valid_srt,
+        pinned_comment=valid_comment,
+        publish_at_iso=future_iso,
+        require_publish_at=True,
+        upload_srt=True,
+        has_burnin_subtitles=True,
+    )
+    assert not ok_dup_cc and any("duplicate_external_cc_over_burnin" in e for e in errs_dup_cc)
+
+    # (2) Non-burnin Long-Form (`has_burnin_subtitles=False`): external official SRT mandatory
     ok, errs = phg.check_youtube_release_3gates(
         div="KFG",
         srt_text=valid_srt,
@@ -127,40 +150,42 @@ def test_p1_1_youtube_release_3gates_fail_closed():
         publish_at_iso=future_iso,
         require_publish_at=True,
         upload_srt=True,
+        has_burnin_subtitles=False,
     )
     assert ok and not errs, f"Expected valid 3-gate payload to pass, got: {errs}"
 
-    # Gate (a) SRT mandatory
-    ok_a1, errs_a1 = phg.check_youtube_release_3gates("KFG", valid_srt, valid_comment, future_iso, True, upload_srt=False)
+    # Gate (a) Non-burnin SRT mandatory & valid timestamps
+    ok_a1, errs_a1 = phg.check_youtube_release_3gates("KFG", valid_srt, valid_comment, future_iso, True, upload_srt=False, has_burnin_subtitles=False)
     assert not ok_a1 and any("gate_a_" in e for e in errs_a1)
-    ok_a2, errs_a2 = phg.check_youtube_release_3gates("KFG", "no timestamps here", valid_comment, future_iso, True, upload_srt=True)
+    ok_a2, errs_a2 = phg.check_youtube_release_3gates("KFG", "no timestamps here", valid_comment, future_iso, True, upload_srt=False, has_burnin_subtitles=True)
     assert not ok_a2 and any("gate_a_" in e for e in errs_a2)
 
     # Gate (b) First pinned comment clean /go/yt* mandatory
-    ok_b1, errs_b1 = phg.check_youtube_release_3gates("KFG", valid_srt, "Check our site soon!", future_iso, True, True)
+    ok_b1, errs_b1 = phg.check_youtube_release_3gates("KFG", valid_srt, "Check our site soon!", future_iso, True, False, True)
     assert not ok_b1 and any("gate_b_" in e for e in errs_b1)
     ok_b2, errs_b2 = phg.check_youtube_release_3gates(
-        "KFG", valid_srt, "Link: https://kisfitglobal.com/go/yt-a?utm_source=youtube", future_iso, True, True
+        "KFG", valid_srt, "Link: https://kisfitglobal.com/go/yt-a?utm_source=youtube", future_iso, True, False, True
     )
     assert not ok_b2 and any("gate_b_" in e for e in errs_b2)
     ok_b3, errs_b3 = phg.check_youtube_release_3gates(
-        "TOM", valid_srt, "Wrong host: https://kisfitglobal.com/go/yt-a", future_iso, True, True
+        "TOM", valid_srt, "Wrong host: https://kisfitglobal.com/go/yt-a", future_iso, True, False, True
     )
     assert not ok_b3 and any("gate_b_" in e for e in errs_b3)
 
     # Gate (c) Future status.publishAt mandatory for Shorts (sleep 0s)
-    ok_c1, errs_c1 = phg.check_youtube_release_3gates("KFG", valid_srt, valid_comment, "", True, True)
+    ok_c1, errs_c1 = phg.check_youtube_release_3gates("KFG", valid_srt, valid_comment, "", True, False, True)
     assert not ok_c1 and any("gate_c_" in e for e in errs_c1)
-    ok_c2, errs_c2 = phg.check_youtube_release_3gates("KFG", valid_srt, valid_comment, "2020-01-01T00:00:00Z", True, True)
+    ok_c2, errs_c2 = phg.check_youtube_release_3gates("KFG", valid_srt, valid_comment, "2020-01-01T00:00:00Z", True, False, True)
     assert not ok_c2 and any("gate_c_" in e for e in errs_c2)
 
     # Longforms allow immediate publish when require_publish_at=False, while STILL enforcing SRT + comment
-    ok_lf, errs_lf = phg.check_youtube_release_3gates("KFG", valid_srt, valid_comment, "", require_publish_at=False, upload_srt=True)
+    ok_lf, errs_lf = phg.check_youtube_release_3gates("KFG", valid_srt, valid_comment, "", require_publish_at=False, upload_srt=True, has_burnin_subtitles=False)
     assert ok_lf and not errs_lf
 
-    # Source-level invariant check: cloud_promo_runner forces unconditional SRT upload & invokes 3-gate
+    # Source-level invariant check (2026-12-08 Repair #2): Burn-in Shorts NEVER upload duplicate external CC (`do_srt = False`)!
     cpr_src = (CLOUD_DIR / "cloud_promo_runner.py").read_text(encoding="utf-8")
-    assert "do_srt = True" in cpr_src
+    assert "do_srt = False" in cpr_src
+    assert "has_burnin_subtitles=True" in cpr_src
     assert "check_youtube_release_3gates(" in cpr_src
     flp_src = (CLOUD_DIR / "flagship_longform_producer.py").read_text(encoding="utf-8")
     assert "check_youtube_release_3gates(" in flp_src
