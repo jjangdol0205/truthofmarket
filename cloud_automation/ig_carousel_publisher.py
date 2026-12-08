@@ -68,6 +68,71 @@ from voice_of_8_loader import (
     validate_voice_of_8_sanctuary,
 )
 from promo_champion_challenger import allocate_70_30_slot
+from caption_check import (
+    OWN_IG_HANDLES,
+    build_canonical_5line_ig_caption,
+    check_ig_caption_5rules,
+    load_cross_platform_font,
+    verify_ig_post_readback_graph_api,
+    wrap_text_atomic_tokens,
+)
+from reels_frame_spec import render_clean_cover_option2_png
+
+# Module 4 Schedule Discipline: 2~3x/week (Mon/Wed/Fri) staggered carousel cadence
+CAROUSEL_ALLOWED_WEEKDAYS_KST: Tuple[int, ...] = (0, 2, 4)
+
+# Division-specific Module 4 Cover Gold Stat Badges + 5-Item Checklists (Unit & Agency Isolated)
+DIV_CAROUSEL_GOLD_STAT: Dict[str, str] = {
+    "TOM": "56 vs 17 Mo",
+    "KFG": "3.1 Inches Apart",
+    "GBA": "56ヶ月 vs 19ヶ月",
+    "HERO": "백운호 무료 완곡",
+    "KFK": "1분 무료 예상키",
+}
+DIV_CAROUSEL_CLEAN_COVER_1LINE: Dict[str, str] = {
+    "TOM": "Idle Cash at 0.01% vs SGOV 3.32%",
+    "KFG": "Two 10-Year-Olds: 3.1 Inches Apart",
+    "GBA": "新NISA 暴落時の回復差 56ヶ月対19ヶ月",
+    "HERO": "오늘 밤 백운호 무료 위로곡",
+    "KFK": "초등 3학년 책상 밑 발받침 확인",
+}
+DIV_CAROUSEL_EXTRA_CHECKLIST: Dict[str, List[str]] = {
+    "TOM": [
+        "Verify your current brokerage sweep yield vs SGOV (3.32% as of Dec 2026).",
+        "Keep 24 months of essential retirement withdrawals in short-term Treasuries.",
+        "Review your 2000-2025 SMH x XLV + SGOV historical drawdown table once a quarter.",
+        "Use limit orders instead of 9:30 AM opening market orders during volatile weeks.",
+        "Download the free 2-page crisis summary PDF via @truthofmarket profile link.",
+    ],
+    "KFG": [
+        "Measure barefoot height within 30 minutes of waking (avoids 0.5 in evening drift).",
+        "Track 6-to-12 month growth velocity (2.0-2.6 in/yr pre-puberty) in ft/in.",
+        "Compare against official US CDC 2000 curves and family mid-parental range.",
+        "Keep school-night lights-out consistent before 9:30 PM for deep sleep pulses.",
+        "Save the free 2-page US CDC checkup question sheet via @kisfitglobal profile link.",
+    ],
+    "GBA": [
+        "生活費24ヶ月分の円キャッシュ・個人向け国債を先に確保する。",
+        "新NISAの生涯1,800万円枠（成長1,200万・つみたて600万）の役割を分ける。",
+        "過去25年の暴落回復差（56ヶ月 vs 19ヶ月）を家族で1枚の表にまとめる。",
+        "寄り付き直後の成行注文を避け、落ち着いた指値ルールを決めておく。",
+        "プロフィールのリンクから30秒無料統計チェックと2p見本PDFを確認する。",
+    ],
+    "HERO": [
+        "아침에 따뜻한 차 한 잔과 함께 어깨 스트레칭 1분으로 하루를 열어보세요.",
+        "목도리·장갑 챙기시고 찬 바람 불 때는 실내 가벼운 걷기를 권장합니다.",
+        "백운호 무료 완곡 〈어머니의 봄날〉 2분 45초로 마음을 쉬어가세요.",
+        "금요일 저녁 6시 15분 백운호 사연 라디오에서 이웃 이야기를 나눠보세요.",
+        "@paradise_hero1 상단 파란 글씨에서 큰글씨 아침 꽃카드를 무료로 받아보세요.",
+    ],
+    "KFK": [
+        "아침 기상 후 30분 이내 맨발로 벽에 뒤꿈치를 붙이고 cm 단위로 기록하기.",
+        "책상 앉았을 때 아이 발이 뜨지 않도록 발받침 높이를 오늘 밤 맞추기.",
+        "초등 평일 취침 전 45분간 스마트폰·태블릿 화면 끄고 조명 낮추기.",
+        "6개월 간격 연간 성장속도(cm/yr)와 질병관리청 2017 백분위 추이 확인하기.",
+        "@kids_fit1 프로필 링크에서 광고 없이 1분 무료 예상키와 2p 체크리스트 PDF 받기.",
+    ],
+}
 try:
     from brand_signature import append_brand_signature  # noqa: E402
 except Exception:
@@ -198,7 +263,41 @@ def _wrap_text(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFon
 
 
 def _draw_slide_frame(div: str, lang: str, slide_num: int, eyebrow: str, title: str, body_blocks: List[str], footer_tag: str, out_path: Path, is_cover: bool = False) -> Path:
-    W, H = 1080, 1350
+    W, H = 1080, 1350  # Module 4 strict 4:5 canvas; margins L/R 72, T 84, B 96 (active width = 936px)
+    # Directive #68 Option 2 Clean Cover: compact 1-line white headline (<=22 CJK chars / <=40 EN chars) so ZERO overflow/clip!
+    if is_cover and slide_num == 1:
+        bg_photo: Optional[Path] = None
+        photo_dir = ROOT / "cloud_automation" / "assets" / "real_photos" / div.lower()
+        if photo_dir.exists():
+            cands = sorted(list(photo_dir.glob("*.jpg")) + list(photo_dir.glob("*.png")))
+            if cands:
+                bg_photo = cands[0]
+        raw_hl = re.sub(r"\s+", " ", str(title or "")).strip()
+        max_c = 20 if lang in ("ko", "ja") else 38
+        if len(raw_hl) > max_c:
+            short_hl = DIV_CAROUSEL_CLEAN_COVER_1LINE.get(div, raw_hl[:max_c].strip())
+        else:
+            short_hl = raw_hl
+        render_clean_cover_option2_png(
+            div=div,
+            headline_1line=short_hl,
+            out_path=out_path,
+            bg_photo_path=bg_photo,
+            stat_badge=DIV_CAROUSEL_GOLD_STAT.get(div, ""),
+            canvas_size=(W, H),
+        )
+        # Stamp crisp top-right 'SAVE / 저장용 / 保存用' + '1 / 5' editorial badge (0% full-frame scrim!)
+        img_c = Image.open(out_path).convert("RGB")
+        dc = ImageDraw.Draw(img_c)
+        f_badge = load_cross_platform_font(lang, 26, bold=True)
+        save_tag = "저장용 · 1/5" if lang == "ko" else ("保存用 · 1/5" if lang == "ja" else "SAVE · 1/5")
+        bw = int(dc.textlength(save_tag, font=f_badge)) + 36
+        dc.rounded_rectangle([W - 72 - bw, 84, W - 72, 134], radius=6, fill=(201, 162, 39))
+        dc.text((W - 72 - bw + 18, 94), save_tag, font=f_badge, fill=(20, 35, 28))
+        dc.text((72, H - 96), footer_tag, font=f_badge, fill=(255, 255, 255))
+        img_c.save(out_path, format="PNG", optimize=True)
+        return out_path
+
     pal = PALETTES[div]
     bg_col = pal["bg"] if is_cover else pal["card"]
     fg_col = (255, 255, 255) if (is_cover and sum(pal["bg"]) < 380) else pal["ink"]
@@ -208,47 +307,62 @@ def _draw_slide_frame(div: str, lang: str, slide_num: int, eyebrow: str, title: 
     img = Image.new("RGB", (W, H), bg_col)
     draw = ImageDraw.Draw(img)
 
-    # Top accent bar & crisp editorial print border (Directive #59: zero rounded SaaS cards)
-    draw.rectangle([0, 0, W, 14], fill=acc_col)
-    draw.rounded_rectangle([48, 48, W - 48, H - 48], radius=4, outline=acc_col, width=2)
+    # Module 4 exact margins: L/R 72, T 84, B 96 (active width = 936px)
+    M_LR, M_TOP, M_BOT = 72, 84, 96
+    INNER_W = W - 2 * M_LR  # 936px
 
-    f_eye = _load_font(lang, 28, bold=True)
-    f_title = _load_font(lang, 62 if is_cover else 48, bold=True)
-    f_body = _load_font(lang, 38 if div == "HERO" else 34, bold=False)
-    f_foot = _load_font(lang, 26, bold=True)
+    draw.rectangle([0, 0, W, 14], fill=acc_col)
+    draw.rounded_rectangle([40, 44, W - 40, H - 44], radius=4, outline=acc_col, width=2)
+
+    f_eye = load_cross_platform_font(lang, 28, bold=True)
+    title_start_sz = 64 if div == "HERO" else (54 if is_cover else 46)
+    f_title = load_cross_platform_font(lang, title_start_sz, bold=True, serif=(lang == "en"))
+    body_start_sz = 42 if div == "HERO" else 32
+    f_body = load_cross_platform_font(lang, body_start_sz, bold=False)
+    f_foot = load_cross_platform_font(lang, 26, bold=True)
 
     # Eyebrow + Crisp Page Counter Tag
-    draw.text((92, 92), eyebrow, font=f_eye, fill=acc_col)
+    draw.text((M_LR, M_TOP), eyebrow, font=f_eye, fill=acc_col)
     pill_txt = f"{slide_num} / 5"
-    draw.rounded_rectangle([W - 210, 82, W - 88, 134], radius=4, fill=acc_col)
+    draw.rounded_rectangle([W - M_LR - 122, M_TOP - 8, W - M_LR, M_TOP + 44], radius=4, fill=acc_col)
     pill_fg = (17, 24, 39) if sum(acc_col) > 420 else (255, 255, 255)
-    draw.text((W - 180, 92), pill_txt, font=f_eye, fill=pill_fg)
+    draw.text((W - M_LR - 94, M_TOP), pill_txt, font=f_eye, fill=pill_fg)
 
-    # Title
-    y = 195 if is_cover else 175
-    for ln in _wrap_text(draw, title, f_title, W - 184)[:5]:
-        draw.text((92, y), ln, font=f_title, fill=fg_col)
-        y += (78 if is_cover else 64)
+    # Title with Module 0 atomic-token wrap (Fail-Closed, zero clipping!)
+    y = M_TOP + 92
+    t_lines, f_title = wrap_text_atomic_tokens(
+        draw, title, f_title, max_w=INNER_W, max_lines=4, lang=lang,
+        min_font_size=28, start_font_size=title_start_sz, bold=True, serif=(lang == "en"),
+    )
+    t_step = int(getattr(f_title, "size", 46) * 1.32)
+    for ln in t_lines:
+        draw.text((M_LR, y), ln, font=f_title, fill=fg_col)
+        y += t_step
 
     # Divider line
-    y += 18
-    draw.rectangle([92, y, 240, y + 6], fill=acc_col)
-    y += 38
+    y += 16
+    draw.rectangle([M_LR, y, M_LR + 150, y + 6], fill=acc_col)
+    y += 34
 
-    # Body blocks
+    # Body blocks with atomic-token wrap
+    b_step = int(body_start_sz * 1.42)
     for blk in body_blocks:
-        if y > H - 185:
+        if y > H - M_BOT - 86:
             break
-        for ln in _wrap_text(draw, blk, f_body, W - 184):
-            if y > H - 175:
+        b_lines, f_b_use = wrap_text_atomic_tokens(
+            draw, blk, f_body, max_w=INNER_W, max_lines=4, lang=lang,
+            min_font_size=22, start_font_size=body_start_sz, bold=False,
+        )
+        for ln in b_lines:
+            if y > H - M_BOT - 70:
                 break
-            draw.text((92, y), ln, font=f_body, fill=sub_col if is_cover else fg_col)
-            y += (56 if div == "HERO" else 48)
-        y += 22
+            draw.text((M_LR, y), ln, font=f_b_use, fill=sub_col if is_cover else fg_col)
+            y += b_step
+        y += 16
 
-    # Footer brand strip
-    draw.line([(92, H - 128), (W - 92, H - 128)], fill=acc_col, width=2)
-    draw.text((92, H - 106), footer_tag, font=f_foot, fill=acc_col)
+    # Footer brand strip (strictly inside bottom margin 96)
+    draw.line([(M_LR, H - M_BOT - 24), (W - M_LR, H - M_BOT - 24)], fill=acc_col, width=2)
+    draw.text((M_LR, H - M_BOT - 4), footer_tag, font=f_foot, fill=acc_col)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     img.save(out_path, format="PNG", optimize=True)
@@ -292,6 +406,9 @@ def render_5slide_carousel(div: str, matrix_db: Dict[str, Any], date_str: str, w
         cand_ok, _ = validate_voice_of_8_sanctuary(div_u, cand_hook)
         if cand_ok:
             hook = cand_hook
+    # Scrub ALL em-dashes across combined carousel text before Auto-Gate (Directive #35: max 2 em-dashes combined)
+    hook = hook.replace("—", " - ")
+    combined_txt = combined_txt.replace("—", " - ")
     ok, errs = check_written_auto_gate(div_u, hook, combined_txt, combined_txt, is_seo_article=False)
     if not ok:
         raise RuntimeError(f"Auto-Gate blocked Carousel {div_u}: {errs}")
@@ -308,13 +425,13 @@ def render_5slide_carousel(div: str, matrix_db: Dict[str, Any], date_str: str, w
         (3, False, "VERIFIED DATA CHECK" if lang == "en" else ("過去データの比較" if lang == "ja" else "공식 실데이터 비교"),
          deep["table_caption"],
          [f"• {r[0]}: {r[1]} ({r[2]})" if lang == "en" else f"• {r[0]} → {r[1]} ({r[2]})" for r in deep["table_rows"]]),
-        (4, False, "CALM 3-STEP PLAN" if lang == "en" else ("今日からの3ステップ" if lang == "ja" else "오늘 바로 실천하는 3단계"),
+        (4, False, "5-STEP CHECKLIST" if lang == "en" else ("実践チェックリスト5項目" if lang == "ja" else "실천 체크리스트 5가지"),
          deep["checklist_title"],
-         [f"{i+1}. {it}" for i, it in enumerate(deep["checklist_items"])]),
+         [f"{i+1}. {it}" for i, it in enumerate((DIV_CAROUSEL_EXTRA_CHECKLIST.get(div_u) or deep["checklist_items"])[:5])]),
         (5, True, "NEXT FREE STEP" if lang == "en" else ("無料チェックへ" if lang == "ja" else "부담 없는 무료 시작"),
          DIV_SLIDE5_BIO_CTA.get(div_u) or wcfg.get("radio_label") or wcfg.get("diag_label", ""),
          [wcfg["card_label"] if div_u == "HERO" else wcfg["sample_label"],
-          DIV_SLIDE5_SUBLINE_FMT.get(div_u, "{host}/go/ig").format(host=wcfg["host"])]),
+          f"{OWN_IG_HANDLES[div_u]}  ·  {wcfg['host']}/go/ig"]),
     ]
 
     png_paths: List[str] = []
@@ -327,19 +444,19 @@ def render_5slide_carousel(div: str, matrix_db: Dict[str, Any], date_str: str, w
         )
         png_paths.append(str(p))
 
-    bip_note = CAROUSEL_BIP_NOTE.get(div_u, "")
     q_line = pick_rotating_comment_question(div_u, week_seed + dt.datetime.now(KST).timetuple().tm_yday)
-    go_ig_short = build_clean_go_link(div_u, "ig").replace("https://", "")
-    # 30% Build-in-Public mix (triggered cleanly on week_seed % 3 == 0 or HERO)
     include_bip = (div_u == "HERO") or (week_seed % 3 == 0)
-    parts = [hook, arm_a["slide_script_body"]]
-    if include_bip and bip_note:
-        parts.append(bip_note)
-    parts.append(DIV_CAPTION_SAVE_BIO_FMT.get(div_u, "→ {go_ig}").format(go_ig=go_ig_short))
-    if q_line:
-        parts.append(q_line)
-    caption = "\n\n".join(parts)
-    caption = append_brand_signature(div_u, caption, channel="ig_carousel", max_total_len=2150)
+    save_prefix = "Save this post" if lang == "en" else ("保存して見返してください。" if lang == "ja" else "저장해 두시고 오늘 저녁 확인해 보세요.")
+    save_l3 = f"{save_prefix} {q_line}".strip() if q_line else save_prefix
+    caption = build_canonical_5line_ig_caption(
+        div=div_u,
+        hook_l1=hook,
+        body_l2=str(arm_a["slide_script_body"]),
+        save_l3=save_l3,
+    )
+    cap_5r = check_ig_caption_5rules(div_u, caption)
+    if not cap_5r["ok"]:
+        raise RuntimeError(f"Module 0 caption_check blocked IG Carousel {div_u}: {cap_5r['errors']}")
     cap_ok, cap_errs = check_promo_hard_gate(div_u, caption, surface="ig_caption")
     if not cap_ok:
         raise RuntimeError(f"Hard Gate blocked IG Carousel caption {div_u}: {cap_errs}")
@@ -596,7 +713,14 @@ def publish_ig_carousel(
         hist.setdefault("ig_last_publish_ts", {})[div.upper()] = t_pub
         hist.setdefault("ig_carousel_last_publish_ts", {})[div.upper()] = t_pub
         _save_promo_history(hist, history_path)
-        return {"ok": True, "status": "published_carousel_live", "media_id": mid, "children": len(child_ids)}
+        readback = verify_ig_post_readback_graph_api(div.upper(), str(mid or ""), ig_tok, expected_slide_count=len(child_ids))
+        return {
+            "ok": True,
+            "status": "published_carousel_live",
+            "media_id": mid,
+            "children": len(child_ids),
+            "graph_readback": readback,
+        }
     except urllib.error.HTTPError as e:
         body = e.read().decode("utf-8", errors="replace")[:260]
         _record_oauth_cooldown(e.code, body)
@@ -631,12 +755,17 @@ def select_carousel_rotation_order(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Channel 3: Instagram 5-Slide Slippery-Slide Text Carousel Publisher")
+    parser = argparse.ArgumentParser(description="Channel 3: Instagram 5-Slide Slippery-Slide Text Carousel Publisher (MWF 3x/wk)")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--force", action="store_true", help="Override MWF 3x/week cadence guard")
     parser.add_argument("--date", type=str, default="")
     args = parser.parse_args()
 
     today = args.date or dt.datetime.now(KST).strftime("%Y-%m-%d")
+    today_wd = dt.date.fromisoformat(today[:10]).weekday()
+    if (not args.dry_run) and (not args.force) and (today_wd not in CAROUSEL_ALLOWED_WEEKDAYS_KST):
+        print(json.dumps({"ok": True, "date": today, "skipped": f"mwf_3x_weekly_cadence_guard(weekday={today_wd})"}, ensure_ascii=False, indent=2))
+        return 0
     week_seed = dt.datetime.now(KST).isocalendar().week
     matrix_db = json.loads(MATRIX_PATH.read_text(encoding="utf-8"))
 

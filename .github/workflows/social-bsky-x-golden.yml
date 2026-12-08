@@ -22,6 +22,9 @@ on:
     - cron: "17 3 * * *"
     # GBA (Japan JST): Evening 20:37 JST (20:37 KST / 11:37 UTC) -> Bsky Reply
     - cron: "37 11 * * *"
+    # Module 1 External Whitelist Reply (72h cooldown, blacklist Hard Skip, zero raw URLs): TOM 10:23 EST (15:23 UTC) & KFG 11:23 EST (16:23 UTC)
+    - cron: "23 15 * * *"
+    - cron: "23 16 * * *"
   workflow_dispatch:
     inputs:
       div:
@@ -33,7 +36,7 @@ on:
         required: false
         default: "bsky"
       bsky_track:
-        description: "Bluesky track (card | card_midday | reply | reply_midday | both | all | ops_all | timeline_polish)"
+        description: "Bluesky track (card | card_midday | reply | reply_midday | both | all | whitelist_reply | ops_all | timeline_polish)"
         required: false
         default: "card"
       dry_run:
@@ -118,6 +121,8 @@ jobs:
             "37 22 * * *") DIVS="GBA"; PLAT="bsky"; TRACK="card"        ;;
             "17 3 * * *")  DIVS="GBA"; PLAT="bsky"; TRACK="card_midday" ;;
             "37 11 * * *") DIVS="GBA"; PLAT="bsky"; TRACK="reply"       ;;
+            "23 15 * * *") DIVS="TOM"; PLAT="bsky"; TRACK="whitelist_reply" ;;
+            "23 16 * * *") DIVS="KFG"; PLAT="bsky"; TRACK="whitelist_reply" ;;
           esac
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             IN_DIV="${{ github.event.inputs.div }}"

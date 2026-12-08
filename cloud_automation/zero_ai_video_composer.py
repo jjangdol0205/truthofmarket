@@ -66,6 +66,13 @@ from promo_hard_gate import (  # noqa: E402
     scrub_ai_slop,
     split_to_short_subtitle_lines,
 )
+from reels_frame_spec import (  # noqa: E402
+    FIRST_NUMERIC_HOOK_MAX_SEC,
+    SAFE_X0 as REELS_SAFE_X0,
+    SAFE_X1 as REELS_SAFE_X1,
+    SAFE_Y0 as REELS_SAFE_Y0,
+    SAFE_Y1 as REELS_SAFE_Y1,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS_DIR = Path(__file__).resolve().parent / "assets"
@@ -290,9 +297,9 @@ def synthesize_chunked_speech_with_pauses(
     inputs: List[str] = []
     fparts: List[str] = []
     concat_refs: List[str] = []
-    cursor = 0.25  # 250ms gentle opening breath
+    cursor = 0.10  # Module 2: <= 0.13s (4 frames @ 30fps) first numeric hook entry!
 
-    fparts.append("anullsrc=r=44100:cl=stereo:d=0.25[pre0]")
+    fparts.append("anullsrc=r=44100:cl=stereo:d=0.10[pre0]")
     concat_refs.append("[pre0]")
 
     for idx, (mp3_p, sent_txt, cues) in enumerate(segs):
@@ -699,7 +706,7 @@ def draw_safezone_ending_cta_box(
         )
     cta_clean = raw_cta.replace("➔", "→")
 
-    box_x0, box_x1 = 68, width - 68
+    box_x0, box_x1 = max(68, REELS_SAFE_X0), min(width - 68, REELS_SAFE_X1)  # Strictly inside 900x1250 safe box (60..960)!
     inner_w = (box_x1 - box_x0) - 56
     font_sz = 34 if lang in ("ko", "ja") else 31
     font = _pick_font(lang, font_sz)
@@ -762,7 +769,7 @@ def draw_kfk_ig_endcard_cta_box(
     if height <= width:
         return
     assert_ig_overlay_text_clean(cta_text, context="kfk_ig_endcard_cta")
-    box_x0, box_x1 = 68, width - 68
+    box_x0, box_x1 = max(68, REELS_SAFE_X0), min(width - 68, REELS_SAFE_X1)  # Strictly inside 900x1250 safe box (60..960)!
     inner_w = (box_x1 - box_x0) - 56
     font_sz = 36
     font = _pick_font("ko", font_sz)

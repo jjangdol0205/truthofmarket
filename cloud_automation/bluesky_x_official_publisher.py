@@ -220,6 +220,127 @@ class BlueskyTruncationBlockedError(BlueskyPolicyBlockedError):
     """Fail-Closed Guard: Blocks mid-sentence ellipsis truncation ('…'/'...') or >300 grapheme Bluesky posts."""
 
 
+class BlueskyStaleDataBlockedError(BlueskyPolicyBlockedError):
+    """Fail-Closed Guard: Blocks quoting SMH/XLV/SGOV market figures stale by >2 trading days."""
+
+
+SMH_FG_LIVE_JSON_URLS: Dict[str, str] = {
+    "TOM": "https://truthofmarket.com/data/smh_fg_latest.json",
+    "GBA": "https://getbreakai.com/data/smh_fg_latest.json",
+}
+
+BSKY_IMAGE_REPLY_POINTER_BY_DIV: Dict[str, str] = {
+    "TOM": "↓ Free 60s stress-test link in reply",
+    "KFG": "↓ Free 30s US CDC check link in reply",
+    "GBA": "↓ 無料30秒・新NISA統計リンクは返信欄へ",
+}
+
+# Decimal-safe regexes (2026-12-08 Chairman External Audit Fix):
+# 1) Repair/prevent spaces after decimal points (`3. 5` -> `3.5`, `2. 0` -> `2.0`); only space non-decimal periods `(?<!\d)\.(?!\d)`.
+# 2) Split sentences ONLY on `(?<!\d)\.(?:\s+|$)` (plus `[?!。？！]`), NEVER cutting `0.01%`, `3.5`, or `2.0 to 2.6`!
+_DECIMAL_BROKEN_SPACE_RE = re.compile(r"(?<=\d)\.\s+(?=\d)")
+_NON_DECIMAL_PERIOD_NO_SPACE_RE = re.compile(r"(?<!\d)\.(?!\d)(?=[A-Za-z])")
+_SENTENCE_END_DECIMAL_SAFE_RE = re.compile(r"(?:(?<!\d)|(?<=\d{4}))\.(?:\s+|$)|[?!。？！](?:\s+|$)")
+
+
+def normalize_decimal_safe_text(text: str) -> str:
+    """Preserves numeric decimals (`3.5 inch`, `2.0 to 2.6`, `0.01%`) while fixing broken decimal spaces."""
+    s = re.sub(r"\s+", " ", str(text or "")).strip()
+    s = _DECIMAL_BROKEN_SPACE_RE.sub(".", s)
+    s = _NON_DECIMAL_PERIOD_NO_SPACE_RE.sub(". ", s)
+    return s
+
+
+def split_complete_sentences_decimal_safe(text: str) -> List[str]:
+    r"""Splits text into complete sentences using `(?<!\d)\.(?:\s+|$)` (plus 4-digit year ends like `2026. `) so `0.01%` / `3.5` / `0.` NEVER split mid-number."""
+    s = normalize_decimal_safe_text(text)
+    if not s:
+        return []
+    out: List[str] = []
+    start = 0
+    for m in _SENTENCE_END_DECIMAL_SAFE_RE.finditer(s):
+        seg = s[start : m.end()].strip()
+        if seg:
+            out.append(seg)
+        start = m.end()
+    tail = s[start:].strip()
+    if tail:
+        out.append(tail)
+    return out
+
+
+def count_trading_days_between(as_of_date: str, today_date: str) -> int:
+    """Counts Mon-Fri US trading days elapsed between `as_of_date` and `today_date`."""
+    d0 = dt.date.fromisoformat(str(as_of_date)[:10])
+    d1 = dt.date.fromisoformat(str(today_date)[:10])
+    if d1 <= d0:
+        return 0
+    days = 0
+    cur = d0 + dt.timedelta(days=1)
+    while cur <= d1:
+        if cur.weekday() < 5:
+            days += 1
+        cur += dt.timedelta(days=1)
+    return days
+
+
+def fetch_live_smh_fg_latest(
+    div: str,
+    today_date: str = "",
+    max_trading_days: int = 2,
+    strict: bool = False,
+) -> Optional[Dict[str, Any]]:
+    """
+    Fetches live `/data/smh_fg_latest.json` from `truthofmarket.com` (TOM) or
+    `getbreakai.com` (GBA) and verifies data freshness (<= 2 trading days lag).
+    """
+    div_u = str(div or "").upper().strip()
+    url = SMH_FG_LIVE_JSON_URLS.get(div_u)
+    if not url:
+        return None
+    today_s = today_date or dt.datetime.now(KST).strftime("%Y-%m-%d")
+    data: Optional[Dict[str, Any]] = None
+    try:
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": "DreamCompany-BskyFreshness/1.0", "Cache-Control": "no-cache"},
+        )
+        with urllib.request.urlopen(req, timeout=12) as r:
+            if r.status == 200:
+                data = json.loads(r.read().decode("utf-8", errors="replace"))
+    except Exception:
+        data = None
+    if not isinstance(data, dict):
+        local_p = ROOT / ("1사업부" if div_u == "TOM" else "3사업부") / "data" / "smh_fg_latest.json"
+        if local_p.exists():
+            try:
+                data = json.loads(local_p.read_text(encoding="utf-8"))
+            except Exception:
+                data = None
+    if not isinstance(data, dict):
+        if strict:
+            raise BlueskyStaleDataBlockedError(f"[BSKY_SMH_FG_UNAVAILABLE] Failed to load {url}")
+        return None
+    as_of = str(data.get("date") or data.get("as_of_date") or "").strip()
+    lag = count_trading_days_between(as_of, today_s) if as_of else 99
+    if lag > max_trading_days:
+        if strict:
+            raise BlueskyStaleDataBlockedError(
+                f"[BSKY_SMH_FG_STALE] {div_u} smh_fg_latest.json date={as_of} is {lag} trading days behind {today_s} (> {max_trading_days})"
+            )
+        return None
+    prices = data.get("prices") if isinstance(data.get("prices"), dict) else {}
+    return {
+        "source_url": url,
+        "as_of_date": as_of,
+        "trading_day_lag": lag,
+        "score": float(data.get("fg_score") if data.get("fg_score") is not None else data.get("score", 0.0)),
+        "smh_price": float(prices.get("SMH") or data.get("smh_price") or 0.0),
+        "xlv_price": float(prices.get("XLV") or data.get("xlv_price") or 0.0),
+        "sgov_price": float(prices.get("SGOV") or data.get("sgov_price") or 0.0),
+    }
+
+
 class BlueskyDuplicateBlockedError(BlueskyPolicyBlockedError):
     """Fail-Closed Guard: Blocks duplicate Bluesky headline/core sentence within the 14-day cooldown window."""
 
@@ -292,10 +413,8 @@ def _extract_first_core_sentence(text: str) -> str:
     blocks = [b.strip() for b in str(text or "").split("\n\n") if b.strip()]
     if not blocks:
         return ""
-    # Prefer first headline or second block (body sentence) cleanly
-    first = blocks[0]
-    m = re.split(r"(?<=[.?!。？！])\s+", first)
-    return (m[0] if m else first).strip()
+    sents = split_complete_sentences_decimal_safe(blocks[0])
+    return sents[0] if sents else blocks[0].strip()
 
 
 def is_bsky_duplicate_within_14d(
@@ -1052,14 +1171,14 @@ def build_social_post_spec(
             raw_q = q_cut.rstrip(" ,.;:-?？") + ("？" if lang == "ja" else "?")
 
         def _complete_sentence_fit(txt: str, lim: int) -> str:
-            """Fits complete sentence(s) strictly <= lim chars with ZERO mid-sentence '…'/'...' truncation!"""
-            s = re.sub(r"\s+", " ", str(txt or "")).replace("…", "").replace("...", "").strip()
+            """Fits complete sentence(s) strictly <= lim chars with ZERO decimal breaks (`0.01%`, `3.5`) & ZERO '…' truncation!"""
+            s = normalize_decimal_safe_text(str(txt or "").replace("…", "").replace("...", ""))
             if lim <= 0 or not s:
                 return ""
             if len(s) <= lim:
                 return s
-            # Extract complete sentences only
-            sents = [x.strip() for x in re.split(r"(?<=[.?!。？！])\s*", s) if x.strip()]
+            # Decimal-safe sentence split using `(?<!\d)\.(?:\s+|$)` so `0.01%` / `3.5` / `2.0 to 2.6` NEVER split!
+            sents = split_complete_sentences_decimal_safe(s)
             built = ""
             for sent in sents:
                 cand = f"{built} {sent}".strip() if (built and lang != "ja") else f"{built}{sent}".strip()
@@ -1074,20 +1193,24 @@ def build_social_post_spec(
                 return s.split(":", 1)[0].strip()
             return ""
 
-        # Target <= 292 chars (strictly <= 300 Bluesky cap) with ZERO inline URLs, ZERO '…' truncation + 1 trailing tag!
+        reply_ptr = "" if is_card_track else BSKY_IMAGE_REPLY_POINTER_BY_DIV.get(div_u, "")
+
+        # Target <= 296 chars (strictly <= 300 Bluesky cap) with ZERO inline URLs, ZERO '…' truncation + 1 trailing tag!
         def _compose_bsky(h_lim: int, l_lim: int, q_lim: int = 95) -> str:
-            h_p = _complete_sentence_fit(head, h_lim) or (head[:h_lim].rsplit(" ", 1)[0] if (lang != "ja" and " " in head[:h_lim]) else head[:h_lim]).rstrip(" ,.;:-:")
+            h_p = _complete_sentence_fit(head, h_lim) or (normalize_decimal_safe_text(head)[:h_lim].rsplit(" ", 1)[0] if (lang != "ja" and " " in head[:h_lim]) else normalize_decimal_safe_text(head)[:h_lim]).rstrip(" ,.;:-:")
             l_p = _complete_sentence_fit(lead, l_lim) if l_lim > 0 else ""
             q_p = raw_q if (raw_q and len(raw_q) <= q_lim) else ""
             if q_p and not q_p.endswith(("?", "？")):
                 q_p = f"{q_p}？" if lang == "ja" else f"{q_p}?"
             chunks = [c for c in (h_p, l_p, q_p) if c]
             body = "\n\n".join(chunks)
+            if reply_ptr:
+                return f"{body}\n\n{reply_ptr}\n{single_tag}".strip()
             return f"{body}\n\n{single_tag}".strip()
 
         text = _compose_bsky(95, 165, 95)
         for hl, ll, ql in ((95, 130, 95), (90, 110, 95), (90, 95, 95), (95, 0, 95), (85, 0, 80), (85, 0, 0)):
-            if len(text) <= 292 and "…" not in text and "..." not in text:
+            if len(text) <= 296 and "…" not in text and "..." not in text:
                 break
             text = _compose_bsky(hl, ll, ql)
 
@@ -1839,9 +1962,524 @@ def run_global_3div_social_batch(
     }
 
 
+# ==============================================================================
+# Module 1 (2026-12-08 Chairman Directive): Bluesky 1·2사업부 Whitelist Engagement
+# Engine + Mourning/Epidemic Hard Skip + 72h Author/Topic Cooldown + Zero-URL Reply
+# ==============================================================================
+BLUESKY_PUBLIC_API_BASE = "https://public.api.bsky.app"
+BLUESKY_AUTHOR_TOPIC_COOLDOWN_HOURS = 72
+
+BLUESKY_WHITELIST_ACCOUNTS: Dict[str, Dict[str, Tuple[str, ...]]] = {
+    "TOM": {
+        "tier1": (
+            "bencarlson007.bsky.social",
+            "fullcarry.net",
+            "tker.co",
+            "mikezaccardi.bsky.social",
+            "ukarlewitz.bsky.social",
+        ),
+        "tier2": (
+            "downtownjoshbrown.bsky.social",
+            "michaelsantoli.bsky.social",
+            "elerianm.bsky.social",
+            "claudia-sahm.bsky.social",
+            "thefinancenewsletter.com",
+            "bobeunlimited.bsky.social",
+            "librariancapital.bsky.social",
+        ),
+    },
+    "KFG": {
+        "tier1": (
+            "jessicacalarco.com",
+            "pedsaly.bsky.social",
+            "drmaypole.bsky.social",
+            "drdrmaya.bsky.social",
+        ),
+        "tier2": (
+            "ylepidemiologist.bsky.social",
+            "drscotthadland.bsky.social",
+        ),
+    },
+}
+
+# Permanently excluded accounts (vaccine/epidemic-dominant feeds — NEVER engage!)
+BLUESKY_PERMANENTLY_EXCLUDED_HANDLES: FrozenSet[str] = frozenset({
+    "peterhotezmdphd.bsky.social",
+    "peterhotezmdphd",
+    "tom.medsky",
+    "tom.medsky.bsky.social",
+})
+
+# 100% Hard Skip Blacklist (mourning, obituary, death, epidemic, vaccine, tragedy, politics)
+BLUESKY_MOURNING_EPIDEMIC_BLACKLIST: Tuple[str, ...] = (
+    "passed away",
+    "rip",
+    "r.i.p",
+    "death",
+    "died",
+    "fatal",
+    "tribute",
+    "legacy",
+    "funeral",
+    "mourning",
+    "measles",
+    "overdose",
+    "fentanyl",
+    "aids",
+    "vaccine",
+    "outbreak",
+    "hospitalized",
+    "shooting",
+    "tragedy",
+    "trump",
+    "biden",
+    "election",
+    "tariff",
+)
+
+BLUESKY_KFG_REQUIRED_TOPICS: Tuple[str, ...] = (
+    "growth",
+    "height",
+    "percentile",
+    "well-child",
+    "checkup",
+    "sleep",
+    "bedtime",
+    "picky",
+    "milk",
+    "nutrition",
+    "growth spurt",
+    "growth chart",
+)
+
+BLUESKY_TOM_REQUIRED_TOPICS: Tuple[str, ...] = (
+    "market",
+    "stock",
+    "stocks",
+    "s&p",
+    "etf",
+    "retire",
+    "retirement",
+    "401k",
+    "401(k)",
+    "ira",
+    "rmd",
+    "bond",
+    "bonds",
+    "treasury",
+    "treasuries",
+    "t-bill",
+    "yield",
+    "yields",
+    "cash",
+    "inflation",
+    "drawdown",
+    "crash",
+    "bear",
+    "portfolio",
+    "invest",
+    "investing",
+    "wealth",
+    "fed",
+    "rates",
+    "dividend",
+    "allocation",
+    "rebalance",
+    "semiconductor",
+    "nasdaq",
+    "tips",
+    "sgov",
+    "withdraw",
+    "withdrawal",
+    "volatility",
+    "behavior gap",
+)
+
+BLUESKY_TOM_CRYPTO_SKIP_TOPICS: Tuple[str, ...] = (
+    "bitcoin",
+    "crypto",
+    "ethereum",
+    "solana",
+    "memecoin",
+    "altcoin",
+)
+
+_BSKY_BLACKLIST_RES: Tuple[Tuple[str, re.Pattern[str]], ...] = tuple(
+    (kw, re.compile(rf"(?<![a-z0-9]){re.escape(kw)}(?![a-z0-9])", flags=re.IGNORECASE))
+    for kw in BLUESKY_MOURNING_EPIDEMIC_BLACKLIST
+)
+_BSKY_TOM_REQUIRED_RES: Tuple[re.Pattern[str], ...] = tuple(
+    re.compile(rf"(?<![a-z0-9]){re.escape(kw)}(?![a-z0-9])", flags=re.IGNORECASE)
+    for kw in BLUESKY_TOM_REQUIRED_TOPICS
+)
+_BSKY_KFG_REQUIRED_RES: Tuple[Tuple[str, re.Pattern[str]], ...] = tuple(
+    (kw, re.compile(rf"(?<![a-z0-9]){re.escape(kw)}(?![a-z0-9])", flags=re.IGNORECASE))
+    for kw in BLUESKY_KFG_REQUIRED_TOPICS
+)
+_BSKY_ENGAGEMENT_URL_RE = re.compile(r"(?:https?://|www\.|/go/[a-z0-9_-]+)", flags=re.IGNORECASE)
+_BSKY_PRICE_PREEXPOSURE_RE = re.compile(
+    r"(?:\$8\.99|\$19\.99|\$49\b|\$9\b|\$29\b|\$199\b|¥1,480|¥4,400|¥29,800|9,900원|19,900원|39,000원)",
+    flags=re.IGNORECASE,
+)
+
+
+def _norm_handle(handle: str) -> str:
+    return str(handle or "").strip().lstrip("@").lower()
+
+
+def get_bsky_whitelist_handles(div: str) -> Tuple[str, ...]:
+    div_u = str(div or "").upper().strip()
+    cfg = BLUESKY_WHITELIST_ACCOUNTS.get(div_u) or {}
+    return tuple(cfg.get("tier1", ())) + tuple(cfg.get("tier2", ()))
+
+
+def detect_bsky_blacklist_hits(text: str) -> List[str]:
+    raw = str(text or "")
+    return [kw for kw, pat in _BSKY_BLACKLIST_RES if pat.search(raw)]
+
+
+def _extract_topic_signature(div: str, text: str) -> str:
+    low = str(text or "").lower()
+    div_u = str(div or "").upper().strip()
+    if div_u == "KFG":
+        matched = [kw for kw in BLUESKY_KFG_REQUIRED_TOPICS if kw in low]
+        if matched:
+            return f"kfg:{matched[0]}"
+    elif div_u == "TOM":
+        for kw, tag in (
+            ("sgov", "sgov"), ("treasury", "treasury"), ("t-bill", "treasury"), ("cash", "cash"),
+            ("tips", "tips"), ("withdraw", "withdrawal"), ("rmd", "rmd"), ("drawdown", "drawdown"),
+            ("crash", "drawdown"), ("semiconductor", "semiconductor"), ("smh", "semiconductor"),
+            ("retire", "retirement"), ("401(k)", "retirement"), ("behavior", "behavior_gap"),
+        ):
+            if kw in low:
+                return f"tom:{tag}"
+    return f"{div_u.lower()}:{_norm_dedupe_key(text)[:36]}"
+
+
+def check_bsky_72h_cooldown(
+    ledger: Dict[str, Any],
+    div: str,
+    author_handle: str,
+    topic_key: str,
+    now_utc: Optional[dt.datetime] = None,
+    cooldown_hours: int = BLUESKY_AUTHOR_TOPIC_COOLDOWN_HOURS,
+) -> Tuple[bool, str]:
+    """
+    Module 1 Hard Guard: Blocks replying to the SAME author OR SAME normalized topic
+    within 72 hours (3 days) per division.
+    Returns (allowed: bool, reason: str).
+    """
+    now_t = now_utc or dt.datetime.now(dt.timezone.utc)
+    div_u = str(div or "").upper().strip()
+    auth_n = _norm_handle(author_handle)
+    top_n = str(topic_key or "").strip().lower()
+    entries = ledger.get("whitelist_replies") if isinstance(ledger, dict) else []
+    if not isinstance(entries, list):
+        return True, "ok"
+    for rec in entries:
+        if not isinstance(rec, dict):
+            continue
+        if str(rec.get("division") or "").upper() != div_u:
+            continue
+        if str(rec.get("status") or "") not in ("published_live", "simulated_pass"):
+            continue
+        ts_raw = str(rec.get("replied_at_utc") or "")
+        if not ts_raw:
+            continue
+        try:
+            rec_dt = dt.datetime.fromisoformat(ts_raw.replace("Z", "+00:00"))
+            if rec_dt.tzinfo is None:
+                rec_dt = rec_dt.replace(tzinfo=dt.timezone.utc)
+        except Exception:
+            continue
+        age_hours = (now_t - rec_dt).total_seconds() / 3600.0
+        if age_hours < 0 or age_hours >= float(cooldown_hours):
+            continue
+        if auth_n and _norm_handle(str(rec.get("author_handle") or "")) == auth_n:
+            return False, f"author_cooldown_72h_active(author={auth_n},elapsed={age_hours:.1f}h)"
+        if top_n and str(rec.get("topic_key") or "").strip().lower() == top_n:
+            return False, f"topic_cooldown_72h_active(topic={top_n},elapsed={age_hours:.1f}h)"
+    return True, "ok"
+
+
+def evaluate_bsky_engagement_candidate(
+    div: str,
+    author_handle: str,
+    post_text: str,
+    ledger: Optional[Dict[str, Any]] = None,
+    now_utc: Optional[dt.datetime] = None,
+    allow_public_parent_feed: bool = False,
+) -> Dict[str, Any]:
+    """
+    Deterministic Module 1 Gate for Bluesky 1·2사업부 Engagement Replies:
+      1. Only TOM (1사업부) and KFG (2사업부) supported; permanently blocks excluded handles.
+      2. Whitelist check (or KFG public parent feed when `allow_public_parent_feed=True` + growth spurt/chart match).
+      3. 100% Hard Skip on mourning / death / epidemic / vaccine / tragedy / politics blacklist.
+      4. Mandatory topic relevance (KFG growth/sleep/checkup keywords; TOM skips crypto hype).
+      5. 72-hour same-author & same-topic cooldown check.
+    """
+    div_u = str(div or "").upper().strip()
+    auth_n = _norm_handle(author_handle)
+    raw = str(post_text or "").strip()
+
+    if div_u not in ("TOM", "KFG"):
+        return {"eligible": False, "reason": f"unsupported_whitelist_div:{div_u}", "author": auth_n}
+
+    if auth_n in BLUESKY_PERMANENTLY_EXCLUDED_HANDLES or any(
+        auth_n.startswith(ex.split(".")[0]) and ex.split(".")[0] in ("peterhotezmdphd", "tom")
+        and auth_n in BLUESKY_PERMANENTLY_EXCLUDED_HANDLES
+        for ex in BLUESKY_PERMANENTLY_EXCLUDED_HANDLES
+    ):
+        return {"eligible": False, "reason": f"permanently_excluded_handle:{auth_n}", "author": auth_n}
+
+    bl_hits = detect_bsky_blacklist_hits(raw)
+    if bl_hits:
+        return {
+            "eligible": False,
+            "reason": f"hard_skip_blacklist:{','.join(bl_hits[:4])}",
+            "blacklist_hits": bl_hits,
+            "author": auth_n,
+        }
+
+    wl = set(get_bsky_whitelist_handles(div_u))
+    in_whitelist = auth_n in wl
+    low = raw.lower()
+    if not in_whitelist:
+        if div_u == "KFG" and allow_public_parent_feed and any(k in low for k in ("growth spurt", "growth chart")):
+            pass
+        else:
+            return {"eligible": False, "reason": f"not_in_whitelist:{auth_n}", "author": auth_n}
+
+    if div_u == "KFG":
+        matched_topics = [kw for kw, pat in _BSKY_KFG_REQUIRED_RES if pat.search(raw)]
+        if not matched_topics:
+            return {"eligible": False, "reason": "kfg_topic_mismatch_no_growth_keyword", "author": auth_n}
+    elif div_u == "TOM":
+        if any(kw in low for kw in BLUESKY_TOM_CRYPTO_SKIP_TOPICS):
+            return {"eligible": False, "reason": "tom_crypto_hype_hard_skip", "author": auth_n}
+        if not any(pat.search(raw) for pat in _BSKY_TOM_REQUIRED_RES):
+            return {"eligible": False, "reason": "tom_topic_mismatch_off_finance", "author": auth_n}
+
+    topic_key = _extract_topic_signature(div_u, raw)
+    if ledger is not None:
+        cd_ok, cd_reason = check_bsky_72h_cooldown(ledger, div_u, auth_n, topic_key, now_utc=now_utc)
+        if not cd_ok:
+            return {"eligible": False, "reason": cd_reason, "author": auth_n, "topic_key": topic_key}
+
+    return {
+        "eligible": True,
+        "reason": "ok",
+        "division": div_u,
+        "author": auth_n,
+        "in_whitelist": in_whitelist,
+        "topic_key": topic_key,
+    }
+
+
+def build_bsky_whitelist_reply_text(div: str, author_handle: str, parent_text: str) -> str:
+    """
+    Builds a 2-line pure-statistics Bluesky engagement reply with ZERO raw URLs
+    and ZERO paid price pre-exposure, surfacing only the verified custom-domain handle
+    (`@truthofmarket.com` / `@kisfitglobal.com`) to earn organic profile visits.
+    """
+    div_u = str(div or "").upper().strip()
+    low = str(parent_text or "").lower()
+    if div_u == "TOM":
+        if any(k in low for k in ("cash", "sweep", "sgov", "t-bill", "treasury", "tips", "yield")):
+            reply = (
+                "Across 2000-2025 US ETF data, holding 24 months of short Treasuries (SGOV 3.32% as of Dec 2026) "
+                "cut balanced drawdown recovery from 56 months to 17 months.\n"
+                "We track the live SMH/XLV/SGOV historical stress-test daily at @truthofmarket.com (educational data, not advice)."
+            )
+        elif any(k in low for k in ("semiconductor", "chip", "smh", "tech", "nasdaq", "drawdown", "crash")):
+            reply = (
+                "In 2000-2025 backtests, an unbuffered semiconductor tilt hit -50.9% max drawdown (89-month recovery), "
+                "vs -27.8% (17 months) when paired with healthcare and a 24-month Treasury cushion.\n"
+                "Full 25-year drawdown tables are open at @truthofmarket.com (educational statistics only)."
+            )
+        else:
+            reply = (
+                "The sequence-of-returns gap is stark: one -25% year at age 60 stretches an unbuffered recovery to 56 months, "
+                "versus 17 months with a 24-month Treasury buffer (2000-2025 ETF data).\n"
+                "Free historical stress-test benchmarks live on @truthofmarket.com (non-advisory)."
+            )
+    elif div_u == "KFG":
+        if any(k in low for k in ("sleep", "bedtime")):
+            reply = (
+                "Pre-puberty height velocity averages 2.0 to 2.6 in/yr, and earlier deep slow-wave sleep aligns with peak "
+                "overnight growth hormone pulses (US CDC 2000 reference curves).\n"
+                "Parents can check exact-age ft/in percentiles free with zero supplement ads at @kisfitglobal.com."
+            )
+        elif any(k in low for k in ("milk", "picky", "nutrition")):
+            reply = (
+                "Whole-food protein plus consistent 6-to-12 month growth velocity (2.0-2.6 in/yr pre-puberty) tracks far "
+                "more reliably than any commercial height supplement.\n"
+                "We keep an ad-free US CDC 2000 ft/in percentile chart for families at @kisfitglobal.com (educational only)."
+            )
+        else:
+            reply = (
+                "Two 10-year-olds both at 4 ft 6 in can project 3.1 inches apart once bone-age timing and annual velocity "
+                "(2.0-2.6 in/yr pre-puberty) are plotted on US CDC 2000 curves.\n"
+                "Free 30-second ft/in percentile reference (no email wall) is pinned at @kisfitglobal.com."
+            )
+    else:
+        raise ValueError(f"Unsupported whitelist reply division: {div_u}")
+
+    if _BSKY_ENGAGEMENT_URL_RE.search(reply):
+        raise BlueskyPolicyBlockedError(f"[BSKY_ENGAGEMENT_RAW_URL_BLOCKED] Raw URL detected in reply: {reply}")
+    if _BSKY_PRICE_PREEXPOSURE_RE.search(reply):
+        raise BlueskyPolicyBlockedError(f"[BSKY_PRICE_PREEXPOSURE_BLOCKED] Paid price detected in reply: {reply}")
+    assert_bsky_no_truncation(reply)
+    assert_bsky_current_law_facts(div_u, reply)
+    if HANGUL_RE.search(reply):
+        raise BlueskyPolicyBlockedError(f"[BSKY_ZERO_HANGUL_BLOCKED] Hangul detected in {div_u} reply")
+    return reply
+
+
+def fetch_public_bsky_author_posts(handle: str, limit: int = 5) -> List[Dict[str, Any]]:
+    """Read-only public AppView fetch (`public.api.bsky.app`, $0, zero auth required)."""
+    qs = urllib.parse.urlencode({"actor": _norm_handle(handle), "limit": max(1, min(20, int(limit)))})
+    url = f"{BLUESKY_PUBLIC_API_BASE}/xrpc/app.bsky.feed.getAuthorFeed?{qs}"
+    req = urllib.request.Request(url, headers={"User-Agent": "DreamCompany-BskyWhitelist/1.0", "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=12) as r:
+            data = json.loads(r.read().decode("utf-8", errors="replace"))
+        out: List[Dict[str, Any]] = []
+        for item in (data.get("feed") or []):
+            post = item.get("post") if isinstance(item, dict) else None
+            if not isinstance(post, dict):
+                continue
+            rec = post.get("record") if isinstance(post.get("record"), dict) else {}
+            if rec.get("reply"):
+                continue  # Skip replies; target top-level original posts only
+            text = str(rec.get("text") or "").strip()
+            if not text:
+                continue
+            out.append({
+                "uri": str(post.get("uri") or ""),
+                "cid": str(post.get("cid") or ""),
+                "author": _norm_handle((post.get("author") or {}).get("handle") or handle),
+                "text": text,
+                "created_at": str(rec.get("createdAt") or ""),
+            })
+        return out
+    except Exception:
+        return []
+
+
+def _publish_whitelist_reply_record(
+    div_u: str,
+    parent_uri: str,
+    parent_cid: str,
+    reply_text: str,
+) -> Dict[str, Any]:
+    """Posts a zero-URL statistical reply via official ATProto `createRecord` (fail-open if secrets absent)."""
+    handle = os.getenv(f"BLUESKY_HANDLE_{div_u}", "").strip() or BLUESKY_CUSTOM_DOMAIN_HANDLES.get(div_u, "")
+    app_pw = os.getenv(f"BLUESKY_APP_PASSWORD_{div_u}", "").strip()
+    if not app_pw:
+        return {"ok": True, "status": "awaiting_bluesky_app_password_secret"}
+    sess, auth_ident = _bsky_create_session_with_did_fallback(div_u, handle, app_pw)
+    jwt = str(sess.get("accessJwt") or "")
+    did = str(sess.get("did") or "")
+    if not (jwt and did):
+        return {"ok": False, "error": "empty_bsky_session"}
+    record = {
+        "$type": "app.bsky.feed.post",
+        "text": reply_text,
+        "langs": ["en"],
+        "createdAt": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+        "reply": {
+            "root": {"uri": parent_uri, "cid": parent_cid},
+            "parent": {"uri": parent_uri, "cid": parent_cid},
+        },
+    }
+    req = urllib.request.Request(
+        BLUESKY_CREATE_RECORD_URL,
+        data=json.dumps({"repo": did, "collection": "app.bsky.feed.post", "record": record}, ensure_ascii=False).encode("utf-8"),
+        headers={"Authorization": f"Bearer {jwt}", "Content-Type": "application/json", "User-Agent": "DreamCompany-BskyWhitelist/1.0"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=20) as r:
+        body = json.loads(r.read().decode("utf-8", errors="replace"))
+    return {"ok": True, "status": "published_live", "uri": str(body.get("uri") or ""), "auth_ident": auth_ident}
+
+
+def run_bsky_whitelist_engagement_batch(
+    divs: Tuple[str, ...] = ("TOM", "KFG"),
+    dry_run: bool = True,
+    max_per_div: int = 1,
+    ledger_path: Path = LEDGER_PATH,
+    live_feed_probe: bool = True,
+) -> Dict[str, Any]:
+    """
+    Screens 1·2사업부 whitelisted Bluesky feeds through the Module 1 safety filter
+    (blacklist Hard Skip + TOM/KFG topic match + 72h author/topic cooldown + zero-URL reply).
+    """
+    ledger = load_social_ledger(ledger_path)
+    now_utc = dt.datetime.now(dt.timezone.utc)
+    summary: Dict[str, Any] = {"ok": True, "dry_run": dry_run, "cooldown_hours": BLUESKY_AUTHOR_TOPIC_COOLDOWN_HOURS, "divisions": {}}
+    ledger_dirty = False
+
+    for div_raw in divs:
+        div_u = str(div_raw or "").upper().strip()
+        if div_u not in ("TOM", "KFG"):
+            summary["divisions"][div_u] = {"skipped": "whitelist_engagement_tom_kfg_only"}
+            continue
+        handles = get_bsky_whitelist_handles(div_u)
+        screened: List[Dict[str, Any]] = []
+        selected: List[Dict[str, Any]] = []
+        for h in handles:
+            if len(selected) >= max_per_div:
+                break
+            posts = fetch_public_bsky_author_posts(h, limit=5) if live_feed_probe else []
+            for p in posts:
+                ev = evaluate_bsky_engagement_candidate(div_u, h, p["text"], ledger=ledger, now_utc=now_utc)
+                screened.append({"author": h, "uri": p["uri"], "eligible": ev["eligible"], "reason": ev["reason"]})
+                if ev["eligible"]:
+                    reply_txt = build_bsky_whitelist_reply_text(div_u, h, p["text"])
+                    item_rec: Dict[str, Any] = {
+                        "author": h,
+                        "parent_uri": p["uri"],
+                        "parent_cid": p["cid"],
+                        "topic_key": ev["topic_key"],
+                        "reply_text": reply_txt,
+                        "reply_len": len(reply_txt),
+                        "status": "dry_run_ready",
+                    }
+                    if not dry_run:
+                        pub_r = _publish_whitelist_reply_record(div_u, p["uri"], p["cid"], reply_txt)
+                        item_rec["publish"] = pub_r
+                        item_rec["status"] = str(pub_r.get("status") or "publish_failed")
+                        if pub_r.get("status") == "published_live":
+                            ledger.setdefault("whitelist_replies", []).append({
+                                "division": div_u,
+                                "author_handle": h,
+                                "topic_key": ev["topic_key"],
+                                "parent_uri": p["uri"],
+                                "reply_uri": pub_r.get("uri", ""),
+                                "replied_at_utc": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                                "status": "published_live",
+                            })
+                            ledger["whitelist_replies"] = ledger["whitelist_replies"][-400:]
+                            ledger_dirty = True
+                    selected.append(item_rec)
+                    break
+        summary["divisions"][div_u] = {
+            "whitelist_count": len(handles),
+            "screened_count": len(screened),
+            "selected_count": len(selected),
+            "selected": selected,
+            "screened_sample": screened[:10],
+        }
+    if ledger_dirty and not dry_run:
+        save_social_ledger(ledger, ledger_path)
+    return summary
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Dream Company Bluesky (3x/day: 2x Card Winner + 1x Reply A/B) & X ($0.015 No-Link Shield) Publisher"
+        description="Dream Company Bluesky (3x/day: 2x Card Winner + 1x Reply A/B + Module 1 Whitelist Engagement) & X ($0.015 No-Link Shield) Publisher"
     )
     parser.add_argument("--dry-run", action="store_true", help="Validate specs, PNG cards, UTF-8 tag facets & OAuth without network calls")
     parser.add_argument("--date", type=str, default="", help="Override YYYY-MM-DD date")
@@ -1849,13 +2487,17 @@ def main() -> int:
     parser.add_argument("--platform", choices=["all", "bsky", "x"], default="all")
     parser.add_argument(
         "--bsky-track",
-        choices=["card", "card_midday", "reply", "reply_midday", "both", "all"],
+        choices=["card", "card_midday", "reply", "reply_midday", "both", "all", "whitelist_reply"],
         default="card",
-        help="Bluesky track (morning=card, lunch=card_midday or reply_midday, evening=reply, both=card+reply, all=3x/day)",
+        help="Bluesky track (morning=card, lunch=card_midday or reply_midday, evening=reply, both=card+reply, all=3x/day, whitelist_reply=Module 1 TOM/KFG whitelist)",
     )
     args = parser.parse_args()
 
     divs = tuple(d.strip().upper() for d in args.divs.split(",") if d.strip())
+    if args.bsky_track == "whitelist_reply":
+        res = run_bsky_whitelist_engagement_batch(divs=divs, dry_run=args.dry_run)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res.get("ok") else 1
     plats = ("bsky", "x") if args.platform == "all" else (args.platform,)
     if args.bsky_track == "all":
         tracks = ("card", "card_midday", "reply")

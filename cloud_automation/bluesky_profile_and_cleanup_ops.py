@@ -623,27 +623,43 @@ def poll_bluesky_external_notifications(
     return {"ok": True, **payload}
 
 
-def _fetch_live_tom_smh_fg_snapshot() -> Dict[str, Any]:
-    """Fetches canonical live `truthofmarket.com/data/smh_fg_latest.json` with WAF-safe User-Agent."""
-    ua_headers = {"User-Agent": "Mozilla/5.0 (compatible; DreamCompanyOps/1.0)", "Accept": "application/json"}
-    try:
-        req = urllib.request.Request("https://truthofmarket.com/data/smh_fg_latest.json", headers=ua_headers)
-        with urllib.request.urlopen(req, timeout=15) as r:
-            data = json.loads(r.read().decode("utf-8"))
-        if isinstance(data, dict) and data.get("score") is not None:
-            return data
-    except Exception:
-        pass
-    local_p = ROOT / "data" / "smh_fg_latest.json"
-    if local_p.exists():
-        return json.loads(local_p.read_text(encoding="utf-8"))
-    return {
-        "as_of_date": "2026-12-04",
-        "score": 20.2,
-        "label_en": "Extreme Fear",
-        "prices": {"SMH": 440.79, "XLV": 185.38},
-        "comparisons": {"prev_1d": 18.5, "prev_1w": 4.7},
+def _fetch_live_tom_smh_fg_snapshot(max_trading_days: int = 2) -> Dict[str, Any]:
+    """Fetches canonical live `/data/smh_fg_latest.json` (TOM -> GBA mirror) and blocks >2 trading-day stale figures."""
+    from bluesky_x_official_publisher import BlueskyStaleDataBlockedError, count_trading_days_between
+    ua_headers = {
+        "User-Agent": "Mozilla/5.0 (compatible; DreamCompanyOps/1.0)",
+        "Accept": "application/json",
+        "Cache-Control": "no-cache",
     }
+    data: Optional[Dict[str, Any]] = None
+    for url in ("https://truthofmarket.com/data/smh_fg_latest.json", "https://getbreakai.com/data/smh_fg_latest.json"):
+        try:
+            req = urllib.request.Request(url, headers=ua_headers)
+            with urllib.request.urlopen(req, timeout=15) as r:
+                cand = json.loads(r.read().decode("utf-8"))
+            if isinstance(cand, dict) and (cand.get("score") is not None or cand.get("fg_score") is not None):
+                data = cand
+                break
+        except Exception:
+            continue
+    if data is None:
+        for lp in (ROOT / "1사업부" / "data" / "smh_fg_latest.json", ROOT / "data" / "smh_fg_latest.json"):
+            if lp.exists():
+                try:
+                    data = json.loads(lp.read_text(encoding="utf-8"))
+                    break
+                except Exception:
+                    continue
+    if not isinstance(data, dict):
+        raise BlueskyStaleDataBlockedError("[BSKY_OPS_SMH_FG_UNAVAILABLE] Could not fetch fresh /data/smh_fg_latest.json")
+    as_of = str(data.get("as_of_date") or data.get("date") or "").strip()
+    today_s = dt.datetime.now(KST).strftime("%Y-%m-%d")
+    lag = count_trading_days_between(as_of, today_s) if as_of else 99
+    if lag > max_trading_days:
+        raise BlueskyStaleDataBlockedError(
+            f"[BSKY_OPS_SMH_FG_STALE] Refusing to publish stale market close {as_of} ({lag} trading days behind {today_s})"
+        )
+    return data
 
 
 def _http_json(

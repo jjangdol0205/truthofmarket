@@ -75,8 +75,8 @@ def push_data_files_via_github_api(repo: str, files_map: dict[str, Path], commit
         if not local_path.is_file():
             continue
         raw = local_path.read_bytes()
-        # Normalize LF for text JSON/YAML/Python files
-        if local_path.suffix.lower() in {".json", ".yml", ".yaml", ".py"}:
+        # Normalize LF for text JSON/YAML/Python/TXT files
+        if local_path.suffix.lower() in {".json", ".yml", ".yaml", ".py", ".txt"}:
             raw = raw.replace(b"\r\n", b"\n")
         blob = gh_req("POST", f"/repos/{repo}/git/blobs", {
             "content": base64.b64encode(raw).decode("ascii"),
@@ -190,6 +190,11 @@ def main():
         "static_api/stocks_free.json": ROOT_DIR / "static_api" / "stocks_free.json",
         "dist/static_api/stocks_free.json": ROOT_DIR / "dist" / "static_api" / "stocks_free.json",
         "frontend/public/static_api/stocks_free.json": ROOT_DIR / "frontend" / "public" / "static_api" / "stocks_free.json",
+        "llms.txt": ROOT_DIR / "llms.txt",
+        "dist/llms.txt": ROOT_DIR / "dist" / "llms.txt",
+        "frontend/public/llms.txt": ROOT_DIR / "frontend" / "public" / "llms.txt",
+        "frontend/dist/llms.txt": ROOT_DIR / "frontend" / "dist" / "llms.txt",
+        "public/llms.txt": ROOT_DIR / "public" / "llms.txt",
     }
     gba_files = {
         "data/smh_fg_latest.json": DIV3_DIR / "data" / "smh_fg_latest.json",
@@ -197,6 +202,9 @@ def main():
         "cf_dist/data/smh_fg_latest.json": DIV3_DIR / "cf_dist" / "data" / "smh_fg_latest.json",
         "data/live_market_snapshot.json": DIV3_DIR / "data" / "live_market_snapshot.json",
         "static_api/stocks_free.json": DIV3_DIR / "static_api" / "stocks_free.json",
+        "llms.txt": DIV3_DIR / "llms.txt",
+        "dist/llms.txt": DIV3_DIR / "dist" / "llms.txt",
+        "cf_dist/llms.txt": DIV3_DIR / "cf_dist" / "llms.txt",
     }
     if (DIV3_DIR / "cf_dist" / "data").exists() and (DIV3_DIR / "data" / "live_market_snapshot.json").is_file():
         (DIV3_DIR / "cf_dist" / "data" / "live_market_snapshot.json").write_bytes(

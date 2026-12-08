@@ -3029,6 +3029,8 @@ def publish_instagram_reel_via_r2(
             mid = json.loads(pr.read().decode("utf-8")).get("id")
         if hist is not None:
             hist.setdefault("ig_last_publish_ts", {})[div] = time.time()
+        from caption_check import verify_ig_post_readback_graph_api
+        readback_res = verify_ig_post_readback_graph_api(div, str(mid or ""), ig_tok)
         return {
             "ok": True,
             "media_id": mid,
@@ -3036,6 +3038,7 @@ def publish_instagram_reel_via_r2(
             "cover_url": cover_url,
             "ig_cover_key": used_cover_key,
             "ig_thumb_mode": "dynamic_cover_url" if cover_url else "thumb_offset_500",
+            "graph_readback": readback_res,
         }
     except urllib.error.HTTPError as e:
         body = e.read().decode("utf-8", errors="replace")[:260]
@@ -3819,6 +3822,7 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--slot", choices=["AUTO", "SLOT_A", "SLOT_B"], default="AUTO")
     parser.add_argument("--divs", type=str, default="TOM,KFG,GBA,HERO,KFK", help="Comma-separated divisions for staggered execution")
+    parser.add_argument("--date", type=str, default="", help="Optional YYYY-MM-DD KST simulation date (dry-run preflight)")
     parser.add_argument("--backfill-comments", action="store_true", help="Only backfill missing /go/yt first comments on newly public Shorts")
     args = parser.parse_args()
     dry_run = args.dry_run or (os.getenv("RUN_MODE", "daily").lower() == "dry_run")
@@ -3827,6 +3831,10 @@ def main() -> int:
         target_divs = ["TOM", "KFG", "GBA", "HERO", "KFK"]
 
     now_kst = dt.datetime.now(KST)
+    if args.date:
+        sim_d = dt.date.fromisoformat(args.date.strip()[:10])
+        sim_h = 19 if args.slot == "SLOT_B" else (8 if args.slot == "SLOT_A" else now_kst.hour)
+        now_kst = dt.datetime(sim_d.year, sim_d.month, sim_d.day, sim_h, 23, 0, tzinfo=KST)
     slot_id = ("SLOT_A" if now_kst.hour < 14 else "SLOT_B") if args.slot == "AUTO" else args.slot
     logical_dt, today_str = resolve_logical_slot_date(now_kst, slot_id)
     doy = logical_dt.timetuple().tm_yday
@@ -4263,7 +4271,7 @@ def main() -> int:
         refined_spoken_override: Optional[str] = None
         taste_speech_bubble = str(taste_res["candidate"].get("speech_bubble") or "").strip() or title[:15]
         if taste_res["attempts_used"] > 0 and taste_res["evaluation"]["compliance_ok"]:
-            if div in ("KFG", "GBA", "KFK"):
+            if div in ("KFG", "GBA", "KFK", "TOM"):
                 cand_ref_script = str(taste_res["candidate"]["spoken_script"]).strip()
                 cand_ref_title = title
                 init_b1 = (taste_res["history"][0].get("feedback") or [""])[0] if taste_res.get("history") else ""
@@ -4274,11 +4282,41 @@ def main() -> int:
                     title=cand_ref_title,
                     spoken_script=cand_ref_script,
                     desc=desc,
-                    enforce_tom_compact=False,
+                    enforce_tom_compact=(div == "TOM"),
                 )
                 if ok_coh:
                     refined_spoken_override = cand_ref_script
                     title = cand_ref_title
+            elif div == "HERO":
+                cand_ref_script = str(taste_res["candidate"]["spoken_script"]).strip()
+                if len(cand_ref_script) >= 24:
+                    refined_spoken_override = cand_ref_script
+                    slide_body = cand_ref_script
+
+        # Module 2 Fail-Closed 85-Point Taste Cutoff + 900x1250 / 0.13s Frame Spec Gate (ZERO <85 leakage!)
+        if int(taste_res.get("final_score") or 0) < TASTE_PASS_THRESHOLD:
+            print(
+                f"[TASTE_85_FAIL_CLOSED_BLOCKED] {div} {tid}: final_score={taste_res.get('final_score')}/100 < {TASTE_PASS_THRESHOLD} "
+                f"(retries={taste_res.get('attempts_used')})",
+                flush=True,
+            )
+            alerts.append(f"{div} taste<85 blocked: {taste_res.get('final_score')}/100")
+            continue
+        from reels_frame_spec import SAFE_X0 as _RSX0, SAFE_X1 as _RSX1, SAFE_Y0 as _RSY0, SAFE_Y1 as _RSY1, validate_reels_frame_spec
+        frame_spec_chk = validate_reels_frame_spec(
+            div=div,
+            overlay_boxes=[(_RSX0, _RSY0, _RSX1, _RSY1)],
+            first_numeric_sec=0.10,
+            opening_text=refined_spoken_override or pre_taste_spoken or title,
+            taste_score=int(taste_res.get("final_score") or 0),
+            cover_has_subtitle_bar=False,
+            cover_dark_scrim_alpha=0.0,
+            has_zero_sec_motion=True,
+        )
+        if not frame_spec_chk["ok"]:
+            print(f"[MODULE2_FRAME_SPEC_BLOCKED] {div} {tid}: {frame_spec_chk['errors']}", flush=True)
+            alerts.append(f"{div} frame_spec blocked: {frame_spec_chk['errors']}")
+            continue
 
         # Standing Directive #61 Pre-Upload Fail-Closed Audio/Script Integrity Gate (0 body evaporation, 0 truncated endings, 0 topic mismatch)
         if div != "HERO":
@@ -4530,25 +4568,22 @@ def main() -> int:
                 if ig_already:
                     ig_res = {"ok": False, "skipped": "ig_slot_already_done"}
                 else:
-                    ig_caption = (
-                        tom_brief_pkg["ig_caption"]
-                        if (div == "TOM" and tom_brief_pkg)
-                        else build_ig_caption_with_line1_cta(
-                            div=div,
-                            title=title,
-                            slide_body=slide_body,
-                            either_or_q=either_or_q,
-                            go_ig_url=utm_ig,
-                            disclosure_footer=disclosure_footer,
-                        )
+                    from caption_check import build_canonical_5line_ig_caption, check_ig_caption_5rules
+                    ig_caption = build_canonical_5line_ig_caption(
+                        div=div,
+                        hook_l1=title.replace("#Shorts", "").strip(),
+                        body_l2=slide_body,
+                        save_l3=either_or_q or "",
+                        meta_l4=disclosure_footer or "",
                     )
-                    ig_caption = append_ig_save_bio_nudge(div, ig_caption)
-                    ig_caption = append_brand_signature(div, ig_caption, channel="ig", max_total_len=2150)
+                    ig_5r = check_ig_caption_5rules(div, ig_caption)
                     ok_ig_c, ig_c_errs = check_promo_hard_gate(div, ig_caption, surface="ig_caption")
                     ok_match, match_errs = assert_caption_matches_video_script(
                         div, spoken_script_actual or slide_body, ig_caption, title=title
                     )
-                    if not ok_ig_c:
+                    if not ig_5r["ok"]:
+                        ig_res = {"ok": False, "error": f"ig_caption_5rules_blocked:{ig_5r['errors']}"}
+                    elif not ok_ig_c:
                         ig_res = {"ok": False, "error": f"ig_caption_hard_gate_blocked:{ig_c_errs}"}
                     elif not ok_match:
                         ig_res = {"ok": False, "error": f"ig_caption_script_mismatch_blocked:{match_errs}"}

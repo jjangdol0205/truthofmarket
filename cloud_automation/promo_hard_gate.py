@@ -2589,7 +2589,7 @@ def check_script_audio_integrity_gate(
         return False, ["empty_spoken_script"]
 
     # Split sentences cleanly for EN, KO, and space-less Japanese (`。？！`)
-    sents = [x.strip() for x in re.split(r"(?<=[.?!。？！])\s*", script) if len(x.strip()) >= 4]
+    sents = [x.strip() for x in re.split(r"(?:(?<!\d)\.(?:\s+|$)|(?<=[?!。？！])\s*)", script) if len(x.strip()) >= 4]
     min_sents = 2 if div_u == "HERO" else 3
     if len(sents) < min_sents:
         errs.append(f"body_evaporation_too_few_sentences:{len(sents)}<{min_sents}")

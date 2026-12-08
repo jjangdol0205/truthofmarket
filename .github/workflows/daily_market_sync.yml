@@ -37,6 +37,13 @@ jobs:
               cp -f data/semi_overview.json "$dst/semi_overview.json" 2>/dev/null || true
             fi
           done
+          if [ -f llms.txt ]; then
+            for ldst in dist frontend/public frontend/dist public; do
+              if [ -d "$ldst" ]; then
+                cp -f llms.txt "$ldst/llms.txt" 2>/dev/null || true
+              fi
+            done
+          fi
           for sdst in dist/static_api frontend/public/static_api frontend/dist/static_api; do
             if [ -d "$(dirname "$sdst")" ] && [ -d static_api ]; then
               mkdir -p "$sdst"
@@ -48,7 +55,7 @@ jobs:
         run: |
           git config user.name "RightSideAlpha Quant Bot"
           git config user.email "bot@truthofmarket.com"
-          for p in data/smh_fg_latest.json dist/data/smh_fg_latest.json frontend/public/data/smh_fg_latest.json frontend/dist/data/smh_fg_latest.json data/semi_overview.json dist/data/semi_overview.json frontend/public/data/semi_overview.json frontend/dist/data/semi_overview.json data/stocks_pro_master.json static_api dist/static_api frontend/public/static_api frontend/dist/static_api; do
+          for p in data/smh_fg_latest.json dist/data/smh_fg_latest.json frontend/public/data/smh_fg_latest.json frontend/dist/data/smh_fg_latest.json data/semi_overview.json dist/data/semi_overview.json frontend/public/data/semi_overview.json frontend/dist/data/semi_overview.json data/stocks_pro_master.json static_api dist/static_api frontend/public/static_api frontend/dist/static_api llms.txt dist/llms.txt frontend/public/llms.txt frontend/dist/llms.txt public/llms.txt; do
             if [ -e "$p" ]; then git add "$p"; fi
           done
           if ! git diff --cached --quiet; then

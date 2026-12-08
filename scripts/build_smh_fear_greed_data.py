@@ -537,6 +537,82 @@ def sync_static_smh_fg_html(payload: dict) -> None:
                     _update_file(p, _upd_gba_index)
 
 
+def sync_llms_txt_market_data(payload: dict) -> list[str]:
+    """Update ONLY plain-text llms.txt market snapshot lines (ZERO HTML/CSS/JS edits)."""
+    as_of = payload["as_of_date"]
+    score_1f = f"{float(payload['score']):.1f}"
+    label_en = payload["label_en"]
+    smh_p = float(payload["prices"]["SMH"])
+    xlv_p = float(payload["prices"]["XLV"])
+    sgov_p = payload["prices"].get("SGOV")
+    sgov_y = payload.get("sgov_yield_12m_pct")
+    sgov_part = ""
+    if sgov_p is not None:
+        sgov_part = f" · SGOV ${float(sgov_p):.2f}" + (f" ({float(sgov_y):.2f}% 12m yield)" if sgov_y is not None else "")
+
+    tom_line = (
+        f"> Updated: {as_of} | Live SMH Fear & Greed SSOT (`/data/smh_fg_latest.json`): "
+        f"{score_1f}/100 ({label_en}, US Close {as_of}, SMH ${smh_p:.2f} · XLV ${xlv_p:.2f}{sgov_part})."
+    )
+    gba_line = (
+        f"> Updated: {as_of} | Live SMH Fear & Greed SSOT (`/data/smh_fg_latest.json`): "
+        f"{score_1f}/100 ({label_en}, US Close {as_of}, SMH ${smh_p:.2f} · XLV ${xlv_p:.2f}{sgov_part}) | "
+        "Self-Directed Historical Market Statistics & 2-Pillar Asset-Allocation Explorer (2000-2025 public ETF data: SMH x XLV + JGB Variable 10-Year / SGOV Cushion). Independent educational research; not investment advice."
+    )
+
+    def _patch_tom(txt: str) -> str:
+        new_txt, n = re.subn(
+            r"^> Updated: .*Live SMH Fear & Greed SSOT.*$",
+            tom_line,
+            txt,
+            count=1,
+            flags=re.MULTILINE,
+        )
+        return new_txt if n else txt
+
+    def _patch_gba(txt: str) -> str:
+        new_txt = txt.replace("/jp/guides/index.html", "/jp/guides/")
+        new_txt, n = re.subn(
+            r"^> Updated: \d{4}-\d{2}-\d{2} \|.*$",
+            gba_line,
+            new_txt,
+            count=1,
+            flags=re.MULTILINE,
+        )
+        return new_txt if n else new_txt
+
+    cwd = pathlib.Path.cwd()
+    tom_roots = [pathlib.Path(r"D:\드림컴퍼니\1사업부")]
+    gba_roots = [pathlib.Path(r"D:\드림컴퍼니\3사업부")]
+    if (cwd / "smh-fear-greed.html").exists() or (cwd / "llms.txt").exists() and not (cwd / "jp").exists():
+        tom_roots.append(cwd)
+    if (cwd / "jp" / "smh-fear-greed.html").exists():
+        gba_roots.append(cwd)
+
+    updated: list[str] = []
+    seen: set[str] = set()
+    for root, patcher, rels in [
+        (tom_roots, _patch_tom, ("llms.txt", "dist/llms.txt", "frontend/public/llms.txt", "frontend/dist/llms.txt", "public/llms.txt")),
+        (gba_roots, _patch_gba, ("llms.txt", "dist/llms.txt", "cf_dist/llms.txt")),
+    ]:
+        for r in root:
+            for rel in rels:
+                p = r / rel
+                if not p.is_file():
+                    continue
+                rp = str(p.resolve())
+                if rp in seen:
+                    continue
+                seen.add(rp)
+                old = p.read_text(encoding="utf-8")
+                new = patcher(old)
+                if new != old:
+                    p.write_text(new, encoding="utf-8", newline="\n")
+                    updated.append(rp)
+                    print(f"[LLMS_SYNC] {p}")
+    return updated
+
+
 def main():
     payload = compute_payload()
     text = json.dumps(payload, ensure_ascii=False, indent=2)
@@ -574,6 +650,10 @@ def main():
                 t.write_text(text, encoding="utf-8")
                 written.add(rt)
                 print(f"[WROTE] {t} ({len(text)}B)")
+
+    # Keep plain-text llms.txt market line synced automatically (ZERO HTML/CSS/JS edits)
+    if "--no-llms" not in sys.argv:
+        sync_llms_txt_market_data(payload)
 
     # Data-only by default (2026-12-08 Chairman Directive: NEVER mutate HTML/<head>/<title> during daily market close sync!)
     if "--sync-html" in sys.argv:
