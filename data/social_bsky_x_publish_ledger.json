@@ -617,8 +617,27 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-08T16:41:19.211434+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card_midday",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-08",
+      "topic_id": "GBA_DEC_JGB_FLOAT10",
+      "headline": "銀行預金だけ vs 個人向け国債（変動10年）：老後安全クッションの守備力比較",
+      "first_sentence": "銀行預金だけ vs 個人向け国債（変動10年）：老後安全クッションの守備力比較",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n462jioutz2w",
+      "reply_uri": "",
+      "link": "https://getbreakai.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-08T23:25:57.952249+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-08 16:41:19 KST"
+  "updated_at_kst": "2026-12-08 23:25:57 KST"
 }
