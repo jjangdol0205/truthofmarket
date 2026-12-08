@@ -7693,7 +7693,12 @@ const PW_HTML_TEMPLATE = `    <main id="tom-retirement-architect" class="pw-shel
           <span class="pw-wordmark">TRUTH OF MARKET</span>
           <span class="pw-submark">Independent Market Data &amp; Educational Research</span>
         </button>
-        <div style="display:flex;gap:14px;align-items:center;"><a href="/archive.html" class="pw-signin-link" style="text-decoration:none;">Research Archive</a><button type="button" class="pw-signin-link" id="btnOpenPwRestoreModal">Member Sign-In / Restore</button></div>
+        <nav class="pw-masthead-nav" aria-label="Primary quick navigation">
+          <a href="/smh-fear-greed" id="tomHeaderFgLink" class="pw-nav-pill pw-nav-pill-fg" aria-label="Live SMH Fear and Greed Index">Live SMH <span class="pw-mob-hide">Fear &amp; Greed</span><span class="pw-desk-hide">F&amp;G</span></a>
+          <button type="button" id="tomHeaderStressTab" class="pw-nav-pill pw-nav-pill-stress" data-pw-start-stepup="1" aria-label="4-Step Crash Stress-Test">4-Step <span class="pw-mob-hide">Crash Stress-</span>Test</button>
+          <a href="/guides/" id="tomHeaderGuidesLink" class="pw-signin-link pw-mob-hide" style="text-decoration:none;color:#1E293B;font-weight:700;">Guides</a>
+          <button type="button" class="pw-signin-link pw-nav-signin" id="btnOpenPwRestoreModal"><span class="pw-mob-hide">Member </span>Sign In</button>
+        </nav>
       </header>
 
       <!-- Screen 0: Above-the-Fold Instant Start CTA + Live Market Temperature + Founding Note & 2000-2025 Simulation Table -->

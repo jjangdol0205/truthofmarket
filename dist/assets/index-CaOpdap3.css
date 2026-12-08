@@ -5932,30 +5932,102 @@ html[data-tom-theme="dark"] .tom-unlocked-manual-btn {
   }
   .pw-masthead-nav {
     display: flex;
-    gap: 14px;
+    gap: 10px;
     align-items: center;
     flex-wrap: wrap;
   }
+  .pw-desk-hide { display: none; }
+  .pw-nav-pill {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 13px;
+    border-radius: 999px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 0.82rem;
+    font-weight: 800;
+    line-height: 1.1;
+    white-space: nowrap;
+    text-decoration: none !important;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+  .pw-nav-pill-fg {
+    background: #0F2C22;
+    color: #FFFFFF !important;
+    border: 1.5px solid #0F2C22;
+  }
+  .pw-nav-pill-fg:hover {
+    background: #064E3B;
+    border-color: #064E3B;
+  }
+  .pw-nav-pill-stress {
+    background: #ECFDF5;
+    color: #064E3B !important;
+    border: 1.5px solid #065F46;
+  }
+  .pw-nav-pill-stress:hover {
+    background: #D1FAE5;
+    border-color: #047857;
+  }
+  .pw-nav-signin {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    color: #0F172A;
+    font-weight: 700;
+  }
+  .pw-live-temp-pill {
+    min-height: 44px;
+    background: #FFFFFF;
+    border: 1.5px solid #0F2C22;
+    color: #0F2C22;
+    font-weight: 700;
+  }
   @media (max-width: 680px) {
-    .pw-shell { padding: 10px 14px 36px; }
+    .pw-shell { padding: 6px 12px 36px; }
     .pw-masthead {
       flex-wrap: nowrap;
       align-items: center;
-      gap: 8px;
-      height: 46px;
+      justify-content: space-between;
+      gap: 6px;
+      height: 50px;
       max-height: 52px;
-      padding: 0 0 6px;
+      padding: 0 0 4px;
       margin-bottom: 10px;
     }
-    .pw-brand-btn { flex-shrink: 0; gap: 0; }
-    .pw-wordmark { font-size: 0.74rem; letter-spacing: 0.08em; white-space: nowrap; }
+    .pw-brand-btn {
+      flex-shrink: 0;
+      gap: 0;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .pw-wordmark { font-size: 0.7rem; letter-spacing: 0.04em; white-space: nowrap; color: #0F172A; font-weight: 800; }
     .pw-submark { display: none; }
-    .pw-masthead-nav { flex-wrap: nowrap; gap: 9px; flex-shrink: 1; min-width: 0; }
-    .pw-masthead-nav .pw-signin-link { font-size: 0.74rem; white-space: nowrap; padding: 2px 0; }
-    .pw-mob-hide { display: none; }
-    .pw-kicker { margin-bottom: 6px; font-size: 0.68rem; }
-    .pw-serif-h1 { font-size: clamp(1.52rem, 5.7vw, 1.92rem); line-height: 1.15; margin-bottom: 8px; }
-    .pw-live-temp-pill { margin-bottom: 10px; font-size: 0.76rem; padding: 5px 10px; }
+    .pw-masthead-nav { flex-wrap: nowrap; gap: 5px; flex-shrink: 0; align-items: center; }
+    .pw-nav-pill {
+      min-height: 44px;
+      height: 44px;
+      padding: 0 9px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+    .pw-nav-signin {
+      min-height: 44px;
+      padding: 0 4px;
+      font-size: 0.72rem;
+      white-space: nowrap;
+      color: #0F172A;
+    }
+    .pw-mob-hide { display: none !important; }
+    .pw-desk-hide { display: inline; }
+    .pw-kicker { margin-bottom: 5px; font-size: 0.68rem; }
+    .pw-serif-h1 { font-size: clamp(1.48rem, 5.5vw, 1.88rem); line-height: 1.15; margin-bottom: 8px; }
+    .pw-live-temp-pill { margin-bottom: 9px; font-size: 0.76rem; padding: 6px 10px; min-height: 44px; }
     .pw-above-fold-cta { margin-bottom: 10px; gap: 7px; }
     .pw-above-fold-cta p { font-size: 0.86rem !important; margin-bottom: 6px !important; }
     #tomMiniFgGaugeCard { margin: 10px 0 14px !important; padding: 12px 14px !important; }
