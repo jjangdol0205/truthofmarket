@@ -1,6 +1,6 @@
 {
   "schema_version": "brand-series-signatures-v1",
-  "updated_at_kst": "2026-12-08 11:01:05 KST",
+  "updated_at_kst": "2026-12-08 12:00:05 KST",
   "maturation_protection_until": "2026-12-12",
   "divisions": {
     "TOM": {
@@ -39,7 +39,7 @@
       "lang": "ko",
       "series": "키즈핏 성장 연구소 1분 체크",
       "ep_fmt": "제{n}편",
-      "next_episode": 10,
+      "next_episode": 11,
       "tagline": "질병관리청 공식 데이터 기준 — 광고 없이 숫자로 확인하는 우리 아이 성장.",
       "club": "키즈핏 성장 클럽 (kidsfit.co.kr/go/yt)"
     }

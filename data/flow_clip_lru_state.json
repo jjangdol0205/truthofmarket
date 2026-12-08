@@ -47,7 +47,16 @@
         "GBA_AB04_CURIOSITY_B": 1
       },
       "last_episode_key": "GBA_2026-12-08_SLOT_B_GBA_SWARM_20261128_02"
+    },
+    "KFK_BROLL": {
+      "recent_queue": [
+        "KFK_AB01_LOSS_A"
+      ],
+      "use_counts": {
+        "KFK_AB01_LOSS_A": 1
+      },
+      "last_episode_key": "KFK_2026-12-08_SLOT_B_KFK_S2_CURIOSITY"
     }
   },
-  "updated_at_kst": "2026-12-08 10:59:41 KST"
+  "updated_at_kst": "2026-12-08 11:57:44 KST"
 }
