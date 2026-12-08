@@ -1,156 +1,234 @@
 """
 scripts/run_daily_market_close_sync.py
-Periodic daily US market closing price pipeline for 1사업부 (truthofmarket.com):
-1. Syncs 72 US stocks + $SMH, $XLV, $QQQ, USD/KRW via scripts/sync_live_market_data.py
-2. Rebuilds production static bundle & SEO pages via scripts/build_static_bundle.py
-3. Commits and pushes updated closing price snapshots to `truthofmarket` and `origin` remotes
-4. Optionally broadcasts VIP daily briefing (`--broadcast`) and notifies HQ Telegram (`--notify`)
+Data-only daily US & JP market closing price pipeline for 1사업부 (truthofmarket.com) & 3사업부 (getbreakai.com):
+1. Syncs US stocks + $SMH, $XLV, $QQQ, $SGOV via `1사업부/scripts/sync_live_market_data.py` & `build_smh_fear_greed_data.py` (DATA-ONLY, zero HTML/<head>/SEO edits).
+2. Syncs 3사업부 US/TSE closing prices & USD/JPY via `3사업부/scripts/sync_getbreakai_live_data.py` (DATA-ONLY, zero HTML/<head>/SEO edits).
+3. Mirrors updated JSON data files atomically to `jjangdol0205/truthofmarket` and `jjangdol0205/getbreakai` `origin/main` via GitHub Git Data API (immune to local git drift, zero HTML/SEO changes).
 """
+import base64
 import json
 import subprocess
 import sys
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-SEMI_OVERVIEW_PATH = ROOT_DIR / "static_api" / "semi_overview.json"
+HQ_DIR = ROOT_DIR.parent
+DIV3_DIR = HQ_DIR / "3사업부"
+SEMI_OVERVIEW_PATH = ROOT_DIR / "data" / "semi_overview.json"
+SMH_FG_PATH = ROOT_DIR / "data" / "smh_fg_latest.json"
 
 
-def run_cmd(args: list[str]) -> tuple[int, str]:
+def run_cmd(args: list[str], cwd: Path = ROOT_DIR, timeout: int = 180) -> tuple[int, str]:
     proc = subprocess.run(
         args,
-        cwd=str(ROOT_DIR),
+        cwd=str(cwd),
         capture_output=True,
         text=True,
         encoding="utf-8",
         errors="replace",
+        timeout=timeout,
     )
     out = ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip()
     return proc.returncode, out
 
 
+def get_github_token() -> str:
+    proc = subprocess.run(
+        ["git", "credential", "fill"],
+        input="protocol=https\nhost=github.com\n\n",
+        capture_output=True,
+        text=True,
+        cwd=str(ROOT_DIR),
+    )
+    for line in (proc.stdout or "").splitlines():
+        if line.startswith("password="):
+            return line.split("=", 1)[1].strip()
+    return ""
+
+
+def push_data_files_via_github_api(repo: str, files_map: dict[str, Path], commit_msg: str, token: str) -> str:
+    if not token:
+        return f"{repo}: skipped(no_github_token)"
+
+    def gh_req(method: str, path: str, payload=None):
+        data = json.dumps(payload).encode("utf-8") if payload is not None else None
+        hdrs = {
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "DC-MarketDataSync/2.0",
+        }
+        if data is not None:
+            hdrs["Content-Type"] = "application/json"
+        req = urllib.request.Request(f"https://api.github.com{path}", data=data, headers=hdrs, method=method)
+        with urllib.request.urlopen(req, timeout=25) as r:
+            return json.loads(r.read().decode("utf-8"))
+
+    ref = gh_req("GET", f"/repos/{repo}/git/ref/heads/main")
+    head_sha = ref["object"]["sha"]
+    head_commit = gh_req("GET", f"/repos/{repo}/git/commits/{head_sha}")
+    base_tree = head_commit["tree"]["sha"]
+
+    tree_items = []
+    for remote_path, local_path in files_map.items():
+        if not local_path.is_file():
+            continue
+        raw = local_path.read_bytes()
+        # Normalize LF for text JSON/YAML/Python files
+        if local_path.suffix.lower() in {".json", ".yml", ".yaml", ".py"}:
+            raw = raw.replace(b"\r\n", b"\n")
+        blob = gh_req("POST", f"/repos/{repo}/git/blobs", {
+            "content": base64.b64encode(raw).decode("ascii"),
+            "encoding": "base64",
+        })
+        tree_items.append({"path": remote_path, "mode": "100644", "type": "blob", "sha": blob["sha"]})
+
+    if not tree_items:
+        return f"{repo}: no_files"
+
+    new_tree = gh_req("POST", f"/repos/{repo}/git/trees", {
+        "base_tree": base_tree,
+        "tree": tree_items,
+    })
+    if new_tree["sha"] == base_tree:
+        return f"{repo}: up_to_date(0_changes)"
+
+    new_commit = gh_req("POST", f"/repos/{repo}/git/commits", {
+        "message": commit_msg,
+        "tree": new_tree["sha"],
+        "parents": [head_sha],
+    })
+    gh_req("PATCH", f"/repos/{repo}/git/refs/heads/main", {
+        "sha": new_commit["sha"],
+        "force": False,
+    })
+    return f"{repo}: pushed {new_commit['sha'][:7]} ({len(tree_items)} data files)"
+
+
 def get_as_of_summary() -> str:
     try:
-        ov = json.loads(SEMI_OVERVIEW_PATH.read_text(encoding="utf-8"))
-        dt = ov.get("date", "N/A")
-        smh = ov.get("smh_close", "N/A")
-        xlv = ov.get("xlv_close", "N/A")
-        qqq = ov.get("qqq_close", "N/A")
-        fg = ov.get("fg_score", "N/A")
-        return f"기준일 {dt} | $SMH ${smh} · $XLV ${xlv} · $QQQ ${qqq} | 공포·탐욕 {fg}"
+        fg = json.loads(SMH_FG_PATH.read_text(encoding="utf-8"))
+        dt = fg.get("as_of_date", "N/A")
+        pr = fg.get("prices") or {}
+        ch = fg.get("changes_pct") or {}
+        score = fg.get("score", "N/A")
+        smh_ch = f" ({ch['SMH']:+.2f}%)" if "SMH" in ch else ""
+        return (
+            f"기준일 {dt} | SMH ${pr.get('SMH', 'N/A')}{smh_ch} · "
+            f"XLV ${pr.get('XLV', 'N/A')} · SGOV ${pr.get('SGOV', 'N/A')} | "
+            f"SMH 공포·탐욕 {score}/100 ({fg.get('label_en', '')})"
+        )
     except Exception:
-        return "최신 종가 동기화 완료"
-
-
-def git_commit_and_push_market_data(as_of_date: str) -> str:
-    stage_paths = [
-        "data/stocks_pro_master.json",
-        "static_api",
-        "frontend/public/static_api",
-        "frontend/public/guides",
-        "frontend/public/insights",
-        "frontend/public/archive.html",
-        "frontend/public/smh-fear-greed.html",
-        "frontend/dist",
-        "dist/static_api",
-        "dist/index.html",
-        "dist/archive.html",
-        "dist/smh-fear-greed.html",
-        "dist/rss.xml",
-        "dist/feed.xml",
-        "dist/llms.txt",
-        "dist/llms-full.txt",
-        "dist/sitemap.xml",
-        "dist/guides",
-        "dist/insights",
-        "index.html",
-        "archive.html",
-        "smh-fear-greed.html",
-        "rss.xml",
-        "feed.xml",
-        "llms.txt",
-        "llms-full.txt",
-        "sitemap.xml",
-        "guides",
-        "insights",
-    ]
-    existing = [p for p in stage_paths if (ROOT_DIR / p).exists()]
-    if not existing:
-        return "스테이징 대상 없음"
-
-    run_cmd(["git", "add", "--"] + existing)
-    diff_code, _ = run_cmd(["git", "diff", "--cached", "--quiet"])
-    if diff_code == 0:
-        return "변경사항 없음 (이미 최신 종가 배포 상태)"
-
-    msg = f"chore(market-data): auto-sync daily US close prices ({as_of_date})"
-    c_code, c_out = run_cmd(["git", "commit", "-m", msg])
-    if c_code != 0:
-        return f"커밋 생략: {c_out[-160:]}"
-
-    pushed = []
-    for remote in ["truthofmarket"]:
-        p_code, _ = run_cmd(["git", "push", remote, "main"])
-        if p_code == 0:
-            pushed.append(remote)
-    return f"Git 라이브 배포 완료 ({', '.join(pushed) if pushed else '로컬 커밋 완료'})"
+        return "최신 종가 데이터 동기화 완료"
 
 
 def main():
-    do_broadcast = "--broadcast" in sys.argv
     do_notify = "--notify" in sys.argv
-    text_hq_dir = ROOT_DIR.parent / "text_automation_hq"
-    div3_dir = ROOT_DIR.parent / "3사업부"
+    fast_fg_only = "--fast-fg-only" in sys.argv
 
-    # [0.5/4] Pre-run local freshness & affiliate healing (--no-deploy) so any healed files fold into 1 commit
-    if (text_hq_dir / "hq_daily_freshness_and_link_healer.py").exists():
-        print("[0.5/4] Running 5-Division local freshness & affiliate link pre-check (--no-deploy)...")
-        subprocess.run(
-            [sys.executable, str(text_hq_dir / "hq_daily_freshness_and_link_healer.py"), "--daily-gate", "--no-deploy"],
-            cwd=str(text_hq_dir),
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-        )
+    # [1/3] ALWAYS build SMH Fear & Greed + SGOV JSON FIRST (4 ETFs, ~3s, zero HTML edits)
+    print("[1/3] Building SMH Fear & Greed + SGOV JSON for 1사업부 & 3사업부 (DATA-ONLY, zero HTML edits)...", flush=True)
+    c2, out2 = run_cmd([sys.executable, "scripts/build_smh_fear_greed_data.py"], timeout=90)
+    print(out2[-400:] if out2 else f"build_smh_fear_greed_data rc={c2}", flush=True)
 
-    print("[1/4] Syncing latest US market closing prices (72 stocks + SMH/XLV/QQQ)...")
-    c1, out1 = run_cmd([sys.executable, "scripts/sync_live_market_data.py"])
-    print(out1[-400:] if out1 else "sync_live_market_data done")
+    # [2/3] Sync 72 US stocks & semi_overview.json (non-fatal on slow Yahoo timeout so FG sync NEVER stalls)
+    if not fast_fg_only:
+        print("[2/3] Syncing 1사업부 US market closing prices (DATA-ONLY)...", flush=True)
+        try:
+            c1, out1 = run_cmd([sys.executable, "scripts/sync_live_market_data.py"], timeout=240)
+            print(out1[-300:] if out1 else f"sync_live_market_data rc={c1}", flush=True)
+        except subprocess.TimeoutExpired:
+            print("[WARN] sync_live_market_data timed out (240s) — continuing with existing semi_overview & fresh smh_fg_latest", flush=True)
 
-    print("[2/4] Rebuilding TOM bundle, llms.txt & deploying in 1 consolidated commit...")
-    c2, out2 = run_cmd([sys.executable, "scripts/tom_auto_promotion_engine.py"])
-    deploy_status = out2.splitlines()[-1] if out2 else "TOM 통합 배포 완료"
-    print(deploy_status)
+        if (DIV3_DIR / "scripts" / "sync_getbreakai_live_data.py").exists():
+            print("[3/3] Syncing 3사업부 US/TSE closing prices & USD/JPY JSON (DATA-ONLY)...", flush=True)
+            try:
+                c3, out3 = run_cmd([sys.executable, "scripts/sync_getbreakai_live_data.py"], cwd=DIV3_DIR, timeout=240)
+                print(out3[-300:] if out3 else f"sync_getbreakai_live_data rc={c3}", flush=True)
+            except subprocess.TimeoutExpired:
+                print("[WARN] sync_getbreakai_live_data timed out (240s) — continuing with fresh smh_fg_latest", flush=True)
 
-    # [3/4] Synchronize 3사업부 (GetBreakAI — getbreakai.com/jp/) US+JP closing prices, ATR, USD/JPY & SEO in 1 [skip render] commit
-    gba_status = ""
-    if (div3_dir / "scripts" / "sync_getbreakai_live_data.py").exists():
-        print("[3/4] Syncing 3사업부 (getbreakai.com) US/TSE closing prices, 14d ATR, USD/JPY & JP SEO in 1 [skip render] commit...")
-        for cmd in [
-            [sys.executable, "scripts/sync_getbreakai_live_data.py"],
-            [sys.executable, "scripts/build_jp_seo_pages.py"],
-            [sys.executable, "scripts/upgrade_jp_fintech_uiux.py"],
-            [sys.executable, "scripts/gba_jp_auto_promotion_engine.py"],
+    # Mirror semi_overview.json locally across dist/frontend folders too
+    if SEMI_OVERVIEW_PATH.is_file():
+        so_bytes = SEMI_OVERVIEW_PATH.read_bytes()
+        for dst in [
+            ROOT_DIR / "dist" / "data" / "semi_overview.json",
+            ROOT_DIR / "frontend" / "public" / "data" / "semi_overview.json",
+            ROOT_DIR / "frontend" / "dist" / "data" / "semi_overview.json",
+            ROOT_DIR / "static_api" / "semi_overview.json",
+            ROOT_DIR / "dist" / "static_api" / "semi_overview.json",
+            ROOT_DIR / "frontend" / "public" / "static_api" / "semi_overview.json",
+            ROOT_DIR / "frontend" / "dist" / "static_api" / "semi_overview.json",
         ]:
-            subprocess.run(cmd, cwd=str(div3_dir), capture_output=True, text=True, encoding="utf-8", errors="replace")
-        gba_status = "\n• 3사업부(GetBreakAI) 미·일 종가·ATR·환율 동기화 및 [skip render] 단일 배포 완료"
+            if dst.parent.parent.exists():
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                dst.write_bytes(so_bytes)
 
-    bcast_status = ""
-    if do_broadcast:
-        print("[4/4] Broadcasting VIP daily briefing to Telegram channel...")
-        _, out4 = run_cmd([sys.executable, "scripts/broadcast_telegram_channel.py", "--pin"])
-        bcast_status = f"\n• VIP 채널 브리핑: {out4.splitlines()[-1] if out4 else '발송 완료'}"
+    # Push ONLY JSON data files to origin/main for both TOM & GBA
+    token = get_github_token()
+    as_of = "latest"
+    if SMH_FG_PATH.is_file():
+        try:
+            as_of = json.loads(SMH_FG_PATH.read_text(encoding="utf-8")).get("as_of_date", "latest")
+        except Exception:
+            pass
 
+    tom_files = {
+        "data/smh_fg_latest.json": ROOT_DIR / "data" / "smh_fg_latest.json",
+        "dist/data/smh_fg_latest.json": ROOT_DIR / "dist" / "data" / "smh_fg_latest.json",
+        "frontend/public/data/smh_fg_latest.json": ROOT_DIR / "frontend" / "public" / "data" / "smh_fg_latest.json",
+        "frontend/dist/data/smh_fg_latest.json": ROOT_DIR / "frontend" / "dist" / "data" / "smh_fg_latest.json",
+        "data/semi_overview.json": ROOT_DIR / "data" / "semi_overview.json",
+        "dist/data/semi_overview.json": ROOT_DIR / "dist" / "data" / "semi_overview.json",
+        "frontend/public/data/semi_overview.json": ROOT_DIR / "frontend" / "public" / "data" / "semi_overview.json",
+        "frontend/dist/data/semi_overview.json": ROOT_DIR / "frontend" / "dist" / "data" / "semi_overview.json",
+        "static_api/semi_overview.json": ROOT_DIR / "static_api" / "semi_overview.json",
+        "dist/static_api/semi_overview.json": ROOT_DIR / "dist" / "static_api" / "semi_overview.json",
+        "frontend/public/static_api/semi_overview.json": ROOT_DIR / "frontend" / "public" / "static_api" / "semi_overview.json",
+        "frontend/dist/static_api/semi_overview.json": ROOT_DIR / "frontend" / "dist" / "static_api" / "semi_overview.json",
+        "static_api/stocks_free.json": ROOT_DIR / "static_api" / "stocks_free.json",
+        "dist/static_api/stocks_free.json": ROOT_DIR / "dist" / "static_api" / "stocks_free.json",
+        "frontend/public/static_api/stocks_free.json": ROOT_DIR / "frontend" / "public" / "static_api" / "stocks_free.json",
+    }
+    gba_files = {
+        "data/smh_fg_latest.json": DIV3_DIR / "data" / "smh_fg_latest.json",
+        "dist/data/smh_fg_latest.json": DIV3_DIR / "dist" / "data" / "smh_fg_latest.json",
+        "cf_dist/data/smh_fg_latest.json": DIV3_DIR / "cf_dist" / "data" / "smh_fg_latest.json",
+        "data/live_market_snapshot.json": DIV3_DIR / "data" / "live_market_snapshot.json",
+        "static_api/stocks_free.json": DIV3_DIR / "static_api" / "stocks_free.json",
+    }
+    if (DIV3_DIR / "cf_dist" / "data").exists() and (DIV3_DIR / "data" / "live_market_snapshot.json").is_file():
+        (DIV3_DIR / "cf_dist" / "data" / "live_market_snapshot.json").write_bytes(
+            (DIV3_DIR / "data" / "live_market_snapshot.json").read_bytes()
+        )
+        gba_files["cf_dist/data/live_market_snapshot.json"] = DIV3_DIR / "cf_dist" / "data" / "live_market_snapshot.json"
+    if (DIV3_DIR / "cf_dist" / "static_api").exists() and (DIV3_DIR / "static_api" / "stocks_free.json").is_file():
+        (DIV3_DIR / "cf_dist" / "static_api" / "stocks_free.json").write_bytes(
+            (DIV3_DIR / "static_api" / "stocks_free.json").read_bytes()
+        )
+        gba_files["cf_dist/static_api/stocks_free.json"] = DIV3_DIR / "cf_dist" / "static_api" / "stocks_free.json"
+
+    tom_res = push_data_files_via_github_api(
+        "jjangdol0205/truthofmarket",
+        tom_files,
+        f"chore(market-data): data-only daily US close sync ({as_of}, zero HTML/SEO edits)",
+        token,
+    )
+    gba_res = push_data_files_via_github_api(
+        "jjangdol0205/getbreakai",
+        gba_files,
+        f"chore(market-data): data-only daily US/JP close sync ({as_of}, zero HTML/SEO edits)",
+        token,
+    )
     summary = get_as_of_summary()
     final_msg = (
-        f"[1·3사업부 금융 일일 종가 동기화 & 전사 제휴링크 만료 점검 완료]\n"
+        f"[1·3사업부 일일 종가 데이터 전용 동기화 완료 (HTML/SEO 0줄)]\n"
         f"• {summary}\n"
-        f"• 1사업부 정적 번들(dist) 빌드 및 배포: {deploy_status}"
-        f"{gba_status}"
-        f"{bcast_status}"
+        f"• TOM: {tom_res}\n"
+        f"• GBA: {gba_res}"
     )
-    print(final_msg)
-
+    print(final_msg, flush=True)
     if do_notify:
         run_cmd(["node", "scripts/master_hq_telegram_bridge.js", "--notify", final_msg])
 

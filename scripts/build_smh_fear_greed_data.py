@@ -22,19 +22,28 @@ UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like 
 
 def fetch_yahoo_closes(symbol: str, range_str: str = "2y") -> list[tuple[str, float]]:
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range={range_str}&interval=1d"
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json", "Cache-Control": "no-cache"})
     with urllib.request.urlopen(req, timeout=20) as resp:
         data = json.loads(resp.read().decode("utf-8"))
     res = data["chart"]["result"][0]
     ts = res.get("timestamp") or []
     closes = res["indicators"]["quote"][0].get("close") or []
-    out = []
+    by_date: dict[str, float] = {}
     for t, c in zip(ts, closes):
         if t is None or c is None:
             continue
         dt = datetime.fromtimestamp(int(t), tz=timezone.utc).strftime("%Y-%m-%d")
-        out.append((dt, float(c)))
-    return out
+        by_date[dt] = float(c)
+    # Include settled regularMarketPrice from meta when Yahoo daily bars lag the latest US close
+    meta = res.get("meta") or {}
+    rmp = meta.get("regularMarketPrice")
+    rmt = meta.get("regularMarketTime")
+    if rmp is not None and rmt is not None:
+        # Use US Eastern offset (UTC-5 standard / UTC-4 via gmtoffset) to get exact NYSE session date
+        gmt_off = int(meta.get("gmtoffset", -18000))
+        us_dt = datetime.fromtimestamp(int(rmt) + gmt_off, tz=timezone.utc).strftime("%Y-%m-%d")
+        by_date[us_dt] = float(rmp)
+    return sorted(by_date.items())
 
 
 def fetch_stooq_closes(symbol: str) -> list[tuple[str, float]]:
@@ -115,10 +124,33 @@ def regime_labels(score: float) -> tuple[str, str, str]:
     return ("Extreme Greed", "極度の強欲", "extreme_greed")
 
 
+def fetch_yahoo_dividend_yield_12m(symbol: str, last_price: float) -> float | None:
+    if last_price <= 0:
+        return None
+    try:
+        url = f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range=1y&interval=1d&events=div"
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        res = data["chart"]["result"][0]
+        divs = ((res.get("events") or {}).get("dividends") or {}).values()
+        total_div = sum(float(d.get("amount") or 0.0) for d in divs)
+        if total_div > 0:
+            return round((total_div / last_price) * 100.0, 2)
+    except Exception as e:
+        print(f"[WARN] Dividend yield fetch failed for {symbol}: {e}")
+    return None
+
+
 def compute_payload() -> dict:
     smh_raw = dict(fetch_series("SMH"))
     xlv_raw = dict(fetch_series("XLV"))
     qqq_raw = dict(fetch_series("QQQ"))
+    try:
+        sgov_raw = dict(fetch_series("SGOV"))
+    except Exception as e:
+        print(f"[WARN] SGOV fetch failed: {e}")
+        sgov_raw = {}
 
     common_dates = sorted(set(smh_raw.keys()) & set(xlv_raw.keys()) & set(qqq_raw.keys()))
     if len(common_dates) < 260:
@@ -127,6 +159,11 @@ def compute_payload() -> dict:
     smh = [smh_raw[d] for d in common_dates]
     xlv = [xlv_raw[d] for d in common_dates]
     qqq = [qqq_raw[d] for d in common_dates]
+    sgov_dates = sorted(sgov_raw.keys())
+    sgov_last = round(sgov_raw[common_dates[-1]], 2) if common_dates[-1] in sgov_raw else (round(sgov_raw[sgov_dates[-1]], 2) if sgov_dates else None)
+    sgov_prev = round(sgov_raw[common_dates[-2]], 2) if len(common_dates) >= 2 and common_dates[-2] in sgov_raw else (round(sgov_raw[sgov_dates[-2]], 2) if len(sgov_dates) >= 2 else None)
+    sgov_chg_pct = round(((sgov_last / sgov_prev) - 1.0) * 100.0, 2) if (sgov_last and sgov_prev and sgov_prev > 0) else None
+    sgov_yield_12m_pct = fetch_yahoo_dividend_yield_12m("SGOV", sgov_last) if sgov_last else None
     rsi_arr = calc_rsi_series(smh, 14)
 
     # Daily log returns for volatility
@@ -333,7 +370,15 @@ def compute_payload() -> dict:
             "SMH": round(smh[last_idx], 2),
             "XLV": round(xlv[last_idx], 2),
             "QQQ": round(qqq[last_idx], 2),
+            **({"SGOV": sgov_last} if sgov_last is not None else {}),
         },
+        "changes_pct": {
+            "SMH": round(((smh[last_idx] / smh[last_idx - 1]) - 1.0) * 100.0, 2) if smh[last_idx - 1] > 0 else 0.0,
+            "XLV": round(((xlv[last_idx] / xlv[last_idx - 1]) - 1.0) * 100.0, 2) if xlv[last_idx - 1] > 0 else 0.0,
+            "QQQ": round(((qqq[last_idx] / qqq[last_idx - 1]) - 1.0) * 100.0, 2) if qqq[last_idx - 1] > 0 else 0.0,
+            **({"SGOV": sgov_chg_pct} if sgov_chg_pct is not None else {}),
+        },
+        "sgov_yield_12m_pct": sgov_yield_12m_pct,
         "factors": factors_now,
         "history": history,
         "historical_regimes": historical_regimes,
@@ -499,6 +544,7 @@ def main():
         pathlib.Path(r"D:\드림컴퍼니\1사업부\dist\data\smh_fg_latest.json"),
         pathlib.Path(r"D:\드림컴퍼니\1사업부\data\smh_fg_latest.json"),
         pathlib.Path(r"D:\드림컴퍼니\1사업부\frontend\public\data\smh_fg_latest.json"),
+        pathlib.Path(r"D:\드림컴퍼니\1사업부\frontend\dist\data\smh_fg_latest.json"),
         pathlib.Path(r"D:\드림컴퍼니\1사업부\public\data\smh_fg_latest.json"),
         pathlib.Path(r"D:\드림컴퍼니\3사업부\cf_dist\data\smh_fg_latest.json"),
         pathlib.Path(r"D:\드림컴퍼니\3사업부\dist\data\smh_fg_latest.json"),
@@ -512,6 +558,8 @@ def main():
         targets.append(cwd / "dist" / "data" / "smh_fg_latest.json")
     if (cwd / "frontend" / "public").exists():
         targets.append(cwd / "frontend" / "public" / "data" / "smh_fg_latest.json")
+    if (cwd / "frontend" / "dist").exists():
+        targets.append(cwd / "frontend" / "dist" / "data" / "smh_fg_latest.json")
     if (cwd / "public").exists():
         targets.append(cwd / "public" / "data" / "smh_fg_latest.json")
     if (cwd / "cf_dist").exists():
@@ -527,11 +575,14 @@ def main():
                 written.add(rt)
                 print(f"[WROTE] {t} ({len(text)}B)")
 
-    sync_static_smh_fg_html(payload)
+    # Data-only by default (2026-12-08 Chairman Directive: NEVER mutate HTML/<head>/<title> during daily market close sync!)
+    if "--sync-html" in sys.argv:
+        sync_static_smh_fg_html(payload)
 
     print(
         f"[OK] SMH Fear & Greed as_of={payload['as_of_date']} score={payload['score']} "
-        f"({payload['label_en']} / {payload['label_ja']}) SMH=${payload['prices']['SMH']} XLV=${payload['prices']['XLV']}"
+        f"({payload['label_en']} / {payload['label_ja']}) SMH=${payload['prices']['SMH']} ({payload['changes_pct']['SMH']:+.2f}%) "
+        f"XLV=${payload['prices']['XLV']} SGOV=${payload['prices'].get('SGOV')} (12mY={payload.get('sgov_yield_12m_pct')}%)"
     )
 
 

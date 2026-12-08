@@ -26,42 +26,33 @@ jobs:
           pip install --upgrade pip
           pip install yfinance pandas numpy httpx
 
-      - name: Sync latest US stock & ETF closing prices
+      - name: Sync latest US stock & ETF closing prices (DATA-ONLY, zero HTML/head/SEO edits)
         run: |
           python scripts/sync_live_market_data.py
-          python scripts/build_static_bundle.py
           python scripts/build_smh_fear_greed_data.py
+          for dst in dist/data frontend/public/data frontend/dist/data; do
+            if [ -d "$(dirname "$dst")" ]; then
+              mkdir -p "$dst"
+              cp -f data/smh_fg_latest.json "$dst/smh_fg_latest.json" 2>/dev/null || true
+              cp -f data/semi_overview.json "$dst/semi_overview.json" 2>/dev/null || true
+            fi
+          done
+          for sdst in dist/static_api frontend/public/static_api frontend/dist/static_api; do
+            if [ -d "$(dirname "$sdst")" ] && [ -d static_api ]; then
+              mkdir -p "$sdst"
+              cp -rf static_api/* "$sdst/" 2>/dev/null || true
+            fi
+          done
 
-      # 2026-12-06 Channel Audit Freeze: @truthofmarketss frozen by default (0 real subscribers, typo 'ss', US scam sensitivity)
-      - name: Broadcast English Daily Briefing to @truthofmarketss
-        if: ${{ vars.TOM_TG_CHANNEL_ENABLED == 'true' }}
-        continue-on-error: true
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: "@truthofmarketss"
-        run: |
-          python scripts/broadcast_telegram_channel.py --pin
-
-      - name: Commit and push updated market snapshots & SEO insights
+      - name: Commit and push data-only market snapshots (zero HTML/SEO changes)
         run: |
           git config user.name "RightSideAlpha Quant Bot"
           git config user.email "bot@truthofmarket.com"
-          python scripts/tom_auto_promotion_engine.py --no-deploy
-          python scripts/build_smh_fear_greed_data.py
-          git add frontend/public/ dist/ static_api/ guides/ insights/ index.html archive.html smh-fear-greed.html dist/smh-fear-greed.html dist/index.html data/smh_fg_latest.json dist/data/smh_fg_latest.json frontend/public/data/smh_fg_latest.json rss.xml feed.xml llms.txt llms-full.txt sitemap.xml
+          for p in data/smh_fg_latest.json dist/data/smh_fg_latest.json frontend/public/data/smh_fg_latest.json frontend/dist/data/smh_fg_latest.json data/semi_overview.json dist/data/semi_overview.json frontend/public/data/semi_overview.json frontend/dist/data/semi_overview.json data/stocks_pro_master.json static_api dist/static_api frontend/public/static_api frontend/dist/static_api; do
+            if [ -e "$p" ]; then git add "$p"; fi
+          done
           if ! git diff --cached --quiet; then
-            git commit -m "Auto-sync daily US market close prices, SMH×XLV insights & Clean URL sitemap"
-            git pull --rebase --autostash origin main || true
+            git commit -m "chore(market-data): data-only daily US close sync (zero HTML/SEO edits)"
+            git pull --rebase origin main || true
             git push origin HEAD:main
-          fi
-
-      - name: Deploy updated market data to Cloudflare Pages (tom-pages WITH Functions)
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            npx --yes wrangler@3 pages deploy dist --project-name=tom-pages --branch=main --commit-dirty=true
-          else
-            echo "[WARN] Cloudflare secrets missing — skipped live Pages deploy."
           fi
