@@ -1,6 +1,6 @@
 {
   "schema_version": "flow-vault-manifest-v1",
-  "updated_at_kst": "2026-12-09 07:29:40 KST",
+  "updated_at_kst": "2026-12-09 08:33:58 KST",
   "r2_bucket": "dreamcompany-flow-vault",
   "starting_credits": 18385,
   "remaining_credits": 0,
@@ -2761,9 +2761,9 @@
       "r2_bucket": "dreamcompany-flow-vault",
       "r2_key": "flow_vault/div_3/GBA_AB05_SELF_A.mp4",
       "r2_synced": true,
-      "used_count": 1,
+      "used_count": 2,
       "downloaded_at_kst": "2026-11-22 15:02:02 KST",
-      "last_used_kst": "2026-11-24 03:19:51 KST"
+      "last_used_kst": "2026-12-09 08:33:58 KST"
     },
     {
       "clip_id": "GBA_AB06_SELF_B",
