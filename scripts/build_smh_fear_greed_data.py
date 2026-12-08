@@ -399,7 +399,16 @@ def _zone_badge_colors(score: float) -> tuple[str, str]:
     return ("#065F46", "#D1FAE5")
 
 
-def sync_static_smh_fg_html(payload: dict) -> None:
+def _split_head_body(html: str) -> tuple[str, str]:
+    idx = html.lower().find("</head>")
+    if idx == -1:
+        return "", html
+    cut = idx + len("</head>")
+    return html[:cut], html[cut:]
+
+
+def sync_static_body_and_llms(payload: dict, tom_root: pathlib.Path | None = None, gba_root: pathlib.Path | None = None) -> None:
+    """Sync ONLY <body> initial quote/date/score and llms.txt. Strictly ZERO <head>/<title>/JSON-LD mutations."""
     as_of = str(payload["as_of_date"])
     score = float(payload["score"])
     score_1f = f"{score:.1f}"
@@ -407,137 +416,173 @@ def sync_static_smh_fg_html(payload: dict) -> None:
     label_ja = str(payload["label_ja"])
     smh_p = float(payload["prices"]["SMH"])
     xlv_p = float(payload["prices"]["XLV"])
+    sgov_p = payload["prices"].get("SGOV")
+    sgov_y = payload.get("sgov_yield_12m_pct")
     fg_color, fg_bg = _zone_badge_colors(score)
+    sgov_en = f" · SGOV ${float(sgov_p):.2f} ({float(sgov_y):.2f}%)" if (sgov_p is not None and sgov_y is not None) else ""
+    sgov_ja = f" / SGOV ${float(sgov_p):.2f} / {float(sgov_y):.2f}%" if (sgov_p is not None and sgov_y is not None) else ""
 
     cwd = pathlib.Path.cwd()
-    tom_roots = [pathlib.Path(r"D:\드림컴퍼니\1사업부"), cwd]
-    gba_roots = [pathlib.Path(r"D:\드림컴퍼니\3사업부"), cwd]
+    tom_roots = [tom_root] if tom_root else [pathlib.Path(r"D:\드림컴퍼니\1사업부"), cwd]
+    gba_roots = [gba_root] if gba_root else [pathlib.Path(r"D:\드림컴퍼니\3사업부"), cwd]
 
-    def _update_file(path: pathlib.Path, updater) -> None:
+    def _update_body_only(path: pathlib.Path, body_updater) -> None:
         if not path.is_file():
             return
-        try:
-            orig = path.read_text(encoding="utf-8")
-            updated = updater(orig)
-            if updated != orig:
-                path.write_text(updated, encoding="utf-8")
-                print(f"[SYNC-HTML] {path} -> {as_of} {score_1f}/100 ({label_en})")
-        except Exception as exc:
-            print(f"[WARN] Failed static HTML sync for {path}: {exc}")
+        orig = path.read_text(encoding="utf-8")
+        head, body = _split_head_body(orig)
+        new_body = body_updater(body)
+        if new_body != body:
+            path.write_text(head + new_body, encoding="utf-8")
+            print(f"[SYNC-BODY-ONLY] {path} -> {as_of} {score_1f}/100 ({label_en})")
 
-    def _upd_tom_fg(html: str) -> str:
-        html = re.sub(
-            r"<title>SMH Fear &amp; Greed Index Today \([^<]*\) \| Truth of Market</title>",
-            f"<title>SMH Fear &amp; Greed Index Today ({score_1f}/100 {label_en}) | Truth of Market</title>",
-            html,
-            count=1,
+    def _upd_tom_fg_body(body: str) -> str:
+        body = re.sub(
+            r"As of \d{4}-\d{2}-\d{2} US market close, the SMH Fear (?:&amp;|&) Greed Index stands at [\d.]+/100 \([^)]+\)",
+            f"As of {as_of} US market close, the SMH Fear &amp; Greed Index stands at {score_1f}/100 ({label_en}, SMH ${smh_p:.2f} vs XLV ${xlv_p:.2f}{sgov_en})",
+            body,
         )
-        html = re.sub(
-            r'As of \d{4}-\d{2}-\d{2} US market close, the SMH Fear (?:&amp;|&) Greed Index stands at [\d.]+/100 \([^)]+\)',
-            lambda m: (
-                f"As of {as_of} US market close, the SMH Fear "
-                + ("&amp;" if "&amp;" in m.group(0) else "&")
-                + f" Greed Index stands at {score_1f}/100 ({label_en}, SMH ${smh_p:.2f} vs XLV ${xlv_p:.2f})"
-            ),
-            html,
+        body = re.sub(
+            r'(<div id="smhFgZoneBadge"[^>]*>)[^<]*(</div>)',
+            rf"\g<1>{score_1f} / 100 &mdash; {label_en}\g<2>",
+            body,
         )
-        return html
+        body = re.sub(
+            r'(<div id="smhFgAsOf"[^>]*>)[^<]*(</div>)',
+            rf"\g<1>US Market Close: {as_of} &middot; SMH ${smh_p:.2f} &middot; XLV ${xlv_p:.2f}{sgov_en}\g<2>",
+            body,
+        )
+        return body
 
-    def _upd_tom_index(html: str) -> str:
-        html = re.sub(
+    def _upd_tom_index_body(body: str) -> str:
+        body = re.sub(
             r'(<span id="tomLiveTempText"[^>]*>)[^<]*(</span>)',
-            rf'\g<1>Data As Of: {as_of} &middot; SMH Fear &amp; Greed: {score_1f} / 100 ({label_en}) &rarr;\g<2>',
-            html,
+            rf"\g<1>Data As Of: {as_of} &middot; SMH Fear &amp; Greed: {score_1f} / 100 ({label_en}) &rarr;\g<2>",
+            body,
         )
-        html = re.sub(
-            r'(<span id="tomMiniFgDate"[^>]*>)[^<]*(</span>)',
-            rf'\g<1>US Close {as_of}\g<2>',
-            html,
-        )
-        html = re.sub(
+        body = re.sub(r'(<span id="tomMiniFgDate"[^>]*>)[^<]*(</span>)', rf"\g<1>US Close {as_of}\g<2>", body)
+        body = re.sub(
             r'(<strong id="tomMiniFgScore"[^>]*color:)[^;"]+(;[^>]*>)[^<]*(</strong>)',
-            rf'\g<1>{fg_color}\g<2>{score_1f} / 100\g<3>',
-            html,
+            rf"\g<1>{fg_color}\g<2>{score_1f} / 100\g<3>",
+            body,
         )
-        html = re.sub(
+        body = re.sub(
             r'(<span id="tomMiniFgLabel"[^>]*background:)[^;"]+(;color:)[^;"]+(;[^>]*>)[^<]*(</span>)',
-            rf'\g<1>{fg_bg}\g<2>{fg_color}\g<3>{label_en}\g<4>',
-            html,
+            rf"\g<1>{fg_bg}\g<2>{fg_color}\g<3>{label_en}\g<4>",
+            body,
         )
-        html = re.sub(
+        body = re.sub(
             r'(<span id="tomMiniFgPrice"[^>]*>)[^<]*(</span>)',
-            rf'\g<1>SMH ${smh_p:.2f} &middot; XLV ${xlv_p:.2f}\g<2>',
-            html,
+            rf"\g<1>SMH ${smh_p:.2f} &middot; XLV ${xlv_p:.2f}{sgov_en}\g<2>",
+            body,
         )
-        html = re.sub(
-            r'(<span id="tomMiniFgMarker"[^>]*left:)[\d.]+%(;)',
-            rf'\g<1>{score_1f}%\g<2>',
-            html,
-        )
-        return html
+        body = re.sub(r'(<span id="tomMiniFgMarker"[^>]*left:)[\d.]+%(;)', rf"\g<1>{score_1f}%\g<2>", body)
+        return body
 
-    def _upd_gba_fg(html: str) -> str:
-        html = re.sub(
-            r"<title>米国半導体SMH 恐怖と強欲指数（本日 [^<]*） \| GetBreakAI</title>",
-            f"<title>米国半導体SMH 恐怖と強欲指数（本日 {score_1f}/100 {label_ja}） | GetBreakAI</title>",
-            html,
-            count=1,
-        )
-        html = re.sub(
+    def _upd_gba_fg_body(body: str) -> str:
+        body = re.sub(
             r"本日の米国半導体SMH 恐怖と強欲指数（\d{4}-\d{2}-\d{2}）は何点ですか？",
             f"本日の米国半導体SMH 恐怖と強欲指数（{as_of}）は何点ですか？",
-            html,
+            body,
         )
-        html = re.sub(
-            r"米国市場クローズ（\d{4}-\d{2}-\d{2}）時点のSMH恐怖と強欲指数は [\d.]+/100（[^）]+）です。",
-            f"米国市場クローズ（{as_of}）時点のSMH恐怖と強欲指数は {score_1f}/100（{label_ja}・SMH ${smh_p:.2f} / XLV ${xlv_p:.2f}）です。",
-            html,
+        body = re.sub(
+            r"米国市場(?:クローズ|終値)（\d{4}-\d{2}-\d{2}）時点のSMH恐怖と強欲指数は [\d.]+/100（[^）]+）です。",
+            f"米国市場終値（{as_of}）時点のSMH恐怖と強欲指数は {score_1f}/100（{label_ja}、SMH ${smh_p:.2f} / XLV ${xlv_p:.2f}{sgov_ja}）です。",
+            body,
         )
-        return html
+        body = re.sub(
+            r'(<div id="smhFgZoneBadge"[^>]*>)[^<]*(</div>)',
+            rf"\g<1>{score_1f} / 100 &mdash; {label_ja}\g<2>",
+            body,
+        )
+        body = re.sub(
+            r'(<div id="smhFgAsOf"[^>]*>)[^<]*(</div>)',
+            rf"\g<1>米国市場終値: {as_of} &middot; SMH ${smh_p:.2f} &middot; XLV ${xlv_p:.2f}{sgov_ja}\g<2>",
+            body,
+        )
+        return body
 
-    def _upd_gba_index(html: str) -> str:
-        html = re.sub(
+    def _upd_gba_index_body(body: str) -> str:
+        return re.sub(
             r'(<span id="gbaLiveTempTextJp"[^>]*>)[^<]*(</span>)',
-            rf'\g<1>最新データ基準日：{as_of} ・ 市場温度指数：{score_1f} / 100（{label_ja}）\g<2>',
-            html,
+            rf"\g<1>最新データ基準日：{as_of} ・ 市場温度指数：{score_1f} / 100（{label_ja}）\g<2>",
+            body,
         )
-        return html
+
+    def _upd_llms(path: pathlib.Path, is_gba: bool) -> None:
+        if not path.is_file():
+            return
+        orig = path.read_text(encoding="utf-8")
+        if is_gba:
+            upd = re.sub(
+                r"[\d.]+/100 \(Extreme Fear / 極度の恐怖, US Close \d{4}-\d{2}-\d{2},[^)]+\)",
+                f"{score_1f}/100 ({label_en} / {label_ja}, US Close {as_of}, SMH ${smh_p:.2f} · XLV ${xlv_p:.2f}{sgov_en})",
+                orig,
+            )
+        else:
+            upd = re.sub(
+                r"[\d.]+/100 \([^,]+, US Close \d{4}-\d{2}-\d{2},[^)]+\)",
+                f"{score_1f}/100 ({label_en}, US Close {as_of}, SMH ${smh_p:.2f} · XLV ${xlv_p:.2f}{sgov_en})",
+                orig,
+            )
+        if upd != orig:
+            path.write_text(upd, encoding="utf-8")
+            print(f"[SYNC-LLMS] {path} -> {as_of} {score_1f}/100")
 
     seen = set()
     for r in tom_roots:
         for rel in ("smh-fear-greed.html", "dist/smh-fear-greed.html", "frontend/dist/smh-fear-greed.html"):
             p = r / rel
-            if p.is_file():
-                rp = str(p.resolve())
-                if rp not in seen:
-                    seen.add(rp)
-                    _update_file(p, _upd_tom_fg)
+            if p.is_file() and str(p.resolve()) not in seen:
+                seen.add(str(p.resolve()))
+                _update_body_only(p, _upd_tom_fg_body)
         for rel in ("index.html", "dist/index.html", "frontend/dist/index.html"):
             p = r / rel
-            if p.is_file():
-                rp = str(p.resolve())
-                if rp not in seen:
-                    seen.add(rp)
-                    _update_file(p, _upd_tom_index)
+            if p.is_file() and str(p.resolve()) not in seen:
+                seen.add(str(p.resolve()))
+                _update_body_only(p, _upd_tom_index_body)
+        for rel in ("llms.txt", "dist/llms.txt", "frontend/dist/llms.txt", "frontend/public/llms.txt"):
+            p = r / rel
+            if p.is_file() and str(p.resolve()) not in seen:
+                seen.add(str(p.resolve()))
+                _upd_llms(p, is_gba=False)
 
     for r in gba_roots:
         for rel in ("jp/smh-fear-greed.html", "dist/jp/smh-fear-greed.html", "cf_dist/jp/smh-fear-greed.html"):
             p = r / rel
-            if p.is_file():
-                rp = str(p.resolve())
-                if rp not in seen:
-                    seen.add(rp)
-                    _update_file(p, _upd_gba_fg)
+            if p.is_file() and str(p.resolve()) not in seen:
+                seen.add(str(p.resolve()))
+                _update_body_only(p, _upd_gba_fg_body)
         for rel in ("jp/index.html", "dist/jp/index.html", "cf_dist/jp/index.html"):
             p = r / rel
-            if p.is_file():
-                rp = str(p.resolve())
-                if rp not in seen:
-                    seen.add(rp)
-                    _update_file(p, _upd_gba_index)
+            if p.is_file() and str(p.resolve()) not in seen:
+                seen.add(str(p.resolve()))
+                _update_body_only(p, _upd_gba_index_body)
+        for rel in ("llms.txt", "dist/llms.txt", "jp/llms.txt", "dist/jp/llms.txt"):
+            p = r / rel
+            if p.is_file() and str(p.resolve()) not in seen:
+                seen.add(str(p.resolve()))
+                _upd_llms(p, is_gba=True)
 
+
+sync_static_smh_fg_html = sync_static_body_and_llms
 
 def main():
+    from_json = None
+    tom_root = None
+    gba_root = None
+    args = sys.argv[1:]
+    for i, a in enumerate(args):
+        if a == "--from-json" and i + 1 < len(args):
+            from_json = pathlib.Path(args[i + 1])
+        elif a == "--tom-root" and i + 1 < len(args):
+            tom_root = pathlib.Path(args[i + 1])
+        elif a == "--gba-root" and i + 1 < len(args):
+            gba_root = pathlib.Path(args[i + 1])
+    if from_json is not None:
+        payload = json.loads(from_json.read_text(encoding="utf-8"))
+        sync_static_body_and_llms(payload, tom_root=tom_root, gba_root=gba_root)
+        return
     payload = compute_payload()
     text = json.dumps(payload, ensure_ascii=False, indent=2)
     targets = [
@@ -576,8 +621,8 @@ def main():
                 print(f"[WROTE] {t} ({len(text)}B)")
 
     # Data-only by default (2026-12-08 Chairman Directive: NEVER mutate HTML/<head>/<title> during daily market close sync!)
-    if "--sync-html" in sys.argv:
-        sync_static_smh_fg_html(payload)
+    if "--sync-body" in sys.argv or "--sync-html" in sys.argv:
+        sync_static_body_and_llms(payload, tom_root=tom_root, gba_root=gba_root)
 
     print(
         f"[OK] SMH Fear & Greed as_of={payload['as_of_date']} score={payload['score']} "

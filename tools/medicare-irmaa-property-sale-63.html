@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Age 63+ Medicare IRMAA Property Sale Surcharge Estimator | Truth of Market</title>
+  <meta name="description" content="Estimate Medicare Part B & D IRMAA 2-year lookback surcharges after selling a home or rental property at age 63+ including Section 121 exclusions." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://truthofmarket.com/tools/medicare-irmaa-property-sale-63" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "Medicare IRMAA Property Sale Surcharge Estimator (Age 63+)", "url": "https://truthofmarket.com/tools/medicare-irmaa-property-sale-63", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "inLanguage": "en", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why does a property sale at age 63 trigger Medicare IRMAA at age 65?", "acceptedAnswer": {"@type": "Answer", "text": "Medicare uses a 2-year IRS MAGI lookback: your tax return from age 63 sets your Part B and Part D IRMAA surcharges when Medicare begins at age 65."}}, {"@type": "Question", "name": "Can Form SSA-44 waive an IRMAA surcharge caused by selling a house?", "acceptedAnswer": {"@type": "Answer", "text": "No. Form SSA-44 applies only to specific life-changing events such as work stoppage or death of a spouse; one-time real estate or capital gains generally remain in effect for one Medicare year."}}]}]}</script>
+  <style>
+    :root { --bg:#FAF7F2; --card:#FFFFFF; --ink:#111827; --muted:#4B5563; --brand:#0F2C22; --line:#E5E0D5; --soft:#F3F7F5; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif; line-height:1.62; font-variant-numeric:tabular-nums; }
+    header { background:#FFF; border-bottom:1px solid var(--line); padding:10px 16px; position:sticky; top:0; z-index:30; }
+    .hd-in { max-width:960px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .brand { font-family:Georgia,serif; font-size:1.08rem; font-weight:800; color:var(--brand); text-decoration:none; white-space:nowrap; }
+    .nav { display:flex; gap:12px; align-items:center; font-size:0.86rem; }
+    .nav a { color:var(--muted); text-decoration:none; font-weight:700; white-space:nowrap; }
+    .nav .cta { background:var(--brand); color:#FFF; padding:7px 12px; border-radius:8px; }
+    main { max-width:960px; margin:0 auto; padding:18px 14px 56px; }
+    .eyebrow { display:inline-block; background:#ECFDF5; color:#065F46; padding:4px 11px; border-radius:999px; font-size:0.78rem; font-weight:800; margin-bottom:8px; }
+    h1 { font-family:Georgia,serif; font-size:clamp(1.38rem,3.8vw,2.15rem); color:var(--brand); margin:0 0 8px; line-height:1.25; }
+    .lead { margin:0 0 14px; font-size:0.93rem; color:var(--muted); }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin:14px 0 18px; box-shadow:0 4px 18px rgba(15,44,34,0.05); }
+    .preset-row { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px; }
+    .preset-btn { min-height:38px; padding:6px 12px; border-radius:999px; border:1.5px solid var(--line); background:#FAF7F2; color:var(--brand); font-weight:700; font-size:0.82rem; cursor:pointer; }
+    .preset-btn:hover { border-color:var(--brand); background:#ECFDF5; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    @media (min-width:680px) { .grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; } }
+    label { display:block; font-weight:700; font-size:0.8rem; color:var(--brand); margin-bottom:4px; }
+    input, select { width:100%; min-height:44px; padding:8px 10px; font-size:0.96rem; border:1.5px solid #CBD5E1; border-radius:9px; background:#FFF; color:var(--ink); }
+    .kpi-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:14px; }
+    @media (min-width:680px) { .kpi-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+    .kpi { background:#FAF7F2; border:1px solid var(--line); border-radius:10px; padding:11px 12px; }
+    .kpi-hi { background:#ECFDF5; border-color:#A7F3D0; }
+    .kpi-l { font-size:0.72rem; color:var(--muted); font-weight:700; text-transform:uppercase; }
+    .kpi-v { font-size:1.08rem; font-weight:800; color:var(--brand); margin-top:3px; }
+    .summary-box { background:var(--soft); border-left:4px solid var(--brand); border-radius:10px; padding:13px 15px; margin-top:14px; font-size:0.92rem; color:var(--ink); }
+    .cta-band { background:#0F2C22; color:#FAF7F2; border-radius:14px; padding:18px; margin:18px 0; }
+    .cta-band h2 { margin:0 0 6px; font-size:1.15rem; color:#FAF7F2; }
+    .cta-band p { margin:0 0 12px; font-size:0.9rem; color:#D1FAE5; }
+    .cta-actions { display:flex; flex-wrap:wrap; gap:10px; }
+    .cta-light { display:inline-flex; align-items:center; min-height:46px; padding:10px 16px; border-radius:9px; background:#FAF7F2; color:#0F2C22; font-weight:800; text-decoration:none; font-size:0.9rem; }
+    .cta-ghost { display:inline-flex; align-items:center; min-height:46px; padding:10px 16px; border-radius:9px; border:1.5px solid #A7F3D0; color:#ECFDF5; font-weight:700; text-decoration:none; font-size:0.9rem; background:transparent; cursor:pointer; }
+    .toast { display:none; margin-top:10px; padding:9px 12px; border-radius:8px; background:#ECFDF5; color:#065F46; font-weight:700; font-size:0.86rem; }
+    details.faq-item { border-top:1px solid var(--line); padding:10px 0; }
+    details.faq-item:first-of-type { border-top:none; }
+    details.faq-item summary { font-weight:700; color:var(--brand); cursor:pointer; font-size:0.93rem; }
+    details.faq-item p { margin:6px 0 0; color:var(--muted); font-size:0.89rem; }
+    .disc { font-size:0.82rem; color:var(--muted); border-top:1px solid var(--line); padding-top:14px; margin-top:20px; }
+    @media (max-width:640px) { .nav a.hide-sm { display:none; } main { padding:12px 12px 48px; } .card { padding:14px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hd-in">
+      <a class="brand" href="/">Truth of Market</a>
+      <nav class="nav" aria-label="Primary"><a class="hide-sm" href="/smh-fear-greed">SMH F&amp;G</a><a class="hide-sm" href="/guides/">Guides</a><a class="cta" href="/?utm_source=tools&amp;utm_medium=nav">4-Step Stress Test &rarr;</a></nav>
+    </div>
+  </header>
+  <main id="dcTypeAToolApp" data-div="TOM" data-tool="tom-irmaa-63">
+    <span class="eyebrow">AGE 63+ MEDICARE IRMAA · 2-YEAR LOOKBACK CLIFF CHECK</span>
+    <h1>Medicare IRMAA Property Sale Surcharge Estimator (Age 63+)</h1>
+    <p class="lead">Check how a home or investment property sale at age 63+ affects your Medicare Part B & D premiums two years later — including the $250k/$500k Section 121 exclusion.</p>
+    <section class="card" aria-label="Interactive Calculator">
+      <div class="preset-row"><button type="button" class="preset-btn" data-preset="inFiling=mfj,inMagi=165000,inGain=620000,inPrimary=yes">Married Primary Home</button><button type="button" class="preset-btn" data-preset="inFiling=mfj,inMagi=140000,inGain=240000,inPrimary=no">Married Rental Sale</button><button type="button" class="preset-btn" data-preset="inFiling=single,inMagi=92000,inGain=340000,inPrimary=yes">Single Downsize</button></div>
+      <div class="grid"><div><label for="inFiling">Tax Filing Status</label><select id="inFiling"><option value="mfj" selected>Married Filing Jointly</option><option value="single">Single</option></select></div><div><label for="inMagi">Normal Annual MAGI ($)</label><input id="inMagi" type="number" min="0" max="2000000" step="5000" value="165000" /></div><div><label for="inGain">Total Realized Sale Gain ($)</label><input id="inGain" type="number" min="0" max="5000000" step="10000" value="380000" /></div><div><label for="inPrimary">Primary Residence (Sec 121)?</label><select id="inPrimary"><option value="yes" selected>Yes ($250k/$500k excl.)</option><option value="no">No (Rental / Second Home)</option></select></div></div>
+      <div class="kpi-grid"><div class="kpi kpi-hi"><div class="kpi-l">Taxable Capital Gain</div><div class="kpi-v" id="outKpi1">--</div></div><div class="kpi"><div class="kpi-l">Projected Lookback MAGI</div><div class="kpi-v" id="outKpi2">--</div></div><div class="kpi"><div class="kpi-l">Estimated IRMAA Tier</div><div class="kpi-v" id="outKpi3">--</div></div><div class="kpi"><div class="kpi-l">1-Year Household Cost</div><div class="kpi-v" id="outKpi4">--</div></div></div>
+      
+      <div class="summary-box" id="outSummary">Enter your baseline MAGI and property gain to estimate Medicare IRMAA impact.</div>
+    </section>
+    <section class="cta-band" aria-label="Next Step">
+      <h2>Coordinate Taxable, IRA & Roth Buckets Calmly</h2>
+      <p>Use our 25-year SMH x XLV + SGOV withdrawal framework to manage retirement tax-location and liquidity.</p>
+      <div class="cta-actions">
+        <a class="cta-light" href="/?utm_source=tool_irmaa63&utm_medium=cta">Run Free 4-Step Stress Test -></a>
+        <a class="cta-ghost" href="/assets/downloads/tom_sample_2p.pdf" target="_blank" rel="noopener">Free 2p Sample PDF</a>
+        <button type="button" class="cta-ghost" id="btnTypeAShare" data-copied-msg="Calculator link copied.">Copy Calculator Link</button>
+      </div>
+      <div id="typeAShareToast" class="toast" role="status" aria-live="polite"></div>
+    </section>
+    <section class="card" aria-label="FAQ"><details class="faq-item"><summary>Why does a property sale at age 63 trigger Medicare IRMAA at age 65?</summary><p>Medicare uses a 2-year IRS MAGI lookback: your tax return from age 63 sets your Part B and Part D IRMAA surcharges when Medicare begins at age 65.</p></details><details class="faq-item"><summary>Can Form SSA-44 waive an IRMAA surcharge caused by selling a house?</summary><p>No. Form SSA-44 applies only to specific life-changing events such as work stoppage or death of a spouse; one-time real estate or capital gains generally remain in effect for one Medicare year.</p></details></section>
+    <footer class="disc">Educational Medicare IRMAA cliff estimator using public IRS/CMS reference brackets. Verify final tax treatment with your CPA. Truth of Market (hello@truthofmarket.com).</footer>
+  </main>
+  <script defer src="/assets/tools-type-a.js?v=20261213"></script>
+</body>
+</html>

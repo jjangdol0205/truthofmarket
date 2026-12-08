@@ -1,6 +1,6 @@
 # Truth of Market — Independent US Retirement Cashflow & ETF Historical Research (https://truthofmarket.com)
 
-> Updated: 2026-12-08 | Live SMH Fear & Greed SSOT (`/data/smh_fg_latest.json`): 9.6/100 (Extreme Fear, US Close 2026-12-07, SMH $423.32 · XLV $185.34 · SGOV $100.47 / 3.32% 12m yield).
+> Updated: 2026-12-08 | Live SMH Fear & Greed SSOT (`/data/smh_fg_latest.json`): 9.6/100 (Extreme Fear, US Close 2026-12-07, SMH $423.32 · XLV $185.34 · SGOV $100.47 (3.32%)).
 > Core Framework: 2-Pillar Historical Allocation Study (Growth/Defensive Sleeve: SMH x XLV + 24-Month Short-Term US Treasury Cash Cushion: SGOV).
 > Scope Notice: Educational statistics based on 2000-2025 public ETF & Treasury data only. Not individualized investment, tax, or fiduciary advice.
 
@@ -52,3 +52,9 @@ All calculators, the daily SMH Fear & Greed gauge, the 2026 RMD & SGOV buffer to
 - Independent educational market data publication (`hello@truthofmarket.com`).
 - Strictly excludes 3x leveraged ETFs, speculative options tips, and individualized buy/sell directives.
 - Legal policies: https://truthofmarket.com/terms | https://truthofmarket.com/privacy | https://truthofmarket.com/refund
+
+## 6. Interactive Search-Focused Mini Calculators (/tools/)
+- [Retire at 62: 401(k) Withdrawal & Social Security Bridge Calculator](https://truthofmarket.com/tools/retire-at-62-401k-withdrawal)
+- [IRS Rule of 55: 401(k) Penalty-Free Bridge Calculator](https://truthofmarket.com/tools/rule-of-55-401k-bridge)
+- [Medicare IRMAA Property Sale Surcharge Estimator (Age 63+)](https://truthofmarket.com/tools/medicare-irmaa-property-sale-63)
+- [First-Year Retirement Crash Survival Calculator](https://truthofmarket.com/tools/first-year-crash-survival)

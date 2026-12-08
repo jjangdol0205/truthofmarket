@@ -27,7 +27,7 @@ const SLUG_MAP = {
   "bsky-reply": "https://truthofmarket.com/?utm_source=bluesky&utm_medium=social&utm_campaign=go_bsky_reply&utm_content=bsky_reply",
   "x": "https://truthofmarket.com/?utm_source=x&utm_medium=social&utm_campaign=go_x",
   "pdf": "https://truthofmarket.com/?utm_source=sample_pdf&utm_medium=pdf&utm_campaign=go_pdf#tom-retirement-architect",
-  "pdf-pass": "https://truthofmarket.com/?utm_source=sample_pdf&utm_medium=pdf&utm_campaign=go_pdf_pass#tom-retirement-architect",
+  "pdf-pass": "https://truthofmarket.com/?utm_source=sample_pdf&utm_medium=pdf&utm_campaign=go_pdf_pass#pricing",
   "share": "https://truthofmarket.com/?utm_source=share_card&utm_medium=referral&utm_campaign=go_share"
 };
 const DEFAULT_PREFIX = "https://truthofmarket.com/?utm_source=go_link&utm_medium=referral&utm_campaign=";
