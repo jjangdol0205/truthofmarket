@@ -1,6 +1,39 @@
 {
   "KFG": [
     {
+      "eyebrow": "Sleep & Growth Rhythm",
+      "headline": "Why the 9:00-11:00 PM Deep-Sleep Window Matters for Kids",
+      "subtitle": "How consistent school-night lights-out habits align with natural overnight recovery in elementary ages.",
+      "layout": "checklist",
+      "items": [
+        {
+          "title": "1. Anchor Wake & Sleep Within 30 Minutes",
+          "detail": "Regular circadian timing supports deeper early-night slow-wave sleep cycles."
+        },
+        {
+          "title": "2. Dim Overhead Lights After 8:30 PM",
+          "detail": "Warm lamps help children transition smoothly away from homework and tablets."
+        },
+        {
+          "title": "3. Keep Bedrooms Cool & Quiet",
+          "detail": "Comfortable room temperature (66-70 F) reduces mid-night waking."
+        },
+        {
+          "title": "4. Track Morning Height Monthly",
+          "detail": "Barefoot 8:00 AM wall checks capture clean 30-day growth trends."
+        }
+      ],
+      "cta_text": "Check US CDC Growth Curve Free",
+      "rss_title": "Why Consistent Pre-9:30 PM Bedtimes Support Healthy Childhood Growth Rhythm",
+      "rss_description": "Learn four practical evening sleep-hygiene habits for school-age children, including circadian anchoring, screen-free wind-down windows, bedroom temperature, and barefoot morning height tracking on US CDC charts. Educational wellness reference for parents only; not medical advice.",
+      "id": "kfg-pin-20261208-02",
+      "div": "KFG",
+      "filename": "kfg-pin-20261208-02.png",
+      "slug": "pin-sleep-window-20261208-2",
+      "guid": "kfg-pin-20261208-02-v1",
+      "pub_iso": "2026-12-08T08:03:00+00:00"
+    },
+    {
       "eyebrow": "Accurate Home Tracking",
       "headline": "How to Measure Standing Height at Home Without 1/2-Inch Errors",
       "subtitle": "Small posture and time-of-day shifts can hide two full months of real childhood height progress.",
@@ -657,6 +690,59 @@
     }
   ],
   "TOM": [
+    {
+      "eyebrow": "Portfolio Drift Study",
+      "headline": "How a 50/50 Portfolio Quietly Drifts Into 72% Tech Concentration",
+      "subtitle": "Historical 2000-2025 lessons on why unadjusted bull-market winners can double crash exposure before downturns.",
+      "layout": "bars",
+      "kpis": [
+        {
+          "val": "50/50",
+          "label": "Starting Study Balance"
+        },
+        {
+          "val": "72/28",
+          "label": "Unrebalanced Bull Drift"
+        },
+        {
+          "val": "2x / yr",
+          "label": "Calm Reset Cadence"
+        }
+      ],
+      "chart_title": "ILLUSTRATIVE WEIGHT DRIFT OVER A STRONG SEMICONDUCTOR CYCLE",
+      "bars": [
+        {
+          "label": "Starting 2-Pillar Study Mix (SMH / XLV)",
+          "val_text": "50% / 50%",
+          "pct": 0.5,
+          "highlight": true,
+          "note": "Balanced growth and defensive healthcare baseline."
+        },
+        {
+          "label": "After 3-Year Bull Run Without Reset",
+          "val_text": "72% SMH / 28% XLV",
+          "pct": 0.72,
+          "warn": true,
+          "note": "Significantly deeper drawdown vulnerability if a cyclical bear market arrives."
+        },
+        {
+          "label": "After Semi-Annual Calendar Reset",
+          "val_text": "55% / 45% Band",
+          "pct": 0.55,
+          "highlight": true,
+          "note": "Systematically trims excess drift back into defensive healthcare and Treasury cash."
+        }
+      ],
+      "cta_text": "Run Free 2000-2025 Stress Test",
+      "rss_title": "How Unrebalanced Retirement Portfolios Quietly Drift Into Tech Concentration",
+      "rss_description": "See how bull-market rallies gradually push a balanced portfolio overweight into cyclical tech and why semi-annual calendar resets paired with defensive healthcare ballast historically muted severe drawdowns. Educational historical market statistics only; not financial advice.",
+      "id": "tom-pin-20261208-02",
+      "div": "TOM",
+      "filename": "tom-pin-20261208-02.png",
+      "slug": "pin-tech-drift-20261208-2",
+      "guid": "tom-pin-20261208-02-v1",
+      "pub_iso": "2026-12-08T08:03:00+00:00"
+    },
     {
       "eyebrow": "Portfolio Drift Study",
       "headline": "How a 50/50 Portfolio Quietly Drifts Into 72% Tech Concentration",
@@ -1550,6 +1636,59 @@
     }
   ],
   "GBA": [
+    {
+      "eyebrow": "新NISA・インフレと生活防衛",
+      "headline": "現金100%のインフレ目減りと株式100%の暴落リスクを比較",
+      "subtitle": "極端な二者択一ではなく、短期防衛キャッシュと2本柱ETFで老後資産の耐久力を測る過去統計。",
+      "layout": "bars",
+      "kpis": [
+        {
+          "val": "24ヶ月",
+          "label": "生活防衛キャッシュ目安"
+        },
+        {
+          "val": "2本柱",
+          "label": "SMH成長×XLV防衛"
+        },
+        {
+          "val": "25年間",
+          "label": "2000-2025 公開検証"
+        }
+      ],
+      "chart_title": "老後資産アプローチ別のリスク特性比較（教育モデル）",
+      "bars": [
+        {
+          "label": "現金・預金100%（長期インフレ耐性）",
+          "val_text": "購買力低下リスク高",
+          "pct": 0.78,
+          "warn": true,
+          "note": "元本名目額は変わらなくても、物価上昇が続くと実質価値が徐々に目減りします。"
+        },
+        {
+          "label": "成長株・半導体100%集中（暴落耐性）",
+          "val_text": "下落変動が非常に大",
+          "pct": 0.9,
+          "warn": true,
+          "note": "長期リターンは高くても、取崩し期の大暴落で心理的に継続困難になりやすい。"
+        },
+        {
+          "label": "24ヶ月現金＋SMH×XLV 2本柱バランス",
+          "val_text": "成長と防衛を両立設計",
+          "pct": 0.52,
+          "highlight": true,
+          "note": "短期生活費を守りつつ、長期の成長と下落耐性のバランスをデータで確認します。"
+        }
+      ],
+      "cta_text": "1分で無料・老後資産バランスを確認",
+      "rss_title": "現金100%のインフレ目減りと株式100%の暴落リスクを過去25年データで比較",
+      "rss_description": "老後資産を現金のみで持つ場合のインフレ購買力リスクと、株式集中時の暴落リスクを比較し、24ヶ月生活防衛クッションとSMH×XLVの2本柱バランスという教育モデルを過去統計で整理します。",
+      "id": "gba-pin-20261208-02",
+      "div": "GBA",
+      "filename": "gba-pin-20261208-02.png",
+      "slug": "pin-cash-vs-eq-20261208-2",
+      "guid": "gba-pin-20261208-02-v1",
+      "pub_iso": "2026-12-08T08:03:00+00:00"
+    },
     {
       "eyebrow": "2000-2025年 公開ETF統計比較",
       "headline": "暴落時に狼狽売りしない新NISAと個人向け国債の比率を30秒確認",
