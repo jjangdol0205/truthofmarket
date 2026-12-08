@@ -598,8 +598,27 @@
       "link": "https://kisfitglobal.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-08T15:05:45.743794+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-08",
+      "topic_id": "GBA_DEC_RECOVERY_17VS56",
+      "headline": "過去25年データ比較：ハイテク単独の回復56ヶ月 vs SMH×XLV＋安全資産17ヶ月",
+      "first_sentence": "過去25年データ比較：ハイテク単独の回復56ヶ月 vs SMH×XLV＋安全資産17ヶ月",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n45dvwpuz32p",
+      "reply_uri": "",
+      "link": "https://getbreakai.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-08T16:41:19.211434+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-08 15:05:45 KST"
+  "updated_at_kst": "2026-12-08 16:41:19 KST"
 }
