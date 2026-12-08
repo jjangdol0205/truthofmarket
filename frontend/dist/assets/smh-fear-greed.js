@@ -152,6 +152,8 @@
     }
     if (lang === 'en' && d.as_of_date) {
       document.title = 'SMH Fear & Greed Index Today (' + score.toFixed(1) + '/100 ' + label + ') | Truth of Market';
+    } else if (lang === 'ja' && d.as_of_date) {
+      document.title = '米国半導体SMH 恐怖と強欲指数（本日 ' + score.toFixed(1) + '/100 ' + label + '） | GetBreakAI';
     }
 
     var cmp = d.comparisons || {};
@@ -164,6 +166,15 @@
         { k: lang === 'ja' ? '1ヶ月前' : '1 Month Ago', v: Number(cmp.prev_1m || 0).toFixed(1) },
         { k: 'SMH / XLV', v: '$' + Number(prices.SMH || 0).toFixed(2) + ' / $' + Number(prices.XLV || 0).toFixed(2) }
       ];
+      if (typeof prices.SGOV === 'number' || typeof d.sgov_yield_12m_pct === 'number') {
+        var sgovPriceStr = typeof prices.SGOV === 'number' ? '$' + Number(prices.SGOV).toFixed(2) : '';
+        var sgovYieldStr = typeof d.sgov_yield_12m_pct === 'number' ? Number(d.sgov_yield_12m_pct).toFixed(2) + '%' : '';
+        var sgovCombined = sgovPriceStr && sgovYieldStr ? (sgovPriceStr + ' · ' + sgovYieldStr) : (sgovPriceStr || sgovYieldStr);
+        items.push({
+          k: lang === 'ja' ? 'SGOV 終値 / 12ヶ月利回り' : 'SGOV Close / 12M Yield',
+          v: sgovCombined
+        });
+      }
       statsEl.innerHTML = items
         .map(function (it) {
           return (

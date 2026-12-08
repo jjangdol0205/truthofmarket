@@ -222,14 +222,7 @@ export async function fetchStockDetail(ticker) {
 }
 
 export async function fetchBacktestSummary() {
-  return fetchJsonWithFallback(
-    "/api/backtest",
-    { headers: { Accept: "application/json" } },
-    async () => {
-      const r = await fetch("/static_api/backtest.json");
-      return r.json();
-    }
-  );
+  return null;
 }
 
 export async function fetchResearchList() {

@@ -110,7 +110,7 @@
       '.dc-stage3-green{color:#065F46;background:#ECFDF5;}' +
       '.dc-stage3-amber{color:#92400E;background:#FFFBEB;}' +
       '.dc-stage3-terra{color:#9A3412;background:#FFF7ED;}' +
-      '@media(max-width:560px){.dc-pill-bar{gap:6px;padding:6px 8px;}.dc-pill-btn{font-size:0.875rem;padding:10px 13px;min-height:44px;}.dc-pill-bar.is-hero .dc-pill-btn{font-size:20px;padding:12px 8px;min-height:56px;}.dc-addon-box{padding:16px 15px;}}' +
+      '@media(max-width:560px){.dc-pill-bar{left:10px;right:10px;width:calc(100vw - 20px);max-width:calc(100vw - 20px);transform:translateY(120px);gap:6px;padding:6px 8px;box-sizing:border-box;}.dc-pill-bar.is-visible{transform:translateY(0);}.dc-pill-btn{box-sizing:border-box;flex:1 1 0;min-width:0;font-size:0.8125rem;padding:8px 10px;min-height:44px;text-align:center;overflow:hidden;text-overflow:ellipsis;}.dc-pill-bar.is-hero .dc-pill-btn{font-size:20px;padding:12px 8px;min-height:56px;}.dc-addon-box{padding:16px 15px;}}' +
       '@media(prefers-reduced-motion:reduce){.dc-pill-bar,.dc-pill-btn{transition-duration:0.01ms !important;}}';
     document.head.appendChild(st);
   }
@@ -199,13 +199,20 @@
           '#quiz-section.is-active',
           '#kfk-step-screen.is-active',
           '#kfk-results-atelier-screen.is-active',
+          '#kfk-paid-bridge-card',
           '#kfk-passwordless-club-box',
           '#kfk-latpeed-ebook-slot',
           '#pwScreen1',
+          '#pwScreen2',
+          '#tom-paid-bridge-card',
           '#pwScreen1Jp',
+          '#gbaMorningClubJp',
+          '#gba-paid-bridge-card',
           '#tom-passwordless-club-signup',
           '#gba-jp-passwordless-signup',
           '#kfg-screen-1-steps',
+          '#kfg-screen-2-result',
+          '#kfg-paid-bridge-card',
           '#kfg-parent-growth-club',
           '#kfg-mini-preview-box',
           '#kfg-inline-mini-result',
@@ -285,7 +292,7 @@
       delivKicker: 'CONCRETE PARENT DELIVERABLES',
       delivTitle: '3 Printable Reference Artifacts You Hold in Hand',
       deliv: [
-        { n: '01', h: '4-Page Personalized US CDC Reference PDF', p: 'Time-adjusted bone-age math, US ft/in and lbs growth curves, and estimated adult height band.' },
+        { n: '01', h: 'Full 8-Page US CDC Growth & Bone-Age Report PDF', p: 'Time-adjusted bone-age math, US ft/in and lbs growth curves, and estimated adult height band.' },
         { n: '02', h: '30-Day Printable Refrigerator Checklist', p: 'Calm bedtime, dinner protein, and posture habits designed for busy weeknights — zero supplement ads.' },
         { n: '03', h: 'Pediatrician Visit Prep Sheet & Sibling Archive', p: 'Structured checkup questions plus up to 4 sibling profiles and monthly velocity tracking (Pass/Suite).' }
       ],
@@ -466,7 +473,11 @@
         var target = document.querySelector(list[i]);
         if (target && target.parentNode && !target.closest('details')) {
           var box = buildDeliverablesAndFaqEl(c, 'dcPreCheckoutAddons', '');
-          target.parentNode.insertBefore(box, target);
+          if (target.nextSibling) {
+            target.parentNode.insertBefore(box, target.nextSibling);
+          } else {
+            target.parentNode.appendChild(box);
+          }
           hydrateVerifiedReviews();
           return true;
         }
@@ -530,12 +541,12 @@
         var rawTxt = rawAttr || (pctEl ? String(pctEl.textContent || '') : String(partialWrap.textContent || ''));
         var m = rawTxt.match(/(\d+(?:\.\d+)?)/);
         var pct = m ? parseFloat(m[1]) : 50;
-        var cls = pct >= 40 ? 'dc-stage3-green' : pct >= 18 ? 'dc-stage3-amber' : 'dc-stage3-terra';
+        var cls = pct >= 25 ? 'dc-stage3-green' : pct >= 10 ? 'dc-stage3-amber' : 'dc-stage3-terra';
         var label =
-          pct >= 40
+          pct >= 25
             ? 'Steady Growth Track (US CDC Guide)'
-            : pct >= 18
-              ? 'Sleep & Routine Tune-Up Zone'
+            : pct >= 10
+              ? 'Sleep & Routine Check Recommended'
               : 'Pediatrician Visit Prep Recommended';
         var b = document.getElementById('dcKfgStage3Badge');
         if (!b) {
@@ -554,13 +565,16 @@
         var kTxt = String(kPctEl.textContent || '');
         var km = kTxt.match(/(\d+(?:\.\d+)?)/);
         var kPct = km ? parseFloat(km[1]) : 50;
-        var kCls = kPct >= 40 ? 'dc-stage3-green' : kPct >= 18 ? 'dc-stage3-amber' : 'dc-stage3-terra';
+        var kClockEl = document.getElementById('result-free-growth-clock-note');
+        var kClockTxt = kClockEl ? String(kClockEl.textContent || '') : '';
+        var isBalancedHabit = kClockTxt.indexOf('\uac74\uac15\ud55c') >= 0 || kClockTxt.indexOf('\uc548\uc815\uc801') >= 0;
+        var kCls = (kPct >= 25 || isBalancedHabit) ? 'dc-stage3-green' : kPct >= 10 ? 'dc-stage3-amber' : 'dc-stage3-terra';
         var kLabel =
-          kPct >= 40
-            ? '\uc548\uc2ec \uc21c\ud56d \uad6c\uac04'
-            : kPct >= 18
-              ? '\ubc24 9\uc2dc \ubc18 \uc218\uba74·\uc601\uc591 \ubcf4\uac15 \uad6c\uac04'
-              : '\uc18c\uc544\uacfc \ubc29\ubb38 \uc9c8\ubb38\uc9c0 \uc9c0\ucc38 \uad8c\uc7a5 \uad6c\uac04';
+          (kPct >= 25 || isBalancedHabit)
+            ? '\uc548\uc815\uc801 \uc131\uc7a5 \ud750\ub984 (KDCA \uae30\uc900)'
+            : kPct >= 10
+              ? '\uc218\uba74\u00b7\uc2dd\ud0c1\u00b7\uc790\uc138 \uc6b0\uc120 \uc810\uac80 \uad6c\uac04'
+              : '\uc18c\uc544\uacfc \uc815\uae30 \uc810\uac80 \uc9c8\ubb38\uc9c0 \uc9c0\ucc38 \uad8c\uc7a5';
         var kb = document.getElementById('dcKfkStage3Badge');
         if (!kb) {
           kb = document.createElement('div');
@@ -571,39 +585,6 @@
         }
         kb.className = 'dc-stage3-badge ' + kCls;
         kb.textContent = kLabel;
-      } else if (DIV === 'GBA') {
-        var gRes = document.getElementById('pwFreeBaselineSummaryJp') || document.getElementById('gbaMorningClubJp');
-        if (!gRes) return;
-        var scaleVal = 1800;
-        try {
-          var saved = JSON.parse(localStorage.getItem('gba_jp_stepup_answers_v1') || '{}');
-          if (saved && saved.scale) scaleVal = Number(saved.scale) || 1800;
-        } catch (_) {}
-        var profEl = document.getElementById('pwProfileSummaryJp');
-        if (profEl) {
-          var pm = String(profEl.textContent || '').replace(/,/g, '').match(/(\d+)\s*万円/);
-          if (pm) scaleVal = Number(pm[1]) || scaleVal;
-        }
-        var gCls = scaleVal <= 1200 ? 'dc-stage3-green' : scaleVal <= 1800 ? 'dc-stage3-amber' : 'dc-stage3-terra';
-        var gLabel =
-          scaleVal <= 1200
-            ? '新NISA 1,800万円非課税枠 最適配分'
-            : scaleVal <= 1800
-              ? '米国配当10%源泉徴収 認知推奨'
-              : '成長投資枠1,200万円超過分 特定口座分離必須';
-        var gb = document.getElementById('dcGbaStage3Badge');
-        if (!gb) {
-          gb = document.createElement('div');
-          gb.id = 'dcGbaStage3Badge';
-          var hTarget = document.getElementById('pwUnlockedRatioHeadlineJp') || gRes.querySelector('h2');
-          if (hTarget && hTarget.parentNode) {
-            hTarget.parentNode.insertBefore(gb, hTarget.nextSibling);
-          } else {
-            gRes.insertBefore(gb, gRes.firstChild);
-          }
-        }
-        gb.className = 'dc-stage3-badge ' + gCls;
-        gb.textContent = gLabel;
       }
     }
 
@@ -673,7 +654,7 @@
 
     var SHARE_CFG = {
       TOM: {
-        anchors: ['#pwScreen3', '#smhFgApp .fg-hero-card'],
+        anchors: ['#tom-passwordless-club-signup', '#pwScreen3', '#smhFgApp .fg-hero-card'],
         title: 'Share This Check with Family',
         sub: 'Send a clean link to your spouse or a friend (no signup needed).',
         btn: 'Share with Family',
@@ -683,7 +664,7 @@
         shareText: 'Found a simple 1-minute retirement crash check — thought you might like seeing how our numbers hold up.'
       },
       KFG: {
-        anchors: ['#kfg-screen-3-result', '#kfg-result-screen', '#kfg-partial-baseline-summary'],
+        anchors: ['#kfg-parent-growth-club', '#kfg-screen-3-result', '#kfg-result-screen'],
         title: 'Send to Your Partner',
         sub: 'Share this quick US CDC height check link with your partner or family.',
         btn: 'Share with Partner',
@@ -693,7 +674,7 @@
         shareText: "Just checked our child's height curve on this free 1-minute CDC chart — thought we could look at it together."
       },
       GBA: {
-        anchors: ['#pwFreeBaselineSummaryJp', '#smhFgApp .fg-hero-card', '#gbaMorningClubJp'],
+        anchors: ['#gba-jp-passwordless-signup', '#smhFgApp .fg-hero-card'],
         title: '\u3054\u5bb6\u65cf\u3084\u3054\u53cb\u4eba\u306b\u5171\u6709\u3059\u308b',
         sub: 'LINE\u3084\u30e1\u30fc\u30eb\u3067\u305d\u306e\u307e\u307e\u9001\u308c\u307e\u3059\uff08\u767b\u9332\u4e0d\u8981\uff09\u3002',
         btn: '\u30ea\u30f3\u30af\u3092\u5171\u6709\u3059\u308b',
@@ -727,8 +708,9 @@
 
     var sc = SHARE_CFG[DIV];
     if (!sc) return;
-    // Avoid injecting a duplicate share banner on KFK when native #kfk-top-share-bar already exists
+    // Avoid injecting a duplicate share banner on KFK/KFG when native share bars already exist
     if (DIV === 'KFK' && document.getElementById('kfk-top-share-bar')) return;
+    if (DIV === 'KFG' && document.getElementById('kfg-top-share-bar')) return;
     var host = null;
     for (var i = 0; i < sc.anchors.length; i++) {
       var cand = document.querySelector(sc.anchors[i]);
@@ -756,9 +738,15 @@
       '<button type="button" id="dcOneTouchShareBtn" style="' + btnStyle + '">' + esc(sc.btn) + '</button>' +
       '<div id="dcShareToast" role="status" aria-live="polite" style="display:none;width:100%;margin-top:8px;padding:10px 12px;border-radius:8px;background:#ECFDF5;color:#065F46;font-weight:700;font-size:' + (sc.isHero ? '20px' : '0.875rem') + ';"></div>';
 
-    // Show user's calculated result FIRST; place share card BELOW free summary for 1/2/3/5 divisions
+    // Show user's calculated result & paid bridge FIRST; place share card BELOW email signup for 1/2/3/5 divisions
     if (sc.isHero) {
       host.insertBefore(card, host.firstChild);
+    } else if (host.id === 'tom-passwordless-club-signup' || host.id === 'gba-jp-passwordless-signup' || host.id === 'kfg-parent-growth-club') {
+      if (host.nextSibling) {
+        host.parentNode.insertBefore(card, host.nextSibling);
+      } else {
+        host.parentNode.appendChild(card);
+      }
     } else {
       host.appendChild(card);
     }
@@ -828,22 +816,7 @@
   var VOC_CFG_MAP = {
   "KFK": {
     "isHero": false,
-    "hasTrackA": true,
-    "aKicker": "\uc120\ucc29\uc21c 8\uba85 \ud55c\uc815 \u00b7 2p \ud575\uc2ec \uc694\uc57d\ubcf8 \uc989\uc2dc \ubb34\ub8cc \uac1c\ubc29",
-    "aSlotTpl": "\ub0a8\uc740 \uc120\ucc29\uc21c {rem}/{cap}\uc790\ub9ac",
-    "aPrompt": "\uc7a0\uae50\ub9cc\uc694! \ubc29\uae08 \ub9ac\ud3ec\ud2b8\ub97c \ub9dd\uc124\uc774\uc2e0 \uc774\uc720 \ub531 \ud55c \uc904\ub9cc \uc54c\ub824\uc8fc\uc2dc\uba74, \uc120\ucc29\uc21c 8\ubd84\uaed8 [\uacb0\uc81c \uc804 \ud544\ub3c5 2p \ud575\uc2ec \uc694\uc57d\ubcf8]\uc744 \uc870\uac74 \uc5c6\uc774 \ubc14\ub85c \uc5f4\uc5b4\ub4dc\ub9bd\ub2c8\ub2e4.",
-    "aChips": [
-      "\uac00\uaca9\uc774 \ubd80\ub2f4\ub3fc\uc694",
-      "\ub0b4\uac00 \ucc3e\ub294 \ud56d\ubaa9\uc774 \uc788\ub294\uc9c0 \ubaa8\ub974\uaca0\uc5b4\uc694",
-      "\ubcd1\uc6d0 \uac00\uae30 \uc804 \ub2e4\ub978 \uc810\uc774 \uad81\uae08\ud574\uc694"
-    ],
-    "aPlaceholder": "\ub9dd\uc124\uc774\uc2e0 \uc774\uc720\ub97c \ud3b8\ud558\uac8c \ud55c \uc904\ub85c \uc801\uc5b4\uc8fc\uc138\uc694 (\uce69\ub9cc \uc120\ud0dd\ud574\ub3c4 \ubc14\ub85c \uc5f4\ub9bd\ub2c8\ub2e4)",
-    "aEmailPlaceholder": "\uc774\uba54\uc77c \uc785\ub825 \uc2dc \uacb0\uacfc \ubcf4\uad00\u00b7\ubb34\ub8cc \uc548\ub0b4 \uc790\ub3d9 \uc5f0\ub3d9 (\uc120\ud0dd)",
-    "aSubmit": "1\uc904 \ub0a8\uae30\uace0 2p \ud575\uc2ec \uc694\uc57d\ubcf8 \ubc14\ub85c \uc5f4\uae30",
-    "aDoneTitle": "\uc18c\uc911\ud55c \uc758\uacac \uac10\uc0ac\ud569\ub2c8\ub2e4. [\uacb0\uc81c \uc804 \ud544\ub3c5 2p \ud575\uc2ec \uc694\uc57d\ubcf8]\uc774 \uc5f4\ub838\uc2b5\ub2c8\ub2e4.",
-    "aBenefitLabel": "\uacb0\uc81c \uc804 \ud544\ub3c5 2p \ud575\uc2ec \uc694\uc57d\ubcf8 PDF \ubc14\ub85c \uc5f4\uae30",
-    "aBenefitHref": "/kfk_sample_2p.pdf",
-    "aCloseAria": "\ucc3d \ub2eb\uae30",
+    "hasTrackA": false,
     "bKicker": "1\ud074\ub9ad + 1\uc904 \uace0\ubbfc \uba54\ubaa8 \u00b7 \uc791\uc131 \uc989\uc2dc 2p \ud575\uc2ec \uc131\uc7a5 \uc694\uc57d \ubb34\ub8cc \uac1c\ubc29",
     "bPrompt": "\uc9c0\uae08 \uac00\uc7a5 \ub2f5\ub2f5\ud558\uac70\ub098 \uaf2d \ud655\uc778\ud558\uace0 \uc2f6\uc740 \uace0\ubbfc \ub531 1\uac00\uc9c0\ub294 \ubb34\uc5c7\uc778\uac00\uc694?",
     "bChips": [
@@ -856,33 +829,17 @@
     "bSubmit": "\uace0\ubbfc 1\uc904 \ub0a8\uae30\uace0 2p \ud575\uc2ec \uc131\uc7a5 \uc694\uc57d \uc5f4\uae30",
     "bDoneTitle": "\uae30\ub85d\ub418\uc5c8\uc2b5\ub2c8\ub2e4. \uc544\ub798\uc5d0\uc11c 2p \ud575\uc2ec \uc131\uc7a5 \uc694\uc57d PDF\ub97c \ubc14\ub85c \ud655\uc778\ud558\uc138\uc694.",
     "bBenefitLabel": "2p \ud575\uc2ec \uc131\uc7a5 \uc694\uc57d PDF \ubc14\ub85c \uc5f4\uae30",
-    "bBenefitHref": "/kfk_sample_2p.pdf",
+    "bBenefitHref": "/assets/downloads/kfk_sample_2p.pdf",
     "errEmpty": "\uc704 \ud56d\ubaa9 \uc911 \ud558\ub098\ub97c \uc120\ud0dd\ud558\uac70\ub098 1\uc904 \uace0\ubbfc\uc744 \uc785\ub825\ud574 \uc8fc\uc138\uc694.",
     "errNet": "\uc7a0\uc2dc \ud1b5\uc2e0\uc774 \uc9c0\uc5f0\ub418\uc5c8\uc2b5\ub2c8\ub2e4. \ub2e4\uc2dc \ud55c \ubc88 \ub20c\ub7ec\uc8fc\uc138\uc694.",
     "sending": "\uc548\uc804\ud558\uac8c \uc804\ub2ec \uc911...",
     "bAnchorAfter": [
-      "#kfk-parent-habit-notebook",
-      "#result-free-growth-clock-note"
+      "#kfk-parent-habit-notebook"
     ]
   },
   "TOM": {
     "isHero": false,
-    "hasTrackA": true,
-    "aKicker": "FIRST 8 READERS \u00b7 INSTANT 2-PAGE SUMMARY PDF UNLOCK",
-    "aSlotTpl": "{rem} of {cap} spots open",
-    "aPrompt": "One quick question - share in one line what made you hesitate, and unlock our 2-page SMH x XLV Summary PDF immediately (first 8 readers).",
-    "aChips": [
-      "Price feels high",
-      "Unsure if it fits my account",
-      "Need a clearer crash-withdrawal example"
-    ],
-    "aPlaceholder": "Share one short line on what held you back (or tap a chip above)",
-    "aEmailPlaceholder": "Optional email to save your summary & Morning Bell note",
-    "aSubmit": "Share 1 Line & Unlock 2-Page PDF Now",
-    "aDoneTitle": "Thank you. Your 2-page SMH x XLV Summary PDF is now unlocked below.",
-    "aBenefitLabel": "Open 2-Page SMH x XLV Summary PDF Now",
-    "aBenefitHref": "/assets/downloads/tom_sample_2p.pdf",
-    "aCloseAria": "Close dialog",
+    "hasTrackA": false,
     "bKicker": "1-CLICK + 1-LINE QUESTION \u00b7 INSTANT 2P SUMMARY PDF",
     "bPrompt": "What is the single retirement or crash-protection question weighing on you most right now?",
     "bChips": [
@@ -900,28 +857,12 @@
     "errNet": "Connection hiccup. Please try submitting again.",
     "sending": "Saving...",
     "bAnchorAfter": [
-      "#tom-passwordless-club-signup",
-      "#pwFreeBaselineSummaryView"
+      "#tom-passwordless-club-signup"
     ]
   },
   "KFG": {
     "isHero": false,
-    "hasTrackA": true,
-    "aKicker": "FIRST 8 PARENTS \u00b7 INSTANT 2-PAGE US CDC SUMMARY PDF",
-    "aSlotTpl": "{rem} of {cap} spots open",
-    "aPrompt": "Quick pause - tell us in one line what held you back, and unlock the 2-page US CDC Growth Summary PDF immediately (first 8 parents).",
-    "aChips": [
-      "Price feels high",
-      "Unsure what is inside the guide",
-      "Have a specific pediatrician question"
-    ],
-    "aPlaceholder": "Share one short line on what held you back (or tap a chip above)",
-    "aEmailPlaceholder": "Optional email to keep your summary & checklist",
-    "aSubmit": "Share 1 Line & Unlock 2-Page CDC PDF",
-    "aDoneTitle": "Thank you. Your 2-page US CDC Growth Summary PDF is unlocked below.",
-    "aBenefitLabel": "Open 2-Page US CDC Growth Summary PDF Now",
-    "aBenefitHref": "/assets/downloads/kfg_sample_2p.pdf",
-    "aCloseAria": "Close dialog",
+    "hasTrackA": false,
     "bKicker": "1-CLICK + 1-LINE PARENT QUESTION \u00b7 FREE 2P CHECKLIST PDF",
     "bPrompt": "What is the #1 height or growth question you want clarity on before your next pediatrician visit?",
     "bChips": [
@@ -939,28 +880,12 @@
     "errNet": "Connection hiccup. Please tap submit once more.",
     "sending": "Saving...",
     "bAnchorAfter": [
-      "#kfg-parent-growth-club",
-      "#kfg-partial-baseline-summary"
+      "#kfg-parent-growth-club"
     ]
   },
   "GBA": {
     "isHero": false,
-    "hasTrackA": true,
-    "aKicker": "\u5148\u77408\u540d\u69d8\u9650\u5b9a\u30fb\u697d\u5929\u30fbSBI \u5b89\u5168\u6ce8\u6587\u30c1\u30a7\u30c3\u30af\u30ea\u30b9\u30c8 2p\u8981\u7d04PDF \u7121\u6599\u516c\u958b",
-    "aSlotTpl": "\u5148\u7740\u6b8b\u308a {rem}/{cap}\u540d\u69d8",
-    "aPrompt": "\u3072\u3068\u3053\u3068\u3060\u3051\u6559\u3048\u3066\u304f\u3060\u3055\u3044\u3002\u8ff7\u308f\u308c\u305f\u7406\u7531\u30921\u884c\u304a\u66f8\u304d\u3044\u305f\u3060\u304f\u3068\u3001\u5148\u77408\u540d\u69d8\u306b\u3010\u697d\u5929\u30fbSBI \u5b89\u5168\u6ce8\u6587\u30c1\u30a7\u30c3\u30af\u30ea\u30b9\u30c8 2p\u8981\u7d04PDF\u3011\u3092\u305d\u306e\u5834\u3067\u7121\u6599\u516c\u958b\u3057\u307e\u3059\u3002",
-    "aChips": [
-      "\u4fa1\u683c\u304c\u6c17\u306b\u306a\u308b",
-      "\u81ea\u5206\u306e\u65b0NISA\u306b\u5408\u3046\u304b\u4e0d\u5b89",
-      "\u66b4\u843d\u6642\u306e\u51fa\u53e3\u624b\u9806\u3092\u3082\u3063\u3068\u77e5\u308a\u305f\u3044"
-    ],
-    "aPlaceholder": "\u8ff7\u308f\u308c\u305f\u7406\u7531\u30921\u884c\u3067\u304a\u66f8\u304d\u304f\u3060\u3055\u3044\uff08\u4e0a\u306e\u9078\u629e\u3060\u3051\u3067\u3082\u9001\u4fe1\u3067\u304d\u307e\u3059\uff09",
-    "aEmailPlaceholder": "\u30e1\u30fc\u30eb\u30a2\u30c9\u30ec\u30b9\u5165\u529b\u3067\u8981\u7d04\u4fdd\u5b58\u30fb\u671d\u520a\u30ce\u30fc\u30c8\u9023\u643a\uff08\u4efb\u610f\uff09",
-    "aSubmit": "1\u884c\u9001\u3063\u30662p\u8981\u7d04PDF\u3092\u4eca\u3059\u3050\u958b\u304f",
-    "aDoneTitle": "\u3054\u56de\u7b54\u3042\u308a\u304c\u3068\u3046\u3054\u3056\u3044\u307e\u3059\u30022p\u5b89\u5168\u6ce8\u6587\u30c1\u30a7\u30c3\u30af\u30ea\u30b9\u30c8PDF\u3092\u516c\u958b\u3057\u307e\u3057\u305f\u3002",
-    "aBenefitLabel": "\u697d\u5929\u30fbSBI \u5b89\u5168\u6ce8\u6587\u30c1\u30a7\u30c3\u30af\u30ea\u30b9\u30c8 2p\u8981\u7d04PDF\u3092\u958b\u304f",
-    "aBenefitHref": "/jp/downloads/gba_jp_sample_2p.pdf",
-    "aCloseAria": "\u9589\u3058\u308b",
+    "hasTrackA": false,
     "bKicker": "1\u30af\u30ea\u30c3\u30af\uff0b1\u884c\u30e1\u30e2\u30fb\u9001\u4fe1\u5f8c\u3059\u3050\u306b2p\u5b89\u5168\u6ce8\u6587\u8981\u7d04PDF\u3092\u7121\u6599\u516c\u958b",
     "bPrompt": "\u4eca\u3001\u65b0NISA\u3084\u8001\u5f8c\u8cc7\u91d1\u3067\u4e00\u756a\u30e2\u30e4\u30e2\u30e4\u3057\u3066\u3044\u308b\u60a9\u307f\u306f\u3069\u308c\u3067\u3059\u304b\uff1f",
     "bChips": [
@@ -978,8 +903,7 @@
     "errNet": "\u901a\u4fe1\u304c\u4e00\u6642\u7684\u306b\u6df7\u96d1\u3057\u3066\u3044\u307e\u3059\u3002\u3082\u3046\u4e00\u5ea6\u304a\u8a66\u3057\u304f\u3060\u3055\u3044\u3002",
     "sending": "\u9001\u4fe1\u4e2d...",
     "bAnchorAfter": [
-      "#gba-jp-passwordless-signup",
-      "#pwFreeBaselineSummaryJp"
+      "#gba-jp-passwordless-signup"
     ]
   },
   "HERO": {
@@ -1256,149 +1180,15 @@
     wireVocInteractiveCard(box, { trackType: 'track_b_result', cfg: cfg });
   }
 
-  function openVocTrackASheet(statusData, forceShow) {
-    var cfg = VOC_CFG_MAP[DIV];
-    if (!cfg || !cfg.hasTrackA) return;
-    if (document.getElementById('dc-voc-track-a-backdrop')) return;
-    if (!forceShow) {
-      if (!statusData || statusData.track_a_open !== true) return;
-      if (hasVerifiedPaidVault(DIV)) return;
-      try { if (window.sessionStorage && window.sessionStorage.getItem('dc_voc_a_done_' + DIV) === '1') return; } catch (_) {}
-    }
-
-    var rem = (statusData && typeof statusData.remaining_slots === 'number') ? statusData.remaining_slots : 8;
-    var cap = (statusData && typeof statusData.track_a_cap === 'number') ? statusData.track_a_cap : 8;
-    var slotText = String(cfg.aSlotTpl || '').replace('{rem}', String(rem)).replace('{cap}', String(cap));
-
-    var backdrop = document.createElement('div');
-    backdrop.id = 'dc-voc-track-a-backdrop';
-    backdrop.className = 'dc-voc-backdrop';
-    backdrop.setAttribute('role', 'dialog');
-    backdrop.setAttribute('aria-modal', 'true');
-    backdrop.setAttribute('aria-labelledby', 'dc-voc-a-prompt');
-
-    var chipsHtml = cfg.aChips.map(function (c, idx) {
-      return '<button type="button" class="dc-voc-chip" data-voc-chip="' + esc(c) + '" id="dc-voc-a-chip-' + idx + '" aria-pressed="false">' + esc(c) + '</button>';
-    }).join('');
-
-    backdrop.innerHTML =
-      '<div id="dc-voc-track-a-sheet" class="dc-voc-sheet">' +
-        '<div class="dc-voc-sheet-top">' +
-          '<div>' +
-            '<span class="dc-voc-kicker">' + esc(cfg.aKicker) + '</span>' +
-            '<span class="dc-voc-slot" id="dc-voc-a-slot-badge">' + esc(slotText) + '</span>' +
-          '</div>' +
-          '<button type="button" class="dc-voc-close" id="dc-voc-a-close" aria-label="' + esc(cfg.aCloseAria) + '">&times;</button>' +
-        '</div>' +
-        '<div class="dc-voc-form-wrap">' +
-          '<h3 class="dc-voc-prompt" id="dc-voc-a-prompt">' + esc(cfg.aPrompt) + '</h3>' +
-          '<div class="dc-voc-chips" role="group" aria-labelledby="dc-voc-a-prompt">' + chipsHtml + '</div>' +
-          '<form id="dc-voc-track-a-form" novalidate>' +
-            '<input type="text" id="dc-voc-a-text" class="dc-voc-input dc-voc-text-input" maxlength="300" placeholder="' + esc(cfg.aPlaceholder) + '" aria-label="' + esc(cfg.aPrompt) + '" />' +
-            '<input type="email" id="dc-voc-a-email" class="dc-voc-input dc-voc-email-input" autocomplete="email" placeholder="' + esc(cfg.aEmailPlaceholder) + '" aria-label="' + esc(cfg.aEmailPlaceholder) + '" />' +
-            '<div class="dc-voc-err" id="dc-voc-a-err" role="alert"></div>' +
-            '<button type="submit" id="dc-voc-a-submit" class="dc-voc-submit">' + esc(cfg.aSubmit) + '</button>' +
-          '</form>' +
-        '</div>' +
-        '<div class="dc-voc-benefit" id="dc-voc-a-benefit" role="status" aria-live="polite">' +
-          '<p class="dc-voc-benefit-title">' + esc(cfg.aDoneTitle) + '</p>' +
-          '<div class="dc-voc-benefit-actions">' +
-            '<a class="dc-voc-benefit-btn" id="dc-voc-a-benefit-link" href="' + esc(cfg.aBenefitHref) + '" target="_blank" rel="noopener">' + esc(cfg.aBenefitLabel) + '</a>' +
-          '</div>' +
-        '</div>' +
-      '</div>';
-
-    document.body.appendChild(backdrop);
-
-    function closeSheet() {
-      try { window.sessionStorage && window.sessionStorage.setItem('dc_voc_a_done_' + DIV, '1'); } catch (_) {}
-      if (backdrop && backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
-    }
-
-    var closeBtn = backdrop.querySelector('#dc-voc-a-close');
-    if (closeBtn) closeBtn.addEventListener('click', closeSheet);
-    backdrop.addEventListener('click', function (ev) {
-      if (ev.target === backdrop) closeSheet();
-    });
-
-    wireVocInteractiveCard(backdrop, { trackType: 'track_a_exit', cfg: cfg });
-  }
-
+  // Track A exit-scarcity modal permanently removed across all divisions (2026-12-08 P0 Trust Overhaul)
   function initVocTrackA() {
-    var cfg = VOC_CFG_MAP[DIV];
-    if (!cfg || !cfg.hasTrackA) return;
-    var clickKey = 'dc_checkout_clicked_' + DIV;
-    var doneKey = 'dc_voc_a_done_' + DIV;
-    var checking = false;
-
-    // 1. Capture checkout clicks across Whop / Polar / Latpeed
-    document.addEventListener('click', function (ev) {
-      var el = ev.target && ev.target.closest ? ev.target.closest('a,button') : null;
-      if (!el) return;
-      var href = String(el.getAttribute('href') || '');
-      var isCheckout =
-        /whop\.com|buy\.polar\.sh|latpeed\.com/i.test(href) ||
-        el.hasAttribute('data-kfk-paid-ebook') ||
-        el.hasAttribute('data-whop-checkout') ||
-        el.hasAttribute('data-tom-paid-plan') ||
-        el.hasAttribute('data-gba-paid-plan') ||
-        el.hasAttribute('data-kfg-paid-plan') ||
-        el.classList.contains('whop-checkout-button') ||
-        el.classList.contains('polar-checkout-button');
-      if (isCheckout) {
-        try { window.sessionStorage && window.sessionStorage.setItem(clickKey, String(Date.now())); } catch (_) {}
-      }
-    }, true);
-
-    function maybeTriggerTrackA(forcePreview) {
-      if (checking) return;
-      if (document.getElementById('dc-voc-track-a-backdrop')) return;
-      if (!forcePreview) {
-        if (hasVerifiedPaidVault(DIV)) return;
-        try {
-          if (!window.sessionStorage) return;
-          if (window.sessionStorage.getItem(doneKey) === '1') return;
-          var clickedAt = Number(window.sessionStorage.getItem(clickKey) || 0);
-          if (!clickedAt) return;
-        } catch (_) { return; }
-      }
-      checking = true;
-      fetchVocStatus(DIV).then(function (st) {
-        checking = false;
-        if (forcePreview) {
-          openVocTrackASheet(st && st.ok ? st : { track_a_open: true, remaining_slots: 8, track_a_cap: 8 }, true);
-        } else if (st && st.ok && st.track_a_open === true) {
-          openVocTrackASheet(st, false);
-        }
-      }).catch(function () { checking = false; });
-    }
-
-    document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible') maybeTriggerTrackA(false);
-    });
-    window.addEventListener('pageshow', function () { maybeTriggerTrackA(false); });
-    window.addEventListener('focus', function () { maybeTriggerTrackA(false); });
-
-    // Support same-session return on reload or ?internal_check=1&voc_preview=a QA preview
-    try {
-      var sp = new URLSearchParams((window.location && window.location.search) || '');
-      if (sp.get('voc_preview') === 'a' && isInternalOrBotTraffic()) {
-        setTimeout(function () { maybeTriggerTrackA(true); }, 350);
-      } else {
-        setTimeout(function () { maybeTriggerTrackA(false); }, 800);
-      }
-    } catch (_) {}
-
-    window.__dcTriggerVocTrackA = function (forceFlag) {
-      maybeTriggerTrackA(Boolean(forceFlag));
-    };
+    return;
   }
 
   function initVoiceOf8Collector() {
     injectVocStyles();
     mountVocTrackB();
     setTimeout(mountVocTrackB, 900);
-    initVocTrackA();
   }
   /* === DC_VOC_8_END === */
 

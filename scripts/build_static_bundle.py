@@ -795,12 +795,18 @@ def main() -> None:
     # refresh only the live SMH Fear & Greed badge text from smh_fg_latest.json!
     _fg_json_path = ROOT / "data" / "smh_fg_latest.json"
     _fg_as_of, _fg_sc_str, _fg_lbl = as_of_date, f"{fg_int}", reg_badge_str
+    _fg_smh_p, _fg_xlv_p, _fg_sgov_p, _fg_sgov_y = None, None, None, None
     if _fg_json_path.exists():
         try:
             _fgd = json.loads(_fg_json_path.read_text(encoding="utf-8"))
             _fg_as_of = str(_fgd.get("as_of_date") or _fg_as_of)
             _fg_sc_str = f"{float(_fgd.get('score')):.1f}"
             _fg_lbl = str(_fgd.get("label_en") or _fg_lbl)
+            _p = _fgd.get("prices") or {}
+            if isinstance(_p.get("SMH"), (int, float)): _fg_smh_p = f"${float(_p['SMH']):.2f}"
+            if isinstance(_p.get("XLV"), (int, float)): _fg_xlv_p = f"${float(_p['XLV']):.2f}"
+            if isinstance(_p.get("SGOV"), (int, float)): _fg_sgov_p = f"${float(_p['SGOV']):.2f}"
+            if isinstance(_fgd.get("sgov_yield_12m_pct"), (int, float)): _fg_sgov_y = f"{float(_fgd['sgov_yield_12m_pct']):.2f}%"
         except Exception:
             pass
     if (PUB / "index.html").exists():
@@ -812,6 +818,13 @@ def main() -> None:
                 _existing_idx,
                 count=1,
             )
+            index_html = re.sub(r'(<span id="tomMiniFgDate"[^>]*>)[^<]*(</span>)', f'\\1US Close {_fg_as_of}\\2', index_html, count=1)
+            index_html = re.sub(r'(<strong id="tomMiniFgScore"[^>]*>)[^<]*(</strong>)', f'\\1{_fg_sc_str} / 100\\2', index_html, count=1)
+            index_html = re.sub(r'(<span id="tomMiniFgLabel"[^>]*>)[^<]*(</span>)', f'\\1{_fg_lbl}\\2', index_html, count=1)
+            if _fg_smh_p and _fg_xlv_p:
+                _price_txt = f"SMH {_fg_smh_p} &middot; XLV {_fg_xlv_p}" + (f" &middot; SGOV {_fg_sgov_p}" + (f" ({_fg_sgov_y})" if _fg_sgov_y else "") if _fg_sgov_p else "")
+                index_html = re.sub(r'(<span id="tomMiniFgPrice"[^>]*>)[^<]*(</span>)', f'\\1{_price_txt}\\2', index_html, count=1)
+            index_html = re.sub(r'(id="tomMiniFgMarker"[^>]*left:)[0-9.]+(%)', f'\\1{_fg_sc_str}\\2', index_html, count=1)
 
     (PUB / "index.html").write_text(index_html, encoding="utf-8")
     (PUB / "rss.xml").write_text(rss_xml, encoding="utf-8")
@@ -864,7 +877,7 @@ def main() -> None:
             for orphan in list(assets_d.glob("index-*")):
                 if orphan.name not in (js_name, css_name):
                     orphan.unlink()
-        if not ((assets_d / js_name).exists() and "plan_xIpLzFNR8SlMz" in (assets_d / js_name).read_text(encoding="utf-8", errors="ignore")):
+        if "plan_xIpLzFNR8SlMz" in bundled_js or not (assets_d / js_name).exists():
             (assets_d / js_name).write_text(bundled_js, encoding="utf-8")
         (assets_d / css_name).write_text(css_raw, encoding="utf-8")
         for item in PUB.iterdir():

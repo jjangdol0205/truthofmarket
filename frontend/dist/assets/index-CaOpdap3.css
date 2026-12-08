@@ -5921,9 +5921,46 @@ html[data-tom-theme="dark"] .tom-unlocked-manual-btn {
     background: #F1F5F9;
     border-color: #94A3B8;
   }
+  .pw-paid-bridge-card {
+    margin: 16px 0 14px;
+    padding: 18px 18px 16px;
+    background: #F8FDF9;
+    border: 2px solid #0F2C22;
+    border-radius: 10px;
+    color: #0F172A;
+    box-shadow: 0 6px 20px rgba(15, 44, 34, 0.07);
+  }
+  .pw-masthead-nav {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
   @media (max-width: 680px) {
-    .pw-shell { padding: 24px 18px 36px; }
-    .pw-step-card, .pw-gate-card { padding: 22px 18px; }
+    .pw-shell { padding: 10px 14px 36px; }
+    .pw-masthead {
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 8px;
+      height: 46px;
+      max-height: 52px;
+      padding: 0 0 6px;
+      margin-bottom: 10px;
+    }
+    .pw-brand-btn { flex-shrink: 0; gap: 0; }
+    .pw-wordmark { font-size: 0.74rem; letter-spacing: 0.08em; white-space: nowrap; }
+    .pw-submark { display: none; }
+    .pw-masthead-nav { flex-wrap: nowrap; gap: 9px; flex-shrink: 1; min-width: 0; }
+    .pw-masthead-nav .pw-signin-link { font-size: 0.74rem; white-space: nowrap; padding: 2px 0; }
+    .pw-mob-hide { display: none; }
+    .pw-kicker { margin-bottom: 6px; font-size: 0.68rem; }
+    .pw-serif-h1 { font-size: clamp(1.52rem, 5.7vw, 1.92rem); line-height: 1.15; margin-bottom: 8px; }
+    .pw-live-temp-pill { margin-bottom: 10px; font-size: 0.76rem; padding: 5px 10px; }
+    .pw-above-fold-cta { margin-bottom: 10px; gap: 7px; }
+    .pw-above-fold-cta p { font-size: 0.86rem !important; margin-bottom: 6px !important; }
+    #tomMiniFgGaugeCard { margin: 10px 0 14px !important; padding: 12px 14px !important; }
+    .pw-step-card, .pw-gate-card { padding: 18px 14px; }
+    .pw-paid-bridge-card { padding: 15px 14px; }
     .pw-modal-dialog { padding: 20px 16px; }
     .pw-table-card { padding: 18px 14px 14px; }
     .pw-tier-grid, .pw-ratio-grid { grid-template-columns: 1fr; }
