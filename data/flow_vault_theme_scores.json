@@ -1,21 +1,22 @@
 {
   "schema_version": "flow-vault-theme-scores-v1",
-  "updated_at_kst": "2026-12-08 08:41:39 KST",
+  "updated_at_kst": "2026-12-08 16:24:30 KST",
   "scoring_formula": "0.40*views_ratio + 0.25*engagement_norm + 0.35*go_clicks_norm (48h+ matured)",
   "themes": {
     "gba_broll_curiosity": {
       "division": "GBA",
-      "episodes": 1,
+      "episodes": 2,
       "matured_48h_episodes": 0,
-      "avg_views": 251.0,
-      "median_ratio": 27.889,
+      "avg_views": 126.5,
+      "median_ratio": 14.333,
       "go_clicks": 0,
-      "engagement_total": 2,
-      "composite_score": 1.266,
+      "engagement_total": 3,
+      "composite_score": 1.299,
       "verdict": "OBSERVING",
       "weight": 1.0,
       "clip_ids": [
-        "GBA_AB03_CURIOSITY_A"
+        "GBA_AB03_CURIOSITY_A",
+        "GBA_AB04_CURIOSITY_B"
       ],
       "wave_ids": [
         "wave_0_vault"
@@ -40,19 +41,38 @@
         "wave_0_vault"
       ]
     },
-    "kfg_broll_curiosity": {
-      "division": "KFG",
+    "hero_mother_warm_kitchen_steam": {
+      "division": "HERO",
       "episodes": 1,
       "matured_48h_episodes": 0,
-      "avg_views": 58.0,
-      "median_ratio": 4.143,
+      "avg_views": 12.0,
+      "median_ratio": 0.105,
       "go_clicks": 0,
-      "engagement_total": 3,
-      "composite_score": 1.631,
+      "engagement_total": 0,
+      "composite_score": 0.042,
       "verdict": "OBSERVING",
       "weight": 1.0,
       "clip_ids": [
-        "KFG_AB03_CURIOSITY_A"
+        "W1_HERO_F006"
+      ],
+      "wave_ids": [
+        "1"
+      ]
+    },
+    "kfg_broll_curiosity": {
+      "division": "KFG",
+      "episodes": 2,
+      "matured_48h_episodes": 0,
+      "avg_views": 37.0,
+      "median_ratio": 2.643,
+      "go_clicks": 0,
+      "engagement_total": 5,
+      "composite_score": 1.62,
+      "verdict": "OBSERVING",
+      "weight": 1.0,
+      "clip_ids": [
+        "KFG_AB03_CURIOSITY_A",
+        "KFG_AB04_CURIOSITY_B"
       ],
       "wave_ids": [
         "wave_0_vault"
@@ -61,7 +81,7 @@
     "kfg_broll_loss": {
       "division": "KFG",
       "episodes": 1,
-      "matured_48h_episodes": 0,
+      "matured_48h_episodes": 1,
       "avg_views": 12.0,
       "median_ratio": 0.857,
       "go_clicks": 0,
@@ -71,6 +91,24 @@
       "weight": 1.0,
       "clip_ids": [
         "KFG_AB02_LOSS_B"
+      ],
+      "wave_ids": [
+        "wave_0_vault"
+      ]
+    },
+    "kfk_broll_loss": {
+      "division": "KFK",
+      "episodes": 1,
+      "matured_48h_episodes": 0,
+      "avg_views": 25.0,
+      "median_ratio": 0.228,
+      "go_clicks": 0,
+      "engagement_total": 0,
+      "composite_score": 0.091,
+      "verdict": "OBSERVING",
+      "weight": 1.0,
+      "clip_ids": [
+        "KFK_AB01_LOSS_A"
       ],
       "wave_ids": [
         "wave_0_vault"

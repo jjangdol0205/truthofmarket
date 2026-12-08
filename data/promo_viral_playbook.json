@@ -84,9 +84,9 @@
       "post_id": "evuoKmVnuYI",
       "format_tag": "yt-a",
       "experiment_tag": "chl_hero_warning_before_action_20261205",
-      "views": 87,
+      "views": 88,
       "channel_median_14d": 56.5,
-      "ratio_vs_median": 1.54,
+      "ratio_vs_median": 1.56,
       "reason": "views>=1.5x_median_48h"
     },
     {
@@ -175,7 +175,7 @@
       ],
       "format_tag": "yt-a",
       "experiment_tag": "chl_hero_warning_before_action_20261205",
-      "ratio_vs_median": 1.54
+      "ratio_vs_median": 1.56
     },
     {
       "source_div": "KFK",
@@ -1221,5 +1221,6 @@
         "plagiarism_hits": 0
       }
     }
-  }
+  },
+  "verdicts_updated_at_kst": "2026-12-08 16:24:30 KST"
 }
