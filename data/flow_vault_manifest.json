@@ -1,6 +1,6 @@
 {
   "schema_version": "flow-vault-manifest-v1",
-  "updated_at_kst": "2026-12-08 09:37:25 KST",
+  "updated_at_kst": "2026-12-08 10:29:55 KST",
   "r2_bucket": "dreamcompany-flow-vault",
   "starting_credits": 18385,
   "remaining_credits": 0,
@@ -4960,9 +4960,9 @@
         ]
       },
       "sha256": "41837d36c770063f6206856b4a1a26dc057ba8285e3e55626c51cc74578fba0b",
-      "used_count": 0,
+      "used_count": 1,
       "downloaded_at_kst": "2026-12-05 08:06:30 KST",
-      "last_used_kst": ""
+      "last_used_kst": "2026-12-08 10:29:59 KST"
     },
     {
       "clip_id": "W1_HERO_Q001",
