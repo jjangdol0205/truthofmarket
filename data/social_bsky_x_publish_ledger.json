@@ -541,8 +541,27 @@
       "link": "https://truthofmarket.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-08T12:09:05.125472+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-08",
+      "topic_id": "KFG_DEC_VELOCITY_BANDS",
+      "headline": "2.0 to 2.6 Inches Per Year: Normal Pre-Puberty Height Velocity on US CDC Charts",
+      "first_sentence": "2.0 to 2.6 Inches Per Year: Normal Pre-Puberty Height Velocity on US CDC Charts",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n44vsotole25",
+      "reply_uri": "",
+      "link": "https://kisfitglobal.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-08T12:28:59.138035+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-08 12:09:05 KST"
+  "updated_at_kst": "2026-12-08 12:28:59 KST"
 }
