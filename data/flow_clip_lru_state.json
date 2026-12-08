@@ -37,15 +37,17 @@
       "recent_queue": [
         "GBA_AB01_LOSS_A",
         "GBA_AB02_LOSS_B",
-        "GBA_AB03_CURIOSITY_A"
+        "GBA_AB03_CURIOSITY_A",
+        "GBA_AB04_CURIOSITY_B"
       ],
       "use_counts": {
         "GBA_AB01_LOSS_A": 1,
         "GBA_AB02_LOSS_B": 1,
-        "GBA_AB03_CURIOSITY_A": 1
+        "GBA_AB03_CURIOSITY_A": 1,
+        "GBA_AB04_CURIOSITY_B": 1
       },
-      "last_episode_key": "GBA_2026-12-06_SLOT_B_GBA_S1_CURIOSITY"
+      "last_episode_key": "GBA_2026-12-08_SLOT_B_GBA_SWARM_20261128_02"
     }
   },
-  "updated_at_kst": "2026-12-08 09:37:28 KST"
+  "updated_at_kst": "2026-12-08 10:59:41 KST"
 }
