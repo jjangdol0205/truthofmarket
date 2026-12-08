@@ -560,8 +560,27 @@
       "link": "https://kisfitglobal.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-08T12:28:59.138035+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "reply_midday",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#EconSky",
+      "date": "2026-12-08",
+      "topic_id": "TOM_DEC_SWEEP_DRAG",
+      "headline": "0.01% Idle Cash Sweep vs Short-Term Treasuries: The Quiet Annual Drag on $100K",
+      "first_sentence": "0.01% Idle Cash Sweep vs Short-Term Treasuries: The Quiet Annual Drag on $100K",
+      "reply_text": "To compare 60/40, all-tech, and a balanced growth-plus-healthcare sleeve across past downturns, here is the public historical workbook:",
+      "reply_delay_sec": 31.16,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n455ktr6eq2l",
+      "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n455ltjsnp24",
+      "link": "https://truthofmarket.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-08T14:48:17.437823+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-08 12:28:59 KST"
+  "updated_at_kst": "2026-12-08 14:48:17 KST"
 }
