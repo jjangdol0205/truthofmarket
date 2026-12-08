@@ -302,6 +302,8 @@ def classify_tom_post_for_cleanup(text: str, is_reply: bool = False) -> Tuple[bo
         return True, "outdated_rmd_over_70"
     if "chase…" in t or "chase hot sect" in low or "harvest losses and chase" in low:
         return True, "truncated_duplicate_chase"
+    if "in a 0." in low and "idle cash sweep" in low:
+        return True, "truncated_decimal_in_a_0"
     if is_reply and "free 60s 2000-2025 retirement stress-test" in low:
         return True, "duplicate_boilerplate_self_reply"
     return False, "keep_clean"
@@ -335,6 +337,10 @@ def remediate_tom_rmd_and_duplicates(dry_run: bool = False) -> Dict[str, Any]:
         if "secure 2.0" in txt.lower() and "rmd age is 73" in txt.lower():
             already_replied = True
         should_del, reason = classify_tom_post_for_cleanup(txt, is_reply=is_rep)
+        if not should_del and is_rep:
+            rep_root_uri = str(((rec.get("reply") or {}).get("root") or {}).get("uri") or "")
+            if rep_root_uri.endswith("/3n455ktr6eq2l"):
+                should_del, reason = True, "orphan_reply_to_truncated_decimal_post"
         if should_del and rkey:
             to_delete.append({"rkey": rkey, "uri": uri, "reason": reason, "is_reply": str(is_rep)})
 
