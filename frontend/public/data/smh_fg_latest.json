@@ -1,7 +1,7 @@
 {
   "schema_v": "1.0",
   "as_of_date": "2026-12-04",
-  "generated_utc": "2026-12-07T02:18:32Z",
+  "generated_utc": "2026-12-08T01:52:59Z",
   "score": 20.2,
   "zone_key": "extreme_fear",
   "label_en": "Extreme Fear",
@@ -14,8 +14,16 @@
   "prices": {
     "SMH": 440.79,
     "XLV": 185.38,
-    "QQQ": 654.41
+    "QQQ": 654.41,
+    "SGOV": 100.47
   },
+  "changes_pct": {
+    "SMH": -6.05,
+    "XLV": 1.57,
+    "QQQ": -2.64,
+    "SGOV": 0.03
+  },
+  "sgov_yield_12m_pct": 3.32,
   "factors": [
     {
       "key": "momentum",
