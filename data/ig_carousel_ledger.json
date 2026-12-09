@@ -55,7 +55,83 @@
           }
         }
       ]
+    },
+    {
+      "date": "2026-12-09",
+      "ran_at_kst": "2026-12-09T13:56:43.446613+09:00",
+      "results": [
+        {
+          "division": "KFG",
+          "matrix_id": "KFG_S2_SELF",
+          "publish": {
+            "ok": true,
+            "status": "published_carousel_live",
+            "media_id": "18135780697782687",
+            "children": 5,
+            "graph_readback": {
+              "ok": true,
+              "division": "KFG",
+              "media_id": "18135780697782687",
+              "media_type": "CAROUSEL_ALBUM",
+              "permalink": "https://www.instagram.com/p/DgtxWwQDh-6/",
+              "timestamp": "2026-12-09T04:56:34+0000",
+              "children_count": 5,
+              "expected_slide_count": 5,
+              "children_ok": true,
+              "caption_gate": {
+                "ok": true,
+                "division": "KFG",
+                "own_handle": "@kisfitglobal",
+                "line_count": 5,
+                "line1_len": 55,
+                "line5": "👉 Tap @kisfitglobal → click the top bio link for your free 30-sec US CDC check",
+                "errors": []
+              }
+            }
+          }
+        },
+        {
+          "division": "HERO",
+          "matrix_id": "HERO_S2_CURIOSITY",
+          "publish": {
+            "ok": true,
+            "skipped": "meta_45m_cross_account_gap_guard(other=KFG,elapsed=0m)",
+            "status": "deferred_by_meta_4rule_guard:meta_45m_cross_account_gap_guard(other=KFG,elapsed=0m)",
+            "slide_count": 5
+          }
+        },
+        {
+          "division": "GBA",
+          "matrix_id": "GBA_S1_PROOF",
+          "publish": {
+            "ok": true,
+            "skipped": "meta_45m_cross_account_gap_guard(other=KFG,elapsed=0m)",
+            "status": "deferred_by_meta_4rule_guard:meta_45m_cross_account_gap_guard(other=KFG,elapsed=0m)",
+            "slide_count": 5
+          }
+        },
+        {
+          "division": "KFK",
+          "matrix_id": "KFK_S2_CURIOSITY",
+          "publish": {
+            "ok": true,
+            "skipped": "meta_45m_cross_account_gap_guard(other=KFG,elapsed=0m)",
+            "status": "deferred_by_meta_4rule_guard:meta_45m_cross_account_gap_guard(other=KFG,elapsed=0m)",
+            "slide_count": 5
+          }
+        },
+        {
+          "division": "TOM",
+          "matrix_id": "TOM_S1_LOSS",
+          "publish": {
+            "ok": true,
+            "skipped": "meta_45m_cross_account_gap_guard(other=KFG,elapsed=0m)",
+            "status": "deferred_by_meta_4rule_guard:meta_45m_cross_account_gap_guard(other=KFG,elapsed=0m)",
+            "slide_count": 5
+          }
+        }
+      ]
     }
   ],
-  "updated_at_kst": "2026-12-07T10:58:38.754855+09:00"
+  "updated_at_kst": "2026-12-09T13:56:43.446626+09:00"
 }
