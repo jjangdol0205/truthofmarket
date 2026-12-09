@@ -731,10 +731,29 @@
       "link": "https://kisfitglobal.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-09T09:39:19.865998+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "reply_midday",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#FinSky",
+      "date": "2026-12-09",
+      "topic_id": "TOM_DEC_LOST_DECADE",
+      "headline": "2000-2010 Lost Decade Math: Why Healthcare Ballast Plus Cash Beat All-Tech Chasing",
+      "first_sentence": "2000-2010 Lost Decade Math: Why Healthcare Ballast Plus Cash Beat All-Tech Chasing",
+      "reply_text": "If you want to test how a 24-month SGOV cash sleeve changes first-5-year drawdown math using 2000-2025 public ETF data, the free calculator is here:",
+      "reply_delay_sec": 44.03,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n47eejqc2w2l",
+      "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n47efuicpx24",
+      "link": "https://truthofmarket.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-09T11:55:32.771555+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-09 10:22:03 KST",
+  "updated_at_kst": "2026-12-09 11:55:32 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
