@@ -145,6 +145,12 @@ def deploy_cf_pages_if_changed(project: str, cwd: Path, out_dir: str, push_res: 
     env = load_cf_env()
     if not env.get("CLOUDFLARE_API_TOKEN"):
         return f"{project}: skipped(no_cf_token)"
+    # Hard guard: NEVER deploy corrupted HTML (e.g., octal regex J.0) to live Cloudflare Pages
+    idx_check = cwd / out_dir / "index.html"
+    if idx_check.is_file():
+        idx_txt = idx_check.read_text(encoding="utf-8", errors="ignore")
+        if "J.0" in idx_txt or "<span J.0" in idx_txt:
+            return f"{project}: ABORT_CORRUPTED_HTML(J.0_detected_in_{out_dir}/index.html)"
     wrangler_js = Path.home() / "AppData/Local/npm-cache/_npx/32026684e21afda6/node_modules/wrangler/bin/wrangler.js"
     if wrangler_js.is_file():
         cmd = ["node", str(wrangler_js), "pages", "deploy", out_dir, "--project-name", project, "--branch", "main", "--commit-dirty=true"]

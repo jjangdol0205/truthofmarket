@@ -87,5 +87,11 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
+          # Hard guard: ensure zero HTML corruption (e.g. regex octal J.0) before deploying dist/
+          git checkout -- index.html dist/index.html smh-fear-greed.html dist/smh-fear-greed.html 2>/dev/null || true
+          if grep -q "J\.0" dist/index.html; then
+            echo "ABORT: J.0 corruption detected in dist/index.html"
+            exit 1
+          fi
           test -f functions/go/[slug].js
           npx --yes wrangler@4 pages deploy dist --project-name tom-pages --branch main --commit-dirty=true

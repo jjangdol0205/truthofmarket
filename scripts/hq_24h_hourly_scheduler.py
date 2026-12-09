@@ -130,9 +130,18 @@ def notify_division_bot(div_code: str, message: str):
         print(f"[Notify Warning] {div_code}: {e}")
 
 
+WEB_CODE_FREEZE_UNTIL = "2026-12-12"  # Standing Directive #58: Live static web freeze
+
+
+def _is_web_code_frozen(kst_dt: datetime | None = None) -> bool:
+    now = kst_dt or datetime.now(KST)
+    return now.strftime("%Y-%m-%d") <= WEB_CODE_FREEZE_UNTIL
+
+
 def run_div1_tom(hour: int, force: bool = False) -> dict:
     cwd = str(DIV1_DIR)
-    if hour == 6:
+    frozen = _is_web_code_frozen()
+    if hour == 6 and not frozen:
         for s_name in ["sync_live_market_data.py", "build_static_bundle.py"]:
             sp = DIV1_DIR / "scripts" / s_name
             if sp.exists():
@@ -153,8 +162,9 @@ def run_div1_tom(hour: int, force: bool = False) -> dict:
         }
 
     s_promo = DIV1_DIR / "scripts" / "tom_auto_promotion_engine.py"
+    promo_cmd = [sys.executable, str(s_promo)] + (["--no-deploy"] if frozen else [])
     res = subprocess.run(
-        [sys.executable, str(s_promo)],
+        promo_cmd,
         cwd=cwd,
         timeout=180,
         capture_output=True,
@@ -219,7 +229,7 @@ def run_div2_kfg(hour: int, force: bool = False) -> dict:
 
 def run_div3_gba(hour: int, force: bool = False) -> dict:
     cwd = str(DIV3_DIR)
-    if hour == 6:
+    if hour == 6 and not _is_web_code_frozen():
         for cmd in [
             [sys.executable, str(DIV3_DIR / "scripts" / "sync_getbreakai_live_data.py")],
             [sys.executable, str(DIV3_DIR / "scripts" / "build_jp_seo_pages.py")],
@@ -457,8 +467,9 @@ def execute_hourly_cycle(hour: int, notify: bool = True, force_all: bool = False
             print(f"[DaytimeMailingCRM Warning] {e}", file=sys.stderr)
 
     # Mon & Thu 07:00 KST (2x/wk) Automated 5-Div Written SEO Column + Cloudflare Pages Deploy + IndexNow!
+    # Standing Directive #58 Hard Freeze Guard: NEVER deploy local dist/ to live CF Pages while frozen!
     seo_pages_deployed = False
-    if (hour == 7 and kst_now.weekday() in (0, 3)) or force_all:
+    if ((hour == 7 and kst_now.weekday() in (0, 3)) or force_all) and not _is_web_code_frozen(kst_now):
         try:
             today_str = kst_now.strftime("%Y-%m-%d")
             w_ledger = _read_json(HQ_DIR / "data" / "written_promo_ledger.json", {})
