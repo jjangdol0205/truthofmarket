@@ -2,12 +2,18 @@ name: Daily US Market Close Price Sync
 
 on:
   schedule:
-    # Runs at 21:20 UTC (17:20 EST / 06:20 KST next day) Mon-Fri after US market close
-    - cron: "20 21 * * 1-5"
+    # Runs after US EST market close (21:00 UTC = 06:00 KST) with bar settlement buffer:
+    # Primary: 21:35 UTC Mon-Fri (06:35 KST Tue-Sat) | Backup no-op retry: 22:15 UTC Mon-Fri (07:15 KST Tue-Sat)
+    - cron: "35 21 * * 1-5"
+    - cron: "15 22 * * 1-5"
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: tom-daily-market-sync
+  cancel-in-progress: false
 
 jobs:
   sync-market-data:
@@ -23,18 +29,20 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install --upgrade pip
-          pip install yfinance pandas numpy httpx
+          pip install --upgrade pip -q
+          pip install -q yfinance pandas numpy httpx
 
-      - name: Sync latest US stock & ETF closing prices (DATA-ONLY, zero HTML/head/SEO edits)
+      - name: "Sync latest US ETF closing prices (DATA-ONLY: smh_fg_latest.json & llms.txt, zero HTML/CSS/JS)"
+        id: sync
         run: |
-          python scripts/sync_live_market_data.py
+          BEFORE_DATE=$(python -c "import json,pathlib; p=pathlib.Path('data/smh_fg_latest.json'); print(json.loads(p.read_text()).get('as_of_date','') if p.exists() else '')")
           python scripts/build_smh_fear_greed_data.py
-          for dst in dist/data frontend/public/data frontend/dist/data; do
+          AFTER_DATE=$(python -c "import json,pathlib; p=pathlib.Path('data/smh_fg_latest.json'); print(json.loads(p.read_text()).get('as_of_date','') if p.exists() else '')")
+          echo "before_date=${BEFORE_DATE} after_date=${AFTER_DATE}"
+          for dst in dist/data frontend/public/data frontend/dist/data public/data; do
             if [ -d "$(dirname "$dst")" ]; then
               mkdir -p "$dst"
               cp -f data/smh_fg_latest.json "$dst/smh_fg_latest.json" 2>/dev/null || true
-              cp -f data/semi_overview.json "$dst/semi_overview.json" 2>/dev/null || true
             fi
           done
           if [ -f llms.txt ]; then
@@ -44,22 +52,40 @@ jobs:
               fi
             done
           fi
-          for sdst in dist/static_api frontend/public/static_api frontend/dist/static_api; do
-            if [ -d "$(dirname "$sdst")" ] && [ -d static_api ]; then
-              mkdir -p "$sdst"
-              cp -rf static_api/* "$sdst/" 2>/dev/null || true
-            fi
-          done
+          git add -- data/smh_fg_latest.json dist/data/smh_fg_latest.json frontend/public/data/smh_fg_latest.json frontend/dist/data/smh_fg_latest.json public/data/smh_fg_latest.json llms.txt dist/llms.txt frontend/public/llms.txt frontend/dist/llms.txt public/llms.txt 2>/dev/null || true
+          # Hard guard: 0 bytes of HTML/CSS/JS/sitemap/robots/functions
+          WEB_DIFF=$(git diff --cached -- "*.html" "*.css" "*.js" "sitemap.xml" "robots.txt" "functions/*")
+          if [ -n "$WEB_DIFF" ]; then
+            echo "ABORT: unexpected static web diff detected"
+            exit 1
+          fi
+          if [ "$BEFORE_DATE" = "$AFTER_DATE" ] && git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Already up-to-date (${AFTER_DATE}); 0s no-op exit."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "as_of_date=${AFTER_DATE}" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Commit and push data-only market snapshots (zero HTML/SEO changes)
+      - name: Commit and push data-only market snapshots (NO [skip ci], zero HTML/SEO changes)
+        if: steps.sync.outputs.changed == 'true'
         run: |
           git config user.name "RightSideAlpha Quant Bot"
           git config user.email "bot@truthofmarket.com"
-          for p in data/smh_fg_latest.json dist/data/smh_fg_latest.json frontend/public/data/smh_fg_latest.json frontend/dist/data/smh_fg_latest.json data/semi_overview.json dist/data/semi_overview.json frontend/public/data/semi_overview.json frontend/dist/data/semi_overview.json data/stocks_pro_master.json static_api dist/static_api frontend/public/static_api frontend/dist/static_api llms.txt dist/llms.txt frontend/public/llms.txt frontend/dist/llms.txt public/llms.txt; do
-            if [ -e "$p" ]; then git add "$p"; fi
-          done
           if ! git diff --cached --quiet; then
-            git commit -m "chore(market-data): data-only daily US close sync (zero HTML/SEO edits)"
-            git pull --rebase origin main || true
-            git push origin HEAD:main
+            git commit -m "chore(market-data): data-only US close sync (${{ steps.sync.outputs.as_of_date }}, JSON+llms.txt only)"
+            for attempt in 1 2 3; do
+              git pull --rebase --autostash origin main || true
+              if git push origin HEAD:main; then break; fi
+              sleep 5
+            done
           fi
+
+      - name: Deploy tom-pages to Cloudflare Pages WITH Functions (direct-upload sync)
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -f functions/go/[slug].js
+          npx --yes wrangler@4 pages deploy dist --project-name tom-pages --branch main --commit-dirty=true

@@ -15,6 +15,9 @@ on:
     - cron: "18 11 * * *"
     - cron: "13 12 * * *"
     - cron: "8 13 * * *"
+    # Dedicated Nighttime Post-Publish Comment Sweep (21:41 KST & 22:41 KST — catches 21:27 KFK & late evening publishes within ~14m!)
+    - cron: "41 12 * * *"
+    - cron: "41 13 * * *"
     # HQ Directive #46 (P0-1): Mon/Wed/Fri IG 5-Slide Carousel isolated Dawn slot: 05:27 KST (20:27 UTC Sun/Tue/Thu)
     # 7h+ after KFK Slot B (22:08 KST), 2h45m before KFG Slot A (08:12 KST), ZERO midnight KST DOW rollover bug!
     - cron: "27 20 * * 0,2,4"
@@ -26,7 +29,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Run mode (daily | slot_a | slot_b | carousel | stage2_yt_reset | token_refresh | written_promo | ab_evolve | hill_climb | dry_run)"
+        description: "Run mode (daily | slot_a | slot_b | backfill_comments | carousel | stage2_yt_reset | token_refresh | written_promo | ab_evolve | hill_climb | dry_run)"
         required: false
         default: "daily"
       divs:
@@ -127,8 +130,13 @@ jobs:
             "18 11 * * *") TARGET_SLOT="SLOT_B"; TARGET_DIVS="KFG" ;;
             "13 12 * * *") TARGET_SLOT="SLOT_B"; TARGET_DIVS="GBA" ;;
             "8 13 * * *")  TARGET_SLOT="SLOT_B"; TARGET_DIVS="KFK" ;;
+            "41 12 * * *") TARGET_SLOT="SWEEP";  TARGET_DIVS="NONE" ;;
+            "41 13 * * *") TARGET_SLOT="SWEEP";  TARGET_DIVS="NONE" ;;
           esac
-          if [ "${{ github.event.inputs.mode }}" = "slot_b" ]; then
+          if [ "${{ github.event.inputs.mode }}" = "backfill_comments" ]; then
+            TARGET_SLOT="SWEEP"
+            TARGET_DIVS="NONE"
+          elif [ "${{ github.event.inputs.mode }}" = "slot_b" ]; then
             TARGET_SLOT="SLOT_B"
           elif [ "${{ github.event.inputs.mode }}" = "slot_a" ]; then
             TARGET_SLOT="SLOT_A"
@@ -148,7 +156,7 @@ jobs:
       - name: Run Stage 2 YouTube Reset, R2 5-Banner Sync, HERO Ep1 & Flagship MV (Post-Quota Priority #2)
         id: yt_stage2
         continue-on-error: true
-        if: ${{ github.event.inputs.mode == 'stage2_yt_reset' || (github.event_name == 'schedule' && github.event.schedule != '10 14 * * 0' && github.event.schedule != '11 21 * * 0') }}
+        if: ${{ github.event.inputs.mode == 'stage2_yt_reset' || (github.event_name == 'schedule' && github.event.schedule != '10 14 * * 0' && github.event.schedule != '11 21 * * 0' && github.event.schedule != '41 12 * * *' && github.event.schedule != '41 13 * * *') }}
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -168,6 +176,7 @@ jobs:
       - name: Refresh Instagram Long-Lived Tokens (45-Day Auto Renewal + Prefix-Safe Watchdog)
         id: ig_token_refresh
         continue-on-error: true
+        if: ${{ github.event.schedule != '41 12 * * *' && github.event.schedule != '41 13 * * *' && github.event.inputs.mode != 'backfill_comments' }}
         env:
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           HQ_MASTER_EMAIL: ${{ secrets.HQ_MASTER_EMAIL || 'beable9489@gmail.com' }}
@@ -189,7 +198,7 @@ jobs:
       - name: Run Written Promotion Engine (Ch1 SEO+IndexNow 2x/wk · Ch2 IG 5-Slide Carousel 3x/wk · ZERO Threads/LINE)
         id: written_promo
         continue-on-error: true
-        if: ${{ github.event.schedule != '10 14 * * 0' && github.event.schedule != '11 21 * * 0' && github.event.schedule != '11 21 * * 3' && github.event.inputs.mode != 'token_refresh' && github.event.inputs.mode != 'ab_evolve' && github.event.inputs.mode != 'hill_climb' }}
+        if: ${{ github.event.schedule != '10 14 * * 0' && github.event.schedule != '11 21 * * 0' && github.event.schedule != '11 21 * * 3' && github.event.schedule != '41 12 * * *' && github.event.schedule != '41 13 * * *' && github.event.inputs.mode != 'backfill_comments' && github.event.inputs.mode != 'token_refresh' && github.event.inputs.mode != 'ab_evolve' && github.event.inputs.mode != 'hill_climb' }}
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
