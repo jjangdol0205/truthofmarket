@@ -7,6 +7,7 @@ Data-only daily US & JP market closing price pipeline for 1사업부 (truthofmar
 """
 import base64
 import json
+import os
 import subprocess
 import sys
 import urllib.error
@@ -75,8 +76,8 @@ def push_data_files_via_github_api(repo: str, files_map: dict[str, Path], commit
         if not local_path.is_file():
             continue
         raw = local_path.read_bytes()
-        # Normalize LF for text JSON/YAML/Python files
-        if local_path.suffix.lower() in {".json", ".yml", ".yaml", ".py"}:
+        # Normalize LF for text JSON/YAML/Python/TXT files
+        if local_path.suffix.lower() in {".json", ".yml", ".yaml", ".py", ".txt"}:
             raw = raw.replace(b"\r\n", b"\n")
         blob = gh_req("POST", f"/repos/{repo}/git/blobs", {
             "content": base64.b64encode(raw).decode("ascii"),
@@ -123,9 +124,65 @@ def get_as_of_summary() -> str:
         return "최신 종가 데이터 동기화 완료"
 
 
+def load_cf_env() -> dict[str, str]:
+    env = dict(os.environ)
+    env_file = HQ_DIR / ".env"
+    if env_file.is_file():
+        for raw in env_file.read_text(encoding="utf-8", errors="ignore").splitlines():
+            s = raw.strip()
+            if not s or s.startswith("#") or "=" not in s:
+                continue
+            k, v = s.split("=", 1)
+            k = k.strip()
+            if k in {"CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"} and not env.get(k):
+                env[k] = v.strip().strip('"').strip("'")
+    return env
+
+
+def deploy_cf_pages_if_changed(project: str, cwd: Path, out_dir: str, push_res: str, force: bool = False) -> str:
+    if not force and "pushed " not in (push_res or ""):
+        return f"{project}: skipped(no_data_change)"
+    env = load_cf_env()
+    if not env.get("CLOUDFLARE_API_TOKEN"):
+        return f"{project}: skipped(no_cf_token)"
+    # Hard guard: NEVER deploy corrupted HTML (e.g., octal regex J.0) to live Cloudflare Pages
+    idx_check = cwd / out_dir / "index.html"
+    if idx_check.is_file():
+        idx_txt = idx_check.read_text(encoding="utf-8", errors="ignore")
+        if "J.0" in idx_txt or "<span J.0" in idx_txt:
+            return f"{project}: ABORT_CORRUPTED_HTML(J.0_detected_in_{out_dir}/index.html)"
+    wrangler_js = Path.home() / "AppData/Local/npm-cache/_npx/32026684e21afda6/node_modules/wrangler/bin/wrangler.js"
+    if wrangler_js.is_file():
+        cmd = ["node", str(wrangler_js), "pages", "deploy", out_dir, "--project-name", project, "--branch", "main", "--commit-dirty=true"]
+    else:
+        cmd = ["npx.cmd" if os.name == "nt" else "npx", "--yes", "wrangler@4", "pages", "deploy", out_dir, "--project-name", project, "--branch", "main", "--commit-dirty=true"]
+    try:
+        proc = subprocess.run(
+            cmd,
+            cwd=str(cwd),
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=180,
+        )
+        if proc.returncode == 0:
+            for ln in (proc.stdout or "").splitlines():
+                if ".pages.dev" in ln:
+                    return f"{project}: deployed({ln.strip()[-60:]})"
+            return f"{project}: deployed(OK)"
+        err_tail = ((proc.stderr or "") + " " + (proc.stdout or "")).strip()[-180:]
+        return f"{project}: deploy_failed(rc={proc.returncode}: {err_tail})"
+    except Exception as exc:
+        return f"{project}: deploy_error({exc})"
+
+
 def main():
     do_notify = "--notify" in sys.argv
     fast_fg_only = "--fast-fg-only" in sys.argv
+    force_cf = "--force-cf-deploy" in sys.argv
+    skip_cf = "--skip-cf-deploy" in sys.argv
 
     # [1/3] ALWAYS build SMH Fear & Greed + SGOV JSON FIRST (4 ETFs, ~3s, zero HTML edits)
     print("[1/3] Building SMH Fear & Greed + SGOV JSON for 1사업부 & 3사업부 (DATA-ONLY, zero HTML edits)...", flush=True)
@@ -190,6 +247,11 @@ def main():
         "static_api/stocks_free.json": ROOT_DIR / "static_api" / "stocks_free.json",
         "dist/static_api/stocks_free.json": ROOT_DIR / "dist" / "static_api" / "stocks_free.json",
         "frontend/public/static_api/stocks_free.json": ROOT_DIR / "frontend" / "public" / "static_api" / "stocks_free.json",
+        "llms.txt": ROOT_DIR / "llms.txt",
+        "dist/llms.txt": ROOT_DIR / "dist" / "llms.txt",
+        "frontend/public/llms.txt": ROOT_DIR / "frontend" / "public" / "llms.txt",
+        "frontend/dist/llms.txt": ROOT_DIR / "frontend" / "dist" / "llms.txt",
+        "public/llms.txt": ROOT_DIR / "public" / "llms.txt",
     }
     gba_files = {
         "data/smh_fg_latest.json": DIV3_DIR / "data" / "smh_fg_latest.json",
@@ -197,7 +259,15 @@ def main():
         "cf_dist/data/smh_fg_latest.json": DIV3_DIR / "cf_dist" / "data" / "smh_fg_latest.json",
         "data/live_market_snapshot.json": DIV3_DIR / "data" / "live_market_snapshot.json",
         "static_api/stocks_free.json": DIV3_DIR / "static_api" / "stocks_free.json",
+        "llms.txt": DIV3_DIR / "llms.txt",
+        "dist/llms.txt": DIV3_DIR / "dist" / "llms.txt",
+        "cf_dist/llms.txt": DIV3_DIR / "cf_dist" / "llms.txt",
+        "jp/llms.txt": DIV3_DIR / "jp" / "llms.txt",
+        "dist/jp/llms.txt": DIV3_DIR / "dist" / "jp" / "llms.txt",
+        "cf_dist/jp/llms.txt": DIV3_DIR / "cf_dist" / "jp" / "llms.txt",
     }
+    if (DIV3_DIR / "jp" / "llms.txt").is_file() and (DIV3_DIR / "cf_dist" / "jp").exists():
+        (DIV3_DIR / "cf_dist" / "jp" / "llms.txt").write_bytes((DIV3_DIR / "jp" / "llms.txt").read_bytes())
     if (DIV3_DIR / "cf_dist" / "data").exists() and (DIV3_DIR / "data" / "live_market_snapshot.json").is_file():
         (DIV3_DIR / "cf_dist" / "data" / "live_market_snapshot.json").write_bytes(
             (DIV3_DIR / "data" / "live_market_snapshot.json").read_bytes()
@@ -221,12 +291,14 @@ def main():
         f"chore(market-data): data-only daily US/JP close sync ({as_of}, zero HTML/SEO edits)",
         token,
     )
+    cf_tom = "skipped(--skip-cf-deploy)" if skip_cf else deploy_cf_pages_if_changed("tom-pages", ROOT_DIR, "dist", tom_res, force=force_cf)
+    cf_gba = "skipped(--skip-cf-deploy)" if skip_cf else deploy_cf_pages_if_changed("gba-pages", DIV3_DIR, "cf_dist", gba_res, force=force_cf)
     summary = get_as_of_summary()
     final_msg = (
         f"[1·3사업부 일일 종가 데이터 전용 동기화 완료 (HTML/SEO 0줄)]\n"
         f"• {summary}\n"
-        f"• TOM: {tom_res}\n"
-        f"• GBA: {gba_res}"
+        f"• TOM: {tom_res} | CF: {cf_tom}\n"
+        f"• GBA: {gba_res} | CF: {cf_gba}"
     )
     print(final_msg, flush=True)
     if do_notify:

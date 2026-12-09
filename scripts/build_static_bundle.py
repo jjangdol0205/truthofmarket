@@ -814,17 +814,17 @@ def main() -> None:
         if "csp-events.js" in _existing_idx and "plan_xIpLzFNR8SlMz" in _existing_idx:
             index_html = re.sub(
                 r'(<span id="tomLiveTempText">)[^<]*(</span>)',
-                f'\\1Data As Of: {_fg_as_of} &middot; SMH Fear &amp; Greed: {_fg_sc_str} / 100 ({_fg_lbl}) &rarr;\\2',
+                rf'\g<1>Data As Of: {_fg_as_of} &middot; SMH Fear &amp; Greed: {_fg_sc_str} / 100 ({_fg_lbl}) &rarr;\g<2>',
                 _existing_idx,
                 count=1,
             )
-            index_html = re.sub(r'(<span id="tomMiniFgDate"[^>]*>)[^<]*(</span>)', f'\\1US Close {_fg_as_of}\\2', index_html, count=1)
-            index_html = re.sub(r'(<strong id="tomMiniFgScore"[^>]*>)[^<]*(</strong>)', f'\\1{_fg_sc_str} / 100\\2', index_html, count=1)
-            index_html = re.sub(r'(<span id="tomMiniFgLabel"[^>]*>)[^<]*(</span>)', f'\\1{_fg_lbl}\\2', index_html, count=1)
+            index_html = re.sub(r'(<span id="tomMiniFgDate"[^>]*>)[^<]*(</span>)', rf'\g<1>US Close {_fg_as_of}\g<2>', index_html, count=1)
+            index_html = re.sub(r'(<strong id="tomMiniFgScore"[^>]*>)[^<]*(</strong>)', rf'\g<1>{_fg_sc_str} / 100\g<2>', index_html, count=1)
+            index_html = re.sub(r'(<span id="tomMiniFgLabel"[^>]*>)[^<]*(</span>)', rf'\g<1>{_fg_lbl}\g<2>', index_html, count=1)
             if _fg_smh_p and _fg_xlv_p:
                 _price_txt = f"SMH {_fg_smh_p} &middot; XLV {_fg_xlv_p}" + (f" &middot; SGOV {_fg_sgov_p}" + (f" ({_fg_sgov_y})" if _fg_sgov_y else "") if _fg_sgov_p else "")
-                index_html = re.sub(r'(<span id="tomMiniFgPrice"[^>]*>)[^<]*(</span>)', f'\\1{_price_txt}\\2', index_html, count=1)
-            index_html = re.sub(r'(id="tomMiniFgMarker"[^>]*left:)[0-9.]+(%)', f'\\1{_fg_sc_str}\\2', index_html, count=1)
+                index_html = re.sub(r'(<span id="tomMiniFgPrice"[^>]*>)[^<]*(</span>)', rf'\g<1>{_price_txt}\g<2>', index_html, count=1)
+            index_html = re.sub(r'(id="tomMiniFgMarker"[^>]*left:)[0-9.]+(%)', rf'\g<1>{_fg_sc_str}\g<2>', index_html, count=1)
 
     (PUB / "index.html").write_text(index_html, encoding="utf-8")
     (PUB / "rss.xml").write_text(rss_xml, encoding="utf-8")
