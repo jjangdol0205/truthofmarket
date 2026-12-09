@@ -1,5 +1,5 @@
 {
-  "updated_at_kst": "2026-12-07T12:47:17+09:00",
+  "updated_at_kst": "2026-12-09T16:06:30+09:00",
   "urls": {
     "https://baymard.com/blog/cart-abandonment-rate": {
       "id": "INS-20261203-01",
@@ -80,6 +80,33 @@
       "bottleneck_mode": "MODE_CHECKOUT",
       "title": "Online Retailer Doubles Checkout Conversions",
       "original_url": "https://baymard.com/blog/online-retailer-doubles-checkout-conversion",
+      "status": "PENDING"
+    },
+    "https://baymard.com/blog/digital-services-company-strengthens-checkout-decisions-with-baymard": {
+      "id": "INS-20261209-01",
+      "first_seen_kst": "2026-12-09T16:06:30+09:00",
+      "source": "source_b_baymard",
+      "bottleneck_mode": "MODE_CHECKOUT",
+      "title": "A Digital Services Company Strengthens Checkout Decisions With Baymard",
+      "original_url": "https://baymard.com/blog/digital-services-company-strengthens-checkout-decisions-with-baymard",
+      "status": "PENDING"
+    },
+    "https://marketingexamples.com/landing-page/cta": {
+      "id": "INS-20261209-02",
+      "first_seen_kst": "2026-12-09T16:06:30+09:00",
+      "source": "source_a_marketingexamples",
+      "bottleneck_mode": "MODE_SIGNUP",
+      "title": "Four ways to write a CTA",
+      "original_url": "https://marketingexamples.com/landing-page/cta",
+      "status": "PENDING"
+    },
+    "https://marketingexamples.com/landing-page/guide": {
+      "id": "INS-20261209-03",
+      "first_seen_kst": "2026-12-09T16:06:30+09:00",
+      "source": "source_a_marketingexamples",
+      "bottleneck_mode": "MODE_SIGNUP",
+      "title": "My step-by-step guide to landing pages that convert",
+      "original_url": "https://marketingexamples.com/landing-page/guide",
       "status": "PENDING"
     }
   }

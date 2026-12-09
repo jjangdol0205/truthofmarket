@@ -1,41 +1,41 @@
 {
   "ok": true,
   "ran": true,
-  "run_date_kst": "2026-12-07",
-  "quota_units_used": 18,
+  "run_date_kst": "2026-12-09",
+  "quota_units_used": 15,
   "quota_hard_cap": 25,
-  "total_comments_scanned": 133,
-  "s_grade_total": 8,
-  "a_grade_total": 31,
-  "c_grade_discarded": 94,
+  "total_comments_scanned": 162,
+  "s_grade_total": 11,
+  "a_grade_total": 40,
+  "c_grade_discarded": 111,
   "by_div": {
     "TOM": [
       {
         "div": "TOM",
         "grade": "S",
+        "video_id": "TzujlLwXO44",
+        "source_handle": "@JosephCarlsonShow",
+        "like_count": 206,
+        "text": "If IMAX tickets sold for $70 a ticket there will be a significant drop in sales for the distributing theaters. Movie theaters are struggling as it is, charging 4-5x the current tic",
+        "published_at": "2026-08-12T23:06:36Z"
+      },
+      {
+        "div": "TOM",
+        "grade": "S",
         "video_id": "YlR9qkZ_AXk",
         "source_handle": "@JosephCarlsonShow",
-        "like_count": 111,
+        "like_count": 113,
         "text": "CostCo will be the only stock left on the planet.",
         "published_at": "2026-12-01T00:08:23Z"
       },
       {
         "div": "TOM",
         "grade": "S",
-        "video_id": "PDR-AfUTR6U",
-        "source_handle": "@AzulWells",
-        "like_count": 17,
-        "text": "My problem is that I have the money and genuinely want to spend it, but I just don't see enough value in what's available to buy. Prices are simply too high for what you're getting",
-        "published_at": "2026-12-06T13:07:36Z"
-      },
-      {
-        "div": "TOM",
-        "grade": "S",
-        "video_id": "PDR-AfUTR6U",
-        "source_handle": "@AzulWells",
-        "like_count": 1,
-        "text": "We have 5 million in investments and zero debt. How much we are withdrawing from our portfolio? Absolutely Zero. We are living off pensions, rental income and part time work, which",
-        "published_at": "2026-12-06T19:59:14Z"
+        "video_id": "TzujlLwXO44",
+        "source_handle": "@JosephCarlsonShow",
+        "like_count": 90,
+        "text": "I disagree with adobe, the growth is from them tuning up the subscription prices not from increase in users",
+        "published_at": "2026-08-12T21:29:00Z"
       }
     ],
     "KFG": [
@@ -44,7 +44,7 @@
         "grade": "A",
         "video_id": "cSeD5yr4x8M",
         "source_handle": "@DoctorMike",
-        "like_count": 324,
+        "like_count": 788,
         "text": "trust me, dan and phil acknowledge how traumatizing this was in the moment, but shared this story once they were able to look back and laugh",
         "published_at": "2026-12-06T17:04:50Z"
       },
@@ -53,47 +53,47 @@
         "grade": "A",
         "video_id": "cSeD5yr4x8M",
         "source_handle": "@DoctorMike",
-        "like_count": 237,
-        "text": "For a second I thought it was going to Dan and Phils story of when PHIL ATE SUPER GLUE ! 🤣",
-        "published_at": "2026-12-06T16:29:43Z"
+        "like_count": 626,
+        "text": "doctors who just assume people are medicine seeking with no evidence should be barred from ever practicing medicine again. what the hell is wrong with that doctor to see someone co",
+        "published_at": "2026-12-06T17:45:53Z"
       },
       {
         "div": "KFG",
         "grade": "A",
         "video_id": "cSeD5yr4x8M",
         "source_handle": "@DoctorMike",
-        "like_count": 226,
-        "text": "As someone who appreciates snakes (and other maligned animals of the world), that cobra is not \"evil\", nor is any cobra or other snake. Too many snakes suffer, and ecosystems due t",
-        "published_at": "2026-12-06T15:47:02Z"
+        "like_count": 440,
+        "text": "For a second I thought it was going to Dan and Phils story of when PHIL ATE SUPER GLUE ! 🤣",
+        "published_at": "2026-12-06T16:29:43Z"
       }
     ],
     "GBA": [
       {
         "div": "GBA",
         "grade": "S",
-        "video_id": "1hvRTlSIhpc",
-        "source_handle": "@fuyuko_money",
-        "like_count": 8,
-        "text": "今回の内容は、4%ルールを『盲信』せずに、退職直後の『暴落❗️』という現実的なリスクまで教えてくださってます。1退職直後に暴落があっても、対策を前もって考えていれば慌てて狼狽売りしなくなる。2、4%ルールに拘らずに、3〜3.5%にする事で、資産の持続性が上がる3、生活防衛資金は、精神的安定剤につながる4、働く事も立派なリスク対策👏5、資産形成には→出口戦略🌸",
-        "published_at": "2026-11-20T11:14:12Z"
+        "video_id": "IhT5nmHhUps",
+        "source_handle": "GBA_curated_niche",
+        "like_count": 13,
+        "text": "暴落は30%以上下ってからだわな。 個人的にAI関連と半導体関連の動向が気になる。 今後、上がることはあるんだろうか？",
+        "published_at": "2026-11-06T18:16:59Z"
       },
       {
         "div": "GBA",
         "grade": "S",
-        "video_id": "1hvRTlSIhpc",
-        "source_handle": "@fuyuko_money",
+        "video_id": "LuiJ3BRamwc",
+        "source_handle": "@ryogakucho",
+        "like_count": 3,
+        "text": "毎日お金の為になる配信ありがとうございます いくら損しうるか 忘れずに常に考えるようにします！！",
+        "published_at": "2026-12-08T22:10:36Z"
+      },
+      {
+        "div": "GBA",
+        "grade": "S",
+        "video_id": "LuiJ3BRamwc",
+        "source_handle": "@ryogakucho",
         "like_count": 2,
-        "text": "4%ではなく3〜3.5%ルールにすると、高配当株でもできそうな範囲になりますね。ただインデックスの場合は取り崩し中にも大きく増える場合もあるので、ふゆこさんの様にインデックスと高配当を混ぜた形がいいなと感じました。",
-        "published_at": "2026-11-21T00:05:34Z"
-      },
-      {
-        "div": "GBA",
-        "grade": "S",
-        "video_id": "1hvRTlSIhpc",
-        "source_handle": "@fuyuko_money",
-        "like_count": 1,
-        "text": "あくまで今段階の想定ですが、65歳退職時点で、リスク資産と無リスク資産の比率を4:6または5:5くらいで持っておき、株価暴落時は取り崩しをリスク資産から無リスク資産に切り替えようと考えています。あと、年金生活になる前には株式インデックスから少しずつ4資産分散型に切り替えてボラティリティを抑えていきたいと考えています。出口戦略も大事ですよね。",
-        "published_at": "2026-11-21T04:15:42Z"
+        "text": "儲かることばかり気にするとダメなんですね。 いくら損をする可能性があるかも気にしたいですね。",
+        "published_at": "2026-12-09T00:39:11Z"
       }
     ],
     "HERO": [],
