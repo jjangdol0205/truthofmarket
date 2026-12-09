@@ -750,10 +750,29 @@
       "link": "https://truthofmarket.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-09T11:55:32.771555+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "reply_midday",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-09",
+      "topic_id": "KFG_DEC_SPURT_TIMING",
+      "headline": "Girls Ages 10-12 vs Boys Ages 12-14: Why Puberty Timing Creates Temporary Height Gaps",
+      "first_sentence": "Girls Ages 10-12 vs Boys Ages 12-14: Why Puberty Timing Creates Temporary Height Gaps",
+      "reply_text": "If you want to plot exact age-in-days US CDC 2000 percentiles and your family mid-parental range in ft/in (no email wall), the free tool is here:",
+      "reply_delay_sec": 33.67,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n47gvt4w3u2q",
+      "reply_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n47gwtxaau2f",
+      "link": "https://kisfitglobal.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-09T12:40:50.134000+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-09 11:55:32 KST",
+  "updated_at_kst": "2026-12-09 12:40:50 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
