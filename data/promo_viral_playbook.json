@@ -41,8 +41,8 @@
       "format_tag": "yt-list",
       "experiment_tag": "hamster_v4_kfg_yt_list",
       "views": 59,
-      "channel_median_14d": 18.0,
-      "ratio_vs_median": 3.28,
+      "channel_median_14d": 16.0,
+      "ratio_vs_median": 3.69,
       "reason": "views>=1.5x_median_48h"
     },
     {
@@ -51,9 +51,9 @@
       "post_id": "fNb6-w1dPiw",
       "format_tag": "yt-fg",
       "experiment_tag": "chl_gba_number_loss_contrast_20261203",
-      "views": 34,
+      "views": 35,
       "channel_median_14d": 19.0,
-      "ratio_vs_median": 1.79,
+      "ratio_vs_median": 1.84,
       "reason": "views>=1.5x_median_48h"
     },
     {
@@ -127,7 +127,7 @@
       ],
       "format_tag": "yt-list",
       "experiment_tag": "hamster_v4_kfg_yt_list",
-      "ratio_vs_median": 3.28
+      "ratio_vs_median": 3.69
     },
     {
       "source_div": "GBA",
@@ -139,7 +139,7 @@
       ],
       "format_tag": "yt-fg",
       "experiment_tag": "chl_gba_number_loss_contrast_20261203",
-      "ratio_vs_median": 1.79
+      "ratio_vs_median": 1.84
     },
     {
       "source_div": "GBA",
@@ -647,5 +647,6 @@
         "plagiarism_hits": 0
       }
     }
-  }
+  },
+  "verdicts_updated_at_kst": "2026-12-09 15:23:40 KST"
 }
