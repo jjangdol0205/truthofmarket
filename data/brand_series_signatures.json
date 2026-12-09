@@ -1,6 +1,6 @@
 {
   "schema_version": "brand-series-signatures-v1",
-  "updated_at_kst": "2026-12-09 07:31:07 KST",
+  "updated_at_kst": "2026-12-09 20:04:52 KST",
   "maturation_protection_until": "2026-12-12",
   "divisions": {
     "TOM": {
@@ -23,7 +23,7 @@
       "lang": "ja",
       "series": "新NISA 朝の資産守りチェック",
       "ep_fmt": "第{n}回",
-      "next_episode": 9,
+      "next_episode": 10,
       "tagline": "日本語・証券口座ログイン不要 — 2000-2025年統計で老後資産を守る。",
       "club": "朝の資産守り倶楽部 (getbreakai.com/go/yt)"
     },
