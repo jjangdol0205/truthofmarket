@@ -177,11 +177,11 @@ HERO_CUT4_KAKAO_CARD_FULL = (
 # Prescription 4 (2026-12-04): Final 2.5s In-Video DM Share + 2-Choice Vote Trigger
 # Rendered strictly inside safe zone Y=1100..1250 (bottom 35%~42%, zero right-rail overlap, zero auto-comments!)
 ENDING_SHARE_VOTE_BY_DIV: Dict[str, str] = {
-    "TOM": "Send to your spouse → 24mo cash or 100% stocks?",
-    "KFG": "Save for checkup → Before 9:30 PM or after?",
-    "GBA": "ご家族にシェア保存 → 銀行預金派 vs 国債派？",
+    "TOM": "Send to your spouse → 12 months or 24 months cash buffer?",
+    "KFG": "Save for checkup → Parent avg (±3.3 in) or US CDC curve?",
+    "GBA": "ご家族にシェア保存 → ①株100% vs ②24ヶ月安全資金？",
     "HERO": "가족 단톡방 공유 → 봄날과 가을 중 어느 계절이 좋으세요?",
-    "KFK": "소아과 전 저장·가족 공유 → 9시반 전 취침 vs 10시 이후?",
+    "KFK": "소아과 전 저장·가족 공유 → 우리 아이 질병관리청 백분위 vs 뼈나이 ±2년?",
 }
 
 SEAMLESS_LOOP_CLOSER_BY_DIV: Dict[str, str] = {
@@ -546,7 +546,7 @@ BULLETIN_MANUAL_OPENING_REGEXES: Tuple[Tuple[str, str, int], ...] = (
     ("ja_bulletin_memo", r"最新恐怖指数メモ|新NISA25年統計[：:]|【最新統計】|最新データ[：:]", 0),
     ("ja_gba_smh_fg_daily_bulletin", r"米国半導体[・·\s]*恐怖(?:と強欲)?指数\s*\d|恐怖指数\s*\d+(?:\.\d+)?|SMH\s*(?:恐怖|指数|Gauge|Fear)\s*\d", re.IGNORECASE),
     ("ja_manual_guide", r"【実画面ガイド】|実画面ガイド|実画面の使い方|の使い方$", 0),
-    ("en_bulletin_gauge", r"^SMH\s+Gauge\s+\d+(?:\.\d+)?/100\b|^SMH\s+Fear\s*&\s*Greed\s+(?:Just\s+)?Hit\s+\d|^Drawdown\s+History\s*:|^Live\s+Data\s*:\s*SMH\s+Index|^CDC\s+Check\s*:|Sub-10\s+Chip\s+Fear\s*\(\d", re.IGNORECASE),
+    ("en_bulletin_gauge", r"^SMH\s+Gauge\s+\d+(?:\.\d+)?/100\b|^SMH\s+Fear\s+\d|^SMH\s+Fear\s*&\s*Greed\s+(?:Just\s+)?Hit\s+\d|^Drawdown\s+History\s*:|^Live\s+Data\s*:\s*SMH\s+Index|^CDC\s+Check\s*:|Sub-10\s+Chip\s+Fear\s*\(\d", re.IGNORECASE),
     ("en_manual_walkthrough", r"^How\s+to\s+Check\b.{0,55}\bin\s+60\s+Seconds\b|\bWalkthrough\)$|\b60/40\s+Long\s+Bonds\b", re.IGNORECASE),
     ("ko_manual_guide", r"실화면\s*안내|실화면\s*가이드|^질병청\s*성장\s*체크\s*[·:]", 0),
 )
@@ -810,20 +810,35 @@ def check_ig_reset_48h_cooldown(
 def is_tom_scheduled_publish_window(
     now_kst: Optional[dt.datetime] = None,
     slot_id: str = "SLOT_B",
+    last_tom_upload_kst: Optional[dt.datetime] = None,
+    allow_48h_catchup: bool = True,
 ) -> Tuple[bool, str]:
     """
-    HQ Directive #45 Surgery C (TOM 3x/wk Low-Frequency High-Quality Reset):
-      - Allowed ONLY on Mon/Wed/Fri (`weekday in (0, 2, 4)` KST).
-      - Disables legacy daily `SLOT_A` UI-recording reels on TOM (prefers `SLOT_B` Flow cinematic).
+    HQ Directive #45 Surgery C + Standing Directive #73 (2026-12-09 TOM 48h KST Catch-Up):
+      - Always evaluates weekday strictly in KST (`UTC+9`) to prevent UTC/EST weekday drift!
+      - Standard cadence: Mon/Wed/Fri (`weekday in (0, 2, 4)` KST), `SLOT_B` (Zero-TTS 22s Trust Format).
+      - Auto Catch-Up (`allow_48h_catchup=True`): If `last_tom_upload_kst` is known and >= 48h has elapsed
+        (e.g., when a GitHub Actions queue delay dropped a Mon/Wed/Fri cron), automatically permits a catch-up
+        publish on Tue/Thu/Sat (`weekday in (1, 3, 5)` KST) so TOM NEVER goes dark for 5+ days!
     """
-    now_dt = now_kst or dt.datetime.now(KST)
+    raw_now = now_kst or dt.datetime.now(KST)
+    now_dt = raw_now.astimezone(KST) if raw_now.tzinfo is not None else raw_now.replace(tzinfo=KST)
     wd = now_dt.weekday()
-    if wd not in TOM_ALLOWED_WEEKDAYS_KST:
-        day_names = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-        return False, f"directive45_tom_mwf_only_skip(today={day_names[wd]})"
     if str(slot_id or "").upper() == "SLOT_A":
         return False, "directive45_tom_slot_a_ui_reel_retired_use_slot_b_flow"
-    return True, "ok"
+    if wd in TOM_ALLOWED_WEEKDAYS_KST:
+        return True, "ok"
+    if allow_48h_catchup and last_tom_upload_kst is not None and wd in (1, 3, 5):
+        last_dt = (
+            last_tom_upload_kst.astimezone(KST)
+            if last_tom_upload_kst.tzinfo is not None
+            else last_tom_upload_kst.replace(tzinfo=KST)
+        )
+        gap_h = (now_dt - last_dt).total_seconds() / 3600.0
+        if gap_h >= 48.0:
+            return True, f"directive73_tom_48h_kst_catchup(gap={gap_h:.1f}h)"
+    day_names = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+    return False, f"directive45_tom_mwf_only_skip(today={day_names[wd]})"
 
 
 # HQ Directive #45 Surgery D: Internal `/go/` & Owned Domain Probe Hardening + Link Bridge Registry
@@ -972,26 +987,37 @@ def check_textbook_opening_gate(text: str) -> Tuple[bool, List[str]]:
     return len(errs) == 0, errs
 
 
+# 2026-12-08 Chairman 20:00 KST Mandate (Repair #2):
+# Burn-in large subtitles are ALREADY rendered inside every Short MP4; uploading a separate
+# external CC track (`captions.insert`) causes double overlapping subtitles -> HARD BLOCKED!
+YT_SHORTS_EXTERNAL_CC_UPLOAD_ENABLED = False
+
+
 def check_youtube_release_3gates(
     div: str,
     srt_text: str,
     pinned_comment: str,
     publish_at_iso: str = "",
     require_publish_at: bool = True,
-    upload_srt: bool = True,
+    upload_srt: bool = False,
+    has_burnin_subtitles: bool = True,
     now_utc: Optional[dt.datetime] = None,
 ) -> Tuple[bool, List[str]]:
     """
-    P1-1 Mandatory 3-Gate Fail-Closed YouTube Release Validator:
-      (a) Synchronized official `.srt` caption upload mandatory (`upload_srt=True`, zero ASR-only!)
-      (b) First pinned comment MUST carry the division's clean `/go/yt*` blue link (zero raw UTM/bot tags)
+    P1-1 + 2026-12-08 Repair #2 Fail-Closed YouTube Release Validator:
+      (a) Synchronized `.srt` timing text MUST remain valid for internal Burn-in subtitles,
+          AND external CC track upload (`upload_srt=True`) MUST be False whenever
+          `has_burnin_subtitles=True` (prevents double overlapping subtitles!).
+      (b) First comment MUST pass `youtube_comment` Hard Gate (and carry `/go/yt*` on Long-Form).
       (c) `status.publishAt` random staggered future RFC3339 UTC timestamp (`sleep 0s`) when `require_publish_at=True`.
     """
     div_u = str(div or "").upper()
     errors: List[str] = []
 
-    # Gate (a): Official .srt mandatory
-    if not upload_srt:
+    # Gate (a): Valid synced `.srt` for burn-in subtitles + HARD BAN on duplicate external CC upload over burn-in!
+    if has_burnin_subtitles and upload_srt:
+        errors.append("gate_a_duplicate_external_cc_over_burnin_forbidden")
+    elif (not has_burnin_subtitles) and (not upload_srt):
         errors.append("gate_a_official_srt_upload_disabled_asr_only_forbidden")
     s_clean = str(srt_text or "").strip()
     if not s_clean or not _SRT_TS_LINE_RE.search(s_clean):
@@ -1075,6 +1101,7 @@ DIV_BANNED_REGEXES: Dict[str, Tuple[Tuple[str, str], ...]] = {
         ("guaranteed_return", r"guaranteed\s+return"),
         ("legacy_tickers", r"\b(SOXL|TQQQ|SQQQ|NVDA|SCHD|JEPI|VOO)\b"),
         ("one_to_one", r"\b1:1\b"),
+        ("tom_invalid_ss_age_60_65", r"\bclaim(?:ing)?\s+at\s+60\b|\b60\s+vs\.?\s+65\b"),
     ),
     "KFG": (
         ("polar_medical", r"\b(clinical|diagnosis|diagnose|prescription|prescribe|disease|disorder|cure)\b"),
@@ -1088,7 +1115,7 @@ DIV_BANNED_REGEXES: Dict[str, Tuple[Tuple[str, str], ...]] = {
         ("jp_telegram", r"t\.me|telegram"),
         ("jp_legacy_assets", r"オルカン|1489|\bVYM\b|\bSOXL\b|\bTQQQ\b"),
         ("one_to_one", r"\b1:1\b|1対1|１対１"),
-        ("jp_efficacy_guarantee", r"元本保証|確実にもうかる|必ず儲かる|絶対に儲かる"),
+        ("jp_efficacy_guarantee", r"元本保証(?!なし|はありません)|確実にもうかる|必ず儲かる|絶対に儲かる"),
         ("jp_clickbait_warning_prefix", r"【警告】"),
         ("gba_vix_kyofu_shisu_forbidden", r"(?<!米国半導体)恐怖指数"),
         ("gba_korean_translationese", r"力が消えます"),
@@ -1097,6 +1124,14 @@ DIV_BANNED_REGEXES: Dict[str, Tuple[Tuple[str, str], ...]] = {
         ("real_singers", r"황영웅|임영웅|나훈아|영탁|이찬원|김호중|장민호|정동원|박서진"),
         ("paid_pg_on_hero", r"whop\.com|buy\.polar\.sh|latpeed\.com|골드\s*VIP"),
         ("hero_health_supplement_pitch_forbidden", r"어머님필수|무릎과\s*눈이|관절[^\n]{0,10}홍삼|홍삼[^\n]{0,10}루테인|루테인\s*쇼핑"),
+        # Standing Directive #74 (2026-12-10): MFDS & Fair Labeling/Advertising Act Hard Filter
+        ("hero_mfds_cough_claim", r"기침"),
+        ("hero_mfds_throat_pain_claim", r"목\s*통증\s*(?:개선|완화|해소)|인후통\s*(?:개선|완화|치료)"),
+        ("hero_ad_absolute_solve_claim", r"확실하게\s*해결|모두\s*해결|완벽(?:히|하게)\s*해결|100%\s*해결"),
+        ("hero_mfds_pain_relief_claim", r"통증\s*완화|관절\s*통증\s*(?:완화|개선)|무릎\s*통증\s*(?:완화|개선)"),
+        ("hero_mfds_vision_relief_claim", r"시력\s*완화|시력\s*개선|시력\s*회복|눈\s*피로\s*완화"),
+        ("hero_ad_false_urgency_claim", r"한정\s*수량|마감\s*임박|오늘\s*마감|품절\s*임박|선착순\s*마감"),
+        ("hero_mfds_disease_prevention_claim", r"질병\s*예방|질환\s*개선|면역력\s*(?:증진|향상|강화)|혈압\s*(?:강하|개선)|당뇨\s*(?:개선|완화)"),
     ),
     "KFK": (
         ("kfk_legacy_banned", r"두뇌발달|K-DST|하브루타|숨은\s*키\s*\+?\s*7cm"),
@@ -1108,6 +1143,36 @@ DIV_BANNED_REGEXES: Dict[str, Tuple[Tuple[str, str], ...]] = {
         ("kfk_excessive_medical_fear_forbidden", r"성장판\s*잠김|성장판이\s*닫혀버|영구적으로\s*멈"),
     ),
 }
+
+# 2b. Standing Directive #74 (2026-12-10): HERO Creator Shop / Affiliate Safe Commerce Guardrails
+# MFDS (식약처) + Fair Labeling & Advertising Act (표시광고법) Hard Filter + Approved 3 Safe Hooks + Mandatory 1-line FTC Disclosure
+HERO_MFDS_AD_FORBIDDEN_PATTERNS: Tuple[Tuple[str, str], ...] = (
+    ("hero_mfds_cough_claim", r"기침"),
+    ("hero_mfds_throat_pain_claim", r"목\s*통증\s*(?:개선|완화|해소)|인후통\s*(?:개선|완화|치료)"),
+    ("hero_ad_absolute_solve_claim", r"확실하게\s*해결|모두\s*해결|완벽(?:히|하게)\s*해결|100%\s*해결"),
+    ("hero_mfds_pain_relief_claim", r"통증\s*완화|관절\s*통증\s*(?:완화|개선)|무릎\s*통증\s*(?:완화|개선)"),
+    ("hero_mfds_vision_relief_claim", r"시력\s*완화|시력\s*개선|시력\s*회복|눈\s*피로\s*완화"),
+    ("hero_ad_false_urgency_claim", r"한정\s*수량|마감\s*임박|오늘\s*마감|품절\s*임박|선착순\s*마감"),
+    ("hero_mfds_disease_prevention_claim", r"질병\s*예방|질환\s*개선|면역력\s*(?:증진|향상|강화)|혈압\s*(?:강하|개선)|당뇨\s*(?:개선|완화)"),
+)
+HERO_MFDS_AD_FORBIDDEN_RE = re.compile(
+    "|".join(f"(?:{pat})" for _, pat in HERO_MFDS_AD_FORBIDDEN_PATTERNS),
+    re.IGNORECASE,
+)
+
+HERO_COMMERCE_SAFE_HOOKS_3: Dict[str, str] = {
+    "gift_compare": "또 냉장고에 쌓이는 홍삼 보내실 건가요? 매일 실제로 타 드시는 따뜻한 차",
+    "drawer_reversal": "부모님이 비싼 효도 가전 안 쓰시는 진짜 이유 — 무겁고 복잡하면 손이 안 갑니다",
+    "radio_tpo": "찬 바람 부는 저녁 6시, 백운호 사연 라디오 틀어놓고 곁들이는 겨울 다과",
+}
+
+HERO_FTC_DISCLOSURE_LINE: str = (
+    "※ 이 게시물은 네이버 쇼핑 커넥트·쿠팡 파트너스 활동의 일환으로 이에 따른 일정액의 수수료를 제공받습니다."
+)
+HERO_FTC_DISCLOSURE_RE = re.compile(
+    r"(?:네이버\s*쇼핑\s*커넥트|쿠팡\s*파트너스|크리에이터샵)[^\n]{0,45}(?:수수료|대가성|소정의\s*수수료|일정액의\s*수수료)",
+    re.IGNORECASE,
+)
 
 # 3. Bot-Tag & Long-UTM Leak Patterns (Forbidden on social copy & SRT)
 BOT_TAG_LEAK_REGEXES: Tuple[Tuple[str, str], ...] = (
@@ -1912,6 +1977,12 @@ def check_promo_hard_gate(
             if re.search(bp_pat, combined, flags=re.I):
                 errors.append(f"ig_caption_legacy_boilerplate_123:{bp_code}")
 
+    # 6c. 2026-12-10 Supreme Kaizen Council (HARNESS-GAP-3): Fail-Closed YouTube description link-order guard
+    if surface == "youtube_desc":
+        ok_lo, lo_errs = check_youtube_description_link_order(div_u, t_s)
+        if not ok_lo:
+            errors.extend(lo_errs)
+
     # 7. Strict SRT quality gate (no URLs, no emails, no emojis, must contain -->)
     if srt_text or surface == "srt":
         s = (srt_text or text).strip()
@@ -1923,6 +1994,71 @@ def check_promo_hard_gate(
             errors.append("srt_contains_emoji")
 
     return len(errors) == 0, errors
+
+
+def validate_hero_commerce_promo_copy(
+    text: str,
+    hook_key: Optional[str] = None,
+) -> Tuple[bool, List[str]]:
+    """
+    Standing Directive #74 Fail-Closed Validator for Div 4 (HERO) 12/13+ Creator Shop & Affiliate Copy:
+      1. Passes `check_promo_hard_gate("HERO", ...)` (blocks MFDS medical claims, Fair Labeling/Advertising
+         absolute claims & false urgency, real singers, overseas PG, and AI slop).
+      2. Contains one of the 3 Chairman-approved safe commerce hooks (`HERO_COMMERCE_SAFE_HOOKS_3`).
+      3. Includes the mandatory 1-line FTC sponsorship/commission disclosure (`HERO_FTC_DISCLOSURE_RE`).
+    """
+    s = str(text or "").strip()
+    errs: List[str] = []
+    if not s:
+        return False, ["empty_hero_commerce_copy"]
+
+    for code, pat in HERO_MFDS_AD_FORBIDDEN_PATTERNS:
+        if re.search(pat, s, flags=re.I):
+            errs.append(f"hero_mfds_ad_blocked:{code}")
+
+    ok_hg, hg_errs = check_promo_hard_gate("HERO", s, surface="youtube_desc")
+    if not ok_hg:
+        for e in hg_errs:
+            if e not in errs:
+                errs.append(e)
+
+    if hook_key is not None:
+        expected_hook = HERO_COMMERCE_SAFE_HOOKS_3.get(str(hook_key).strip())
+        if not expected_hook:
+            errs.append(f"hero_commerce_unknown_hook_key:{hook_key}")
+        elif expected_hook not in s:
+            errs.append("hero_commerce_unapproved_hook_forbidden")
+    else:
+        if not any(h in s for h in HERO_COMMERCE_SAFE_HOOKS_3.values()):
+            errs.append("hero_commerce_unapproved_hook_forbidden")
+
+    if not HERO_FTC_DISCLOSURE_RE.search(s):
+        errs.append("hero_commerce_missing_ftc_disclosure")
+
+    return len(errs) == 0, errs
+
+
+def build_hero_safe_commerce_post(
+    hook_key: str,
+    body: str = "",
+    shop_url: str = "https://cshop.naver.com/paradiseshop",
+) -> str:
+    """Composes and Fail-Closed validates a compliant HERO Creator Shop / affiliate promo post."""
+    key = str(hook_key or "").strip()
+    if key not in HERO_COMMERCE_SAFE_HOOKS_3:
+        raise ValueError(f"Unapproved HERO commerce hook_key={key!r}; allowed={list(HERO_COMMERCE_SAFE_HOOKS_3)}")
+    hook = HERO_COMMERCE_SAFE_HOOKS_3[key]
+    parts = [hook]
+    if str(body or "").strip():
+        parts.append(str(body).strip())
+    if str(shop_url or "").strip():
+        parts.append(f"안심 준비물관 구경하기: {str(shop_url).strip()}")
+    parts.append(HERO_FTC_DISCLOSURE_LINE)
+    post = "\n\n".join(parts)
+    ok, errs = validate_hero_commerce_promo_copy(post, hook_key=key)
+    if not ok:
+        raise ValueError(f"HERO commerce post blocked by Directive #74 Hard Gate: {errs}")
+    return post
 
 
 def strip_unsupported_yt_api_fields(payload: Dict[str, Any]) -> Dict[str, Any]:
@@ -1988,9 +2124,9 @@ def compute_yt_publish_at_iso(
 # 5. 20-Pattern Rotating Conversational Comment Questions (5 divs x 20 = 100)
 COMMENT_QUESTION_BANK_20: Dict[str, List[str]] = {
     "TOM": [
-        "Biggest fear at 60+: 1) a 30% first-year crash or 2) steady inflation? Reply 1 or 2.",
-        "Safety cash today: 1) bank sweep or 2) short-term T-bills (SGOV)? Reply 1 or 2.",
-        "In a 20% drop: 1) hold 24-month cash cushion or 2) stay 100% stocks? Reply 1 or 2.",
+        "Retirement cash buffer outside stocks: 1) 12 months or 2) 24 months? Reply 1 or 2.",
+        "Social Security timing (62 vs 67 vs 70): 1) claim at 62 or 2) wait to 67-70? Reply 1 or 2.",
+        "In a -20% drop with withdrawals: 1) hold 24-month T-bills or 2) sell stocks? Reply 1 or 2.",
         "How often do you check 401(k): 1) every week or 2) twice a year? Reply 1 or 2.",
         "Rebalance rule: 1) fixed calendar dates or 2) when weights drift? Reply 1 or 2.",
         "After 55, what feels harder: 1) saving more or 2) protecting gains? Reply 1 or 2.",
@@ -1998,7 +2134,7 @@ COMMENT_QUESTION_BANK_20: Dict[str, List[str]] = {
         "Your living-cash buffer: 1) under 12 months or 2) 24+ months? Reply 1 or 2.",
         "Target-date funds: 1) keep one fund or 2) split 3 clear sleeves? Reply 1 or 2.",
         "After 2022 bonds, you prefer: 1) 60/40 bonds or 2) T-bill cushion? Reply 1 or 2.",
-        "Your brokerage sweep pays: 1) under 1% cash or 2) 4%+ T-bills? Reply 1 or 2.",
+        "Your brokerage sweep pays: 1) under 1% cash or 2) short-term T-bills (SGOV)? Reply 1 or 2.",
         "Your crash rule: 1) written on 1 page or 2) decided in the moment? Reply 1 or 2.",
         "Living cash vs growth: 1) separate buckets or 2) mixed in one account? Reply 1 or 2.",
         "Before age-60 withdrawals: 1) stress-tested 2008 or 2) not yet? Reply 1 or 2.",
@@ -2010,19 +2146,19 @@ COMMENT_QUESTION_BANK_20: Dict[str, List[str]] = {
         "For retirement sleep: 1) higher peak gain or 2) shallower drawdown? Reply 1 or 2.",
     ],
     "KFG": [
-        "School-night bedtime: 1) before 9:30 PM or 2) after 10:00 PM? Reply 1 or 2.",
-        "Which metric matters more: 1) percentile rank or 2) inches per year? Reply 1 or 2.",
+        "Parent height avg has ±3.3 in error: 1) use formula or 2) US CDC curve? Reply 1 or 2.",
+        "Checking height today: 1) (Dad+Mom ± 5\")/2 guess or 2) US CDC percentile? Reply 1 or 2.",
         "Where do you log height: 1) doorframe wall or 2) phone notes? Reply 1 or 2.",
-        "Harder bedtime habit: 1) screens off early or 2) lights out on time? Reply 1 or 2.",
+        "Two siblings, same parents: 1) similar CDC curve or 2) over 3 in apart? Reply 1 or 2.",
         "How often do you measure height: 1) monthly or 2) once a year? Reply 1 or 2.",
         "Morning check: 1) closed-mouth sleep or 2) dry lips/mouth open? Reply 1 or 2.",
         "Trickier weekday dinner: 1) steady protein or 2) skipping late sweets? Reply 1 or 2.",
         "When do you measure barefoot height: 1) morning or 2) evening? Reply 1 or 2.",
         "Last pediatric visit: 1) full curve walk-through or 2) rushed 5 mins? Reply 1 or 2.",
-        "Weekend bedtime drift: 1) within 30 mins or 2) over 1 hour later? Reply 1 or 2.",
+        "Before guessing final height: 1) parent avg only or 2) US CDC yearly pace? Reply 1 or 2.",
         "Before a $300 bone-age X-ray: 1) check home pace or 2) book now? Reply 1 or 2.",
         "After-school routine: 1) outdoor jump play or 2) mostly homework? Reply 1 or 2.",
-        "Evening overhead lights: 1) dimmed by 9 PM or 2) bright until bed? Reply 1 or 2.",
+        "Which metric matters more: 1) percentile rank or 2) inches per year? Reply 1 or 2.",
         "Before annual checkups: 1) bring a height log or 2) rely on memory? Reply 1 or 2.",
         "First growth clue this year: 1) shoe-size jump or 2) shorter pants? Reply 1 or 2.",
         "Siblings at home: 1) similar growth pace or 2) very different curves? Reply 1 or 2.",
@@ -2032,8 +2168,8 @@ COMMENT_QUESTION_BANK_20: Dict[str, List[str]] = {
         "Wrist bone-age X-ray: 1) checked once already or 2) never done yet? Reply 1 or 2.",
     ],
     "GBA": [
-        "新NISAの安全資金、どちらを重視しますか？ ①銀行預金 ②個人向け国債（①か②で教えてください）",
-        "相場が急落した夜はどうしますか？ ①すぐアプリ確認 ②閉じて朝まで待つ（①か②で教えてください）",
+        "新NISA 2,000万円の暴落対策、どちら派ですか？ ①株100% ②24ヶ月安全資金（①か②で教えてください）",
+        "老後の取り崩し順序、決めていますか？ ①国債24ヶ月・特定・新NISA順 ②まだ未定（①か②で教えてください）",
         "50代からの新NISAの積み方、どちら派ですか？ ①一括投資 ②毎月コツコツ（①か②で教えてください）",
         "老後資金の点検頻度はどちらに近いですか？ ①月に一度 ②年に二回（①か②で教えてください）",
         "老後設計でより気がかりなのは？ ①暴落時の揺れ幅 ②物価上昇（①か②で教えてください）",
@@ -2076,8 +2212,8 @@ COMMENT_QUESTION_BANK_20: Dict[str, List[str]] = {
         "가족 단톡방에 먼저 나누고 싶은 선물은? 1번 오늘 백운호 노래 vs 2번 아침 꽃 안부카드 (숫자만 남겨주세요)",
     ],
     "KFK": [
-        "요즘 더 신경 쓰이는 쪽은? 1번 현재 키 백분위 vs 2번 최근 6개월 성장속도 (1번/2번으로 남겨주세요)",
-        "우리 아이 평일 취침 시간은? 1번 밤 9시 반 이전 vs 2번 밤 10시 이후 (1번/2번으로 남겨주세요)",
+        "우리 아이 질병관리청 키 백분위: 1번 50백분위 이상 vs 2번 뼈나이 ±2년 먼저 확인 (1번/2번으로 남겨주세요)",
+        "부모 키 공식(±8.5cm 오차): 1번 유전 공식만 참고 vs 2번 질병관리청 백분위 확인 (1번/2번으로 남겨주세요)",
         "집에서 더 챙기기 어려운 습관은? 1번 일찍 재우기 vs 2번 저녁 단백질 반찬 (1번/2번으로 남겨주세요)",
         "아이 키는 주로 어떻게 확인하세요? 1번 매달 집에서 기록 vs 2번 영유아·학교 검진만 (1번/2번으로 남겨주세요)",
         "아이 잘 때 호흡 모습은? 1번 입 닫고 편안히 vs 2번 입 벌림·코골이 있음 (1번/2번으로 남겨주세요)",
@@ -2286,6 +2422,7 @@ def build_clean_social_comment(
     index_seed: int,
     is_longform: bool = False,
     go_url_override: str = "",
+    song_title: str = "어머니의 봄날",
 ) -> str:
     """Builds a clean human-tone comment using ONLY short `/go/yt` (or `/go/yt-a` / `/go/yt-b`) links and 20-pattern questions."""
     div_u = div.upper()
@@ -2317,11 +2454,11 @@ def build_clean_social_comment(
             f"{q}"
         )
     elif div_u == "HERO":
+        clean_song = str(song_title or "어머니의 봄날").strip()
         lead = (
-            f"광고 0초·로그인 없음 — 백운호 〈어머니의 봄날〉 2분 45초 무료 완곡 듣기 & 카톡 큰글씨 안부카드:\n"
+            f"광고 0초·로그인 없음 — 백운호 〈{clean_song}〉 2분 45초 무료 완곡 듣기 & 카톡 큰글씨 안부카드:\n"
             f"{go_url}\n"
-            f"3분 완곡 MV (어머니의 봄날): https://www.youtube.com/watch?v=pWAPQDb-KRE\n"
-            f"매주 금요일 저녁 6시 정규 15분 사연 라디오 (18:15 방송) 1화: {guide_url}\n\n"
+            f"매주 금요일 저녁 6시 정규 15분 사연 라디오 (화·금 18:15 방송): {guide_url}\n\n"
             f"{q}"
         )
     else:  # KFK
@@ -2338,48 +2475,47 @@ def build_clean_social_comment(
     return lead
 
 
+def check_youtube_description_link_order(div: str, desc: str) -> Tuple[bool, List[str]]:
+    """
+    2026-12-10 Supreme Kaizen Council (HARNESS-GAP-3) Fail-Closed Link-Order Gate:
+      - In YouTube descriptions, primary tool link (`/go/yt`, `/go/yt-a`, `/go/yt-b`) MUST appear
+        BEFORE `/go/yt-sample` (prevents 50~67% link inversion where sample PDF stole Line 1).
+    """
+    div_u = str(div or "TOM").upper().strip()
+    if div_u == "HERO":
+        return True, []
+    txt = str(desc or "")
+    m_sample = re.search(r"/go/yt-sample\b", txt, flags=re.IGNORECASE)
+    m_primary = re.search(r"/go/yt(?:-[ab])?(?![a-z0-9_-])", txt, flags=re.IGNORECASE)
+    if m_sample and m_primary and m_sample.start() < m_primary.start():
+        return False, ["yt_desc_link_order_inverted_sample_before_primary"]
+    return True, []
+
+
 def select_youtube_go_bridge(
     div: str,
     episode_seed: int,
     slot_id: str = "SLOT_B",
 ) -> Dict[str, str]:
     """
-    2026-12-06 Supreme Kaizen Council Ruling (PSC-02/04/06/08):
+    2026-12-10 Supreme Kaizen Council Ruling (HARNESS-GAP-3 / PSC-02·04·06·08):
       - `SLOT_A` stays 100% locked to baseline `/go/yt` through `2026-12-11` A/B review.
-      - `SLOT_B` on `TOM`/`KFG`/`KFK`: deterministic 50:50 split between `/go/yt` (interactive tool)
-        and `/go/yt-sample` (2p sample PDF) with 1:1 destination-matched Line-1 CTA label!
-      - `SLOT_B` on `GBA`: 67% `/go/yt-sample` share (bypasses frozen mobile CTA fold through `12/12`).
-      - `HERO`: always `/go/yt-card` (6곡 무료 라디오 & 아침 큰글씨 꽃카드).
+      - `SLOT_B` on `TOM`/`KFG`/`GBA`/`KFK`: ALWAYS puts primary interactive tool `/go/yt-b` at Line #1
+        and 2-page sample PDF `/go/yt-sample` at Line #2 (`secondary_url`) — eliminates 50~67% link inversion!
+      - `HERO`: Line #1 = `/go/yt-card` (무료 꽃카드·라디오), Line #2 = `/go/yt-radio` (백운호 완곡 라디오).
     """
     div_u = str(div or "TOM").upper().strip()
     slot_u = str(slot_id or "SLOT_A").upper().strip()
-    seed = abs(int(episode_seed or 0))
+    _ = abs(int(episode_seed or 0))
 
     if div_u == "HERO":
         return {
             "route_kind": "yt_card",
             "go_url": build_clean_go_link("HERO", "yt_card"),
             "label": "가입 없는 백운호 6곡 무료 라디오 & 아침 큰글씨 카톡 꽃카드",
-        }
-
-    use_sample = False
-    if slot_u == "SLOT_B":
-        if div_u == "GBA":
-            use_sample = (seed % 3 != 0)  # 67% /go/yt-sample bypasses 12/12 mobile fold freeze
-        elif div_u in ("TOM", "KFG", "KFK"):
-            use_sample = (seed % 2 == 1)  # 50:50 split (/go/yt vs /go/yt-sample)
-
-    if use_sample:
-        sample_labels = {
-            "TOM": "Free 2-Page 2000-2025 Retirement Crash Sample PDF (17mo vs 53mo Study, No Login)",
-            "KFG": "Free 2-Page US CDC Growth Velocity & Pediatric Checklist Sample PDF (Zero Supplements)",
-            "GBA": "無料2ページ・新NISA 25年暴落回復サンプルPDF（登録不要・教育データ）",
-            "KFK": "1분 무료 질병관리청 예상키 확인 + 결제 전 2p 무료 샘플 PDF (성장속도 기준표·소아과 질문 3선)",
-        }
-        return {
-            "route_kind": "yt_sample",
-            "go_url": build_clean_go_link(div_u, "yt_sample"),
-            "label": sample_labels.get(div_u, "Free 2-Page Sample PDF"),
+            "secondary_route_kind": "yt_radio",
+            "secondary_url": build_clean_go_link("HERO", "yt_radio"),
+            "secondary_label": "백운호 〈어머니의 봄날〉 2분 45초 무료 완곡 라디오 바로 듣기",
         }
 
     tool_labels = {
@@ -2388,10 +2524,21 @@ def select_youtube_go_bridge(
         "GBA": "無料30秒・50代からの新NISA 25年暴落統計＆安全クッション確認（教育目的）",
         "KFK": "영양제 광고 0건 · 1분 무료 질병관리청 예상키·뼈나이 시차 확인",
     }
+    sample_labels = {
+        "TOM": "Free 2-Page 2000-2025 Retirement Crash Sample PDF (17mo vs 56mo Study, No Login)",
+        "KFG": "Free 2-Page US CDC Growth Velocity & Pediatric Checklist Sample PDF (Zero Supplements)",
+        "GBA": "無料2ページ・新NISA 25年暴落回復サンプルPDF（登録不要・教育データ）",
+        "KFK": "1분 무료 질병관리청 예상키 확인 + 결제 전 2p 무료 샘플 PDF (성장속도 기준표·소아과 질문 3선)",
+    }
+
+    primary_kind = "yt_b" if slot_u == "SLOT_B" else "yt"
     return {
-        "route_kind": "yt",
-        "go_url": build_clean_go_link(div_u, "yt"),
+        "route_kind": primary_kind,
+        "go_url": build_clean_go_link(div_u, primary_kind),
         "label": tool_labels.get(div_u, "Free Interactive Check"),
+        "secondary_route_kind": "yt_sample",
+        "secondary_url": build_clean_go_link(div_u, "yt_sample"),
+        "secondary_label": sample_labels.get(div_u, "Free 2-Page Sample PDF"),
     }
 
 
@@ -2589,7 +2736,7 @@ def check_script_audio_integrity_gate(
         return False, ["empty_spoken_script"]
 
     # Split sentences cleanly for EN, KO, and space-less Japanese (`。？！`)
-    sents = [x.strip() for x in re.split(r"(?<=[.?!。？！])\s*", script) if len(x.strip()) >= 4]
+    sents = [x.strip() for x in re.split(r"(?:(?<!\d)\.(?:\s+|$)|(?<=[?!。？！])\s*)", script) if len(x.strip()) >= 4]
     min_sents = 2 if div_u == "HERO" else 3
     if len(sents) < min_sents:
         errs.append(f"body_evaporation_too_few_sentences:{len(sents)}<{min_sents}")
@@ -2645,6 +2792,12 @@ def check_script_audio_integrity_gate(
             errs.append(f"tom_script_too_long_words:{words_n}>85")
         if nums_n > 2:
             errs.append(f"tom_too_many_numbers:{nums_n}>2")
+
+    # 5b. GBA 32-45s Japanese Shorts budget guard (2026-12-09 Chairman Mandate: blocks >260 JA char bloat before TTS)
+    if div_u == "GBA":
+        ja_chars = len(re.sub(r"\s+", "", script))
+        if ja_chars > 260:
+            errs.append(f"gba_script_too_long_ja_chars:{ja_chars}>260")
 
     # 6. KFG first-2s loss hook + direct spoken CTA
     if div_u == "KFG":
@@ -2860,4 +3013,35 @@ if __name__ == "__main__":
     assert "관련 동영상" in resolve_ending_cta_for_div("HERO", has_related_video=True)
     assert resolve_ending_cta_for_div("KFK", has_related_video=True) == KFK_ENDCARD_CTA_YT
 
-    print(f"PROMO_HARD_GATE SELF-TEST PASS: {passed_q}/100 comments verified, {len(bad_cases)}/{len(bad_cases)} text + sync bad cases + JA/KO TTS & decimal tests PASS.")
+    # Standing Directive #74: HERO MFDS/표시광고법 Hard Filter + 3 Safe Hooks + 1-line FTC Disclosure
+    for bad_hero in ("기침에 좋은 차", "목통증 개선 특효", "확실하게 해결합니다", "모두 해결!", "통증 완화", "시력 완화", "한정수량 마감임박"):
+        assert not check_promo_hard_gate("HERO", bad_hero, surface="youtube_desc")[0], f"HERO MFDS filter missed: {bad_hero}"
+    for hk in HERO_COMMERCE_SAFE_HOOKS_3:
+        post_ok = build_hero_safe_commerce_post(hk, "따뜻한 겨울 준비물관에서 천천히 구경해 보세요.")
+        assert validate_hero_commerce_promo_copy(post_ok, hook_key=hk)[0]
+    assert not validate_hero_commerce_promo_copy(HERO_COMMERCE_SAFE_HOOKS_3["gift_compare"])[0], "Missing FTC disclosure must fail"
+
+    # 2026-12-10 Supreme Kaizen Council (HARNESS-GAP-3) Self-Checks:
+    assert not check_bulletin_manual_opening_gate("SMH Fear 7.6: What Retirees Should Know")[0], "SMH Fear N bulletin must be blocked"
+    assert not check_promo_hard_gate("TOM", "Should you claim at 60 or wait?", surface="youtube_desc")[0], "Claim at 60 must be blocked"
+    assert not check_promo_hard_gate("TOM", "Social Security 60 vs 65 math", surface="youtube_desc")[0], "60 vs 65 must be blocked"
+    assert check_promo_hard_gate("TOM", "Social Security 62 vs 67 vs 70 bridge math", surface="youtube_desc")[0]
+    for d_br in ("TOM", "KFG", "GBA", "KFK"):
+        for s_i in range(4):
+            br_b = select_youtube_go_bridge(d_br, episode_seed=s_i, slot_id="SLOT_B")
+            assert br_b["route_kind"] == "yt_b" and br_b["go_url"].endswith("/go/yt-b"), f"SLOT_B must lead with /go/yt-b: {br_b}"
+            assert br_b["secondary_route_kind"] == "yt_sample" and br_b["secondary_url"].endswith("/go/yt-sample")
+        br_a = select_youtube_go_bridge(d_br, episode_seed=1, slot_id="SLOT_A")
+        assert br_a["route_kind"] == "yt" and br_a["go_url"].endswith("/go/yt")
+    assert not check_promo_hard_gate(
+        "TOM",
+        "1) Sample: https://truthofmarket.com/go/yt-sample\n2) Tool: https://truthofmarket.com/go/yt-b",
+        surface="youtube_desc",
+    )[0], "Inverted yt-sample before yt-b must be blocked"
+    assert check_promo_hard_gate(
+        "TOM",
+        "1) Tool: https://truthofmarket.com/go/yt-b\n2) Sample: https://truthofmarket.com/go/yt-sample",
+        surface="youtube_desc",
+    )[0], "Valid yt-b before yt-sample must pass"
+
+    print(f"PROMO_HARD_GATE SELF-TEST PASS: {passed_q}/100 comments verified, {len(bad_cases)}/{len(bad_cases)} text + sync bad cases + JA/KO TTS & decimal + Directive #74 HERO MFDS + HARNESS-GAP-3 tests PASS.")
