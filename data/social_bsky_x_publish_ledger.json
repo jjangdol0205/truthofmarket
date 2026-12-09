@@ -693,8 +693,27 @@
       "link": "https://getbreakai.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-09T07:34:34.581801+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#FinSky",
+      "date": "2026-12-09",
+      "topic_id": "TOM_DEC_2022_BOND_LESSON",
+      "headline": "Why Long-Term Bonds Dropped Beside Stocks in 2022. And Short T-Bills Held Steady",
+      "first_sentence": "Why Long-Term Bonds Dropped Beside Stocks in 2022.",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n473kx6lql2r",
+      "reply_uri": "",
+      "link": "https://truthofmarket.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-09T09:17:20.242253+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-09 07:34:34 KST"
+  "updated_at_kst": "2026-12-09 09:17:20 KST"
 }
