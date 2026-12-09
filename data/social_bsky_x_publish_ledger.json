@@ -788,10 +788,29 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-09T15:45:06.849506+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card_midday",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-10",
+      "topic_id": "GBA_DEC_TSUMITATE_600M",
+      "headline": "新NISA つみたて投資枠（年120万円）と成長投資枠（年240万円）の堅実な併用設計",
+      "first_sentence": "新NISA つみたて投資枠（年120万円）と成長投資枠（年240万円）の堅実な併用設計",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n4asnjh2ta2e",
+      "reply_uri": "",
+      "link": "https://getbreakai.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-10T01:43:02.362722+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-09 15:45:06 KST",
+  "updated_at_kst": "2026-12-10 01:43:02 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
