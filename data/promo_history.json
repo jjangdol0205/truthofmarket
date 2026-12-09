@@ -4782,7 +4782,7 @@
       "rendered_duration_sec": 23.88,
       "yt_video_id": "QZ-pV-NJJ44",
       "yt_srt_ok": false,
-      "yt_comment_ok": false,
+      "yt_comment_ok": true,
       "yt_status": "ok",
       "ig_media_id": null,
       "ig_live_recent_media_id": null,
@@ -5148,7 +5148,8 @@
     "bZSb0gvq15U": "existing_owner_comment",
     "022qRf7gLyk": "2026-12-08T20:49:37.031555+09:00",
     "38HSBKcqJ8c": "existing_owner_comment",
-    "UegiYgAmuWo": "2026-12-09T07:29:44.713912+09:00"
+    "UegiYgAmuWo": "2026-12-09T07:29:44.713912+09:00",
+    "QZ-pV-NJJ44": "existing_owner_comment"
   },
   "ig_cooldown_until": {
     "TOM": 1796551200.0,
