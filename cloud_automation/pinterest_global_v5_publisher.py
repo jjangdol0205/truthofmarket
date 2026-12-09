@@ -334,11 +334,11 @@ def build_global_pin_spec(div: str, date_str: str = "", variant_idx: int = 0) ->
                 "alt_text": f"Truth of Market SMH Fear and Greed 0 to 100 gauge showing {fg_score_str} Extreme Fear and 2000 to 2025 ETF drawdown recovery bar chart.",
             },
             {
-                "topic_id": "tom_53mo_vs_17mo_sgov_buffer",
-                "title": "Why 100% Tech Took 53 Months to Recover vs 17 Months With XLV + 24m Treasury Cash",
+                "topic_id": "tom_56mo_vs_17mo_sgov_buffer",
+                "title": "Why 100% Tech Took 56 Months to Recover vs 17 Months With XLV + 24m Treasury Cash",
                 "subtitle": "Empirical 2000, 2008 & 2022 retirement withdrawal stress-test from public ETF history.",
                 "description": (
-                    "At age 45, waiting 53 months for a market recovery feels manageable. At age 62, taking monthly withdrawals from falling shares shrinks a nest egg permanently. "
+                    "At age 45, waiting 56 months for a market recovery feels manageable. At age 62, taking monthly withdrawals from falling shares shrinks a nest egg permanently. "
                     "Explore our free 2000-2025 SMH x XLV + SGOV historical comparison table.\n\n"
                     f"Free 30-Second Retirement Drawdown Check: {link}\n\n"
                     "Independent educational historical statistics only. Not fiduciary or personalized advice."
@@ -660,7 +660,7 @@ def _legacy_render_magazine_pin_unused_placeholder(spec: Dict[str, Any], out_pat
         bars = [
             ("SMH x XLV + 24m SGOV Cash Buffer", 0.28, "17 Months", (212, 175, 55)),
             ("Classic 60/40 Stocks & Long Bonds", 0.58, "36 Months", (128, 152, 168)),
-            ("100% Concentrated Tech / Chips", 1.00, "53 Months", (208, 102, 92)),
+            ("100% Concentrated Tech / Chips", 1.00, "56 Months", (208, 102, 92)),
         ]
         by = c_y0 + 78
         bar_max_w = W - 224
@@ -752,7 +752,7 @@ def _legacy_render_magazine_pin_unused_placeholder(spec: Dict[str, Any], out_pat
         bars_ja = [
             ("SMH×XLV＋安全資金2年分バランス", 0.28, "約17ヶ月", (212, 175, 55)),
             ("従来の株式60％・長期債券40％", 0.58, "約36ヶ月", (128, 152, 168)),
-            ("米国ハイテク・半導体単独100％", 1.00, "約53ヶ月", (208, 102, 92)),
+            ("米国ハイテク・半導体単独100％", 1.00, "約56ヶ月", (208, 102, 92)),
         ]
         by = c_y0 + 82
         bar_max_w = W - 224

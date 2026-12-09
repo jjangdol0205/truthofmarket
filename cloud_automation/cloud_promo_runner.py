@@ -278,7 +278,7 @@ DIV_CONFIGS: Dict[str, Dict[str, Any]] = {
             ("tom_1pct_fee_eats_28pct", "How a Quiet 1% Advisory Fee Eats 28% of a 25-Year Nest Egg"),
             ("tom_lost_decade_2000_2010", "When US Stocks Paid 0% for 10 Years, Cash Buffers Saved Retirees"),
             ("tom_tdf_2030_hidden_bonds", "Why Target-Date 2030 Bond Funds Dropped Right Beside Stocks in 2022"),
-            ("tom_53mo_vs_17mo_balance", "Why 100% Tech Took 53 Months to Recover vs 17 Months Balanced"),
+            ("tom_56mo_vs_17mo_balance", "Why 100% Tech Took 56 Months to Recover vs 17 Months Balanced"),
             ("tom_rmd_age73_bracket_jump", "How Age 73 Required Withdrawals Push Calm Retirees Into a Higher Tax Bracket"),
             ("tom_10pct_yield_trap", "Why Chasing 10% Yield Funds Often Leaves Retirees With Less Principal"),
             ("tom_24mo_treasury_shield", "Do Not Sell Stocks in a Slump: How 24 Months of T-Bills Held Up"),
@@ -417,8 +417,8 @@ TOPIC_BODY_EXPLAINERS: Dict[str, str] = {
         "Retirees who expected classic bonds to absorb the shock suddenly faced double declines. "
         "Separating short Treasury reserves from balanced equities changes how drawdowns feel. Check your free retirement stress test at the link below."
     ),
-    "tom_53mo_vs_17mo_balance": (
-        "Waiting 53 months for an all-tech portfolio to break even feels endless after retiring. "
+    "tom_56mo_vs_17mo_balance": (
+        "Waiting 56 months for an all-tech portfolio to break even feels endless after retiring. "
         "Across public ETF history, a balanced growth, defensive healthcare, and Treasury mix recovered in 17 months. "
         "Shorter recovery windows protect your monthly paycheck. Run the free retirement stress test at the link below."
     ),
@@ -752,9 +752,65 @@ def build_utm_url(base_url: str, source: str, medium: str, campaign: str, conten
     return urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, parsed.path, urllib.parse.urlencode(qs, doseq=True), parsed.fragment))
 
 
+def _load_recent_live_yt_titles_21d(div: str, days: int = 21) -> List[str]:
+    """Loads recent live YouTube titles from local `data/promo_post_metrics.json` to prevent 21d duplicate renders."""
+    div_u = str(div or "").upper()
+    out: List[str] = []
+    cutoff_utc = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=days)
+    for cand in (
+        ROOT / "data" / "promo_post_metrics.json",
+        ROOT.parent / "data" / "promo_post_metrics.json",
+        Path(r"D:\드림컴퍼니\data\promo_post_metrics.json"),
+    ):
+        if not cand.exists():
+            continue
+        try:
+            ppm = json.loads(cand.read_text(encoding="utf-8"))
+            for it in (ppm.get("items") or []):
+                if str(it.get("div_code") or "").upper() != div_u:
+                    continue
+                if str(it.get("platform") or "").lower() != "youtube":
+                    continue
+                pub_s = str(it.get("published_at") or "").strip()
+                if pub_s:
+                    try:
+                        pub_dt = dt.datetime.fromisoformat(pub_s.replace("Z", "+00:00"))
+                        if pub_dt < cutoff_utc:
+                            continue
+                    except Exception:
+                        pass
+                t_s = str(it.get("title") or "").strip()
+                if t_s:
+                    out.append(t_s)
+        except Exception:
+            pass
+        if out:
+            break
+    return out
+
+
 def pick_next_topic(div: str, hist: Dict[str, Any], today_str: str) -> Tuple[str, str]:
     recent_ids = {u.get("topic_id") for u in hist.get("uploads", [])[-60:] if u.get("div") == div}
+    live_yt_titles = _load_recent_live_yt_titles_21d(div, days=DUPLICATE_COOLDOWN_DAYS)
+    live_records = [{"div": div, "title": rt} for rt in live_yt_titles]
     topics = DIV_CONFIGS[div]["topics"]
+    for tid, title in topics:
+        if tid in recent_ids:
+            continue
+        if live_records:
+            ok_dup, _, _ = check_21d_duplicate_cooldown_gate(
+                div=div,
+                topic_id=tid,
+                title=title,
+                script="",
+                recent_records=live_records,
+                cooldown_days=DUPLICATE_COOLDOWN_DAYS,
+                similarity_threshold=DUPLICATE_SIMILARITY_MAX,
+            )
+            if not ok_dup:
+                continue
+        return tid, title
+    # Fallback: skip recent_ids even if all topics overlap lightly
     for tid, title in topics:
         if tid not in recent_ids:
             return tid, title
@@ -2597,7 +2653,7 @@ def _pick_cover_metric_badge(
     if div_u == "TOM":
         pool = [
             "401(k) 5-Yr Crash Math",
-            "17mo vs 53mo Recovery",
+            "17mo vs 56mo Recovery",
             "$2,400 IRMAA Tax Cliff",
             "24-Month SGOV Buffer",
             "0.01% Cash Sweep Drag",
@@ -2606,7 +2662,7 @@ def _pick_cover_metric_badge(
     if div_u == "GBA":
         pool = [
             "新NISA 25年統計",
-            "17ヶ月 vs 53ヶ月回復",
+            "17ヶ月 vs 56ヶ月回復",
             "新NISA 1,800万円統計",
             "国債24ヶ月クッション",
             "2000-2025 公開データ",
@@ -3389,8 +3445,8 @@ def build_tom_daily_smh_fg_briefing_package(
             "In 2022, traditional long-bond funds inside many target-date retirement portfolios fell right beside stocks. Retirees expecting classic bonds to cushion the drop suddenly saw both sides decline together. Pairing balanced equities with short Treasury reserves changes how storms feel. Check your free retirement stress test at the link below.",
         ),
         (
-            "Why 100% Tech Took 53 Months to Recover vs 17 Months Balanced #Shorts",
-            "Waiting 53 months for concentrated tech stocks to break even feels endless during retirement. Across public ETF history, a balanced growth, defensive healthcare, and Treasury mix recovered in 17 months. Shorter recovery windows protect your monthly paycheck. Check your free retirement stress test at the link below.",
+            "Why 100% Tech Took 56 Months to Recover vs 17 Months Balanced #Shorts",
+            "Waiting 56 months for concentrated tech stocks to break even feels endless during retirement. Across public ETF history, a balanced growth, defensive healthcare, and Treasury mix recovered in 17 months. Shorter recovery windows protect your monthly paycheck. Check your free retirement stress test at the link below.",
         ),
     ]
     story_pairs_b = [
@@ -3423,7 +3479,7 @@ def build_tom_daily_smh_fg_briefing_package(
 
     history_sentence = (
         "Public 2000-2025 ETF data shows why pairing a balanced SMH x XLV core with 24 months of short Treasury SGOV reserves "
-        "helps retirees avoid forced bear-market selling (17 months vs 53 months historical recovery)."
+        "helps retirees avoid forced bear-market selling (17 months vs 56 months historical recovery)."
     )
     spoken_script = build_seamless_loop_script("TOM", compact_spoken, lang="en")
     track_key = "slot_b_flow_broll" if is_b else "slot_a_realui"
@@ -3535,7 +3591,7 @@ def apply_live_smh_fg_timeliness_hook(
             "curiosity": (
                 "The $2,400 Medicare IRMAA Tax Cliff That Hits Retirees Two Years Late"
                 if not is_b else
-                "Why 100% Tech Took 53 Months to Recover vs 17 Months Balanced"
+                "Why 100% Tech Took 56 Months to Recover vs 17 Months Balanced"
             ),
             "self": (
                 "How Age 73 Required Withdrawals Push Retirees Into a Higher Tax Bracket"
@@ -3610,6 +3666,37 @@ def apply_live_smh_fg_timeliness_hook(
     return title, slide_body, desc, None
 
 
+# 2026-12-09 Chairman Mandate: Japanese (GBA) Shorts target duration lowered to 32~45s (kanji/number mora expansion guard)
+GBA_SHORTS_TARGET_DUR_MIN_SEC = 32
+GBA_SHORTS_TARGET_DUR_MAX_SEC = 45
+GBA_SHORTS_MAX_JA_CHARS = 235
+
+
+def enforce_gba_shorts_duration_budget(script: str, max_chars: int = GBA_SHORTS_MAX_JA_CHARS) -> str:
+    """
+    Keeps Japanese (GBA) Shorts scripts cleanly inside the 32~45s target (~160~235 JA chars)
+    by pruning redundant middle/question filler sentences WITHOUT EVER chopping a sentence mid-thought!
+    Always preserves >= 3 complete sentences (Hook #1 + Core Body + Final CTA) with terminal punctuation.
+    """
+    s = re.sub(r"\s+", "", (script or "").strip())
+    if len(s) <= max_chars:
+        return s
+    sents = [x.strip() for x in re.split(r"(?<=[。？！?!])\s*", s) if len(x.strip()) >= 6]
+    if len(sents) <= 3:
+        return s
+    # Keep Hook (first) + Final CTA (last) + highest-signal middle sentence(s) within budget
+    kept = [sents[0]]
+    tail = sents[-1]
+    middle = sents[1:-1]
+    cur_len = len(kept[0]) + len(tail)
+    for m_idx, ms in enumerate(middle):
+        if m_idx == 0 or (cur_len + len(ms) <= max_chars):
+            kept.append(ms)
+            cur_len += len(ms)
+    kept.append(tail)
+    return "".join(kept)
+
+
 def build_natural_spoken_hook(
     div: str,
     title: str,
@@ -3641,19 +3728,22 @@ def build_natural_spoken_hook(
     has_full_body = len(body_sents) >= 3
 
     if div_u == "GBA":
-        if has_full_body:
+        # 2026-12-09 GBA 32~45s budget guard: if body is already substantial (>= 110 JA chars or >= 3 sents),
+        # NEVER stack extra 60-char macro hook + extra question on top (which inflated GBA TTS to 60.52s!).
+        if has_full_body or len(body) >= 110:
             parts = [body]
         elif body.startswith(("銀行に2,000万円", "知らないと", "最新の米国半導体")):
             parts = [body, q]
         elif smh_fg_meta and smh_fg_meta.get("smh_fg_score") is not None:
             sc_s = f"{float(smh_fg_meta['smh_fg_score']):.1f}".rstrip("0").rstrip(".")
             dd_s = str(smh_fg_meta.get("smh_fg_dd52w") or "-35%")
-            hook = f"銀行に2,000万円置いたまま10年経つと約400万円分が目減りします。今、米国半導体は高値から{dd_s}（指数{sc_s}点）の水準です。"
-            parts = [hook, body, q]
+            hook = f"今、米国半導体は高値から{dd_s}（指数{sc_s}点）です。"
+            parts = [hook, body]
         else:
             hook = f"{clean_t}。" if clean_t and clean_t[:12] not in body else ""
-            parts = [hook, body, q]
-        return build_seamless_loop_script("GBA", "".join(p for p in parts if p).strip(), lang="ja")
+            parts = [hook, body]
+        looped = build_seamless_loop_script("GBA", "".join(p for p in parts if p).strip(), lang="ja")
+        return enforce_gba_shorts_duration_budget(looped, max_chars=GBA_SHORTS_MAX_JA_CHARS)
 
     if div_u == "KFK":
         if has_full_body:
@@ -4012,6 +4102,11 @@ def main() -> int:
         chosen_cand: Optional[Dict[str, Any]] = None
         dup_rejections: List[Dict[str, Any]] = []
         if div != "HERO":
+            _live_yt_21d = _load_recent_live_yt_titles_21d(div, days=DUPLICATE_COOLDOWN_DAYS)
+            if _live_yt_21d:
+                recent_div_uploads = list(recent_div_uploads) + [
+                    {"div": div, "title": rt, "date": today_str} for rt in _live_yt_21d
+                ]
             chosen_cand, dup_rejections = select_non_duplicate_candidate_or_skip(
                 div=div,
                 candidates=candidate_pool,

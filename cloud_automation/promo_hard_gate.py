@@ -2009,7 +2009,7 @@ COMMENT_QUESTION_BANK_20: Dict[str, List[str]] = {
         "Your living-cash buffer: 1) under 12 months or 2) 24+ months? Reply 1 or 2.",
         "Target-date funds: 1) keep one fund or 2) split 3 clear sleeves? Reply 1 or 2.",
         "After 2022 bonds, you prefer: 1) 60/40 bonds or 2) T-bill cushion? Reply 1 or 2.",
-        "Your brokerage sweep pays: 1) under 1% cash or 2) 4%+ T-bills? Reply 1 or 2.",
+        "Your brokerage sweep pays: 1) under 1% cash or 2) short-term T-bills (SGOV)? Reply 1 or 2.",
         "Your crash rule: 1) written on 1 page or 2) decided in the moment? Reply 1 or 2.",
         "Living cash vs growth: 1) separate buckets or 2) mixed in one account? Reply 1 or 2.",
         "Before age-60 withdrawals: 1) stress-tested 2008 or 2) not yet? Reply 1 or 2.",
@@ -2297,6 +2297,7 @@ def build_clean_social_comment(
     index_seed: int,
     is_longform: bool = False,
     go_url_override: str = "",
+    song_title: str = "어머니의 봄날",
 ) -> str:
     """Builds a clean human-tone comment using ONLY short `/go/yt` (or `/go/yt-a` / `/go/yt-b`) links and 20-pattern questions."""
     div_u = div.upper()
@@ -2328,11 +2329,11 @@ def build_clean_social_comment(
             f"{q}"
         )
     elif div_u == "HERO":
+        clean_song = str(song_title or "어머니의 봄날").strip()
         lead = (
-            f"광고 0초·로그인 없음 — 백운호 〈어머니의 봄날〉 2분 45초 무료 완곡 듣기 & 카톡 큰글씨 안부카드:\n"
+            f"광고 0초·로그인 없음 — 백운호 〈{clean_song}〉 2분 45초 무료 완곡 듣기 & 카톡 큰글씨 안부카드:\n"
             f"{go_url}\n"
-            f"3분 완곡 MV (어머니의 봄날): https://www.youtube.com/watch?v=pWAPQDb-KRE\n"
-            f"매주 금요일 저녁 6시 정규 15분 사연 라디오 (18:15 방송) 1화: {guide_url}\n\n"
+            f"매주 금요일 저녁 6시 정규 15분 사연 라디오 (화·금 18:15 방송): {guide_url}\n\n"
             f"{q}"
         )
     else:  # KFK
@@ -2382,7 +2383,7 @@ def select_youtube_go_bridge(
 
     if use_sample:
         sample_labels = {
-            "TOM": "Free 2-Page 2000-2025 Retirement Crash Sample PDF (17mo vs 53mo Study, No Login)",
+            "TOM": "Free 2-Page 2000-2025 Retirement Crash Sample PDF (17mo vs 56mo Study, No Login)",
             "KFG": "Free 2-Page US CDC Growth Velocity & Pediatric Checklist Sample PDF (Zero Supplements)",
             "GBA": "無料2ページ・新NISA 25年暴落回復サンプルPDF（登録不要・教育データ）",
             "KFK": "1분 무료 질병관리청 예상키 확인 + 결제 전 2p 무료 샘플 PDF (성장속도 기준표·소아과 질문 3선)",
@@ -2656,6 +2657,12 @@ def check_script_audio_integrity_gate(
             errs.append(f"tom_script_too_long_words:{words_n}>85")
         if nums_n > 2:
             errs.append(f"tom_too_many_numbers:{nums_n}>2")
+
+    # 5b. GBA 32-45s Japanese Shorts budget guard (2026-12-09 Chairman Mandate: blocks >260 JA char bloat before TTS)
+    if div_u == "GBA":
+        ja_chars = len(re.sub(r"\s+", "", script))
+        if ja_chars > 260:
+            errs.append(f"gba_script_too_long_ja_chars:{ja_chars}>260")
 
     # 6. KFG first-2s loss hook + direct spoken CTA
     if div_u == "KFG":

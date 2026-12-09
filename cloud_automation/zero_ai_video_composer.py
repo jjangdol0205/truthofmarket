@@ -1081,6 +1081,95 @@ def _count_audio_streams(path: Path) -> int:
         return -1
 
 
+# Standing Directive #61 + 2026-12-09 Chairman Auto-Tempo Mandate:
+#   - voice_dur <= 58.5s : pass untouched
+#   - 58.5s < voice_dur <= 66.0s : deterministic FFmpeg `atempo` contraction (target 57.2s, max 1.14x, ZERO sentence chop)
+#   - voice_dur > 66.0s : strict Fail-Closed abort (refuses over-acceleration >1.14x or mid-sentence chop)
+SHORTS_VOICE_SOFT_LIMIT_SEC = 58.5
+SHORTS_VOICE_TARGET_SEC = 57.2
+SHORTS_VOICE_HARD_FAIL_SEC = 66.0
+SHORTS_AUTO_TEMPO_MAX_FACTOR = 1.14
+
+
+def apply_audio_auto_tempo_guard(
+    voice_wav: Path,
+    timed_cues: List[Tuple[float, float, str]],
+    actual_voice_dur: float,
+    work_dir: Path,
+    div_u: str = "GBA",
+) -> Tuple[Path, List[Tuple[float, float, str]], float, Dict[str, Any]]:
+    """
+    Deterministic Audio Auto-Tempo Guard (2026-12-09 Chairman Mandate):
+      - `actual_voice_dur <= 58.5s`: returns untouched (`applied=False, factor=1.0`).
+      - `58.5s < actual_voice_dur <= 66.0s`: applies FFmpeg `atempo` (target <=57.5s, strict cap <=1.14x,
+        `-threads 2`, Windows `BelowNormal` `0x00004000`, `max_workers=1`) with ZERO sentence truncation
+        and proportionally rescales all `timed_cues` timestamps so burn-in subtitles stay 100% synced.
+      - `actual_voice_dur > 66.0s`: strict Fail-Closed `ValueError`.
+    """
+    dur_in = float(actual_voice_dur)
+    if dur_in <= SHORTS_VOICE_SOFT_LIMIT_SEC:
+        return voice_wav, timed_cues, dur_in, {
+            "applied": False,
+            "orig_dur": round(dur_in, 3),
+            "new_dur": round(dur_in, 3),
+            "factor": 1.0,
+            "cues_preserved": len(timed_cues),
+        }
+
+    if dur_in > SHORTS_VOICE_HARD_FAIL_SEC:
+        raise ValueError(
+            f"[DIRECTIVE #61 AUDIO LENGTH OVERFLOW] {div_u}: voice_dur={dur_in:.2f}s > {SHORTS_VOICE_HARD_FAIL_SEC:.1f}s; "
+            "refusing to chop final sentence or exceed 1.14x auto-tempo cap!"
+        )
+
+    raw_factor = dur_in / SHORTS_VOICE_TARGET_SEC
+    factor = min(SHORTS_AUTO_TEMPO_MAX_FACTOR, max(1.001, raw_factor))
+    ffmpeg = _get_ffmpeg()
+    out_wav = work_dir / "voice_master_autotempo.wav"
+    cflags = 0x00004000 if sys.platform == "win32" else 0  # BELOW_NORMAL_PRIORITY_CLASS
+    subprocess.run(
+        [
+            ffmpeg, "-y", "-threads", "2",
+            "-i", str(voice_wav),
+            "-filter:a", f"atempo={factor:.5f}",
+            "-ar", "44100", "-ac", "2", "-c:a", "pcm_s16le",
+            str(out_wav),
+        ],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+        check=True,
+        timeout=90,
+        creationflags=cflags,
+    )
+    probed_new = _probe_dur(out_wav)
+    new_dur = probed_new if probed_new > 1.0 else (dur_in / factor)
+    if new_dur > SHORTS_VOICE_SOFT_LIMIT_SEC:
+        raise ValueError(
+            f"[DIRECTIVE #61 AUTO-TEMPO POST-CHECK OVERFLOW] {div_u}: {dur_in:.2f}s -> {new_dur:.2f}s "
+            f"(factor={factor:.4f}x) still exceeds {SHORTS_VOICE_SOFT_LIMIT_SEC:.1f}s!"
+        )
+
+    scale = (dur_in / new_dur) if new_dur > 0.1 else factor
+    scaled_cues: List[Tuple[float, float, str]] = []
+    for c0, c1, txt in timed_cues:
+        nc0 = max(0.0, float(c0) / scale)
+        nc1 = max(nc0 + 0.25, float(c1) / scale)
+        scaled_cues.append((nc0, nc1, txt))
+
+    print(
+        f"  [AUTO-TEMPO] {div_u}: {dur_in:.2f}s -> {new_dur:.2f}s "
+        f"(atempo={factor:.4f}x <= {SHORTS_AUTO_TEMPO_MAX_FACTOR:.2f}x, cues={len(scaled_cues)}, truncated=0)",
+        flush=True,
+    )
+    return out_wav, scaled_cues, new_dur, {
+        "applied": True,
+        "orig_dur": round(dur_in, 3),
+        "new_dur": round(new_dur, 3),
+        "factor": round(factor, 4),
+        "cues_preserved": len(scaled_cues),
+    }
+
+
 def compose_zero_ai_short(
     div: str,
     lang: str,
@@ -1129,13 +1218,17 @@ def compose_zero_ai_short(
     with tempfile.TemporaryDirectory(prefix=f"dc_short_{div_u}_") as tmp:
         wdir = Path(tmp)
         voice_wav, timed_cues, total_dur = synthesize_chunked_speech_with_pauses(lines, voice_id, wdir / "tts", lang=lang)
-        # Standing Directive #61: NEVER truncate spoken audio mid-sentence! Fail-Closed if audio > 58.5s instead of chopping!
+        # Standing Directive #61 + 2026-12-09 Auto-Tempo Guard:
+        # 58.5s < voice_dur <= 66.0s -> deterministic FFmpeg atempo (<=1.14x, target <=57.5s, 0 sentence chop);
+        # voice_dur > 66.0s -> strict Fail-Closed abort!
         actual_voice_dur = max(total_dur, _probe_dur(voice_wav))
-        if actual_voice_dur > 58.5:
-            raise ValueError(
-                f"[DIRECTIVE #61 AUDIO LENGTH OVERFLOW] {div_u}: voice_dur={actual_voice_dur:.2f}s > 58.5s; "
-                "refusing to chop final sentence!"
-            )
+        voice_wav, timed_cues, actual_voice_dur, _tempo_meta = apply_audio_auto_tempo_guard(
+            voice_wav=voice_wav,
+            timed_cues=timed_cues,
+            actual_voice_dur=actual_voice_dur,
+            work_dir=wdir,
+            div_u=div_u,
+        )
         total_dur = max(12.0, actual_voice_dur + 0.15)
         srt_text = build_synced_srt(timed_cues)
         ok_srt, srt_errs = check_promo_hard_gate(div_u, "", surface="srt", srt_text=srt_text)

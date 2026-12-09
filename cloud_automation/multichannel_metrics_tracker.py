@@ -1394,9 +1394,67 @@ def _load_promo_history_uploads(hq_root: Path = HQ_ROOT) -> List[Dict[str, Any]]
     return uploads
 
 
+_CANONICAL_DIV_DEFAULT_THEME: Dict[str, str] = {
+    "HERO": "hero_stage_spotlight_baritone",
+    "KFK": "kfk_desk_posture_sunlit_study",
+    "KFG": "kfg_family_growth_ruler_sunlight",
+    "TOM": "tom_calm_architecture_golden_light",
+    "GBA": "gba_kyoto_quiet_cedar_garden_dawn",
+}
+
+_TOPIC_KEYWORD_TO_FLOW_THEME: Tuple[Tuple[str, Tuple[str, ...], str], ...] = (
+    ("KFK", ("desk", "책상", "자세", "posture", "발 받침"), "kfk_desk_posture_sunlit_study"),
+    ("KFK", ("sleep", "bedtime", "통잠", "침실", "베개", "pillow", "밤", "잠"), "kfk_bedtime_930_cozy_lamp"),
+    ("KFK", ("jump", "운동", "신발", "줄넘기", "공원", "햇빛"), "kfk_morning_jump_rope_park"),
+    ("KFK", ("breakfast", "식탁", "두부", "아침", "단백질", "우유"), "kfk_balanced_breakfast_table"),
+    ("KFK", ("bone", "뼈나이", "벽", "뒤꿈치", "wall", "heel", "예상키", "역전"), "kfk_sunlit_birch_study_corner"),
+    ("KFG", ("bedtime", "sleep", "melatonin", "screen", "lights"), "kfg_calm_bedtime_reading_nook"),
+    ("KFG", ("lunch", "protein", "desk", "posture", "milk"), "kfg_wholesome_protein_lunchbox"),
+    ("KFG", ("play", "basketball", "outdoor", "sport", "jump"), "kfg_outdoor_backyard_active_play"),
+    ("KFG", ("height", "bone", "cdc", "average", "predict", "puberty", "inch", "shorter"), "kfg_family_growth_ruler_sunlight"),
+    ("TOM", ("sweep", "cash", "treasury", "sgov", "yield", "buffer", "idle"), "tom_serene_coastal_horizon_dawn"),
+    ("TOM", ("56", "53", "17", "recover", "crash", "drawdown", "401", "rmd", "smh", "fg"), "tom_calm_architecture_golden_light"),
+    ("GBA", ("配当", "yield", "利回り", "元本", "取り崩し", "nisa", "新nisa"), "gba_kyoto_quiet_cedar_garden_dawn"),
+    ("GBA", ("円高", "暴落", "半導体", "50代", "60代", "国債"), "gba_tokyo_calm_skyline_golden_hour"),
+    ("HERO", ("고향역", "정거장", "엄마", "어머니", "재봉틀", "부엌"), "hero_mother_warm_kitchen_steam"),
+    ("HERO", ("항구", "아버", "등불", "가을"), "hero_hometown_autumn_persimmon"),
+    ("HERO", ("백운호", "연가", "무대", "라디오", "트로트"), "hero_stage_spotlight_baritone"),
+)
+
+
+def _infer_canonical_flow_theme(div_u: str, hint_text: str) -> str:
+    """Deterministic fallback mapper from clip/topic/title hints to canonical Flow THEME_LIBRARY tag (HARNESS-04)."""
+    low = (hint_text or "").lower()
+    if not div_u:
+        return ""
+    for d, kws, tag in _TOPIC_KEYWORD_TO_FLOW_THEME:
+        if d == div_u and any(k in low for k in kws):
+            return tag
+    return _CANONICAL_DIV_DEFAULT_THEME.get(div_u, "")
+
+
 def _load_vault_clip_theme_lookup(hq_root: Path = HQ_ROOT) -> Dict[str, Tuple[str, str]]:
-    """Optional clip_id -> (theme_tag, wave_id) lookup from local `flow_vault_manifest.json` if present."""
+    """clip_id -> (theme_tag, wave_id) lookup from flow_wave_queue(s) & flow_vault_manifest.json (HARNESS-04)."""
     out: Dict[str, Tuple[str, str]] = {}
+    # 1. Primary wave queues (`data/flow_wave_queue.json`, `data/flow_wave2_queue.json`) always hold exact theme_tag
+    for qp in (
+        hq_root / "data" / "flow_wave_queue.json",
+        hq_root / "data" / "flow_wave2_queue.json",
+    ):
+        qdata = _safe_read_json(qp, {})
+        if not isinstance(qdata, dict):
+            continue
+        q_wid = f"wave_{qdata.get('wave_id')}" if qdata.get("wave_id") else ""
+        for j in (qdata.get("jobs") or []):
+            if not isinstance(j, dict):
+                continue
+            jid = str(j.get("job_id") or "").strip()
+            ttag = str(j.get("theme_tag") or "").strip()
+            wid = f"wave_{j.get('wave_id')}" if j.get("wave_id") else q_wid
+            if jid and ttag:
+                out[jid] = (ttag, wid)
+
+    # 2. Local manifests (explicit theme_tag first, then deterministic canonical fallback for legacy clips)
     for p in (
         hq_root / "data" / "flow_vault_manifest.json",
         hq_root / "1사업부" / "data" / "flow_vault_manifest.json",
@@ -1415,8 +1473,12 @@ def _load_vault_clip_theme_lookup(hq_root: Path = HQ_ROOT) -> Dict[str, Tuple[st
                 continue
             cid = str(c.get("clip_id") or "").strip()
             ttag = str(c.get("theme_tag") or c.get("theme") or "").strip()
-            wid = str(c.get("wave_id") or man_wave).strip()
-            if cid and (ttag or wid):
+            wid = str(c.get("wave_id") or man_wave or ("wave_1" if cid.startswith("W1_") else "")).strip()
+            if cid and not ttag:
+                div_u = str(c.get("division") or c.get("div") or cid.split("_")[0]).upper()
+                hint = f"{cid} {c.get('matrix_id') or ''} {c.get('hook_type') or ''}"
+                ttag = _infer_canonical_flow_theme(div_u, hint)
+            if cid and (ttag or wid) and cid not in out:
                 out[cid] = (ttag, wid)
     return out
 
@@ -1476,7 +1538,7 @@ def compute_flow_vault_theme_scores(
         theme_tags: List[str] = [str(t).strip() for t in raw_tags if str(t or "").strip()]
         wave_id = str(u.get("vault_wave_id") or "").strip()
 
-        # Enrich theme_tags / wave_id from manifest lookup when clip_ids exist
+        # Enrich theme_tags / wave_id from manifest/queue lookup when clip_ids exist
         for cid in clip_ids:
             if cid in lookup:
                 lt, lw = lookup[cid]
@@ -1484,6 +1546,15 @@ def compute_flow_vault_theme_scores(
                     theme_tags.append(lt)
                 if lw and not wave_id:
                     wave_id = lw
+
+        # HARNESS-04 fallback: when an upload carried vault_clip_ids or topic_id without explicit vault_theme_tags,
+        # map deterministically onto canonical Flow THEME_LIBRARY tag so theme_scores never stalls at 0!
+        if not theme_tags and (clip_ids or u.get("topic_id")):
+            div_hint = str(u.get("div") or u.get("division") or "").upper()
+            hint_str = f"{u.get('topic_id') or ''} {u.get('title') or ''} {' '.join(clip_ids)}"
+            inferred = _infer_canonical_flow_theme(div_hint, hint_str)
+            if inferred:
+                theme_tags.append(inferred)
 
         if not theme_tags:
             continue
@@ -1579,6 +1650,8 @@ def compute_flow_vault_theme_scores(
 
         verdict = "OBSERVING"
         weight = 1.0
+        vanity_ctr_penalized = False
+        vanity_ctr_mult = 1.0
         if matured:
             if len(matured) >= 3 and all(
                 e["channel_median"] >= 10.0 and e["views"] < (0.5 * e["channel_median"]) for e in matured[:3]
@@ -1591,6 +1664,15 @@ def compute_flow_vault_theme_scores(
                 verdict = "PROMOTED_CHAMPION"
                 weight = 2.0
 
+            # HARNESS-04 (PSC-20261209-02): Vanity CTR 0.5x auto-demotion when views>=200 & /go/==0
+            if b["division"] in ("KFK", "KFG", "TOM", "GBA") and avg_views >= 200.0 and tot_go == 0:
+                vanity_ctr_penalized = True
+                vanity_ctr_mult = 0.5
+                composite = round(composite * 0.5, 3)
+                weight = round(max(0.35, weight * 0.5), 2)
+                if verdict == "PROMOTED_CHAMPION":
+                    verdict = "VANITY_CTR_05X"
+
         themes_out[ttag] = {
             "division": b["division"],
             "episodes": len(eps),
@@ -1602,6 +1684,8 @@ def compute_flow_vault_theme_scores(
             "composite_score": composite,
             "verdict": verdict,
             "weight": weight,
+            "vanity_ctr_penalized": vanity_ctr_penalized,
+            "vanity_ctr_mult": vanity_ctr_mult,
             "clip_ids": b["clip_ids"],
             "wave_ids": b["wave_ids"],
         }

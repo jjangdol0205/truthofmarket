@@ -186,7 +186,7 @@ STRUCTURAL_CHALLENGER_TEMPLATES: Dict[str, Dict[str, Dict[str, Any]]] = {
             "title_template": "暴落時に狼狽売りしない新NISAと個人向け国債の比率を、25年データ(-27.8% vs -50.9%)で30秒確認",
             "hook_3s_template": "SMH恐怖と強欲指数が極度の恐怖圏にある今、25年データ（SMH×XLV -27.8% vs S&P500 -50.9%）で国債クッションの目安を30秒確認しましょう。",
             "question_cta": "いま新NISAと現金・個人向け国債クッションの比率は何割くらいで分けていますか？",
-            "target_duration_sec": 44,
+            "target_duration_sec": 38,
             "format_tag": "yt-fg",
         },
         "warning_before_action": {
@@ -194,7 +194,7 @@ STRUCTURAL_CHALLENGER_TEMPLATES: Dict[str, Dict[str, Dict[str, Any]]] = {
             "title_template": "退職金を新NISAへ移す前に確認したい｜定額と定率の取り崩し差",
             "hook_3s_template": "退職金を一気に動かして毎日アプリを見てしまう前に、1分で下落耐性の数字を確認しませんか。",
             "question_cta": "出口戦略は定額取り崩しと定率取り崩し、どちらで考えていますか？",
-            "target_duration_sec": 42,
+            "target_duration_sec": 36,
             "format_tag": "yt-a",
         },
         "listicle_habit_contrast": {

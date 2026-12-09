@@ -89,11 +89,13 @@ SHADOW_DAYS = 9
 ACTIVE_UNLOCK_DATE = "2026-12-04"
 DIRECTIVE_45_ACTIVE_UNLOCK = True
 
-# Standing Directive #56 Safety Pin #2: Vanity CTR / Zero-/go/ Demotion Schedule (12/09 Shadow Unlock Preserved!)
+# Standing Directive #56 Safety Pin #2 + HARNESS-04 (2026-12-09): Vanity CTR / Zero-/go/ Demotion Schedule
 VANITY_CTR_SHADOW_UNLOCK_DATE = "2026-12-09"
 VANITY_CTR_MIN_VIEWS = 100
+VANITY_CTR_200_VIEWS = 200
 VANITY_CTR_ILLUSION_THRESHOLD = 0.05  # e.g., 7.9% app-banner-like clickbait CTR with 0 /go/ clicks & 0 signups
-VANITY_CTR_MODERATE_MULT = 0.45       # -55% reward penalty when views>=100 & go_clicks==0 & signups==0
+VANITY_CTR_200_MULT = 0.50            # HARNESS-04 exact 0.5x penalty when views>=200 & /go/==0 & signups==0
+VANITY_CTR_MODERATE_MULT = 0.45       # -55% reward penalty when 100<=views<200 & go_clicks==0 & signups==0
 VANITY_CTR_SEVERE_MULT = 0.30         # -70% reward penalty when (views>=300 or ctr>=5%) & go_clicks==0 & signups==0
 VANITY_CTR_WEIGHT_FLOOR = 0.25        # Minimum demoted weight when auto-demotion unlocks on 2026-12-09
 
@@ -720,12 +722,12 @@ def compute_vanity_ctr_penalty(item: Dict[str, Any]) -> Dict[str, Any]:
             "multiplier": VANITY_CTR_SEVERE_MULT,
             "reason": f"vanity_ctr_illusion(ctr={raw_ctr*100:.1f}%,views={views},go=0,signups=0)",
         }
-    if views >= 300:
+    if views >= VANITY_CTR_200_VIEWS:
         return {
             "is_vanity_ctr": True,
-            "severity": "severe",
-            "multiplier": VANITY_CTR_SEVERE_MULT,
-            "reason": f"vanity_high_views_zero_go(views={views},go=0,signups=0)",
+            "severity": "harness04_05x",
+            "multiplier": VANITY_CTR_200_MULT,
+            "reason": f"vanity_views_200_zero_go_05x(views={views},go=0,signups=0)",
         }
     if views >= VANITY_CTR_MIN_VIEWS:
         return {

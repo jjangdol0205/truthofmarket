@@ -60,7 +60,7 @@ OWN_IG_HANDLES: Dict[str, str] = {
 CANONICAL_LINE5_CTA: Dict[str, str] = {
     "TOM": "👉 Tap @truthofmarket → click the top bio link for your free 60-sec check",
     "KFG": "👉 Tap @kisfitglobal → click the top bio link for your free 30-sec US CDC check",
-    "GBA": "👉 @getbreakai をタップ → プロフィール欄のリンクから30秒無料診断",
+    "GBA": "👉 @getbreakai をタップ → プロフィール欄のリンクから30秒無料確認",
     "HERO": "👉 @paradise_hero1 누르시고 프로필 상단 파란 글씨에서 백운호 무료 완곡·꽃카드 받으세요",
     "KFK": "👉 @kids_fit1 터치 → 프로필 상단 링크에서 광고 없이 1분 무료 예상키 확인",
 }
@@ -369,6 +369,18 @@ def build_canonical_5line_ig_caption(
         l1 = defaults_l1[div_u]
 
     l2 = re.sub(r"\s+", " ", str(body_l2 or "")).strip()
+    # Rewrite YouTube-only directional cues ("below link" / "下のリンク" / "아래 링크") cleanly to IG bio language
+    for _yt_pat, _ig_rep in (
+        (r"下のリンクから", "プロフィール欄のリンクから"),
+        (r"下のリンク", "プロフィール欄のリンク"),
+        (r"説明欄(?:の\d*番?リンク)?", "プロフィール欄のリンク"),
+        (r"\bat\s+the\s+link\s+below\b", "via the top profile link"),
+        (r"\bthe\s+link\s+below\b", "the top profile link"),
+        (r"\blink\s+below\b", "profile link"),
+        (r"아래\s*링크에서", "프로필 상단 링크에서"),
+        (r"아래\s*링크", "프로필 상단 링크"),
+    ):
+        l2 = re.sub(_yt_pat, _ig_rep, l2, flags=re.IGNORECASE)
     l2 = DIRECTIVE70_PRICE_PREEXPOSURE_RE.sub("", l2)
     l2 = HOLLOW_ADJECTIVES_RE.sub("", l2)
     l2 = re.sub(r"\s{2,}", " ", l2).strip()
