@@ -65,10 +65,12 @@ from promo_hard_gate import (  # noqa: E402
     DUPLICATE_SIMILARITY_MAX,
     ENDING_CTA_BY_DIV,
     FLAGSHIP_16X9_GUIDE_BY_DIV,
+    HERO_COMMERCE_SAFE_HOOKS_3,
     HERO_CUT4_KAKAO_CARD_FULL,
     HERO_CUT4_KAKAO_CARD_LINE1,
     HERO_CUT4_KAKAO_CARD_LINE2,
     HERO_DJ_OUTRO_SPOKEN_KO,
+    HERO_FTC_DISCLOSURE_LINE,
     HERO_SPOKEN_URL_FORBIDDEN_RE,
     IG_FLOW_BROLL_ONLY_DIVS,
     OFFICIAL_PLAYLIST_BY_DIV,
@@ -78,6 +80,7 @@ from promo_hard_gate import (  # noqa: E402
     build_ab_go_link,
     build_clean_go_link,
     build_clean_social_comment,
+    build_hero_safe_commerce_post,
     build_ig_caption_with_line1_cta,
     build_seamless_loop_script,
     build_short_link_bridge_audit,
@@ -99,6 +102,7 @@ from promo_hard_gate import (  # noqa: E402
     pick_rotating_comment_question,
     scrub_ai_slop,
     strip_unsupported_yt_api_fields,
+    validate_hero_commerce_promo_copy,
 )
 from flow_character_track import (  # noqa: E402
     FLOW_BROLL_SLOT_B_DIVS,
@@ -201,9 +205,9 @@ PERSONA_TEMPLATES: Dict[str, Dict[str, Any]] = {
         ],
         "hud_safe_y_min": 1420,
         "either_or_questions": [
-            "When markets drop -20%, do you prefer holding 24 months of Treasury cash or staying 100% invested?",
-            "At age 60+, do you check your portfolio every morning or once a quarter?",
-            "For retirement safety cash, do you keep it in a bank sweep or short-term Treasury ETFs like SGOV?",
+            "Retirement cash buffer outside stocks: 1) 12 months or 2) 24 months? Reply 1 or 2.",
+            "Social Security timing (62 vs 67 vs 70): 1) claim at 62 or 2) wait to 67-70? Reply 1 or 2.",
+            "In a -20% drop with withdrawals: 1) hold 24-month T-bills or 2) sell stocks? Reply 1 or 2.",
         ],
     },
     "KFG": {
@@ -216,9 +220,9 @@ PERSONA_TEMPLATES: Dict[str, Dict[str, Any]] = {
         ],
         "hud_safe_y_min": 1420,
         "either_or_questions": [
-            "Does your child usually fall asleep before 9:30 PM or after 10:00 PM on school nights?",
-            "Do you track your child's height on a doorframe wall or in a phone note?",
-            "What is harder at bedtime in your house — screens off or earlier lights-out?",
+            "Parent height avg has ±3.3 in error: 1) use formula or 2) US CDC curve? Reply 1 or 2.",
+            "Checking height today: 1) (Dad+Mom ± 5\")/2 guess or 2) US CDC percentile? Reply 1 or 2.",
+            "Where do you log height: 1) doorframe wall or 2) phone notes? Reply 1 or 2.",
         ],
     },
     "GBA": {
@@ -231,9 +235,9 @@ PERSONA_TEMPLATES: Dict[str, Dict[str, Any]] = {
         ],
         "hud_safe_y_min": 1420,  # Strictly below face/eye zone!
         "either_or_questions": [
-            "新NISAの安全資金は、銀行預金派ですか？それとも個人向け国債派ですか？",
-            "相場が荒れた夜、スマホをすぐ見ますか？それとも閉じて朝まで寝ますか？",
-            "50代からの新NISA、一括よりも毎月コツコツ積立派ですか？",
+            "新NISA 2,000万円の暴落対策、どちら派ですか？ ①株100% ②24ヶ月安全資金（①か②で教えてください）",
+            "老後の取り崩し順序、決めていますか？ ①国債24ヶ月・特定・新NISA順 ②まだ未定（①か②で教えてください）",
+            "50代からの新NISAの積み方、どちら派ですか？ ①一括投資 ②毎月コツコツ（①か②で教えてください）",
         ],
     },
     "HERO": {
@@ -260,10 +264,54 @@ PERSONA_TEMPLATES: Dict[str, Dict[str, Any]] = {
         ],
         "hud_safe_y_min": 1420,
         "either_or_questions": [
-            "우리 아이 취침 시간은 보통 9시 반 이전인가요, 10시 이후인가요? 댓글로 한 줄 남겨주세요.",
-            "우리 집에서 더 어려운 건 일찍 재우기인가요, 저녁 단백질 챙기기인가요?",
-            "아이 키 측정, 집 문틀에 표시하시나요 아니면 소아과 갈 때만 재시나요?",
+            "우리 아이 질병관리청 키 백분위: 1번 50백분위 이상 vs 2번 뼈나이 ±2년 먼저 확인 (1번/2번으로 남겨주세요)",
+            "부모 키 공식(±8.5cm 오차): 1번 유전 공식만 참고 vs 2번 질병관리청 백분위 확인 (1번/2번으로 남겨주세요)",
+            "아이 키는 주로 어떻게 확인하세요? 1번 매달 집에서 기록 vs 2번 영유아·학교 검진만 (1번/2번으로 남겨주세요)",
         ],
+    },
+}
+
+# Standing Directive #74 (2026-12-10): Meta-Measured 5-Division Winner Hooks Registry
+META_WINNER_HOOKS_D74: Dict[str, Dict[str, Any]] = {
+    "TOM": {
+        "primary_hooks": [
+            "The Market Recovered. Their Money Didn't.",
+            "12 Months vs 24 Months vs 5 Years: Your Retirement Cash Buffer Debate",
+            "Social Security at 62 vs 67 vs 70: The Bridge Math Retirees Debate",
+        ],
+        "locked_first_comment": "Retirement cash buffer outside stocks: 1) 12 months or 2) 24 months? Reply 1 or 2.",
+        "cash_buffer_label": "24-Month T-Bill Buffer",
+    },
+    "KFG": {
+        "primary_hooks": [
+            "Parent Height Formula (Dad + Mom ± 5\") ÷ 2 Can Miss by ±3.3 Inches",
+            "Same Parent Height, 3.3 Inches Apart: Check Your Child's US CDC Percentile",
+        ],
+        "formula_label": "(Dad + Mom ± 5\") ÷ 2 (±3.3 in / ±8.5 cm)",
+        "locked_first_comment": "Parent height avg has ±3.3 in error: 1) use formula or 2) US CDC curve? Reply 1 or 2.",
+    },
+    "GBA": {
+        "primary_hooks": [
+            "新NISA 2,000万円が暴落で半減する恐怖を防ぐ3段階の取り崩し順",
+            "新NISA 2,000万円を株100%で持つか24ヶ月安全資金を分けるか",
+        ],
+        "withdrawal_order_3step": "①個人向け国債・預金24ヶ月 → ②特定口座 → ③新NISA温存",
+        "first_frame_disclaimer": "※年利3%・5%試算／元本保証なし（投資助言ではありません）",
+        "locked_first_comment": "新NISA 2,000万円の暴落対策、どちら派ですか？ ①株100% ②24ヶ月安全資金（①か②で教えてください）",
+    },
+    "HERO": {
+        "commerce_safe_hooks_3": HERO_COMMERCE_SAFE_HOOKS_3,
+        "ftc_disclosure_line": HERO_FTC_DISCLOSURE_LINE,
+        "story_shorts_rules": "zero_mid_body_web_ui | containsSyntheticMedia=true | zero_real_singers",
+    },
+    "KFK": {
+        "primary_hooks": [
+            "아빠 170·엄마 158인데 예상키 180? 부모 키 공식 오차의 비밀",
+            "우리 아이 몇 백분위? 질병관리청 성장도표 1분 무료 확인 기준",
+            "같은 초등 3학년인데 뼈나이 ±2년 차이, 남은 성장 시간 달라집니다",
+        ],
+        "locked_first_comment": "우리 아이 질병관리청 키 백분위: 1번 50백분위 이상 vs 2번 뼈나이 ±2년 먼저 확인 (1번/2번으로 남겨주세요)",
+        "non_medical_notice": "※ 본 안내는 질병관리청 공개 통계 기반 가정용 교육·성장 기록 참고 정보이며 의료 행위가 아닙니다.",
     },
 }
 
@@ -278,16 +326,16 @@ DIV_CONFIGS: Dict[str, Dict[str, Any]] = {
         "forbidden_domains": ["kisfitglobal.com", "getbreakai.com", "paradise-hero.com", "kidsfit.co.kr"],
         "open_loop_cta": "Free 60-Second Retirement Crash Check & 2-Page Sample PDF:",
         "topics": [
+            ("tom_market_recovered_money_didnt", "The Market Recovered. Their Money Didn't."),
+            ("tom_cash_buffer_12_24_60mo", "12 Months vs 24 Months vs 5 Years: Your Retirement Cash Buffer Debate"),
+            ("tom_social_security_62_67_70", "Social Security at 62 vs 67 vs 70: The Bridge Math Retirees Debate"),
             ("tom_401k_5yr_crash_math", "Why a Crash in Your First 5 Years of 401(k) Withdrawals Costs 9 Years"),
+            ("tom_24mo_treasury_shield", "Do Not Sell Stocks in a Slump: How 24 Months of T-Bills Held Up"),
             ("tom_medicare_irmaa_2400", "The $2,400 Medicare IRMAA Tax Cliff That Hits Retirees Two Years Late"),
             ("tom_idle_cash_001_sweep", "0.01% Bank Sweep vs Short Treasuries: Illustrative ~$3,800-$4,000/yr Gap per $100K"),
-            ("tom_1pct_fee_eats_28pct", "How a Quiet 1% Advisory Fee Eats 28% of a 25-Year Nest Egg"),
             ("tom_lost_decade_2000_2010", "When US Stocks Paid 0% for 10 Years, Cash Buffers Saved Retirees"),
-            ("tom_tdf_2030_hidden_bonds", "Why Target-Date 2030 Bond Funds Dropped Right Beside Stocks in 2022"),
             ("tom_56mo_vs_17mo_balance", "Why 100% Tech Took 56 Months to Recover vs 17 Months Balanced"),
             ("tom_rmd_age73_bracket_jump", "How Age 73 Required Withdrawals Push Calm Retirees Into a Higher Tax Bracket"),
-            ("tom_10pct_yield_trap", "Why Chasing 10% Yield Funds Often Leaves Retirees With Less Principal"),
-            ("tom_24mo_treasury_shield", "Do Not Sell Stocks in a Slump: How 24 Months of T-Bills Held Up"),
         ],
     },
     "KFG": {
@@ -300,15 +348,15 @@ DIV_CONFIGS: Dict[str, Dict[str, Any]] = {
         "forbidden_domains": ["truthofmarket.com", "getbreakai.com", "paradise-hero.com", "kidsfit.co.kr", "iherb.com", "amazon.com"],
         "open_loop_cta": "Free 30-Second US CDC Height Percentile Check (No Email Wall, Zero Supplement Ads):",
         "topics": [
+            ("kfg_meta_mid_parental_33in", "Parent Height Formula (Dad + Mom ± 5\") ÷ 2 Can Miss by ±3.3 Inches"),
+            ("kfg_meta_cdc_age_percentile", "Same Parent Height, 3.3 Inches Apart: Check Your Child's US CDC Percentile"),
             ("kfg_myth_parent_avg_35in", "Don't Just Average Mom and Dad's Height — Tanner Range Spreads ~3.3-3.5 Inches"),
             ("kfg_myth_first_period_2yr", "Most Girls Finish Growing 2 Years After Their First Period — Check Pace Early"),
             ("kfg_myth_bone_age_6mo_drift", "A Wrist Bone-Age Note From 6 Months Ago Can Already Be Off by 2 Inches"),
             ("kfg_myth_tallest_3rd_grader", "Why the Tallest 3rd Grader Often Stops Growing First in Middle School"),
-            ("kfg_myth_weekend_sleep_debt", "Sleeping In on Weekends Cannot Undo a 10:30 PM School-Night Bedtime"),
             ("kfg_myth_morning_vs_evening_cm", "Kids Measure Half an Inch Shorter by Bedtime — Track Height Fairly"),
             ("kfg_myth_shoe_size_spurt", "Two Shoe Sizes in 6 Months? The Growth Spurt Window Parents Often Miss"),
             ("kfg_myth_90sec_pediatric_chart", "Pediatricians Get 90 Seconds for the Chart — Watch This Yearly Pace Number"),
-            ("kfg_myth_sweet_bedtime_snack", "Why a Sugary Snack 45 Minutes Before Bed Blunts Deep-Sleep Growth Rhythm"),
             ("kfg_myth_puberty_18mo_jump", "During Puberty, Bone Age Can Jump 18 Months Inside 12 Calendar Months"),
         ],
     },
@@ -322,16 +370,16 @@ DIV_CONFIGS: Dict[str, Dict[str, Any]] = {
         "forbidden_domains": ["truthofmarket.com", "kisfitglobal.com", "paradise-hero.com", "kidsfit.co.kr"],
         "open_loop_cta": "無料60秒・50代からの新NISA25年統計＆老後防衛チェック:",
         "topics": [
+            ("gba_meta_nisa_2000m_halving_order", "新NISA 2,000万円が暴落で半減する恐怖を防ぐ3段階の取り崩し順"),
+            ("gba_meta_stock100_vs_24mo_cushion", "新NISA 2,000万円を株100%で持つか24ヶ月安全資金を分けるか"),
+            ("gba_warn_24mo_cash_bucket", "暴落の年に生活費を株から売ると資産寿命が5年縮む理由"),
+            ("gba_warn_50s_yen_double_hit", "50代の新NISA、株安と円高が同時に来た年の取り崩し計算"),
+            ("gba_warn_kokusai_vs_teiki", "1,000万円を普通預金に置く前に比べる個人向け国債との差"),
             ("gba_warn_9am_market_order", "朝9時の成行注文、50代の新NISAで損しやすい理由"),
             ("gba_warn_360m_lump_sum", "新NISA年間360万円、一括と分割で何が変わる？"),
             ("gba_warn_1200m_growth_cap", "新NISA1,800万円に米国ETFを入れると600万円余る仕組み"),
-            ("gba_warn_10pct_us_dividend", "新NISAでも米国ETF配当に10%米国課税がかかる仕組み"),
             ("gba_warn_bank_counter_set", "退職金が入った日、銀行の定期と投信セットを選ぶ前に知る数字"),
-            ("gba_warn_50s_yen_double_hit", "50代の新NISA、株安と円高が同時に来た年の取り崩し計算"),
-            ("gba_warn_frequent_sell_quota", "新NISAを年内に何度も売ると360万円枠はどう動く？"),
             ("gba_warn_10pct_yield_principal", "利回り10%の高配当ファンドで元本が減る老後の算数"),
-            ("gba_warn_kokusai_vs_teiki", "1,000万円を普通預金に置く前に比べる個人向け国債との差"),
-            ("gba_warn_24mo_cash_bucket", "暴落の年に生活費を株から売ると資産寿命が5年縮む理由"),
         ],
     },
     "HERO": {
@@ -343,6 +391,8 @@ DIV_CONFIGS: Dict[str, Dict[str, Any]] = {
         "lang": "ko",
         "forbidden_domains": ["truthofmarket.com", "kisfitglobal.com", "getbreakai.com", "kidsfit.co.kr"],
         "open_loop_cta": "자식·친구에게 카톡으로 보내는 오늘의 큰글씨 안부카드 무료 받기(paradise-hero.com):",
+        "commerce_safe_hooks": HERO_COMMERCE_SAFE_HOOKS_3,
+        "ftc_disclosure_line": HERO_FTC_DISCLOSURE_LINE,
         "topics": [
             ("hero_dawn_station_mother", "새벽 정거장 손 흔드시던 우리 엄마가 그리울 때 — 백운호 〈고향역 첫차〉"),
             ("hero_drawer_letter_10yr", "어머니 부엌 서랍 속 편지를 10년 만에 열어본 큰아들의 답장"),
@@ -367,8 +417,13 @@ DIV_CONFIGS: Dict[str, Dict[str, Any]] = {
         "lang": "ko",
         "forbidden_domains": ["truthofmarket.com", "kisfitglobal.com", "getbreakai.com", "paradise-hero.com", "coupang.com", "cshop.naver.com"],
         "open_loop_cta": "1분 무료 질병관리청 예상키·뼈나이 시차 확인 (이메일 없이 즉시 확인 · 광고 0건):",
-        # HQ Directive #45 Surgery C: 14 completely distinct everyday-reversal topics (ZERO lips/heel/siblings!)
+        # Standing Directive #74 + #45: 14 distinct topics led by Meta-viral parent reversal, KDCA percentile & bone age ±2yr
         "topics": [
+            ("kfk_meta_parent_170_158_reversal", "아빠 170·엄마 158인데 예상키 180? 부모 키 공식 오차의 비밀"),
+            ("kfk_meta_kdca_percentile_check", "우리 아이 몇 백분위? 질병관리청 성장도표 1분 무료 확인 기준"),
+            ("kfk_meta_bone_age_2yr_gap", "같은 초등 3학년인데 뼈나이 ±2년 차이, 남은 성장 시간 달라집니다"),
+            ("kfk_rev_bone_age_6mo_lag", "6개월 전 소아과 뼈나이 수치, 오늘 그대로 넣으면 예상키가 4cm 틀어집니다"),
+            ("kfk_rev_morning_vs_night_2cm", "아침에 잰 키와 저녁에 잰 키가 1.5cm 다른 이유, 매달 1일 이렇게 재세요"),
             ("kfk_rev_desk_elbow_angle", "초등학생 책상 높이 3cm만 낮춰도 척추 펴지며 키 크는 자세가 달라집니다"),
             ("kfk_rev_bedroom_temp_20c", "새벽마다 이불 차는 아이, 침실 온도 20도만 맞춰도 깊은 잠 길이가 달라집니다"),
             ("kfk_rev_pillow_neck_4cm", "어른 베개 베고 자는 아이, 밤사이 목 각도 꺾이면 성장 리듬이 뚝 끊깁니다"),
@@ -376,13 +431,8 @@ DIV_CONFIGS: Dict[str, Dict[str, Any]] = {
             ("kfk_rev_late_fruit_insulin", "잠들기 1시간 전 달콤한 과일 한 접시가 밤사이 성장호르몬을 막는 이유"),
             ("kfk_rev_fluorescent_9pm", "밤 9시 거실 하얀 형광등 하나가 아이 뇌의 수면 시계를 1시간 늦춥니다"),
             ("kfk_rev_backpack_weight_10pct", "초등학생 책가방 무게가 몸무게 10% 넘으면 하루 종일 척추 연골이 눌립니다"),
-            ("kfk_rev_weekend_sleepin_jetlag", "주말에 2시간 늦잠 재우면 월요일 밤 성장 리듬이 시차처럼 무너집니다"),
-            ("kfk_rev_morning_sunlight_10m", "등교 전 창가 햇빛 10분이 그날 밤 9시 30분 통잠을 부르는 과학적 이유"),
             ("kfk_rev_chair_footrest_posture", "식탁 의자에 발이 붕 떠 있는 아이, 발받침 하나 놓았더니 달라진 자세"),
             ("kfk_rev_dinner_protein_order", "저녁밥 국물부터 먹는 아이와 달걀·두부 먼저 먹는 아이의 밤 성장 차이"),
-            ("kfk_rev_calf_stretch_3min", "줄넘기 500개보다 자기 전 종아리 3분 스트레칭이 성장판 자극에 유리한 이유"),
-            ("kfk_rev_bone_age_6mo_lag", "6개월 전 소아과 뼈나이 수치, 오늘 그대로 넣으면 예상키가 4cm 틀어집니다"),
-            ("kfk_rev_morning_vs_night_2cm", "아침에 잰 키와 저녁에 잰 키가 1.5cm 다른 이유, 매달 1일 이렇게 재세요"),
         ],
     },
 }
@@ -392,7 +442,22 @@ DIV_CONFIGS: Dict[str, Dict[str, Any]] = {
 # Eliminates 1-sentence body evaporation, duplicate YT descriptions, KFG missing first-2s hook/CTA,
 # TOM >30s/>2-number bloat, and title-script topic mismatches (`dC9vmMYsqUU`, `D3sz-Edk55U`, `2Lpaq3EriVI`, `eyYuVshS-0Y`).
 TOPIC_BODY_EXPLAINERS: Dict[str, str] = {
-    # --- TOM (Compact 25-30s, <= 2 core numbers, complete direct CTA) ---
+    # --- TOM (Compact 25-30s, <= 2 core numbers, complete direct CTA; Directive #74 Meta winners on top) ---
+    "tom_market_recovered_money_didnt": (
+        "The market recovered, yet their money didn't. "
+        "Withdrawing living expenses during a -20% drop leaves permanent capital loss even after a +25% rebound because fewer shares stay invested. "
+        "Holding a calm T-Bill reserve avoids forced selling. Run the free retirement stress test at the link below."
+    ),
+    "tom_cash_buffer_12_24_60mo": (
+        "Should your retirement cash buffer outside stocks cover 12 months, 24 months, or five years? "
+        "Too little cushion forces share sales in a downturn, while parking five idle years drags long-term compounding. "
+        "Holding 24 months in a T-Bill buffer bridges most historical bear markets calmly. Check your free retirement stress test at the link below."
+    ),
+    "tom_social_security_62_67_70": (
+        "Claiming Social Security at 62 locks in smaller checks for life, while waiting until sixty-seven or 70 lifts inflation-adjusted lifetime income. "
+        "The bridge math depends on funding those gap years without selling equities during a slump. "
+        "Stress-test your Treasury bridge plan calmly. Run the free retirement stress test at the link below."
+    ),
     "tom_401k_5yr_crash_math": (
         "A crash in your first 5 years of 401(k) withdrawals can cut retirement income by 9 years. "
         "Selling falling shares to pay monthly bills permanently shrinks what can recover when markets rebound. "
@@ -443,7 +508,17 @@ TOPIC_BODY_EXPLAINERS: Dict[str, str] = {
         "That calm cash runway lets your core equities wait out market storms without panic. "
         "Write your simple two-year buffer plan before the next drop. Check your free retirement stress test at the link below."
     ),
-    # --- KFG (First-2s immediate loss hook + concrete US CDC explanation + direct spoken CTA) ---
+    # --- KFG (First-2s immediate loss hook + concrete US CDC explanation + direct spoken CTA; #74 Meta winners) ---
+    "kfg_meta_mid_parental_33in": (
+        "The classic parent height formula of Dad plus Mom plus or minus 5 inches divided by 2 can miss by ±3.3 inches (±8.5 cm). "
+        "Because that genetic band is wide, checking your child's exact US CDC age-by-age percentile and yearly pace gives much clearer answers. "
+        "Run the free 30-second US CDC height percentile check and 2-page pediatrician guide at the link below."
+    ),
+    "kfg_meta_cdc_age_percentile": (
+        "Two kids with the exact same parent height average can still finish 3.3 inches apart as adults. "
+        "Instead of relying only on a mid-parental formula, plotting exact age-in-months on the official US CDC percentile chart reveals real yearly pace. "
+        "Check your child's free 30-second US CDC height percentile and 2-page pediatrician guide at the link below."
+    ),
     "kfg_myth_parent_avg_35in": (
         "Averaging mom and dad's height alone can mislead parents by roughly 3.3 to 3.5 inches. "
         "The standard Tanner mid-parental estimate is a wide family range, while yearly growth velocity shows how your child is actually tracking today. "
@@ -494,7 +569,17 @@ TOPIC_BODY_EXPLAINERS: Dict[str, str] = {
         "That faster bone maturation shrinks the remaining growth window quietly unless parents track height velocity every season. "
         "Run the free 30-second US CDC height check and grab the 2-page pediatrician guide at the link below."
     ),
-    # --- GBA (Full Japanese 3-sentence Hook + Concrete Body + Direct CTA; ZERO body evaporation!) ---
+    # --- GBA (Full Japanese 3-sentence Hook + Concrete Body + Direct CTA; #74 Meta winners on top) ---
+    "gba_meta_nisa_2000m_halving_order": (
+        "新NISAの2,000万円が退職直後の暴落で半減する不安は、取り崩しの3段階順で大きく変わります。"
+        "まず個人向け国債・預金24ヶ月分、次に特定口座、最後に新NISAを温存する設計なら下落時の売却を避けやすくなります。"
+        "下のリンクから30秒で新NISAの25年統計と無料2ページ見本を確認できます。"
+    ),
+    "gba_meta_stock100_vs_24mo_cushion": (
+        "新NISAの2,000万円を株100%のまま老後へ入ると、暴落の年に生活費を株から売って資産寿命が縮みやすくなります。"
+        "口座外に個人向け国債と円預金24ヶ月分を分ける設計なら、相場が戻るまで静かに待てます。"
+        "下のリンクから30秒で新NISAの25年統計と無料2ページ見本を確認できます。"
+    ),
     "gba_warn_9am_market_order": (
         "朝9時の成行注文だけは避けてください。寄付き直後は売り買いの価格差が急に広がり、新NISAの買付単価が気づかないうちに高値掴みになりやすいのです。"
         "指値注文と生活費2年分の安全資金を組み合わせるだけで、余計な損失を抑えられます。下のリンクから30秒で新NISAの25年統計と無料2ページ見本を確認できます。"
@@ -535,7 +620,22 @@ TOPIC_BODY_EXPLAINERS: Dict[str, str] = {
         "暴落の年に生活費を株から売ると、老後資金は想定より5年早く尽きることがあります。下落相場で取り崩す順序リスクは、退職直後の数年ほど大きなダメージを残すからです。"
         "生活費24ヶ月分の安全資金と2本柱バランスを組み合わせた25年データを確かめてください。下のリンクから30秒で新NISAの25年統計と無料2ページ見本を確認できます。"
     ),
-    # --- KFK (Full Korean 3-sentence Hook + Concrete Body + Direct CTA; ZERO medical/affiliate/unverified cm claims!) ---
+    # --- KFK (Full Korean 3-sentence Hook + Concrete Body + Direct CTA; #74 Meta winners + non-medical reference notice) ---
+    "kfk_meta_parent_170_158_reversal": (
+        "아빠 170에 엄마 158인데 아이 예상키가 180 가까이 나오는 이유는 부모 키 평균 공식 자체가 ±8.5cm 오차 폭을 갖기 때문입니다. "
+        "유전 공식만으로 단정 짓지 말고 현재 질병관리청 백분위와 연간 성장속도를 함께 살피는 가정용 교육 참고가 중요합니다. "
+        "아래 링크에서 광고 없이 1분 질병관리청 예상키와 소아과 질문 2페이지 무료 샘플을 확인해 보세요."
+    ),
+    "kfk_meta_kdca_percentile_check": (
+        "반에서 키 순서만 보고 걱정하기 전에 우리 아이가 질병관리청 표준 성장도표에서 몇 백분위인지 정확히 확인해 보세요. "
+        "단 한 번의 수치보다 6개월 간격 연간 성장속도 추이를 함께 보는 가정용 교육 참고 기준이 훨씬 객관적입니다. "
+        "아래 링크에서 광고 없이 1분 질병관리청 예상키와 소아과 질문 2페이지 무료 샘플을 확인해 보세요."
+    ),
+    "kfk_meta_bone_age_2yr_gap": (
+        "같은 초등 3학년이라도 뼈나이 시차가 ±2년 벌어지면 앞으로 자랄 수 있는 남은 성장 기간이 크게 달라집니다. "
+        "가정에서 교육 참고용으로 현재 질병관리청 백분위와 최근 1년 키 변화 속도를 미리 정리해 두면 훨씬 차분해집니다. "
+        "아래 링크에서 광고 없이 1분 질병관리청 예상키와 소아과 질문 2페이지 무료 샘플을 확인해 보세요."
+    ),
     "kfk_rev_desk_elbow_angle": (
         "초등학생 책상 높이 3cm만 낮춰도 아이 어깨가 내려가고 척추 정렬이 훨씬 편안해집니다. "
         "책상이 너무 높으면 팔꿈치가 들리고 등이 굽어 오래 앉아 있기 힘들어지므로, 팔꿈치가 90도에 맞도록 높이를 점검해 보세요. "
@@ -2820,11 +2920,11 @@ def _pick_cover_metric_badge(
         return pool[idx % len(pool)]
     if div_u == "KFG":
         pool = [
+            "±3.3 in Parent Gap",
+            "US CDC Age Percentile",
+            "(Dad+Mom ± 5\") ÷ 2",
             "2.2 in/yr US CDC",
-            "Ages 4-10 Pace Check",
-            "+/- 3.5 in Parent Gap",
-            "60-Sec Free Studio",
-            "9:30 PM Growth Habit",
+            "30-Sec Free Studio",
         ]
         return pool[idx % len(pool)]
     if div_u == "KFK":

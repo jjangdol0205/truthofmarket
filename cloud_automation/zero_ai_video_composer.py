@@ -411,11 +411,11 @@ SAVEABLE_3LINE_CARD_SPECS: Dict[str, Dict[str, Any]] = {
         "muted": (178, 190, 184),
         "accent": (222, 182, 90),
         "badge": "1秒スクショ保存 · 警告3行メモ",
-        "title": "50代・60代 新NISA 3大落とし穴",
+        "title": "新NISA 2,000万円 暴落防衛3段階",
         "rows": [
-            ("朝9時の成行注文・年360万一括", "高値掴みで回復長期化", "warn"),
-            ("米国ETF配当の10%米国課税", "非課税枠でも自動天引き", "mid"),
-            ("24ヶ月安全現金＋分割設計", "暴落時の取り崩しを回避", "win"),
+            ("①個人向け国債・預金24ヶ月", "暴落時に株を売らず生活防衛", "win"),
+            ("②特定口座 → ③新NISA温存", "非課税枠の複利を最後まで守る", "mid"),
+            ("①株100% vs ②24ヶ月安全資金", "過去25年データで落ち着いて比較", "win"),
         ],
         "footer": "getbreakai.com/jp  ·  無料60秒チェック",
     },
@@ -427,11 +427,11 @@ SAVEABLE_3LINE_CARD_SPECS: Dict[str, Dict[str, Any]] = {
         "muted": (92, 108, 100),
         "accent": (27, 67, 50),
         "badge": "Pause & Save · 1-Sec Checklist",
-        "title": "3 Pediatric Growth Myths (US CDC)",
+        "title": "Parent Formula vs US CDC Percentile",
         "rows": [
-            ("Parent Avg Formula Only", "~3.3-3.5 in Tanner spread", "warn"),
+            ("(Dad + Mom ± 5\") ÷ 2 Only", "±3.3 in (±8.5 cm) error spread", "warn"),
             ("6-Month-Old Wrist X-Ray", "Shifts adult estimate 2 in", "mid"),
-            ("9:30 PM + Yearly Velocity", "Steady 2.2 in/yr norm", "win"),
+            ("US CDC Age-by-Age Curve", "Track 2.2 in/yr real velocity", "win"),
         ],
         "footer": "kisfitglobal.com  ·  Free 30-Sec Check",
     },
@@ -442,12 +442,12 @@ SAVEABLE_3LINE_CARD_SPECS: Dict[str, Dict[str, Any]] = {
         "ink": (24, 38, 32),
         "muted": (92, 108, 100),
         "accent": (27, 67, 50),
-        "badge": "1초 캡처 저장 · 생활 반전 3줄표",
-        "title": "집에서 놓치는 초등 키성장 3가지",
+        "badge": "1초 캡처 저장 · 질병관리청 기준",
+        "title": "부모 키 공식 오차 vs 백분위 3줄표",
         "rows": [
-            ("높은 책상·베개·밤 9시 형광등", "척추 압박·깊은 잠 단절", "warn"),
-            ("6개월 전 뼈나이 그대로 계산", "예상키 최대 ±4cm 오차", "mid"),
-            ("침실 20도·책상 3cm↓·1분 체크", "초등 표준 연 5~6cm 점검", "win"),
+            ("아빠 170·엄마 158 유전 공식", "단순 평균 ±8.5cm 오차 폭", "warn"),
+            ("같은 초3 뼈나이 ±2년 차이", "남은 성장 기간 크게 달라짐", "mid"),
+            ("우리 아이 몇 백분위? 1분 체크", "질병관리청 기준·비의료 참고", "win"),
         ],
         "footer": "kidsfit.co.kr  ·  광고 0건 무료 확인",
     },
@@ -467,6 +467,15 @@ SAVEABLE_3LINE_CARD_SPECS: Dict[str, Dict[str, Any]] = {
         ],
         "footer": "paradise-hero.com  ·  큰글씨 무료 안부카드",
     },
+}
+
+# Standing Directive #74 (2026-12-10): Default Meta-Measured Winner Visual Hooks for 5 Divisions
+D74_META_WINNER_HOOK_DEFAULTS: Dict[str, str] = {
+    "TOM": "The Market Recovered. Their Money Didn't.",
+    "KFG": "Parent Height Formula (Dad + Mom ± 5\") ÷ 2 Can Miss by ±3.3 Inches",
+    "GBA": "新NISA 2,000万円が暴落で半減する恐怖を防ぐ3段階の取り崩し順",
+    "HERO": "찬 바람 부는 저녁 6시, 백운호 사연 라디오 틀어놓고 곁들이는 겨울 다과",
+    "KFK": "아빠 170·엄마 158인데 예상키 180? 우리 아이 몇 백분위?",
 }
 
 KFK_HOOK_PHASE_SEC = 2.2

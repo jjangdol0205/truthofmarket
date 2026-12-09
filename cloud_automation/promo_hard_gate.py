@@ -177,11 +177,11 @@ HERO_CUT4_KAKAO_CARD_FULL = (
 # Prescription 4 (2026-12-04): Final 2.5s In-Video DM Share + 2-Choice Vote Trigger
 # Rendered strictly inside safe zone Y=1100..1250 (bottom 35%~42%, zero right-rail overlap, zero auto-comments!)
 ENDING_SHARE_VOTE_BY_DIV: Dict[str, str] = {
-    "TOM": "Send to your spouse → 24mo cash or 100% stocks?",
-    "KFG": "Save for checkup → Before 9:30 PM or after?",
-    "GBA": "ご家族にシェア保存 → 銀行預金派 vs 国債派？",
+    "TOM": "Send to your spouse → 12 months or 24 months cash buffer?",
+    "KFG": "Save for checkup → Parent avg (±3.3 in) or US CDC curve?",
+    "GBA": "ご家族にシェア保存 → ①株100% vs ②24ヶ月安全資金？",
     "HERO": "가족 단톡방 공유 → 봄날과 가을 중 어느 계절이 좋으세요?",
-    "KFK": "소아과 전 저장·가족 공유 → 9시반 전 취침 vs 10시 이후?",
+    "KFK": "소아과 전 저장·가족 공유 → 우리 아이 질병관리청 백분위 vs 뼈나이 ±2년?",
 }
 
 SEAMLESS_LOOP_CLOSER_BY_DIV: Dict[str, str] = {
@@ -1114,7 +1114,7 @@ DIV_BANNED_REGEXES: Dict[str, Tuple[Tuple[str, str], ...]] = {
         ("jp_telegram", r"t\.me|telegram"),
         ("jp_legacy_assets", r"オルカン|1489|\bVYM\b|\bSOXL\b|\bTQQQ\b"),
         ("one_to_one", r"\b1:1\b|1対1|１対１"),
-        ("jp_efficacy_guarantee", r"元本保証|確実にもうかる|必ず儲かる|絶対に儲かる"),
+        ("jp_efficacy_guarantee", r"元本保証(?!なし|はありません)|確実にもうかる|必ず儲かる|絶対に儲かる"),
         ("jp_clickbait_warning_prefix", r"【警告】"),
         ("gba_vix_kyofu_shisu_forbidden", r"(?<!米国半導体)恐怖指数"),
         ("gba_korean_translationese", r"力が消えます"),
@@ -1123,6 +1123,14 @@ DIV_BANNED_REGEXES: Dict[str, Tuple[Tuple[str, str], ...]] = {
         ("real_singers", r"황영웅|임영웅|나훈아|영탁|이찬원|김호중|장민호|정동원|박서진"),
         ("paid_pg_on_hero", r"whop\.com|buy\.polar\.sh|latpeed\.com|골드\s*VIP"),
         ("hero_health_supplement_pitch_forbidden", r"어머님필수|무릎과\s*눈이|관절[^\n]{0,10}홍삼|홍삼[^\n]{0,10}루테인|루테인\s*쇼핑"),
+        # Standing Directive #74 (2026-12-10): MFDS & Fair Labeling/Advertising Act Hard Filter
+        ("hero_mfds_cough_claim", r"기침"),
+        ("hero_mfds_throat_pain_claim", r"목\s*통증\s*(?:개선|완화|해소)|인후통\s*(?:개선|완화|치료)"),
+        ("hero_ad_absolute_solve_claim", r"확실하게\s*해결|모두\s*해결|완벽(?:히|하게)\s*해결|100%\s*해결"),
+        ("hero_mfds_pain_relief_claim", r"통증\s*완화|관절\s*통증\s*(?:완화|개선)|무릎\s*통증\s*(?:완화|개선)"),
+        ("hero_mfds_vision_relief_claim", r"시력\s*완화|시력\s*개선|시력\s*회복|눈\s*피로\s*완화"),
+        ("hero_ad_false_urgency_claim", r"한정\s*수량|마감\s*임박|오늘\s*마감|품절\s*임박|선착순\s*마감"),
+        ("hero_mfds_disease_prevention_claim", r"질병\s*예방|질환\s*개선|면역력\s*(?:증진|향상|강화)|혈압\s*(?:강하|개선)|당뇨\s*(?:개선|완화)"),
     ),
     "KFK": (
         ("kfk_legacy_banned", r"두뇌발달|K-DST|하브루타|숨은\s*키\s*\+?\s*7cm"),
@@ -1134,6 +1142,36 @@ DIV_BANNED_REGEXES: Dict[str, Tuple[Tuple[str, str], ...]] = {
         ("kfk_excessive_medical_fear_forbidden", r"성장판\s*잠김|성장판이\s*닫혀버|영구적으로\s*멈"),
     ),
 }
+
+# 2b. Standing Directive #74 (2026-12-10): HERO Creator Shop / Affiliate Safe Commerce Guardrails
+# MFDS (식약처) + Fair Labeling & Advertising Act (표시광고법) Hard Filter + Approved 3 Safe Hooks + Mandatory 1-line FTC Disclosure
+HERO_MFDS_AD_FORBIDDEN_PATTERNS: Tuple[Tuple[str, str], ...] = (
+    ("hero_mfds_cough_claim", r"기침"),
+    ("hero_mfds_throat_pain_claim", r"목\s*통증\s*(?:개선|완화|해소)|인후통\s*(?:개선|완화|치료)"),
+    ("hero_ad_absolute_solve_claim", r"확실하게\s*해결|모두\s*해결|완벽(?:히|하게)\s*해결|100%\s*해결"),
+    ("hero_mfds_pain_relief_claim", r"통증\s*완화|관절\s*통증\s*(?:완화|개선)|무릎\s*통증\s*(?:완화|개선)"),
+    ("hero_mfds_vision_relief_claim", r"시력\s*완화|시력\s*개선|시력\s*회복|눈\s*피로\s*완화"),
+    ("hero_ad_false_urgency_claim", r"한정\s*수량|마감\s*임박|오늘\s*마감|품절\s*임박|선착순\s*마감"),
+    ("hero_mfds_disease_prevention_claim", r"질병\s*예방|질환\s*개선|면역력\s*(?:증진|향상|강화)|혈압\s*(?:강하|개선)|당뇨\s*(?:개선|완화)"),
+)
+HERO_MFDS_AD_FORBIDDEN_RE = re.compile(
+    "|".join(f"(?:{pat})" for _, pat in HERO_MFDS_AD_FORBIDDEN_PATTERNS),
+    re.IGNORECASE,
+)
+
+HERO_COMMERCE_SAFE_HOOKS_3: Dict[str, str] = {
+    "gift_compare": "또 냉장고에 쌓이는 홍삼 보내실 건가요? 매일 실제로 타 드시는 따뜻한 차",
+    "drawer_reversal": "부모님이 비싼 효도 가전 안 쓰시는 진짜 이유 — 무겁고 복잡하면 손이 안 갑니다",
+    "radio_tpo": "찬 바람 부는 저녁 6시, 백운호 사연 라디오 틀어놓고 곁들이는 겨울 다과",
+}
+
+HERO_FTC_DISCLOSURE_LINE: str = (
+    "※ 이 게시물은 네이버 쇼핑 커넥트·쿠팡 파트너스 활동의 일환으로 이에 따른 일정액의 수수료를 제공받습니다."
+)
+HERO_FTC_DISCLOSURE_RE = re.compile(
+    r"(?:네이버\s*쇼핑\s*커넥트|쿠팡\s*파트너스|크리에이터샵)[^\n]{0,45}(?:수수료|대가성|소정의\s*수수료|일정액의\s*수수료)",
+    re.IGNORECASE,
+)
 
 # 3. Bot-Tag & Long-UTM Leak Patterns (Forbidden on social copy & SRT)
 BOT_TAG_LEAK_REGEXES: Tuple[Tuple[str, str], ...] = (
@@ -1951,6 +1989,71 @@ def check_promo_hard_gate(
     return len(errors) == 0, errors
 
 
+def validate_hero_commerce_promo_copy(
+    text: str,
+    hook_key: Optional[str] = None,
+) -> Tuple[bool, List[str]]:
+    """
+    Standing Directive #74 Fail-Closed Validator for Div 4 (HERO) 12/13+ Creator Shop & Affiliate Copy:
+      1. Passes `check_promo_hard_gate("HERO", ...)` (blocks MFDS medical claims, Fair Labeling/Advertising
+         absolute claims & false urgency, real singers, overseas PG, and AI slop).
+      2. Contains one of the 3 Chairman-approved safe commerce hooks (`HERO_COMMERCE_SAFE_HOOKS_3`).
+      3. Includes the mandatory 1-line FTC sponsorship/commission disclosure (`HERO_FTC_DISCLOSURE_RE`).
+    """
+    s = str(text or "").strip()
+    errs: List[str] = []
+    if not s:
+        return False, ["empty_hero_commerce_copy"]
+
+    for code, pat in HERO_MFDS_AD_FORBIDDEN_PATTERNS:
+        if re.search(pat, s, flags=re.I):
+            errs.append(f"hero_mfds_ad_blocked:{code}")
+
+    ok_hg, hg_errs = check_promo_hard_gate("HERO", s, surface="youtube_desc")
+    if not ok_hg:
+        for e in hg_errs:
+            if e not in errs:
+                errs.append(e)
+
+    if hook_key is not None:
+        expected_hook = HERO_COMMERCE_SAFE_HOOKS_3.get(str(hook_key).strip())
+        if not expected_hook:
+            errs.append(f"hero_commerce_unknown_hook_key:{hook_key}")
+        elif expected_hook not in s:
+            errs.append("hero_commerce_unapproved_hook_forbidden")
+    else:
+        if not any(h in s for h in HERO_COMMERCE_SAFE_HOOKS_3.values()):
+            errs.append("hero_commerce_unapproved_hook_forbidden")
+
+    if not HERO_FTC_DISCLOSURE_RE.search(s):
+        errs.append("hero_commerce_missing_ftc_disclosure")
+
+    return len(errs) == 0, errs
+
+
+def build_hero_safe_commerce_post(
+    hook_key: str,
+    body: str = "",
+    shop_url: str = "https://cshop.naver.com/paradiseshop",
+) -> str:
+    """Composes and Fail-Closed validates a compliant HERO Creator Shop / affiliate promo post."""
+    key = str(hook_key or "").strip()
+    if key not in HERO_COMMERCE_SAFE_HOOKS_3:
+        raise ValueError(f"Unapproved HERO commerce hook_key={key!r}; allowed={list(HERO_COMMERCE_SAFE_HOOKS_3)}")
+    hook = HERO_COMMERCE_SAFE_HOOKS_3[key]
+    parts = [hook]
+    if str(body or "").strip():
+        parts.append(str(body).strip())
+    if str(shop_url or "").strip():
+        parts.append(f"안심 준비물관 구경하기: {str(shop_url).strip()}")
+    parts.append(HERO_FTC_DISCLOSURE_LINE)
+    post = "\n\n".join(parts)
+    ok, errs = validate_hero_commerce_promo_copy(post, hook_key=key)
+    if not ok:
+        raise ValueError(f"HERO commerce post blocked by Directive #74 Hard Gate: {errs}")
+    return post
+
+
 def strip_unsupported_yt_api_fields(payload: Dict[str, Any]) -> Dict[str, Any]:
     """Guarantees no YouTube Data API v3 unsupported fields (`containsSyntheticMedia`, `relatedVideo`) are sent."""
     clean = dict(payload)
@@ -2014,9 +2117,9 @@ def compute_yt_publish_at_iso(
 # 5. 20-Pattern Rotating Conversational Comment Questions (5 divs x 20 = 100)
 COMMENT_QUESTION_BANK_20: Dict[str, List[str]] = {
     "TOM": [
-        "Biggest fear at 60+: 1) a 30% first-year crash or 2) steady inflation? Reply 1 or 2.",
-        "Safety cash today: 1) bank sweep or 2) short-term T-bills (SGOV)? Reply 1 or 2.",
-        "In a 20% drop: 1) hold 24-month cash cushion or 2) stay 100% stocks? Reply 1 or 2.",
+        "Retirement cash buffer outside stocks: 1) 12 months or 2) 24 months? Reply 1 or 2.",
+        "Social Security timing (62 vs 67 vs 70): 1) claim at 62 or 2) wait to 67-70? Reply 1 or 2.",
+        "In a -20% drop with withdrawals: 1) hold 24-month T-bills or 2) sell stocks? Reply 1 or 2.",
         "How often do you check 401(k): 1) every week or 2) twice a year? Reply 1 or 2.",
         "Rebalance rule: 1) fixed calendar dates or 2) when weights drift? Reply 1 or 2.",
         "After 55, what feels harder: 1) saving more or 2) protecting gains? Reply 1 or 2.",
@@ -2036,19 +2139,19 @@ COMMENT_QUESTION_BANK_20: Dict[str, List[str]] = {
         "For retirement sleep: 1) higher peak gain or 2) shallower drawdown? Reply 1 or 2.",
     ],
     "KFG": [
-        "School-night bedtime: 1) before 9:30 PM or 2) after 10:00 PM? Reply 1 or 2.",
-        "Which metric matters more: 1) percentile rank or 2) inches per year? Reply 1 or 2.",
+        "Parent height avg has ±3.3 in error: 1) use formula or 2) US CDC curve? Reply 1 or 2.",
+        "Checking height today: 1) (Dad+Mom ± 5\")/2 guess or 2) US CDC percentile? Reply 1 or 2.",
         "Where do you log height: 1) doorframe wall or 2) phone notes? Reply 1 or 2.",
-        "Harder bedtime habit: 1) screens off early or 2) lights out on time? Reply 1 or 2.",
+        "Two siblings, same parents: 1) similar CDC curve or 2) over 3 in apart? Reply 1 or 2.",
         "How often do you measure height: 1) monthly or 2) once a year? Reply 1 or 2.",
         "Morning check: 1) closed-mouth sleep or 2) dry lips/mouth open? Reply 1 or 2.",
         "Trickier weekday dinner: 1) steady protein or 2) skipping late sweets? Reply 1 or 2.",
         "When do you measure barefoot height: 1) morning or 2) evening? Reply 1 or 2.",
         "Last pediatric visit: 1) full curve walk-through or 2) rushed 5 mins? Reply 1 or 2.",
-        "Weekend bedtime drift: 1) within 30 mins or 2) over 1 hour later? Reply 1 or 2.",
+        "Before guessing final height: 1) parent avg only or 2) US CDC yearly pace? Reply 1 or 2.",
         "Before a $300 bone-age X-ray: 1) check home pace or 2) book now? Reply 1 or 2.",
         "After-school routine: 1) outdoor jump play or 2) mostly homework? Reply 1 or 2.",
-        "Evening overhead lights: 1) dimmed by 9 PM or 2) bright until bed? Reply 1 or 2.",
+        "Which metric matters more: 1) percentile rank or 2) inches per year? Reply 1 or 2.",
         "Before annual checkups: 1) bring a height log or 2) rely on memory? Reply 1 or 2.",
         "First growth clue this year: 1) shoe-size jump or 2) shorter pants? Reply 1 or 2.",
         "Siblings at home: 1) similar growth pace or 2) very different curves? Reply 1 or 2.",
@@ -2058,8 +2161,8 @@ COMMENT_QUESTION_BANK_20: Dict[str, List[str]] = {
         "Wrist bone-age X-ray: 1) checked once already or 2) never done yet? Reply 1 or 2.",
     ],
     "GBA": [
-        "新NISAの安全資金、どちらを重視しますか？ ①銀行預金 ②個人向け国債（①か②で教えてください）",
-        "相場が急落した夜はどうしますか？ ①すぐアプリ確認 ②閉じて朝まで待つ（①か②で教えてください）",
+        "新NISA 2,000万円の暴落対策、どちら派ですか？ ①株100% ②24ヶ月安全資金（①か②で教えてください）",
+        "老後の取り崩し順序、決めていますか？ ①国債24ヶ月・特定・新NISA順 ②まだ未定（①か②で教えてください）",
         "50代からの新NISAの積み方、どちら派ですか？ ①一括投資 ②毎月コツコツ（①か②で教えてください）",
         "老後資金の点検頻度はどちらに近いですか？ ①月に一度 ②年に二回（①か②で教えてください）",
         "老後設計でより気がかりなのは？ ①暴落時の揺れ幅 ②物価上昇（①か②で教えてください）",
@@ -2102,8 +2205,8 @@ COMMENT_QUESTION_BANK_20: Dict[str, List[str]] = {
         "가족 단톡방에 먼저 나누고 싶은 선물은? 1번 오늘 백운호 노래 vs 2번 아침 꽃 안부카드 (숫자만 남겨주세요)",
     ],
     "KFK": [
-        "요즘 더 신경 쓰이는 쪽은? 1번 현재 키 백분위 vs 2번 최근 6개월 성장속도 (1번/2번으로 남겨주세요)",
-        "우리 아이 평일 취침 시간은? 1번 밤 9시 반 이전 vs 2번 밤 10시 이후 (1번/2번으로 남겨주세요)",
+        "우리 아이 질병관리청 키 백분위: 1번 50백분위 이상 vs 2번 뼈나이 ±2년 먼저 확인 (1번/2번으로 남겨주세요)",
+        "부모 키 공식(±8.5cm 오차): 1번 유전 공식만 참고 vs 2번 질병관리청 백분위 확인 (1번/2번으로 남겨주세요)",
         "집에서 더 챙기기 어려운 습관은? 1번 일찍 재우기 vs 2번 저녁 단백질 반찬 (1번/2번으로 남겨주세요)",
         "아이 키는 주로 어떻게 확인하세요? 1번 매달 집에서 기록 vs 2번 영유아·학교 검진만 (1번/2번으로 남겨주세요)",
         "아이 잘 때 호흡 모습은? 1번 입 닫고 편안히 vs 2번 입 벌림·코골이 있음 (1번/2번으로 남겨주세요)",
@@ -2893,4 +2996,12 @@ if __name__ == "__main__":
     assert "관련 동영상" in resolve_ending_cta_for_div("HERO", has_related_video=True)
     assert resolve_ending_cta_for_div("KFK", has_related_video=True) == KFK_ENDCARD_CTA_YT
 
-    print(f"PROMO_HARD_GATE SELF-TEST PASS: {passed_q}/100 comments verified, {len(bad_cases)}/{len(bad_cases)} text + sync bad cases + JA/KO TTS & decimal tests PASS.")
+    # Standing Directive #74: HERO MFDS/표시광고법 Hard Filter + 3 Safe Hooks + 1-line FTC Disclosure
+    for bad_hero in ("기침에 좋은 차", "목통증 개선 특효", "확실하게 해결합니다", "모두 해결!", "통증 완화", "시력 완화", "한정수량 마감임박"):
+        assert not check_promo_hard_gate("HERO", bad_hero, surface="youtube_desc")[0], f"HERO MFDS filter missed: {bad_hero}"
+    for hk in HERO_COMMERCE_SAFE_HOOKS_3:
+        post_ok = build_hero_safe_commerce_post(hk, "따뜻한 겨울 준비물관에서 천천히 구경해 보세요.")
+        assert validate_hero_commerce_promo_copy(post_ok, hook_key=hk)[0]
+    assert not validate_hero_commerce_promo_copy(HERO_COMMERCE_SAFE_HOOKS_3["gift_compare"])[0], "Missing FTC disclosure must fail"
+
+    print(f"PROMO_HARD_GATE SELF-TEST PASS: {passed_q}/100 comments verified, {len(bad_cases)}/{len(bad_cases)} text + sync bad cases + JA/KO TTS & decimal + Directive #74 HERO MFDS tests PASS.")

@@ -560,8 +560,8 @@ def extract_topic_focus_metric(
             return {"hero_metric": "0.5 in", "gauge_score": None, "sub_label": "Morning vs Bedtime Height Drift", "context_line": "Measure Barefoot Within 30 Min of Waking", "is_synced_smh": False}
         if any(k in low for k in ("bone age", "bone-age", "x-ray", "xray", "wrist")):
             return {"hero_metric": "Bone Age Δt", "gauge_score": None, "sub_label": "Before a $300 Wrist X-Ray", "context_line": "US CDC 2000 · Remaining Growth Window", "is_synced_smh": False}
-        if any(k in low for k in ("average mom", "parent height", "parents' height", "mid-parental", "25%")):
-            return {"hero_metric": "±3.5 in", "gauge_score": None, "sub_label": "Mid-Parental Genetic Spread", "context_line": "US CDC 2000 Formula + Yearly Velocity", "is_synced_smh": False}
+        if any(k in low for k in ("average mom", "parent height", "parents' height", "mid-parental", "dad + mom", "±3.3", "3.3 in", "percentile", "25%")):
+            return {"hero_metric": "±3.3 in", "gauge_score": None, "sub_label": "(Dad + Mom ± 5\") ÷ 2 Spread (±8.5 cm)", "context_line": "US CDC Age-by-Age Percentile Check", "is_synced_smh": False}
         if any(k in low for k in ("bedtime", "sleep", "9:30", "lights", "screen")):
             return {"hero_metric": "9:30 PM", "gauge_score": None, "sub_label": "Deep Sleep Growth Window", "context_line": "Consistent School-Night Lights Out", "is_synced_smh": False}
         if any(k in low for k in ("mouth", "breath", "snor", "lips")):

@@ -79,7 +79,20 @@
         "tea"
       ],
       "priority": 10,
-      "status": "approved"
+      "status": "approved",
+      "relative_path": "hero/hero_04_dawn_radio_tea.mp4",
+      "size_mb": 0.716,
+      "tags": [
+        "새벽라디오",
+        "라디오",
+        "새벽",
+        "찻잔",
+        "사연",
+        "사랑방",
+        "radio",
+        "tea"
+      ],
+      "video_streams": 1
     },
     {
       "clip_id": "hero_03_snowy_bus_stop",
@@ -116,7 +129,20 @@
         "bus_stop"
       ],
       "priority": 10,
-      "status": "approved"
+      "status": "approved",
+      "relative_path": "hero/hero_03_snowy_bus_stop.mp4",
+      "size_mb": 0.76,
+      "tags": [
+        "눈내리는정류장",
+        "정류장",
+        "겨울",
+        "눈",
+        "보자기",
+        "고향",
+        "snow",
+        "bus_stop"
+      ],
+      "video_streams": 1
     },
     {
       "clip_id": "hero_02_sunset_river",
@@ -153,7 +179,20 @@
         "sunset"
       ],
       "priority": 10,
-      "status": "approved"
+      "status": "approved",
+      "relative_path": "hero/hero_02_sunset_river.mp4",
+      "size_mb": 0.713,
+      "tags": [
+        "강변노을",
+        "강변",
+        "노을",
+        "갈대",
+        "석양",
+        "백운호 연가",
+        "river",
+        "sunset"
+      ],
+      "video_streams": 1
     },
     {
       "clip_id": "hero_01_mother_sewing",
@@ -186,7 +225,18 @@
         "sewing"
       ],
       "priority": 10,
-      "status": "approved"
+      "status": "approved",
+      "relative_path": "hero/hero_01_mother_sewing.mp4",
+      "size_mb": 0.677,
+      "tags": [
+        "재봉틀",
+        "어머니",
+        "어머니의 봄날",
+        "밤",
+        "바느질",
+        "sewing"
+      ],
+      "video_streams": 1
     },
     {
       "clip_id": "kfk_04_wall_posture",
@@ -219,7 +269,18 @@
         "책상"
       ],
       "priority": 10,
-      "status": "approved"
+      "status": "approved",
+      "relative_path": "kfk/kfk_04_wall_posture.mp4",
+      "size_mb": 0.368,
+      "tags": [
+        "wall_posture",
+        "자세",
+        "거북목",
+        "척추",
+        "스트레칭",
+        "책상"
+      ],
+      "video_streams": 1
     },
     {
       "clip_id": "kfk_03_jump_rope_park",
@@ -252,7 +313,18 @@
         "점프"
       ],
       "priority": 10,
-      "status": "approved"
+      "status": "approved",
+      "relative_path": "kfk/kfk_03_jump_rope_park.mp4",
+      "size_mb": 1.004,
+      "tags": [
+        "jump_rope",
+        "운동",
+        "줄넘기",
+        "성장판",
+        "놀이터",
+        "점프"
+      ],
+      "video_streams": 1
     },
     {
       "clip_id": "kfk_02_night_study_sleep",
@@ -287,7 +359,19 @@
         "늦잠"
       ],
       "priority": 10,
-      "status": "approved"
+      "status": "approved",
+      "relative_path": "kfk/kfk_02_night_study_sleep.mp4",
+      "size_mb": 0.646,
+      "tags": [
+        "night_study",
+        "sleep",
+        "밤10시",
+        "학원",
+        "수면",
+        "통잠",
+        "늦잠"
+      ],
+      "video_streams": 1
     },
     {
       "clip_id": "kfk_01_korea_height_mark",
@@ -322,7 +406,19 @@
         "growth"
       ],
       "priority": 10,
-      "status": "approved"
+      "status": "approved",
+      "relative_path": "kfk/kfk_01_korea_height_mark.mp4",
+      "size_mb": 0.613,
+      "tags": [
+        "height_mark",
+        "키재기",
+        "유전키",
+        "예상키",
+        "백분위",
+        "뼈나이",
+        "growth"
+      ],
+      "video_streams": 1
     },
     {
       "clip_id": "tom_01_TOM_AB01_LOSS_A",

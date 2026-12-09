@@ -105,10 +105,10 @@ DIV_CAROUSEL_EXTRA_CHECKLIST: Dict[str, List[str]] = {
         "Download the free 2-page crisis summary PDF via @truthofmarket profile link.",
     ],
     "KFG": [
+        "Parent formula (Dad + Mom ± 5\") ÷ 2 carries a ±3.3 in (±8.5 cm) spread.",
+        "Plot exact age-in-months on official US CDC 2000 percentile curves in ft/in.",
+        "Track 6-to-12 month growth velocity (2.0-2.6 in/yr pre-puberty) calmly.",
         "Measure barefoot height within 30 minutes of waking (avoids 0.5 in evening drift).",
-        "Track 6-to-12 month growth velocity (2.0-2.6 in/yr pre-puberty) in ft/in.",
-        "Compare against official US CDC 2000 curves and family mid-parental range.",
-        "Keep school-night lights-out consistent before 9:30 PM for deep sleep pulses.",
         "Save the free 2-page US CDC checkup question sheet via @kisfitglobal profile link.",
     ],
     "GBA": [
@@ -140,11 +140,11 @@ except Exception:
         return str(base_text or "")
 
 CAROUSEL_EITHER_OR_Q: Dict[str, str] = {
-    "TOM": "💬 Quick question: When markets fall -20%, do you prefer 24 months of Treasury cash or staying 100% invested?",
-    "KFG": "💬 Quick question: Does your child usually fall asleep before 9:30 PM or after 10:00 PM on school nights?",
-    "GBA": "💬 ひとことアンケート：新NISAの安全資金は、銀行預金派ですか？それとも個人向け国債派ですか？",
-    "HERO": "💬 어머님이 가장 그리운 계절은 봄날인가요, 가을녘인가요? 다음 백운호 신곡 주제도 댓글로 투표해 주세요!",
-    "KFK": "💬 우리 아이 취침 시간은 보통 9시 반 이전인가요, 10시 이후인가요? 댓글로 한 줄 남겨주세요.",
+    "TOM": "💬 Quick debate: Retirement cash buffer outside stocks — 1) 12 months or 2) 24 months? Reply 1 or 2.",
+    "KFG": "💬 Quick check: Parent formula has ±3.3 in error — 1) use formula or 2) check US CDC percentile? Reply 1 or 2.",
+    "GBA": "💬 ひとことアンケート：新NISA 2,000万円の暴落対策、①株100% vs ②24ヶ月安全資金（①か②で教えてください）",
+    "HERO": "💬 어머님이 가장 그리운 계절은 봄날인가요, 가을녘인가요? 다음 백운호 신곡 주제도 댓글로 투표해 주세요.",
+    "KFK": "💬 우리 아이 질병관리청 키 백분위: 1번 50백분위 이상 vs 2번 뼈나이 ±2년 먼저 확인 (1번/2번으로 남겨주세요)",
 }
 
 CAROUSEL_BIP_NOTE: Dict[str, str] = {

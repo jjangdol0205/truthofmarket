@@ -93,16 +93,18 @@ def classify_topic_family(div: str, topic_id: str, title: str, body: str = "") -
             return "kfg_bone_age_delta"
         if any(k in corpus for k in ("mouth", "dry lips", "snor", "breath")):
             return "kfg_mouth_breathing"
-        if any(k in corpus for k in ("average mom", "parents' height", "parent height", "mid-parental", "genetic", "25%")):
+        if any(k in corpus for k in ("average mom", "parents' height", "parent height", "mid-parental", "dad + mom", "±3.3", "3.3 in", "cdc_age_percentile", "genetic", "25%")):
             return "kfg_mid_parental_myth"
         if any(k in corpus for k in ("9:30", "bedtime", "sleep", "lights", "screen")):
             return "kfg_sleep_bedtime_930"
         return "kfg_growth_velocity"
 
     if div_u == "KFK":
-        if any(k in corpus for k in ("아침", "저녁", "1.5cm", "맨발", "재는 시간", "오차")):
+        if any(k in corpus for k in ("아침", "저녁", "1.5cm", "맨발", "재는 시간", "오차")) and "부모 키" not in corpus:
             return "kfk_morning_evening_height"
-        if any(k in corpus for k in ("뼈나이", "성장판", "역전", "조기", "초3")):
+        if any(k in corpus for k in ("아빠 170", "엄마 158", "부모 키", "몇 백분위", "±8.5cm", "kdca_percentile", "parent_170")):
+            return "kfk_parent_reversal_percentile"
+        if any(k in corpus for k in ("뼈나이", "성장판", "역전", "조기", "초3", "초등 3학년")):
             return "kfk_bone_age_delta"
         if any(k in corpus for k in ("책상", "발받침", "거북목", "자세", "책가방")):
             return "kfk_desk_posture"
@@ -113,6 +115,8 @@ def classify_topic_family(div: str, topic_id: str, title: str, body: str = "") -
         return "kfk_growth_velocity"
 
     if div_u == "GBA":
+        if any(k in corpus for k in ("2,000万", "半減", "3段階", "取り崩し順", "株100%", "gba_meta_")):
+            return "gba_nisa_2000m_withdrawal_order"
         if any(k in corpus for k in ("高配当", "分配金", "利回り", "タコ足", "元本")):
             return "gba_high_dividend_trap"
         if any(k in corpus for k in ("成行", "朝9時", "寄付き", "指値")):
@@ -122,6 +126,12 @@ def classify_topic_family(div: str, topic_id: str, title: str, body: str = "") -
         return "gba_crash_recovery_cushion"
 
     if div_u == "TOM":
+        if any(k in corpus for k in ("market recovered", "money didn", "market_recovered")):
+            return "tom_market_recovered_sequence"
+        if any(k in corpus for k in ("12 months", "5 years", "cash_buffer_12_24", "12 vs 24")):
+            return "tom_cash_buffer_12_24_60mo"
+        if any(k in corpus for k in ("social security", "62 vs 67", "62_67_70")):
+            return "tom_social_security_62_67_70"
         if any(k in corpus for k in ("0.01%", "sweep", "idle cash", "sgov", "t-bill", "treasury")):
             return "tom_idle_cash_sgov"
         if any(k in corpus for k in ("rmd", "73", "irmaa", "medicare", "tax")):
@@ -187,16 +197,16 @@ def build_atomic_topic_bundle(
         },
         "kfg_mid_parental_myth": {
             "focus_metric": {
-                "hero_metric": "±3.5 in",
+                "hero_metric": "±3.3 in",
                 "gauge_score": None,
-                "sub_label": "Mid-Parental Genetic Spread",
-                "context_line": "US CDC 2000 Formula + Yearly Velocity",
+                "sub_label": "(Dad + Mom ± 5\") ÷ 2 Spread (±8.5 cm)",
+                "context_line": "US CDC Age-by-Age Percentile Check",
                 "is_synced_smh": False,
             },
-            "comment_question": "Are you tracking your child by 1) parent height average or 2) yearly inches-per-year pace? Reply 1 or 2.",
-            "free_cta_pointer": "Test the free 30-second US CDC 2000 formula (3 fields, ft/in, no email) via the top link in the description.",
+            "comment_question": "Parent height avg has ±3.3 in error: 1) use formula or 2) US CDC curve? Reply 1 or 2.",
+            "free_cta_pointer": "Test the free 30-second US CDC 2000 percentile curve (3 fields, ft/in, no email) via the top link in the description.",
             "forbidden_in_graphic": ("9:30 pm",),
-            "forbidden_in_comment": ("dry lips", "mouth open"),
+            "forbidden_in_comment": ("dry lips", "mouth open", "9:30 pm"),
         },
         "kfg_sleep_bedtime_930": {
             "focus_metric": {
@@ -236,6 +246,19 @@ def build_atomic_topic_bundle(
             "free_cta_pointer": "상업 광고 없는 1분 무료 질병관리청 예상키 확인은 설명란 1번 링크에서 바로 여실 수 있습니다.",
             "forbidden_in_graphic": ("밤 9:30",),
             "forbidden_in_comment": ("입술", "입 벌리"),
+        },
+        "kfk_parent_reversal_percentile": {
+            "focus_metric": {
+                "hero_metric": "±8.5cm · 백분위",
+                "gauge_score": None,
+                "sub_label": "부모 키 공식 오차 · 질병관리청 백분위",
+                "context_line": "가정용 교육 참고 · 의료 행위 아님",
+                "is_synced_smh": False,
+            },
+            "comment_question": "우리 아이 질병관리청 키 백분위: 1번 50백분위 이상 vs 2번 뼈나이 ±2년 먼저 확인 (1번/2번으로 남겨주세요)",
+            "free_cta_pointer": "상업 광고 없는 1분 무료 질병관리청 백분위·예상키 확인(가정용 교육 참고 · 의료 행위 아님)은 설명란 1번 링크에서 바로 열립니다.",
+            "forbidden_in_graphic": ("겨울방학", "밤 9:30"),
+            "forbidden_in_comment": ("입술", "입 벌리", "겨울방학"),
         },
         "kfk_bone_age_delta": {
             "focus_metric": {
@@ -302,6 +325,19 @@ def build_atomic_topic_bundle(
             "forbidden_in_graphic": (),
             "forbidden_in_comment": (),
         },
+        "gba_nisa_2000m_withdrawal_order": {
+            "focus_metric": {
+                "hero_metric": "①国債24ヶ月・②特定・③新NISA",
+                "gauge_score": None,
+                "sub_label": "新NISA 2,000万円 暴落防衛3段階",
+                "context_line": "※年利3%・5%試算／元本保証なし（投資助言ではありません）",
+                "is_synced_smh": False,
+            },
+            "comment_question": "新NISA 2,000万円の暴落対策、どちら派ですか？ ①株100% ②24ヶ月安全資金（①か②で教えてください）",
+            "free_cta_pointer": "登録不要・30秒で新NISA 2,000万円の25年暴落統計と24ヶ月安全資金を確認できる無料ツールは説明欄1番リンクから開けます（投資助言ではありません）。",
+            "forbidden_in_graphic": ("遅くない",),
+            "forbidden_in_comment": ("遅くない",),
+        },
         "gba_high_dividend_trap": {
             "focus_metric": {
                 "hero_metric": "-27.8% vs -50.9%",
@@ -353,6 +389,45 @@ def build_atomic_topic_bundle(
             "free_cta_pointer": "登録不要・30秒で25年暴落統計と安全クッション比率を確認できる無料ツールは説明欄1番リンクから開けます（教育目的・投資助言ではありません）。",
             "forbidden_in_graphic": (),
             "forbidden_in_comment": (),
+        },
+        "tom_market_recovered_sequence": {
+            "focus_metric": {
+                "hero_metric": "-20% vs +25%",
+                "gauge_score": None,
+                "sub_label": "The Market Recovered. Their Money Didn't.",
+                "context_line": "24-Month T-Bill Buffer · Sequence Risk Math",
+                "is_synced_smh": False,
+            },
+            "comment_question": "Retirement cash buffer outside stocks: 1) 12 months or 2) 24 months? Reply 1 or 2.",
+            "free_cta_pointer": "Run the free 60-second 2000–2025 retirement stress-test (no login) via the top link in the description.",
+            "forbidden_in_graphic": ("real cash",),
+            "forbidden_in_comment": ("real cash",),
+        },
+        "tom_cash_buffer_12_24_60mo": {
+            "focus_metric": {
+                "hero_metric": "12 vs 24 vs 60 Mo",
+                "gauge_score": None,
+                "sub_label": "24-Month T-Bill Buffer Debate",
+                "context_line": "Stop Selling Stocks Inside a -20% Slump",
+                "is_synced_smh": False,
+            },
+            "comment_question": "Retirement cash buffer outside stocks: 1) 12 months or 2) 24 months? Reply 1 or 2.",
+            "free_cta_pointer": "Test your 24-Month T-Bill Buffer free in 60 seconds (no login) via the top link in the description.",
+            "forbidden_in_graphic": ("real cash",),
+            "forbidden_in_comment": ("real cash",),
+        },
+        "tom_social_security_62_67_70": {
+            "focus_metric": {
+                "hero_metric": "Age 62 · 67 · 70",
+                "gauge_score": None,
+                "sub_label": "Social Security Bridge Math Debate",
+                "context_line": "24-Month T-Bill Buffer for Bridge Years",
+                "is_synced_smh": False,
+            },
+            "comment_question": "Retirement cash buffer outside stocks: 1) 12 months or 2) 24 months? Reply 1 or 2.",
+            "free_cta_pointer": "Run the free 60-second 2000–2025 retirement stress-test (no login) via the top link in the description.",
+            "forbidden_in_graphic": ("real cash",),
+            "forbidden_in_comment": ("real cash",),
         },
         "tom_idle_cash_sgov": {
             "focus_metric": {

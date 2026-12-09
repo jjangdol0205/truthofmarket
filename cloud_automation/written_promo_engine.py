@@ -110,11 +110,11 @@ DIV_DECEMBER_TOOL_URLS: Dict[str, Dict[str, str]] = {
     },
     "KFG": {
         "url": "https://kisfitglobal.com/tools/winter-growth-check",
-        "label": "Open the Free Winter Break US CDC Growth Velocity & Bedtime Drift Check",
+        "label": "Open the Free US CDC Age Percentile & Parent Formula (±3.3 in) Growth Check",
     },
     "GBA": {
         "url": "https://getbreakai.com/jp/tools/nisa-year-end",
-        "label": "無料・新NISA 12月 年間360万円枠 駆け込み点検ツールを開く",
+        "label": "無料・新NISA 2,000万円 暴落防衛3段階＆24ヶ月安全資金チェックを開く",
     },
     "HERO": {
         "url": "https://paradise-hero.com/winter-cards",
@@ -122,13 +122,25 @@ DIV_DECEMBER_TOOL_URLS: Dict[str, Dict[str, str]] = {
     },
     "KFK": {
         "url": "https://kidsfit.co.kr/tools/school-ready-growth",
-        "label": "겨울방학 키성장 골든타임 · 초등 입학 전 뼈나이 시차(Δt) 무료 점검 열기",
+        "label": "부모 키 공식 역전 & 뼈나이 ±2년 · 질병관리청 백분위 1분 무료 점검 열기",
     },
 }
 
 # December High-Intent Search Topic Bank (prioritized automatically Nov 28 - Dec 31, zero banned words, Zero-Hangul EN/JA, KFK 0 affiliates)
 DECEMBER_SEASONAL_TOPICS: Dict[str, List[Dict[str, str]]] = {
     "TOM": [
+        {
+            "id": "TOM_D74_MARKET_RECOVERED",
+            "hook_type": "loss",
+            "headline": "The Market Recovered. Their Money Didn't.",
+            "challenger": "12 Months vs 24 Months vs 5 Years: Why a 24-Month T-Bill Buffer Beats Forced Selling",
+            "lead": (
+                "Withdrawing living expenses during a -20% market slump leaves permanent capital loss even after a +25% rebound "
+                "because fewer shares remain invested. Pairing a 24-Month T-Bill Buffer with Social Security bridge timing (62 vs 67 vs 70) "
+                "keeps retirement withdrawals calm through bear markets."
+            ),
+            "seasonal_note": "Debate 12 months vs 24 months outside stocks and stress-test 2000-2025 drawdowns free in 60 seconds.",
+        },
         {
             "id": "TOM_DEC_RMD_SGOV",
             "hook_type": "loss",
@@ -247,15 +259,15 @@ DECEMBER_SEASONAL_TOPICS: Dict[str, List[Dict[str, str]]] = {
     ],
     "KFG": [
         {
-            "id": "KFG_DEC_WINTER_VELOCITY",
+            "id": "KFG_D74_PARENT_FORMULA_33IN",
             "hook_type": "curiosity",
-            "headline": "Winter Break Sleep Drift: How Late Bedtimes Affect Annual US CDC Growth Pace",
-            "challenger": "Two Weeks of Late Holiday Bedtimes? Free US CDC Winter Break Growth Check",
+            "headline": "Parent Height Formula (Dad + Mom ± 5\") ÷ 2 Can Miss by ±3.3 Inches (±8.5 cm)",
+            "challenger": "Same Parent Height, Different US CDC Percentile: Why Yearly Velocity Beats Guessing",
             "lead": (
-                "When winter break removes school alarms, bedtimes often drift past 10:30 PM for two straight weeks. "
-                "Protecting deep early-night sleep before 9:30 PM supports steady natural growth velocity."
+                "The classic mid-parental formula (Dad + Mom ± 5 inches) ÷ 2 carries a wide ±3.3 inch (±8.5 cm) range. "
+                "Plotting your child's exact age-in-months on the official US CDC 2000 percentile curve shows far clearer growth signals than a rough parent average."
             ),
-            "seasonal_note": "Take one barefoot morning measurement and reset a calm 9:30 PM routine before January classes.",
+            "seasonal_note": "Check your child's exact US CDC age-by-age percentile free in 30 seconds with ft/in inputs and zero supplement ads.",
         },
         {
             "id": "KFG_DEC_BONE_AGE_LAG",
@@ -358,6 +370,17 @@ DECEMBER_SEASONAL_TOPICS: Dict[str, List[Dict[str, str]]] = {
         },
     ],
     "GBA": [
+        {
+            "id": "GBA_D74_NISA_2000M_HALVING_ORDER",
+            "hook_type": "loss",
+            "headline": "新NISA 2,000万円が暴落で半減する恐怖を防ぐ3段階の取り崩し順",
+            "challenger": "①株100% vs ②24ヶ月安全資金：個人向け国債・預金24ヶ月、特定口座、新NISA温存の順序",
+            "lead": (
+                "新NISAで築いた2,000万円が定年直後の暴落で半減する不安は、取り崩す口座の順番で大きく変わります。"
+                "まず①個人向け国債・預金24ヶ月分、次に②特定口座、最後に③新NISA温存の3段階なら下落時の売却を避けやすくなります。"
+            ),
+            "seasonal_note": "※年利3%・5%試算／元本保証なし（投資助言ではありません）。25年暴落統計と24ヶ月安全資金を30秒で確認できます。",
+        },
         {
             "id": "GBA_DEC_NISA_360M",
             "hook_type": "loss",
@@ -504,33 +527,31 @@ DECEMBER_SEASONAL_TOPICS: Dict[str, List[Dict[str, str]]] = {
     ],
     "KFK": [
         {
-            "id": "KFK_DEC_WINTER_GOLDENTIME",
+            "id": "KFK_D74_PARENT_REVERSAL_170_158",
             "hook_type": "loss",
-            "headline": "겨울방학 키성장 골든타임 & 초등 입학 전 뼈나이 시차(Δt) 1분 무료 점검",
-            "challenger": "겨울방학 늦잠이 키 성장 속도를 늦출까? 초등 입학 전 질병관리청 기준 3가지 체크",
+            "headline": "아빠 170·엄마 158인데 예상키 180? 부모 키 공식 오차(±8.5cm)와 질병관리청 백분위 확인",
+            "challenger": "우리 아이 몇 백분위? 부모 키 평균만 보지 말고 뼈나이 ±2년 시차까지 1분 무료 점검",
             "lead": (
-                "12월 겨울방학이 시작되면 학기 중보다 취침 시간이 1시간 이상 늦어지고 실내 활동만 늘어나기 쉽습니다. "
-                "특히 초등학교 입학을 앞둔 6~8세와 초등 고학년 시기는 겨울방학 6~8주의 수면·단백질·점프 루틴만 바로잡아도 "
-                "다음 학기 연간 성장속도(cm/년) 곡선이 눈에 띄게 달라집니다."
+                "아빠 170, 엄마 158이어도 부모 키 평균 공식 자체가 ±8.5cm의 넓은 오차 폭을 갖기 때문에 아이 최종 키는 크게 달라질 수 있습니다. "
+                "단순 유전 공식이나 반 키 순서보다 질병관리청 2017 공식 성장도표 백분위와 최근 1년 성장속도(cm/년)를 함께 살피는 것이 훨씬 객관적입니다."
             ),
             "seasonal_note": (
-                "상업성 영양제나 제휴 광고 없이 질병관리청 공식 성장도표와 뼈나이 시차(Δt) 보정만으로 우리 아이 겨울방학 "
-                "성장 병목을 1분 만에 확인해 보세요. 아래 초등 입학 전·겨울방학 무료 점검 도구가 바로 열립니다."
+                "상업성 영양제나 제휴 광고 0건. 본 안내는 가정용 교육·성장 기록 참고 도구(의료 행위 아님)이며, "
+                "아래 1분 무료 질병관리청 백분위·뼈나이 시차 점검 도구에서 바로 확인하실 수 있습니다."
             ),
         },
         {
-            "id": "KFK_DEC_SCHOOL_READY",
+            "id": "KFK_D74_BONE_AGE_2YR_PERCENTILE",
             "hook_type": "proof",
-            "headline": "초등 입학 전 뼈나이 시차(Δt) & 겨울방학 키성장 루틴: 질병관리청 데이터 기준 점검표",
-            "challenger": "겨울방학 8주 키성장 골든타임, 비싼 영양제 대신 먼저 확인할 수면·단백질·연간 성장속도",
+            "headline": "같은 초등 3학년인데 뼈나이 ±2년 차이? 우리 아이 몇 백분위인지 질병관리청 기준 점검표",
+            "challenger": "부모 키 공식보다 먼저 확인할 3가지: 질병관리청 백분위 · 연간 성장속도 · 뼈나이 ±2년 시차",
             "lead": (
-                "내년 3월 초등학교 입학과 새 학년을 앞두고 우리 아이 키가 또래보다 작은 건 아닌지 걱정하시는 부모님이 많습니다. "
-                "단 한 번의 키 숫자보다 지난 1년 성장속도(cm/년)와 뼈나이 경과 시차(Δt)를 정확히 확인하는 것이 "
-                "겨울방학 골든타임 관리의 첫걸음입니다."
+                "같은 학년·같은 현재 키라도 뼈나이(골연령)가 ±2년 앞서거나 느리면 앞으로 자랄 남은 성장 시간이 크게 달라집니다. "
+                "단 한 번의 키 숫자보다 질병관리청 표준 백분위 추이와 뼈나이 경과 시차(Δt)를 차분히 확인하는 것이 성장 관리의 첫걸음입니다."
             ),
             "seasonal_note": (
-                "제휴 상품 노출 0건! 아래 겨울방학·초등 입학 전 무료 성장 점검 도구로 우리 아이 또래 백분위와 "
-                "오늘 밤 바로 적용할 핵심 습관 1가지를 먼저 확인해 보세요."
+                "제휴 상품 노출 0건 · 비의료 교육 참고용. 아래 1분 무료 질병관리청 백분위 점검 도구로 "
+                "우리 아이 현재 또래 백분위와 뼈나이 시차를 먼저 확인해 보세요."
             ),
         },
     ],
@@ -2081,7 +2102,7 @@ Parents can run the 60-second US CDC height percentile check, Winter Break check
 
 ## 2. 핵심 무료 웹 도구 및 공공 성장 가이드 URL
 - **1분 무료 질병관리청 백분위·예상키·성장 시계 확인 (광고 0건)**: https://kidsfit.co.kr/
-- **겨울방학 · 초등 입학 전 키성장 골든타임 & 뼈나이 시차(Δt) 무료 점검**: https://kidsfit.co.kr/tools/school-ready-growth
+- **부모 키 공식 역전(±8.5cm) · 뼈나이 시차(±2년) & 질병관리청 백분위 무료 점검**: https://kidsfit.co.kr/tools/school-ready-growth
 - **만 6~13세 평균 키·백분위 표 & 학부모 고민 가이드 15종 허브**: https://kidsfit.co.kr/growth-chart/
 - **6개월 전 찍은 뼈나이(골연령) 촬영 경과 시차(Δt) 보정 가이드**: https://kidsfit.co.kr/growth-chart/bone-age-6month-lag-guide.html
 - **소아과 성장 진료실 필수 질문 5가지 체크리스트**: https://kidsfit.co.kr/growth-chart/pediatric-clinic-5-questions.html
