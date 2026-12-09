@@ -61,3 +61,9 @@ flow_shorts_studio/
 assets/downloads/*master*.pdf
 dist/assets/downloads/*master*.pdf
 관심종목_백업_20261030/daily_pdf/
+
+# Standing Directive #72: allow normalized <=1.8MB cloud-runner Flow clips ONLY (never web dist/assets)
+!cloud_automation/assets/flow_clips/
+!cloud_automation/assets/flow_clips/*/
+!cloud_automation/assets/flow_clips/**/*.mp4
+!cloud_automation/assets/flow_clips/manifest.json

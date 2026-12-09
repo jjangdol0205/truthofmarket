@@ -140,9 +140,14 @@ from real_ui_mobile_recorder import (  # noqa: E402
 )
 from zero_ai_video_composer import (  # noqa: E402
     _pick_font as _pick_lang_font,
+    compose_directive72_hybrid_short,
     compose_zero_ai_short,
     draw_safezone_ending_cta_box,
     get_cached_faceless_stock_clip,
+)
+from flow_clip_normalizer import (  # noqa: E402
+    OUTPUT_CLIPS_ROOT as D72_FLOW_CLIPS_ROOT,
+    select_flow_clip_smart_lru,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -3392,6 +3397,74 @@ def fetch_live_smh_fg_snapshot(force_refresh: bool = False) -> Optional[Dict[str
     return parsed
 
 
+# Standing Directive #72 Permanent Description Link Order Lock (Zero 50:50 / 67% Line-1 Inversion · Zero Legacy Club Tails!)
+#   Line 1 = Main Web Calculator / Gauge / Lounge (`/go/yt-a` or `/go/yt-b`)
+#   Line 2 = 2p Free Sample PDF (`/go/yt-sample`) OR Friday 15-min Radio (`HERO`)
+D72_DESC_LINE1_LABEL: Dict[str, str] = {
+    "TOM": "Free 4-Step 2000-2025 Retirement Stress-Test (24-Month T-Bill Buffer)",
+    "KFG": "Free 30-Sec US CDC Height Check (3 Fields, ft/in, No Email)",
+    "GBA": "新NISA 25年暴落統計＆口座外の個人向け国債・円キャッシュ比率確認（無料30秒）",
+    "HERO": "백운호 무료 완곡 라디오 & 사연 사랑방 (광고 0초)",
+    "KFK": "영양제 광고 0건 · 1분 무료 질병관리청 예상키·뼈나이 확인",
+}
+D72_DESC_LINE2_LABEL: Dict[str, str] = {
+    "TOM": "Free 2-Page 2000-2025 Sample PDF (No Login)",
+    "KFG": "Free 2-Page US CDC Sample Report PDF (No Login)",
+    "GBA": "無料2ページ要約PDF（登録不要・投資助言ではありません）",
+    "HERO": "매주 금요일 15분 정규 사연 라디오 (광고 0초)",
+    "KFK": "만 10세 뼈나이 비교표 수록 2p 무료 성장수첩 PDF",
+}
+D72_DOMAIN_BY_DIV: Dict[str, str] = {
+    "TOM": "https://truthofmarket.com",
+    "KFG": "https://kisfitglobal.com",
+    "GBA": "https://getbreakai.com",
+    "HERO": "https://paradise-hero.com",
+    "KFK": "https://kidsfit.co.kr",
+}
+
+
+def build_directive72_youtube_description(
+    div: str,
+    slot_id: str,
+    title: str,
+    slide_body: str,
+    pinned_comment: str = "",
+    disclosure_footer: str = "",
+) -> str:
+    """
+    Standing Directive #72 Permanent Description Top-Link Order:
+      - Line 1: Main Web Calculator / Gauge / Lounge (`/go/yt-a` on SLOT_A, `/go/yt-b` on SLOT_B)
+      - Line 2: 2p Free Sample PDF (`/go/yt-sample`) or Regular 15-min Radio (`/go/yt-radio` for HERO)
+      - Removes legacy 50:50 / 67% `/go/yt-sample` Line-1 inversion and legacy club tails.
+    """
+    div_u = str(div or "TOM").upper().strip()
+    dom = D72_DOMAIN_BY_DIV.get(div_u, "https://truthofmarket.com")
+    slot_slug = "yt-b" if str(slot_id or "").upper() == "SLOT_B" else "yt-a"
+    line1_url = f"{dom}/go/{slot_slug}"
+    line2_url = f"{dom}/go/yt-radio" if div_u == "HERO" else f"{dom}/go/yt-sample"
+    line1_lbl = D72_DESC_LINE1_LABEL.get(div_u, "Free Check")
+    line2_lbl = D72_DESC_LINE2_LABEL.get(div_u, "Free 2-Page Sample PDF")
+
+    body_clean = str(slide_body or "").strip()
+    if div_u == "TOM":
+        from topic_bundle_guard import sanitize_tom_real_cash
+        body_clean = sanitize_tom_real_cash(body_clean)
+    cmt_clean = str(pinned_comment or "").strip()
+    if div_u == "HERO":
+        # HERO strict 2-link cap: strip any extra URLs from comment so top 2 links remain the ONLY 2 URLs!
+        cmt_clean = re.sub(r"\s*\(?https?://\S+\)?", "", cmt_clean).strip()
+
+    raw_desc = (
+        f"{line1_lbl}: {line1_url}\n"
+        f"{line2_lbl}: {line2_url}\n\n"
+        f"{title}\n\n"
+        f"{body_clean}"
+        + (f"\n\n{cmt_clean}" if cmt_clean else "")
+        + f"{disclosure_footer}"
+    )
+    return dedupe_youtube_description_title(title, raw_desc)
+
+
 def build_tom_daily_smh_fg_briefing_package(
     smh_fg: Optional[Dict[str, Any]],
     slot_id: str = "SLOT_B",
@@ -3490,17 +3563,15 @@ def build_tom_daily_smh_fg_briefing_package(
     guide_url = FLAGSHIP_16X9_GUIDE_BY_DIV["TOM"]["url"]
     q_line = pick_rotating_comment_question("TOM", rot_q_seed)
 
-    desc = dedupe_youtube_description_title(
-        yt_title,
-        (
-            f"Free 60-Second 2000-2025 Retirement Crash Stress-Test: {yt_url}\n"
-            f"Free 2-Page Sample Workbook PDF: {sample_url}\n"
-            f"Full 16:9 Retirement Math Guide: {guide_url}\n\n"
-            f"{yt_title}\n\n"
+    desc = build_directive72_youtube_description(
+        div="TOM",
+        slot_id=slot_id,
+        title=yt_title,
+        slide_body=(
             f"{history_sentence}\n"
-            f"Independent historical market statistics only (2000-2025 public ETF data) - not personalized investment advice.\n\n"
-            f"{q_line}"
+            f"Independent historical market statistics only (2000-2025 public ETF data, As of {as_of}) - not personalized investment advice."
         ),
+        pinned_comment=q_line,
     )
     pinned_comment = (
         f"1) Free 60-Second Interactive Stress-Test Tool: {fg_url}\n"
@@ -4249,28 +4320,17 @@ def main() -> int:
             f"※ 홈페이지 내 추천 준비물관은 제휴 활동의 일환으로 일정 수수료를 제공받을 수 있습니다.\n"
             if div == "HERO" else ""
         )
-        # 2026-12-06 Supreme Kaizen Council (PSC-02/04/06/08):
-        # 50:50 /go/yt vs /go/yt-sample split on SLOT_B (TOM/KFG/KFK) & 67% /go/yt-sample on GBA SLOT_B;
-        # SLOT_A stays 100% locked to baseline /go/yt through 2026-12-11!
-        from promo_hard_gate import select_youtube_go_bridge as _select_yt_bridge
-        yt_bridge = _select_yt_bridge(div, episode_seed=rot_q_seed, slot_id=slot_id)
-        line1_go_url = yt_bridge["go_url"] if slot_id == "SLOT_B" else utm_yt
-        line1_prefix = yt_bridge["label"] if slot_id == "SLOT_B" else {
-            "TOM": "Free 4-Step 2000-2025 Retirement Crash Stress Test (SMH x XLV + SGOV)",
-            "KFG": "Free 30-Second US CDC Height Percentile Check (Zero Supplements)",
-            "GBA": "無料30秒・50代からの新NISA 25年暴落統計＆安全クッション確認（教育目的）",
-            "HERO": HERO_CUT4_KAKAO_CARD_FULL,
-            "KFK": "영양제 광고 0건 · 1분 무료 질병관리청 예상키·뼈나이 시차 확인",
-        }.get(div, "Free guide")
-        guide_url_div = (FLAGSHIP_16X9_GUIDE_BY_DIV.get(div) or {}).get("url", "")
-        guide_line = (
-            f"Full 16:9 Guide: {guide_url_div}\n" if div in ("TOM", "KFG")
-            else (f"16:9解説ガイド: {guide_url_div}\n" if div == "GBA"
-                  else (f"16:9 전체 가이드: {guide_url_div}\n" if guide_url_div else ""))
-        )
-        desc = dedupe_youtube_description_title(
-            title,
-            f"{line1_prefix}: {line1_go_url}\n{guide_line}\n{title}\n\n{slide_body}\n\n{pinned_comment}{disclosure_footer}",
+        # Standing Directive #72 Permanent Description Link Order Lock:
+        #   Line 1 = Main Web Calculator / Gauge / Lounge (`/go/yt-a` or `/go/yt-b`)
+        #   Line 2 = 2p Free Sample PDF (`/go/yt-sample`) or Regular 15-min Radio (`HERO`)
+        # Legacy 50:50 / 67% `/go/yt-sample` Line-1 inversion and legacy club tails are permanently removed!
+        desc = build_directive72_youtube_description(
+            div=div,
+            slot_id=slot_id,
+            title=title,
+            slide_body=slide_body,
+            pinned_comment=pinned_comment,
+            disclosure_footer=disclosure_footer,
         )
 
         # Standing Directive #68: Fetch canonical latest trading-day `smh_fg_meta` from
@@ -4534,38 +4594,72 @@ def main() -> int:
         target_aspect = "9:16"
         vault_clip: Optional[Dict[str, Any]] = None
         bg_local_path: Optional[Path] = None
+        d72_hero_bg_clips: List[Path] = []
         flow_bg_meta: Dict[str, Any] = {"flow_clip_id": None, "flow_r2_key": None, "flow_resolution": None, "flow_source": "static_fallback"}
 
         if div == "HERO":
-            vault_clip = select_flow_vault_clip(
-                flow_manifest,
-                div=div,
-                stage=int(matrix_meta["stage"]),
-                hook_type=str(matrix_meta["hook_type"]),
-                aspect_ratio=target_aspect,
-                ab_arm=str(matrix_meta["ab_arm"]),
-                increment=(not dry_run),
-                story_text=f"{title} {opener_chosen} {slide_body}",
+            # Standing Directive #72: Prefer cloud-repo normalized Flow clips (`cloud_automation/assets/flow_clips/hero/`)
+            # via Smart LRU + story keyword matching (`재봉틀`/`강변노을`/`눈내리는정류장`/`새벽라디오`) so GitHub Actions
+            # Linux runners render crisp 1080x1920 real-action backdrops with ZERO web UI captures and ZERO missing paths!
+            d72_hero_sel = select_flow_clip_smart_lru(
+                div="HERO",
+                topic_id=tid,
+                title=title,
+                script=f"{opener_chosen} {slide_body}",
+                clips_root=D72_FLOW_CLIPS_ROOT,
+                persist_lru=(not dry_run),
             )
-            if vault_clip:
-                if not dry_run:
-                    flow_manifest_dirty = True
-                    local_p = Path(str(vault_clip.get("local_path", "")))
-                    if local_p.exists():
-                        bg_local_path = local_p
-                    elif vault_clip.get("r2_key"):
-                        bg_local_path = fetch_flow_vault_clip_from_r2(
-                            str(vault_clip["r2_key"]),
-                            WORK_DIR / "flow_vault_cache" / f"{vault_clip['clip_id']}.mp4",
-                            bucket=str(vault_clip.get("r2_bucket", "")),
-                        )
+            if d72_hero_sel.get("clip_path") and Path(str(d72_hero_sel["clip_path"])).exists():
+                bg_local_path = Path(str(d72_hero_sel["clip_path"]))
+                d72_hero_bg_clips.append(bg_local_path)
+                d72_hero_sel2 = select_flow_clip_smart_lru(
+                    div="HERO",
+                    topic_id=tid,
+                    title=title,
+                    script=f"{opener_chosen} {slide_body}",
+                    clips_root=D72_FLOW_CLIPS_ROOT,
+                    persist_lru=False,
+                    exclude_clip_ids=[str(d72_hero_sel.get("clip_id") or "")],
+                )
+                if d72_hero_sel2.get("clip_path") and Path(str(d72_hero_sel2["clip_path"])).exists():
+                    d72_hero_bg_clips.append(Path(str(d72_hero_sel2["clip_path"])))
                 flow_bg_meta = {
-                    "flow_clip_id": vault_clip.get("clip_id"),
-                    "flow_r2_key": vault_clip.get("r2_key"),
-                    "flow_resolution": vault_clip.get("resolution"),
-                    "flow_aspect_ratio": vault_clip.get("aspect_ratio"),
-                    "flow_source": "flow_vault_r2_master",
+                    "flow_clip_id": d72_hero_sel.get("clip_id"),
+                    "flow_r2_key": None,
+                    "flow_resolution": "1080x1920",
+                    "flow_aspect_ratio": "9:16",
+                    "flow_source": f"d72_cloud_flow_clips_lru:{d72_hero_sel.get('selection_mode', 'smart_lru')}",
                 }
+            else:
+                vault_clip = select_flow_vault_clip(
+                    flow_manifest,
+                    div=div,
+                    stage=int(matrix_meta["stage"]),
+                    hook_type=str(matrix_meta["hook_type"]),
+                    aspect_ratio=target_aspect,
+                    ab_arm=str(matrix_meta["ab_arm"]),
+                    increment=(not dry_run),
+                    story_text=f"{title} {opener_chosen} {slide_body}",
+                )
+                if vault_clip:
+                    if not dry_run:
+                        flow_manifest_dirty = True
+                        local_p = Path(str(vault_clip.get("local_path", "")))
+                        if local_p.exists():
+                            bg_local_path = local_p
+                        elif vault_clip.get("r2_key"):
+                            bg_local_path = fetch_flow_vault_clip_from_r2(
+                                str(vault_clip["r2_key"]),
+                                WORK_DIR / "flow_vault_cache" / f"{vault_clip['clip_id']}.mp4",
+                                bucket=str(vault_clip.get("r2_bucket", "")),
+                            )
+                    flow_bg_meta = {
+                        "flow_clip_id": vault_clip.get("clip_id"),
+                        "flow_r2_key": vault_clip.get("r2_key"),
+                        "flow_resolution": vault_clip.get("resolution"),
+                        "flow_aspect_ratio": vault_clip.get("aspect_ratio"),
+                        "flow_source": "flow_vault_r2_master",
+                    }
         elif ab_track == "slot_b_flow_broll" and flow_elig.get("eligible") and flow_elig.get("selected_clip"):
             vault_clip = dict(flow_elig["selected_clip"])
             bg_local_path = Path(flow_elig["clip_path"]) if flow_elig.get("clip_path") else None
@@ -4612,7 +4706,7 @@ def main() -> int:
                 rendered_mp4, rendered_dur = render_hero_trot_music_short_mp4(
                     song=hero_mv_song,
                     sl=hero_mv_slice,
-                    bg_clips=[bg_local_path] if bg_local_path else [],
+                    bg_clips=(d72_hero_bg_clips or ([bg_local_path] if bg_local_path else [])),
                     song_mp3=vocal_track,
                     out_mp4=out_mp4,
                     srt_cues_out=hero_srt_cues,
@@ -4684,30 +4778,67 @@ def main() -> int:
                                 "fallback": "topic_focus_mp4",
                                 "error": f"{type(tail_err).__name__}:{str(tail_err)[:120]}",
                             }
-                    broll_intro_p = (
-                        Path(flow_elig["clip_path"])
-                        if (ab_track == "slot_b_flow_broll" and flow_elig.get("eligible") and flow_elig.get("clip_path"))
-                        else None
-                    )
-                    rendered_mp4, rendered_dur, srt_stub = compose_zero_ai_short(
-                        div=div,
-                        lang=DIV_LANG_MAP.get(div, "en"),
-                        voice_id=pt["voice_id"],
-                        spoken_script=spoken_script,
-                        faceless_stock_mp4=None,
-                        real_ui_mp4=ui_mp4,
-                        motion_chart_mp4=None,
-                        out_mp4=out_mp4,
-                        top_live_banner=(tom_brief_pkg["top_live_banner"] if (div == "TOM" and tom_brief_pkg) else ""),
-                        slot_b_flow_broll_mp4=broll_intro_p,
-                        slot_b_broll_sec=clamp_flow_hook_duration_sec(
-                            flow_elig.get("intro_sec"),
-                            clip_meta=flow_elig.get("selected_clip"),
-                        ),
-                        slot_b_zoom_factor=float(flow_elig.get("zoom_factor") or 1.04),
-                        out_ig_mp4=ig_out_mp4,
-                        kfk_tail_real_ui_mp4=kfk_tail_ui_mp4,
-                    )
+                    # Standing Directive #72 Creative Overhaul:
+                    # Prefer cloud-repo normalized Flow clips (`cloud_automation/assets/flow_clips/{biz}/`)
+                    # with 3-stage Hybrid Timeline (0~4.5s Flow Hook -> 4.5~18s Flow+90% Live UI -> Final 3.5s CTA),
+                    # unified 72px/96px safe-zone subtitles, and Smart LRU (`min(7, N-1)`).
+                    d72_div_dir = D72_FLOW_CLIPS_ROOT / div.lower()
+                    d72_has_clips = d72_div_dir.is_dir() and any(d72_div_dir.glob("*.mp4"))
+                    if d72_has_clips:
+                        d72_hook_txt = re.sub(r"#\S+", "", str(title or "")).strip()
+                        d72_res = compose_directive72_hybrid_short(
+                            div=div,
+                            lang=DIV_LANG_MAP.get(div, "en"),
+                            voice_id=pt["voice_id"],
+                            spoken_script=spoken_script,
+                            hook_copy=d72_hook_txt,
+                            out_mp4=out_mp4,
+                            real_ui_mp4=(kfk_tail_ui_mp4 if (div == "KFK" and kfk_tail_ui_mp4 and kfk_tail_ui_mp4.exists()) else ui_mp4),
+                            smh_fg_meta=smh_fg_meta,
+                            topic_id=tid,
+                            title=title,
+                            out_ig_mp4=ig_out_mp4,
+                            clips_root=D72_FLOW_CLIPS_ROOT,
+                            persist_lru=(not dry_run),
+                        )
+                        rendered_mp4 = Path(d72_res["out_mp4"])
+                        rendered_dur = float(d72_res["duration_sec"])
+                        srt_stub = str(d72_res["srt_text"])
+                        lru_sel = d72_res.get("lru_selection") or {}
+                        if lru_sel.get("clip_path") and Path(str(lru_sel["clip_path"])).exists():
+                            broll_intro_p = Path(str(lru_sel["clip_path"]))
+                        flow_bg_meta = {
+                            "flow_clip_id": lru_sel.get("clip_id"),
+                            "flow_r2_key": None,
+                            "flow_resolution": "1080x1920",
+                            "flow_aspect_ratio": "9:16",
+                            "flow_source": f"d72_cloud_flow_clips_lru:{lru_sel.get('selection_mode', 'smart_lru')}",
+                        }
+                    else:
+                        broll_intro_p = (
+                            Path(flow_elig["clip_path"])
+                            if (ab_track == "slot_b_flow_broll" and flow_elig.get("eligible") and flow_elig.get("clip_path"))
+                            else None
+                        )
+                        rendered_mp4, rendered_dur, srt_stub = compose_zero_ai_short(
+                            div=div,
+                            lang=DIV_LANG_MAP.get(div, "en"),
+                            voice_id=pt["voice_id"],
+                            spoken_script=spoken_script,
+                            faceless_stock_mp4=None,
+                            real_ui_mp4=ui_mp4,
+                            motion_chart_mp4=None,
+                            out_mp4=out_mp4,
+                            top_live_banner=(tom_brief_pkg["top_live_banner"] if (div == "TOM" and tom_brief_pkg) else ""),
+                            slot_b_flow_broll_mp4=broll_intro_p,
+                            slot_b_broll_sec=clamp_flow_hook_duration_sec(
+                                flow_elig.get("intro_sec"),
+                                clip_meta=flow_elig.get("selected_clip"),
+                            ),
+                            slot_b_zoom_factor=float(flow_elig.get("zoom_factor") or 1.04),
+                            out_ig_mp4=ig_out_mp4,
+                            kfk_tail_real_ui_mp4=kfk_tail_ui_mp4,
+                        )
                     ig_rendered_mp4 = ig_out_mp4 if ig_out_mp4.exists() else None
                     ui_mp4.unlink(missing_ok=True)
                     if kfk_tail_ui_mp4 is not None:

@@ -24,14 +24,57 @@ class TopicBundleMismatchError(ValueError):
     """Raised Fail-Closed when title, middle graphic, description, or comment diverge from locked topic_id."""
 
 
-# Canonical semantic keyword buckets for HERO story-to-background clip matching
+# Canonical semantic keyword buckets for HERO story-to-background clip matching (#72 explicit 4 keywords!)
 HERO_SEMANTIC_TAG_RULES: Tuple[Tuple[str, Tuple[str, ...], Tuple[str, ...]], ...] = (
-    ("mother_home", ("재봉틀", "교복", "어머니", "엄마", "앞치마", "밥상", "부엌", "손등", "봄날", "냉장고"), ("mother", "mom", "home", "kitchen", "warm", "family", "spring", "flower", "room", "hearth")),
+    ("mother_home", ("재봉틀", "교복", "어머니", "엄마", "앞치마", "밥상", "부엌", "손등", "봄날", "냉장고"), ("재봉틀", "mother", "mom", "home", "kitchen", "warm", "family", "spring", "flower", "room", "hearth")),
     ("father_harbor", ("아버님", "아버지", "항구", "등불", "밤바다", "어깨", "발걸음"), ("harbor", "lantern", "father", "dad", "night", "port", "light", "sea")),
-    ("hometown_train", ("고향역", "첫차", "정거장", "기차", "시골", "버스"), ("station", "train", "dawn", "hometown", "road", "rail")),
-    ("lake_sunset", ("백운호", "호수", "노을", "구름", "연가", "황혼"), ("lake", "sunset", "cloud", "golden", "evening", "water", "yeonga")),
+    ("hometown_train", ("눈내리는정류장", "정류장", "고향역", "첫차", "정거장", "기차", "시골", "버스"), ("눈내리는정류장", "station", "train", "dawn", "hometown", "road", "rail", "snow")),
+    ("lake_sunset", ("강변노을", "강변", "백운호", "호수", "노을", "구름", "연가", "황혼"), ("강변노을", "lake", "sunset", "cloud", "golden", "evening", "water", "yeonga")),
+    ("dawn_radio", ("새벽라디오", "라디오", "스튜디오", "사연", "편지", "김쌤", "사랑방"), ("새벽라디오", "radio", "dawn", "studio", "letter", "booth", "mic")),
     ("camellia_season", ("동백", "꽃", "겨울", "가을", "눈길", "목도리"), ("camellia", "flower", "winter", "autumn", "snow", "bloom")),
 )
+
+# Standing Directive #72 Mandatory Compliance Constants
+TOM_FORBIDDEN_REAL_CASH_RE = re.compile(r"\breal\s+cash\b", re.IGNORECASE)
+TOM_CANONICAL_BUFFER_PHRASE = "24-Month T-Bill Buffer"
+GBA_FIRST_FRAME_DISCLAIMER_JA = "※年利3%・5%試算／元本保証なし（投資助言ではありません）"
+GBA_OUTSIDE_CUSHION_PHRASE_JA = "口座外の個人向け国債・円キャッシュ"
+
+
+def sanitize_tom_real_cash(text: str) -> str:
+    """Standing Directive #72: Never call T-Bill reserves 'real cash'; normalize to '24-Month T-Bill Buffer'."""
+    return TOM_FORBIDDEN_REAL_CASH_RE.sub(TOM_CANONICAL_BUFFER_PHRASE, str(text or ""))
+
+
+def validate_directive72_compliance(
+    div: str,
+    text: str,
+    *,
+    as_of_date: str = "",
+    has_gba_first_frame_disclaimer: bool = True,
+    is_mid_body_web_ui: bool = False,
+) -> Tuple[bool, List[str]]:
+    """
+    Fail-Closed Standing Directive #72 Creative Guard:
+      - TOM: strictly forbids 'real cash' (requires '24-Month T-Bill Buffer') and validates `As of YYYY-MM-DD` when supplied.
+      - GBA: requires first-frame fixed disclaimer (`※年利3%・5%試算／元本保証なし（投資助言ではありません）`).
+      - HERO: strictly forbids web UI / shopping captures in mid-section (`is_mid_body_web_ui == False`).
+    """
+    div_u = str(div or "").upper().strip()
+    errs: List[str] = []
+    raw = str(text or "")
+    if div_u == "TOM":
+        if TOM_FORBIDDEN_REAL_CASH_RE.search(raw):
+            errs.append("D72_TOM_FORBIDDEN_REAL_CASH_PHRASE")
+        if as_of_date and not re.match(r"^\d{4}-\d{2}-\d{2}$", str(as_of_date).strip()):
+            errs.append(f"D72_TOM_INVALID_AS_OF_DATE:{as_of_date}")
+    elif div_u == "GBA":
+        if not has_gba_first_frame_disclaimer:
+            errs.append("D72_GBA_MISSING_FIRST_FRAME_DISCLAIMER")
+    elif div_u == "HERO":
+        if is_mid_body_web_ui:
+            errs.append("D72_HERO_MID_BODY_WEB_UI_FORBIDDEN")
+    return len(errs) == 0, errs
 
 
 def classify_topic_family(div: str, topic_id: str, title: str, body: str = "") -> str:

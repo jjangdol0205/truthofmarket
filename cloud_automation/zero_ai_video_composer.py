@@ -1170,6 +1170,640 @@ def apply_audio_auto_tempo_guard(
     }
 
 
+# Standing Directive #72 (2026-12-09) — Creative Overhaul Constants
+#   - [0.0s ~ 4.5s] Real-action Flow Hook inside x=80..1000, y=240..500 (ZERO solid-color static hook cards!)
+#   - [4.5s ~ end-3.5s] Body + Mobile Real-UI / 2p PDF Hybrid (88~92% width, 1.08x zoom, 2.5~3.5s cuts; HERO: 0 web UI!)
+#   - [end-3.5s ~ end] Single Deliverable CTA + "설명란 1번 링크 / 고정댓글 확인"
+#   - Unified Burn-in Subtitles strictly inside x=60..940, y=250..1500:
+#       3040 parents (KFG/KFK) = 72px | 5070 seniors (TOM/GBA/HERO) = 96px
+D72_HOOK_DURATION_SEC = 4.5
+D72_HOOK_SAFE_BOX = (80, 240, 1000, 500)        # (x0, y0, x1, y1)
+D72_SUBTITLE_SAFE_BOX = (60, 250, 940, 1500)    # (x0, y0, x1, y1) avoids right Shorts icons (x>940) & bottom chrome
+D72_SUBTITLE_FONT_PX: Dict[str, int] = {
+    "KFG": 72,
+    "KFK": 72,
+    "TOM": 96,
+    "GBA": 96,
+    "HERO": 96,
+}
+D72_HYBRID_UI_WIDTH_RATIO = 0.90                # Strictly inside 88~92% width on 1080px canvas (=972px)
+D72_HYBRID_UI_ZOOM_FACTOR = 1.08                # Gentle 1.08x zoom-in on mobile UI / 2p PDF card
+D72_BODY_CUT_MIN_SEC = 2.5
+D72_BODY_CUT_MAX_SEC = 3.5
+D72_CTA_DURATION_SEC = 3.5
+D72_GBA_FIRST_FRAME_DISCLAIMER = "※年利3%・5%試算／元本保証なし（投資助言ではありません）"
+D72_CTA_POINTER_BY_DIV: Dict[str, Tuple[str, str]] = {
+    "TOM": ("Free 2000-2025 Stress-Test & 2p PDF", "Link #1 in Description & Pinned Comment"),
+    "KFG": ("Free 30s US CDC Check & 2p Sample PDF", "Link #1 in Description & Pinned Comment"),
+    "GBA": ("新NISA 25年統計＆無料2p見本PDF", "概要欄1番リンク・固定コメントを確認"),
+    "HERO": ("광고 0초 무료 완곡 · 백운호 사랑방", "설명란 1번 링크 / 고정댓글 확인"),
+    "KFK": ("1분 무료 예상키 + 2p 성장수첩 PDF", "설명란 1번 링크 / 고정댓글 확인"),
+}
+
+_D72_ATOMIC_TOKEN_RE = re.compile(
+    r"[+-]?\d[\d,.]*(?:万円|億円|千円|ヶ月|か月|カ月|개월|시간|만원|억원|천원|cm/yr|in/yr|cm|mm|kg|ft|in|mo|yr|[万円億千兆%％歳代年回倍秒分日週세원명초])"
+    r"|\$[\d,.]+[KMBkmb]?|¥[\d,.]+[万円]?"
+    r"|\d+:\d+|\d+/\d+|[+-]?\d[\d,.]*"
+    r"|[A-Za-z]+(?:[-'][A-Za-z]+)*"
+    r"|[^\s]",
+    flags=re.UNICODE,
+)
+_D72_NO_LINE_START_PUNCT = frozenset("。、，．・：；！？）」』】〉》％%.,:;!?)")
+
+
+def wrap_d72_atomic_lines(
+    draw: ImageDraw.ImageDraw,
+    text: str,
+    font: ImageFont.FreeTypeFont,
+    max_w: int,
+    lang: str = "ja",
+    max_lines: int = 2,
+) -> List[str]:
+    """
+    Wraps caption text cleanly inside `max_w` (<= `max_lines`) while keeping CJK/EN number+unit
+    tokens (`1,800万円`, `5%`, `24ヶ月`, `50代`, `-27.8%`, `3.32%`) 100% atomic (ZERO split!).
+    """
+    s = re.sub(r"\s+", " ", str(text or "")).strip()
+    if not s:
+        return []
+    if lang in ("en", "ko"):
+        tokens = s.split(" ")
+        joiner = " "
+    else:
+        # Respect explicit editorial space break in JA hooks when 2 balanced clauses fit cleanly
+        if max_lines == 2 and " " in s:
+            parts = [p.strip() for p in s.split(" ") if p.strip()]
+            if len(parts) == 2:
+                w0 = draw.textbbox((0, 0), parts[0], font=font, stroke_width=5)[2] - draw.textbbox((0, 0), parts[0], font=font, stroke_width=5)[0]
+                w1 = draw.textbbox((0, 0), parts[1], font=font, stroke_width=5)[2] - draw.textbbox((0, 0), parts[1], font=font, stroke_width=5)[0]
+                if w0 <= max_w and w1 <= max_w:
+                    return [parts[0], parts[1]]
+        tokens = _D72_ATOMIC_TOKEN_RE.findall(s)
+        joiner = ""
+
+    lines: List[str] = []
+    cur = ""
+    for tok in tokens:
+        if not cur:
+            cur = tok
+            continue
+        sep = joiner if (lang in ("en", "ko") or (cur[-1].isascii() and tok[0].isascii() and cur[-1].isalnum() and tok[0].isalnum())) else ""
+        cand = f"{cur}{sep}{tok}"
+        w = draw.textbbox((0, 0), cand, font=font, stroke_width=5)[2] - draw.textbbox((0, 0), cand, font=font, stroke_width=5)[0]
+        if w <= max_w:
+            cur = cand
+        else:
+            if tok in _D72_NO_LINE_START_PUNCT and len(lines) + 1 < max_lines:
+                cur = cand
+            else:
+                lines.append(cur.strip())
+                cur = tok
+    if cur:
+        lines.append(cur.strip())
+    return lines[:max_lines] if len(lines) <= max_lines else [lines[0], (joiner.join(lines[1:]) if lang in ("en", "ko") else "".join(lines[1:]))]
+
+
+def build_d72_timeline_plan(
+    div: str,
+    total_dur: float,
+    has_flow_clip: bool = True,
+    has_real_ui: bool = True,
+) -> List[Dict[str, Any]]:
+    """
+    Deterministic #72 3-Stage Hybrid Timeline Planner:
+      - Stage 1 `[0.0s ~ 4.5s]`: Real-action Flow Hook (`hook_flow`; `ken_burns_fallback` ONLY if `has_flow_clip=False`).
+      - Stage 2 `[4.5s ~ total_dur - 3.5s]`:
+          * TOM / KFG / GBA / KFK: 2.5~3.5s alternating cuts of `hybrid_ui_on_flow` (88~92% mobile UI/PDF over Flow B-roll, 1.08x zoom) & `flow_broll`.
+          * HERO: 100% pure `hero_flow_story` cuts (ZERO web UI / shopping captures in mid-section!).
+      - Stage 3 `[total_dur - 3.5s ~ total_dur]`: Single CTA (`cta_flow`).
+    """
+    div_u = str(div or "TOM").upper().strip()
+    dur = max(10.0, float(total_dur))
+    hook_dur = min(D72_HOOK_DURATION_SEC, max(3.0, dur * 0.25))
+    cta_dur = min(D72_CTA_DURATION_SEC, max(2.5, dur * 0.18))
+    body_dur = max(2.5, dur - hook_dur - cta_dur)
+
+    plan: List[Dict[str, Any]] = [
+        {
+            "stage": "hook",
+            "kind": ("hook_flow" if has_flow_clip else "ken_burns_fallback"),
+            "start_sec": 0.0,
+            "end_sec": round(hook_dur, 2),
+            "dur_sec": round(hook_dur, 2),
+            "uses_web_ui": False,
+        }
+    ]
+
+    cur_t = hook_dur
+    n_cuts = max(1, int(round(body_dur / 3.0)))
+    while n_cuts > 1 and (body_dur / n_cuts) < D72_BODY_CUT_MIN_SEC:
+        n_cuts -= 1
+    while (body_dur / n_cuts) > D72_BODY_CUT_MAX_SEC:
+        n_cuts += 1
+    base_seg_d = body_dur / float(n_cuts)
+    for cut_idx in range(n_cuts):
+        seg_d = (hook_dur + body_dur - cur_t) if cut_idx == (n_cuts - 1) else round(base_seg_d, 2)
+        if div_u == "HERO":
+            kind = "hero_flow_story" if has_flow_clip else "ken_burns_fallback"
+            uses_ui = False
+        else:
+            if has_real_ui and (cut_idx % 2 == 0):
+                kind = "hybrid_ui_on_flow"
+                uses_ui = True
+            else:
+                kind = "flow_broll" if has_flow_clip else ("hybrid_ui_on_flow" if has_real_ui else "ken_burns_fallback")
+                uses_ui = (kind == "hybrid_ui_on_flow")
+        plan.append({
+            "stage": "body",
+            "kind": kind,
+            "start_sec": round(cur_t, 2),
+            "end_sec": round(cur_t + seg_d, 2),
+            "dur_sec": round(seg_d, 2),
+            "uses_web_ui": uses_ui,
+            "ui_width_ratio": (D72_HYBRID_UI_WIDTH_RATIO if uses_ui else 0.0),
+            "ui_zoom_factor": (D72_HYBRID_UI_ZOOM_FACTOR if uses_ui else 1.0),
+        })
+        cur_t += seg_d
+
+    plan.append({
+        "stage": "cta",
+        "kind": ("cta_flow" if has_flow_clip else "ken_burns_fallback"),
+        "start_sec": round(cur_t, 2),
+        "end_sec": round(cur_t + cta_dur, 2),
+        "dur_sec": round(cta_dur, 2),
+        "uses_web_ui": False,
+    })
+    return plan
+
+
+def render_d72_overlay_png(
+    div: str,
+    lang: str,
+    subtitle_text: str,
+    out_png: Path,
+    *,
+    stage: str = "body",
+    hook_copy: str = "",
+    smh_fg_meta: Optional[Dict[str, Any]] = None,
+    platform: str = "youtube",
+    width: int = 1080,
+    height: int = 1920,
+) -> Dict[str, Any]:
+    """
+    Standing Directive #72 Unified High-Contrast Transparent Overlay Renderer:
+      - Stage `hook` (`0.0~4.5s`): bold 1~2 line hook strictly inside `x=80..1000, y=240..500`
+        (ZERO solid-color static background card!), plus:
+          * TOM: live `smh_fg` + `As of YYYY-MM-DD` bottom stamp (auto-sanitizing `'real cash'` -> `'24-Month T-Bill Buffer'`)
+          * GBA: first-frame fixed `※年利3%・5%試算／元本保証なし（投資助言ではありません）` at bottom of safe zone (`y<=1490`)
+      - Burn-in Subtitle: strictly inside `x=60..940, y=250..1500` (avoids right Shorts icons `x>940`!),
+        max 2 lines with atomic number+unit wrapping (`1,800万円`, `5%`, `24ヶ月`, `50代`):
+          * 3040 parents (`KFG`/`KFK`): target `72px`
+          * 5070 seniors (`TOM`/`GBA`/`HERO`): target `96px`
+      - Stage `cta` (final `3.5s`): single deliverable summary + localized "설명란 1번 링크 / 고정댓글 확인".
+    """
+    from topic_bundle_guard import sanitize_tom_real_cash
+
+    div_u = str(div or "TOM").upper().strip()
+    plat = str(platform or "youtube").strip().lower()
+    sub_clean = sanitize_tom_real_cash(subtitle_text) if div_u == "TOM" else str(subtitle_text or "")
+    hook_clean = sanitize_tom_real_cash(hook_copy) if div_u == "TOM" else str(hook_copy or "")
+    if plat == "instagram":
+        assert_ig_overlay_text_clean(sub_clean, context="d72_ig_subtitle")
+        if hook_clean:
+            assert_ig_overlay_text_clean(hook_clean, context="d72_ig_hook")
+
+    img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    accent_rgb = DIV_ACCENT_RGB.get(div_u, (245, 208, 110))
+    rendered_boxes: List[Tuple[int, int, int, int]] = []
+
+    # 1. Stage 1 Hook Copy inside x=80..1000, y=240..500 (transparent backdrop, bold stroke, 1-2 lines!)
+    hx0, hy0, hx1, hy1 = D72_HOOK_SAFE_BOX
+    if stage == "hook" and hook_clean.strip():
+        h_max_w = (hx1 - hx0) - 44
+        h_sz = 72 if div_u in ("TOM", "GBA", "HERO") else 64
+        h_font = _pick_font(lang, h_sz)
+        h_lines: List[str] = []
+        while h_sz >= 36:
+            h_font = _pick_font(lang, h_sz)
+            h_lines = wrap_d72_atomic_lines(draw, hook_clean, h_font, h_max_w, lang=lang, max_lines=2)
+            max_lw = max((draw.textbbox((0, 0), ln, font=h_font, stroke_width=6)[2] - draw.textbbox((0, 0), ln, font=h_font, stroke_width=6)[0]) for ln in h_lines) if h_lines else 0
+            tot_hh = sum((draw.textbbox((0, 0), ln, font=h_font, stroke_width=6)[3] - draw.textbbox((0, 0), ln, font=h_font, stroke_width=6)[1]) for ln in h_lines) + (12 * max(0, len(h_lines) - 1))
+            if len(h_lines) <= 2 and max_lw <= h_max_w and (tot_hh + 34) <= (hy1 - hy0):
+                break
+            h_sz -= 4
+        lhs = [(draw.textbbox((0, 0), ln, font=h_font, stroke_width=6)[3] - draw.textbbox((0, 0), ln, font=h_font, stroke_width=6)[1]) for ln in h_lines]
+        gap = 12 if len(h_lines) > 1 else 0
+        tot_hh = sum(lhs) + gap
+        pill_h = min(hy1 - hy0, tot_hh + 34)
+        pill_y0 = hy0 + max(0, ((hy1 - hy0) - pill_h) // 2)
+        pill_y1 = pill_y0 + pill_h
+        # Translucent dark readability pill (NOT a solid-color static hook card!)
+        draw.rounded_rectangle([hx0, pill_y0, hx1, pill_y1], radius=24, fill=(10, 14, 20, 178), outline=(*accent_rgb, 210), width=3)
+        rendered_boxes.append((hx0, pill_y0, hx1, pill_y1))
+        cy = pill_y0 + (pill_h - tot_hh) // 2
+        for ln, lh in zip(h_lines, lhs):
+            bb = draw.textbbox((0, 0), ln, font=h_font, stroke_width=6)
+            tx = (hx0 + hx1 - (bb[2] - bb[0])) // 2
+            draw.text((tx, cy - bb[1]), ln, font=h_font, fill=(255, 255, 255, 255), stroke_width=6, stroke_fill=(6, 10, 14, 255))
+            cy += lh + gap
+
+    # 2. Unified Burn-in Subtitle strictly inside x=60..940, y=250..1500 (72px KFG/KFK | 96px TOM/GBA/HERO)
+    sx0, sy0, sx1, sy1 = D72_SUBTITLE_SAFE_BOX
+    target_font_px = D72_SUBTITLE_FONT_PX.get(div_u, 72)
+    used_font_px = target_font_px
+    sub_lines: List[str] = []
+    if sub_clean.strip():
+        sub_max_w = (sx1 - sx0) - 48  # 832px strictly inside x=60..940!
+        f_sz = target_font_px
+        s_font = _pick_font(lang, f_sz)
+        while f_sz >= 36:
+            s_font = _pick_font(lang, f_sz)
+            sub_lines = wrap_d72_atomic_lines(draw, sub_clean, s_font, sub_max_w, lang=lang, max_lines=2)
+            max_lw = max((draw.textbbox((0, 0), ln, font=s_font, stroke_width=5)[2] - draw.textbbox((0, 0), ln, font=s_font, stroke_width=5)[0]) for ln in sub_lines) if sub_lines else 0
+            if len(sub_lines) <= 2 and max_lw <= sub_max_w:
+                break
+            f_sz -= 4
+        used_font_px = f_sz
+        slhs = [(draw.textbbox((0, 0), ln, font=s_font, stroke_width=5)[3] - draw.textbbox((0, 0), ln, font=s_font, stroke_width=5)[1]) for ln in sub_lines]
+        sgap = 10 if len(sub_lines) > 1 else 0
+        stot_h = sum(slhs) + sgap
+        sbox_h = stot_h + 32
+        max_tw = max((draw.textbbox((0, 0), ln, font=s_font, stroke_width=5)[2] - draw.textbbox((0, 0), ln, font=s_font, stroke_width=5)[0]) for ln in sub_lines)
+        sbox_w = min(sx1 - sx0, max_tw + 48)
+        sbox_x0 = sx0 + ((sx1 - sx0) - sbox_w) // 2
+        sbox_x1 = sbox_x0 + sbox_w
+        # Position cleanly inside safe zone: leave bottom room for TOM As-of / GBA disclaimer or CTA card
+        if stage == "cta":
+            sbox_y1 = 1135
+        elif stage == "hook" and div_u in ("TOM", "GBA"):
+            sbox_y1 = 1410
+        else:
+            sbox_y1 = 1475
+        sbox_y0 = max(sy0, sbox_y1 - sbox_h)
+        sbox_y1 = min(sy1, sbox_y0 + sbox_h)
+        draw.rounded_rectangle([sbox_x0, sbox_y0, sbox_x1, sbox_y1], radius=20, fill=(10, 14, 20, 212), outline=(*accent_rgb, 185), width=3)
+        rendered_boxes.append((sbox_x0, sbox_y0, sbox_x1, sbox_y1))
+        sy = sbox_y0 + (sbox_h - stot_h) // 2
+        hl = pick_highlight_token(sub_clean, lang=lang)
+        for ln, lh in zip(sub_lines, slhs):
+            bb = draw.textbbox((0, 0), ln, font=s_font, stroke_width=5)
+            tw = bb[2] - bb[0]
+            tx = sbox_x0 + (sbox_w - tw) // 2
+            ty = sy - bb[1]
+            _hl_match = (
+                re.search(rf"(?<![A-Za-z0-9]){re.escape(hl)}(?![A-Za-z0-9])", ln)
+                if (hl and lang == "en")
+                else (re.search(re.escape(hl), ln) if hl else None)
+            )
+            if _hl_match:
+                pre = ln[:_hl_match.start()]
+                mid_hl = ln[_hl_match.start():_hl_match.end()]
+                post = ln[_hl_match.end():]
+                cx = tx
+                for seg_t, col in ((pre, (255, 255, 255, 255)), (mid_hl, (*accent_rgb, 255)), (post, (255, 255, 255, 255))):
+                    if not seg_t:
+                        continue
+                    draw.text((cx, ty), seg_t, font=s_font, fill=col, stroke_width=5, stroke_fill=(6, 10, 14, 255))
+                    cx += int(draw.textlength(seg_t, font=s_font))
+            else:
+                draw.text((tx, ty), ln, font=s_font, fill=(255, 255, 255, 255), stroke_width=5, stroke_fill=(6, 10, 14, 255))
+            sy += lh + sgap
+
+    # 3. Stage-Specific Mandatory Badges (TOM live As-of / GBA first-frame disclaimer / Stage 3 CTA)
+    if stage == "hook" and div_u == "TOM":
+        snap = smh_fg_meta or {}
+        as_of = str(
+            snap.get("as_of_date")
+            or snap.get("as_of")
+            or snap.get("smh_fg_date")
+            or snap.get("date")
+            or dt.datetime.now().strftime("%Y-%m-%d")
+        )[:10]
+        sc_v = snap.get("score") if snap.get("score") is not None else snap.get("smh_fg_score")
+        sc_str = f"SMH Fear & Greed {float(sc_v):.1f}/100  |  " if sc_v is not None else ""
+        badge_txt = f"{sc_str}24-Month T-Bill Buffer  |  As of {as_of}"
+        b_sz = 24
+        bf = _pick_font("en", b_sz)
+        while b_sz >= 17:
+            bf = _pick_font("en", b_sz)
+            bb = draw.textbbox((0, 0), badge_txt, font=bf)
+            if (bb[2] - bb[0] + 32) <= (sx1 - sx0):
+                break
+            b_sz -= 1
+        bb = draw.textbbox((0, 0), badge_txt, font=bf)
+        bw = min(sx1 - sx0, (bb[2] - bb[0]) + 32)
+        bx0 = sx0 + ((sx1 - sx0) - bw) // 2
+        by0, by1 = 1430, 1484
+        draw.rounded_rectangle([bx0, by0, bx0 + bw, by1], radius=14, fill=(10, 20, 32, 224), outline=(*accent_rgb, 215), width=2)
+        draw.text((bx0 + (bw - (bb[2] - bb[0])) // 2, by0 + (by1 - by0 - (bb[3] - bb[1])) // 2 - bb[1]), badge_txt, font=bf, fill=(255, 245, 210, 255))
+        rendered_boxes.append((bx0, by0, bx0 + bw, by1))
+
+    if stage == "hook" and div_u == "GBA":
+        disc_txt = D72_GBA_FIRST_FRAME_DISCLAIMER
+        df = _pick_font("ja", 25)
+        d_sz = 25
+        while d_sz >= 18:
+            df = _pick_font("ja", d_sz)
+            dbb = draw.textbbox((0, 0), disc_txt, font=df)
+            if (dbb[2] - dbb[0] + 30) <= (sx1 - sx0):
+                break
+            d_sz -= 1
+        dbb = draw.textbbox((0, 0), disc_txt, font=df)
+        dw = min(sx1 - sx0, (dbb[2] - dbb[0]) + 30)
+        dx0 = sx0 + ((sx1 - sx0) - dw) // 2
+        dy0, dy1 = 1432, 1488
+        draw.rounded_rectangle([dx0, dy0, dx0 + dw, dy1], radius=12, fill=(10, 14, 20, 225), outline=(220, 220, 220, 180), width=2)
+        draw.text((dx0 + (dw - (dbb[2] - dbb[0])) // 2, dy0 + (dy1 - dy0 - (dbb[3] - dbb[1])) // 2 - dbb[1]), disc_txt, font=df, fill=(248, 248, 248, 255))
+        rendered_boxes.append((dx0, dy0, dx0 + dw, dy1))
+
+    if stage == "cta" and plat == "youtube":
+        cta_l1, cta_l2 = D72_CTA_POINTER_BY_DIV.get(div_u, D72_CTA_POINTER_BY_DIV["TOM"])
+        cx0, cx1 = sx0 + 16, sx1 - 16
+        c_max_w = (cx1 - cx0) - 36
+        c1_sz = 36 if lang in ("ko", "ja") else 32
+        cf1 = _pick_font(lang, c1_sz)
+        while c1_sz >= 22:
+            cf1 = _pick_font(lang, c1_sz)
+            b1 = draw.textbbox((0, 0), cta_l1, font=cf1)
+            if (b1[2] - b1[0]) <= c_max_w:
+                break
+            c1_sz -= 2
+        c2_sz = 30 if lang in ("ko", "ja") else 28
+        cf2 = _pick_font(lang, c2_sz)
+        while c2_sz >= 20:
+            cf2 = _pick_font(lang, c2_sz)
+            b2 = draw.textbbox((0, 0), cta_l2, font=cf2)
+            if (b2[2] - b2[0]) <= c_max_w:
+                break
+            c2_sz -= 2
+        cy0, cy1 = 1175, 1340
+        draw.rounded_rectangle([cx0 + 4, cy0 + 6, cx1 + 4, cy1 + 6], radius=22, fill=(0, 0, 0, 170))
+        draw.rounded_rectangle([cx0, cy0, cx1, cy1], radius=22, fill=(255, 224, 72, 248), outline=(16, 22, 30, 255), width=5)
+        b1 = draw.textbbox((0, 0), cta_l1, font=cf1)
+        b2 = draw.textbbox((0, 0), cta_l2, font=cf2)
+        draw.text((cx0 + ((cx1 - cx0) - (b1[2] - b1[0])) // 2, cy0 + 28 - b1[1]), cta_l1, font=cf1, fill=(14, 20, 28, 255))
+        draw.text((cx0 + ((cx1 - cx0) - (b2[2] - b2[0])) // 2, cy0 + 96 - b2[1]), cta_l2, font=cf2, fill=(32, 38, 48, 255))
+        rendered_boxes.append((cx0, cy0, cx1, cy1))
+
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_png)
+    return {
+        "out_png": str(out_png),
+        "division": div_u,
+        "stage": stage,
+        "target_font_px": target_font_px,
+        "used_font_px": used_font_px,
+        "subtitle_lines": sub_lines,
+        "boxes": rendered_boxes,
+        "all_boxes_in_safe_zone": all(
+            (b[0] >= 60 and b[2] <= 1000 and b[1] >= 240 and b[3] <= 1500)
+            for b in rendered_boxes
+        ),
+    }
+
+
+def compose_directive72_hybrid_short(
+    div: str,
+    lang: str,
+    voice_id: str,
+    spoken_script: str,
+    hook_copy: str,
+    out_mp4: Path,
+    *,
+    real_ui_mp4: Optional[Path] = None,
+    flow_clip_paths: Optional[List[Path]] = None,
+    smh_fg_meta: Optional[Dict[str, Any]] = None,
+    topic_id: str = "",
+    title: str = "",
+    out_ig_mp4: Optional[Path] = None,
+    clips_root: Optional[Path] = None,
+    persist_lru: bool = False,
+) -> Dict[str, Any]:
+    """
+    Standing Directive #72 Full 3-Stage Hybrid Short Composer (`max_workers=1`, `-threads 2`, `BelowNormal`):
+      - Integrates `apply_audio_auto_tempo_guard` (`58.5~66.0s -> <=57.5s, <=1.14x`; `>66.0s` Fail-Closed).
+      - Resolves normalized Flow clips via Smart LRU (`min(7, N-1)`) from `cloud_automation/assets/flow_clips/{biz}/`
+        (falling back to Ken Burns motion ONLY when `N == 0`).
+      - Renders `[0.0~4.5s]` Flow Hook + `[4.5~end-3.5s]` Hybrid 90%-width 1.08x-zoom mobile UI over Flow B-roll
+        (HERO: 0 web UI captures — pure Flow story real-action!) + `[end-3.5s~end]` Single Deliverable CTA.
+    """
+    from flow_clip_normalizer import OUTPUT_CLIPS_ROOT, select_flow_clip_smart_lru
+    from topic_bundle_guard import sanitize_tom_real_cash
+
+    div_u = str(div or "TOM").upper().strip()
+    c_root = clips_root or OUTPUT_CLIPS_ROOT
+    script_clean = sanitize_tom_real_cash(spoken_script) if div_u == "TOM" else str(spoken_script or "")
+    hook_clean = sanitize_tom_real_cash(hook_copy) if div_u == "TOM" else str(hook_copy or "")
+
+    script_clean, _ = scrub_ai_slop(script_clean, lang=lang, max_em_dashes=0, is_html=False)
+    if "—" in script_clean:
+        _sep = "、" if lang == "ja" else (", " if lang == "ko" else " - ")
+        script_clean = re.sub(r"\s*—\s*", _sep, script_clean).strip()
+
+    lines = split_to_short_subtitle_lines(script_clean, lang=lang)
+    if not lines:
+        raise ValueError(f"No subtitle lines produced for {div_u}")
+
+    # Resolve 1~2 Flow clips via Smart LRU if not explicitly supplied
+    chosen_clips: List[Path] = [Path(p) for p in (flow_clip_paths or []) if p and Path(p).is_file()]
+    lru_meta: Dict[str, Any] = {}
+    if not chosen_clips:
+        sel1 = select_flow_clip_smart_lru(
+            div=div_u,
+            topic_id=topic_id,
+            title=title or hook_clean,
+            script=script_clean,
+            clips_root=c_root,
+            persist_lru=persist_lru,
+        )
+        lru_meta = sel1
+        if sel1.get("clip_path") and Path(sel1["clip_path"]).is_file():
+            chosen_clips.append(Path(sel1["clip_path"]))
+            # Pick a complementary 2nd Flow clip for variety in body/CTA cuts without colliding
+            sel2 = select_flow_clip_smart_lru(
+                div=div_u,
+                topic_id=topic_id,
+                title=title or hook_clean,
+                script=script_clean,
+                clips_root=c_root,
+                persist_lru=False,
+                exclude_clip_ids=[str(sel1.get("clip_id") or "")],
+            )
+            if sel2.get("clip_path") and Path(sel2["clip_path"]).is_file():
+                chosen_clips.append(Path(sel2["clip_path"]))
+
+    has_flow = len(chosen_clips) > 0
+    has_ui = (div_u != "HERO") and (real_ui_mp4 is not None) and Path(real_ui_mp4).is_file() and Path(real_ui_mp4).stat().st_size >= 10_000
+    ffmpeg = _get_ffmpeg()
+    cflags = 0x00004000 if sys.platform == "win32" else 0
+
+    with tempfile.TemporaryDirectory(prefix=f"dc_d72_{div_u}_") as tmp:
+        wdir = Path(tmp)
+        voice_wav, timed_cues, total_dur = synthesize_chunked_speech_with_pauses(lines, voice_id, wdir / "tts", lang=lang)
+        actual_voice_dur = max(total_dur, _probe_dur(voice_wav))
+        voice_wav, timed_cues, actual_voice_dur, tempo_meta = apply_audio_auto_tempo_guard(
+            voice_wav=voice_wav,
+            timed_cues=timed_cues,
+            actual_voice_dur=actual_voice_dur,
+            work_dir=wdir,
+            div_u=div_u,
+        )
+        total_dur = max(12.0, actual_voice_dur + 0.15)
+        srt_text = build_synced_srt(timed_cues)
+
+        plan = build_d72_timeline_plan(div_u, total_dur, has_flow_clip=has_flow, has_real_ui=has_ui)
+        seg_paths: List[Path] = []
+        cut_times: List[float] = []
+        ui_w = int(round(1080 * D72_HYBRID_UI_WIDTH_RATIO))  # 972px (90%, strictly within 88~92%!)
+        ui_h = 1260
+        if ui_w % 2:
+            ui_w -= 1
+        if ui_h % 2:
+            ui_h -= 1
+
+        for idx, seg in enumerate(plan):
+            seg_out = wdir / f"d72_seg_{idx:02d}_{seg['kind']}.mp4"
+            seg_d = float(seg["dur_sec"])
+            src_flow = chosen_clips[idx % len(chosen_clips)] if has_flow else None
+
+            if seg["kind"] == "hybrid_ui_on_flow" and has_ui and src_flow is not None:
+                # Composite 90%-width mobile real-UI card with gentle 1.08x zoom OVER subtle darkened Flow B-roll!
+                n_frames = max(30, int(round(seg_d * 30)))
+                z_step = (D72_HYBRID_UI_ZOOM_FACTOR - 1.0) / float(n_frames)
+                ui_src_dur = max(1.0, _probe_dur(Path(real_ui_mp4)))
+                ui_off = (idx * 1.7) % max(0.5, ui_src_dur - min(seg_d, ui_src_dur - 0.1))
+                fc = (
+                    f"[0:v]fps=30,scale=270:480:force_original_aspect_ratio=increase,crop=270:480,"
+                    f"boxblur=3:1,scale=1080:1920:flags=bilinear,eq=brightness=-0.16:saturation=0.88[bg];"
+                    f"[1:v]fps=30,scale={ui_w}:-2:flags=lanczos,"
+                    f"crop={ui_w}:{ui_h}:0:min(90\\,max(0\\,ih-{ui_h})),"
+                    f"zoompan=z='min({D72_HYBRID_UI_ZOOM_FACTOR:.2f},1+{z_step:.6f}*on)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={ui_w}x{ui_h}:fps=30,"
+                    f"pad={ui_w+12}:{ui_h+12}:6:6:color=0x141A24[card];"
+                    f"[bg][card]overlay=(W-w)/2:140:shortest=1,format=yuv420p[vout]"
+                )
+                subprocess.run(
+                    [
+                        ffmpeg, "-nostdin", "-loglevel", "error", "-y", "-threads", "2",
+                        "-stream_loop", "-1", "-i", str(src_flow),
+                        "-stream_loop", "-1", "-ss", f"{ui_off:.2f}", "-i", str(real_ui_mp4),
+                        "-t", f"{seg_d:.2f}",
+                        "-filter_complex", fc,
+                        "-map", "[vout]", "-an",
+                        "-c:v", "libx264", "-threads", "2", "-preset", "superfast", "-crf", "23",
+                        str(seg_out),
+                    ],
+                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, check=True, timeout=300, creationflags=cflags,
+                )
+            elif src_flow is not None:
+                # Pure Flow real-action cut (Hook 0~4.5s, body Flow cut, HERO pure story, or CTA backdrop)
+                zf = 1.05 if seg["stage"] == "hook" else 1.04
+                vf = build_human_film_deai_vf(div_u, dur_sec=seg_d, zoom_factor=zf, width=1080, height=1920)
+                subprocess.run(
+                    [
+                        ffmpeg, "-nostdin", "-loglevel", "error", "-y", "-threads", "2",
+                        "-stream_loop", "-1", "-i", str(src_flow),
+                        "-t", f"{seg_d:.2f}",
+                        "-vf", vf,
+                        "-an", "-c:v", "libx264", "-threads", "2", "-preset", "superfast", "-crf", "23",
+                        str(seg_out),
+                    ],
+                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, check=True, timeout=300, creationflags=cflags,
+                )
+            else:
+                # Safe Ken Burns fallback ONLY when division Flow folder has N == 0 clips!
+                src_fb = Path(real_ui_mp4) if has_ui else None
+                if src_fb is not None:
+                    subprocess.run(
+                        [
+                            ffmpeg, "-nostdin", "-loglevel", "error", "-y", "-threads", "2",
+                            "-stream_loop", "-1", "-i", str(src_fb),
+                            "-t", f"{seg_d:.2f}",
+                            "-vf", "scale=1166:2074,crop=1080:1920,fps=30,format=yuv420p",
+                            "-an", "-c:v", "libx264", "-threads", "2", "-preset", "superfast", "-crf", "23",
+                            str(seg_out),
+                        ],
+                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, check=True, timeout=240, creationflags=cflags,
+                    )
+                else:
+                    subprocess.run(
+                        [
+                            ffmpeg, "-nostdin", "-loglevel", "error", "-y", "-threads", "2",
+                            "-f", "lavfi", "-i", f"color=c=#141A24:s=1080x1920:r=30:d={seg_d:.2f}",
+                            "-an", "-c:v", "libx264", "-threads", "2", "-preset", "superfast", "-crf", "24",
+                            str(seg_out),
+                        ],
+                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, check=True, timeout=180, creationflags=cflags,
+                    )
+            seg_paths.append(seg_out)
+            if idx < len(plan) - 1:
+                cut_times.append(float(seg["end_sec"]))
+
+        concat_txt = wdir / "d72_concat.txt"
+        concat_txt.write_text("\n".join(f"file '{p.as_posix()}'" for p in seg_paths) + "\n", encoding="utf-8")
+        base_mp4 = wdir / "d72_base.mp4"
+        subprocess.run(
+            [ffmpeg, "-nostdin", "-loglevel", "error", "-y", "-threads", "2", "-f", "concat", "-safe", "0", "-i", str(concat_txt), "-c", "copy", str(base_mp4)],
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, check=True, timeout=180, creationflags=cflags,
+        )
+
+        master_m4a = mix_voice_sfx_and_ducked_bgm(voice_wav, total_dur, cut_times, wdir / "master.m4a")
+        hook_end_t = float(plan[0]["end_sec"])
+        cta_start_t = float(plan[-1]["start_sec"])
+
+        def _render_platform_mp4(target_mp4: Path, plat_name: str, ov_dir: Path) -> List[Dict[str, Any]]:
+            ov_dir.mkdir(parents=True, exist_ok=True)
+            t_pngs: List[Tuple[float, float, Path]] = []
+            ov_metas: List[Dict[str, Any]] = []
+            for ci, (c0, c1, ltxt) in enumerate(timed_cues):
+                mid_t = 0.5 * (c0 + c1)
+                st_name = "hook" if mid_t < hook_end_t else ("cta" if mid_t >= cta_start_t else "body")
+                png_p = ov_dir / f"{plat_name}_ov_{ci:03d}.png"
+                om = render_d72_overlay_png(
+                    div_u, lang, ltxt, png_p,
+                    stage=st_name,
+                    hook_copy=(hook_clean if st_name == "hook" else ""),
+                    smh_fg_meta=smh_fg_meta,
+                    platform=plat_name,
+                )
+                t_pngs.append((c0, c1, png_p))
+                ov_metas.append(om)
+            subs_list = _build_concat_subtitle_list(t_pngs, total_dur, 1080, 1920, ov_dir)
+            target_mp4.parent.mkdir(parents=True, exist_ok=True)
+            subprocess.run(
+                [
+                    ffmpeg, "-nostdin", "-loglevel", "error", "-y", "-threads", "2",
+                    "-i", str(base_mp4),
+                    "-f", "concat", "-safe", "0", "-i", str(subs_list),
+                    "-i", str(master_m4a),
+                    "-filter_complex", "[1:v]fps=30,format=rgba[subv];[0:v][subv]overlay=0:0:shortest=1,format=yuv420p[vout]",
+                    "-map", "[vout]", "-map", "2:a",
+                    "-t", f"{total_dur:.2f}",
+                    "-c:v", "libx264", "-threads", "2", "-preset", "superfast", "-crf", "23", "-movflags", "+faststart",
+                    "-c:a", "copy", str(target_mp4),
+                ],
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, check=True, timeout=300, creationflags=cflags,
+            )
+            return ov_metas
+
+        yt_ov_metas = _render_platform_mp4(out_mp4, "youtube", wdir / "yt_ov")
+        if out_ig_mp4 is not None:
+            _render_platform_mp4(out_ig_mp4, "instagram", wdir / "ig_ov")
+
+    return {
+        "ok": True,
+        "division": div_u,
+        "out_mp4": str(out_mp4),
+        "duration_sec": round(total_dur, 2),
+        "size_bytes": out_mp4.stat().st_size if out_mp4.exists() else 0,
+        "auto_tempo": tempo_meta,
+        "lru_selection": {k: str(v) if isinstance(v, Path) else v for k, v in lru_meta.items()},
+        "timeline_plan": plan,
+        "all_overlays_safe": all(m.get("all_boxes_in_safe_zone") for m in yt_ov_metas),
+        "srt_text": srt_text,
+    }
+
+
 def compose_zero_ai_short(
     div: str,
     lang: str,
