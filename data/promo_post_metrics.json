@@ -5879,7 +5879,7 @@
     }
   ],
   "external_voc_alerts": {
-    "updated_at_kst": "2026-12-08 16:15:26 KST",
+    "updated_at_kst": "2026-12-09 15:04:07 KST",
     "offline_mode": false,
     "yt_quota_units_used": 20,
     "yt_quota_hard_cap": 25,
@@ -5887,7 +5887,7 @@
     "s_grade_count": 0,
     "a_grade_count": 0,
     "poll_votes_count": 0,
-    "filtered_out_count": 32,
+    "filtered_out_count": 33,
     "by_div": {
       "TOM": 0,
       "KFG": 0,
