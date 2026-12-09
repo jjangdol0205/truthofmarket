@@ -7693,7 +7693,12 @@ const PW_HTML_TEMPLATE = `    <main id="tom-retirement-architect" class="pw-shel
           <span class="pw-wordmark">TRUTH OF MARKET</span>
           <span class="pw-submark">Independent Market Data &amp; Educational Research</span>
         </button>
-        <div style="display:flex;gap:14px;align-items:center;"><a href="/archive.html" class="pw-signin-link" style="text-decoration:none;">Research Archive</a><button type="button" class="pw-signin-link" id="btnOpenPwRestoreModal">Member Sign-In / Restore</button></div>
+        <nav class="pw-masthead-nav" aria-label="Primary quick navigation">
+          <a href="/smh-fear-greed" id="tomHeaderFgLink" class="pw-nav-pill pw-nav-pill-fg" aria-label="Live SMH Fear and Greed Index">Live SMH <span class="pw-mob-hide">Fear &amp; Greed</span><span class="pw-desk-hide">F&amp;G</span></a>
+          <button type="button" id="tomHeaderStressTab" class="pw-nav-pill pw-nav-pill-stress" data-pw-start-stepup="1" aria-label="4-Step Crash Stress-Test">4-Step <span class="pw-mob-hide">Crash Stress-</span>Test</button>
+          <a href="/guides/" id="tomHeaderGuidesLink" class="pw-signin-link pw-mob-hide" style="text-decoration:none;color:#1E293B;font-weight:700;">Guides</a>
+          <button type="button" class="pw-signin-link pw-nav-signin" id="btnOpenPwRestoreModal"><span class="pw-mob-hide">Member </span>Sign In</button>
+        </nav>
       </header>
 
       <!-- Screen 0: Above-the-Fold Instant Start CTA + Live Market Temperature + Founding Note & 2000-2025 Simulation Table -->
@@ -7847,15 +7852,15 @@ const PW_HTML_TEMPLATE = `    <main id="tom-retirement-architect" class="pw-shel
             <p class="pw-q-sub">Compare how varying defensive cushions altered historical peak-to-trough declines between 2000 and 2025.</p>
             <div class="pw-option-list" role="radiogroup" aria-label="Historical Drawdown Benchmark">
               <button type="button" class="pw-opt-btn" data-pw-field="comfort" data-pw-val="dd10">
-                <div class="pw-opt-head"><span><span class="pw-opt-num">I</span><span class="pw-opt-title">-10% Low-Variance Study Band</span></span><span>&rarr;</span></div>
-                <span class="pw-opt-desc">Models a larger short-term US Treasury reserve (SGOV) alongside XLV to study muted historical volatility.</span>
+                <div class="pw-opt-head"><span><span class="pw-opt-num">I</span><span class="pw-opt-title">Low-Variance Band (Typical -10% Pullback &middot; <span id="pwBandDd10">25-Yr Hist. Max DD ~-19.4%</span>)</span></span><span>&rarr;</span></div>
+                <span class="pw-opt-desc">Models a larger short-term US Treasury reserve (SGOV) alongside XLV to cushion deep 25-year crisis drawdowns.</span>
               </button>
               <button type="button" class="pw-opt-btn is-selected" data-pw-field="comfort" data-pw-val="dd18">
-                <div class="pw-opt-head"><span><span class="pw-opt-num">II</span><span class="pw-opt-title">-18% Balanced Study Band</span></span><span>&rarr;</span></div>
+                <div class="pw-opt-head"><span><span class="pw-opt-num">II</span><span class="pw-opt-title">Balanced Band (Typical -18% Pullback &middot; <span id="pwBandDd18">25-Yr Hist. Max DD ~-27.8%</span>)</span></span><span>&rarr;</span></div>
                 <span class="pw-opt-desc">Models the balanced SMH &times; XLV + SGOV historical case study across 2000, 2008, and 2022.</span>
               </button>
               <button type="button" class="pw-opt-btn" data-pw-field="comfort" data-pw-val="dd25">
-                <div class="pw-opt-head"><span><span class="pw-opt-num">III</span><span class="pw-opt-title">-25% Long-Horizon Compounding Band</span></span><span>&rarr;</span></div>
+                <div class="pw-opt-head"><span><span class="pw-opt-num">III</span><span class="pw-opt-title">Long-Horizon Band (Typical -25% Pullback &middot; <span id="pwBandDd25">25-Yr Hist. Max DD ~-29.7%</span>)</span></span><span>&rarr;</span></div>
                 <span class="pw-opt-desc">Models higher semiconductor equity exposure over multi-decade compounding windows.</span>
               </button>
             </div>
@@ -7943,6 +7948,8 @@ const PW_HTML_TEMPLATE = `    <main id="tom-retirement-architect" class="pw-shel
                 </div>
               </div>
             </div>
+
+            <div id="tom-paid-bridge-card" class="pw-paid-bridge-card" role="region" aria-label="Full 14-Page Playbook and Editable Excel Unlock"></div>
           </div>
 
           <div id="tom-passwordless-club-signup" class="pw-save-summary-box">
@@ -8199,7 +8206,12 @@ function computePwBaseline(ans) {
       ? "Defensive Stability Study"
       : "Balanced Cash-Flow Study";
   const scaleLabel = scale >= 1000000 ? "$1,000,000+" : "$" + scale.toLocaleString();
-  const ddLabel = comfort === "dd10" ? "-10% Band" : comfort === "dd25" ? "-25% Band" : "-18% Band";
+  const ddLabel =
+    comfort === "dd10"
+      ? `Low-Variance Band (${estCrisisDd.toFixed(1)}% Hist. Max DD)`
+      : comfort === "dd25"
+      ? `Long-Horizon Band (${estCrisisDd.toFixed(1)}% Hist. Max DD)`
+      : `Balanced Band (${estCrisisDd.toFixed(1)}% Hist. Max DD)`;
 
   const smhUsd = Math.round(scale * (smh / 100));
   const xlvUsd = Math.round(scale * (xlv / 100));
@@ -8325,6 +8337,18 @@ function bindPrivateWealthSingleBreathEvents(state) {
       btn.classList.toggle("is-selected", active);
       btn.setAttribute("aria-checked", active ? "true" : "false");
     });
+    const bandPairs = [
+      ["dd10", "pwBandDd10"],
+      ["dd18", "pwBandDd18"],
+      ["dd25", "pwBandDd25"],
+    ];
+    bandPairs.forEach(([bandKey, elId]) => {
+      const el = document.getElementById(elId);
+      if (el) {
+        const preview = computePwBaseline(Object.assign({}, answers, { comfort: bandKey }));
+        el.textContent = `25-Yr Hist. Max DD ${preview.estCrisisDd.toFixed(1)}%`;
+      }
+    });
   };
 
   const syncStage2And3Data = () => {
@@ -8354,16 +8378,48 @@ function bindPrivateWealthSingleBreathEvents(state) {
     }
 
     const fmtD = (n) => "$" + Math.round(Number(n) || 0).toLocaleString("en-US");
+    let bridgeEl = document.getElementById("tom-paid-bridge-card");
+    const ddBoxRef = document.querySelector("#pwFreeBaselineSummaryView .pw-drawdown-compare-box");
+    if (!bridgeEl && ddBoxRef && ddBoxRef.parentNode) {
+      bridgeEl = document.createElement("div");
+      bridgeEl.id = "tom-paid-bridge-card";
+      bridgeEl.className = "pw-paid-bridge-card";
+      bridgeEl.setAttribute("role", "region");
+      bridgeEl.setAttribute("aria-label", "Full 14-Page Playbook and Editable Excel Unlock");
+      ddBoxRef.parentNode.insertBefore(bridgeEl, ddBoxRef.nextSibling);
+    }
+    if (bridgeEl) {
+      bridgeEl.innerHTML =
+        `<p style="margin:0 0 10px;font-size:0.96rem;line-height:1.58;color:#0F172A;font-weight:600;">` +
+          `Your custom mix (<strong>${b.smh}% SMH &middot; ${b.xlv}% XLV &middot; ${b.sgov}% SGOV</strong>) showed a <strong style="color:#065F46;">+${fmtD(b.defendedVsSp500Usd)}</strong> historical cushion vs. the S&amp;P 500 on a <strong>${fmtD(b.scale)}</strong> portfolio.` +
+        `</p>` +
+        `<div style="font-size:0.88rem;font-weight:800;color:#0F2C22;margin-bottom:8px;">What&rsquo;s inside the Full 14-Page Playbook + Editable Excel ($9 One-Time):</div>` +
+        `<ul style="list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:7px;font-size:0.88rem;line-height:1.52;color:#1E293B;">` +
+          `<li>&bull; <strong>Part 1 (Unlocked Free):</strong> Your ${b.smh}/${b.xlv}/${b.sgov} target mix &amp; 2000&ndash;2025 stress-test summary</li>` +
+          `<li>&bull; <strong>Part 2 (&#128274; Locked):</strong> Step-by-step Fidelity, Charles Schwab &amp; Vanguard limit-order execution guide</li>` +
+          `<li>&bull; <strong>Part 3 (&#128274; Locked):</strong> Editable .xlsx Rebalancing Sheet (auto-calculates &plusmn;5% band orders)</li>` +
+          `<li>&bull; <strong>Part 4 (&#128274; Locked):</strong> 24-Month SGOV Treasury cash-bucket withdrawal &amp; refill schedule + 401(k)/IRA/Roth tax-location matrix</li>` +
+        `</ul>` +
+        `<a href="https://whop.com/checkout/plan_xIpLzFNR8SlMz" id="btnTomBridgeUnlock9" class="pw-btn-primary pw-btn-emerald whop-checkout-button" data-whop-checkout data-whop-plan="starter" data-tom-paid-plan="starter" style="width:100%;font-size:0.98rem;">` +
+          `&#9654; Unlock 14-Page Playbook + Excel &mdash; $9 One-Time` +
+        `</a>` +
+        `<div style="margin-top:8px;font-size:0.78rem;color:#475569;text-align:center;">` +
+          `One-time payment (zero subscription) &middot; Instant PDF + .xlsx download via email &amp; receipt page` +
+        `</div>`;
+    }
+
     let ahaEl = document.getElementById("pwScreen2DollarAhaBox");
     if (!ahaEl) {
-      const ddBox = document.querySelector("#pwFreeBaselineSummaryView .pw-drawdown-compare-box");
-      if (ddBox && ddBox.parentNode) {
+      const anchor = bridgeEl || ddBoxRef;
+      if (anchor && anchor.parentNode) {
         ahaEl = document.createElement("div");
         ahaEl.id = "pwScreen2DollarAhaBox";
         ahaEl.setAttribute("role", "region");
         ahaEl.setAttribute("aria-label", "Personalized Dollar Cushion and Crisis Protection Summary");
-        ddBox.parentNode.insertBefore(ahaEl, ddBox.nextSibling);
+        anchor.parentNode.insertBefore(ahaEl, anchor.nextSibling);
       }
+    } else if (bridgeEl && bridgeEl.parentNode && ahaEl.parentNode === bridgeEl.parentNode) {
+      bridgeEl.parentNode.insertBefore(ahaEl, bridgeEl.nextSibling);
     }
     if (ahaEl) {
       ahaEl.style.cssText =
@@ -9042,6 +9098,7 @@ function bindPrivateWealthSingleBreathEvents(state) {
   }
 }
 
+
 // --- src/main.js ---
 
 
@@ -9361,6 +9418,7 @@ function renderApp() {
     return;
   }
 
+  // Strip retired V1 SPA query/hash triggers while preserving tracking, payment, and referral params
   try {
     const cleanUrl = new URL(window.location.href);
     let urlChanged = false;
@@ -9379,6 +9437,7 @@ function renderApp() {
     }
   } catch (_) {}
 
+  // Hard lock: never render retired V1 Stock Screener / AI Hero SPA over the modern homepage
   if (!document.getElementById("tomMiniFgGaugeCard")) {
     appEl.innerHTML = renderPrivateWealthSingleBreathHome(state);
   }
@@ -9388,71 +9447,6 @@ function renderApp() {
     bindRsaPolarCheckoutEvents();
   }
   return;
-}
-
-function __retiredLegacyRenderAppUnused() {
-
-  const t = state.t;
-  const mainBodyHtml =
-    state.activeView === "semi"
-      ? renderSemiFearGreedView(state)
-      : isProSwingOrEquitySubpage()
-      ? renderProSwingArchiveView()
-      : renderHomeRetirementView();
-
-  appEl.innerHTML = `
-    ${renderHeader(state)}
-    <main class="container">
-      ${mainBodyHtml}
-
-      <footer class="tom-fixed-legal-footer">
-        <div class="tom-footer-top-row">
-          <span class="mono tom-footer-desk-label">EDUCATIONAL MARKET DATA &amp; QUANTITATIVE RESEARCH DESK:</span>
-          <a href="mailto:hello@truthofmarket.com" class="tom-footer-email-link">
-            ✉️ hello@truthofmarket.com
-          </a>
-          <span style="color:var(--border);">|</span>
-          <a href="${state.config.youtube_url || DEFAULT_YOUTUBE_URL}" target="_blank" rel="noopener" class="tom-footer-social">
-            YouTube @TruthOfMarketUS
-          </a>
-          <span style="color:var(--border);">|</span>
-          <a href="${state.config.instagram_url || DEFAULT_INSTAGRAM_URL}" target="_blank" rel="noopener" class="tom-footer-social">
-            Instagram @truthofmarket
-          </a>
-          <span style="color:var(--border);">|</span>
-          <button type="button" class="btn btn-sm" id="btnToggleTomTheme" title="Switch between Daylight Mode and Optional Dark Mode">
-            ${state.uiTheme === "dark" ? "☀️ Daylight Mode" : "🌙 Dark Mode"}
-          </button>
-          <button type="button" class="btn btn-sm" id="btnOpenLicense" title="Restore VIP License Key">
-            🔑 Restore License Key
-          </button>
-        </div>
-        <div class="tom-footer-legal-bar">
-          <a href="/terms.html">Terms of Service</a>
-          <span style="color:var(--border);">&middot;</span>
-          <a href="/privacy.html">Privacy Policy</a>
-          <span style="color:var(--border);">&middot;</span>
-          <a href="/refund.html" class="is-refund">Standard Digital Refund Policy</a>
-          <span style="color:var(--border);">&middot;</span>
-          <a href="/contact.html">Contact Desk</a>
-          <span style="color:var(--border);">&middot;</span>
-          <a href="/insights/">Educational Insights</a>
-          <span style="color:var(--border);">&middot;</span>
-          <a href="/semi-fear-greed.html">Sector Barbell Calculator</a>
-          <span style="color:var(--border);">&middot;</span>
-          <a href="/pro-swing.html">Equity Factor Archive</a>
-          <span style="color:var(--border);">&middot;</span>
-          <a href="mailto:hello@truthofmarket.com" class="is-support">Support: hello@truthofmarket.com</a>
-        </div>
-        <p id="disclaimerText" class="tom-footer-disclaimer">${t.disclaimer}</p>
-        <p class="tom-footer-copyright" id="copyrightText">${t.copyright}</p>
-      </footer>
-    </main>
-    <canvas id="scoreCanvas" width="900" height="500" style="display:none;"></canvas>
-    ${renderModals(state)}
-  `;
-
-  bindEvents();
 }
 
 function switchView(targetView) {

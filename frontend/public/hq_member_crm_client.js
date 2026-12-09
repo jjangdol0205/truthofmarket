@@ -543,6 +543,7 @@
     var d = String(div || 'TOM').trim().toUpperCase();
     var s = String(rawSeg || '').trim().toLowerCase();
     if (d === 'TOM') {
+      if (s.indexOf('fg_alert') >= 0 || s.indexOf('fg10') >= 0) return 'TOM_fg_alert_10';
       if (s.indexOf('defen') >= 0 || s.indexOf('income') >= 0 || s.indexOf('retire') >= 0) return 'TOM_defensive';
       if (s.indexOf('growth') >= 0 || s.indexOf('aggr') >= 0) return 'TOM_growth';
       return 'TOM_balanced';
@@ -558,6 +559,7 @@
       return 'KFK_elementary';
     }
     if (d === 'GBA') {
+      if (s.indexOf('fg_alert') >= 0 || s.indexOf('fg10') >= 0) return 'GBA_fg_alert_10';
       if (s.indexOf('60') >= 0 || s.indexOf('70') >= 0 || s.indexOf('retire') >= 0) return 'GBA_nisa_60s';
       return 'GBA_nisa_50s';
     }

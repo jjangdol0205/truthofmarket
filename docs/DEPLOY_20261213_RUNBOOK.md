@@ -15,8 +15,9 @@
 1. 각 본 저장소(`1사업부`, `2사업부/.gh-pages-kisfitglobal`, `3사업부`, `4사업부`, `5사업부`)에서 `git fetch origin main` 후 `origin/main` 최신 커밋으로 checkout/pull.
 2. 각 저장소에서 `staging-20261213`을 병합(`git merge --no-ff staging-20261213`).
    - **시세 JSON 충돌 시 절대 규칙**: `data/smh_fg_latest.json`, `dist/data/smh_fg_latest.json`, `cf_dist/data/smh_fg_latest.json`, `frontend/dist/data/smh_fg_latest.json`, `data/live_market_snapshot.json`은 **무조건 `origin/main` (`--ours`) 최신 시세본을 유지**!
-3. **KFG Pages Function 반영**:
+3. **KFG Pages Function 반영 & GBA `cf_dist` 완전 동기화**:
    - `_staging_20261213/KFG_GH/_staged_kfg_functions/go/[slug].js` → `D:\드림컴퍼니\2사업부\functions\go\[slug].js` 복사.
+   - `3사업부`에서 `node scripts/build_dist.js` 실행 후 `dist/` → `cf_dist/` 완전 동기화(`hq_member_crm_client.js`, `jp/confirmation.html`, `jp/success.html`, `assets/dc-gba-prescription-funnel.js`, `assets/gba-success-report.js` 포함 확인).
 
 ---
 
@@ -45,3 +46,13 @@ python -X utf8 "D:\드림컴퍼니\_staging_20261213\run_20261213_post_merge_syn
    python "C:\Users\jjang\.gemini\config\skills\live-audit\run_live_audit.py"
    ```
    - `FINAL_VERDICT: ALL PASS (10/10)` 확인 + 신규 13종 `/tools/*` `HTTP 200` + `robots.txt` `ClaudeBot`/`ChatGPT-User` + `HERO` 네이버 1순위 버튼 + `TOM/GBA` 최신 시세(`>= 2026-12-11`) 일치 최종 검증 후 완료 보고.
+
+---
+
+## 4. 지시서 B (`success_url` 복귀 리포트 · 무료/유료 경계) 실서버 검증 & PG 대시보드 체크리스트
+- 배포 직후 4개 결제 복귀 페이지 `HTTP 200` 및 `noindex, nofollow` 확인:
+  - **1사업부 TOM (Whop `success_url`)**: `https://truthofmarket.com/success`
+  - **2사업부 KFG (Polar.sh `success_url`)**: `https://kisfitglobal.com/success`
+  - **3사업부 GBA JP (Whop JP `success_url`)**: `https://getbreakai.com/jp/success` (및 기존 `/jp/confirmation` 상단 배너 연동)
+  - **5사업부 KFK (Latpeed 결제 완료 / 알림톡 열람 링크)**: `https://kidsfit.co.kr/success`
+- 확인 항목: 1번 실수치 선공개 + 2~5번 `🔒` 프로스트 잠금 · 타 기기 3초 폴백 폼 · KFK/KFG 상/하단 `spouse_share` · TOM/GBA `FG<10` 무료 경보(`TOM_fg_alert_10`/`GBA_fg_alert_10`) · 아동 생체정보 서버 전송 `0바이트`.
