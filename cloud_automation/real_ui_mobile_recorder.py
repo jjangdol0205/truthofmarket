@@ -329,17 +329,18 @@ def _get_ffmpeg() -> str:
 def _transcode_webm_to_mp4(webm_path: Path, out_mp4: Path, width: int, height: int, fps: int = 30, max_sec: float = 16.0, trim_start_sec: float = 0.0) -> Path:
     ffmpeg = _get_ffmpeg()
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
+    cflags = 0x00004000 if sys.platform == "win32" else 0
     cmd = [
-        ffmpeg, "-y", "-threads", "2",
+        ffmpeg, "-nostdin", "-loglevel", "error", "-nostats", "-y", "-threads", "2",
         *(["-ss", f"{trim_start_sec:.2f}"] if trim_start_sec > 0.1 else []),
         "-i", str(webm_path),
         "-t", f"{max_sec:.2f}",
         "-vf", f"scale={width}:{height}:flags=lanczos:force_original_aspect_ratio=increase,crop={width}:{height},fps={fps},format=yuv420p",
         "-an",
-        "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-movflags", "+faststart",
+        "-c:v", "libx264", "-threads", "2", "-preset", "superfast", "-crf", "21", "-movflags", "+faststart",
         str(out_mp4),
     ]
-    r = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, timeout=180)
+    r = subprocess.run(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, timeout=180, creationflags=cflags)
     if r.returncode != 0 or not out_mp4.exists() or out_mp4.stat().st_size < 15_000:
         raise RuntimeError(f"FFmpeg transcode failed: {r.stderr[-240:]}")
     return out_mp4
@@ -991,6 +992,110 @@ def _record_sample_pdf_mobile_clip(
     return out_mp4, gate_info
 
 
+D72_HIDE_STICKY_HEADER_CSS = (
+    'header, nav, .sticky-header, .site-header, .floating-cta, [style*="sticky"], [style*="fixed"] '
+    '{ display: none !important; visibility: hidden !important; height: 0 !important; pointer-events: none !important; }\n'
+    'main, main section, #kfk-free-summary-card, #kfk-results-atelier-screen, .card, .hero-card '
+    '{ scroll-margin-top: 16px !important; }\n'
+    'body { padding-top: 16px !important; }\n'
+)
+
+D72_HIDE_STICKY_EVAL_JS = """() => {
+  let hiddenCount = 0;
+  const all = document.querySelectorAll('*');
+  for (const el of all) {
+    if (!el || el === document.documentElement || el === document.body) continue;
+    const cs = window.getComputedStyle(el);
+    if (!cs) continue;
+    if (cs.position === 'sticky' || cs.position === 'fixed') {
+      el.style.setProperty('display', 'none', 'important');
+      el.style.setProperty('visibility', 'hidden', 'important');
+      hiddenCount += 1;
+    }
+  }
+  const targets = document.querySelectorAll('main, main section, #kfk-free-summary-card, #kfk-results-atelier-screen, .card, .hero-card');
+  for (const t of targets) {
+    t.style.setProperty('scroll-margin-top', '16px', 'important');
+  }
+  const mainEl = document.querySelector('main');
+  if (mainEl) {
+    const curPad = parseFloat(window.getComputedStyle(mainEl).paddingTop || '0') || 0;
+    if (curPad < 16) {
+      mainEl.style.setProperty('padding-top', '16px', 'important');
+    }
+  }
+  return hiddenCount;
+}"""
+
+
+def inject_d72_hide_sticky_chrome(page: Any) -> Dict[str, Any]:
+    """
+    Standing Directive #72 Polish #1 (ZERO live HTML modification):
+    Hides sticky/fixed top headers, nav bars, and floating CTAs strictly at
+    Playwright capture runtime via `page.add_style_tag` + computed-position `page.evaluate`,
+    and secures >= 16px top margin on target cards (`0px` overlap).
+    """
+    css_ok = False
+    hidden_count = 0
+    try:
+        page.add_style_tag(content=D72_HIDE_STICKY_HEADER_CSS)
+        css_ok = True
+    except Exception:
+        css_ok = False
+    try:
+        hidden_count = int(page.evaluate(D72_HIDE_STICKY_EVAL_JS) or 0)
+    except Exception:
+        hidden_count = 0
+    return {"css_injected": css_ok, "hidden_sticky_fixed_count": hidden_count}
+
+
+D73_CONTINUOUS_SCROLL_DURATION_MS = 2200  # Strictly inside 2.0~2.5s continuous scroll from free result -> paid preview!
+
+D73_CONTINUOUS_SCROLL_JS = """({ startY, deltaY, durationMs }) => new Promise((resolve) => {
+  const docMax = Math.max(0, (document.documentElement.scrollHeight || document.body.scrollHeight || 0) - window.innerHeight);
+  const y0 = Math.max(0, Math.min(docMax, Number(startY || 0)));
+  const y1 = Math.max(y0, Math.min(docMax, y0 + Number(deltaY || 520)));
+  const dur = Math.max(2000, Math.min(2500, Number(durationMs || 2200)));
+  window.scrollTo({ top: y0, behavior: 'instant' });
+  const t0 = performance.now();
+  function step(now) {
+    const p = Math.min(1, (now - t0) / dur);
+    const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+    window.scrollTo({ top: Math.round(y0 + (y1 - y0) * eased), behavior: 'instant' });
+    if (p < 1) {
+      requestAnimationFrame(step);
+    } else {
+      resolve({ startY: y0, endY: y1, durationMs: dur, scrolledPx: Math.round(y1 - y0) });
+    }
+  }
+  requestAnimationFrame(step);
+})"""
+
+
+def scroll_d73_free_to_paid_preview(
+    page: Any,
+    start_y: int = 0,
+    delta_y: int = 560,
+    duration_ms: int = D73_CONTINUOUS_SCROLL_DURATION_MS,
+) -> Dict[str, Any]:
+    """
+    Standing Directive #73 — Smooth 2.0~2.5s Continuous Scroll from Free Diagnostic Result
+    straight down into the Paid Prescription TOC / Sample Preview card below it.
+    """
+    dur_clamped = max(2000, min(2500, int(duration_ms)))
+    try:
+        res = page.evaluate(
+            D73_CONTINUOUS_SCROLL_JS,
+            {"startY": int(start_y), "deltaY": int(delta_y), "durationMs": dur_clamped},
+        )
+        if isinstance(res, dict):
+            res["ok"] = True
+            return res
+    except Exception as exc:
+        return {"ok": False, "durationMs": dur_clamped, "error": str(exc)[:120]}
+    return {"ok": True, "startY": int(start_y), "endY": int(start_y + delta_y), "durationMs": dur_clamped}
+
+
 def _record_web_target_mobile_clip(
     div_u: str,
     target: Dict[str, Any],
@@ -1011,102 +1116,125 @@ def _record_web_target_mobile_clip(
         tmp_dir = Path(tmp)
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
-            t_ctx0 = time.monotonic()
-            ctx = browser.new_context(
-                viewport={"width": 390, "height": 844},
-                device_scale_factor=2,
-                record_video_dir=str(tmp_dir),
-                record_video_size={"width": 390, "height": 844},
-                locale="ja-JP" if div_u == "GBA" else ("ko-KR" if div_u == "KFK" else "en-US"),
-                extra_http_headers={"X-Internal-Test": "1", "Cache-Control": "no-cache", "Pragma": "no-cache"},
-            )
-            _attach_zero_pollution_guards(ctx)
-            page = ctx.new_page()
-            page.goto(url, wait_until="networkidle", timeout=30000)
-            page.wait_for_timeout(1200)
-            gate_info = _assert_real_ui_auto_gate(page, div_u, url)
-
-            # Standing Directive #65 (P0-3) + #68 + 2026-12-07 TOM 19:23 Gauge-Text Parity Gate:
-            # Wait for SVG gauge score & body text to finish hydrating, then verify BOTH SVG graphic
-            # numeric readout AND DOM text match canonical `smh_fg_meta` (zero 6.7-vs-18.5 split!).
-            if div_u in ("TOM", "GBA") and isinstance(smh_fg_meta, dict) and smh_fg_meta:
-                is_smh_target = str(target.get("target_id") or "").lower() in ("tom_smh_fg_gauge", "gba_smh_fg_gauge_jp") or ("smh-fear-greed" in url.lower())
-                if is_smh_target:
-                    page.wait_for_timeout(1800)
-                dom_text_live = str(page.evaluate("() => (document.body && document.body.innerText) || ''") or "")
-                svg_nums = page.evaluate(
-                    "() => Array.from(document.querySelectorAll('svg text')).map(n => (n.textContent || '').trim()).filter(Boolean)"
-                ) or []
-                ok_sync, sync_errs = verify_live_ui_matches_smh_fg_meta(
-                    dom_text_live, smh_fg_meta, require_score=is_smh_target
+            ctx = None
+            video = None
+            t_ready = 0.0
+            try:
+                t_ctx0 = time.monotonic()
+                ctx = browser.new_context(
+                    viewport={"width": 390, "height": 844},
+                    device_scale_factor=2,
+                    record_video_dir=str(tmp_dir),
+                    record_video_size={"width": 390, "height": 844},
+                    locale="ja-JP" if div_u == "GBA" else ("ko-KR" if div_u == "KFK" else "en-US"),
+                    extra_http_headers={"X-Internal-Test": "1", "Cache-Control": "no-cache", "Pragma": "no-cache"},
                 )
-                # Explicit Gauge-vs-Text Split Detection: reject if SVG gauge displays a different score than smh_fg_meta!
-                if is_smh_target and smh_fg_meta.get("score") is not None and svg_nums:
-                    exp_sc = float(smh_fg_meta["score"])
-                    svg_scores = []
-                    for stxt in svg_nums:
-                        m_s = re.match(r"^(\d{1,2}(?:\.\d)?)$", str(stxt).strip())
-                        if m_s:
-                            val = float(m_s.group(1))
-                            if 0.0 <= val <= 100.0:
-                                svg_scores.append(val)
-                    if svg_scores and not any(abs(v - exp_sc) <= 0.15 for v in svg_scores):
-                        ok_sync = False
-                        sync_errs.append(f"svg_gauge_vs_meta_split(svg={svg_scores},expected={exp_sc:.1f})")
-                if not ok_sync:
-                    ctx.close()
-                    browser.close()
-                    mf_path, mf_meta = render_minimal_single_metric_focus_mp4(
-                        div_u,
-                        out_mp4,
-                        episode_title=episode_title,
-                        episode_body=episode_body,
-                        smh_fg_meta=smh_fg_meta,
-                        duration_sec=duration_sec,
-                        prefer_smh_metric=is_smh_target,
+                _attach_zero_pollution_guards(ctx)
+                page = ctx.new_page()
+                page.goto(url, wait_until="networkidle", timeout=30000)
+                page.wait_for_timeout(1200)
+                gate_info = _assert_real_ui_auto_gate(page, div_u, url)
+
+                # Standing Directive #65 (P0-3) + #68 + 2026-12-07 TOM 19:23 Gauge-Text Parity Gate:
+                # Wait for SVG gauge score & body text to finish hydrating, then verify BOTH SVG graphic
+                # numeric readout AND DOM text match canonical `smh_fg_meta` (zero 6.7-vs-18.5 split!).
+                if div_u in ("TOM", "GBA") and isinstance(smh_fg_meta, dict) and smh_fg_meta:
+                    is_smh_target = str(target.get("target_id") or "").lower() in ("tom_smh_fg_gauge", "gba_smh_fg_gauge_jp") or ("smh-fear-greed" in url.lower())
+                    if is_smh_target:
+                        page.wait_for_timeout(1800)
+                    dom_text_live = str(page.evaluate("() => (document.body && document.body.innerText) || ''") or "")
+                    svg_nums = page.evaluate(
+                        "() => Array.from(document.querySelectorAll('svg text')).map(n => (n.textContent || '').trim()).filter(Boolean)"
+                    ) or []
+                    ok_sync, sync_errs = verify_live_ui_matches_smh_fg_meta(
+                        dom_text_live, smh_fg_meta, require_score=is_smh_target
                     )
-                    mf_meta["stale_web_capture_rejected"] = True
-                    mf_meta["stale_mismatch_reasons"] = sync_errs
-                    mf_meta["rejected_web_url"] = url
-                    return mf_path, mf_meta
+                    if is_smh_target and smh_fg_meta.get("score") is not None and svg_nums:
+                        exp_sc = float(smh_fg_meta["score"])
+                        svg_scores = []
+                        for stxt in svg_nums:
+                            m_s = re.match(r"^(\d{1,2}(?:\.\d)?)$", str(stxt).strip())
+                            if m_s:
+                                val = float(m_s.group(1))
+                                if 0.0 <= val <= 100.0:
+                                    svg_scores.append(val)
+                        if svg_scores and not any(abs(v - exp_sc) <= 0.15 for v in svg_scores):
+                            ok_sync = False
+                            sync_errs.append(f"svg_gauge_vs_meta_split(svg={svg_scores},expected={exp_sc:.1f})")
+                    if not ok_sync:
+                        ctx.close()
+                        ctx = None
+                        browser.close()
+                        browser = None
+                        mf_path, mf_meta = render_minimal_single_metric_focus_mp4(
+                            div_u,
+                            out_mp4,
+                            episode_title=episode_title,
+                            episode_body=episode_body,
+                            smh_fg_meta=smh_fg_meta,
+                            duration_sec=duration_sec,
+                            prefer_smh_metric=is_smh_target,
+                        )
+                        mf_meta["stale_web_capture_rejected"] = True
+                        mf_meta["stale_mismatch_reasons"] = sync_errs
+                        mf_meta["rejected_web_url"] = url
+                        return mf_path, mf_meta
 
-            # Optional focus scroll (e.g. backtest table target starts directly at the comparison table!)
-            if focus_sel:
+                # Standing Directive #72/#73: Hide sticky/fixed headers & floating bars strictly at capture runtime
+                # (ZERO live web HTML modification!) and ensure 16px top padding so buttons/headings have 0px occlusion.
+                sticky_hide_meta = inject_d72_hide_sticky_chrome(page)
+                page.wait_for_timeout(240)
+                gate_info["d72_sticky_chrome_hidden"] = sticky_hide_meta
+
+                if focus_sel:
+                    try:
+                        floc = page.locator(focus_sel).first
+                        if floc.count() > 0:
+                            floc.scroll_into_view_if_needed(timeout=2000)
+                            page.wait_for_timeout(400)
+                    except Exception:
+                        pass
+
+                # Mark exact post-load timestamp so initial blank loading frames are cleanly trimmed!
+                page.evaluate("window.scrollTo({top: 0, behavior: 'instant'});")
+                page.wait_for_timeout(150)
+                t_ready = max(0.0, time.monotonic() - t_ctx0 - 0.06)
+
+                # Standing Directive #73: Hold clean top diagnostic/gauge (0.9s) -> smooth 2.2s continuous scroll
+                # directly down into the paid prescription TOC / sample preview area -> settle & secondary glance!
+                page.wait_for_timeout(900)
+                scroll_res = scroll_d73_free_to_paid_preview(page, start_y=0, delta_y=620, duration_ms=D73_CONTINUOUS_SCROLL_DURATION_MS)
+                gate_info["d73_continuous_scroll"] = scroll_res
+                page.wait_for_timeout(950)
+                for y_target in scroll_ys[1:3]:
+                    page.evaluate(f"window.scrollTo({{top: {int(y_target)}, behavior: 'smooth'}});")
+                    page.wait_for_timeout(1200)
+
+                if click_sel:
+                    try:
+                        btn = page.locator(click_sel).first
+                        if btn.count() > 0 and btn.is_visible(timeout=1200):
+                            btn.scroll_into_view_if_needed()
+                            page.wait_for_timeout(350)
+                            btn.click(timeout=1800)
+                            page.wait_for_timeout(1200)
+                    except Exception:
+                        pass
+                video = page.video
+            finally:
+                # Strict OOM prevention: ALWAYS close context & browser immediately after capture!
                 try:
-                    floc = page.locator(focus_sel).first
-                    if floc.count() > 0:
-                        floc.scroll_into_view_if_needed(timeout=2000)
-                        page.wait_for_timeout(500)
+                    if ctx is not None:
+                        ctx.close()
                 except Exception:
                     pass
-
-            # Mark exact post-load timestamp so initial blank loading frames are cleanly trimmed!
-            t_ready = max(0.0, time.monotonic() - t_ctx0 - 0.1)
-
-            # Perform realistic mobile walkthrough: gentle scroll -> inspect gauge/table/guide
-            page.wait_for_timeout(1500)
-            for y_target in scroll_ys:
-                page.evaluate(f"window.scrollTo({{top: {int(y_target)}, behavior: 'smooth'}});")
-                page.wait_for_timeout(1850)
-
-            # Try clicking primary non-destructive start/step button if configured
-            if click_sel:
                 try:
-                    btn = page.locator(click_sel).first
-                    if btn.count() > 0 and btn.is_visible(timeout=1500):
-                        btn.scroll_into_view_if_needed()
-                        page.wait_for_timeout(550)
-                        btn.click(timeout=2000)
-                        page.wait_for_timeout(2000)
+                    if browser is not None:
+                        browser.close()
                 except Exception:
                     pass
-            else:
-                page.evaluate("window.scrollTo({top: 180, behavior: 'smooth'});")
-                page.wait_for_timeout(1600)
-
-            video = page.video
-            ctx.close()
-            browser.close()
+            if video is None:
+                raise RealUIAutoGateError(f"Playwright video capture failed for {div_u}")
             webm_path = Path(video.path())
             _transcode_webm_to_mp4(webm_path, out_mp4, width=1080, height=1920, fps=30, max_sec=duration_sec, trim_start_sec=t_ready)
 
@@ -1219,6 +1347,7 @@ def record_kfk_expected_height_result_ui_clip(
                 pass
             page.wait_for_timeout(1100)
             gate_info = _assert_real_ui_auto_gate(page, "KFK", url)
+            sticky_hide_pre = inject_d72_hide_sticky_chrome(page)
 
             # Drive the 1-minute free KDCA 5-step expected-height calculator cleanly to the live result card
             try:
@@ -1243,26 +1372,44 @@ def record_kfk_expected_height_result_ui_clip(
                         loc.click(timeout=2500)
                         page.wait_for_timeout(200)
 
+                sticky_hide_post = inject_d72_hide_sticky_chrome(page)
+                gate_info["d72_sticky_chrome_hidden"] = {
+                    "css_injected": bool(sticky_hide_pre.get("css_injected") or sticky_hide_post.get("css_injected")),
+                    "hidden_sticky_fixed_count": int(sticky_hide_pre.get("hidden_sticky_fixed_count", 0))
+                    + int(sticky_hide_post.get("hidden_sticky_fixed_count", 0)),
+                }
+
                 res_card = page.locator("#kfk-free-summary-card, #kfk-results-atelier-screen").first
                 if res_card.count() > 0 and res_card.is_visible(timeout=3500):
                     res_card.scroll_into_view_if_needed(timeout=1500)
+                    page.evaluate(
+                        """() => {
+                          const el = document.querySelector('#kfk-free-summary-card, #kfk-results-atelier-screen');
+                          if (el) {
+                            el.style.setProperty('padding-top', '16px', 'important');
+                            const topY = el.getBoundingClientRect().top + window.scrollY;
+                            window.scrollTo({ top: Math.max(0, Math.floor(topY - 16)), behavior: 'instant' });
+                          }
+                        }"""
+                    )
                     page.wait_for_timeout(350)
                     reached_result = True
             except Exception:
                 reached_result = False
 
-            # Trim away initial loading + form-entry clicks so the 3.5s tail opens directly on the live result screen!
+            # Trim away initial loading + form-entry clicks so capture opens on live free result -> smooth 2.2s scroll into paid prescription preview!
             t_ready = max(0.0, time.monotonic() - t_ctx0 - 0.08)
             base_y = int(page.evaluate("window.scrollY || 0") or 0)
-            page.wait_for_timeout(1200)
-            page.evaluate(f"window.scrollTo({{top: {base_y + 160}, behavior: 'smooth'}});")
-            page.wait_for_timeout(1500)
-            page.evaluate(f"window.scrollTo({{top: {base_y + 300}, behavior: 'smooth'}});")
-            page.wait_for_timeout(1700)
+            page.wait_for_timeout(750)
+            scroll_res = scroll_d73_free_to_paid_preview(page, start_y=base_y, delta_y=520, duration_ms=D73_CONTINUOUS_SCROLL_DURATION_MS)
+            gate_info["d73_continuous_scroll"] = scroll_res
+            page.wait_for_timeout(1100)
 
             video = page.video
-            ctx.close()
-            browser.close()
+            try:
+                ctx.close()
+            finally:
+                browser.close()
             webm_path = Path(video.path())
             _transcode_webm_to_mp4(
                 webm_path,

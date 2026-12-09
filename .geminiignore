@@ -1,0 +1,7 @@
+﻿
+# OOM Crash Prevention (Standing Directive #73)
+*.mp4
+*.wav
+deliverables/
+_staging_20261213/
+

@@ -67,3 +67,9 @@ dist/assets/downloads/*master*.pdf
 !cloud_automation/assets/flow_clips/*/
 !cloud_automation/assets/flow_clips/**/*.mp4
 !cloud_automation/assets/flow_clips/manifest.json
+
+# Standing Directive #73: allow CC0 BGM/SFX under cloud_automation/assets/{bgm,sfx}/ ONLY
+!cloud_automation/assets/bgm/
+!cloud_automation/assets/bgm/*
+!cloud_automation/assets/sfx/
+!cloud_automation/assets/sfx/**/*.wav

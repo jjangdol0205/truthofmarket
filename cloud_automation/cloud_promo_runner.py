@@ -141,6 +141,7 @@ from real_ui_mobile_recorder import (  # noqa: E402
 from zero_ai_video_composer import (  # noqa: E402
     _pick_font as _pick_lang_font,
     compose_directive72_hybrid_short,
+    compose_directive73_notts_short,
     compose_zero_ai_short,
     draw_safezone_ending_cta_box,
     get_cached_faceless_stock_clip,
@@ -755,6 +756,124 @@ def build_utm_url(base_url: str, source: str, medium: str, campaign: str, conten
     if content:
         qs["utm_content"] = [content]
     return urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, parsed.path, urllib.parse.urlencode(qs, doseq=True), parsed.fragment))
+
+
+def _extract_last_tom_upload_kst(hist: Dict[str, Any]) -> Optional[dt.datetime]:
+    """Finds the most recent successful TOM YouTube upload timestamp in KST for #73 48h catch-up."""
+    latest_dt: Optional[dt.datetime] = None
+    for u in (hist.get("uploads") or []):
+        if str(u.get("div") or "").upper() != "TOM":
+            continue
+        yt_block = u.get("yt") if isinstance(u.get("yt"), dict) else {}
+        if not (yt_block.get("ok") or yt_block.get("video_id") or u.get("video_id")):
+            continue
+        ts_raw = str(u.get("ts_kst") or u.get("timestamp_kst") or u.get("date") or "").strip()
+        parsed: Optional[dt.datetime] = None
+        for fmt in ("%Y-%m-%d %H:%M:%S KST", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d"):
+            try:
+                parsed = dt.datetime.strptime(ts_raw[:19], fmt).replace(tzinfo=KST)
+                break
+            except Exception:
+                continue
+        if parsed is None and ts_raw:
+            try:
+                parsed = dt.datetime.fromisoformat(ts_raw.replace("Z", "+00:00")).astimezone(KST)
+            except Exception:
+                parsed = None
+        if parsed is not None and (latest_dt is None or parsed > latest_dt):
+            latest_dt = parsed
+    return latest_dt
+
+
+def prioritize_200view_sequel_candidates(
+    div: str,
+    candidate_pool: List[Dict[str, Any]],
+    metrics_db: Optional[Dict[str, Any]] = None,
+    recent_uploads: Optional[Sequence[Dict[str, Any]]] = None,
+    min_views_24h: int = 200,
+) -> List[Dict[str, Any]]:
+    """
+    Standing Directive #73 — 200-View Breakthrough Sequel (Part-2) Priority Rule:
+      - NEVER clones the same body with a 3-second hook tweak (enforces distinct `topic_id` &
+        title/script similarity < 0.50 against the parent winner!).
+      - Promotes fresh opposite-case / deep-dive Part-2 candidates in the SAME `topic_family`
+        as any video in `div` that achieved >= `min_views_24h` (200 views) within 24h!
+    """
+    from difflib import SequenceMatcher
+    from topic_bundle_guard import classify_topic_family
+
+    div_u = str(div or "").upper().strip()
+    if not candidate_pool:
+        return []
+
+    mdb = metrics_db
+    if mdb is None:
+        mp = ROOT / "data" / "promo_post_metrics.json"
+        if mp.is_file():
+            try:
+                mdb = json.loads(mp.read_text(encoding="utf-8"))
+            except Exception:
+                mdb = {}
+        else:
+            mdb = {}
+
+    winner_families: Dict[str, Dict[str, Any]] = {}
+    records: List[Dict[str, Any]] = []
+    if isinstance(mdb, dict):
+        for key in ("posts", "videos", "items", "records"):
+            if isinstance(mdb.get(key), list):
+                records.extend(mdb[key])
+        if isinstance(mdb.get("by_div"), dict) and isinstance(mdb["by_div"].get(div_u), list):
+            records.extend(mdb["by_div"][div_u])
+    elif isinstance(mdb, list):
+        records.extend(mdb)
+
+    for rec in records:
+        if not isinstance(rec, dict):
+            continue
+        r_div = str(rec.get("div") or rec.get("division") or "").upper().strip()
+        if r_div and r_div != div_u:
+            continue
+        v24 = int(rec.get("views_24h") or rec.get("views") or 0)
+        if v24 < min_views_24h:
+            continue
+        p_tid = str(rec.get("topic_id") or "").strip()
+        p_title = str(rec.get("title") or "").strip()
+        p_body = str(rec.get("script") or rec.get("body") or "").strip()
+        fam = classify_topic_family(div_u, p_tid, p_title, p_body)
+        if fam and (fam not in winner_families or v24 > int(winner_families[fam].get("views_24h", 0))):
+            winner_families[fam] = {
+                "topic_id": p_tid,
+                "title": p_title,
+                "body": p_body,
+                "views_24h": v24,
+            }
+
+    if not winner_families:
+        return list(candidate_pool)
+
+    sequels: List[Dict[str, Any]] = []
+    others: List[Dict[str, Any]] = []
+    for cand in candidate_pool:
+        c_tid = str(cand.get("topic_id") or "").strip()
+        c_title = str(cand.get("title") or "").strip()
+        c_body = str(cand.get("script") or cand.get("slide_body") or "").strip()
+        c_fam = classify_topic_family(div_u, c_tid, c_title, c_body)
+        parent = winner_families.get(c_fam)
+        if parent:
+            # Strict anti-duplicate guard: NEVER promote identical topic_id or >0.50 body/title tweak clone!
+            same_id = bool(parent["topic_id"] and c_tid == parent["topic_id"])
+            title_sim = SequenceMatcher(None, parent["title"].lower(), c_title.lower()).ratio() if (parent["title"] and c_title) else 0.0
+            body_sim = SequenceMatcher(None, parent["body"].lower(), c_body.lower()).ratio() if (parent["body"] and c_body) else 0.0
+            if (not same_id) and title_sim < 0.50 and body_sim < 0.50:
+                promoted = dict(cand)
+                promoted["sequel_priority"] = True
+                promoted["sequel_parent_topic_id"] = parent["topic_id"]
+                promoted["sequel_parent_views_24h"] = parent["views_24h"]
+                sequels.append(promoted)
+                continue
+        others.append(cand)
+    return sequels + others
 
 
 def _load_recent_live_yt_titles_21d(div: str, days: int = 21) -> List[str]:
@@ -2151,6 +2270,7 @@ def upload_youtube_short_v3(
     pinned_comment: str,
     upload_srt: bool = False,
     has_burnin_subtitles: bool = True,
+    immediate_public: bool = False,
 ) -> Dict[str, Any]:
     """Official YouTube Data API v3 Resumable Short Upload (ZERO duplicate external CC over Burn-in subtitles!)."""
     if has_burnin_subtitles and upload_srt:
@@ -2225,7 +2345,7 @@ def upload_youtube_short_v3(
         srt_text=srt_text,
         pinned_comment=pinned_comment,
         publish_at_iso=publish_at_iso,
-        require_publish_at=True,
+        require_publish_at=(not immediate_public),
         upload_srt=bool(upload_srt),
         has_burnin_subtitles=bool(has_burnin_subtitles),
     )
@@ -2235,6 +2355,12 @@ def upload_youtube_short_v3(
     ok_t70, t70_errs = assert_yt_title_complete_70(final_yt_title, max_chars=70)
     if not ok_t70:
         return {"ok": False, "blocked_by_yt_title_70_gate": t70_errs, "final_title": final_yt_title}
+    status_block: Dict[str, Any] = {
+        "privacyStatus": "public" if immediate_public else "private",
+        "selfDeclaredMadeForKids": False,
+    }
+    if not immediate_public:
+        status_block["publishAt"] = publish_at_iso
     meta = strip_unsupported_yt_api_fields({
         "snippet": {
             "title": final_yt_title,
@@ -2243,11 +2369,7 @@ def upload_youtube_short_v3(
             "defaultLanguage": lang,
             "defaultAudioLanguage": lang,
         },
-        "status": {
-            "privacyStatus": "private",
-            "publishAt": publish_at_iso,
-            "selfDeclaredMadeForKids": False,
-        },
+        "status": status_block,
     })
     raw_bytes = mp4_path.read_bytes()
     init_req = urllib.request.Request(
@@ -2328,21 +2450,44 @@ def upload_youtube_short_v3(
         except Exception as ple:
             print(f"  [YT PLAYLIST LINK WARN {div} {vid}->{pl_id}] {ple}", flush=True)
 
-    # 5. Scheduled private videos (`privacyStatus='private'` + `publishAt`) reject `commentThreads.insert`
-    #    100% of the time in YouTube Data API v3; defer cleanly to `backfill_missing_yt_first_comments()`
-    #    which posts the `/go/yt` comment automatically once the video goes public!
+    # 5. Immediate public releases post the official topic-matched first comment right away via `commentThreads.insert`!
+    #    Scheduled private videos (`privacyStatus='private'` + `publishAt`) defer cleanly to `backfill_missing_yt_first_comments()`.
     cmt_ok = False
-    comment_deferred = True
+    comment_id = ""
+    comment_deferred = not immediate_public
+    if immediate_public and vid and pinned_comment and pinned_comment.strip():
+        try:
+            time.sleep(2.0)
+            cmt_payload = {
+                "snippet": {
+                    "videoId": vid,
+                    "topLevelComment": {"snippet": {"textOriginal": pinned_comment.strip()[:1200]}},
+                }
+            }
+            cmt_req = urllib.request.Request(
+                "https://www.googleapis.com/youtube/v3/commentThreads?part=snippet",
+                data=json.dumps(cmt_payload, ensure_ascii=False).encode("utf-8"),
+                method="POST",
+                headers={"Authorization": f"Bearer {atok}", "Content-Type": "application/json; charset=UTF-8"},
+            )
+            with urllib.request.urlopen(cmt_req, timeout=20) as cmr:
+                cm_json = json.loads(cmr.read().decode("utf-8"))
+                comment_id = str(cm_json.get("id") or "")
+                cmt_ok = bool(comment_id)
+        except Exception as cme:
+            print(f"  [YT IMMEDIATE FIRST COMMENT WARN {div} {vid}] {cme}", flush=True)
 
     return {
         "ok": True,
         "video_id": vid,
         "url": f"https://youtube.com/shorts/{vid}",
         "final_title": final_yt_title,
+        "privacy_status": "public" if immediate_public else "private",
         "srt_ok": srt_ok,
         "playlist_linked_ok": playlist_linked_ok,
         "official_playlist_id": pl_id,
         "comment_ok": cmt_ok,
+        "comment_id": comment_id,
         "comment_deferred_until_public": comment_deferred,
     }
 
@@ -4093,12 +4238,20 @@ def main() -> int:
     for div in target_divs:
         if len(planned) >= MAX_DAILY_YT_UPLOADS:
             break
-        # HQ Directive #45 Surgery C: TOM reduced to Mon/Wed/Fri 3x/wk Flow Cinematic ONLY (no Tue/Thu/Sat/Sun, no SLOT_A UI reel!)
+        # HQ Directive #45 Surgery C + Standing Directive #73 (TOM 48h KST Catch-Up against GHA cron drops!)
         if div == "TOM":
-            tom_sched_ok, tom_sched_reason = is_tom_scheduled_publish_window(logical_dt, slot_id=slot_id)
+            last_tom_kst = _extract_last_tom_upload_kst(hist)
+            tom_sched_ok, tom_sched_reason = is_tom_scheduled_publish_window(
+                logical_dt,
+                slot_id=slot_id,
+                last_tom_upload_kst=last_tom_kst,
+                allow_48h_catchup=True,
+            )
             if not tom_sched_ok:
                 print(f"  [TOM MWF SCHEDULE SKIP] {tom_sched_reason}", flush=True)
                 continue
+            if "catchup" in tom_sched_reason:
+                print(f"  [TOM #73 48H KST CATCHUP ACTIVATED] {tom_sched_reason}", flush=True)
         yt_already, ig_already = compute_slot_idempotency(
             hist,
             today_str,
@@ -4173,6 +4326,11 @@ def main() -> int:
         chosen_cand: Optional[Dict[str, Any]] = None
         dup_rejections: List[Dict[str, Any]] = []
         if div != "HERO":
+            candidate_pool = prioritize_200view_sequel_candidates(
+                div=div,
+                candidate_pool=candidate_pool,
+                recent_uploads=recent_div_uploads,
+            )
             _live_yt_21d = _load_recent_live_yt_titles_21d(div, days=DUPLICATE_COOLDOWN_DAYS)
             if _live_yt_21d:
                 recent_div_uploads = list(recent_div_uploads) + [
@@ -4703,25 +4861,56 @@ def main() -> int:
             if div == "HERO" and hero_mv_song and hero_mv_slice and vocal_track and vocal_track.exists():
                 hero_srt_cues: List[Tuple[float, float, str, str]] = []
                 spoken_script_actual = f"{title} {opener_chosen} {slide_body}".strip()
-                rendered_mp4, rendered_dur = render_hero_trot_music_short_mp4(
-                    song=hero_mv_song,
-                    sl=hero_mv_slice,
-                    bg_clips=(d72_hero_bg_clips or ([bg_local_path] if bg_local_path else [])),
-                    song_mp3=vocal_track,
-                    out_mp4=out_mp4,
-                    srt_cues_out=hero_srt_cues,
-                    opener_story=opener_chosen,
-                    out_ig_mp4=ig_out_mp4,
-                )
-                ig_rendered_mp4 = ig_out_mp4 if ig_out_mp4.exists() else None
-                if hero_srt_cues:
-                    _srt_sym_re2 = re.compile(r"[\U0001F300-\U0001FAFF\U00002600-\U000027BF]")
-                    srt_stub = "\n".join(
-                        f"{ci}\n{_fmt_srt_ts(a)} --> {_fmt_srt_ts(b)}\n"
-                        + (f"{_srt_sym_re2.sub('', l1).strip()}\n{_srt_sym_re2.sub('', l2).strip()}".strip())
-                        + "\n"
-                        for ci, (a, b, l1, l2) in enumerate(hero_srt_cues, start=1)
+                hero_d73_dir = D72_FLOW_CLIPS_ROOT / "hero"
+                if hero_d73_dir.is_dir() and any(hero_d73_dir.glob("*.mp4")):
+                    _hero_cues = [
+                        f"{str(c[2]).strip()} {str(c[3]).strip()}".strip()
+                        for c in (hero_mv_slice.get("cues") or [])
+                        if len(c) >= 4 and "♪" not in str(c[2])
+                    ][:4]
+                    if not _hero_cues:
+                        _hero_cues = [opener_chosen or title, slide_body[:36]]
+                    d73_hero_res = compose_directive73_notts_short(
+                        div="HERO",
+                        lang="ko",
+                        spoken_script=spoken_script_actual,
+                        hook_copy=(opener_chosen or re.sub(r"#\S+", "", str(title or "")).strip()),
+                        out_mp4=out_mp4,
+                        punchline_cues=_hero_cues,
+                        real_ui_mp4=None,  # HERO emotional exception: ZERO web UI!
+                        flow_clip_paths=(d72_hero_bg_clips or None),
+                        hero_vocal_mp3=vocal_track,
+                        hero_start_sec=max(10.0, float(hero_mv_slice.get("start_sec") or 41.77)),
+                        topic_id=tid,
+                        title=title,
+                        out_ig_mp4=ig_out_mp4,
+                        clips_root=D72_FLOW_CLIPS_ROOT,
+                        persist_lru=(not dry_run),
                     )
+                    rendered_mp4 = Path(d73_hero_res["out_mp4"])
+                    rendered_dur = float(d73_hero_res["duration_sec"])
+                    srt_stub = str(d73_hero_res["srt_text"])
+                    ig_rendered_mp4 = ig_out_mp4 if ig_out_mp4.exists() else None
+                else:
+                    rendered_mp4, rendered_dur = render_hero_trot_music_short_mp4(
+                        song=hero_mv_song,
+                        sl=hero_mv_slice,
+                        bg_clips=(d72_hero_bg_clips or ([bg_local_path] if bg_local_path else [])),
+                        song_mp3=vocal_track,
+                        out_mp4=out_mp4,
+                        srt_cues_out=hero_srt_cues,
+                        opener_story=opener_chosen,
+                        out_ig_mp4=ig_out_mp4,
+                    )
+                    ig_rendered_mp4 = ig_out_mp4 if ig_out_mp4.exists() else None
+                    if hero_srt_cues:
+                        _srt_sym_re2 = re.compile(r"[\U0001F300-\U0001FAFF\U00002600-\U000027BF]")
+                        srt_stub = "\n".join(
+                            f"{ci}\n{_fmt_srt_ts(a)} --> {_fmt_srt_ts(b)}\n"
+                            + (f"{_srt_sym_re2.sub('', l1).strip()}\n{_srt_sym_re2.sub('', l2).strip()}".strip())
+                            + "\n"
+                            for ci, (a, b, l1, l2) in enumerate(hero_srt_cues, start=1)
+                        )
             else:
                 # Standing Directive #65 (P0-1 / P0-2 / P0-3):
                 # - Separate YouTube MP4 (`out_mp4`) vs Clean Instagram Reels MP4 (`ig_out_mp4`, ZERO yellow CTA / /go/yt!)
@@ -4778,20 +4967,19 @@ def main() -> int:
                                 "fallback": "topic_focus_mp4",
                                 "error": f"{type(tail_err).__name__}:{str(tail_err)[:120]}",
                             }
-                    # Standing Directive #72 Creative Overhaul:
-                    # Prefer cloud-repo normalized Flow clips (`cloud_automation/assets/flow_clips/{biz}/`)
-                    # with 3-stage Hybrid Timeline (0~4.5s Flow Hook -> 4.5~18s Flow+90% Live UI -> Final 3.5s CTA),
-                    # unified 72px/96px safe-zone subtitles, and Smart LRU (`min(7, N-1)`).
+                    # Standing Directive #73 Zero-TTS Age-Segmented 3-Preset Composer:
+                    # - KFK/KFG (3040 Parents): 13.5~15.0s, 72px, UI tap SFX + acoustic BGM (-14 LUFS)
+                    # - GBA/TOM (5070 Finance): 20.0~23.0s, 4 cuts x 4.5~5.5s, 92px, calm paper/piano SFX + minimal piano BGM (-14 LUFS)
+                    # - ZERO AI TTS (`edge-tts` removed!), soft gradient scrim subtitles, 0 orphan chunks!
                     d72_div_dir = D72_FLOW_CLIPS_ROOT / div.lower()
                     d72_has_clips = d72_div_dir.is_dir() and any(d72_div_dir.glob("*.mp4"))
                     if d72_has_clips:
-                        d72_hook_txt = re.sub(r"#\S+", "", str(title or "")).strip()
-                        d72_res = compose_directive72_hybrid_short(
+                        d73_hook_txt = re.sub(r"#\S+", "", str(title or "")).strip()
+                        d73_res = compose_directive73_notts_short(
                             div=div,
                             lang=DIV_LANG_MAP.get(div, "en"),
-                            voice_id=pt["voice_id"],
                             spoken_script=spoken_script,
-                            hook_copy=d72_hook_txt,
+                            hook_copy=d73_hook_txt,
                             out_mp4=out_mp4,
                             real_ui_mp4=(kfk_tail_ui_mp4 if (div == "KFK" and kfk_tail_ui_mp4 and kfk_tail_ui_mp4.exists()) else ui_mp4),
                             smh_fg_meta=smh_fg_meta,
@@ -4801,10 +4989,10 @@ def main() -> int:
                             clips_root=D72_FLOW_CLIPS_ROOT,
                             persist_lru=(not dry_run),
                         )
-                        rendered_mp4 = Path(d72_res["out_mp4"])
-                        rendered_dur = float(d72_res["duration_sec"])
-                        srt_stub = str(d72_res["srt_text"])
-                        lru_sel = d72_res.get("lru_selection") or {}
+                        rendered_mp4 = Path(d73_res["out_mp4"])
+                        rendered_dur = float(d73_res["duration_sec"])
+                        srt_stub = str(d73_res["srt_text"])
+                        lru_sel = d73_res.get("lru_selection") or {}
                         if lru_sel.get("clip_path") and Path(str(lru_sel["clip_path"])).exists():
                             broll_intro_p = Path(str(lru_sel["clip_path"]))
                         flow_bg_meta = {
@@ -4812,7 +5000,7 @@ def main() -> int:
                             "flow_r2_key": None,
                             "flow_resolution": "1080x1920",
                             "flow_aspect_ratio": "9:16",
-                            "flow_source": f"d72_cloud_flow_clips_lru:{lru_sel.get('selection_mode', 'smart_lru')}",
+                            "flow_source": f"d73_notts_cloud_flow_clips_lru:{lru_sel.get('selection_mode', 'smart_lru')}",
                         }
                     else:
                         broll_intro_p = (

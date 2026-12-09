@@ -810,20 +810,35 @@ def check_ig_reset_48h_cooldown(
 def is_tom_scheduled_publish_window(
     now_kst: Optional[dt.datetime] = None,
     slot_id: str = "SLOT_B",
+    last_tom_upload_kst: Optional[dt.datetime] = None,
+    allow_48h_catchup: bool = True,
 ) -> Tuple[bool, str]:
     """
-    HQ Directive #45 Surgery C (TOM 3x/wk Low-Frequency High-Quality Reset):
-      - Allowed ONLY on Mon/Wed/Fri (`weekday in (0, 2, 4)` KST).
-      - Disables legacy daily `SLOT_A` UI-recording reels on TOM (prefers `SLOT_B` Flow cinematic).
+    HQ Directive #45 Surgery C + Standing Directive #73 (2026-12-09 TOM 48h KST Catch-Up):
+      - Always evaluates weekday strictly in KST (`UTC+9`) to prevent UTC/EST weekday drift!
+      - Standard cadence: Mon/Wed/Fri (`weekday in (0, 2, 4)` KST), `SLOT_B` (Zero-TTS 22s Trust Format).
+      - Auto Catch-Up (`allow_48h_catchup=True`): If `last_tom_upload_kst` is known and >= 48h has elapsed
+        (e.g., when a GitHub Actions queue delay dropped a Mon/Wed/Fri cron), automatically permits a catch-up
+        publish on Tue/Thu/Sat (`weekday in (1, 3, 5)` KST) so TOM NEVER goes dark for 5+ days!
     """
-    now_dt = now_kst or dt.datetime.now(KST)
+    raw_now = now_kst or dt.datetime.now(KST)
+    now_dt = raw_now.astimezone(KST) if raw_now.tzinfo is not None else raw_now.replace(tzinfo=KST)
     wd = now_dt.weekday()
-    if wd not in TOM_ALLOWED_WEEKDAYS_KST:
-        day_names = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-        return False, f"directive45_tom_mwf_only_skip(today={day_names[wd]})"
     if str(slot_id or "").upper() == "SLOT_A":
         return False, "directive45_tom_slot_a_ui_reel_retired_use_slot_b_flow"
-    return True, "ok"
+    if wd in TOM_ALLOWED_WEEKDAYS_KST:
+        return True, "ok"
+    if allow_48h_catchup and last_tom_upload_kst is not None and wd in (1, 3, 5):
+        last_dt = (
+            last_tom_upload_kst.astimezone(KST)
+            if last_tom_upload_kst.tzinfo is not None
+            else last_tom_upload_kst.replace(tzinfo=KST)
+        )
+        gap_h = (now_dt - last_dt).total_seconds() / 3600.0
+        if gap_h >= 48.0:
+            return True, f"directive73_tom_48h_kst_catchup(gap={gap_h:.1f}h)"
+    day_names = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+    return False, f"directive45_tom_mwf_only_skip(today={day_names[wd]})"
 
 
 # HQ Directive #45 Surgery D: Internal `/go/` & Owned Domain Probe Hardening + Link Bridge Registry

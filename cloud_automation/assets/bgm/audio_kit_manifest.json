@@ -1,0 +1,36 @@
+{
+  "schema_version": "directive73-audio-kit-v1",
+  "target_lufs": -14.0,
+  "fade_in_sec": 0.35,
+  "fade_out_sec": 0.8,
+  "assets": {
+    "ui_tap_pop": {
+      "path": "sfx/ui_tap_pop.wav",
+      "bytes": 21198,
+      "lufs": -99.0
+    },
+    "paper_piano_calm": {
+      "path": "sfx/paper_piano_calm.wav",
+      "bytes": 65358,
+      "lufs": -99.0
+    },
+    "parents_3040_bgm": {
+      "path": "bgm/parents_3040_acoustic_14lufs.mp3",
+      "bytes": 577196,
+      "lufs": -14.6
+    },
+    "finance_5070_bgm": {
+      "path": "bgm/finance_5070_piano_pulse_14lufs.mp3",
+      "bytes": 721196,
+      "lufs": -14.27
+    },
+    "hero_chorus_climax": {
+      "path": "bgm/hero_chorus_climax_14lufs.mp3",
+      "bytes": 493676,
+      "lufs": -14.58,
+      "source_start_sec": 41.77,
+      "song_id": "mothers_spring",
+      "song_title": "어머니의 봄날"
+    }
+  }
+}

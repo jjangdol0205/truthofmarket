@@ -41,7 +41,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: dreamcompany-daily-auto-promo
+  # Dynamic concurrency per schedule/mode/run_id so none of the 14 crons, comment sweeps, or manual dispatches ever drop each other!
+  group: dreamcompany-promo-${{ github.event.schedule || github.event.inputs.mode || github.run_id }}
   cancel-in-progress: false
 
 jobs:
