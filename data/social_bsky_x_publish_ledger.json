@@ -712,8 +712,27 @@
       "link": "https://truthofmarket.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-09T09:17:20.242253+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-09",
+      "topic_id": "KFG_DEC_PROTEIN_CALCIUM",
+      "headline": "Whole-Food Dinner Protein & Calcium: Simple Picky-Eater Swaps Without Supplements",
+      "first_sentence": "Whole-Food Dinner Protein & Calcium: Simple Picky-Eater Swaps Without Supplements",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n474sbmbcr2q",
+      "reply_uri": "",
+      "link": "https://kisfitglobal.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-09T09:39:19.865998+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-09 09:17:20 KST"
+  "updated_at_kst": "2026-12-09 09:39:19 KST"
 }
