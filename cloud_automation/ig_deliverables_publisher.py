@@ -73,7 +73,7 @@ CAROUSEL_SLIDES_REL: Dict[str, List[str]] = {
 CAROUSEL_CAPTIONS: Dict[str, str] = {
     "TOM": (
         "Your crash rule should fit on one page. Swipe all 5 cards and save before volatility tests your retirement plan.\n\n"
-        "As of Dec 9, 2026, SMH Fear & Greed sits at 12.0/100 (Extreme Fear · SMH $435.76 · XLV $183.81 · SGOV $100.49 at 3.32%).\n"
+        "As of Dec 9, 2026, SMH Fear & Greed sits at 12.0/100 (Extreme Fear · SMH $435.76 · XLV $183.81 · SGOV $100.49 at 3.32%).\n\n"
         "How many months of living expenses do you keep outside stocks — 12 months or 24 months? Drop 12 or 24 below.\n\n"
         "Free 30s SMH x XLV Stress Test -> @truthofmarket bio (truthofmarket.com)\n\n"
         "Educational only, not financial advice.\n\n"
@@ -81,7 +81,7 @@ CAROUSEL_CAPTIONS: Dict[str, str] = {
     ),
     "KFG": (
         "Among 100 kids the same age, where is yours? Swipe all 5 cards and save before your next pediatric checkup.\n\n"
-        "The classic (Dad + Mom ± 5\") ÷ 2 formula swings ±3.3 inches (±8.5 cm) — exact age-in-months US CDC 2000 percentiles plus annual growth speed tell the real story.\n"
+        "The classic (Dad + Mom ± 5\") ÷ 2 formula swings ±3.3 inches (±8.5 cm) — exact age-in-months US CDC 2000 percentiles plus annual growth speed tell the real story.\n\n"
         "What are Mom and Dad's heights in your family? Share below.\n\n"
         "Free 30s US CDC Percentile Check (zero supplement ads) -> @kisfitglobal bio (kisfitglobal.com)\n\n"
         "Educational guide based on US CDC 2000 charts. Not medical advice.\n\n"
@@ -89,7 +89,7 @@ CAROUSEL_CAPTIONS: Dict[str, str] = {
     ),
     "GBA": (
         "新NISA 2,000万円、暴落時の取り崩し順番を5枚にまとめました。暴落前に見返せるよう保存してお使いください。\n\n"
-        "2026-12-09終値時点の米国半導体SMH 恐怖と強欲指数は12.0/100（極度の恐怖 · SMH $435.76 / XLV $183.81 / SGOV 3.32%参考）。\n"
+        "2026-12-09終値時点の米国半導体SMH 恐怖と強欲指数は12.0/100（極度の恐怖 · SMH $435.76 / XLV $183.81 / SGOV 3.32%参考）。\n\n"
         "老後の暴落対策、①株100%派 ですか？ ②24ヶ月安全資金派 ですか？コメントで教えてください。\n\n"
         "無料30秒・新NISA安全クッション確認 -> @getbreakai プロフィール (getbreakai.com/jp/)\n\n"
         "※2000-2025年公開データに基づく教育用統計であり、投資助言ではありません。\n\n"
@@ -97,16 +97,16 @@ CAROUSEL_CAPTIONS: Dict[str, str] = {
     ),
     "HERO": (
         "금요일 저녁 6시 15분 백운호 사연 라디오 안내를 큰글씨 5장에 담았습니다. 잊지 않게 저장해 두세요.\n\n"
-        "회원가입 없이, 중간 광고 없이 백운호 〈어머니의 봄날〉 2분 45초 무료 완곡과 매일 아침 카톡 안부 꽃카드를 바로 즐기실 수 있습니다.\n"
+        "회원가입 없이, 중간 광고 없이 백운호 〈어머니의 봄날〉 2분 45초 무료 완곡과 매일 아침 카톡 안부 꽃카드를 바로 즐기실 수 있습니다.\n\n"
         "어머님께 꼭 전해드리고 싶은 한마디가 있다면 댓글로 남겨주세요.\n\n"
         "무료 완곡·사연·아침 꽃카드 단일 링크 -> @paradise_hero1 프로필 (paradise-hero.com)\n\n"
-        "AI 가상 트로트 가수 백운호 창작 라디오\n"
+        "AI 가상 트로트 가수 백운호 창작 라디오\n\n"
         "※ 네이버 크리에이터샵·쿠팡 파트너스 활동의 일환으로 이에 따른 일정액의 수수료를 제공받습니다.\n\n"
         "#백운호 #어머니의봄날 #사연라디오 #아침안부꽃카드"
     ),
     "KFK": (
         "아빠 170·엄마 158인데 예상키 180? 소아과·성장클리닉 방문 전 저장해 두고 5장을 넘겨 확인해 보세요.\n\n"
-        "부모 키 평균 공식(170.5cm)은 원래 ±8.5cm(162~179cm) 오차 폭을 갖습니다. 개월 수 질병관리청 2017 백분위와 뼈나이 ±2년 시차, 연간 성장속도를 함께 살피는 것이 핵심입니다.\n"
+        "부모 키 평균 공식(170.5cm)은 원래 ±8.5cm(162~179cm) 오차 폭을 갖습니다. 개월 수 질병관리청 2017 백분위와 뼈나이 ±2년 시차, 연간 성장속도를 함께 살피는 것이 핵심입니다.\n\n"
         "우리 집 부모님 키와 아이 현재 나이는 어떻게 되시나요? 댓글로 나눠주세요.\n\n"
         "상업성 영양제 광고 0건 · 1분 무료 백분위·예상키 확인 -> @kids_fit1 프로필 상단 링크 (kidsfit.co.kr)\n\n"
         "※ 질병관리청 2017 공개 성장도표 기준 비의료 교육 정보이며 소아청소년과 전문의의 의학적 진료·상담을 대신하지 않습니다.\n\n"
@@ -115,7 +115,25 @@ CAROUSEL_CAPTIONS: Dict[str, str] = {
 }
 
 HANGUL_RE = re.compile(r"[가-힣ㄱ-ㅎㅏ-ㅣ]")
+OWN_DOMAINS_RE = re.compile(
+    r"\b(?:truthofmarket\.com|kisfitglobal\.com|getbreakai\.com|paradise-hero\.com|kidsfit\.co\.kr)\b",
+    flags=re.IGNORECASE,
+)
+SINGLE_NEWLINE_RE = re.compile(r"(?<!\n)\n(?!\n)")
 UNIT_ORDER = ["TOM", "KFG", "GBA", "HERO", "KFK"]
+
+
+def normalize_ig_caption(raw: str) -> str:
+    """Preserve paragraph breaks for Instagram feed/reel renderers by promoting single newlines to \\n\\n."""
+    text = (raw or "").replace("\r\n", "\n").replace("\r", "\n")
+    lines = [line.rstrip() for line in text.split("\n")]
+    text = "\n".join(lines).strip("\n")
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    text = SINGLE_NEWLINE_RE.sub("\n\n", text)
+    return text
+
+
+CAROUSEL_CAPTIONS = {unit: normalize_ig_caption(cap) for unit, cap in CAROUSEL_CAPTIONS.items()}
 
 
 def http_head_ok(url: str, timeout: int = 20) -> Tuple[int, int]:
@@ -134,15 +152,20 @@ def http_get_bytes(url: str, timeout: int = 60) -> bytes:
 def graph_request(method: str, url: str, form_data: Optional[Dict[str, Any]] = None, timeout: int = 45) -> Tuple[int, Dict[str, Any]]:
     data_bytes = None
     headers = {"User-Agent": "DreamCompanyIGPublisher/1.0"}
+    method_up = method.upper()
     if form_data is not None:
-        encoded = urllib.parse.urlencode({k: str(v) for k, v in form_data.items()}).encode("utf-8")
-        if method.upper() == "GET":
+        encoded = urllib.parse.urlencode(
+            {k: str(v) for k, v in form_data.items()},
+            encoding="utf-8",
+        ).encode("utf-8")
+        if method_up == "GET":
             sep = "&" if "?" in url else "?"
             url = f"{url}{sep}{encoded.decode('utf-8')}"
         else:
+            assert "?" not in url, f"POST graph_request must not carry query params in URL: {url}"
             data_bytes = encoded
-            headers["Content-Type"] = "application/x-www-form-urlencoded"
-    req = urllib.request.Request(url, data=data_bytes, method=method.upper(), headers=headers)
+            headers["Content-Type"] = "application/x-www-form-urlencoded; charset=utf-8"
+    req = urllib.request.Request(url, data=data_bytes, method=method_up, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             raw = resp.read().decode("utf-8", errors="replace")
@@ -189,17 +212,22 @@ def parse_reels_captions_from_r2() -> Dict[str, str]:
     if len(blocks) < 10:
         raise RuntimeError(f"Expected 10 fenced blocks in {url}, got {len(blocks)}")
     return {
-        "TOM": blocks[0].strip(),
-        "KFG": blocks[2].strip(),
-        "GBA": blocks[4].strip(),
-        "HERO": blocks[6].strip(),
-        "KFK": blocks[8].strip(),
+        "TOM": normalize_ig_caption(blocks[0]),
+        "KFG": normalize_ig_caption(blocks[2]),
+        "GBA": normalize_ig_caption(blocks[4]),
+        "HERO": normalize_ig_caption(blocks[6]),
+        "KFK": normalize_ig_caption(blocks[8]),
     }
 
 
 def assert_caption_compliance(unit: str, caption: str) -> None:
     u = unit.upper()
     assert caption.strip(), f"[{u}] Empty caption"
+    assert "\r" not in caption, f"[{u}] CR (\\r) found in caption!"
+    assert "\n\n" in caption, f"[{u}] Missing paragraph breaks (\\n\\n) in caption!"
+    assert not SINGLE_NEWLINE_RE.search(caption), f"[{u}] Single newline found in caption (IG collapses single \\n)!"
+    stripped = OWN_DOMAINS_RE.sub("", caption)
+    assert not re.search(r"\.[A-Z]", stripped), f"[{u}] Glued '.Capital' pattern found in caption!"
     if u in ("TOM", "KFG", "GBA"):
         assert not HANGUL_RE.search(caption), f"[{u}] Hangul leaked in caption!"
     if u == "TOM":
@@ -252,9 +280,11 @@ def publish_reel_unit(unit: str, caption: str, dry_run: bool) -> Dict[str, Any]:
     mp4_url = f"{R2_BASE}/{REELS_MP4_REL[unit]}"
     st, clen = http_head_ok(mp4_url)
     assert st == 200 and clen > 100_000, f"[{unit}] R2 MP4 invalid: status={st} len={clen}"
+    caption = normalize_ig_caption(caption)
     assert_caption_compliance(unit, caption)
 
     if dry_run:
+        stripped = OWN_DOMAINS_RE.sub("", caption)
         return {
             "unit": unit,
             "mode": "reels",
@@ -262,6 +292,9 @@ def publish_reel_unit(unit: str, caption: str, dry_run: bool) -> Dict[str, Any]:
             "r2_url": mp4_url,
             "r2_bytes": clen,
             "caption_chars": len(caption),
+            "paragraph_breaks": caption.count("\n\n"),
+            "single_newlines": len(SINGLE_NEWLINE_RE.findall(caption)),
+            "dot_upper_glued": len(re.findall(r"\.[A-Z]", stripped)),
             "upload_strategy": "resumable_first_with_r2_fallback",
         }
 
@@ -372,9 +405,11 @@ def publish_carousel_unit(unit: str, caption: str, dry_run: bool) -> Dict[str, A
         st, clen = http_head_ok(su)
         assert st == 200 and clen > 10_000, f"[{unit}] Slide R2 HEAD failed: {su} ({st}, {clen})"
         sizes.append(clen)
+    caption = normalize_ig_caption(caption)
     assert_caption_compliance(unit, caption)
 
     if dry_run:
+        stripped = OWN_DOMAINS_RE.sub("", caption)
         return {
             "unit": unit,
             "mode": "carousel",
@@ -382,6 +417,9 @@ def publish_carousel_unit(unit: str, caption: str, dry_run: bool) -> Dict[str, A
             "slides_count": 5,
             "slide_bytes": sizes,
             "caption_chars": len(caption),
+            "paragraph_breaks": caption.count("\n\n"),
+            "single_newlines": len(SINGLE_NEWLINE_RE.findall(caption)),
+            "dot_upper_glued": len(re.findall(r"\.[A-Z]", stripped)),
         }
 
     token = (os.environ.get(f"IG_ACCESS_TOKEN_{unit}") or "").strip()
