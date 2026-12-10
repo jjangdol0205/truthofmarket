@@ -980,10 +980,31 @@
       "link": "https://kisfitglobal.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-11T02:34:26.775083+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card_midday",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-11",
+      "topic_id": "GBA_DEC_NISA_360M",
+      "headline": "新NISA 年間360万円枠の年末駆け込み点検と暴落耐性（2000〜2025年統計）",
+      "first_sentence": "新NISA 年間360万円枠の年末駆け込み点検と暴落耐性（2000〜2025年統計）",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n4dhycgjjb2j",
+      "post_cid": "bafyreiejq6jrp2m56k373h3duzfoewbr7sgpertyhijpk4li5e2k63arxm",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-11T03:10:12.203779+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-11 02:34:26 KST",
+  "updated_at_kst": "2026-12-11 03:10:12 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
