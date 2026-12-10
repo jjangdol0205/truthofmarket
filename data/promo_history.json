@@ -1,6 +1,6 @@
 {
   "schema_version": "stage4-v1",
-  "last_run_kst": "2026-12-10T13:06:26.724077+09:00",
+  "last_run_kst": "2026-12-10T20:19:31.768864+09:00",
   "uploads": [
     {
       "div": "TOM",
@@ -5289,7 +5289,7 @@
       "rendered_duration_sec": 21.5,
       "yt_video_id": "JwJdcnVbR9o",
       "yt_srt_ok": false,
-      "yt_comment_ok": false,
+      "yt_comment_ok": true,
       "yt_status": "ok",
       "ig_media_id": "18100346048406182",
       "ig_live_recent_media_id": null,
@@ -5663,7 +5663,8 @@
     "0_Mm8hyOn94": "existing_owner_comment",
     "i5wR-G4xpLA": "2026-12-10T10:01:15.919591+09:00",
     "Ps0xGQEalU8": "2026-12-10T10:01:17.382119+09:00",
-    "_dqDrvyeIuo": "2026-12-10T12:02:28.830848+09:00"
+    "_dqDrvyeIuo": "2026-12-10T12:02:28.830848+09:00",
+    "JwJdcnVbR9o": "2026-12-10T20:19:34.061600+09:00"
   },
   "ig_cooldown_until": {
     "TOM": 1796551200.0,
