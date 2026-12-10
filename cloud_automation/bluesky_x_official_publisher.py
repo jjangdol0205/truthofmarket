@@ -239,32 +239,61 @@ BSKY_IMAGE_REPLY_POINTER_BY_DIV: Dict[str, str] = {
 # 1) Repair/prevent spaces after decimal points (`3. 5` -> `3.5`, `2. 0` -> `2.0`); only space non-decimal periods `(?<!\d)\.(?!\d)`.
 # 2) Split sentences ONLY on `(?<!\d)\.(?:\s+|$)` (plus `[?!。？！]`), NEVER cutting `0.01%`, `3.5`, or `2.0 to 2.6`!
 _DECIMAL_BROKEN_SPACE_RE = re.compile(r"(?<=\d)\.\s+(?=\d)")
-_NON_DECIMAL_PERIOD_NO_SPACE_RE = re.compile(r"(?<!\d)\.(?!\d)(?=[A-Za-z])")
+_DOMAIN_PROTECT_RE = re.compile(
+    r"(?:https?://)?[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.(?:com|co\.kr|kr|jp|net|org|io|ai|gov|edu|dev|app|sh|pdf|html|json)(?:/[^\s]*)?",
+    re.IGNORECASE,
+)
+_NON_DECIMAL_PERIOD_NO_SPACE_RE = re.compile(
+    r"(?<!\d)\.(?!\d)(?!(?:com|co\.kr|kr|jp|net|org|io|ai|gov|edu|dev|app|sh|pdf|html|json)\b)(?=[A-Za-z])",
+    re.IGNORECASE,
+)
 _SENTENCE_END_DECIMAL_SAFE_RE = re.compile(r"(?:(?<!\d)|(?<=\d{4}))\.(?:\s+|$)|[?!。？！](?:\s+|$)")
 
 
 def normalize_decimal_safe_text(text: str) -> str:
-    """Preserves numeric decimals (`3.5 inch`, `2.0 to 2.6`, `0.01%`) while fixing broken decimal spaces."""
+    """Preserves numeric decimals (`3.5 inch`, `12.0/100`, `9.5%`) and domains (`truthofmarket.com`) while fixing broken decimal spaces."""
     s = re.sub(r"\s+", " ", str(text or "")).strip()
     s = _DECIMAL_BROKEN_SPACE_RE.sub(".", s)
+    saved: List[str] = []
+
+    def _stash(m: re.Match) -> str:
+        idx = len(saved)
+        saved.append(m.group(0))
+        return f"\ue010{idx}\ue011"
+
+    s = _DOMAIN_PROTECT_RE.sub(_stash, s)
     s = _NON_DECIMAL_PERIOD_NO_SPACE_RE.sub(". ", s)
+    for idx, orig in enumerate(saved):
+        s = s.replace(f"\ue010{idx}\ue011", orig)
     return s
 
 
 def split_complete_sentences_decimal_safe(text: str) -> List[str]:
-    r"""Splits text into complete sentences using `(?<!\d)\.(?:\s+|$)` (plus 4-digit year ends like `2026. `) so `0.01%` / `3.5` / `0.` NEVER split mid-number."""
+    r"""Splits text into complete sentences using `(?<!\d)\.(?:\s+|$)` while protecting domains (`truthofmarket.com`), times (`9:30 AM`), and decimals (`9.5%`, `12.0/100`, `±3.3 in`)."""
     s = normalize_decimal_safe_text(text)
     if not s:
         return []
+    saved: List[str] = []
+
+    def _stash(m: re.Match) -> str:
+        idx = len(saved)
+        saved.append(m.group(0))
+        return f"\ue010{idx}\ue011"
+
+    guarded = _DOMAIN_PROTECT_RE.sub(_stash, s)
     out: List[str] = []
     start = 0
-    for m in _SENTENCE_END_DECIMAL_SAFE_RE.finditer(s):
-        seg = s[start : m.end()].strip()
+    for m in _SENTENCE_END_DECIMAL_SAFE_RE.finditer(guarded):
+        seg = guarded[start : m.end()].strip()
         if seg:
+            for idx, orig in enumerate(saved):
+                seg = seg.replace(f"\ue010{idx}\ue011", orig)
             out.append(seg)
         start = m.end()
-    tail = s[start:].strip()
+    tail = guarded[start:].strip()
     if tail:
+        for idx, orig in enumerate(saved):
+            tail = tail.replace(f"\ue010{idx}\ue011", orig)
         out.append(tail)
     return out
 
@@ -1188,9 +1217,10 @@ def build_social_post_spec(
                     break
             if built:
                 return built
-            # If even first sentence is longer than lim, try clean clause boundary (':' or ';') ONLY if complete phrase
-            if ":" in s and len(s.split(":", 1)[0].strip()) <= lim and len(s.split(":", 1)[0].strip()) >= 18:
-                return s.split(":", 1)[0].strip()
+            # If even first sentence is longer than lim, try prose colon boundary (`(?<!\d):\s+`) ONLY — NEVER split times like `9:30 AM`!
+            clause_parts = re.split(r"(?<!\d):\s+", s, maxsplit=1)
+            if len(clause_parts) == 2 and 18 <= len(clause_parts[0].strip()) <= lim:
+                return clause_parts[0].strip()
             return ""
 
         reply_ptr = "" if is_card_track else BSKY_IMAGE_REPLY_POINTER_BY_DIV.get(div_u, "")
@@ -1200,8 +1230,13 @@ def build_social_post_spec(
             h_p = _complete_sentence_fit(head, h_lim) or (normalize_decimal_safe_text(head)[:h_lim].rsplit(" ", 1)[0] if (lang != "ja" and " " in head[:h_lim]) else normalize_decimal_safe_text(head)[:h_lim]).rstrip(" ,.;:-:")
             l_p = _complete_sentence_fit(lead, l_lim) if l_lim > 0 else ""
             q_p = raw_q if (raw_q and len(raw_q) <= q_lim) else ""
-            if q_p and not q_p.endswith(("?", "？")):
-                q_p = f"{q_p}？" if lang == "ja" else f"{q_p}?"
+            if q_p:
+                has_q = ("?" in q_p) or ("？" in q_p)
+                if not has_q:
+                    q_p = q_p.rstrip(" ,.;:。・") + ("？" if lang == "ja" else "?")
+                else:
+                    q_p = re.sub(r"\.\?$", ".", q_p)
+                    q_p = re.sub(r"([。）)])[?？]$", r"\1", q_p)
             chunks = [c for c in (h_p, l_p, q_p) if c]
             body = "\n\n".join(chunks)
             if reply_ptr:

@@ -1,0 +1,110 @@
+name: Dream Company Instagram Deliverables Publisher (Reels & Carousels)
+
+on:
+  schedule:
+    # Today (2026-12-10) Staggered Reels slots (50-min spacing >= 45m Meta 4-Rule safety)
+    - cron: "40 2 10 12 *"   # 11:40 KST -> KFG Reels
+    - cron: "30 3 10 12 *"   # 12:30 KST -> GBA Reels
+    - cron: "20 4 10 12 *"   # 13:20 KST -> HERO Reels
+    - cron: "10 5 10 12 *"   # 14:10 KST -> KFK Reels
+    # Saturday (2026-12-12) Staggered 5-Slide Carousel slots (50-min spacing)
+    - cron: "10 1 12 12 *"   # 10:10 KST -> TOM Carousel
+    - cron: "0 2 12 12 *"    # 11:00 KST -> KFG Carousel
+    - cron: "50 2 12 12 *"   # 11:50 KST -> GBA Carousel
+    - cron: "40 3 12 12 *"   # 12:40 KST -> HERO Carousel
+    - cron: "30 4 12 12 *"   # 13:30 KST -> KFK Carousel
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Publish mode (reels | carousel)"
+        required: true
+        default: "reels"
+        type: choice
+        options:
+          - reels
+          - carousel
+      unit:
+        description: "Division unit (TOM | KFG | GBA | HERO | KFK | ALL)"
+        required: true
+        default: "TOM"
+        type: choice
+        options:
+          - TOM
+          - KFG
+          - GBA
+          - HERO
+          - KFK
+          - ALL
+      dry_run:
+        description: "Dry run without publishing (false | true)"
+        required: true
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+concurrency:
+  group: dreamcompany-ig-deliverables-serial
+  cancel-in-progress: false
+
+jobs:
+  publish-instagram:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Resolve Mode & Unit (Staggered Schedule or Dispatch)
+        id: route
+        run: |
+          SCHED="${{ github.event.schedule }}"
+          MODE="${{ github.event.inputs.mode || 'reels' }}"
+          UNIT="${{ github.event.inputs.unit || 'TOM' }}"
+          DRY="${{ github.event.inputs.dry_run || 'false' }}"
+
+          case "$SCHED" in
+            "40 2 10 12 *") MODE="reels"; UNIT="KFG"; DRY="false" ;;
+            "30 3 10 12 *") MODE="reels"; UNIT="GBA"; DRY="false" ;;
+            "20 4 10 12 *") MODE="reels"; UNIT="HERO"; DRY="false" ;;
+            "10 5 10 12 *") MODE="reels"; UNIT="KFK"; DRY="false" ;;
+            "10 1 12 12 *") MODE="carousel"; UNIT="TOM"; DRY="false" ;;
+            "0 2 12 12 *")  MODE="carousel"; UNIT="KFG"; DRY="false" ;;
+            "50 2 12 12 *") MODE="carousel"; UNIT="GBA"; DRY="false" ;;
+            "40 3 12 12 *") MODE="carousel"; UNIT="HERO"; DRY="false" ;;
+            "30 4 12 12 *") MODE="carousel"; UNIT="KFK"; DRY="false" ;;
+          esac
+
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "unit=$UNIT" >> "$GITHUB_OUTPUT"
+          echo "dry_run=$DRY" >> "$GITHUB_OUTPUT"
+          echo "Routed IG Deliverables: mode=$MODE unit=$UNIT dry_run=$DRY schedule='$SCHED'"
+
+      - name: Publish Instagram Deliverable (Official Meta Graph API v22.0)
+        env:
+          R2_STAGING_BASE_URL: "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev"
+          IG_ACCESS_TOKEN_TOM: ${{ secrets.IG_ACCESS_TOKEN_TOM }}
+          IG_USER_ID_TOM: ${{ secrets.IG_USER_ID_TOM }}
+          IG_ACCESS_TOKEN_KFG: ${{ secrets.IG_ACCESS_TOKEN_KFG }}
+          IG_USER_ID_KFG: ${{ secrets.IG_USER_ID_KFG }}
+          IG_ACCESS_TOKEN_GBA: ${{ secrets.IG_ACCESS_TOKEN_GBA }}
+          IG_USER_ID_GBA: ${{ secrets.IG_USER_ID_GBA }}
+          IG_ACCESS_TOKEN_HERO: ${{ secrets.IG_ACCESS_TOKEN_HERO }}
+          IG_USER_ID_HERO: ${{ secrets.IG_USER_ID_HERO }}
+          IG_ACCESS_TOKEN_KFK: ${{ secrets.IG_ACCESS_TOKEN_KFK }}
+          IG_USER_ID_KFK: ${{ secrets.IG_USER_ID_KFK }}
+        run: |
+          DRY_FLAG=""
+          if [ "${{ steps.route.outputs.dry_run }}" = "true" ]; then
+            DRY_FLAG="--dry-run"
+          fi
+          python -X utf8 cloud_automation/ig_deliverables_publisher.py \
+            --mode "${{ steps.route.outputs.mode }}" \
+            --unit "${{ steps.route.outputs.unit }}" \
+            $DRY_FLAG

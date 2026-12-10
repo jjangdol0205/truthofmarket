@@ -1,0 +1,55 @@
+name: Dream Company Pinterest Deliverables Publisher
+
+on:
+  workflow_dispatch:
+    inputs:
+      unit:
+        description: "Global Pinterest unit (ALL | TOM | KFG)"
+        required: true
+        default: "ALL"
+        type: choice
+        options:
+          - ALL
+          - TOM
+          - KFG
+      dry_run:
+        description: "Dry run without publishing (false | true)"
+        required: true
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+concurrency:
+  group: dreamcompany-pinterest-deliverables-serial
+  cancel-in-progress: false
+
+jobs:
+  publish-pinterest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Publish Pinterest 2:3 Pins (Official Pinterest API v5 image_base64)
+        env:
+          R2_STAGING_BASE_URL: "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev"
+          PINTEREST_TOM_ACCESS_TOKEN: ${{ secrets.PINTEREST_TOM_ACCESS_TOKEN }}
+          PINTEREST_TOM_BOARD_ID: ${{ secrets.PINTEREST_TOM_BOARD_ID }}
+          PINTEREST_KFG_ACCESS_TOKEN: ${{ secrets.PINTEREST_KFG_ACCESS_TOKEN }}
+          PINTEREST_KFG_BOARD_ID: ${{ secrets.PINTEREST_KFG_BOARD_ID }}
+        run: |
+          DRY_FLAG=""
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            DRY_FLAG="--dry-run"
+          fi
+          python -X utf8 cloud_automation/pinterest_deliverables_publisher.py \
+            --unit "${{ github.event.inputs.unit || 'ALL' }}" \
+            $DRY_FLAG

@@ -1,0 +1,66 @@
+name: Dream Company Threads Deliverables Publisher
+
+on:
+  workflow_dispatch:
+    inputs:
+      unit:
+        description: "Division unit (ALL | TOM | KFG | GBA | HERO | KFK)"
+        required: true
+        default: "ALL"
+        type: choice
+        options:
+          - ALL
+          - TOM
+          - KFG
+          - GBA
+          - HERO
+          - KFK
+      dry_run:
+        description: "Dry run without publishing (false | true)"
+        required: true
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+concurrency:
+  group: dreamcompany-threads-deliverables-serial
+  cancel-in-progress: false
+
+jobs:
+  publish-threads:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Publish Threads Short Posts (Official Meta Threads API v1.0)
+        env:
+          R2_STAGING_BASE_URL: "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev"
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+          THREADS_TOM_ACCESS_TOKEN: ${{ secrets.THREADS_TOM_ACCESS_TOKEN }}
+          THREADS_TOM_USER_ID: ${{ secrets.THREADS_TOM_USER_ID }}
+          THREADS_KFG_ACCESS_TOKEN: ${{ secrets.THREADS_KFG_ACCESS_TOKEN }}
+          THREADS_KFG_USER_ID: ${{ secrets.THREADS_KFG_USER_ID }}
+          THREADS_GBA_ACCESS_TOKEN: ${{ secrets.THREADS_GBA_ACCESS_TOKEN }}
+          THREADS_GBA_USER_ID: ${{ secrets.THREADS_GBA_USER_ID }}
+          THREADS_HERO_ACCESS_TOKEN: ${{ secrets.THREADS_HERO_ACCESS_TOKEN }}
+          THREADS_HERO_USER_ID: ${{ secrets.THREADS_HERO_USER_ID }}
+          THREADS_KFK_ACCESS_TOKEN: ${{ secrets.THREADS_KFK_ACCESS_TOKEN }}
+          THREADS_KFK_USER_ID: ${{ secrets.THREADS_KFK_USER_ID }}
+        run: |
+          DRY_FLAG=""
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            DRY_FLAG="--dry-run"
+          fi
+          python -X utf8 cloud_automation/threads_deliverables_publisher.py \
+            --unit "${{ github.event.inputs.unit || 'ALL' }}" \
+            $DRY_FLAG
