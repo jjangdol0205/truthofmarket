@@ -905,7 +905,7 @@
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-10 14:00:22 KST",
+  "updated_at_kst": "2026-12-10 14:50:19 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
@@ -914,6 +914,15 @@
       "parent_uri": "at://did:plc:bgfbfmm3bpt7ddtp6w23q4qs/app.bsky.feed.post/3n46mzoebxs2t",
       "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4776ov6pe2o",
       "replied_at_utc": "2026-12-09T01:22:02Z",
+      "status": "published_live"
+    },
+    {
+      "division": "TOM",
+      "author_handle": "fullcarry.net",
+      "topic_key": "tom:longrundotsspan3to4fedhasnoconsensus",
+      "parent_uri": "at://did:plc:pu76nca4whbkwubc5kokvil6/app.bsky.feed.post/3n4barzjppcsl",
+      "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4c6nd5awi2o",
+      "replied_at_utc": "2026-12-10T05:50:18Z",
       "status": "published_live"
     }
   ]
