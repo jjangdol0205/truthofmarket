@@ -22,14 +22,45 @@ from typing import Any, Dict, List, Optional, Tuple
 
 R2_BASE = os.environ.get("R2_STAGING_BASE_URL", "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev").rstrip("/")
 GRAPH_API_BASE = "https://graph.facebook.com/v22.0"
-CAPTIONS_MD_REL = "reels_2026-12-10/captions_and_threads_2026-12-10.md"
+DEFAULT_DELIVERABLE_DATE = "2026-12-10"
+CAPTIONS_MD_REL = f"reels_{DEFAULT_DELIVERABLE_DATE}/captions_and_threads_{DEFAULT_DELIVERABLE_DATE}.md"
+
+MARKET_JSON_URLS: Dict[str, str] = {
+    "TOM": "https://truthofmarket.com/data/smh_fg_latest.json",
+    "GBA": "https://getbreakai.com/data/smh_fg_latest.json",
+}
+
+LIVE_MARKET_FALLBACK_PARAGRAPH: Dict[str, str] = {
+    "TOM": (
+        "Check today's live SMH Fear & Greed score, ETF closes, and 24-month T-Bill cushion math "
+        "in real time via @truthofmarket profile link (truthofmarket.com)."
+    ),
+    "GBA": (
+        "最新の米国半導体SMH 恐怖と強欲指数およびETF終値は @getbreakai プロフィール（getbreakai.com/jp/）"
+        "にてリアルタイムで確認できます。"
+    ),
+}
+
+REELS_FILE_PREFIX: Dict[str, str] = {
+    "TOM": "tom_truthofmarket",
+    "KFG": "kfg_kisfitglobal",
+    "GBA": "gba_getbreakai",
+    "HERO": "hero_paradise",
+    "KFK": "kfk_kidsfit",
+}
+
+
+def get_reels_captions_rel(target_date: str = DEFAULT_DELIVERABLE_DATE) -> str:
+    return f"reels_{target_date}/captions_and_threads_{target_date}.md"
+
+
+def get_reels_mp4_rel(unit: str, target_date: str = DEFAULT_DELIVERABLE_DATE) -> str:
+    u = unit.upper()
+    return f"reels_{target_date}/{REELS_FILE_PREFIX[u]}_{target_date}.mp4"
+
 
 REELS_MP4_REL: Dict[str, str] = {
-    "TOM": "reels_2026-12-10/tom_truthofmarket_2026-12-10.mp4",
-    "KFG": "reels_2026-12-10/kfg_kisfitglobal_2026-12-10.mp4",
-    "GBA": "reels_2026-12-10/gba_getbreakai_2026-12-10.mp4",
-    "HERO": "reels_2026-12-10/hero_paradise_2026-12-10.mp4",
-    "KFK": "reels_2026-12-10/kfk_kidsfit_2026-12-10.mp4",
+    u: get_reels_mp4_rel(u, DEFAULT_DELIVERABLE_DATE) for u in REELS_FILE_PREFIX
 }
 
 CAROUSEL_SLIDES_REL: Dict[str, List[str]] = {
@@ -205,12 +236,91 @@ def rupload_mp4_bytes(upload_uri: str, access_token: str, mp4_bytes: bytes, time
         return int(e.code), body
 
 
-def parse_reels_captions_from_r2() -> Dict[str, str]:
-    url = f"{R2_BASE}/{CAPTIONS_MD_REL}"
-    md_text = http_get_bytes(url, timeout=30).decode("utf-8")
+def fetch_live_market_snapshot(unit: str, timeout: int = 15) -> Optional[Dict[str, str]]:
+    """Fetch live SMH Fear & Greed + ETF closing prices right at publish time (Safety Guardrail 1)."""
+    u = unit.upper()
+    base_url = MARKET_JSON_URLS.get(u)
+    if not base_url:
+        return None
+    url = f"{base_url}?nocache={int(time.time())}"
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "DreamCompanyIGPublisher/1.1",
+            "Cache-Control": "no-cache",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        as_of = str(data.get("as_of_date") or "").strip()
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", as_of):
+            raise ValueError(f"Invalid as_of_date: {as_of!r}")
+        prices = data.get("prices") or {}
+        score = float(data["score"])
+        label_en = str(data["label_en"]).strip()
+        label_ja = str(data["label_ja"]).strip()
+        smh_p = float(prices["SMH"])
+        xlv_p = float(prices["XLV"])
+        sgov_p = float(prices["SGOV"])
+        sgov_y = float(data["sgov_yield_12m_pct"])
+        if not label_en or not label_ja:
+            raise ValueError("Missing label_en/label_ja")
+        return {
+            "AS_OF_DATE": as_of,
+            "FG_SCORE": f"{score:.1f}",
+            "FG_LABEL_EN": label_en,
+            "FG_LABEL_JA": label_ja,
+            "SMH_PRICE": f"${smh_p:.2f}",
+            "XLV_PRICE": f"${xlv_p:.2f}",
+            "SGOV_PRICE": f"${sgov_p:.2f}",
+            "SGOV_YIELD": f"{sgov_y:.2f}%",
+        }
+    except Exception as e:
+        print(f"[{u}] WARN: Live market JSON unavailable ({e}); using safe date-independent realtime fallback.", flush=True)
+        return None
+
+
+def hydrate_dynamic_market_placeholders(
+    unit: str,
+    caption: str,
+    snapshot: Optional[Dict[str, str]] = None,
+    fetch_live: bool = True,
+) -> Tuple[str, str]:
+    """
+    Substitute {{AS_OF_DATE}}, {{FG_SCORE}}, {{FG_LABEL_EN}}, {{FG_LABEL_JA}},
+    {{SMH_PRICE}}, {{XLV_PRICE}}, {{SGOV_PRICE}}, {{SGOV_YIELD}} from live site JSON.
+    If network fetch fails, NEVER inject stale yesterday numbers — swap placeholder paragraphs
+    for a clean, date-independent real-time check sentence.
+    """
+    u = unit.upper()
+    norm = normalize_ig_caption(caption)
+    if "{{" not in norm:
+        return norm, "static_no_placeholders"
+
+    snap = snapshot if snapshot is not None else (fetch_live_market_snapshot(u) if fetch_live else None)
+    if snap:
+        hydrated = norm
+        for key, val in snap.items():
+            hydrated = hydrated.replace(f"{{{{{key}}}}}", str(val))
+        return normalize_ig_caption(hydrated), f"live_json:{snap['AS_OF_DATE']}"
+
+    # Safe fallback: replace any paragraph containing unexpanded placeholders with timeless real-time sentence
+    fallback_para = LIVE_MARKET_FALLBACK_PARAGRAPH.get(u, "")
+    new_paras: List[str] = []
+    for para in norm.split("\n\n"):
+        if "{{" in para or "}}" in para:
+            if fallback_para:
+                new_paras.append(fallback_para)
+        else:
+            new_paras.append(para)
+    return normalize_ig_caption("\n\n".join(new_paras)), "safe_realtime_fallback"
+
+
+def parse_reels_captions_from_md_text(md_text: str, source_label: str = "md") -> Dict[str, str]:
     blocks = re.findall(r"```text\r?\n(.*?)\r?\n```", md_text, flags=re.DOTALL)
     if len(blocks) < 10:
-        raise RuntimeError(f"Expected 10 fenced blocks in {url}, got {len(blocks)}")
+        raise RuntimeError(f"Expected 10 fenced blocks in {source_label}, got {len(blocks)}")
     return {
         "TOM": normalize_ig_caption(blocks[0]),
         "KFG": normalize_ig_caption(blocks[2]),
@@ -220,9 +330,31 @@ def parse_reels_captions_from_r2() -> Dict[str, str]:
     }
 
 
+def parse_reels_captions_from_r2(target_date: str = DEFAULT_DELIVERABLE_DATE, local_dir: Optional[str] = None) -> Dict[str, str]:
+    if local_dir:
+        local_md = os.path.join(local_dir, f"captions_and_threads_{target_date}.md")
+        with open(local_md, "r", encoding="utf-8") as fh:
+            return parse_reels_captions_from_md_text(fh.read(), source_label=local_md)
+    url = f"{R2_BASE}/{get_reels_captions_rel(target_date)}"
+    md_text = http_get_bytes(url, timeout=30).decode("utf-8")
+    return parse_reels_captions_from_md_text(md_text, source_label=url)
+
+
+def audit_live_caption_text(live_caption: str) -> Dict[str, Any]:
+    """Post-publish live Graph API caption verification (Safety Guardrail 3)."""
+    stripped = OWN_DOMAINS_RE.sub("", live_caption or "")
+    return {
+        "chars": len(live_caption or ""),
+        "has_double_newline": "\n\n" in (live_caption or ""),
+        "single_newlines": len(SINGLE_NEWLINE_RE.findall(live_caption or "")),
+        "dot_upper_glued": len(re.findall(r"\.[A-Z]", stripped)),
+    }
+
+
 def assert_caption_compliance(unit: str, caption: str) -> None:
     u = unit.upper()
     assert caption.strip(), f"[{u}] Empty caption"
+    assert "{{" not in caption and "}}" not in caption, f"[{u}] Unexpanded dynamic placeholder in caption!"
     assert "\r" not in caption, f"[{u}] CR (\\r) found in caption!"
     assert "\n\n" in caption, f"[{u}] Missing paragraph breaks (\\n\\n) in caption!"
     assert not SINGLE_NEWLINE_RE.search(caption), f"[{u}] Single newline found in caption (IG collapses single \\n)!"
@@ -241,14 +373,18 @@ def assert_caption_compliance(unit: str, caption: str) -> None:
         assert "【警告】" not in caption
         assert not re.search(r"(?:¥|￥)?(?:1,480|4,400|29,800)\s*円?", caption)
     elif u == "HERO":
+        assert "김쌤의 사랑방" not in caption, "[HERO] Forbidden legacy phrase '김쌤의 사랑방' found! Use '백운호의 사랑방'."
         assert "AI 가상 트로트 가수 백운호" in caption
         assert "네이버 크리에이터샵·쿠팡 파트너스 활동의 일환으로 이에 따른 일정액의 수수료를 제공받습니다" in caption
         for bad in ("면역력", "혈압", "혈당", "당뇨", "관절염", "치매", "항암", "치료", "예방", "효능", "개선", "완치", "특효", "기침", "황영웅", "임영웅"):
             assert bad not in caption, f"[HERO] Forbidden MFDS/singer term: {bad}"
     elif u == "KFK":
-        assert "진단" not in caption, "[KFK] Forbidden '진단' found!"
         assert "비의료" in caption and "질병관리청" in caption
-        for bad in ("9,900", "19,900", "39,000", "25,000", "최저가", "할인율", "특가", "폭탄세일", "lemonsqueezy", "쿠팡", "처방", "치료"):
+        for bad in (
+            "진단", "치료", "처방", "골든타임", "저신장증", "성장장애", "질환",
+            "39,000", "39000", "19,900", "19900", "9,900", "9900", "25,000", "25000",
+            "최저가", "할인율", "특가", "폭탄세일", "lemonsqueezy", "쿠팡",
+        ):
             assert bad not in caption.lower(), f"[KFK] Forbidden term/price: {bad}"
         assert not re.search(r"\d[\d,]*\s*원", caption)
 
@@ -276,21 +412,37 @@ def poll_container_finished(creation_id: str, token: str, timeout_sec: int = 180
     raise TimeoutError(f"Container {creation_id} timed out after {timeout_sec}s: {last_body}")
 
 
-def publish_reel_unit(unit: str, caption: str, dry_run: bool) -> Dict[str, Any]:
-    mp4_url = f"{R2_BASE}/{REELS_MP4_REL[unit]}"
-    st, clen = http_head_ok(mp4_url)
-    assert st == 200 and clen > 100_000, f"[{unit}] R2 MP4 invalid: status={st} len={clen}"
-    caption = normalize_ig_caption(caption)
+def publish_reel_unit(
+    unit: str,
+    caption: str,
+    dry_run: bool,
+    target_date: str = DEFAULT_DELIVERABLE_DATE,
+    local_dir: Optional[str] = None,
+) -> Dict[str, Any]:
+    mp4_rel = get_reels_mp4_rel(unit, target_date)
+    mp4_url = f"{R2_BASE}/{mp4_rel}"
+    if local_dir:
+        local_mp4 = os.path.join(local_dir, os.path.basename(mp4_rel))
+        assert os.path.isfile(local_mp4), f"[{unit}] Local MP4 missing: {local_mp4}"
+        clen = os.path.getsize(local_mp4)
+        assert clen > 100_000, f"[{unit}] Local MP4 too small: {clen}"
+    else:
+        st, clen = http_head_ok(mp4_url)
+        assert st == 200 and clen > 100_000, f"[{unit}] R2 MP4 invalid: status={st} len={clen}"
+
+    caption, market_source = hydrate_dynamic_market_placeholders(unit, caption, fetch_live=True)
     assert_caption_compliance(unit, caption)
 
     if dry_run:
         stripped = OWN_DOMAINS_RE.sub("", caption)
         return {
             "unit": unit,
+            "date": target_date,
             "mode": "reels",
             "status": "DRY_RUN_PASS",
             "r2_url": mp4_url,
             "r2_bytes": clen,
+            "market_hydration": market_source,
             "caption_chars": len(caption),
             "paragraph_breaks": caption.count("\n\n"),
             "single_newlines": len(SINGLE_NEWLINE_RE.findall(caption)),
@@ -377,21 +529,31 @@ def publish_reel_unit(unit: str, caption: str, dry_run: bool) -> Dict[str, Any]:
         raise RuntimeError(f"[{unit}] media_publish failed HTTP {p_code}: {err}")
     media_id = str(p_body.get("id") or "")
 
-    # 4. Fetch permalink
+    # 4. Fetch permalink + live stored caption & audit newline preservation via Graph API (Safety Guardrail 3)
     l_code, l_body = graph_request(
         "GET",
         f"{GRAPH_API_BASE}/{media_id}",
-        {"fields": "id,permalink", "access_token": token},
+        {"fields": "id,permalink,caption", "access_token": token},
     )
     permalink = str(l_body.get("permalink") or "") if l_code < 400 else ""
+    live_caption = str(l_body.get("caption") or "") if l_code < 400 else ""
+    live_audit = audit_live_caption_text(live_caption) if live_caption else {"chars": 0, "has_double_newline": False, "single_newlines": 0, "dot_upper_glued": 0}
+    print(
+        f"[{unit}] LIVE_CAPTION_AUDIT -> chars={live_audit['chars']} "
+        f"has_double_nl={live_audit['has_double_newline']} dot_upper_glued={live_audit['dot_upper_glued']}",
+        flush=True,
+    )
     result = {
         "unit": unit,
+        "date": target_date,
         "mode": "reels",
         "status": "PUBLISHED",
         "upload_mode": upload_mode_used,
+        "market_hydration": market_source,
         "creation_id": creation_id,
         "media_id": media_id,
         "permalink": permalink,
+        "live_caption_audit": live_audit,
     }
     print(f"[{unit}] PUBLISHED REEL -> MEDIA_ID={media_id} | PERMALINK={permalink}", flush=True)
     return result
@@ -481,9 +643,16 @@ def publish_carousel_unit(unit: str, caption: str, dry_run: bool) -> Dict[str, A
     l_code, l_body = graph_request(
         "GET",
         f"{GRAPH_API_BASE}/{media_id}",
-        {"fields": "id,permalink", "access_token": token},
+        {"fields": "id,permalink,caption", "access_token": token},
     )
     permalink = str(l_body.get("permalink") or "") if l_code < 400 else ""
+    live_caption = str(l_body.get("caption") or "") if l_code < 400 else ""
+    live_audit = audit_live_caption_text(live_caption) if live_caption else {"chars": 0, "has_double_newline": False, "single_newlines": 0, "dot_upper_glued": 0}
+    print(
+        f"[{unit}] LIVE_CAPTION_AUDIT -> chars={live_audit['chars']} "
+        f"has_double_nl={live_audit['has_double_newline']} dot_upper_glued={live_audit['dot_upper_glued']}",
+        flush=True,
+    )
     result = {
         "unit": unit,
         "mode": "carousel",
@@ -492,6 +661,7 @@ def publish_carousel_unit(unit: str, caption: str, dry_run: bool) -> Dict[str, A
         "child_ids": child_ids,
         "media_id": media_id,
         "permalink": permalink,
+        "live_caption_audit": live_audit,
     }
     print(f"[{unit}] PUBLISHED CAROUSEL -> MEDIA_ID={media_id} | PERMALINK={permalink}", flush=True)
     return result
@@ -501,8 +671,15 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Dream Company Instagram Reels & Carousel Deliverables Publisher")
     ap.add_argument("--mode", choices=["reels", "carousel"], default="reels")
     ap.add_argument("--unit", choices=["TOM", "KFG", "GBA", "HERO", "KFK", "ALL"], default="TOM")
+    ap.add_argument("--date", default=DEFAULT_DELIVERABLE_DATE, help="Deliverable date folder (YYYY-MM-DD), e.g. 2026-12-11")
+    ap.add_argument("--local-dir", default=None, help="Optional local reels_<date> directory for dry-run verification before R2 upload")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
+
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", args.date):
+        raise SystemExit(f"Invalid --date format (expected YYYY-MM-DD): {args.date!r}")
+    if args.local_dir and not args.dry_run:
+        raise SystemExit("--local-dir is only permitted with --dry-run")
 
     units = UNIT_ORDER if args.unit == "ALL" else [args.unit]
     if not args.dry_run and len(units) > 1:
@@ -511,15 +688,15 @@ def main() -> None:
             "use single unit or staggered 50-minute cron slots."
         )
 
-    reels_caps = parse_reels_captions_from_r2() if args.mode == "reels" else {}
+    reels_caps = parse_reels_captions_from_r2(target_date=args.date, local_dir=args.local_dir) if args.mode == "reels" else {}
     results = []
     for u in units:
         if args.mode == "reels":
-            results.append(publish_reel_unit(u, reels_caps[u], dry_run=args.dry_run))
+            results.append(publish_reel_unit(u, reels_caps[u], dry_run=args.dry_run, target_date=args.date, local_dir=args.local_dir))
         else:
             results.append(publish_carousel_unit(u, CAROUSEL_CAPTIONS[u], dry_run=args.dry_run))
 
-    print(json.dumps({"ok": True, "results": results}, ensure_ascii=False, indent=2))
+    print(json.dumps({"ok": True, "date": args.date, "results": results}, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
