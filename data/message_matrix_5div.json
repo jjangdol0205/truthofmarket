@@ -1,6 +1,6 @@
 {
   "schema_version": "2026.11.21-matrix-5x5-v1",
-  "updated_at_kst": "2026-12-07 11:33:23 KST",
+  "updated_at_kst": "2026-12-10 18:32:40 KST",
   "allocation_policy": {
     "shorts_reels_stage_1_2_ratio": 0.8,
     "landing_and_drip_day2_stage_3_4_ratio": 0.15,
@@ -17,71 +17,66 @@
   },
   "total_cells": 125,
   "weekly_evolution_summary": {
-    "last_evaluated_at_kst": "2026-12-07 11:33:23 KST",
+    "last_evaluated_at_kst": "2026-12-10 18:32:40 KST",
     "status": "ACTIVE_EVOLVE_DIRECTIVE45_70_30_APPLIED",
     "phase": "active_evolve",
-    "shadow_day": 13,
+    "shadow_day": 16,
     "evolution_actions": [
       {
         "div_code": "TOM",
         "winner_hook_type": "proof",
-        "winner_score": 35.6,
-        "runner_up_score": 35.44,
-        "channel_median_48h_views": 8.0,
-        "culled_below_0_5x_hooks": [],
-        "winners_2x_plus_hooks": [
+        "winner_score": 36.34,
+        "runner_up_score": 35.14,
+        "channel_median_48h_views": 6.0,
+        "culled_below_0_5x_hooks": [
           "loss"
         ],
+        "winners_2x_plus_hooks": [],
         "promoted_ids": [
-          "TOM_S1_LOSS",
           "TOM_S1_PROOF",
-          "TOM_S2_LOSS",
           "TOM_S2_PROOF"
         ],
         "blocked_by_hard_gate": [],
-        "paused_ids": [],
-        "relative_gap_pct": 6.0
+        "paused_ids": [
+          "TOM_S1_LOSS",
+          "TOM_S2_LOSS"
+        ],
+        "relative_gap_pct": 24.9
       },
       {
         "div_code": "KFG",
         "winner_hook_type": "self",
-        "winner_score": 48.63,
-        "runner_up_score": 42.07,
-        "channel_median_48h_views": 12.5,
-        "culled_below_0_5x_hooks": [
-          "proof"
-        ],
+        "winner_score": 48.1,
+        "runner_up_score": 47.24,
+        "channel_median_48h_views": 15.0,
+        "culled_below_0_5x_hooks": [],
         "winners_2x_plus_hooks": [
-          "loss",
           "self",
           "curiosity"
         ],
         "promoted_ids": [
-          "KFG_S1_LOSS",
           "KFG_S1_CURIOSITY",
           "KFG_S1_SELF",
-          "KFG_S2_LOSS",
           "KFG_S2_CURIOSITY",
           "KFG_S2_SELF"
         ],
         "blocked_by_hard_gate": [],
         "paused_ids": [
-          "KFG_S1_PATTERN",
-          "KFG_S2_PROOF"
+          "KFG_S1_PATTERN"
         ],
-        "relative_gap_pct": 40.2
+        "relative_gap_pct": 33.6
       },
       {
         "div_code": "GBA",
         "winner_hook_type": "self",
-        "winner_score": 34.04,
-        "runner_up_score": 29.73,
-        "channel_median_48h_views": 3.0,
+        "winner_score": 41.45,
+        "runner_up_score": 39.76,
+        "channel_median_48h_views": 6.0,
         "culled_below_0_5x_hooks": [],
         "winners_2x_plus_hooks": [
-          "self",
           "curiosity",
           "loss",
+          "self",
           "proof"
         ],
         "promoted_ids": [
@@ -95,58 +90,52 @@
         ],
         "blocked_by_hard_gate": [],
         "paused_ids": [
-          "GBA_S1_LOSS",
-          "GBA_S2_PATTERN"
+          "GBA_S1_LOSS"
         ],
-        "relative_gap_pct": 33.4
+        "relative_gap_pct": 13.3
       },
       {
         "div_code": "HERO",
-        "winner_hook_type": "curiosity",
-        "winner_score": 47.31,
-        "runner_up_score": 45.59,
+        "winner_hook_type": "pattern",
+        "winner_score": 48.06,
+        "runner_up_score": 46.85,
         "channel_median_48h_views": 83.0,
         "culled_below_0_5x_hooks": [
           "proof"
         ],
         "winners_2x_plus_hooks": [],
         "promoted_ids": [
-          "HERO_S1_CURIOSITY",
-          "HERO_S2_CURIOSITY"
+          "HERO_S1_PATTERN",
+          "HERO_S2_PATTERN"
         ],
         "blocked_by_hard_gate": [],
         "paused_ids": [
+          "HERO_S1_SELF",
           "HERO_S2_PROOF"
         ],
-        "relative_gap_pct": 57.6
+        "relative_gap_pct": 51.7
       },
       {
         "div_code": "KFK",
-        "winner_hook_type": "self",
-        "winner_score": 50.17,
-        "runner_up_score": 50.02,
-        "channel_median_48h_views": 31.0,
-        "culled_below_0_5x_hooks": [
-          "pattern"
-        ],
+        "winner_hook_type": "curiosity",
+        "winner_score": 61.96,
+        "runner_up_score": 58.56,
+        "channel_median_48h_views": 49.5,
+        "culled_below_0_5x_hooks": [],
         "winners_2x_plus_hooks": [
-          "loss",
-          "self"
+          "pattern",
+          "proof"
         ],
         "promoted_ids": [
-          "KFK_S1_LOSS",
-          "KFK_S2_LOSS"
+          "KFK_S2_CURIOSITY"
         ],
         "blocked_by_hard_gate": [],
         "paused_ids": [
           "KFK_S1_CURIOSITY",
           "KFK_S1_SELF",
-          "KFK_S2_SELF",
-          "KFK_S2_PATTERN",
-          "KFK_S2_PROOF",
-          "KFK_S1_PATTERN"
+          "KFK_S2_SELF"
         ],
-        "relative_gap_pct": 18.1
+        "relative_gap_pct": 51.4
       }
     ]
   },
@@ -189,8 +178,8 @@
           "cta": "Run the free 30-second 2000–2025 retirement stress-test",
           "utm_content": "TOM_S1_LOSS_v1",
           "version": 1,
-          "status": "active",
-          "weight": 2.5,
+          "status": "paused",
+          "weight": 0.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -201,7 +190,8 @@
           },
           "flow_visual_prompt": "Vertical 9:16 cinema shot of an American couple in their late 50s at a warm walnut kitchen table at sunrise, calmly reviewing paper financial statements beside a steaming mug of coffee while morning sunbeams cross the room, shallow depth of field. Strictly zero text, zero captions, zero watermarks, zero logos. Shot on 35mm Kodak Portra 400 film with 50mm lens, locked tripod, natural diffused daylight, subtle organic film grain, matte unpolished realism.",
           "flow_aspect_ratio": "9:16",
-          "flow_uses_hero_refs": false
+          "flow_uses_hero_refs": false,
+          "archived_reason": "hook_below_0_5x_median_48h"
         },
         {
           "id": "TOM_S1_CURIOSITY",
@@ -286,7 +276,7 @@
           "utm_content": "TOM_S1_PROOF_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.5,
+          "weight": 2.25,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -309,8 +299,8 @@
           "cta": "See how a 2x/year calm allocation compares free",
           "utm_content": "TOM_S2_LOSS_v1",
           "version": 1,
-          "status": "active",
-          "weight": 2.5,
+          "status": "paused",
+          "weight": 0.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -321,7 +311,8 @@
           },
           "flow_visual_prompt": "Vertical 9:16 dramatic yet calm shot of dark storm clouds rolling over an autumn coastal harbor while a sturdy stone lighthouse stands illuminated in warm gold, symbolizing crisis resilience. Strictly zero text, zero captions, zero watermarks, zero logos. Shot on 35mm Kodak Portra 400 film with 50mm lens, locked tripod, natural diffused daylight, subtle organic film grain, matte unpolished realism.",
           "flow_aspect_ratio": "9:16",
-          "flow_uses_hero_refs": false
+          "flow_uses_hero_refs": false,
+          "archived_reason": "hook_below_0_5x_median_48h"
         },
         {
           "id": "TOM_S2_CURIOSITY",
@@ -406,7 +397,7 @@
           "utm_content": "TOM_S2_PROOF_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.5,
+          "weight": 2.25,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -844,7 +835,7 @@
           "utm_content": "KFG_S1_CURIOSITY_v1",
           "version": 1,
           "status": "active",
-          "weight": 2.0,
+          "weight": 2.5,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -966,7 +957,7 @@
           "utm_content": "KFG_S2_CURIOSITY_v1",
           "version": 1,
           "status": "active",
-          "weight": 2.0,
+          "weight": 2.5,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -1575,7 +1566,7 @@
           "utm_content": "GBA_S2_LOSS_v1",
           "version": 1,
           "status": "active",
-          "weight": 2.0,
+          "weight": 2.5,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2086,7 +2077,7 @@
           "utm_content": "HERO_S1_LOSS_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 0.45,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2097,7 +2088,9 @@
           },
           "flow_visual_prompt": "Widescreen 16:9 atmospheric scene of dignified gentleman singer Baek Woon-ho from the reference images wearing his deep emerald velvet suit, singing warmly into a vintage chrome microphone inside a glowing amber late-night Korean radio studio with rain softly tapping the dark window. Korean sentimental webtoon watercolor illustration style, strictly consistent face matching the reference images of dignified middle-aged Korean gentleman trot singer Baek Woon-ho, strictly zero text, zero captions, zero watermarks, seamless gentle looping motion.",
           "flow_aspect_ratio": "16:9",
-          "flow_uses_hero_refs": true
+          "flow_uses_hero_refs": true,
+          "vanity_ctr_demoted": true,
+          "vanity_ctr_reason": "zero_go_zero_signup_mult_0.45"
         },
         {
           "id": "HERO_S1_CURIOSITY",
@@ -2133,8 +2126,8 @@
           "cta": "평생 100% 무료 백운호 사랑방 놀러가기",
           "utm_content": "HERO_S1_SELF_v1",
           "version": 1,
-          "status": "active",
-          "weight": 1.0,
+          "status": "paused",
+          "weight": 0.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2145,7 +2138,8 @@
           },
           "flow_visual_prompt": "Widescreen 16:9 heartwarming scene of gentleman singer Baek Woon-ho from the reference images in his burgundy velvet stage suit, singing soulfully with gentle eyes on an intimate golden-lit concert stage surrounded by drifting pink spring cherry blossom petals. Korean sentimental webtoon watercolor illustration style, strictly consistent face matching the reference images of dignified middle-aged Korean gentleman trot singer Baek Woon-ho, strictly zero text, zero captions, zero watermarks, seamless gentle looping motion.",
           "flow_aspect_ratio": "16:9",
-          "flow_uses_hero_refs": true
+          "flow_uses_hero_refs": true,
+          "archived_reason": "below_0_5x_median_48h(20.5<41.5)"
         },
         {
           "id": "HERO_S1_PATTERN",
@@ -2158,7 +2152,7 @@
           "utm_content": "HERO_S1_PATTERN_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.5,
+          "weight": 2.25,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2279,7 +2273,7 @@
           "utm_content": "HERO_S2_PATTERN_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.5,
+          "weight": 2.25,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2718,7 +2712,7 @@
           "utm_content": "KFK_S1_LOSS_v1",
           "version": 1,
           "status": "active",
-          "weight": 2.5,
+          "weight": 1.12,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2729,7 +2723,9 @@
           },
           "flow_visual_prompt": "Vertical 9:16 warm evening shot inside a clean Korean apartment bedroom at 9:30 PM: a loving Korean mother gently switches off the bright ceiling light, leaves a soft warm amber nightlight glowing, and tucks her 9-year-old child under a cozy cotton duvet. Strictly zero text, zero captions, zero watermarks, zero logos. Hand-painted matte watercolor and gouache on textured cotton paper, natural soft room light, muted editorial tones, zero plastic sheen.",
           "flow_aspect_ratio": "9:16",
-          "flow_uses_hero_refs": false
+          "flow_uses_hero_refs": false,
+          "vanity_ctr_demoted": true,
+          "vanity_ctr_reason": "zero_go_zero_signup_mult_0.45"
         },
         {
           "id": "KFK_S1_CURIOSITY",
@@ -2842,7 +2838,7 @@
           "utm_content": "KFK_S2_LOSS_v1",
           "version": 1,
           "status": "active",
-          "weight": 2.5,
+          "weight": 1.12,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2853,7 +2849,9 @@
           },
           "flow_visual_prompt": "Vertical 9:16 warm sunlit Korean study table: a thoughtful Korean mother carefully notes monthly child growth numbers inside a clean cream linen planner beside a warm cup of barley tea. Strictly zero text, zero captions, zero watermarks, zero logos. Hand-painted matte watercolor and gouache on textured cotton paper, natural soft room light, muted editorial tones, zero plastic sheen.",
           "flow_aspect_ratio": "9:16",
-          "flow_uses_hero_refs": false
+          "flow_uses_hero_refs": false,
+          "vanity_ctr_demoted": true,
+          "vanity_ctr_reason": "zero_go_zero_signup_mult_0.45"
         },
         {
           "id": "KFK_S2_CURIOSITY",
@@ -2866,7 +2864,7 @@
           "utm_content": "KFK_S2_CURIOSITY_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 1.5,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
