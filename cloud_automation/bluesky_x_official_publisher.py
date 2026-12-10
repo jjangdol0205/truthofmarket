@@ -46,9 +46,11 @@ from pathlib import Path
 import random
 import re
 import secrets
+import socket
 import sys
 import time
-from typing import Any, Dict, FrozenSet, List, Optional, Tuple
+from typing import Any, Callable, Dict, FrozenSet, List, Optional, Tuple
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -85,6 +87,10 @@ BLUESKY_CREATE_SESSION_URL = f"{BLUESKY_PDS_BASE}/xrpc/com.atproto.server.create
 BLUESKY_UPLOAD_BLOB_URL = f"{BLUESKY_PDS_BASE}/xrpc/com.atproto.repo.uploadBlob"
 BLUESKY_CREATE_RECORD_URL = f"{BLUESKY_PDS_BASE}/xrpc/com.atproto.repo.createRecord"
 BLUESKY_UPDATE_HANDLE_URL = f"{BLUESKY_PDS_BASE}/xrpc/com.atproto.identity.updateHandle"
+BLUESKY_TRANSIENT_HTTP_CODES: FrozenSet[int] = frozenset({502, 503, 504})
+BLUESKY_RETRY_BACKOFFS_SEC: Tuple[float, ...] = (4.0, 10.0)
+BLUESKY_ORPHAN_RECOVERY_WINDOW_HOURS = 6.0
+BLUESKY_SAFE_GRAPHEME_CAP = 295
 
 # Immutable ATProto DIDs & official custom-domain handles (DNS `_atproto.*` TXT verified 2026-12-06)
 BLUESKY_IMMUTABLE_DIDS: Dict[str, str] = {
@@ -453,6 +459,7 @@ def is_bsky_duplicate_within_14d(
     text: str,
     date_str: str,
     cooldown_days: int = BLUESKY_DUPLICATE_COOLDOWN_DAYS,
+    allow_pending_parent_recovery: bool = False,
 ) -> Tuple[bool, str]:
     """Guard 2b: Returns (True, reason) if headline or core sentence was posted on `div` within 14 days."""
     div_u = str(div or "").upper().strip()
@@ -462,12 +469,13 @@ def is_bsky_duplicate_within_14d(
         cur_d = dt.datetime.now(KST).date()
     h_key = _norm_dedupe_key(headline)
     s_key = _norm_dedupe_key(_extract_first_core_sentence(text))
+    blocking_statuses = {"published_live"} if allow_pending_parent_recovery else {"published_live", "published_parent_reply_pending"}
     for rec in (ledger.get("posts") or []):
         if not isinstance(rec, dict):
             continue
         if str(rec.get("division") or "").upper() != div_u or str(rec.get("platform") or "").lower() != "bsky":
             continue
-        if str(rec.get("status") or "") != "published_live":
+        if str(rec.get("status") or "") not in blocking_statuses:
             continue
         try:
             rd = dt.date.fromisoformat(str(rec.get("date") or "")[:10])
@@ -748,8 +756,106 @@ def set_cooldown_24h(
 
 
 # ==============================================================================
-# Bluesky UTF-8 Byte-Offset Facet Engines (Tag + Link) & X Weighted Length/OAuth
+# Bluesky UTF-8 Byte-Offset Facet Engines (Tag + Link), Grapheme Cap & X Length
 # ==============================================================================
+def count_bsky_graphemes(text: str) -> int:
+    """Counts ATProto-safe Unicode grapheme clusters (combining marks/VS/ZWJ attached to base)."""
+    s = str(text or "")
+    if not s:
+        return 0
+    count = 0
+    prev_zwj = False
+    for ch in s:
+        cp = ord(ch)
+        if cp == 0x200D:  # ZWJ joins next char to current grapheme cluster
+            prev_zwj = True
+            continue
+        if unicodedata.combining(ch) != 0 or (0xFE00 <= cp <= 0xFE0F) or (0xE0100 <= cp <= 0xE01EF):
+            continue
+        if prev_zwj:
+            prev_zwj = False
+            continue
+        count += 1
+    return count
+
+
+def fit_bsky_complete_sentences_grapheme_safe(
+    text: str,
+    lang: str = "en",
+    max_graphemes: int = BLUESKY_SAFE_GRAPHEME_CAP,
+) -> str:
+    """
+    Case A guard: converges any >300 grapheme text cleanly to <= max_graphemes (default 295)
+    at complete sentence boundaries while preserving decimals (9.5%, ±3.3) and domains (.com),
+    with ZERO '...' or '…' ellipsis truncation.
+    """
+    cleaned = normalize_decimal_safe_text(str(text or "").replace("…", "").replace("...", "")).strip()
+    if not cleaned:
+        return ""
+    if count_bsky_graphemes(cleaned) <= max_graphemes and len(cleaned) <= BLUESKY_MAX_CHARS:
+        return cleaned
+    sents = split_complete_sentences_decimal_safe(cleaned)
+    built = ""
+    for sent in sents:
+        cand = f"{built} {sent}".strip() if (built and lang != "ja") else f"{built}{sent}".strip()
+        if count_bsky_graphemes(cand) <= max_graphemes and len(cand) <= BLUESKY_MAX_CHARS:
+            built = cand
+        else:
+            break
+    if built:
+        return built
+    # Fallback: prose colon clause (never splitting numeric times like 9:30 AM)
+    clause_parts = re.split(r"(?<!\d):\s+", cleaned, maxsplit=1)
+    if len(clause_parts) == 2 and 18 <= count_bsky_graphemes(clause_parts[0].strip()) <= max_graphemes:
+        return clause_parts[0].strip()
+    # Last-resort word/char boundary without breaking decimals or domains
+    words = cleaned.split(" ") if lang != "ja" else list(cleaned)
+    out = ""
+    for w in words:
+        cand = f"{out} {w}".strip() if (out and lang != "ja") else f"{out}{w}"
+        if count_bsky_graphemes(cand) <= max_graphemes and len(cand) <= BLUESKY_MAX_CHARS:
+            out = cand
+        else:
+            break
+    return out.rstrip(" ,;:-")
+
+
+def assert_utf8_facets_valid(text: str, facets: List[Dict[str, Any]]) -> None:
+    """
+    Case B guard: verifies every ATProto facet byteStart/byteEnd maps to exact UTF-8 byte
+    boundaries even when multi-byte symbols (—, ±, ×, →, CJK) precede tags or links.
+    """
+    raw_bytes = str(text or "").encode("utf-8")
+    for f in (facets or []):
+        idx = f.get("index") or {}
+        bs = int(idx.get("byteStart", -1))
+        be = int(idx.get("byteEnd", -1))
+        if not (0 <= bs < be <= len(raw_bytes)):
+            raise BlueskyPolicyBlockedError(
+                f"[BSKY_FACET_RANGE_INVALID] byteStart={bs} byteEnd={be} total_bytes={len(raw_bytes)}"
+            )
+        try:
+            sliced = raw_bytes[bs:be].decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise BlueskyPolicyBlockedError(
+                f"[BSKY_FACET_UTF8_BOUNDARY_INVALID] bs={bs} be={be}: {exc}"
+            ) from exc
+        for feat in (f.get("features") or []):
+            ftype = str(feat.get("$type") or "")
+            if ftype == "app.bsky.richtext.facet#tag":
+                expected = "#" + str(feat.get("tag") or "")
+                if sliced != expected:
+                    raise BlueskyPolicyBlockedError(
+                        f"[BSKY_FACET_TAG_MISMATCH] sliced={sliced!r} expected={expected!r}"
+                    )
+            elif ftype == "app.bsky.richtext.facet#link":
+                expected = str(feat.get("uri") or "")
+                if expected and sliced != expected:
+                    raise BlueskyPolicyBlockedError(
+                        f"[BSKY_FACET_LINK_MISMATCH] sliced={sliced!r} expected={expected!r}"
+                    )
+
+
 def compute_utf8_tag_facets(text: str, tag: str = "") -> List[Dict[str, Any]]:
     """
     Computes exact UTF-8 byte-offset `app.bsky.richtext.facet#tag` facets
@@ -1245,13 +1351,14 @@ def build_social_post_spec(
 
         text = _compose_bsky(95, 165, 95)
         for hl, ll, ql in ((95, 130, 95), (90, 110, 95), (90, 95, 95), (95, 0, 95), (85, 0, 80), (85, 0, 0)):
-            if len(text) <= 296 and "…" not in text and "..." not in text:
+            if count_bsky_graphemes(text) <= BLUESKY_SAFE_GRAPHEME_CAP and len(text) <= 296 and "…" not in text and "..." not in text:
                 break
             text = _compose_bsky(hl, ll, ql)
 
         assert_bsky_clean_text_and_single_tag(div_u, text)
         facets = compute_utf8_tag_facets(text, tag=single_tag)
-        weighted_len = len(text)
+        assert_utf8_facets_valid(text, facets)
+        weighted_len = count_bsky_graphemes(text)
 
         card_title = f"{wcfg['brand']}: {head[:68]}"
         card_desc = (
@@ -1264,8 +1371,13 @@ def build_social_post_spec(
             )
         )
         reply_text = build_contextual_bsky_reply_text(div_u, head, lead, seed_eff, ledger=active_ledger)
+        reply_text = fit_bsky_complete_sentences_grapheme_safe(reply_text, lang=lang, max_graphemes=BLUESKY_SAFE_GRAPHEME_CAP)
         assert_bsky_current_law_facts(div_u, reply_text)
         assert_bsky_no_truncation(reply_text)
+        if count_bsky_graphemes(reply_text) > BLUESKY_SAFE_GRAPHEME_CAP:
+            raise RuntimeError(
+                f"[BLUESKY REPLY LENGTH BLOCKED] {div_u}: graphemes={count_bsky_graphemes(reply_text)} > {BLUESKY_SAFE_GRAPHEME_CAP}"
+            )
     else:
         go_slug = "x"
         go_link = DIV_SOCIAL_GO_LINKS[div_u]["x"]  # Bio profile link reference ONLY (NEVER inside tweet text!)
@@ -1331,17 +1443,148 @@ def build_social_post_spec(
 # ==============================================================================
 # Official Publishers (Bluesky uploadBlob Card/Reply A/B + X $0.015 No-Link)
 # ==============================================================================
+def _bsky_urlopen_with_5xx_retry(
+    req_or_factory: Any,
+    timeout: int = 20,
+    op_name: str = "atproto",
+    backoffs: Tuple[float, ...] = BLUESKY_RETRY_BACKOFFS_SEC,
+) -> bytes:
+    """
+    Resilient ATProto transport with exponential backoff (max 3 attempts: 4s -> 10s)
+    STRICTLY for transient 5xx (`502/503/504`) and network `URLError`/timeout.
+    NEVER retries client/auth/rate-limit errors (`400/401/403/429`).
+    """
+    max_attempts = 1 + len(backoffs)
+    for attempt in range(1, max_attempts + 1):
+        req = req_or_factory() if callable(req_or_factory) else req_or_factory
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read()
+        except urllib.error.HTTPError as e:
+            code = int(e.code)
+            if code in BLUESKY_TRANSIENT_HTTP_CODES and attempt < max_attempts:
+                delay = float(backoffs[attempt - 1])
+                print(
+                    f"[BSKY_5XX_RETRY] op={op_name} HTTP {code} attempt={attempt}/{max_attempts}; sleeping {delay:.1f}s",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                if delay > 0.0:
+                    time.sleep(delay)
+                continue
+            raise
+        except (urllib.error.URLError, TimeoutError, socket.timeout) as e:
+            if attempt < max_attempts:
+                delay = float(backoffs[attempt - 1])
+                print(
+                    f"[BSKY_NET_RETRY] op={op_name} err={type(e).__name__} attempt={attempt}/{max_attempts}; sleeping {delay:.1f}s",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                if delay > 0.0:
+                    time.sleep(delay)
+                continue
+            raise
+    raise RuntimeError(f"Bluesky retry loop exhausted for {op_name}")
+
+
+def _parse_iso_utc(raw: str) -> Optional[dt.datetime]:
+    s = str(raw or "").strip()
+    if not s:
+        return None
+    try:
+        if s.endswith("Z"):
+            s = s[:-1] + "+00:00"
+        parsed = dt.datetime.fromisoformat(s)
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=dt.timezone.utc)
+        return parsed.astimezone(dt.timezone.utc)
+    except Exception:
+        return None
+
+
+def _norm_prefix_40(s: str) -> str:
+    first_line = str(s or "").strip().splitlines()[0] if str(s or "").strip() else ""
+    compact = re.sub(r"\s+", " ", normalize_decimal_safe_text(first_line)).strip().lower()
+    return compact[:40]
+
+
+def _find_recent_unreplied_bsky_parent(
+    actor_handle: str,
+    expected_headline: str,
+    expected_text: str = "",
+    within_hours: float = BLUESKY_ORPHAN_RECOVERY_WINDOW_HOURS,
+    now_utc: Optional[dt.datetime] = None,
+    limit: int = 5,
+    feed_posts: Optional[List[Dict[str, Any]]] = None,
+) -> Optional[Dict[str, Any]]:
+    """
+    Duplicate-parent shield + orphan self-reply auto-recovery:
+    Checks the actor's recent live feed (`getAuthorFeed?actor=<handle>&limit=5`) for an
+    existing top-level post within `within_hours` (default 6h) whose first 40 normalized
+    headline characters match and `reply_count == 0`.
+    """
+    target_prefixes = {p for p in (_norm_prefix_40(expected_headline), _norm_prefix_40(expected_text)) if len(p) >= 20}
+    if not target_prefixes:
+        return None
+    posts = feed_posts if feed_posts is not None else fetch_public_bsky_author_posts(actor_handle, limit=limit)
+    cur_utc = now_utc or dt.datetime.now(dt.timezone.utc)
+    max_age_sec = float(within_hours) * 3600.0
+    for p in posts:
+        if int(p.get("reply_count", -1)) != 0:
+            continue
+        uri = str(p.get("uri") or "").strip()
+        cid = str(p.get("cid") or "").strip()
+        if not (uri and cid):
+            continue
+        created_dt = _parse_iso_utc(str(p.get("created_at") or ""))
+        if created_dt is None:
+            continue
+        age_sec = (cur_utc - created_dt).total_seconds()
+        if age_sec < -300.0 or age_sec > max_age_sec:
+            continue
+        post_prefix = _norm_prefix_40(str(p.get("text") or ""))
+        if post_prefix in target_prefixes:
+            return p
+    return None
+
+
+def _find_pending_parent_in_ledger(
+    ledger: Dict[str, Any],
+    div_u: str,
+    date_str: str,
+    headline: str,
+) -> Optional[Dict[str, Any]]:
+    target_p = _norm_prefix_40(headline)
+    for rec in reversed(ledger.get("posts") or []):
+        if not isinstance(rec, dict):
+            continue
+        if (
+            str(rec.get("division") or "").upper() == div_u
+            and str(rec.get("platform") or "").lower() == "bsky"
+            and str(rec.get("date") or "") == date_str
+            and str(rec.get("status") or "") == "published_parent_reply_pending"
+            and str(rec.get("post_uri") or "")
+            and str(rec.get("post_cid") or "")
+        ):
+            rec_p = _norm_prefix_40(str(rec.get("headline") or rec.get("first_sentence") or ""))
+            if not target_p or not rec_p or rec_p == target_p:
+                return rec
+    return None
+
+
 def _bsky_create_session_with_did_fallback(
     div_u: str,
     handle: str,
     app_pw: str,
+    backoffs: Tuple[float, ...] = BLUESKY_RETRY_BACKOFFS_SEC,
 ) -> Tuple[Dict[str, Any], str]:
     """
     Authenticates with Bluesky `createSession` using an automatic immutable-DID safety net:
       - Tries configured `BLUESKY_HANDLE_<DIV>` first (when present), then immediately falls back
         to `BLUESKY_IMMUTABLE_DIDS[div_u]` on HTTP 401/400 so custom-domain handle migration NEVER
         breaks GitHub Actions when legacy `*.bsky.social` secrets have not been rotated yet!
-      - If `handle` is empty, authenticates directly via `BLUESKY_IMMUTABLE_DIDS[div_u]`.
+      - Retries transient 502/503/504 & URLError up to 3 attempts (4s -> 10s).
     """
     immutable_did = BLUESKY_IMMUTABLE_DIDS.get(div_u, "").strip()
     custom_dom = BLUESKY_CUSTOM_DOMAIN_HANDLES.get(div_u, "").strip()
@@ -1354,15 +1597,16 @@ def _bsky_create_session_with_did_fallback(
 
     last_http_err: Optional[urllib.error.HTTPError] = None
     for idx, ident in enumerate(candidates):
-        req_s = urllib.request.Request(
-            BLUESKY_CREATE_SESSION_URL,
-            data=json.dumps({"identifier": ident, "password": app_pw}).encode("utf-8"),
-            headers={"Content-Type": "application/json", "User-Agent": "DreamCompany-BskyOfficial/2.0"},
-            method="POST",
-        )
+        def _mk_req(cur_ident: str = ident) -> urllib.request.Request:
+            return urllib.request.Request(
+                BLUESKY_CREATE_SESSION_URL,
+                data=json.dumps({"identifier": cur_ident, "password": app_pw}).encode("utf-8"),
+                headers={"Content-Type": "application/json", "User-Agent": "DreamCompany-BskyOfficial/2.0"},
+                method="POST",
+            )
         try:
-            with urllib.request.urlopen(req_s, timeout=20) as rs:
-                sess = json.loads(rs.read().decode("utf-8", errors="replace"))
+            raw = _bsky_urlopen_with_5xx_retry(_mk_req, timeout=20, op_name=f"createSession:{div_u}", backoffs=backoffs)
+            sess = json.loads(raw.decode("utf-8", errors="replace"))
             return sess, ident
         except urllib.error.HTTPError as e:
             last_http_err = e
@@ -1455,22 +1699,29 @@ def _bsky_ensure_custom_domain_handle(
         }
 
 
-def _bsky_upload_blob(jwt: str, png_path: Path) -> Optional[Dict[str, Any]]:
+def _bsky_upload_blob(
+    jwt: str,
+    png_path: Path,
+    backoffs: Tuple[float, ...] = BLUESKY_RETRY_BACKOFFS_SEC,
+) -> Optional[Dict[str, Any]]:
     raw = png_path.read_bytes()
     if len(raw) >= BLUESKY_MAX_BLOB_BYTES:
         raise BlueskyPolicyBlockedError(f"Bluesky blob too large: {len(raw)} bytes >= {BLUESKY_MAX_BLOB_BYTES}")
-    req = urllib.request.Request(
-        BLUESKY_UPLOAD_BLOB_URL,
-        data=raw,
-        headers={
-            "Authorization": f"Bearer {jwt}",
-            "Content-Type": "image/png",
-            "User-Agent": "DreamCompany-BskyOfficial/2.0",
-        },
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=25) as r:
-        body = json.loads(r.read().decode("utf-8", errors="replace"))
+
+    def _mk_req() -> urllib.request.Request:
+        return urllib.request.Request(
+            BLUESKY_UPLOAD_BLOB_URL,
+            data=raw,
+            headers={
+                "Authorization": f"Bearer {jwt}",
+                "Content-Type": "image/png",
+                "User-Agent": "DreamCompany-BskyOfficial/2.0",
+            },
+            method="POST",
+        )
+
+    raw_resp = _bsky_urlopen_with_5xx_retry(_mk_req, timeout=25, op_name="uploadBlob", backoffs=backoffs)
+    body = json.loads(raw_resp.decode("utf-8", errors="replace"))
     blob = body.get("blob")
     return blob if isinstance(blob, dict) else None
 
@@ -1481,18 +1732,26 @@ def publish_bluesky_post(
     ledger_path: Path = LEDGER_PATH,
     now_kst: Optional[dt.datetime] = None,
     reply_delay_override_sec: Optional[float] = None,
+    retry_backoffs: Tuple[float, ...] = BLUESKY_RETRY_BACKOFFS_SEC,
 ) -> Dict[str, Any]:
     div_u = spec["division"]
     date_str = spec["date"]
     track_l = str(spec.get("bsky_track") or "card").lower()
+    is_reply_track = track_l in ("reply", "reply_midday")
     assert_bsky_clean_text_and_single_tag(div_u, spec["text"])
+    assert_utf8_facets_valid(spec["text"], spec.get("facets") or [])
     if spec.get("reply_text"):
         assert_bsky_current_law_facts(div_u, spec["reply_text"])
         assert_bsky_no_truncation(spec["reply_text"])
     ledger = load_social_ledger(ledger_path)
 
     is_dup_14d, dup_reason = is_bsky_duplicate_within_14d(
-        ledger, div_u, str(spec.get("headline") or ""), spec["text"], date_str
+        ledger,
+        div_u,
+        str(spec.get("headline") or ""),
+        spec["text"],
+        date_str,
+        allow_pending_parent_recovery=is_reply_track,
     )
     if is_dup_14d:
         raise BlueskyDuplicateBlockedError(f"[BSKY_14D_DUPLICATE_BLOCKED] {div_u}: {dup_reason}")
@@ -1545,8 +1804,8 @@ def publish_bluesky_post(
         return {"ok": True, "skipped": "awaiting_official_bluesky_secrets", "division": div_u, "platform": "bsky", "bsky_track": track_l}
 
     try:
-        # 1. createSession (with automatic immutable DID fallback on HTTP 401/400!)
-        sess, login_identifier = _bsky_create_session_with_did_fallback(div_u, handle, app_pw)
+        # 1. createSession (with automatic immutable DID fallback + 5xx exponential backoff retry!)
+        sess, login_identifier = _bsky_create_session_with_did_fallback(div_u, handle, app_pw, backoffs=retry_backoffs)
         did = str(sess.get("did") or "")
         jwt = str(sess.get("accessJwt") or "")
         sess_handle = str(sess.get("handle") or handle)
@@ -1557,58 +1816,104 @@ def publish_bluesky_post(
         handle_sync = _bsky_ensure_custom_domain_handle(div_u, jwt, sess_handle)
         active_handle = str(handle_sync.get("handle") or sess_handle)
 
-        # 2. uploadBlob (1200x675 high-contrast PNG < 900KB)
-        blob = _bsky_upload_blob(jwt, Path(spec["card_png_path"]))
+        # 2. uploadBlob (1200x675 high-contrast PNG < 900KB, with 5xx retry)
+        blob = _bsky_upload_blob(jwt, Path(spec["card_png_path"]), backoffs=retry_backoffs)
         if not blob:
             return {"ok": False, "error": "bsky_upload_blob_failed", "division": div_u, "platform": "bsky", "bsky_track": track_l}
 
-        created_iso = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
-        if track_l in ("card", "card_midday"):
-            main_embed: Dict[str, Any] = {
-                "$type": "app.bsky.embed.external",
-                "external": {
-                    "uri": spec["link"],
-                    "title": spec["embed_title"][:120],
-                    "description": spec["embed_description"][:240],
-                    "thumb": blob,
-                },
+        # 2b. Duplicate-parent shield & orphan self-reply auto-recovery for `reply`/`reply_midday` track
+        uri = ""
+        cid = ""
+        recovered_orphan_parent = False
+        pending_ledger_rec: Optional[Dict[str, Any]] = None
+        if is_reply_track:
+            pending_ledger_rec = _find_pending_parent_in_ledger(
+                ledger, div_u, date_str, str(spec.get("headline") or spec["text"])
+            )
+            if pending_ledger_rec is not None:
+                uri = str(pending_ledger_rec.get("post_uri") or "")
+                cid = str(pending_ledger_rec.get("post_cid") or "")
+                recovered_orphan_parent = bool(uri and cid)
+                if recovered_orphan_parent:
+                    print(
+                        f"[BSKY_ORPHAN_PARENT_RECOVERY] div={div_u} reusing pending ledger parent uri={uri} cid={cid}",
+                        flush=True,
+                    )
+            if not recovered_orphan_parent:
+                orphan_live = _find_recent_unreplied_bsky_parent(
+                    active_handle or sess_handle or did,
+                    str(spec.get("headline") or ""),
+                    expected_text=str(spec.get("text") or ""),
+                    within_hours=BLUESKY_ORPHAN_RECOVERY_WINDOW_HOURS,
+                )
+                if orphan_live is not None:
+                    uri = str(orphan_live.get("uri") or "")
+                    cid = str(orphan_live.get("cid") or "")
+                    recovered_orphan_parent = bool(uri and cid)
+                    if recovered_orphan_parent:
+                        print(
+                            f"[BSKY_ORPHAN_PARENT_RECOVERY] div={div_u} matched live unreplied parent (replyCount=0, <=6h) "
+                            f"uri={uri} cid={cid}; skipping duplicate parent createRecord!",
+                            flush=True,
+                        )
+
+        # 3. createRecord (main post) — SKIPPED when recovering an existing unreplied parent!
+        if not recovered_orphan_parent:
+            created_iso = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+            if track_l in ("card", "card_midday"):
+                main_embed: Dict[str, Any] = {
+                    "$type": "app.bsky.embed.external",
+                    "external": {
+                        "uri": spec["link"],
+                        "title": spec["embed_title"][:120],
+                        "description": spec["embed_description"][:240],
+                        "thumb": blob,
+                    },
+                }
+            else:
+                main_embed = {
+                    "$type": "app.bsky.embed.images",
+                    "images": [{"image": blob, "alt": spec["embed_title"][:240]}],
+                }
+
+            record_payload: Dict[str, Any] = {
+                "$type": "app.bsky.feed.post",
+                "text": spec["text"],
+                "langs": [spec["lang"]],
+                "facets": spec["facets"],
+                "embed": main_embed,
+                "createdAt": created_iso,
             }
-        else:
-            main_embed = {
-                "$type": "app.bsky.embed.images",
-                "images": [{"image": blob, "alt": spec["embed_title"][:240]}],
-            }
+            parent_req_bytes = json.dumps(
+                {"repo": did, "collection": "app.bsky.feed.post", "record": record_payload},
+                ensure_ascii=False,
+            ).encode("utf-8")
 
-        record_payload: Dict[str, Any] = {
-            "$type": "app.bsky.feed.post",
-            "text": spec["text"],
-            "langs": [spec["lang"]],
-            "facets": spec["facets"],
-            "embed": main_embed,
-            "createdAt": created_iso,
-        }
+            def _mk_parent_req() -> urllib.request.Request:
+                return urllib.request.Request(
+                    BLUESKY_CREATE_RECORD_URL,
+                    data=parent_req_bytes,
+                    headers={"Authorization": f"Bearer {jwt}", "Content-Type": "application/json", "User-Agent": "DreamCompany-BskyOfficial/2.0"},
+                    method="POST",
+                )
 
-        # 3. createRecord (main post)
-        req_r = urllib.request.Request(
-            BLUESKY_CREATE_RECORD_URL,
-            data=json.dumps({"repo": did, "collection": "app.bsky.feed.post", "record": record_payload}, ensure_ascii=False).encode("utf-8"),
-            headers={"Authorization": f"Bearer {jwt}", "Content-Type": "application/json", "User-Agent": "DreamCompany-BskyOfficial/2.0"},
-            method="POST",
-        )
-        with urllib.request.urlopen(req_r, timeout=20) as rr:
-            body = json.loads(rr.read().decode("utf-8", errors="replace"))
-        uri = str(body.get("uri") or "")
-        cid = str(body.get("cid") or "")
+            raw_parent = _bsky_urlopen_with_5xx_retry(_mk_parent_req, timeout=20, op_name=f"createRecord_parent:{div_u}", backoffs=retry_backoffs)
+            body = json.loads(raw_parent.decode("utf-8", errors="replace"))
+            uri = str(body.get("uri") or "")
+            cid = str(body.get("cid") or "")
 
-        # 4. If `reply` or `reply_midday` track: natural 30~90s random delay -> contextual self-reply external card (/go/bsky-reply)
+        # 4. If `reply` or `reply_midday` track: natural 30~90s delay (0s on recovery) -> contextual self-reply card (/go/bsky-reply)
         reply_uri = ""
         reply_delay_used = 0.0
-        if track_l in ("reply", "reply_midday") and uri and cid:
-            reply_delay_used = (
-                max(0.0, float(reply_delay_override_sec))
-                if reply_delay_override_sec is not None
-                else round(random.uniform(BLUESKY_SELF_REPLY_DELAY_MIN_SEC, BLUESKY_SELF_REPLY_DELAY_MAX_SEC), 2)
-            )
+        if is_reply_track and uri and cid:
+            if recovered_orphan_parent:
+                reply_delay_used = 0.0
+            else:
+                reply_delay_used = (
+                    max(0.0, float(reply_delay_override_sec))
+                    if reply_delay_override_sec is not None
+                    else round(random.uniform(BLUESKY_SELF_REPLY_DELAY_MIN_SEC, BLUESKY_SELF_REPLY_DELAY_MAX_SEC), 2)
+                )
             if reply_delay_used > 0.0:
                 time.sleep(reply_delay_used)
             reply_record = {
@@ -1630,40 +1935,84 @@ def publish_bluesky_post(
                 },
                 "createdAt": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"),
             }
-            req_rep = urllib.request.Request(
-                BLUESKY_CREATE_RECORD_URL,
-                data=json.dumps({"repo": did, "collection": "app.bsky.feed.post", "record": reply_record}, ensure_ascii=False).encode("utf-8"),
-                headers={"Authorization": f"Bearer {jwt}", "Content-Type": "application/json", "User-Agent": "DreamCompany-BskyOfficial/2.0"},
-                method="POST",
-            )
-            with urllib.request.urlopen(req_rep, timeout=20) as rrep:
-                rep_body = json.loads(rrep.read().decode("utf-8", errors="replace"))
-            reply_uri = str(rep_body.get("uri") or "")
+            reply_req_bytes = json.dumps(
+                {"repo": did, "collection": "app.bsky.feed.post", "record": reply_record},
+                ensure_ascii=False,
+            ).encode("utf-8")
 
-        ledger.setdefault("posts", []).append({
-            "division": div_u,
-            "platform": "bsky",
-            "bsky_track": track_l,
-            "active_handle": active_handle,
-            "go_slug": spec["go_slug"],
-            "single_hashtag": spec["single_hashtag"],
-            "date": date_str,
-            "topic_id": spec["topic_id"],
-            "headline": spec.get("headline", ""),
-            "first_sentence": spec.get("first_sentence", ""),
-            "reply_text": spec.get("reply_text", "") if track_l in ("reply", "reply_midday") else "",
-            "reply_delay_sec": reply_delay_used,
-            "post_uri": uri,
-            "reply_uri": reply_uri,
-            "link": spec["link"],
-            "status": "published_live",
-            "published_at_kst": dt.datetime.now(KST).isoformat(),
-        })
+            def _mk_reply_req() -> urllib.request.Request:
+                return urllib.request.Request(
+                    BLUESKY_CREATE_RECORD_URL,
+                    data=reply_req_bytes,
+                    headers={"Authorization": f"Bearer {jwt}", "Content-Type": "application/json", "User-Agent": "DreamCompany-BskyOfficial/2.0"},
+                    method="POST",
+                )
+
+            try:
+                raw_rep = _bsky_urlopen_with_5xx_retry(_mk_reply_req, timeout=20, op_name=f"createRecord_reply:{div_u}", backoffs=retry_backoffs)
+                rep_body = json.loads(raw_rep.decode("utf-8", errors="replace"))
+                reply_uri = str(rep_body.get("uri") or "")
+            except Exception:
+                # Persist parent URI/CID to ledger even if reply still failed after 3 attempts -> ZERO duplicate parent on next run!
+                if pending_ledger_rec is None:
+                    ledger.setdefault("posts", []).append({
+                        "division": div_u,
+                        "platform": "bsky",
+                        "bsky_track": track_l,
+                        "active_handle": active_handle,
+                        "go_slug": spec["go_slug"],
+                        "single_hashtag": spec["single_hashtag"],
+                        "date": date_str,
+                        "topic_id": spec["topic_id"],
+                        "headline": spec.get("headline", ""),
+                        "first_sentence": spec.get("first_sentence", ""),
+                        "reply_text": spec.get("reply_text", ""),
+                        "reply_delay_sec": reply_delay_used,
+                        "post_uri": uri,
+                        "post_cid": cid,
+                        "reply_uri": "",
+                        "link": spec["link"],
+                        "status": "published_parent_reply_pending",
+                        "published_at_kst": dt.datetime.now(KST).isoformat(),
+                    })
+                    ledger["posts"] = ledger["posts"][-300:]
+                    save_social_ledger(ledger, ledger_path)
+                raise
+
+        if pending_ledger_rec is not None:
+            pending_ledger_rec["reply_uri"] = reply_uri
+            pending_ledger_rec["reply_text"] = spec.get("reply_text", "")
+            pending_ledger_rec["status"] = "published_live"
+            pending_ledger_rec["recovered_orphan_parent"] = True
+            pending_ledger_rec["published_at_kst"] = dt.datetime.now(KST).isoformat()
+        else:
+            ledger.setdefault("posts", []).append({
+                "division": div_u,
+                "platform": "bsky",
+                "bsky_track": track_l,
+                "active_handle": active_handle,
+                "go_slug": spec["go_slug"],
+                "single_hashtag": spec["single_hashtag"],
+                "date": date_str,
+                "topic_id": spec["topic_id"],
+                "headline": spec.get("headline", ""),
+                "first_sentence": spec.get("first_sentence", ""),
+                "reply_text": spec.get("reply_text", "") if is_reply_track else "",
+                "reply_delay_sec": reply_delay_used,
+                "post_uri": uri,
+                "post_cid": cid,
+                "reply_uri": reply_uri,
+                "recovered_orphan_parent": recovered_orphan_parent,
+                "link": spec["link"],
+                "status": "published_live",
+                "published_at_kst": dt.datetime.now(KST).isoformat(),
+            })
         ledger["posts"] = ledger["posts"][-300:]
         save_social_ledger(ledger, ledger_path)
         return {
             "ok": True,
-            "status": "published_live",
+            "status": "recovered_self_reply_live" if recovered_orphan_parent else "published_live",
+            "recovered_orphan_parent": recovered_orphan_parent,
             "division": div_u,
             "platform": "bsky",
             "bsky_track": track_l,
@@ -1953,39 +2302,76 @@ def run_global_3div_social_batch(
         for plat in platforms:
             if plat == "bsky":
                 for trk in bsky_tracks:
-                    spec = build_social_post_spec(
-                        div_u, "bsky", date_str=today, week_seed=day_seed, matrix_db=matrix_db, bsky_track=trk
-                    )
-                    pub = publish_bluesky_post(spec, dry_run=dry_run, ledger_path=ledger_path)
+                    try:
+                        spec = build_social_post_spec(
+                            div_u, "bsky", date_str=today, week_seed=day_seed, matrix_db=matrix_db, bsky_track=trk
+                        )
+                        pub = publish_bluesky_post(spec, dry_run=dry_run, ledger_path=ledger_path)
+                        results.append({
+                            "division": div_u,
+                            "platform": "bsky",
+                            "bsky_track": trk,
+                            "go_slug": spec["go_slug"],
+                            "single_hashtag": spec["single_hashtag"],
+                            "topic_id": spec["topic_id"],
+                            "link": spec["link"],
+                            "char_len": spec["char_len"],
+                            "utf8_bytes": spec["utf8_bytes"],
+                            "card_png_bytes": spec["card_png_bytes"],
+                            "publish": pub,
+                        })
+                    except Exception as exc:
+                        print(
+                            f"[SOCIAL_ACCOUNT_ISOLATED_ERROR] div={div_u} plat=bsky track={trk} "
+                            f"err={type(exc).__name__}: {str(exc)[:180]}",
+                            file=sys.stderr,
+                            flush=True,
+                        )
+                        results.append({
+                            "division": div_u,
+                            "platform": "bsky",
+                            "bsky_track": trk,
+                            "publish": {
+                                "ok": False,
+                                "error": f"{type(exc).__name__}: {str(exc)[:200]}",
+                                "division": div_u,
+                                "platform": "bsky",
+                                "bsky_track": trk,
+                            },
+                        })
+            else:
+                try:
+                    spec = build_social_post_spec(div_u, "x", date_str=today, week_seed=day_seed, matrix_db=matrix_db)
+                    pub = publish_x_post(spec, dry_run=dry_run, ledger_path=ledger_path)
                     results.append({
                         "division": div_u,
-                        "platform": "bsky",
-                        "bsky_track": trk,
+                        "platform": "x",
                         "go_slug": spec["go_slug"],
-                        "single_hashtag": spec["single_hashtag"],
+                        "no_link_shield": True,
                         "topic_id": spec["topic_id"],
                         "link": spec["link"],
                         "char_len": spec["char_len"],
                         "utf8_bytes": spec["utf8_bytes"],
+                        "x_weighted_len": spec["x_weighted_len"],
                         "card_png_bytes": spec["card_png_bytes"],
                         "publish": pub,
                     })
-            else:
-                spec = build_social_post_spec(div_u, "x", date_str=today, week_seed=day_seed, matrix_db=matrix_db)
-                pub = publish_x_post(spec, dry_run=dry_run, ledger_path=ledger_path)
-                results.append({
-                    "division": div_u,
-                    "platform": "x",
-                    "go_slug": spec["go_slug"],
-                    "no_link_shield": True,
-                    "topic_id": spec["topic_id"],
-                    "link": spec["link"],
-                    "char_len": spec["char_len"],
-                    "utf8_bytes": spec["utf8_bytes"],
-                    "x_weighted_len": spec["x_weighted_len"],
-                    "card_png_bytes": spec["card_png_bytes"],
-                    "publish": pub,
-                })
+                except Exception as exc:
+                    print(
+                        f"[SOCIAL_ACCOUNT_ISOLATED_ERROR] div={div_u} plat=x err={type(exc).__name__}: {str(exc)[:180]}",
+                        file=sys.stderr,
+                        flush=True,
+                    )
+                    results.append({
+                        "division": div_u,
+                        "platform": "x",
+                        "publish": {
+                            "ok": False,
+                            "error": f"{type(exc).__name__}: {str(exc)[:200]}",
+                            "division": div_u,
+                            "platform": "x",
+                        },
+                    })
 
     return {
         "ok": all(bool((r.get("publish") or {}).get("ok")) for r in results),
@@ -2397,6 +2783,7 @@ def fetch_public_bsky_author_posts(handle: str, limit: int = 5) -> List[Dict[str
                 "author": _norm_handle((post.get("author") or {}).get("handle") or handle),
                 "text": text,
                 "created_at": str(rec.get("createdAt") or ""),
+                "reply_count": int(post.get("replyCount") or 0),
             })
         return out
     except Exception:
@@ -2429,14 +2816,18 @@ def _publish_whitelist_reply_record(
             "parent": {"uri": parent_uri, "cid": parent_cid},
         },
     }
-    req = urllib.request.Request(
-        BLUESKY_CREATE_RECORD_URL,
-        data=json.dumps({"repo": did, "collection": "app.bsky.feed.post", "record": record}, ensure_ascii=False).encode("utf-8"),
-        headers={"Authorization": f"Bearer {jwt}", "Content-Type": "application/json", "User-Agent": "DreamCompany-BskyWhitelist/1.0"},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=20) as r:
-        body = json.loads(r.read().decode("utf-8", errors="replace"))
+    wl_bytes = json.dumps({"repo": did, "collection": "app.bsky.feed.post", "record": record}, ensure_ascii=False).encode("utf-8")
+
+    def _mk_wl_req() -> urllib.request.Request:
+        return urllib.request.Request(
+            BLUESKY_CREATE_RECORD_URL,
+            data=wl_bytes,
+            headers={"Authorization": f"Bearer {jwt}", "Content-Type": "application/json", "User-Agent": "DreamCompany-BskyWhitelist/1.0"},
+            method="POST",
+        )
+
+    raw_wl = _bsky_urlopen_with_5xx_retry(_mk_wl_req, timeout=20, op_name=f"whitelist_reply:{div_u}")
+    body = json.loads(raw_wl.decode("utf-8", errors="replace"))
     return {"ok": True, "status": "published_live", "uri": str(body.get("uri") or ""), "auth_ident": auth_ident}
 
 
