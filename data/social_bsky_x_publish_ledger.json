@@ -864,10 +864,29 @@
       "link": "https://getbreakai.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-10T10:04:15.508030+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#EconSky",
+      "date": "2026-12-10",
+      "topic_id": "TOM_DEC_RMD_2033_PLAN",
+      "headline": "SECURE 2.0 Timeline: RMD Age 73 Today, Age 75 Starting in 2033 for 1960+ Birth Years",
+      "first_sentence": "SECURE 2.0 Timeline: RMD Age 73 Today, Age 75 Starting in 2033 for 1960+ Birth Years",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4c27ddler2u",
+      "reply_uri": "",
+      "link": "https://truthofmarket.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-10T13:30:55.757439+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-10 10:04:15 KST",
+  "updated_at_kst": "2026-12-10 13:30:55 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
