@@ -41,8 +41,8 @@
       "format_tag": "yt-list",
       "experiment_tag": "hamster_v4_kfg_yt_list",
       "views": 59,
-      "channel_median_14d": 16.0,
-      "ratio_vs_median": 3.69,
+      "channel_median_14d": 19.0,
+      "ratio_vs_median": 3.11,
       "reason": "views>=1.5x_median_48h"
     },
     {
@@ -74,8 +74,8 @@
       "format_tag": "yt-a",
       "experiment_tag": "chl_hero_warning_before_action_20261205",
       "views": 88,
-      "channel_median_14d": 37.0,
-      "ratio_vs_median": 2.38,
+      "channel_median_14d": 37.5,
+      "ratio_vs_median": 2.35,
       "reason": "views>=1.5x_median_48h"
     },
     {
@@ -85,8 +85,8 @@
       "format_tag": "yt-a",
       "experiment_tag": "chl_kfk_warning_before_action_20261206",
       "views": 69,
-      "channel_median_14d": 26.0,
-      "ratio_vs_median": 2.65,
+      "channel_median_14d": 24.5,
+      "ratio_vs_median": 2.82,
       "reason": "views>=1.5x_median_48h"
     },
     {
@@ -96,8 +96,8 @@
       "format_tag": "yt-a",
       "experiment_tag": "chl_kfk_warning_before_action_20261205",
       "views": 127,
-      "channel_median_14d": 26.0,
-      "ratio_vs_median": 4.88,
+      "channel_median_14d": 24.5,
+      "ratio_vs_median": 5.18,
       "reason": "views>=1.5x_median_48h"
     }
   ],
@@ -127,7 +127,7 @@
       ],
       "format_tag": "yt-list",
       "experiment_tag": "hamster_v4_kfg_yt_list",
-      "ratio_vs_median": 3.69
+      "ratio_vs_median": 3.11
     },
     {
       "source_div": "GBA",
@@ -163,7 +163,7 @@
       ],
       "format_tag": "yt-a",
       "experiment_tag": "chl_hero_warning_before_action_20261205",
-      "ratio_vs_median": 2.38
+      "ratio_vs_median": 2.35
     },
     {
       "source_div": "KFK",
@@ -175,7 +175,7 @@
       ],
       "format_tag": "yt-a",
       "experiment_tag": "chl_kfk_warning_before_action_20261206",
-      "ratio_vs_median": 2.65
+      "ratio_vs_median": 2.82
     },
     {
       "source_div": "KFK",
@@ -187,7 +187,7 @@
       ],
       "format_tag": "yt-a",
       "experiment_tag": "chl_kfk_warning_before_action_20261205",
-      "ratio_vs_median": 4.88
+      "ratio_vs_median": 5.18
     }
   ],
   "divisions": {
@@ -648,5 +648,5 @@
       }
     }
   },
-  "verdicts_updated_at_kst": "2026-12-09 15:23:40 KST"
+  "verdicts_updated_at_kst": "2026-12-10 09:42:47 KST"
 }
