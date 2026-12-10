@@ -723,9 +723,158 @@
         "keyLocation": "https://kidsfit.co.kr/dc7a91e4f28b4c6ea513d809b7c2f418.txt"
       },
       "winner_swapped": false
+    },
+    {
+      "division": "TOM",
+      "slug": "tom-dec-1pct-fee-2026-12-10.html",
+      "canonical_url": "https://truthofmarket.com/insights/tom-dec-1pct-fee-2026-12-10",
+      "date_str": "2026-12-10",
+      "matrix_id_a": "TOM_DEC_1PCT_FEE",
+      "matrix_id_b": "TOM_S1_CURIOSITY",
+      "hook_type_a": "loss",
+      "hook_type_b": "curiosity",
+      "headline_a": "How a Quiet 1% Annual Fee Erodes Roughly 28% of a 25-Year Retirement Nest Egg",
+      "headline_b": "Simple 3-Sleeve Low-Cost ETF Architecture vs Layered Retirement Advisory Fees",
+      "utm_content_a": "TOM_DEC_1PCT_FEE_vA",
+      "utm_content_b": "TOM_S1_CURIOSITY_vB",
+      "visible_chars": 5735,
+      "seasonal_december": true,
+      "seasonal_tool_url": "https://truthofmarket.com/tools/rmd-sgov-buffer",
+      "written_paths": [
+        "/home/runner/work/truthofmarket/truthofmarket/insights/tom-dec-1pct-fee-2026-12-10.html",
+        "/home/runner/work/truthofmarket/truthofmarket/dist/insights/tom-dec-1pct-fee-2026-12-10.html"
+      ],
+      "indexnow": {
+        "ok": true,
+        "dry_run": true,
+        "host": "truthofmarket.com",
+        "urls": [
+          "https://truthofmarket.com/insights/tom-dec-1pct-fee-2026-12-10",
+          "https://truthofmarket.com/tools/rmd-sgov-buffer",
+          "https://truthofmarket.com/llms.txt"
+        ],
+        "keyLocation": "https://truthofmarket.com/dc7a91e4f28b4c6ea513d809b7c2f418.txt"
+      },
+      "winner_swapped": false
+    },
+    {
+      "division": "KFG",
+      "slug": "kfg-d74-parent-formula-33in-2026-12-10.html",
+      "canonical_url": "https://kisfitglobal.com/qna/kfg-d74-parent-formula-33in-2026-12-10",
+      "date_str": "2026-12-10",
+      "matrix_id_a": "KFG_D74_PARENT_FORMULA_33IN",
+      "matrix_id_b": "KFG_S1_CURIOSITY",
+      "hook_type_a": "curiosity",
+      "hook_type_b": "curiosity",
+      "headline_a": "Parent Height Formula (Dad + Mom ± 5\") ÷ 2 Can Miss by ±3.3 Inches (±8.5 cm)",
+      "headline_b": "Same Parent Height, Different US CDC Percentile: Why Yearly Velocity Beats Guessing",
+      "utm_content_a": "KFG_D74_PARENT_FORMULA_33IN_vA",
+      "utm_content_b": "KFG_S1_CURIOSITY_vB",
+      "visible_chars": 5603,
+      "seasonal_december": true,
+      "seasonal_tool_url": "https://kisfitglobal.com/tools/winter-growth-check",
+      "written_paths": [],
+      "indexnow": {
+        "ok": true,
+        "dry_run": true,
+        "host": "kisfitglobal.com",
+        "urls": [
+          "https://kisfitglobal.com/tools/winter-growth-check",
+          "https://kisfitglobal.com/llms.txt"
+        ],
+        "keyLocation": "https://kisfitglobal.com/dc7a91e4f28b4c6ea513d809b7c2f418.txt"
+      },
+      "winner_swapped": false
+    },
+    {
+      "division": "GBA",
+      "slug": "gba-dec-jgb-float10-2026-12-10.html",
+      "canonical_url": "https://getbreakai.com/jp/column/gba-dec-jgb-float10-2026-12-10",
+      "date_str": "2026-12-10",
+      "matrix_id_a": "GBA_DEC_JGB_FLOAT10",
+      "matrix_id_b": "GBA_S1_CURIOSITY",
+      "hook_type_a": "curiosity",
+      "hook_type_b": "curiosity",
+      "headline_a": "銀行預金だけ vs 個人向け国債（変動10年）：老後安全クッションの守備力比較",
+      "headline_b": "暴落時に株を売らずに暮らすための円建て安全資金24ヶ月ルール",
+      "utm_content_a": "GBA_DEC_JGB_FLOAT10_vA",
+      "utm_content_b": "GBA_S1_CURIOSITY_vB",
+      "visible_chars": 2612,
+      "seasonal_december": true,
+      "seasonal_tool_url": "https://getbreakai.com/jp/tools/nisa-year-end",
+      "written_paths": [],
+      "indexnow": {
+        "ok": true,
+        "dry_run": true,
+        "host": "getbreakai.com",
+        "urls": [
+          "https://getbreakai.com/jp/tools/nisa-year-end",
+          "https://getbreakai.com/llms.txt"
+        ],
+        "keyLocation": "https://getbreakai.com/dc7a91e4f28b4c6ea513d809b7c2f418.txt"
+      },
+      "winner_swapped": false
+    },
+    {
+      "division": "HERO",
+      "slug": "hero-dec-dongji-2027-2026-12-10.html",
+      "canonical_url": "https://paradise-hero.com/story/hero-dec-dongji-2027-2026-12-10",
+      "date_str": "2026-12-10",
+      "matrix_id_a": "HERO_DEC_DONGJI_2027",
+      "matrix_id_b": "HERO_S1_CURIOSITY",
+      "hook_type_a": "self",
+      "hook_type_b": "curiosity",
+      "headline_a": "12/22 동지와 2027 정미년 새해 인사: 백운호 큰글씨 아침 꽃카드·효도 라디오 사랑방",
+      "headline_b": "밤이 가장 긴 동짓날 저녁, 백운호 대표곡과 큰글씨 새해 꽃카드로 전하는 따뜻한 안부",
+      "utm_content_a": "HERO_DEC_DONGJI_2027_vA",
+      "utm_content_b": "HERO_S1_CURIOSITY_vB",
+      "visible_chars": 3357,
+      "seasonal_december": true,
+      "seasonal_tool_url": "https://paradise-hero.com/winter-cards",
+      "written_paths": [],
+      "indexnow": {
+        "ok": true,
+        "dry_run": true,
+        "host": "paradise-hero.com",
+        "urls": [
+          "https://paradise-hero.com/winter-cards",
+          "https://paradise-hero.com/llms.txt"
+        ],
+        "keyLocation": "https://paradise-hero.com/dc7a91e4f28b4c6ea513d809b7c2f418.txt"
+      },
+      "winner_swapped": false
+    },
+    {
+      "division": "KFK",
+      "slug": "kfk-d74-parent-reversal-170-158-2026-12-10.html",
+      "canonical_url": "https://kidsfit.co.kr/qna/kfk-d74-parent-reversal-170-158-2026-12-10",
+      "date_str": "2026-12-10",
+      "matrix_id_a": "KFK_D74_PARENT_REVERSAL_170_158",
+      "matrix_id_b": "KFK_S2_CURIOSITY",
+      "hook_type_a": "loss",
+      "hook_type_b": "curiosity",
+      "headline_a": "아빠 170·엄마 158인데 예상키 180? 부모 키 공식 오차(±8.5cm)와 질병관리청 백분위 확인",
+      "headline_b": "우리 아이 몇 백분위? 부모 키 평균만 보지 말고 뼈나이 ±2년 시차까지 1분 무료 점검",
+      "utm_content_a": "KFK_D74_PARENT_REVERSAL_170_158_vA",
+      "utm_content_b": "KFK_S2_CURIOSITY_vB",
+      "visible_chars": 3160,
+      "seasonal_december": true,
+      "seasonal_tool_url": "https://kidsfit.co.kr/tools/school-ready-growth",
+      "written_paths": [],
+      "indexnow": {
+        "ok": true,
+        "dry_run": true,
+        "host": "kidsfit.co.kr",
+        "urls": [
+          "https://kidsfit.co.kr/tools/school-ready-growth",
+          "https://kidsfit.co.kr/llms.txt"
+        ],
+        "keyLocation": "https://kidsfit.co.kr/dc7a91e4f28b4c6ea513d809b7c2f418.txt"
+      },
+      "winner_swapped": false
     }
   ],
-  "updated_at_kst": "2026-12-07 12:27:07 KST",
+  "updated_at_kst": "2026-12-10 19:23:50 KST",
   "last_written_ab_summary": {
     "evaluated_at_kst": "2026-12-10 18:34:18 KST",
     "status": "COLLECTING_SAMPLE",
