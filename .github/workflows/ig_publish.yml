@@ -54,6 +54,9 @@ on:
           - "false"
           - "true"
 
+env:
+  TZ: Asia/Seoul
+
 concurrency:
   group: dreamcompany-ig-deliverables-serial
   cancel-in-progress: false
