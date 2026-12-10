@@ -1,7 +1,7 @@
 {
   "schema_v": "1.0",
   "as_of_date": "2026-12-09",
-  "generated_utc": "2026-12-09T21:30:07Z",
+  "generated_utc": "2026-12-10T09:55:34Z",
   "score": 12.0,
   "zone_key": "extreme_fear",
   "label_en": "Extreme Fear",
@@ -23,7 +23,7 @@
     "QQQ": 0.61,
     "SGOV": 0.0
   },
-  "sgov_yield_12m_pct": 3.32,
+  "sgov_yield_12m_pct": 3.64,
   "factors": [
     {
       "key": "momentum",
