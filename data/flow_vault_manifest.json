@@ -1,6 +1,6 @@
 {
   "schema_version": "flow-vault-manifest-v1",
-  "updated_at_kst": "2026-12-09 08:33:58 KST",
+  "updated_at_kst": "2026-12-10 10:35:50 KST",
   "r2_bucket": "dreamcompany-flow-vault",
   "starting_credits": 18385,
   "remaining_credits": 0,
@@ -1825,9 +1825,9 @@
       "r2_bucket": "dreamcompany-flow-vault",
       "r2_key": "flow_vault/div_2/KFG_AB06_SELF_B.mp4",
       "r2_synced": true,
-      "used_count": 1,
+      "used_count": 2,
       "downloaded_at_kst": "2026-11-22 12:31:33 KST",
-      "last_used_kst": "2026-11-24 02:53:50 KST"
+      "last_used_kst": "2026-12-10 10:35:50 KST"
     },
     {
       "clip_id": "KFG_AB07_PATTERN_A",
