@@ -1,21 +1,21 @@
 {
   "schema_version": "flow-vault-theme-scores-v1",
-  "updated_at_kst": "2026-12-10 09:42:47 KST",
+  "updated_at_kst": "2026-12-10 19:09:16 KST",
   "scoring_formula": "0.40*views_ratio + 0.25*engagement_norm + 0.35*go_clicks_norm (48h+ matured)",
   "themes": {
     "gba_broll_curiosity": {
       "division": "GBA",
       "episodes": 2,
-      "matured_48h_episodes": 1,
-      "avg_views": 251.0,
-      "median_ratio": 13.211,
+      "matured_48h_episodes": 2,
+      "avg_views": 126.0,
+      "median_ratio": 7.105,
       "go_clicks": 0,
       "engagement_total": 3,
-      "composite_score": 0.633,
-      "verdict": "VANITY_CTR_05X",
-      "weight": 1.0,
-      "vanity_ctr_penalized": true,
-      "vanity_ctr_mult": 0.5,
+      "composite_score": 1.299,
+      "verdict": "PROMOTED_CHAMPION",
+      "weight": 2.0,
+      "vanity_ctr_penalized": false,
+      "vanity_ctr_mult": 1.0,
       "clip_ids": [
         "GBA_AB03_CURIOSITY_A",
         "GBA_AB04_CURIOSITY_B"
@@ -45,15 +45,36 @@
         "wave_0_vault"
       ]
     },
+    "gba_broll_self": {
+      "division": "GBA",
+      "episodes": 1,
+      "matured_48h_episodes": 0,
+      "avg_views": 1.0,
+      "median_ratio": 1.0,
+      "go_clicks": 0,
+      "engagement_total": 1,
+      "composite_score": 1.15,
+      "verdict": "OBSERVING",
+      "weight": 1.0,
+      "vanity_ctr_penalized": false,
+      "vanity_ctr_mult": 1.0,
+      "clip_ids": [
+        "GBA_AB06_SELF_B",
+        "gba_01_GBA_AB01_LOSS_A"
+      ],
+      "wave_ids": [
+        "wave_0_vault"
+      ]
+    },
     "gba_kyoto_quiet_cedar_garden_dawn": {
       "division": "GBA",
-      "episodes": 14,
-      "matured_48h_episodes": 11,
-      "avg_views": 49.73,
-      "median_ratio": 2.617,
+      "episodes": 15,
+      "matured_48h_episodes": 12,
+      "avg_views": 45.67,
+      "median_ratio": 2.482,
       "go_clicks": 1,
-      "engagement_total": 18,
-      "composite_score": 1.291,
+      "engagement_total": 20,
+      "composite_score": 1.251,
       "verdict": "PROMOTED_CHAMPION",
       "weight": 2.0,
       "vanity_ctr_penalized": false,
@@ -66,7 +87,9 @@
         "GBA_AB02_LOSS_B",
         "GBA_AB01_LOSS_A",
         "GBA_AB03_CURIOSITY_A",
-        "gba_05_GBA_AB09_PROOF_A"
+        "gba_05_GBA_AB09_PROOF_A",
+        "GBA_AB06_SELF_B",
+        "gba_01_GBA_AB01_LOSS_A"
       ],
       "wave_ids": [
         "wave_0_vault"
@@ -75,12 +98,12 @@
     "hero_mother_warm_kitchen_steam": {
       "division": "HERO",
       "episodes": 2,
-      "matured_48h_episodes": 0,
-      "avg_views": 69.5,
-      "median_ratio": 1.853,
+      "matured_48h_episodes": 1,
+      "avg_views": 41.0,
+      "median_ratio": 0.965,
       "go_clicks": 0,
-      "engagement_total": 5,
-      "composite_score": 1.041,
+      "engagement_total": 8,
+      "composite_score": 1.136,
       "verdict": "OBSERVING",
       "weight": 1.0,
       "vanity_ctr_penalized": false,
@@ -98,10 +121,10 @@
       "episodes": 6,
       "matured_48h_episodes": 6,
       "avg_views": 123.0,
-      "median_ratio": 3.28,
+      "median_ratio": 2.894,
       "go_clicks": 2,
       "engagement_total": 18,
-      "composite_score": 1.52,
+      "composite_score": 1.478,
       "verdict": "PROMOTED_CHAMPION",
       "weight": 2.0,
       "vanity_ctr_penalized": false,
@@ -119,12 +142,12 @@
     "kfg_broll_curiosity": {
       "division": "KFG",
       "episodes": 2,
-      "matured_48h_episodes": 1,
-      "avg_views": 69.0,
-      "median_ratio": 3.632,
+      "matured_48h_episodes": 2,
+      "avg_views": 47.0,
+      "median_ratio": 2.474,
       "go_clicks": 0,
       "engagement_total": 7,
-      "composite_score": 1.683,
+      "composite_score": 1.61,
       "verdict": "PROMOTED_CHAMPION",
       "weight": 2.0,
       "vanity_ctr_penalized": false,
@@ -159,19 +182,21 @@
     },
     "kfg_broll_self": {
       "division": "KFG",
-      "episodes": 1,
+      "episodes": 2,
       "matured_48h_episodes": 0,
-      "avg_views": 3.0,
-      "median_ratio": 0.158,
+      "avg_views": 2.0,
+      "median_ratio": 0.105,
       "go_clicks": 0,
-      "engagement_total": 1,
-      "composite_score": 0.813,
+      "engagement_total": 3,
+      "composite_score": 0.792,
       "verdict": "OBSERVING",
       "weight": 1.0,
       "vanity_ctr_penalized": false,
       "vanity_ctr_mult": 1.0,
       "clip_ids": [
-        "KFG_AB05_SELF_A"
+        "KFG_AB05_SELF_A",
+        "KFG_AB06_SELF_B",
+        "kfg_02_KFG_AB03_CURIOSITY_A"
       ],
       "wave_ids": [
         "wave_0_vault"
@@ -195,13 +220,13 @@
     },
     "kfg_family_growth_ruler_sunlight": {
       "division": "KFG",
-      "episodes": 10,
-      "matured_48h_episodes": 8,
-      "avg_views": 25.75,
-      "median_ratio": 1.355,
+      "episodes": 11,
+      "matured_48h_episodes": 9,
+      "avg_views": 25.67,
+      "median_ratio": 1.351,
       "go_clicks": 0,
-      "engagement_total": 19,
-      "composite_score": 1.149,
+      "engagement_total": 21,
+      "composite_score": 1.19,
       "verdict": "OBSERVING",
       "weight": 1.0,
       "vanity_ctr_penalized": false,
@@ -215,7 +240,9 @@
         "KFG_AB02_LOSS_B",
         "KFG_AB03_CURIOSITY_A",
         "KFG_AB04_CURIOSITY_B",
-        "KFG_AB05_SELF_A"
+        "KFG_AB05_SELF_A",
+        "KFG_AB06_SELF_B",
+        "kfg_02_KFG_AB03_CURIOSITY_A"
       ],
       "wave_ids": [
         "wave_0_vault"
@@ -225,8 +252,8 @@
       "division": "KFK",
       "episodes": 5,
       "matured_48h_episodes": 5,
-      "avg_views": 202.4,
-      "median_ratio": 8.261,
+      "avg_views": 202.8,
+      "median_ratio": 7.243,
       "go_clicks": 0,
       "engagement_total": 13,
       "composite_score": 0.653,
@@ -245,19 +272,21 @@
     },
     "kfk_broll_loss": {
       "division": "KFK",
-      "episodes": 1,
+      "episodes": 2,
       "matured_48h_episodes": 0,
-      "avg_views": 240.0,
-      "median_ratio": 9.796,
+      "avg_views": 127.5,
+      "median_ratio": 4.357,
       "go_clicks": 0,
       "engagement_total": 2,
-      "composite_score": 1.269,
+      "composite_score": 1.265,
       "verdict": "OBSERVING",
       "weight": 1.0,
       "vanity_ctr_penalized": false,
       "vanity_ctr_mult": 1.0,
       "clip_ids": [
-        "KFK_AB01_LOSS_A"
+        "KFK_AB01_LOSS_A",
+        "KFK_AB02_LOSS_B",
+        "kfk_02_KFK_AB03_CURIOSITY_A"
       ],
       "wave_ids": [
         "wave_0_vault"
@@ -265,13 +294,13 @@
     },
     "kfk_desk_posture_sunlit_study": {
       "division": "KFK",
-      "episodes": 10,
+      "episodes": 11,
       "matured_48h_episodes": 9,
-      "avg_views": 65.44,
-      "median_ratio": 2.671,
+      "avg_views": 65.56,
+      "median_ratio": 2.341,
       "go_clicks": 0,
       "engagement_total": 16,
-      "composite_score": 1.266,
+      "composite_score": 1.134,
       "verdict": "PROMOTED_CHAMPION",
       "weight": 2.0,
       "vanity_ctr_penalized": false,
@@ -288,7 +317,9 @@
         "KFK_kfk_02_phone_worry",
         "KFK_kfk_03_notebook_check",
         "KFK_kfk_04_sleep_breath",
-        "KFK_kfk_05_pediatric_wait"
+        "KFK_kfk_05_pediatric_wait",
+        "KFK_AB02_LOSS_B",
+        "kfk_02_KFK_AB03_CURIOSITY_A"
       ],
       "wave_ids": [
         "wave_0_vault"
@@ -298,11 +329,11 @@
       "division": "KFK",
       "episodes": 1,
       "matured_48h_episodes": 1,
-      "avg_views": 233.0,
-      "median_ratio": 9.51,
+      "avg_views": 234.0,
+      "median_ratio": 8.357,
       "go_clicks": 0,
       "engagement_total": 2,
-      "composite_score": 0.636,
+      "composite_score": 0.635,
       "verdict": "VANITY_CTR_05X",
       "weight": 1.0,
       "vanity_ctr_penalized": true,
@@ -315,10 +346,10 @@
       "episodes": 9,
       "matured_48h_episodes": 9,
       "avg_views": 21.67,
-      "median_ratio": 1.605,
-      "go_clicks": 3,
+      "median_ratio": 1.667,
+      "go_clicks": 0,
       "engagement_total": 12,
-      "composite_score": 1.271,
+      "composite_score": 1.18,
       "verdict": "PROMOTED_CHAMPION",
       "weight": 2.0,
       "vanity_ctr_penalized": false,
