@@ -959,10 +959,31 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-10T19:24:09.019688+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-11",
+      "topic_id": "KFG_DEC_BONE_AGE_LAG",
+      "headline": "Before a $300 Wrist X-Ray: How Bone-Age Delta-t Shifts Adult Height Estimates",
+      "first_sentence": "Before a $300 Wrist X-Ray: How Bone-Age Delta-t Shifts Adult Height Estimates",
+      "reply_text": "We put the morning barefoot measurement guide and 5 well-child checkup questions into a quick free 2-page printable reference here:",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n4dalnbmmx2f",
+      "post_cid": "bafyreies57oct2sr5fgelartf7okwpf5tpv2tegl433cvzjhi2ffrng5fm",
+      "reply_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n4dfyez7gb23",
+      "recovered_orphan_parent": true,
+      "link": "https://kisfitglobal.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-11T02:34:26.775083+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-10 19:24:09 KST",
+  "updated_at_kst": "2026-12-11 02:34:26 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
