@@ -1,24 +1,15 @@
 {
   "ok": true,
   "ran": true,
-  "run_date_kst": "2026-12-09",
-  "quota_units_used": 15,
+  "run_date_kst": "2026-12-11",
+  "quota_units_used": 18,
   "quota_hard_cap": 25,
-  "total_comments_scanned": 162,
-  "s_grade_total": 11,
-  "a_grade_total": 40,
-  "c_grade_discarded": 111,
+  "total_comments_scanned": 135,
+  "s_grade_total": 13,
+  "a_grade_total": 25,
+  "c_grade_discarded": 97,
   "by_div": {
     "TOM": [
-      {
-        "div": "TOM",
-        "grade": "S",
-        "video_id": "TzujlLwXO44",
-        "source_handle": "@JosephCarlsonShow",
-        "like_count": 206,
-        "text": "If IMAX tickets sold for $70 a ticket there will be a significant drop in sales for the distributing theaters. Movie theaters are struggling as it is, charging 4-5x the current tic",
-        "published_at": "2026-08-12T23:06:36Z"
-      },
       {
         "div": "TOM",
         "grade": "S",
@@ -31,72 +22,101 @@
       {
         "div": "TOM",
         "grade": "S",
-        "video_id": "TzujlLwXO44",
+        "video_id": "YlR9qkZ_AXk",
         "source_handle": "@JosephCarlsonShow",
-        "like_count": 90,
-        "text": "I disagree with adobe, the growth is from them tuning up the subscription prices not from increase in users",
-        "published_at": "2026-08-12T21:29:00Z"
+        "like_count": 10,
+        "text": "mike judge has a better record that leopold at predicting the future, as he saw the long-term success of both costco and crocs!",
+        "published_at": "2026-12-01T00:22:21Z"
+      },
+      {
+        "div": "TOM",
+        "grade": "S",
+        "video_id": "mqcXuoXIQUs",
+        "source_handle": "@AzulWells",
+        "like_count": 3,
+        "text": "My discovery was after age 60 I discovered my expenses soared compared to a few decades earlier. When I was in my 50's health issues were not a problem and the house was fine. Once",
+        "published_at": "2026-12-10T16:31:37Z"
       }
     ],
     "KFG": [
       {
         "div": "KFG",
-        "grade": "A",
-        "video_id": "cSeD5yr4x8M",
+        "grade": "S",
+        "video_id": "ywwWHvaSML0",
         "source_handle": "@DoctorMike",
-        "like_count": 788,
-        "text": "trust me, dan and phil acknowledge how traumatizing this was in the moment, but shared this story once they were able to look back and laugh",
-        "published_at": "2026-12-06T17:04:50Z"
+        "like_count": 490,
+        "text": "About the mold in the car: I had moved into an apartment that I discovered later had terrible humidity issues (in less than 6 months I had visible mold on clothes in my wardrobe, o",
+        "published_at": "2026-12-09T17:34:35Z"
       },
       {
         "div": "KFG",
         "grade": "A",
-        "video_id": "cSeD5yr4x8M",
+        "video_id": "ywwWHvaSML0",
         "source_handle": "@DoctorMike",
-        "like_count": 626,
-        "text": "doctors who just assume people are medicine seeking with no evidence should be barred from ever practicing medicine again. what the hell is wrong with that doctor to see someone co",
-        "published_at": "2026-12-06T17:45:53Z"
+        "like_count": 1097,
+        "text": "I don't smoke, but even I know how DUMB it is to light a cigarette before, during, after fueling the vehicle...he's so lucky he was able to get himself out of the vehicle",
+        "published_at": "2026-12-09T16:06:49Z"
       },
       {
         "div": "KFG",
         "grade": "A",
-        "video_id": "cSeD5yr4x8M",
+        "video_id": "ywwWHvaSML0",
         "source_handle": "@DoctorMike",
-        "like_count": 440,
-        "text": "For a second I thought it was going to Dan and Phils story of when PHIL ATE SUPER GLUE ! 🤣",
-        "published_at": "2026-12-06T16:29:43Z"
+        "like_count": 499,
+        "text": "I'm 49 and I wish I had read You Are Built To Heal by Dr. Laura Mitchell years ago. My doctor never once mentioned the body could fix this on its own.",
+        "published_at": "2026-12-11T01:33:05Z"
       }
     ],
     "GBA": [
       {
         "div": "GBA",
         "grade": "S",
-        "video_id": "IhT5nmHhUps",
-        "source_handle": "GBA_curated_niche",
-        "like_count": 13,
-        "text": "暴落は30%以上下ってからだわな。 個人的にAI関連と半導体関連の動向が気になる。 今後、上がることはあるんだろうか？",
-        "published_at": "2026-11-06T18:16:59Z"
-      },
-      {
-        "div": "GBA",
-        "grade": "S",
-        "video_id": "LuiJ3BRamwc",
-        "source_handle": "@ryogakucho",
-        "like_count": 3,
-        "text": "毎日お金の為になる配信ありがとうございます いくら損しうるか 忘れずに常に考えるようにします！！",
-        "published_at": "2026-12-08T22:10:36Z"
-      },
-      {
-        "div": "GBA",
-        "grade": "S",
-        "video_id": "LuiJ3BRamwc",
-        "source_handle": "@ryogakucho",
+        "video_id": "1hvRTlSIhpc",
+        "source_handle": "@fuyuko_money",
         "like_count": 2,
-        "text": "儲かることばかり気にするとダメなんですね。 いくら損をする可能性があるかも気にしたいですね。",
-        "published_at": "2026-12-09T00:39:11Z"
+        "text": "4%ではなく3〜3.5%ルールにすると、高配当株でもできそうな範囲になりますね。ただインデックスの場合は取り崩し中にも大きく増える場合もあるので、ふゆこさんの様にインデックスと高配当を混ぜた形がいいなと感じました。",
+        "published_at": "2026-11-21T00:05:34Z"
+      },
+      {
+        "div": "GBA",
+        "grade": "S",
+        "video_id": "1hvRTlSIhpc",
+        "source_handle": "@fuyuko_money",
+        "like_count": 1,
+        "text": "あくまで今段階の想定ですが、65歳退職時点で、リスク資産と無リスク資産の比率を4:6または5:5くらいで持っておき、株価暴落時は取り崩しをリスク資産から無リスク資産に切り替えようと考えています。あと、年金生活になる前には株式インデックスから少しずつ4資産分散型に切り替えてボラティリティを抑えていきたいと考えています。出口戦略も大事ですよね。",
+        "published_at": "2026-11-21T04:15:42Z"
+      },
+      {
+        "div": "GBA",
+        "grade": "S",
+        "video_id": "1hvRTlSIhpc",
+        "source_handle": "@fuyuko_money",
+        "like_count": 1,
+        "text": "いつから取り崩すかで変わりますね。考えてるのは、年金に対して1月にいくら足りないかが、人によって違うでしょうから。私は今と同じ生活をしようとすれば、月5万不足するので、年間60万必要になります。４％ルールなら、1500万ですかね。新Nisa満額なら大丈夫か？でも物価上昇も考えないとですね。😅",
+        "published_at": "2026-11-21T07:09:27Z"
       }
     ],
-    "HERO": [],
-    "KFK": []
+    "HERO": [
+      {
+        "div": "HERO",
+        "grade": "S",
+        "video_id": "4Sb3bbnEZy0",
+        "source_handle": "@EBSDocumentary",
+        "like_count": 0,
+        "text": "우와 아직도 이런 가격에???",
+        "published_at": "2026-12-11T11:39:49Z"
+      }
+    ],
+    "KFK": [
+      {
+        "div": "KFK",
+        "grade": "S",
+        "video_id": "4Sb3bbnEZy0",
+        "source_handle": "@EBSDocumentary",
+        "like_count": 0,
+        "text": "우와 아직도 이런 가격에???",
+        "published_at": "2026-12-11T11:39:49Z"
+      }
+    ]
   }
 }

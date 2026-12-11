@@ -1,5 +1,5 @@
 {
-  "updated_at_kst": "2026-12-09T16:06:30+09:00",
+  "updated_at_kst": "2026-12-11T20:46:42+09:00",
   "urls": {
     "https://baymard.com/blog/cart-abandonment-rate": {
       "id": "INS-20261203-01",
@@ -107,6 +107,33 @@
       "bottleneck_mode": "MODE_SIGNUP",
       "title": "My step-by-step guide to landing pages that convert",
       "original_url": "https://marketingexamples.com/landing-page/guide",
+      "status": "PENDING"
+    },
+    "https://baymard.com/blog/progress-indicator-ui-ux": {
+      "id": "INS-20261211-01",
+      "first_seen_kst": "2026-12-11T20:46:42+09:00",
+      "source": "source_b_baymard",
+      "bottleneck_mode": "MODE_CHECKOUT",
+      "title": "Progress Indicators for UI/UX: Definition & Ecommerce Best Practices",
+      "original_url": "https://baymard.com/blog/progress-indicator-ui-ux",
+      "status": "PENDING"
+    },
+    "https://marketingexamples.com/copywriting/customers": {
+      "id": "INS-20261211-02",
+      "first_seen_kst": "2026-12-11T20:46:42+09:00",
+      "source": "source_a_marketingexamples",
+      "bottleneck_mode": "MODE_SIGNUP",
+      "title": "Let your customers write your copy for you",
+      "original_url": "https://marketingexamples.com/copywriting/customers",
+      "status": "PENDING"
+    },
+    "https://youtube.com/shorts/nlhoFF8JOZQ": {
+      "id": "INS-20261211-03",
+      "first_seen_kst": "2026-12-11T20:46:42+09:00",
+      "source": "source_d_greg_isenberg_yt",
+      "bottleneck_mode": "MODE_TRAFFIC",
+      "title": "How to find viral formats before anyone else",
+      "original_url": "https://www.youtube.com/shorts/nlhoFF8JOZQ",
       "status": "PENDING"
     }
   }

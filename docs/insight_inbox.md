@@ -17,21 +17,26 @@
 | INS-20261209-01 | 2026-12-09 | `MODE_CHECKOUT` | https://baymard.com/blog/digital-services-company-strengthens-checkout-decisions-with-baymard | 모바일 결제 퍼널에서 '폼 입력 마찰 축소·시각적 다음 단계 안내·명확한 오류/신뢰 피드백'을 동시에 적용하면 결제 완료율이 크게 상승. 결제 링크 클릭 직전 '이메일 1칸·30초 열람 흐름'을 3단계 번호 배지로 시각화해 이탈 마찰 제거 (근거: voice_of_8_ledger #KFK-1(뼈나이·피검사 15~25만 원 부담 전 사전 판별) · #KFK-6(과잉진료 경계·객관 수치 선확인)) | 5사업부(KFK) 결제 CTA 직전 안내 박스 (WIP=1 단일 사업부 한정) | `PENDING` |
 | INS-20261209-02 | 2026-12-09 | `MODE_SIGNUP` | https://marketingexamples.com/landing-page/cta | 차가운 명령형 CTA('구독하기'/'제출')보다 '얻게 될 구체적 결과 + 마찰 제거(비밀번호 없음·3초 완료)'를 함께 적은 따뜻한 CTA가 클릭률을 끌어올림. 버튼 라벨을 '무료 2p 요약표 지금 받기 (비밀번호 없음)' 형태로 개편 (근거: voice_of_8_ledger #KFK-2(뼈나이 2살 빠름 충격) · #KFK-5(1년 성장속도 정상 여부 판별)) | 5사업부(KFK) 웹 퍼널 결과 화면 이메일 등록 버튼 카피 (WIP=1 단일 사업부) | `PENDING` |
 | INS-20261209-03 | 2026-12-09 | `MODE_SIGNUP` | https://marketingexamples.com/landing-page/guide | 'My step-by-step guide to landing pages that convert' 핵심 원리(There’s two parts of a landing page: what’s immediately visible (above the fold) and what the user scrolls to (below the fold). Le) -> 첫 방문자가 이메일을 남길 즉각적 효익(내 결과 저장·2p 요약)을 3초 가입창 상단 1문장으로 압축 제시 (근거: voice_of_8_ledger #KFK-2(뼈나이 2살 빠름 충격) · #KFK-5(1년 성장속도 정상 여부 판별)) | 5사업부(KFK) 결과 화면 3초 정회원 웹 퍼널 & 가치제안 카피 (WIP=1 단일 사업부) | `PENDING` |
+| INS-20261211-01 | 2026-12-11 | `MODE_CHECKOUT` | https://baymard.com/blog/progress-indicator-ui-ux | 'Progress Indicators for UI/UX: Definition & Ecommerce Best P' 핵심 원리(Discover best practices for progress indicators in ecommerce checkout and multi-step forms to reduce user anxiety and clarify the ) -> 가격·결제벽 무변경 상태에서 결제 직전 불안·모호성을 1줄 구체 구성표와 무료 2p 선확인 동선으로 제거 (근거: voice_of_8_ledger #KFK-1(뼈나이·피검사 15~25만 원 부담 전 사전 판별) · #KFK-6(과잉진료 경계·객관 수치 선확인)) | 5사업부(KFK) 결제 전환 웹 퍼널 & 가치제안 카피 | `PENDING` |
+| INS-20261211-02 | 2026-12-11 | `MODE_SIGNUP` | https://marketingexamples.com/copywriting/customers | 'Let your customers write your copy for you' 핵심 원리(Copywriting doesn) -> 첫 방문자가 이메일을 남길 즉각적 효익(내 결과 저장·2p 요약)을 3초 가입창 상단 1문장으로 압축 제시 (근거: voice_of_8_ledger #KFK-2(뼈나이 2살 빠름 충격) · #KFK-5(1년 성장속도 정상 여부 판별)) | 5사업부(KFK) 결과 화면 3초 정회원 웹 퍼널 & 가치제안 카피 (WIP=1 단일 사업부) | `PENDING` |
+| INS-20261211-03 | 2026-12-11 | `MODE_TRAFFIC` | https://www.youtube.com/shorts/nlhoFF8JOZQ | 'How to find viral formats before anyone else' 핵심 원리(I brought on Victor Guo, Composio’s head of growth, to share a masterclass on going viral at scale. Over the last six months, Vict) -> 추상 개론 대신 첫 3초 실전 고민·숫자 대비 훅으로 완독률 및 /go/ 웹 클릭 전환 강화 (근거: voice_of_8_ledger #GBA-3(65세 출구전략 정액 vs 정률) · #GBA-8(50·60대 新NISA 10년 착지)) | 3사업부(GBA) 유튜브 쇼츠 3초 훅 & pSEO 헤드라인 (WIP=1 단일 사업부) | `PENDING` |
 
 <!-- DIRECTIVE64_VOC_RADAR_START -->
-## [Directive #64] 동종 니치 유튜브 S/A급 시청자 질문 VoC 레이더 (2026-12-09 · Read-Only · Quota `15/25` units)
+## [Directive #64] 동종 니치 유튜브 S/A급 시청자 질문 VoC 레이더 (2026-12-11 · Read-Only · Quota `18/25` units)
 
 > 수집 원칙: `commentThreads.list` 전용(1유닛/호출 · `search.list` `0건` · 상한 `<=30`유닛 · C급 단순칭찬/이모지/스팸 폐기 · **08:00 텔레그램 알람 0건**). 다음 쇼츠 대본·홍보 소위원회 소재 원장.
 
 | 사업부 | 등급 | 출처 니치 영상 | 정제된 S/A급 질문·고민 원문 | 반응 |
 | :---: | :---: | :--- | :--- | :---: |
-| **TOM** | `S` | `@JosephCarlsonShow` (`TzujlLwXO44`) | If IMAX tickets sold for $70 a ticket there will be a significant drop in sales for the distributing theaters. Movie theaters are struggling as it is, charging 4-5x the current tic | 👍 `206` |
 | **TOM** | `S` | `@JosephCarlsonShow` (`YlR9qkZ_AXk`) | CostCo will be the only stock left on the planet. | 👍 `113` |
-| **TOM** | `S` | `@JosephCarlsonShow` (`TzujlLwXO44`) | I disagree with adobe, the growth is from them tuning up the subscription prices not from increase in users | 👍 `90` |
-| **KFG** | `A` | `@DoctorMike` (`cSeD5yr4x8M`) | trust me, dan and phil acknowledge how traumatizing this was in the moment, but shared this story once they were able to look back and laugh | 👍 `788` |
-| **KFG** | `A` | `@DoctorMike` (`cSeD5yr4x8M`) | doctors who just assume people are medicine seeking with no evidence should be barred from ever practicing medicine again. what the hell is wrong with that doctor to see someone co | 👍 `626` |
-| **KFG** | `A` | `@DoctorMike` (`cSeD5yr4x8M`) | For a second I thought it was going to Dan and Phils story of when PHIL ATE SUPER GLUE ! 🤣 | 👍 `440` |
-| **GBA** | `S` | `GBA_curated_niche` (`IhT5nmHhUps`) | 暴落は30%以上下ってからだわな。 個人的にAI関連と半導体関連の動向が気になる。 今後、上がることはあるんだろうか？ | 👍 `13` |
-| **GBA** | `S` | `@ryogakucho` (`LuiJ3BRamwc`) | 毎日お金の為になる配信ありがとうございます いくら損しうるか 忘れずに常に考えるようにします！！ | 👍 `3` |
-| **GBA** | `S` | `@ryogakucho` (`LuiJ3BRamwc`) | 儲かることばかり気にするとダメなんですね。 いくら損をする可能性があるかも気にしたいですね。 | 👍 `2` |
+| **TOM** | `S` | `@JosephCarlsonShow` (`YlR9qkZ_AXk`) | mike judge has a better record that leopold at predicting the future, as he saw the long-term success of both costco and crocs! | 👍 `10` |
+| **TOM** | `S` | `@AzulWells` (`mqcXuoXIQUs`) | My discovery was after age 60 I discovered my expenses soared compared to a few decades earlier. When I was in my 50's health issues were not a problem and the house was fine. Once | 👍 `3` |
+| **KFG** | `S` | `@DoctorMike` (`ywwWHvaSML0`) | About the mold in the car: I had moved into an apartment that I discovered later had terrible humidity issues (in less than 6 months I had visible mold on clothes in my wardrobe, o | 👍 `490` |
+| **KFG** | `A` | `@DoctorMike` (`ywwWHvaSML0`) | I don't smoke, but even I know how DUMB it is to light a cigarette before, during, after fueling the vehicle...he's so lucky he was able to get himself out of the vehicle | 👍 `1097` |
+| **KFG** | `A` | `@DoctorMike` (`ywwWHvaSML0`) | I'm 49 and I wish I had read You Are Built To Heal by Dr. Laura Mitchell years ago. My doctor never once mentioned the body could fix this on its own. | 👍 `499` |
+| **GBA** | `S` | `@fuyuko_money` (`1hvRTlSIhpc`) | 4%ではなく3〜3.5%ルールにすると、高配当株でもできそうな範囲になりますね。ただインデックスの場合は取り崩し中にも大きく増える場合もあるので、ふゆこさんの様にインデックスと高配当を混ぜた形がいいなと感じました。 | 👍 `2` |
+| **GBA** | `S` | `@fuyuko_money` (`1hvRTlSIhpc`) | あくまで今段階の想定ですが、65歳退職時点で、リスク資産と無リスク資産の比率を4:6または5:5くらいで持っておき、株価暴落時は取り崩しをリスク資産から無リスク資産に切り替えようと考えています。あと、年金生活になる前には株式インデックスから少しずつ4資産分散型に切り替えてボラティリティを抑えていきたいと考えています。出口戦略も大事ですよね。 | 👍 `1` |
+| **GBA** | `S` | `@fuyuko_money` (`1hvRTlSIhpc`) | いつから取り崩すかで変わりますね。考えてるのは、年金に対して1月にいくら足りないかが、人によって違うでしょうから。私は今と同じ生活をしようとすれば、月5万不足するので、年間60万必要になります。４％ルールなら、1500万ですかね。新Nisa満額なら大丈夫か？でも物価上昇も考えないとですね。😅 | 👍 `1` |
+| **HERO** | `S` | `@EBSDocumentary` (`4Sb3bbnEZy0`) | 우와 아직도 이런 가격에??? | 👍 `0` |
+| **KFK** | `S` | `@EBSDocumentary` (`4Sb3bbnEZy0`) | 우와 아직도 이런 가격에??? | 👍 `0` |
 <!-- DIRECTIVE64_VOC_RADAR_END -->
