@@ -538,12 +538,56 @@
   /* ==========================================================================
    * 1. CORS-Safe CRM Registration (Cloudflare D1 + Brevo Day 0/2/5 Drip)
    * ========================================================================== */
+
+  function normalizeCanonicalSegment(div, rawSeg) {
+    var d = String(div || 'TOM').trim().toUpperCase();
+    var s = String(rawSeg || '').trim().toLowerCase();
+    if (d === 'TOM') {
+      if (s.indexOf('fg_alert') >= 0 || s.indexOf('fg10') >= 0) return 'TOM_fg_alert_10';
+      if (s.indexOf('defen') >= 0 || s.indexOf('income') >= 0 || s.indexOf('retire') >= 0) return 'TOM_defensive';
+      if (s.indexOf('growth') >= 0 || s.indexOf('aggr') >= 0) return 'TOM_growth';
+      return 'TOM_balanced';
+    }
+    if (d === 'KFG') {
+      if (s.indexOf('3_7') >= 0 || s.indexOf('early') >= 0 || s.indexOf('toddler') >= 0) return 'KFG_early';
+      if (s.indexOf('12_16') >= 0 || s.indexOf('preteen') >= 0 || s.indexOf('teen') >= 0 || s.indexOf('peak') >= 0) return 'KFG_preteen';
+      return 'KFG_elementary';
+    }
+    if (d === 'KFK') {
+      if (s.indexOf('early') >= 0 || s.indexOf('4_6') >= 0 || s.indexOf('toddler') >= 0) return 'KFK_early';
+      if (s.indexOf('preteen') >= 0 || s.indexOf('13_16') >= 0 || s.indexOf('middle') >= 0) return 'KFK_preteen';
+      return 'KFK_elementary';
+    }
+    if (d === 'GBA') {
+      if (s.indexOf('fg_alert') >= 0 || s.indexOf('fg10') >= 0) return 'GBA_fg_alert_10';
+      if (s.indexOf('60') >= 0 || s.indexOf('70') >= 0 || s.indexOf('retire') >= 0) return 'GBA_nisa_60s';
+      return 'GBA_nisa_50s';
+    }
+    if (d === 'HERO') {
+      return 'HERO_senior';
+    }
+    return d + '_general';
+  }
+
+  function scrubChildBiometrics(div, rawMsg) {
+    var d = String(div || '').toUpperCase();
+    var m = String(rawMsg || '').trim();
+    if (d === 'KFG' || d === 'KFK') {
+      if (/(?:\d+(?:\.\d+)?\s*(?:cm|kg|lb|lbs|in|ft)|_P\d|\uAC1C\uC6D4|\uC138|\uBC31\uBD84\uC704|bone[_\s-]?age|height|percentile)/i.test(m)) {
+        return 'segment_only_zero_biometrics';
+      }
+      return m.slice(0, 120);
+    }
+    return m;
+  }
+
   function registerMember(opts) {
     var div = String((opts && (opts.div || opts.div_code)) || detectDivFromHost()).trim().toUpperCase();
     var email = String((opts && opts.email) || '').trim().toLowerCase();
-    var nickname = String((opts && opts.nickname) || '').trim();
-    var segment = String((opts && opts.segment) || 'general').trim();
-    var message = String((opts && (opts.message || opts.notes)) || '').trim();
+    var rawNickname = String((opts && opts.nickname) || '').trim();
+    var nickname = (div === 'KFG' || div === 'KFK') ? '' : rawNickname;
+    var segment = normalizeCanonicalSegment(div, (opts && opts.segment) || 'general');
+    var message = scrubChildBiometrics(div, (opts && (opts.message || opts.notes)) || '');
     var lang = String((opts && opts.lang) || '').trim();
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
@@ -551,6 +595,7 @@
     }
 
     var nowIso = new Date().toISOString();
+    var consentAt = String((opts && opts.consent_at) || nowIso).trim();
     var _vp = getOrCreateVisitorProfile();
     var _qa = Boolean(isInternalOrBotTraffic() || detectIsQaOrBot() || (opts && opts.is_qa));
     var payload = {
@@ -559,12 +604,15 @@
       email: email,
       nickname: nickname,
       segment: segment,
+      consent_at: consentAt,
       visitor_id: _vp.visitor_id,
       ref_code: _vp.referred_by,
       is_qa: _qa,
       metadata: {
         message: message,
         lang: lang,
+        segment: segment,
+        consent_at: consentAt,
         utm: captureUtmParams(),
         visitor_id: _vp.visitor_id,
         referred_by: _vp.referred_by,
@@ -580,6 +628,7 @@
       email: email,
       nickname: nickname,
       segment: segment,
+      consent_at: consentAt,
       joined_at: nowIso
     });
 

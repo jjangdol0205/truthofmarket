@@ -1192,6 +1192,72 @@
   }
   /* === DC_VOC_8_END === */
 
+
+  /* === DC_DIRECT_PAID_ANCHOR_REVEAL_20261213_START === */
+  function initDirectPaidAnchorReveal() {
+    if (!IS_MAIN) return;
+    function revealTarget() {
+      var hash = String((window.location && window.location.hash) || '').toLowerCase();
+      var sp = new URLSearchParams((window.location && window.location.search) || '');
+      var fromPdfPass = sp.get('utm_campaign') === 'go_pdf_pass';
+
+      var effDiv = DIV;
+      if (document.getElementById('kfg-proactive-growth-edge')) effDiv = 'KFG';
+      else if (document.getElementById('kfk-latpeed-ebook-slot')) effDiv = 'KFK';
+      else if (document.getElementById('gba-retirement-architect-jp')) effDiv = 'GBA';
+
+      if ((effDiv === 'TOM' || effDiv === 'GBA') && (hash === '#pricing' || fromPdfPass)) {
+        var pricingEl = document.getElementById('pricing');
+        if (pricingEl) {
+          pricingEl.style.display = 'block';
+          pricingEl.removeAttribute('hidden');
+          setTimeout(function () {
+            try { pricingEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
+          }, 120);
+        }
+      } else if (effDiv === 'KFG' && (hash === '#kfg-proactive-growth-edge' || fromPdfPass)) {
+        var gateEl = document.getElementById('kfg-screen-2-email-gate');
+        var edgeEl = document.getElementById('kfg-proactive-growth-edge');
+        if (gateEl) {
+          gateEl.style.display = 'block';
+          gateEl.removeAttribute('hidden');
+          var sumEl = document.getElementById('kfg-partial-baseline-summary');
+          if (sumEl && !sumEl.innerHTML.trim()) {
+            sumEl.innerHTML =
+              '<div style="padding:12px 14px;background:#F3F8F5;border:1.5px solid #2F5241;border-radius:10px;font-size:0.9rem;color:#1F3D2F;">' +
+              '<strong>Ready to unlock the Full 8-Page US CDC Guide &amp; Velocity Passes below.</strong> ' +
+              'Want your child\u2019s custom percentile first? <a href="#top" style="color:#2F5241;font-weight:800;text-decoration:underline;">Run the 60-second check above &rarr;</a>' +
+              '</div>';
+          }
+        }
+        if (edgeEl) {
+          edgeEl.style.display = 'block';
+          edgeEl.removeAttribute('hidden');
+          setTimeout(function () {
+            try { edgeEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
+          }, 120);
+        }
+      } else if (effDiv === 'KFK' && (hash === '#kfk-latpeed-ebook-slot' || fromPdfPass)) {
+        var resScreen = document.getElementById('kfk-results-atelier-screen');
+        var slotEl = document.getElementById('kfk-latpeed-ebook-slot');
+        if (resScreen && window.getComputedStyle(resScreen).display === 'none') {
+          resScreen.classList.add('is-active');
+          resScreen.style.display = 'block';
+        }
+        if (slotEl) {
+          slotEl.style.display = 'block';
+          setTimeout(function () {
+            try { slotEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
+          }, 140);
+        }
+      }
+    }
+    revealTarget();
+    setTimeout(revealTarget, 350);
+    window.addEventListener('hashchange', revealTarget);
+  }
+  /* === DC_DIRECT_PAID_ANCHOR_REVEAL_20261213_END === */
+
   function boot() {
     injectStyles();
     mountFloatingPill();
@@ -1199,6 +1265,7 @@
     mountOneTouchShareCard();
     setTimeout(mountOneTouchShareCard, 900);
     initVoiceOf8Collector();
+    initDirectPaidAnchorReveal();
   }
 
   if (document.readyState === 'loading') {
