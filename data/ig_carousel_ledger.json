@@ -131,7 +131,89 @@
           }
         }
       ]
+    },
+    {
+      "date": "2026-12-11",
+      "ran_at_kst": "2026-12-11T19:28:42.261660+09:00",
+      "results": [
+        {
+          "division": "HERO",
+          "matrix_id": "HERO_S1_CURIOSITY",
+          "publish": {
+            "ok": true,
+            "skipped": "meta_live_8h_gap_guard(age=447m)",
+            "status": "deferred_by_meta_4rule_guard:meta_live_8h_gap_guard(age=447m)",
+            "slide_count": 5,
+            "live_recent_media_id": "18124317959085792",
+            "live_count_24h": 2
+          }
+        },
+        {
+          "division": "GBA",
+          "matrix_id": "GBA_S1_PROOF",
+          "publish": {
+            "ok": true,
+            "skipped": "meta_live_2per24h_cap(count=2)",
+            "status": "deferred_by_meta_4rule_guard:meta_live_2per24h_cap(count=2)",
+            "slide_count": 5,
+            "live_recent_media_id": "17882935080565204",
+            "live_count_24h": 2
+          }
+        },
+        {
+          "division": "KFK",
+          "matrix_id": "KFK_S1_LOSS",
+          "publish": {
+            "ok": true,
+            "skipped": "meta_live_8h_gap_guard(age=396m)",
+            "status": "deferred_by_meta_4rule_guard:meta_live_8h_gap_guard(age=396m)",
+            "slide_count": 5,
+            "live_recent_media_id": "18123040909988324",
+            "live_count_24h": 2
+          }
+        },
+        {
+          "division": "TOM",
+          "matrix_id": "TOM_S1_PROOF",
+          "publish": {
+            "ok": true,
+            "status": "published_carousel_live",
+            "media_id": "18105239879533392",
+            "children": 5,
+            "graph_readback": {
+              "ok": true,
+              "division": "TOM",
+              "media_id": "18105239879533392",
+              "media_type": "CAROUSEL_ALBUM",
+              "permalink": "https://www.instagram.com/p/Dgzg8fqDiwm/",
+              "timestamp": "2026-12-11T10:28:36+0000",
+              "children_count": 5,
+              "expected_slide_count": 5,
+              "children_ok": true,
+              "caption_gate": {
+                "ok": true,
+                "division": "TOM",
+                "own_handle": "@truthofmarket",
+                "line_count": 5,
+                "line1_len": 53,
+                "line5": "👉 Tap @truthofmarket → click the top bio link for your free 60-sec check",
+                "errors": []
+              }
+            }
+          }
+        },
+        {
+          "division": "KFG",
+          "matrix_id": "KFG_S2_SELF",
+          "publish": {
+            "ok": true,
+            "skipped": "meta_45m_cross_account_gap_guard(other=TOM,elapsed=0m)",
+            "status": "deferred_by_meta_4rule_guard:meta_45m_cross_account_gap_guard(other=TOM,elapsed=0m)",
+            "slide_count": 5
+          }
+        }
+      ]
     }
   ],
-  "updated_at_kst": "2026-12-09T13:56:43.446626+09:00"
+  "updated_at_kst": "2026-12-11T19:28:42.261676+09:00"
 }
