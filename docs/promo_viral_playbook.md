@@ -1,56 +1,56 @@
-# Dream Company — 일일 바이럴 훅·포맷 학습 플레이북 (`2026-12-10 18:56:11 KST`)
+# Dream Company — 일일 바이럴 훅·포맷 학습 플레이북 (`2026-12-11 20:06:53 KST`)
 
 > **자동 갱신**: 매일 `06:30 KST` (`daily_promo_crawler.py`, 비용 `$0`, 표절 `0건`, 금지어 `0건`) · 당일 `30% Challenger` 슬롯 즉시 투입
 
-- **스캔 통계**: 벤치마크 유튜브 채널 **11개** · 영상 **137편** · **2배+ 이상치(Outlier) 34건** · 블루스카이 공개 시그널 **24건**
-- **48시간 자동 승격 / 도태 현황**: 승격 챔피언 `6건` · `0.35x` 도태 `1건`
+- **스캔 통계**: 벤치마크 유튜브 채널 **9개** · 영상 **107편** · **2배+ 이상치(Outlier) 33건** · 블루스카이 공개 시그널 **24건**
+- **48시간 자동 승격 / 도태 현황**: 승격 챔피언 `8건` · `0.35x` 도태 `1건`
 
 ## 1. 사업부별 오늘의 30% Challenger 신규 바이럴 공식 (Voice of 8 + 외부 2배+ 이상치 결합)
 
 | 사업부 | Experiment Tag | 채택 공식·포맷 | 권장 초수 | 1순위 고객 어휘 근거 | 외부 이상치 근거 (배수) | 금지어/표절 |
 | :--- | :--- | :--- | :---: | :--- | :--- | :---: |
-| **TOM** | `chl_tom_number_loss_contrast_20261210` | Age-Threshold Dollar Contrast + 24-Mo Buffer Proof (`yt-fg`) | `42초` | `TOM-1` (voice_of_8_ledger) | @AzulWells `71,232회` (**13.18x** / 중앙 5,405) | `0건 / 0건` |
-| **KFG** | `chl_kfg_number_loss_contrast_20261210` | Bedtime / Protein Habit Gap (Concrete Number Contrast) (`yt-a`) | `46초` | `KFG-1` (voice_of_8_ledger) | @PedsDocTalk `58,658회` (**26.01x** / 중앙 2,255) | `0건 / 0건` |
-| **GBA** | `chl_gba_number_loss_contrast_20261210` | 50代・60代 暴落時の狼狽売り回避（25年データ -27.8% vs -50.9% · 2026-12-05 Kaizen H1同期） (`yt-fg`) | `38초` | `GBA-1` (voice_of_8_ledger) | @ryogakucho `487,273회` (**2.68x** / 중앙 181,574) | `0건 / 0건` |
-| **HERO** | `chl_hero_warning_before_action_20261210` | 환갑 넘겨 깨닫는 부모님 세월 공감 + 라디오 사랑방 초대형 (`yt-a`) | `50초` | `HERO-1` (voice_of_8_ledger) | @EBSDocumentary `74,040회` (**63.99x** / 중앙 1,157) | `0건 / 0건` |
-| **KFK** | `chl_kfk_warning_before_action_20261210` | 성장클리닉 10~25만 원 검사 전 1분 사전 판별 (KFK 최우선 틈새) (`yt-a`) | `44초` | `KFK-1` (voice_of_8_ledger) | @EBSDocumentary `74,040회` (**63.99x** / 중앙 1,157) | `0건 / 0건` |
+| **TOM** | `chl_tom_number_loss_contrast_20261211` | Age-Threshold Dollar Contrast + 24-Mo Buffer Proof (`yt-b`) | `42초` | `TOM-1` (voice_of_8_ledger) | @AzulWells `76,687회` (**14.02x** / 중앙 5,469) | `0건 / 0건` |
+| **KFG** | `chl_kfg_warning_before_action_20261211` | Before-$300-Bone-Age-X-Ray 30s US CDC Percentile Check (2026-12-05 Kaizen Locked H1 Sync) (`yt-a`) | `46초` | `KFG-1` (voice_of_8_ledger) | @PedsDocTalk `58,906회` (**25.72x** / 중앙 2,290) | `0건 / 0건` |
+| **GBA** | `chl_gba_number_loss_contrast_20261211` | 50代・60代 暴落時の狼狽売り回避（25年データ -27.8% vs -50.9% · 2026-12-05 Kaizen H1同期） (`yt-b`) | `38초` | `GBA-1` (voice_of_8_ledger) | @ryogakucho `513,265회` (**2.76x** / 중앙 186,059) | `0건 / 0건` |
+| **HERO** | `chl_hero_warning_before_action_20261211` | 환갑 넘겨 깨닫는 부모님 세월 공감 + 라디오 사랑방 초대형 (`yt-a`) | `48초` | `HERO-1` (voice_of_8_ledger) | @EBSDocumentary `3,270회` (**5.22x** / 중앙 627) | `0건 / 0건` |
+| **KFK** | `chl_kfk_warning_before_action_20261211` | 성장클리닉 10~25만 원 검사 전 1분 사전 판별 (KFK 최우선 틈새) (`yt-a`) | `48초` | `KFK-1` (voice_of_8_ledger) | @EBSDocumentary `3,270회` (**5.22x** / 중앙 627) | `0건 / 0건` |
 
 ## 2. 사업부별 상세 3초 훅·제목·질문 템플릿 (복붙 표절 0건 · 성역 100% 통과)
 
-### [TOM] `chl_tom_number_loss_contrast_20261210` — Age-Threshold Dollar Contrast + 24-Mo Buffer Proof
+### [TOM] `chl_tom_number_loss_contrast_20261211` — Age-Threshold Dollar Contrast + 24-Mo Buffer Proof
 - **제목 공식**: Age 58+ With $1M? How One -25% Year Hits Unbuffered 401(k)s vs a 24-Mo SGOV Cushion
 - **첫 3초 훅**: If a -25% drop hits in your first 3 retirement years, selling shares for bills locks in permanent damage.
 - **설명·댓글 질문 유도**: How many months of living expenses do you keep outside stocks today — under 12 or 24+?
 - **Voice of 8 고객 원문 근거 (`TOM-1`)**: Retiring right into a market crash — Sequence of Returns Risk in the first 5 years could permanently wreck my portfolio.
 - **탐지된 2배+ 이상치 수**: `6건` (채널 스캔 `3개`, 블루스카이 시그널 `5건`)
 
-### [KFG] `chl_kfg_number_loss_contrast_20261210` — Bedtime / Protein Habit Gap (Concrete Number Contrast)
-- **제목 공식**: Why 45 Minutes Earlier Bedtime Matters More Than $80 Gummies for Ages 6–12
-- **첫 3초 훅**: Parents spend hundreds on height gummies while one 45-minute bedtime drift quietly steals overnight recovery.
-- **설명·댓글 질문 유도**: What time do lights actually turn off in your house on school nights?
+### [KFG] `chl_kfg_warning_before_action_20261211` — Before-$300-Bone-Age-X-Ray 30s US CDC Percentile Check (2026-12-05 Kaizen Locked H1 Sync)
+- **제목 공식**: Before a $300 Bone-Age X-Ray: Check Your Child's US CDC Height Percentile in 30s
+- **첫 3초 훅**: Before paying $300 for a bone-age X-ray, enter 3 fields (ft/in, no email) to see your child's US CDC height percentile in 30 seconds.
+- **설명·댓글 질문 유도**: How often do you log your child's height at home — monthly or once a year?
 - **Voice of 8 고객 원문 근거 (`KFG-1`)**: My child's height percentile dropped sharply at the well-child checkup — is this normal stair-step growth or falling off the curve?
-- **탐지된 2배+ 이상치 수**: `6건` (채널 스캔 `3개`, 블루스카이 시그널 `5건`)
+- **탐지된 2배+ 이상치 수**: `4건` (채널 스캔 `2개`, 블루스카이 시그널 `5건`)
 
-### [GBA] `chl_gba_number_loss_contrast_20261210` — 50代・60代 暴落時の狼狽売り回避（25年データ -27.8% vs -50.9% · 2026-12-05 Kaizen H1同期）
+### [GBA] `chl_gba_number_loss_contrast_20261211` — 50代・60代 暴落時の狼狽売り回避（25年データ -27.8% vs -50.9% · 2026-12-05 Kaizen H1同期）
 - **제목 공식**: 暴落時に狼狽売りしない新NISAと個人向け国債の比率を、25年データ(-27.8% vs -50.9%)で30秒確認
 - **첫 3초 훅**: SMH恐怖と強欲指数が極度の恐怖圏にある今、25年データ（SMH×XLV -27.8% vs S&P500 -50.9%）で国債クッションの目安を30秒確認しましょう。
 - **설명·댓글 질문 유도**: いま新NISAと現金・個人向け国債クッションの比率は何割くらいで分けていますか？
 - **Voice of 8 고객 원문 근거 (`GBA-1`)**: 50代・60代は若い人と違い回復を待つ時間がない。暴落時に生活費のため狼狽売りして元本割れするのが一番怖い
 - **탐지된 2배+ 이상치 수**: `6건` (채널 스캔 `3개`, 블루스카이 시그널 `5건`)
 
-### [HERO] `chl_hero_warning_before_action_20261210` — 환갑 넘겨 깨닫는 부모님 세월 공감 + 라디오 사랑방 초대형
+### [HERO] `chl_hero_warning_before_action_20261211` — 환갑 넘겨 깨닫는 부모님 세월 공감 + 라디오 사랑방 초대형
 - **제목 공식**: ♪ 백운호 〈고향역 첫차〉 환갑 넘어 거울 속 내 모습에서 어머니가 보일 때 #백운호
 - **첫 3초 훅**: 세월이 흘러 부모님 나이가 되어보니 그 시절 주름살이 다 나를 키운 세월이었네요.
 - **설명·댓글 질문 유도**: 오늘 밤 잠 못 드시는 분들, 사랑방에 따뜻한 안부 한 줄 남겨주세요.
 - **Voice of 8 고객 원문 근거 (`HERO-1`)**: 어머니라는 세 글자만 나와도 밥상 차리다 말고 주저앉아 울었습니다. 낡은 사진첩 주름살이 전부 나를 키운 세월이었네요
 - **탐지된 2배+ 이상치 수**: `6건` (채널 스캔 `1개`, 블루스카이 시그널 `0건`)
 
-### [KFK] `chl_kfk_warning_before_action_20261210` — 성장클리닉 10~25만 원 검사 전 1분 사전 판별 (KFK 최우선 틈새)
+### [KFK] `chl_kfk_warning_before_action_20261211` — 성장클리닉 10~25만 원 검사 전 1분 사전 판별 (KFK 최우선 틈새)
 - **제목 공식**: 성장클리닉 15~25만 원 검사 예약 전, 집에서 1분 먼저 확인하는 뼈나이 시차 체크
 - **첫 3초 훅**: 병원 가면 X-ray에 피검사까지 15~25만 원 든다는데, 지금 당장 가야 할 속도인지 1분 먼저 보세요.
 - **설명·댓글 질문 유도**: 아이 최근 1년 키 변화가 5cm 이상인지, 4cm 미만인지 체크해 보셨나요?
 - **Voice of 8 고객 원문 근거 (`KFK-1`)**: 병원 가면 뼈나이 X-ray에 피검사까지 15~25만 원 깨진다는데, 지금 당장 가야 할 수준인지 먼저 알고 싶어요
-- **탐지된 2배+ 이상치 수**: `6건` (채널 스캔 `2개`, 블루스카이 시그널 `0건`)
+- **탐지된 2배+ 이상치 수**: `6건` (채널 스캔 `1개`, 블루스카이 시그널 `0건`)
 
 ## 3. 필수 카피라이팅 공식 — 호르모지 가치 방정식 × 해리 드라이 3법칙 (Standing Directive #47)
 - **① Alex Hormozi 가치 방정식** — `Value = (꿈꾸는 결과 × 실현 확신도) / (대기 시간 × 고객 수고)`:
