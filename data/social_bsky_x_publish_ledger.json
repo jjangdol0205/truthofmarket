@@ -1088,7 +1088,7 @@
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-11 16:05:07 KST",
+  "updated_at_kst": "2026-12-11 16:41:41 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
@@ -1106,6 +1106,15 @@
       "parent_uri": "at://did:plc:pu76nca4whbkwubc5kokvil6/app.bsky.feed.post/3n4barzjppcsl",
       "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4c6nd5awi2o",
       "replied_at_utc": "2026-12-10T05:50:18Z",
+      "status": "published_live"
+    },
+    {
+      "division": "TOM",
+      "author_handle": "tker.co",
+      "topic_key": "tom:120fedvotesunanimouslytoraiserates25",
+      "parent_uri": "at://did:plc:4uj45xam3nbjkighr4sw3v4n/app.bsky.feed.post/3n4b2ic2lfs2x",
+      "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4evdef47c2x",
+      "replied_at_utc": "2026-12-11T07:41:39Z",
       "status": "published_live"
     }
   ]
