@@ -1169,10 +1169,31 @@
       "link": "https://truthofmarket.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-12T00:40:18.032792+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-12",
+      "topic_id": "KFG_S1_LOSS",
+      "headline": "If your 8-year-old sleeps past 10 PM, up to 70% of tonight's deep-sleep growth wave is cut short.",
+      "first_sentence": "If your 8-year-old sleeps past 10 PM, up to 70% of tonight's deep-sleep growth wave is cut",
+      "reply_text": "If winter break sleep routines shifted this week, here is the calm 30-second US CDC pace check and habit checklist for parents:",
+      "reply_delay_sec": 51.97,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n4fuw76vqi2v",
+      "post_cid": "bafyreifbhjc5yymhhh4nh6nltl2ggf62qblfucy2irjhkj7atsgyiizdxa",
+      "reply_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n4fuxrmv7a2v",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-12T02:07:52.065772+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-12 00:40:18 KST",
+  "updated_at_kst": "2026-12-12 02:07:52 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
