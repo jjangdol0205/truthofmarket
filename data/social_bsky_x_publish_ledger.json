@@ -1085,10 +1085,31 @@
       "link": "https://kisfitglobal.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-11T16:05:07.480952+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "reply_midday",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#FinSky",
+      "date": "2026-12-11",
+      "topic_id": "TOM_S2_PROOF",
+      "headline": "During the 2000–2010 lost decade, US large stocks returned near 0% for 10 straight years.",
+      "first_sentence": "During the 2000–2010 lost decade, US large stocks returned near 0% for 10 straight years.",
+      "reply_text": "If you prefer checking sequence-of-returns math on one calm page before year-end rebalancing, the free 60-second stress-test is linked below:",
+      "reply_delay_sec": 83.47,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4eynlxsrz26",
+      "post_cid": "bafyreiefypx2g3z6ia2mkxloqpiitpwlu2cm72csz7ipbhenb7dvv5l7ky",
+      "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4eyq4gn2o2v",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-11T17:42:30.184483+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-11 16:41:41 KST",
+  "updated_at_kst": "2026-12-11 17:42:30 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
