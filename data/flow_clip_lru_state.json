@@ -59,14 +59,16 @@
     "KFK_BROLL": {
       "recent_queue": [
         "KFK_AB01_LOSS_A",
-        "KFK_AB02_LOSS_B"
+        "KFK_AB02_LOSS_B",
+        "KFK_AB03_CURIOSITY_A"
       ],
       "use_counts": {
         "KFK_AB01_LOSS_A": 1,
-        "KFK_AB02_LOSS_B": 1
+        "KFK_AB02_LOSS_B": 1,
+        "KFK_AB03_CURIOSITY_A": 1
       },
-      "last_episode_key": "KFK_2026-12-10_SLOT_B_KFK_S2_LOSS"
+      "last_episode_key": "KFK_2026-12-11_SLOT_B_KFK_SWARM_20261128_01"
     }
   },
-  "updated_at_kst": "2026-12-10 13:06:29 KST"
+  "updated_at_kst": "2026-12-11 15:35:19 KST"
 }
