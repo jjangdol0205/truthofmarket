@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Deterministic Tests for Unified Daily IG/YT Manifest, Unified Ledger,
+Repeating Cron Guards, and 13:00 KST Parity Auto-Recovery (2026-12-11).
+"""
+
+from __future__ import annotations
+
+import copy
+import datetime as dt
+import json
+import sys
+from pathlib import Path
+from unittest import mock
+
+import pytest
+
+CLOUD_DIR = Path(__file__).resolve().parent
+REPO_ROOT = CLOUD_DIR.parent
+if str(CLOUD_DIR) not in sys.path:
+    sys.path.insert(0, str(CLOUD_DIR))
+
+import daily_manifest_manager as dmm  # noqa: E402
+import daily_parity_checker as dpc  # noqa: E402
+import ig_deliverables_publisher as igp  # noqa: E402
+import yt_deliverables_publisher as ytp  # noqa: E402
+
+SAMPLE_SNAPSHOT = {
+    "AS_OF_DATE": "2026-12-10",
+    "FG_SCORE": "7.4",
+    "FG_LABEL_EN": "Extreme Fear",
+    "FG_LABEL_JA": "極度の恐怖",
+    "SMH_PRICE": "$413.49",
+    "XLV_PRICE": "$179.64",
+    "SGOV_PRICE": "$100.50",
+    "SGOV_YIELD": "3.64%",
+}
+
+
+def _load_real_20261211_manifest() -> dict:
+    p = REPO_ROOT / "data" / "daily_manifests" / "manifest_2026-12-11.json"
+    assert p.is_file(), f"Missing canonical manifest: {p}"
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def test_manifest_schema_exists_and_20261211_manifest_passes_fail_closed_validation() -> None:
+    schema_p = REPO_ROOT / "data" / "daily_manifests" / "manifest_schema.json"
+    assert schema_p.is_file()
+    schema = json.loads(schema_p.read_text(encoding="utf-8"))
+    assert schema["properties"]["schema_version"]["const"] == dmm.SCHEMA_VERSION
+    assert set(schema["properties"]["units"]["required"]) == {"TOM", "KFG", "GBA", "HERO", "KFK"}
+
+    manifest = _load_real_20261211_manifest()
+    res = dmm.validate_manifest_fail_closed(
+        manifest,
+        check_r2_head=False,
+        check_go_links_get=False,
+        fetch_live_market=False,
+        market_snapshot_override=SAMPLE_SNAPSHOT,
+    )
+    assert res["ok"] is True
+    assert res["validated_units"] == 5
+    assert res["units"]["HERO"]["yt_synthetic"] is True
+    for u in dmm.REQUIRED_UNITS:
+        assert res["units"][u]["yt_kids"] is False
+
+
+def test_manifest_validator_is_strictly_fail_closed_on_missing_or_bad_fields() -> None:
+    base = _load_real_20261211_manifest()
+
+    # 1. Missing any division -> Fail-Closed
+    m1 = copy.deepcopy(base)
+    del m1["units"]["KFK"]
+    with pytest.raises(dmm.ManifestValidationError):
+        dmm.validate_manifest_fail_closed(m1, check_go_links_get=False, market_snapshot_override=SAMPLE_SNAPSHOT)
+
+    # 2. Missing yt block -> Fail-Closed
+    m2 = copy.deepcopy(base)
+    del m2["units"]["TOM"]["yt"]
+    with pytest.raises(dmm.ManifestValidationError):
+        dmm.validate_manifest_fail_closed(m2, check_go_links_get=False, market_snapshot_override=SAMPLE_SNAPSHOT)
+
+    # 3. HERO containsSyntheticMedia=False -> Fail-Closed
+    m3 = copy.deepcopy(base)
+    m3["units"]["HERO"]["yt"]["containsSyntheticMedia"] = False
+    with pytest.raises(dmm.ManifestValidationError):
+        dmm.validate_manifest_fail_closed(m3, check_go_links_get=False, market_snapshot_override=SAMPLE_SNAPSHOT)
+
+    # 4. selfDeclaredMadeForKids=True -> Fail-Closed
+    m4 = copy.deepcopy(base)
+    m4["units"]["KFG"]["yt"]["selfDeclaredMadeForKids"] = True
+    with pytest.raises(dmm.ManifestValidationError):
+        dmm.validate_manifest_fail_closed(m4, check_go_links_get=False, market_snapshot_override=SAMPLE_SNAPSHOT)
+
+    # 5. KFK banned medical/price term -> Fail-Closed
+    m5 = copy.deepcopy(base)
+    m5["units"]["KFK"]["yt"]["description"] += "\n골든타임 진단 19,900원"
+    with pytest.raises(dmm.ManifestValidationError):
+        dmm.validate_manifest_fail_closed(m5, check_go_links_get=False, market_snapshot_override=SAMPLE_SNAPSHOT)
+
+    # 6. GBA Hangul leak -> Fail-Closed
+    m6 = copy.deepcopy(base)
+    m6["units"]["GBA"]["yt"]["first_comment"] += " 한글누출"
+    with pytest.raises(dmm.ManifestValidationError):
+        dmm.validate_manifest_fail_closed(m6, check_go_links_get=False, market_snapshot_override=SAMPLE_SNAPSHOT)
+
+    # 7. HERO legacy '김쌤의 사랑방' -> Fail-Closed
+    m7 = copy.deepcopy(base)
+    m7["units"]["HERO"]["yt"]["description"] = m7["units"]["HERO"]["yt"]["description"].replace("백운호의 사랑방", "김쌤의 사랑방")
+    with pytest.raises(dmm.ManifestValidationError):
+        dmm.validate_manifest_fail_closed(m7, check_go_links_get=False, market_snapshot_override=SAMPLE_SNAPSHOT)
+
+    # 8. Broken /go/ GET 302->200 -> Fail-Closed
+    with mock.patch.object(dmm, "verify_go_link_get_302_to_200", return_value=(False, "https://kidsfit.co.kr/go/yt-b", "GET 404->404")):
+        with pytest.raises(dmm.ManifestValidationError):
+            dmm.validate_manifest_fail_closed(base, check_go_links_get=True, market_snapshot_override=SAMPLE_SNAPSHOT)
+
+
+def test_unified_ledger_records_ig_yt_and_enforces_meta_45min_and_max1_ig_parity_guard(tmp_path: Path) -> None:
+    manifest = _load_real_20261211_manifest()
+    target_date = "2026-12-11"
+    (tmp_path / f"manifest_{target_date}.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+
+    # Record 2 IG units (most recent 20 minutes ago) and 3 YT units
+    now_utc = dt.datetime(2026, 12, 11, 4, 0, 0, tzinfo=dt.timezone.utc)  # 13:00 KST
+    dmm.record_ig_publish(target_date, "TOM", "ig_tom_1", published_at_utc="2026-12-11T00:10:00Z", manifests_dir=tmp_path)
+    dmm.record_ig_publish(target_date, "KFG", "ig_kfg_1", published_at_utc="2026-12-11T03:40:00Z", manifests_dir=tmp_path)
+    dmm.record_yt_publish(target_date, "HERO", "yt_hero_1", comment_id="cmt_h", manifests_dir=tmp_path)
+    dmm.record_yt_publish(target_date, "TOM", "yt_tom_1", comment_id="cmt_t", manifests_dir=tmp_path)
+    dmm.record_yt_publish(target_date, "GBA", "yt_gba_1", comment_id="cmt_g", manifests_dir=tmp_path)
+
+    # Case A: Only 20 min elapsed since KFG IG publish (< 45m) -> YT recovers 2 missing, IG DEFERS all 3!
+    rep_wait = dpc.run_daily_parity_check(
+        target_date,
+        dry_run=True,
+        manifests_dir=tmp_path,
+        check_r2_head=False,
+        check_go_links_get=False,
+        now_utc=now_utc,
+    )
+    assert rep_wait["ok"] is True
+    assert [r["unit"] for r in rep_wait["recovered_yt"]] == ["KFG", "KFK"]
+    assert rep_wait["recovered_ig"] == []
+    assert [d["unit"] for d in rep_wait["deferred_ig"]] == ["GBA", "HERO", "KFK"]
+    assert all(d["reason"] == "META_45MIN_SPACING_DEFERRED" for d in rep_wait["deferred_ig"])
+
+    # Case B: 50 min elapsed since KFG IG publish (>= 45m) -> IG recovers AT MOST 1 (GBA), defers HERO & KFK!
+    now_safe = dt.datetime(2026, 12, 11, 4, 30, 0, tzinfo=dt.timezone.utc)  # 13:30 KST (50m after 03:40Z)
+    rep_one = dpc.run_daily_parity_check(
+        target_date,
+        dry_run=True,
+        manifests_dir=tmp_path,
+        check_r2_head=False,
+        check_go_links_get=False,
+        now_utc=now_safe,
+    )
+    assert [r["unit"] for r in rep_one["recovered_ig"]] == ["GBA"]
+    assert [d["unit"] for d in rep_one["deferred_ig"]] == ["HERO", "KFK"]
+    assert all(d["reason"] == "META_MAX_1_IG_PER_PARITY_RUN_GUARD" for d in rep_one["deferred_ig"])
+
+    # Case C: Missing date manifest -> exits cleanly without error
+    rep_none = dpc.run_daily_parity_check(
+        "2099-01-01",
+        dry_run=True,
+        manifests_dir=tmp_path,
+        check_r2_head=False,
+        check_go_links_get=False,
+    )
+    assert rep_none["ok"] is True and rep_none["status"] == "NO_MANIFEST_FOR_DATE"
+
+
+def test_workflows_repeating_crons_independent_concurrency_and_1300_parity() -> None:
+    wf_dir = REPO_ROOT / ".github" / "workflows"
+    ig_wf = (wf_dir / "ig_publish.yml").read_text(encoding="utf-8")
+    yt_wf = (wf_dir / "yt_shorts_deliverables_publish.yml").read_text(encoding="utf-8")
+    parity_wf = (wf_dir / "daily_ig_yt_parity_check.yml").read_text(encoding="utf-8")
+
+    # 1. Daily repeating crons on IG (ZERO brittle one-shot '11 12' date crons!)
+    assert "11 12 *" not in ig_wf
+    for cron_expr in ('"10 0 * * *"', '"0 1 * * *"', '"50 1 * * *"', '"40 2 * * *"', '"30 3 * * *"'):
+        assert cron_expr in ig_wf, f"Missing daily repeating IG cron {cron_expr}"
+    assert "--skip-if-no-manifest" in ig_wf
+
+    # 2. YT Shorts daily repeating 08:30 KST (23:30 UTC) + manifest guard
+    assert '"30 23 * * *"' in yt_wf
+    assert "yt_deliverables_publisher.py" in yt_wf
+    assert "--skip-if-no-manifest" in yt_wf
+
+    # 3. 13:00 KST (04:00 UTC) Parity Check workflow
+    assert '"0 4 * * *"' in parity_wf
+    assert "daily_parity_checker.py" in parity_wf
+
+    # 4. Strictly independent concurrency groups across all 3 workflows
+    import re as _re
+
+    groups = []
+    for txt in (ig_wf, yt_wf, parity_wf):
+        m = _re.search(r"group:\s*([a-zA-Z0-9_-]+)", txt)
+        assert m, "Missing concurrency group"
+        groups.append(m.group(1))
+    assert len(set(groups)) == 3, f"Concurrency groups must be 3 distinct groups, got: {groups}"

@@ -1,0 +1,112 @@
+name: Dream Company Daily 13:00 KST IG/YT Parity Check & Safe Auto-Recovery
+
+on:
+  schedule:
+    # Daily 13:00 KST (04:00 UTC) — runs 30 minutes BEFORE 13:30 KST RSS watchdog!
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Target date (YYYY-MM-DD, leave blank for today KST)"
+        required: false
+        default: ""
+        type: string
+      dry_run:
+        description: "Dry run without publishing (false | true)"
+        required: true
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+permissions:
+  contents: write
+
+env:
+  TZ: Asia/Seoul
+
+concurrency:
+  group: dreamcompany-daily-parity-check
+  cancel-in-progress: false
+
+jobs:
+  daily-parity-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Resolve Date & Mode
+        id: route
+        run: |
+          TODAY_KST=$(date +%Y-%m-%d)
+          DATE="${{ github.event.inputs.date }}"
+          DRY="${{ github.event.inputs.dry_run || 'false' }}"
+          if [ -z "$DATE" ]; then
+            DATE="$TODAY_KST"
+          fi
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            DATE="$TODAY_KST"
+            DRY="false"
+          fi
+          echo "date=$DATE" >> "$GITHUB_OUTPUT"
+          echo "dry_run=$DRY" >> "$GITHUB_OUTPUT"
+          echo "Running 13:00 KST IG/YT Parity Check: date=$DATE dry_run=$DRY"
+
+      - name: Audit Unified Ledger & Safely Recover Missing Slots (Meta 45m Guard + YT Sequential)
+        env:
+          R2_STAGING_BASE_URL: "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev"
+          IG_ACCESS_TOKEN_TOM: ${{ secrets.IG_ACCESS_TOKEN_TOM }}
+          IG_USER_ID_TOM: ${{ secrets.IG_USER_ID_TOM }}
+          IG_ACCESS_TOKEN_KFG: ${{ secrets.IG_ACCESS_TOKEN_KFG }}
+          IG_USER_ID_KFG: ${{ secrets.IG_USER_ID_KFG }}
+          IG_ACCESS_TOKEN_GBA: ${{ secrets.IG_ACCESS_TOKEN_GBA }}
+          IG_USER_ID_GBA: ${{ secrets.IG_USER_ID_GBA }}
+          IG_ACCESS_TOKEN_HERO: ${{ secrets.IG_ACCESS_TOKEN_HERO }}
+          IG_USER_ID_HERO: ${{ secrets.IG_USER_ID_HERO }}
+          IG_ACCESS_TOKEN_KFK: ${{ secrets.IG_ACCESS_TOKEN_KFK }}
+          IG_USER_ID_KFK: ${{ secrets.IG_USER_ID_KFK }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CLIENT_ID_2: ${{ secrets.YT_CLIENT_ID_2 }}
+          YT_CLIENT_SECRET_2: ${{ secrets.YT_CLIENT_SECRET_2 }}
+          YT_REFRESH_TOKEN_HERO: ${{ secrets.YT_REFRESH_TOKEN_HERO }}
+          YT_REFRESH_TOKEN_TOM: ${{ secrets.YT_REFRESH_TOKEN_TOM }}
+          YT_REFRESH_TOKEN_GBA: ${{ secrets.YT_REFRESH_TOKEN_GBA }}
+          YT_REFRESH_TOKEN_KFG: ${{ secrets.YT_REFRESH_TOKEN_KFG }}
+          YT_REFRESH_TOKEN_KFK: ${{ secrets.YT_REFRESH_TOKEN_KFK }}
+        run: |
+          DRY_FLAG=""
+          if [ "${{ steps.route.outputs.dry_run }}" = "true" ]; then
+            DRY_FLAG="--dry-run"
+          fi
+          python -u -X utf8 cloud_automation/daily_parity_checker.py \
+            --date "${{ steps.route.outputs.date }}" \
+            $DRY_FLAG
+
+      - name: Persist Updated Unified Daily Publish Ledger ([skip ci])
+        if: always() && steps.route.outputs.dry_run != 'true'
+        run: |
+          git config user.name "DreamCompany Cloud Bot"
+          git config user.email "hello@truthofmarket.com"
+          git add data/daily_manifests/publish_ledger_*.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(ledger): 13:00 KST parity audit & recovery (${{ steps.route.outputs.date }}) [skip ci]"
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git pull --rebase --autostash origin main || true
+              if git push origin HEAD:main; then
+                break
+              fi
+              sleep 5
+            done
+          else
+            echo "No parity ledger updates to commit."
+          fi

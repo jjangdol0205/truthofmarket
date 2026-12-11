@@ -2,18 +2,18 @@ name: Dream Company Instagram Deliverables Publisher (Reels & Carousels)
 
 on:
   schedule:
-    # Friday (2026-12-11) Staggered Reels slots (after 06:35 KST daily_market_sync; 50-min spacing >= 45m Meta safety)
-    - cron: "10 0 11 12 *"   # 09:10 KST -> TOM Reels (--date 2026-12-11)
-    - cron: "0 1 11 12 *"    # 10:00 KST -> KFG Reels (--date 2026-12-11)
-    - cron: "50 1 11 12 *"   # 10:50 KST -> GBA Reels (--date 2026-12-11)
-    - cron: "40 2 11 12 *"   # 11:40 KST -> HERO Reels (--date 2026-12-11)
-    - cron: "30 3 11 12 *"   # 12:30 KST -> KFK Reels (--date 2026-12-11)
-    # Saturday (2026-12-12) Staggered 5-Slide Carousel slots (50-min spacing)
-    - cron: "10 1 12 12 *"   # 10:10 KST -> TOM Carousel (--date 2026-12-12)
-    - cron: "0 2 12 12 *"    # 11:00 KST -> KFG Carousel (--date 2026-12-12)
-    - cron: "50 2 12 12 *"   # 11:50 KST -> GBA Carousel (--date 2026-12-12)
-    - cron: "40 3 12 12 *"   # 12:40 KST -> HERO Carousel (--date 2026-12-12)
-    - cron: "30 4 12 12 *"   # 13:30 KST -> KFK Carousel (--date 2026-12-12)
+    # Daily repeating Reels slots (50-min spacing >= 45m Meta safety; runs ONLY when today's manifest_YYYY-MM-DD.json exists!)
+    - cron: "10 0 * * *"    # 09:10 KST -> TOM Reels (today KST, --skip-if-no-manifest)
+    - cron: "0 1 * * *"     # 10:00 KST -> KFG Reels (today KST, --skip-if-no-manifest)
+    - cron: "50 1 * * *"    # 10:50 KST -> GBA Reels (today KST, --skip-if-no-manifest)
+    - cron: "40 2 * * *"    # 11:40 KST -> HERO Reels (today KST, --skip-if-no-manifest)
+    - cron: "30 3 * * *"    # 12:30 KST -> KFK Reels (today KST, --skip-if-no-manifest)
+    # Saturday repeating 5-Slide Carousel slots (50-min spacing; gated to 2026-12-12 deliverable date inside route step)
+    - cron: "10 1 * * 6"    # Sat 10:10 KST -> TOM Carousel
+    - cron: "0 2 * * 6"     # Sat 11:00 KST -> KFG Carousel
+    - cron: "50 2 * * 6"    # Sat 11:50 KST -> GBA Carousel
+    - cron: "40 3 * * 6"    # Sat 12:40 KST -> HERO Carousel
+    - cron: "30 4 * * 6"    # Sat 13:30 KST -> KFK Carousel
   workflow_dispatch:
     inputs:
       mode:
@@ -37,14 +37,10 @@ on:
           - KFK
           - ALL
       date:
-        description: "Deliverable date folder (reels_<date>)"
-        required: true
-        default: "2026-12-11"
-        type: choice
-        options:
-          - "2026-12-11"
-          - "2026-12-10"
-          - "2026-12-12"
+        description: "Deliverable date (YYYY-MM-DD, leave blank for today KST)"
+        required: false
+        default: ""
+        type: string
       dry_run:
         description: "Dry run without publishing (false | true)"
         required: true
@@ -53,6 +49,9 @@ on:
         options:
           - "false"
           - "true"
+
+permissions:
+  contents: write
 
 env:
   TZ: Asia/Seoul
@@ -74,35 +73,45 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Resolve Mode, Unit & Date (Staggered Schedule or Dispatch)
+      - name: Resolve Mode, Unit & Date (Daily Repeating Schedule or Dispatch)
         id: route
         run: |
+          TODAY_KST=$(date +%Y-%m-%d)
           SCHED="${{ github.event.schedule }}"
           MODE="${{ github.event.inputs.mode || 'reels' }}"
           UNIT="${{ github.event.inputs.unit || 'TOM' }}"
-          DATE="${{ github.event.inputs.date || '2026-12-11' }}"
+          DATE="${{ github.event.inputs.date }}"
           DRY="${{ github.event.inputs.dry_run || 'false' }}"
+          SKIP_MANIFEST="false"
+          SKIP_RUN="false"
+
+          if [ -z "$DATE" ]; then
+            DATE="$TODAY_KST"
+          fi
 
           case "$SCHED" in
-            "10 0 11 12 *") MODE="reels"; UNIT="TOM";  DATE="2026-12-11"; DRY="false" ;;
-            "0 1 11 12 *")  MODE="reels"; UNIT="KFG";  DATE="2026-12-11"; DRY="false" ;;
-            "50 1 11 12 *") MODE="reels"; UNIT="GBA";  DATE="2026-12-11"; DRY="false" ;;
-            "40 2 11 12 *") MODE="reels"; UNIT="HERO"; DATE="2026-12-11"; DRY="false" ;;
-            "30 3 11 12 *") MODE="reels"; UNIT="KFK";  DATE="2026-12-11"; DRY="false" ;;
-            "10 1 12 12 *") MODE="carousel"; UNIT="TOM";  DATE="2026-12-12"; DRY="false" ;;
-            "0 2 12 12 *")  MODE="carousel"; UNIT="KFG";  DATE="2026-12-12"; DRY="false" ;;
-            "50 2 12 12 *") MODE="carousel"; UNIT="GBA";  DATE="2026-12-12"; DRY="false" ;;
-            "40 3 12 12 *") MODE="carousel"; UNIT="HERO"; DATE="2026-12-12"; DRY="false" ;;
-            "30 4 12 12 *") MODE="carousel"; UNIT="KFK";  DATE="2026-12-12"; DRY="false" ;;
+            "10 0 * * *") MODE="reels"; UNIT="TOM";  DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
+            "0 1 * * *")  MODE="reels"; UNIT="KFG";  DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
+            "50 1 * * *") MODE="reels"; UNIT="GBA";  DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
+            "40 2 * * *") MODE="reels"; UNIT="HERO"; DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
+            "30 3 * * *") MODE="reels"; UNIT="KFK";  DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
+            "10 1 * * 6") MODE="carousel"; UNIT="TOM";  DATE="$TODAY_KST"; DRY="false"; [ "$TODAY_KST" != "2026-12-12" ] && SKIP_RUN="true" ;;
+            "0 2 * * 6")  MODE="carousel"; UNIT="KFG";  DATE="$TODAY_KST"; DRY="false"; [ "$TODAY_KST" != "2026-12-12" ] && SKIP_RUN="true" ;;
+            "50 2 * * 6") MODE="carousel"; UNIT="GBA";  DATE="$TODAY_KST"; DRY="false"; [ "$TODAY_KST" != "2026-12-12" ] && SKIP_RUN="true" ;;
+            "40 3 * * 6") MODE="carousel"; UNIT="HERO"; DATE="$TODAY_KST"; DRY="false"; [ "$TODAY_KST" != "2026-12-12" ] && SKIP_RUN="true" ;;
+            "30 4 * * 6") MODE="carousel"; UNIT="KFK";  DATE="$TODAY_KST"; DRY="false"; [ "$TODAY_KST" != "2026-12-12" ] && SKIP_RUN="true" ;;
           esac
 
           echo "mode=$MODE" >> "$GITHUB_OUTPUT"
           echo "unit=$UNIT" >> "$GITHUB_OUTPUT"
           echo "date=$DATE" >> "$GITHUB_OUTPUT"
           echo "dry_run=$DRY" >> "$GITHUB_OUTPUT"
-          echo "Routed IG Deliverables: mode=$MODE unit=$UNIT date=$DATE dry_run=$DRY schedule='$SCHED'"
+          echo "skip_manifest=$SKIP_MANIFEST" >> "$GITHUB_OUTPUT"
+          echo "skip_run=$SKIP_RUN" >> "$GITHUB_OUTPUT"
+          echo "Routed IG Deliverables: mode=$MODE unit=$UNIT date=$DATE dry_run=$DRY skip_manifest=$SKIP_MANIFEST skip_run=$SKIP_RUN schedule='$SCHED'"
 
-      - name: Publish Instagram Deliverable (Official Meta Graph API v22.0)
+      - name: Publish Instagram Deliverable (Official Meta Graph API v22.0 + Unified Ledger)
+        if: steps.route.outputs.skip_run != 'true'
         env:
           R2_STAGING_BASE_URL: "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev"
           IG_ACCESS_TOKEN_TOM: ${{ secrets.IG_ACCESS_TOKEN_TOM }}
@@ -116,12 +125,35 @@ jobs:
           IG_ACCESS_TOKEN_KFK: ${{ secrets.IG_ACCESS_TOKEN_KFK }}
           IG_USER_ID_KFK: ${{ secrets.IG_USER_ID_KFK }}
         run: |
-          DRY_FLAG=""
+          EXTRA_FLAGS=""
           if [ "${{ steps.route.outputs.dry_run }}" = "true" ]; then
-            DRY_FLAG="--dry-run"
+            EXTRA_FLAGS="$EXTRA_FLAGS --dry-run"
           fi
-          python -X utf8 cloud_automation/ig_deliverables_publisher.py \
+          if [ "${{ steps.route.outputs.skip_manifest }}" = "true" ]; then
+            EXTRA_FLAGS="$EXTRA_FLAGS --skip-if-no-manifest"
+          fi
+          python -u -X utf8 cloud_automation/ig_deliverables_publisher.py \
             --mode "${{ steps.route.outputs.mode }}" \
             --unit "${{ steps.route.outputs.unit }}" \
             --date "${{ steps.route.outputs.date }}" \
-            $DRY_FLAG
+            $EXTRA_FLAGS
+
+      - name: Persist Unified Daily Publish Ledger ([skip ci])
+        if: always() && steps.route.outputs.dry_run != 'true' && steps.route.outputs.skip_run != 'true'
+        run: |
+          git config user.name "DreamCompany Cloud Bot"
+          git config user.email "hello@truthofmarket.com"
+          git add data/daily_manifests/publish_ledger_*.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(ledger): record IG deliverable publish (${{ steps.route.outputs.date }} ${{ steps.route.outputs.unit }}) [skip ci]"
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git pull --rebase --autostash origin main || true
+              if git push origin HEAD:main; then
+                break
+              fi
+              sleep 5
+            done
+          else
+            echo "No unified ledger updates to commit."
+          fi

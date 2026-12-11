@@ -1,0 +1,65 @@
+{
+  "schema_version": "daily-publish-ledger-v1",
+  "date": "2026-12-11",
+  "updated_at_kst": "2026-12-11 18:18:00 KST",
+  "last_ig_publish_utc": "",
+  "last_ig_publish_unit": "",
+  "units": {
+    "TOM": {
+      "ig_status": "PENDING",
+      "ig_media_id": "",
+      "ig_permalink": "",
+      "ig_published_at_utc": "",
+      "yt_status": "PUBLISHED",
+      "yt_video_id": "_oLv_lntlto",
+      "yt_comment_id": "UgwaZAY7X17OL_9BIo14AaABAg",
+      "yt_shorts_url": "https://youtube.com/shorts/_oLv_lntlto",
+      "yt_published_at_utc": "2026-12-11T05:04:00Z"
+    },
+    "KFG": {
+      "ig_status": "PENDING",
+      "ig_media_id": "",
+      "ig_permalink": "",
+      "ig_published_at_utc": "",
+      "yt_status": "PUBLISHED",
+      "yt_video_id": "DULy0FBD7Ug",
+      "yt_comment_id": "UgxwRKyeMBwfwAli-DZ4AaABAg",
+      "yt_shorts_url": "https://youtube.com/shorts/DULy0FBD7Ug",
+      "yt_published_at_utc": "2026-12-11T05:04:20Z"
+    },
+    "GBA": {
+      "ig_status": "PENDING",
+      "ig_media_id": "",
+      "ig_permalink": "",
+      "ig_published_at_utc": "",
+      "yt_status": "PUBLISHED",
+      "yt_video_id": "6qZNryLEp4E",
+      "yt_comment_id": "UgzHKQSFd3CoeZXanUl4AaABAg",
+      "yt_shorts_url": "https://youtube.com/shorts/6qZNryLEp4E",
+      "yt_published_at_utc": "2026-12-11T05:04:10Z"
+    },
+    "HERO": {
+      "ig_status": "PENDING",
+      "ig_media_id": "",
+      "ig_permalink": "",
+      "ig_published_at_utc": "",
+      "yt_status": "PUBLISHED",
+      "yt_video_id": "ngKhCi1Tzh0",
+      "yt_comment_id": "UgxL-QPOjznLMAlJKoJ4AaABAg",
+      "yt_shorts_url": "https://youtube.com/shorts/ngKhCi1Tzh0",
+      "yt_published_at_utc": "2026-12-11T05:03:50Z"
+    },
+    "KFK": {
+      "ig_status": "PENDING",
+      "ig_media_id": "",
+      "ig_permalink": "",
+      "ig_published_at_utc": "",
+      "yt_status": "PUBLISHED",
+      "yt_video_id": "OVMU6zb2IUg",
+      "yt_comment_id": "Ugxt_9gkufeXWrsoDtR4AaABAg",
+      "yt_shorts_url": "https://youtube.com/shorts/OVMU6zb2IUg",
+      "yt_published_at_utc": "2026-12-11T05:04:30Z"
+    }
+  },
+  "parity_runs": []
+}

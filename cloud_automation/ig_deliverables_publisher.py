@@ -19,6 +19,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 R2_BASE = os.environ.get("R2_STAGING_BASE_URL", "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev").rstrip("/")
@@ -481,20 +482,51 @@ def poll_container_finished(creation_id: str, token: str, timeout_sec: int = 180
     raise TimeoutError(f"Container {creation_id} timed out after {timeout_sec}s: {last_body}")
 
 
+def _record_ig_to_unified_ledger_safe(
+    target_date: str,
+    unit: str,
+    media_id: str,
+    permalink: str = "",
+    status: str = "PUBLISHED",
+    published_at_utc: Optional[str] = None,
+    manifests_dir: Optional[Path] = None,
+) -> None:
+    if not media_id:
+        return
+    try:
+        import daily_manifest_manager as dmm  # local lazy import avoids circular dependency
+
+        kwargs: Dict[str, Any] = {
+            "permalink": permalink,
+            "status": status,
+            "published_at_utc": published_at_utc,
+        }
+        if manifests_dir is not None:
+            kwargs["manifests_dir"] = manifests_dir
+        dmm.record_ig_publish(target_date, unit, media_id, **kwargs)
+    except Exception as le:
+        print(f"[{unit}] [LEDGER_WARN] Failed to record IG publish in unified ledger: {le}", flush=True)
+
+
 def publish_reel_unit(
     unit: str,
     caption: str,
     dry_run: bool,
     target_date: str = DEFAULT_DELIVERABLE_DATE,
     local_dir: Optional[str] = None,
+    mp4_url_override: Optional[str] = None,
+    manifests_dir: Optional[Path] = None,
+    skip_r2_head: bool = False,
 ) -> Dict[str, Any]:
     mp4_rel = get_reels_mp4_rel(unit, target_date)
-    mp4_url = f"{R2_BASE}/{mp4_rel}"
+    mp4_url = mp4_url_override or f"{R2_BASE}/{mp4_rel}"
     if local_dir:
         local_mp4 = os.path.join(local_dir, os.path.basename(mp4_rel))
         assert os.path.isfile(local_mp4), f"[{unit}] Local MP4 missing: {local_mp4}"
         clen = os.path.getsize(local_mp4)
         assert clen > 100_000, f"[{unit}] Local MP4 too small: {clen}"
+    elif skip_r2_head:
+        clen = 0
     else:
         st, clen = http_head_ok(mp4_url)
         assert st == 200 and clen > 100_000, f"[{unit}] R2 MP4 invalid: status={st} len={clen}"
@@ -531,6 +563,15 @@ def publish_reel_unit(
             f"[{unit}] [SKIP_IDEMPOTENT] {dup['reason']} (age={dup['age_hours']}h) -> "
             f"existing_id={dup['existing_media_id']} | permalink={dup['existing_permalink']}",
             flush=True,
+        )
+        _record_ig_to_unified_ledger_safe(
+            target_date,
+            unit,
+            str(dup.get("existing_media_id") or ""),
+            permalink=str(dup.get("existing_permalink") or ""),
+            status="ALREADY_PUBLISHED_RECENT",
+            published_at_utc=str(dup.get("existing_timestamp") or "") or None,
+            manifests_dir=manifests_dir,
         )
         return {
             "unit": unit,
@@ -639,6 +680,14 @@ def publish_reel_unit(
         "permalink": permalink,
         "live_caption_audit": live_audit,
     }
+    _record_ig_to_unified_ledger_safe(
+        target_date,
+        unit,
+        media_id,
+        permalink=permalink,
+        status="PUBLISHED",
+        manifests_dir=manifests_dir,
+    )
     print(f"[{unit}] PUBLISHED REEL -> MEDIA_ID={media_id} | PERMALINK={permalink}", flush=True)
     return result
 
@@ -769,13 +818,20 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Dream Company Instagram Reels & Carousel Deliverables Publisher")
     ap.add_argument("--mode", choices=["reels", "carousel"], default="reels")
     ap.add_argument("--unit", choices=["TOM", "KFG", "GBA", "HERO", "KFK", "ALL"], default="TOM")
-    ap.add_argument("--date", default=DEFAULT_DELIVERABLE_DATE, help="Deliverable date folder (YYYY-MM-DD), e.g. 2026-12-11")
+    ap.add_argument("--date", default="", help="Deliverable date folder (YYYY-MM-DD), defaults to today KST")
     ap.add_argument("--local-dir", default=None, help="Optional local reels_<date> directory for dry-run verification before R2 upload")
+    ap.add_argument("--skip-if-no-manifest", action="store_true", help="Exit 0 cleanly when data/daily_manifests/manifest_<date>.json does not exist")
+    ap.add_argument("--skip-go-check", action="store_true", help="Skip live GET /go/ link validation during offline dry-run")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
-    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", args.date):
-        raise SystemExit(f"Invalid --date format (expected YYYY-MM-DD): {args.date!r}")
+    target_date = args.date.strip()
+    if not target_date:
+        kst = dt.timezone(dt.timedelta(hours=9))
+        target_date = dt.datetime.now(kst).strftime("%Y-%m-%d")
+
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", target_date):
+        raise SystemExit(f"Invalid --date format (expected YYYY-MM-DD): {target_date!r}")
     if args.local_dir and not args.dry_run:
         raise SystemExit("--local-dir is only permitted with --dry-run")
 
@@ -786,15 +842,51 @@ def main() -> None:
             "use single unit or staggered 50-minute cron slots."
         )
 
-    reels_caps = parse_reels_captions_from_r2(target_date=args.date, local_dir=args.local_dir) if args.mode == "reels" else {}
+    manifest = None
+    if args.mode == "reels" and not args.local_dir:
+        import daily_manifest_manager as dmm
+
+        manifest = dmm.load_daily_manifest(target_date, r2_base=R2_BASE)
+        if manifest is None and args.skip_if_no_manifest:
+            print(f"[SKIP_NO_MANIFEST] No daily manifest for {target_date}; exiting 0 cleanly.", flush=True)
+            print(json.dumps({"ok": True, "date": target_date, "status": "SKIPPED_NO_MANIFEST", "results": []}, ensure_ascii=False))
+            return
+        if manifest is not None:
+            dmm.validate_manifest_fail_closed(
+                manifest,
+                check_r2_head=False,
+                check_go_links_get=(not args.skip_go_check),
+                fetch_live_market=False,
+            )
+
+    reels_caps: Dict[str, str] = {}
+    reels_mp4_overrides: Dict[str, Optional[str]] = {}
+    if args.mode == "reels":
+        if manifest is not None:
+            for u in UNIT_ORDER:
+                reels_caps[u] = str(manifest["units"][u]["ig"]["caption"])
+                reels_mp4_overrides[u] = str(manifest["units"][u]["mp4_r2_url"])
+        else:
+            reels_caps = parse_reels_captions_from_r2(target_date=target_date, local_dir=args.local_dir)
+            reels_mp4_overrides = {u: None for u in UNIT_ORDER}
+
     results = []
     for u in units:
         if args.mode == "reels":
-            results.append(publish_reel_unit(u, reels_caps[u], dry_run=args.dry_run, target_date=args.date, local_dir=args.local_dir))
+            results.append(
+                publish_reel_unit(
+                    u,
+                    reels_caps[u],
+                    dry_run=args.dry_run,
+                    target_date=target_date,
+                    local_dir=args.local_dir,
+                    mp4_url_override=reels_mp4_overrides.get(u),
+                )
+            )
         else:
             results.append(publish_carousel_unit(u, CAROUSEL_CAPTIONS[u], dry_run=args.dry_run))
 
-    print(json.dumps({"ok": True, "date": args.date, "results": results}, ensure_ascii=False, indent=2))
+    print(json.dumps({"ok": True, "date": target_date, "manifest_used": bool(manifest), "results": results}, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

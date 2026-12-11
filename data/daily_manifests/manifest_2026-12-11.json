@@ -1,0 +1,128 @@
+{
+  "schema_version": "daily-reels-shorts-manifest-v1",
+  "date": "2026-12-11",
+  "generated_at_kst": "2026-12-11 18:18:00 KST",
+  "r2_base_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev",
+  "units": {
+    "TOM": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-11/tom_truthofmarket_2026-12-11.mp4",
+      "mp4_filename": "tom_truthofmarket_2026-12-11.mp4",
+      "mp4_bytes": 14933015,
+      "ig": {
+        "mode": "reels",
+        "scheduled_kst": "09:10",
+        "caption": "A -30% market drop doesn't need +30% to break even — it needs +43%. And a -50% drop needs +100%.\n\nThat math gets even harsher when you withdraw living expenses during a downturn. Keep a clear 3-bucket crash order: 1) 24-Month T-Bill Buffer -> 2) XLV Healthcare Ballast -> 3) SMH Growth untouched.\n\nLive US market snapshot ({{AS_OF_DATE}}): SMH Fear & Greed {{FG_SCORE}}/100 ({{FG_LABEL_EN}} · SMH {{SMH_PRICE}} · XLV {{XLV_PRICE}} · SGOV {{SGOV_PRICE}} at {{SGOV_YIELD}}).\n\nHow many months of living expenses do you keep outside stocks right now — 12 months or 24 months? Drop 12 or 24 below.\n\nRun the free 30-second live SMH x XLV + 24-Month T-Bill Buffer stress test via @truthofmarket profile link (truthofmarket.com, no login).\n\nEducational research based on historical public ETF data only; not financial advice.\n\n#RetirementPlanning #SequenceRisk #TreasuryBills #RetirementIncome #WealthPreservation"
+      },
+      "yt": {
+        "channel_handle": "@TruthOfMarketUS",
+        "title": "Why a -30% Crash Needs +43% to Break Even (24-Mo T-Bill Buffer) #Shorts",
+        "description": "A -30% market drop doesn't need +30% to break even — it needs +43%. And a -50% drop needs +100%.\n\nThat math gets even harsher when you withdraw living expenses during a downturn. Keep a clear 3-bucket crash order: first a 24-Month T-Bill Buffer, second XLV Healthcare Ballast, and third SMH Growth left untouched.\n\nLive US market snapshot (2026-12-10 close): SMH Fear & Greed 7.4/100 · SMH $413.49 · XLV $179.64 · SGOV $100.50 (3.64% yield).\n\nRun the free 30-second live SMH x XLV + 24-Month T-Bill Buffer stress test (no login):\nhttps://truthofmarket.com/go/yt-b\n\nHow many months of living expenses do you keep outside stocks right now — 12 months or 24 months? Drop 12 or 24 below.\n\nEducational only, not financial advice.\n\n#Shorts #RetirementPlanning #SequenceRisk #TreasuryBills #RetirementIncome",
+        "first_comment": "How many months of living expenses do you keep outside stocks right now — 12 months or 24 months? Drop 12 or 24 below.\n\nFree 30-second live SMH x XLV + 24-Month T-Bill Buffer check (2026-12-10 close: SMH Fear & Greed 7.4/100, no login):\nhttps://truthofmarket.com/go/yt-b\n\nEducational only, not financial advice.",
+        "go_url": "https://truthofmarket.com/go/yt-b",
+        "fallback_url": "https://truthofmarket.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "en",
+        "tags": ["RetirementPlanning", "SequenceRisk", "TreasuryBills", "SMH", "XLV", "Shorts"],
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "containsSyntheticMedia": false
+      }
+    },
+    "KFG": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-11/kfg_kisfitglobal_2026-12-11.mp4",
+      "mp4_filename": "kfg_kisfitglobal_2026-12-11.mp4",
+      "mp4_bytes": 9077403,
+      "ig": {
+        "mode": "reels",
+        "scheduled_kst": "10:00",
+        "caption": "Is your child growing a steady 2 inches a year — or quietly slowing down before puberty?\n\nBefore the teen growth spurt, school-age children typically grow about 2.0 to 2.4 inches (5 to 6 cm) per year. Plotting exact age-in-months on official US CDC 2000 percentile curves alongside consistent bedtime routines gives parents a much clearer picture than height guesses alone.\n\nHow old is your child today, and roughly how many inches or cm did they grow over the past 12 months? Share below.\n\nRun the free 30-second US CDC growth percentile check (3 fields only, no email wall, zero supplement ads) via @kisfitglobal profile link (kisfitglobal.com).\n\nEducational reference based on US CDC 2000 growth charts only; not medical advice.\n\n#ChildGrowth #USCDC #GrowthChart #ParentingTips #PediatricCheckup"
+      },
+      "yt": {
+        "channel_handle": "@kisfitglobal",
+        "title": "Is Your Child Growing 2 Inches a Year? US CDC Growth Velocity Check #Shorts",
+        "description": "Is your child growing a steady 2 inches a year — or quietly slowing down before puberty?\n\nBefore the teen growth spurt, school-age children typically grow about 2.0 to 2.4 inches (5 to 6 cm) per year. Plotting exact age-in-months on official US CDC 2000 percentile curves alongside consistent bedtime routines gives parents a much clearer picture than height guesses alone.\n\nRun the free 30-second US CDC growth percentile check (3 fields only, no email wall, zero supplement ads):\nhttps://kisfitglobal.com/go/yt-b\n\nHow old is your child today, and roughly how many inches or cm did they grow over the past 12 months? Share below.\n\nEducational guide based on US CDC 2000 charts. Not medical advice.\n\n#Shorts #ChildGrowth #USCDC #GrowthChart #ParentingTips",
+        "first_comment": "How old is your child today, and roughly how many inches or cm did they grow over the past 12 months? Share below.\n\nFree 30-second US CDC 2000 growth percentile check (3 fields only, no email wall, zero supplement ads):\nhttps://kisfitglobal.com/go/yt-b\n\nEducational guide based on US CDC 2000 charts. Not medical advice.",
+        "go_url": "https://kisfitglobal.com/go/yt-b",
+        "fallback_url": "https://kisfitglobal.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "en",
+        "tags": ["ChildGrowth", "USCDC", "GrowthChart", "ParentingTips", "Shorts"],
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "containsSyntheticMedia": false
+      }
+    },
+    "GBA": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-11/gba_getbreakai_2026-12-11.mp4",
+      "mp4_filename": "gba_getbreakai_2026-12-11.mp4",
+      "mp4_bytes": 13233631,
+      "ig": {
+        "mode": "reels",
+        "scheduled_kst": "10:50",
+        "caption": "株が30%下がると、元値に戻るには+43%の上昇が必要です。50%下落なら+100%が必要になります。\n\n暴落中に新NISAの株から生活費を取り崩さないための基本順番は「①国債・円預金24ヶ月 → ②特定口座 → ③新NISA温存」です。\n\n米国市場の最新数値（{{AS_OF_DATE}}終値時点）：半導体SMH 恐怖と強欲指数 {{FG_SCORE}}/100（{{FG_LABEL_JA}} · SMH {{SMH_PRICE}} / XLV {{XLV_PRICE}} / SGOV {{SGOV_PRICE}} · 利回り {{SGOV_YIELD}}参考）。\n\n老後の暴落対策、あなたは ①株100%派 ですか？ ②24ヶ月安全資金派 ですか？コメントで教えてください。\n\n登録不要・無料30秒の最新指数＆新NISA安全クッション確認は @getbreakai プロフィール上部のリンク（getbreakai.com/jp/）からリアルタイム確認できます。\n\n※2000-2025年の公開市場データに基づく教育・統計情報であり、投資助言ではありません。\n\n#新NISA #老後資金 #資産取り崩し #50代からの資産運用 #個人向け国債"
+      },
+      "yt": {
+        "channel_handle": "@GetBreakAI",
+        "title": "株が30%下がると元値に戻るには+43%必要｜新NISA暴落時の3段階取り崩し順 #Shorts",
+        "description": "株が30%下がると、元値に戻るには+43%の上昇が必要です。50%下落なら+100%が必要になります。\n\n暴落中に新NISAの株から生活費を取り崩さないための基本順番は「①国債・円預金24ヶ月、②特定口座、③新NISA温存」の3段階です。\n\n米国市場の最新数値（2026-12-10終値時点）：半導体SMH 恐怖と強欲指数 7.4/100 · SMH $413.49 · XLV $179.64 · SGOV $100.50（利回り3.64%参考）。\n\n登録不要・無料30秒の最新指数＆新NISA安全クッション確認はこちら：\nhttps://getbreakai.com/go/yt-b\n\n老後の暴落対策、あなたは ①株100%派 ですか？ ②24ヶ月安全資金派 ですか？コメントで教えてください。\n\n※2000-2025年の公開市場データに基づく教育・統計情報です。\n※投資助言ではありません\n\n#Shorts #新NISA #老後資金 #資産取り崩し #50代からの資産運用",
+        "first_comment": "老後の暴落対策、あなたは ①株100%派 ですか？ ②24ヶ月安全資金派 ですか？コメントで教えてください。\n\n登録不要・無料30秒の最新指数（SMH 7.4/100 · 2026-12-10終値）＆新NISA安全クッション確認はこちら：\nhttps://getbreakai.com/go/yt-b\n\n※投資助言ではありません",
+        "go_url": "https://getbreakai.com/go/yt-b",
+        "fallback_url": "https://getbreakai.com/jp/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "ja",
+        "tags": ["新NISA", "老後資金", "資産取り崩し", "50代からの資産運用", "SMH", "Shorts"],
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "containsSyntheticMedia": false
+      }
+    },
+    "HERO": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-11/hero_paradise_2026-12-11.mp4",
+      "mp4_filename": "hero_paradise_2026-12-11.mp4",
+      "mp4_bytes": 8485832,
+      "ig": {
+        "mode": "reels",
+        "scheduled_kst": "11:40",
+        "caption": "찬 바람 부는 금요일, 문득 어머님의 따뜻한 손길이 그리우신가요?\n\n오늘 저녁 6시 15분 본방, 마음을 노래하는 AI 가상 트로트 가수 백운호의 사연 라디오가 열립니다.\n\n회원가입 없이, 중간 광고 없이 백운호의 사랑방에서 〈어머니의 봄날〉 2분 45초 무료 완곡과 매일 아침 카톡 안부 꽃카드를 편하게 즐겨보세요.\n\n오늘 저녁 본방을 기다리며 어머님께 꼭 전해드리고 싶은 한마디가 있다면 댓글로 한 줄 남겨주시겠어요? 백운호의 사랑방에서도 소중히 읽어드리겠습니다.\n\n백운호의 사랑방·무료 완곡·아침 꽃카드는 @paradise_hero1 프로필 상단 파란 글씨(paradise-hero.com)에서 바로 여실 수 있습니다.\n\nAI 가상 트로트 가수 백운호 창작 라디오\n\n※ 네이버 크리에이터샵·쿠팡 파트너스 활동의 일환으로 이에 따른 일정액의 수수료를 제공받습니다.\n\n#백운호 #백운호의사랑방 #어머니의봄날 #사연라디오 #아침안부꽃카드"
+      },
+      "yt": {
+        "channel_handle": "@김쌤의영웅라디오",
+        "title": "찬 바람 부는 금요일, 백운호 〈어머니의 봄날〉 오늘 저녁 6시 본방 예고 #백운호 #Shorts",
+        "description": "찬 바람 부는 금요일, 문득 어머님의 따뜻한 손길이 그리우신가요?\n\n오늘 저녁 6시(18:00), 마음을 노래하는 AI 가상 트로트 가수 백운호의 〈심야라디오 3화〉 본방이 열립니다.\n▶ 오늘 18:00 심야라디오 3화 본방 바로가기: https://youtu.be/T7Z2_aKhMqo\n\n회원가입 없이, 중간 광고 없이 백운호의 사랑방에서 〈어머니의 봄날〉 2분 45초 무료 완곡과 매일 아침 카톡 안부 꽃카드를 편하게 즐겨보세요.\n▶ 백운호의 사랑방 · 무료 완곡 · 아침 꽃카드: https://paradise-hero.com/go/yt\n\n오늘 저녁 본방을 기다리며 어머님께 꼭 전해드리고 싶은 한마디가 있다면 댓글로 한 줄 남겨주세요. 백운호의 사랑방에서도 소중히 읽어드리겠습니다.\n\nAI 가상 트로트 가수 백운호 창작 라디오\n※ 네이버 크리에이터샵·쿠팡 파트너스 활동의 일환으로 이에 따른 일정액의 수수료를 제공받습니다.\n\n#Shorts #백운호 #백운호의사랑방 #어머니의봄날 #사연라디오 #트로트",
+        "first_comment": "오늘 저녁 6시(18:00) AI 가상 트로트 가수 백운호 〈심야라디오 3화〉 본방에서 뵙겠습니다!\n▶ 18:00 본방 바로가기: https://youtu.be/T7Z2_aKhMqo\n▶ 백운호의 사랑방 · 무료 완곡 & 아침 안부 꽃카드: https://paradise-hero.com/go/yt\n\n어머님께 꼭 전해드리고 싶은 따뜻한 한마디를 댓글로 남겨주세요.",
+        "go_url": "https://paradise-hero.com/go/yt",
+        "fallback_url": "https://paradise-hero.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "10",
+        "lang": "ko",
+        "tags": ["백운호", "백운호의사랑방", "어머니의봄날", "사연라디오", "트로트", "Shorts"],
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "containsSyntheticMedia": true
+      }
+    },
+    "KFK": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-11/kfk_kidsfit_2026-12-11.mp4",
+      "mp4_filename": "kfk_kidsfit_2026-12-11.mp4",
+      "mp4_bytes": 5266104,
+      "ig": {
+        "mode": "reels",
+        "scheduled_kst": "12:30",
+        "caption": "초등 4학년인데 키 119cm, 우리 아이만 유독 작은 건 아닐까 걱정되시나요?\n\n같은 4학년이라도 태어난 생월 차이와 뼈나이 ±2년 시차에 따라 같은 반 또래와 키 차이가 크게 벌어질 수 있습니다.\n\n막연한 걱정이나 단순 유전 공식 대신, 질병관리청 2017 공개 성장도표 기준 우리 아이 개월 수 백분위와 최근 1년 연간 성장속도부터 차분히 점검해 보세요.\n\n우리 아이는 지금 몇 학년이고 최근 1년 동안 몇 cm 자랐나요? 댓글로 나눠주시면 다음 백분위·성장속도 정리 콘텐츠에 반영해 드리겠습니다.\n\n상업성 영양제 광고 없이 1분 무료 백분위·예상키 확인은 @kids_fit1 프로필 상단 링크(kidsfit.co.kr)에서 바로 이용하실 수 있습니다.\n\n※ 질병관리청 2017 공개 성장도표 기준 비의료 교육·참고 정보이며 소아청소년과 전문의의 의학적 상담을 대신하지 않습니다.\n\n#아이키성장 #초4키 #질병관리청성장도표 #뼈나이시차 #예상키확인"
+      },
+      "yt": {
+        "channel_handle": "@kidsfit01",
+        "title": "초등 4학년 키 119cm, 생월·뼈나이 시차부터 질병관리청 기준으로 확인하세요 #Shorts",
+        "description": "초등 4학년인데 키 119cm, 우리 아이만 유독 작은 건 아닐까 걱정되시나요?\n\n같은 4학년이라도 태어난 생월 차이와 뼈나이 ±2년 시차에 따라 같은 반 또래와 키 차이가 크게 벌어질 수 있습니다.\n\n막연한 걱정이나 단순 유전 공식 대신, 질병관리청 2017 공개 성장도표 기준 우리 아이 개월 수 백분위와 최근 1년 연간 성장속도부터 차분히 점검해 보세요.\n\n상업성 영양제 광고 없이 1분 무료 백분위·예상키 확인:\nhttps://kidsfit.co.kr/go/yt-b\n\n우리 아이는 지금 몇 학년이고 최근 1년 동안 몇 cm 자랐나요? 댓글로 나눠주시면 다음 백분위·성장속도 정리 콘텐츠에 반영해 드리겠습니다.\n\n※ 질병관리청 2017 공개 성장도표 기준 비의료 교육·참고 정보이며, 소아청소년과 전문의의 의학적 상담을 대신하지 않습니다.\n\n#Shorts #아이키성장 #초4키 #질병관리청성장도표 #뼈나이시차 #예상키확인",
+        "first_comment": "우리 아이는 지금 몇 학년이고 최근 1년 동안 몇 cm 자랐나요? 댓글로 편하게 나눠주세요.\n\n상업성 영양제 광고 없이 질병관리청 2017 기준 1분 무료 백분위·예상키 확인:\nhttps://kidsfit.co.kr/go/yt-b\n\n※ 질병관리청 2017 공개 성장도표 기준 비의료 교육·참고 정보이며, 전문의의 의학적 상담을 대신하지 않습니다.",
+        "go_url": "https://kidsfit.co.kr/go/yt-b",
+        "fallback_url": "https://kidsfit.co.kr/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "ko",
+        "tags": ["아이키성장", "초4키", "질병관리청성장도표", "뼈나이시차", "예상키확인", "Shorts"],
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "containsSyntheticMedia": false
+      }
+    }
+  }
+}

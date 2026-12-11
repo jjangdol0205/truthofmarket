@@ -1,0 +1,126 @@
+name: Dream Company YouTube Shorts Deliverables Publisher (Official Data API v3)
+
+on:
+  schedule:
+    # Daily repeating 08:30 KST (23:30 UTC previous calendar day; TZ=Asia/Seoul resolves exact KST date)
+    - cron: "30 23 * * *"
+  workflow_dispatch:
+    inputs:
+      unit:
+        description: "Division unit (ALL | HERO | TOM | GBA | KFG | KFK)"
+        required: true
+        default: "ALL"
+        type: choice
+        options:
+          - ALL
+          - HERO
+          - TOM
+          - GBA
+          - KFG
+          - KFK
+      date:
+        description: "Manifest date (YYYY-MM-DD, leave blank for today KST)"
+        required: false
+        default: ""
+        type: string
+      dry_run:
+        description: "Dry run without publishing (false | true)"
+        required: true
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+permissions:
+  contents: write
+
+env:
+  TZ: Asia/Seoul
+
+concurrency:
+  group: dreamcompany-yt-deliverables-serial
+  cancel-in-progress: false
+
+jobs:
+  publish-youtube-shorts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Resolve Date, Unit & Flags
+        id: route
+        run: |
+          TODAY_KST=$(date +%Y-%m-%d)
+          UNIT="${{ github.event.inputs.unit || 'ALL' }}"
+          DATE="${{ github.event.inputs.date }}"
+          DRY="${{ github.event.inputs.dry_run || 'false' }}"
+          SKIP_MANIFEST="false"
+
+          if [ -z "$DATE" ]; then
+            DATE="$TODAY_KST"
+          fi
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            UNIT="ALL"
+            DATE="$TODAY_KST"
+            DRY="false"
+            SKIP_MANIFEST="true"
+          fi
+
+          echo "unit=$UNIT" >> "$GITHUB_OUTPUT"
+          echo "date=$DATE" >> "$GITHUB_OUTPUT"
+          echo "dry_run=$DRY" >> "$GITHUB_OUTPUT"
+          echo "skip_manifest=$SKIP_MANIFEST" >> "$GITHUB_OUTPUT"
+          echo "Routed YT Shorts: unit=$UNIT date=$DATE dry_run=$DRY skip_manifest=$SKIP_MANIFEST"
+
+      - name: Publish YouTube Shorts from Unified Daily Manifest (Official Data API v3)
+        env:
+          R2_STAGING_BASE_URL: "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev"
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CLIENT_ID_2: ${{ secrets.YT_CLIENT_ID_2 }}
+          YT_CLIENT_SECRET_2: ${{ secrets.YT_CLIENT_SECRET_2 }}
+          YT_REFRESH_TOKEN_HERO: ${{ secrets.YT_REFRESH_TOKEN_HERO }}
+          YT_REFRESH_TOKEN_TOM: ${{ secrets.YT_REFRESH_TOKEN_TOM }}
+          YT_REFRESH_TOKEN_GBA: ${{ secrets.YT_REFRESH_TOKEN_GBA }}
+          YT_REFRESH_TOKEN_KFG: ${{ secrets.YT_REFRESH_TOKEN_KFG }}
+          YT_REFRESH_TOKEN_KFK: ${{ secrets.YT_REFRESH_TOKEN_KFK }}
+        run: |
+          EXTRA_FLAGS=""
+          if [ "${{ steps.route.outputs.dry_run }}" = "true" ]; then
+            EXTRA_FLAGS="$EXTRA_FLAGS --dry-run"
+          fi
+          if [ "${{ steps.route.outputs.skip_manifest }}" = "true" ]; then
+            EXTRA_FLAGS="$EXTRA_FLAGS --skip-if-no-manifest"
+          fi
+          python -u -X utf8 cloud_automation/yt_deliverables_publisher.py \
+            --unit "${{ steps.route.outputs.unit }}" \
+            --date "${{ steps.route.outputs.date }}" \
+            $EXTRA_FLAGS
+
+      - name: Persist Unified Daily Publish Ledger ([skip ci])
+        if: always() && steps.route.outputs.dry_run != 'true'
+        run: |
+          git config user.name "DreamCompany Cloud Bot"
+          git config user.email "hello@truthofmarket.com"
+          git add data/daily_manifests/publish_ledger_*.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(ledger): record YT Shorts publish (${{ steps.route.outputs.date }} ${{ steps.route.outputs.unit }}) [skip ci]"
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git pull --rebase --autostash origin main || true
+              if git push origin HEAD:main; then
+                break
+              fi
+              sleep 5
+            done
+          else
+            echo "No unified ledger updates to commit."
+          fi

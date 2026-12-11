@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://truthofmarket.com/schemas/daily-reels-shorts-manifest-v1.json",
+  "title": "Dream Company Unified Daily IG Reels & YT Shorts Manifest (v1)",
+  "description": "Single source of truth per date (data/daily_manifests/manifest_YYYY-MM-DD.json) shared by independent Instagram Reels GHA, YouTube Shorts Data API v3 GHA, and 13:00 KST Parity Auto-Recovery GHA. Fail-Closed if any of TOM/KFG/GBA/HERO/KFK lacks complete ig or yt metadata, compliance disclaimers, or verified GET 302->200 /go/ links.",
+  "type": "object",
+  "required": ["schema_version", "date", "generated_at_kst", "r2_base_url", "units"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "daily-reels-shorts-manifest-v1"
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "generated_at_kst": {
+      "type": "string",
+      "minLength": 10
+    },
+    "r2_base_url": {
+      "type": "string",
+      "pattern": "^https://"
+    },
+    "units": {
+      "type": "object",
+      "required": ["TOM", "KFG", "GBA", "HERO", "KFK"],
+      "additionalProperties": false,
+      "properties": {
+        "TOM": { "$ref": "#/$defs/unitEntry" },
+        "KFG": { "$ref": "#/$defs/unitEntry" },
+        "GBA": { "$ref": "#/$defs/unitEntry" },
+        "HERO": { "$ref": "#/$defs/unitEntry" },
+        "KFK": { "$ref": "#/$defs/unitEntry" }
+      }
+    }
+  },
+  "$defs": {
+    "unitEntry": {
+      "type": "object",
+      "required": ["mp4_r2_url", "mp4_filename", "ig", "yt"],
+      "additionalProperties": false,
+      "properties": {
+        "mp4_r2_url": {
+          "type": "string",
+          "pattern": "^https://.+\\.mp4$"
+        },
+        "mp4_filename": {
+          "type": "string",
+          "pattern": "\\.mp4$"
+        },
+        "mp4_bytes": {
+          "type": "integer",
+          "minimum": 100001
+        },
+        "ig": {
+          "type": "object",
+          "required": ["mode", "scheduled_kst", "caption"],
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "enum": ["reels", "carousel"]
+            },
+            "scheduled_kst": {
+              "type": "string",
+              "pattern": "^\\d{2}:\\d{2}$"
+            },
+            "caption": {
+              "type": "string",
+              "minLength": 20
+            }
+          }
+        },
+        "yt": {
+          "type": "object",
+          "required": [
+            "channel_handle",
+            "title",
+            "description",
+            "first_comment",
+            "go_url",
+            "fallback_url",
+            "category_id",
+            "lang",
+            "tags",
+            "privacyStatus",
+            "selfDeclaredMadeForKids",
+            "containsSyntheticMedia"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "channel_handle": { "type": "string", "minLength": 2 },
+            "title": { "type": "string", "minLength": 10, "maxLength": 100 },
+            "description": { "type": "string", "minLength": 30 },
+            "first_comment": { "type": "string", "minLength": 15, "maxLength": 1200 },
+            "go_url": { "type": "string", "pattern": "^https://.+/go/yt" },
+            "fallback_url": { "type": "string", "pattern": "^https://" },
+            "category_id": { "type": "string", "pattern": "^\\d+$" },
+            "lang": { "enum": ["en", "ja", "ko"] },
+            "tags": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "privacyStatus": { "const": "public" },
+            "selfDeclaredMadeForKids": { "const": false },
+            "containsSyntheticMedia": { "type": "boolean" }
+          }
+        }
+      }
+    }
+  }
+}
