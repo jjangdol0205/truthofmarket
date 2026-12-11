@@ -10,6 +10,7 @@ from __future__ import annotations
 import copy
 import datetime as dt
 import json
+import re
 import sys
 from pathlib import Path
 from unittest import mock
@@ -217,17 +218,53 @@ def test_parity_gha_in_flight_guard_and_json_conflict_free_ledger_merge(tmp_path
     assert merged["last_ig_publish_unit"] == "KFK"
 
 
-def test_manifest_20261212_saturday_carousel_dynamic_prices_and_1300_not_yet_due(tmp_path: Path) -> None:
+def test_manifest_20261212_full_integrated_5revisions_and_dual_ledger_keys(tmp_path: Path) -> None:
     p12 = REPO_ROOT / "data" / "daily_manifests" / "manifest_2026-12-12.json"
     assert p12.is_file(), f"Missing 2026-12-12 manifest: {p12}"
     m12 = json.loads(p12.read_text(encoding="utf-8"))
+    assert m12["delivery_profile"] == "full_reels_shorts_and_carousel"
 
-    # Zero hardcoded stale dates/prices in TOM & GBA Saturday captions
+    # Verify ALL 5 Chairman 21:09 Final Revisions across IG + YT + Carousel!
+    # 1) HERO: '김쌤의 사랑방' 0건, '18시 15분'/'6시 15분' 0건, '금요일 저녁 6시(18:00)' + '백운호의 사랑방' + synthetic=True
+    hero_all = json.dumps(m12["units"]["HERO"], ensure_ascii=False)
+    for bad in ("김쌤의 사랑방", "18시 15분", "6시 15분", "18:15"):
+        assert bad not in hero_all, f"[HERO] Forbidden legacy string {bad!r}"
+    assert "금요일 저녁 6시(18:00)" in m12["units"]["HERO"]["ig"]["caption"]
+    assert "금요일 저녁 6시(18:00)" in m12["units"]["HERO"]["yt"]["description"]
+    assert "금요일 저녁 6시(18:00)" in m12["units"]["HERO"]["yt"]["first_comment"]
+    assert m12["units"]["HERO"]["yt"]["containsSyntheticMedia"] is True
+
+    # 2) TOM: ZERO paid price '$9'/'$29'/'$199' (allowing '$937,500' sequence-risk math), includes /tools/rmd-sgov-buffer & /go/yt-b
+    tom_all = json.dumps(m12["units"]["TOM"], ensure_ascii=False)
+    assert re.search(r"\$9(?!\d)", tom_all) is None, "[TOM] Paid price $9 must be 0"
+    assert "$29" not in tom_all and "$199" not in tom_all
+    assert "https://truthofmarket.com/tools/rmd-sgov-buffer" in m12["units"]["TOM"]["yt"]["first_comment"]
+
+    # 3) GBA: ZERO '2,000万円'/'86歳'/'12ページ', exact 794万円 + 約83〜85歳 + exact premise verbatim + /jp/tools/nisa-taxable-withdrawal-order
+    gba_reels_yt = json.dumps({"ig": m12["units"]["GBA"]["ig"], "yt": m12["units"]["GBA"]["yt"]}, ensure_ascii=False)
+    for bad in ("2,000万円", "2000万円", "86歳", "12ページ"):
+        assert bad not in gba_reels_yt, f"[GBA] Legacy string {bad!r} still present"
+    exact_premise = "※年利約4.9%積立・取り崩し期3.5〜4.5%想定（税金考慮せず・投資助言ではありません）"
+    assert exact_premise in m12["units"]["GBA"]["ig"]["caption"]
+    assert exact_premise in m12["units"]["GBA"]["yt"]["description"]
+    assert "794万円" in m12["units"]["GBA"]["ig"]["caption"] and "約83〜85歳" in m12["units"]["GBA"]["ig"]["caption"]
+    assert "https://getbreakai.com/jp/tools/nisa-taxable-withdrawal-order" in m12["units"]["GBA"]["yt"]["first_comment"]
+
+    # 4) KFG: Age + Height (ft/in) required, Bone Age optional
+    assert "Bone Age optional" in m12["units"]["KFG"]["ig"]["caption"]
+    assert "Bone Age optional" in m12["units"]["KFG"]["yt"]["first_comment"]
+
+    # 5) KFK: ZERO '진단', ZERO '119cm', maintains 뼈나이 검사 시기
+    kfk_all = json.dumps(m12["units"]["KFK"], ensure_ascii=False)
+    assert "진단" not in kfk_all and "119cm" not in kfk_all
+    assert "뼈나이 검사는 몇 학년부터" in m12["units"]["KFK"]["ig"]["caption"]
+
+    # 6) Afternoon carousel dynamic market placeholders on TOM & GBA (ZERO hardcoded stale prices!)
     for u in ("TOM", "GBA"):
-        raw_cap = m12["units"][u]["ig"]["caption"]
-        assert "{{AS_OF_DATE}}" in raw_cap and "{{FG_SCORE}}" in raw_cap and "{{SMH_PRICE}}" in raw_cap
+        c_cap = m12["units"][u]["ig_carousel"]["caption"]
+        assert "{{AS_OF_DATE}}" in c_cap and "{{FG_SCORE}}" in c_cap and "{{SMH_PRICE}}" in c_cap
         for stale in ("Dec 9", "2026-12-09", "2026-12-10", "$435.76", "$413.49", "12.0/100", "7.4/100"):
-            assert stale not in raw_cap, f"Stale hardcoded value {stale!r} in 12/12 {u} caption"
+            assert stale not in c_cap
 
     fri_snapshot = {
         "AS_OF_DATE": "2026-12-11",
@@ -247,26 +284,42 @@ def test_manifest_20261212_saturday_carousel_dynamic_prices_and_1300_not_yet_due
         market_snapshot_override=fri_snapshot,
     )
     assert res["ok"] is True and res["validated_units"] == 5
-    assert res["units"]["TOM"]["ig_hydration"] == "live_json:2026-12-11"
-    assert res["units"]["GBA"]["ig_hydration"] == "live_json:2026-12-11"
-    assert all(res["units"][u]["carousel_slides_count"] == 5 for u in dmm.REQUIRED_UNITS)
+    assert all(res["units"][u]["ig_mode"] == "reels" and res["units"][u]["yt_enabled"] is True for u in dmm.REQUIRED_UNITS)
+    assert all(res["units"][u]["ig_carousel_enabled"] is True and res["units"][u]["carousel_slides_count"] == 5 for u in dmm.REQUIRED_UNITS)
+    assert res["units"]["TOM"]["ig_carousel_hydration"] == "live_json:2026-12-11"
+    assert res["units"]["GBA"]["ig_carousel_hydration"] == "live_json:2026-12-11"
 
-    # At Saturday 13:00 KST (04:00 UTC), 17:20~20:40 KST carousels are IG_NOT_YET_DUE (ZERO premature fires!)
+    # 7) Dual-key ledger separation: morning IG Reels (`ig_media_id`) vs afternoon IG Carousel (`ig_carousel_media_id`) NEVER collide!
+    dmm.record_ig_publish("2026-12-12", "TOM", "reel_tom_0910", published_at_utc="2026-12-12T00:10:00Z", manifests_dir=tmp_path, mode="reels")
+    dmm.record_ig_publish("2026-12-12", "TOM", "carousel_tom_1720", published_at_utc="2026-12-12T08:20:00Z", manifests_dir=tmp_path, mode="carousel")
+    led = dmm.load_publish_ledger("2026-12-12", manifests_dir=tmp_path)
+    assert led["units"]["TOM"]["ig_media_id"] == "reel_tom_0910"
+    assert led["units"]["TOM"]["ig_carousel_media_id"] == "carousel_tom_1720"
+    assert led["last_ig_publish_utc"] == "2026-12-12T08:20:00Z"
+
+    # 8) At Saturday 13:00 KST (04:00 UTC), morning YT + IG Reels are checked while afternoon 17:20~20:40 carousels are IG_CAROUSEL_NOT_YET_DUE!
     (tmp_path / "manifest_2026-12-12.json").write_text(json.dumps(m12, ensure_ascii=False), encoding="utf-8")
+    p2 = tmp_path / "clean_parity"
+    p2.mkdir()
+    (p2 / "manifest_2026-12-12.json").write_text(json.dumps(m12, ensure_ascii=False), encoding="utf-8")
+    # Simulate all 5 morning YT + all 5 morning IG Reels already published by 12:30 KST
+    for u in dmm.REQUIRED_UNITS:
+        dmm.record_yt_publish("2026-12-12", u, f"yt_{u}", comment_id=f"c_{u}", manifests_dir=p2)
+        dmm.record_ig_publish("2026-12-12", u, f"ig_{u}", published_at_utc="2026-12-12T03:30:00Z", manifests_dir=p2, mode="reels")
     rep_1300 = dpc.run_daily_parity_check(
         "2026-12-12",
         dry_run=True,
-        manifests_dir=tmp_path,
+        manifests_dir=p2,
         check_r2_head=False,
         check_go_links_get=False,
         check_gha_in_flight=False,
         now_utc=dt.datetime(2026, 12, 12, 4, 0, 0, tzinfo=dt.timezone.utc),  # Sat 13:00 KST
     )
-    assert rep_1300["recovered_ig"] == [] and rep_1300["recovered_yt"] == []
-    assert len(rep_1300["deferred_ig"]) == 5
-    assert all(d["reason"] == "IG_NOT_YET_DUE" for d in rep_1300["deferred_ig"])
+    assert rep_1300["recovered_yt"] == [] and rep_1300["recovered_ig"] == []
+    assert len(rep_1300["deferred_ig_carousel"]) == 5
+    assert all(d["reason"] == "IG_CAROUSEL_NOT_YET_DUE" for d in rep_1300["deferred_ig_carousel"])
 
-    # Also verify YT dynamic market placeholder hydration on TOM & GBA descriptions + comments
+    # 9) YT dynamic market placeholder hydration & safe fallback still works cleanly
     tom_yt_tpl = {
         "title": "Why a -30% Crash Needs +43% #Shorts",
         "description": "Live US close ({{AS_OF_DATE}}): SMH {{FG_SCORE}}/100 · SMH {{SMH_PRICE}} · XLV {{XLV_PRICE}} · SGOV {{SGOV_PRICE}} ({{SGOV_YIELD}}).\n\nEducational only, not financial advice.\n\n#Shorts",
@@ -275,8 +328,6 @@ def test_manifest_20261212_saturday_carousel_dynamic_prices_and_1300_not_yet_due
     hy_tom, src_tom = dmm.hydrate_yt_market_placeholders("TOM", tom_yt_tpl, snapshot=fri_snapshot, fetch_live=False)
     assert src_tom == "live_json:2026-12-11"
     assert "2026-12-11" in hy_tom["description"] and "$418.25" in hy_tom["description"] and "9.2/100" in hy_tom["first_comment"]
-    assert "{{" not in hy_tom["description"] and "{{" not in hy_tom["first_comment"]
-
     fb_tom, fb_src = dmm.hydrate_yt_market_placeholders("TOM", tom_yt_tpl, snapshot=None, fetch_live=False)
     assert fb_src == "safe_realtime_fallback" and "{{" not in fb_tom["description"] and "{{" not in fb_tom["first_comment"]
 

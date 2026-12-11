@@ -290,6 +290,9 @@ def assert_yt_unit_compliance(unit: str, yt: Dict[str, Any]) -> None:
             raise ManifestValidationError("[HERO] yt metadata must contain '백운호의 사랑방'")
         if "김쌤의 사랑방" in all_text:
             raise ManifestValidationError("[HERO] Forbidden legacy phrase '김쌤의 사랑방' in yt metadata")
+        for bad_t in ("18시 15분", "6시 15분", "18:15"):
+            if bad_t in all_text:
+                raise ManifestValidationError(f"[HERO] Legacy broadcast time {bad_t!r} found; unify to '금요일 저녁 6시(18:00)'")
         if "AI 가상 트로트 가수 백운호" not in desc:
             raise ManifestValidationError("[HERO] Missing 'AI 가상 트로트 가수 백운호' in yt.description")
         for bad in ("황영웅", "임영웅", "면역력", "혈당", "혈압", "효능", "치유", "치료", "예방", "개선", "완화", "관절염", "항암", "특효", "골드 VIP"):
@@ -417,6 +420,35 @@ def validate_manifest_fail_closed(
         except AssertionError as e:
             raise ManifestValidationError(f"[{u}] IG compliance failed: {e}") from e
 
+        # 1b. Optional same-day afternoon IG Carousel block (`ig_carousel`, e.g., Saturday 17:20~20:40 KST)
+        ig_carousel_block = entry.get("ig_carousel")
+        ig_carousel_enabled = False
+        ig_carousel_sched = ""
+        ig_carousel_hydration = "none"
+        if isinstance(ig_carousel_block, dict) and bool(ig_carousel_block.get("enabled", False)):
+            ig_carousel_enabled = True
+            ig_carousel_sched = str(ig_carousel_block.get("scheduled_kst") or "")
+            if not re.fullmatch(r"\d{2}:\d{2}", ig_carousel_sched):
+                raise ManifestValidationError(f"[{u}] Invalid ig_carousel.scheduled_kst: {ig_carousel_sched!r}")
+            c_slides = list(ig_carousel_block.get("slide_urls") or [])
+            if len(c_slides) != 5 or not all(isinstance(s, str) and s.startswith("https://") and s.endswith(".png") for s in c_slides):
+                raise ManifestValidationError(f"[{u}] ig_carousel requires exact 5 https://...png slide_urls")
+            slide_urls = c_slides
+            if check_r2_head:
+                for su in c_slides:
+                    st, clen = igp.http_head_ok(su, timeout=20)
+                    if st != 200 or clen <= 10_000:
+                        raise ManifestValidationError(f"[{u}] R2 ig_carousel slide HEAD failed: {su} (status={st} bytes={clen})")
+                    slides_verified += 1
+            c_raw_cap = str(ig_carousel_block.get("caption") or "")
+            c_hydrated, ig_carousel_hydration = igp.hydrate_dynamic_market_placeholders(
+                u, c_raw_cap, snapshot=market_snapshot_override, fetch_live=fetch_live_market
+            )
+            try:
+                igp.assert_caption_compliance(u, c_hydrated)
+            except AssertionError as e:
+                raise ManifestValidationError(f"[{u}] ig_carousel compliance failed: {e}") from e
+
         # 2. YT block validation (hydrates dynamic market placeholders first; always checks /go/ GET 302->200!)
         yt_hydrate_src = "disabled"
         if yt_enabled:
@@ -445,10 +477,13 @@ def validate_manifest_fail_closed(
             "ig_mode": ig_mode,
             "mp4_r2_url": mp4_url,
             "mp4_bytes": r2_bytes,
-            "carousel_slides_count": len(slide_urls),
-            "carousel_slides_head_ok": slides_verified,
             "ig_scheduled_kst": sched,
             "ig_hydration": hydrate_src,
+            "ig_carousel_enabled": ig_carousel_enabled,
+            "ig_carousel_scheduled_kst": ig_carousel_sched,
+            "ig_carousel_hydration": ig_carousel_hydration,
+            "carousel_slides_count": len(slide_urls),
+            "carousel_slides_head_ok": slides_verified,
             "yt_enabled": yt_enabled,
             "yt_hydration": yt_hydrate_src,
             "yt_synthetic": bool(hydrated_yt.get("containsSyntheticMedia", False)),
@@ -479,6 +514,10 @@ def _empty_ledger(target_date: str) -> Dict[str, Any]:
                 "ig_media_id": "",
                 "ig_permalink": "",
                 "ig_published_at_utc": "",
+                "ig_carousel_status": "PENDING",
+                "ig_carousel_media_id": "",
+                "ig_carousel_permalink": "",
+                "ig_carousel_published_at_utc": "",
                 "yt_status": "PENDING",
                 "yt_video_id": "",
                 "yt_comment_id": "",
@@ -550,17 +589,32 @@ def record_ig_publish(
     status: str = "PUBLISHED",
     published_at_utc: Optional[str] = None,
     manifests_dir: Path = DAILY_MANIFESTS_DIR,
+    mode: str = "reels",
 ) -> Dict[str, Any]:
+    """
+    Records IG publish in unified ledger with STRICT key separation:
+      - mode=='reels'    -> writes `ig_status`, `ig_media_id`, `ig_permalink`, `ig_published_at_utc`
+      - mode=='carousel' -> writes `ig_carousel_status`, `ig_carousel_media_id`, `ig_carousel_permalink`, `ig_carousel_published_at_utc`
+    Both update `last_ig_publish_utc` so Meta 45-min cross-account spacing stays exact.
+    """
     u = unit.upper()
     ledger = load_publish_ledger(target_date, manifests_dir=manifests_dir)
     ts = published_at_utc or dt.datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     rec = ledger["units"][u]
-    rec["ig_status"] = status
-    if media_id:
-        rec["ig_media_id"] = str(media_id)
-    if permalink:
-        rec["ig_permalink"] = str(permalink)
-    rec["ig_published_at_utc"] = ts
+    if str(mode or "reels").lower() == "carousel":
+        rec["ig_carousel_status"] = status
+        if media_id:
+            rec["ig_carousel_media_id"] = str(media_id)
+        if permalink:
+            rec["ig_carousel_permalink"] = str(permalink)
+        rec["ig_carousel_published_at_utc"] = ts
+    else:
+        rec["ig_status"] = status
+        if media_id:
+            rec["ig_media_id"] = str(media_id)
+        if permalink:
+            rec["ig_permalink"] = str(permalink)
+        rec["ig_published_at_utc"] = ts
 
     # Track the most recent IG publish timestamp across ALL 5 accounts for Meta 45-min spacing
     prev_dt = _parse_iso_utc(str(ledger.get("last_ig_publish_utc") or ""))
@@ -607,6 +661,7 @@ def compute_parity_state(
     now = now_utc or dt.datetime.now(UTC)
     units_map = ledger.get("units") or {}
     missing_ig: List[str] = []
+    missing_ig_carousel: List[str] = []
     missing_yt: List[str] = []
     latest_ig_dt: Optional[dt.datetime] = _parse_iso_utc(str(ledger.get("last_ig_publish_utc") or ""))
 
@@ -618,6 +673,12 @@ def compute_parity_state(
             u_dt = _parse_iso_utc(str(rec.get("ig_published_at_utc") or ""))
             if u_dt and (latest_ig_dt is None or u_dt > latest_ig_dt):
                 latest_ig_dt = u_dt
+        if not str(rec.get("ig_carousel_media_id") or "").strip():
+            missing_ig_carousel.append(u)
+        else:
+            uc_dt = _parse_iso_utc(str(rec.get("ig_carousel_published_at_utc") or ""))
+            if uc_dt and (latest_ig_dt is None or uc_dt > latest_ig_dt):
+                latest_ig_dt = uc_dt
 
     for u in YT_PUBLISH_ORDER:
         rec = units_map.get(u) or {}
@@ -635,8 +696,10 @@ def compute_parity_state(
 
     return {
         "missing_ig": missing_ig,
+        "missing_ig_carousel": missing_ig_carousel,
         "missing_yt": missing_yt,
         "ig_done_count": len(REQUIRED_UNITS) - len(missing_ig),
+        "ig_carousel_done_count": len(REQUIRED_UNITS) - len(missing_ig_carousel),
         "yt_done_count": len(YT_PUBLISH_ORDER) - len(missing_yt),
         "last_ig_publish_utc": latest_ig_dt.strftime("%Y-%m-%dT%H:%M:%SZ") if latest_ig_dt else "",
         "ig_elapsed_minutes": round(ig_elapsed_min, 1) if latest_ig_dt else None,
@@ -706,9 +769,10 @@ def merge_publish_ledgers(base_ledger: Dict[str, Any], incoming_ledger: Dict[str
         bu = b_units.get(u) or {}
         iu = i_units.get(u) or {}
         rec = merged["units"][u]
-        # Prefer incoming non-empty IG/YT fields, otherwise keep base non-empty fields
+        # Prefer incoming non-empty IG Reels, IG Carousel, and YT fields independently (ZERO cross-overwrite!)
         for grp_key, grp_fields in (
             ("ig_media_id", ("ig_status", "ig_media_id", "ig_permalink", "ig_published_at_utc")),
+            ("ig_carousel_media_id", ("ig_carousel_status", "ig_carousel_media_id", "ig_carousel_permalink", "ig_carousel_published_at_utc")),
             ("yt_video_id", ("yt_status", "yt_video_id", "yt_comment_id", "yt_shorts_url", "yt_published_at_utc")),
         ):
             src_u = iu if str(iu.get(grp_key) or "").strip() else (bu if str(bu.get(grp_key) or "").strip() else iu)
@@ -717,10 +781,11 @@ def merge_publish_ledgers(base_ledger: Dict[str, Any], incoming_ledger: Dict[str
                 val = str(src_u.get(fld) or "").strip() or str(alt_u.get(fld) or "").strip()
                 if val:
                     rec[fld] = val
-        u_ig_dt = _parse_iso_utc(str(rec.get("ig_published_at_utc") or ""))
-        if u_ig_dt and (latest_ig_dt is None or u_ig_dt > latest_ig_dt):
-            latest_ig_dt = u_ig_dt
-            latest_ig_unit = u
+        for ts_fld in ("ig_published_at_utc", "ig_carousel_published_at_utc"):
+            u_ig_dt = _parse_iso_utc(str(rec.get(ts_fld) or ""))
+            if u_ig_dt and (latest_ig_dt is None or u_ig_dt > latest_ig_dt):
+                latest_ig_dt = u_ig_dt
+                latest_ig_unit = u
 
     if latest_ig_dt:
         merged["last_ig_publish_utc"] = latest_ig_dt.strftime("%Y-%m-%dT%H:%M:%SZ")

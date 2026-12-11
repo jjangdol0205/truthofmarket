@@ -490,6 +490,7 @@ def _record_ig_to_unified_ledger_safe(
     status: str = "PUBLISHED",
     published_at_utc: Optional[str] = None,
     manifests_dir: Optional[Path] = None,
+    mode: str = "reels",
 ) -> None:
     if not media_id:
         return
@@ -500,6 +501,7 @@ def _record_ig_to_unified_ledger_safe(
             "permalink": permalink,
             "status": status,
             "published_at_utc": published_at_utc,
+            "mode": mode,
         }
         if manifests_dir is not None:
             kwargs["manifests_dir"] = manifests_dir
@@ -749,6 +751,7 @@ def publish_carousel_unit(
             status="ALREADY_PUBLISHED_RECENT",
             published_at_utc=str(dup.get("existing_timestamp") or "") or None,
             manifests_dir=manifests_dir,
+            mode="carousel",
         )
         return {
             "unit": unit,
@@ -840,6 +843,7 @@ def publish_carousel_unit(
         permalink=permalink,
         status="PUBLISHED",
         manifests_dir=manifests_dir,
+        mode="carousel",
     )
     print(f"[{unit}] PUBLISHED CAROUSEL -> MEDIA_ID={media_id} | PERMALINK={permalink}", flush=True)
     return result
@@ -912,10 +916,22 @@ def main() -> None:
             reels_caps = parse_reels_captions_from_r2(target_date=target_date, local_dir=args.local_dir)
             reels_mp4_overrides = {u: None for u in UNIT_ORDER}
     elif args.mode == "carousel" and manifest is not None:
+        any_carousel_enabled = False
         for u in UNIT_ORDER:
-            if manifest["units"][u]["ig"].get("mode") == "carousel":
-                carousel_caps[u] = str(manifest["units"][u]["ig"]["caption"])
-                carousel_slides_overrides[u] = list(manifest["units"][u].get("carousel_slide_urls") or []) or None
+            u_entry = manifest["units"][u]
+            ig_c = u_entry.get("ig_carousel")
+            if isinstance(ig_c, dict) and bool(ig_c.get("enabled", False)):
+                carousel_caps[u] = str(ig_c["caption"])
+                carousel_slides_overrides[u] = list(ig_c.get("slide_urls") or []) or None
+                any_carousel_enabled = True
+            elif u_entry["ig"].get("mode") == "carousel":
+                carousel_caps[u] = str(u_entry["ig"]["caption"])
+                carousel_slides_overrides[u] = list(u_entry.get("carousel_slide_urls") or []) or None
+                any_carousel_enabled = True
+        if not any_carousel_enabled and args.skip_if_no_manifest:
+            print(f"[SKIP_NO_CAROUSEL_IN_MANIFEST] {target_date} manifest has no carousel enabled; exiting 0 cleanly.", flush=True)
+            print(json.dumps({"ok": True, "date": target_date, "status": "SKIPPED_NO_CAROUSEL_IN_MANIFEST", "results": []}, ensure_ascii=False))
+            return
 
     results = []
     for u in units:

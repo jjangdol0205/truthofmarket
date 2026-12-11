@@ -223,9 +223,10 @@ def run_daily_parity_check(
         if bool((manifest["units"][u].get("yt") or {}).get("enabled", True))
     ]
 
-    # Separate IG units that are due now vs scheduled later today (e.g., Sat 17:20~20:40 KST carousels!)
+    # Separate IG morning Reels (due now vs later) AND optional evening IG Carousels (`ig_carousel`, e.g., 17:20~20:40 KST -> IG_CAROUSEL_NOT_YET_DUE at 13:00!)
     missing_ig_due: List[str] = []
     deferred_ig: List[Dict[str, Any]] = []
+    deferred_ig_carousel: List[Dict[str, Any]] = []
     deferred_yt: List[Dict[str, Any]] = []
 
     for u in pre_state["missing_ig"]:
@@ -239,6 +240,18 @@ def run_daily_parity_check(
             })
         else:
             missing_ig_due.append(u)
+
+    for u in pre_state.get("missing_ig_carousel") or []:
+        ig_c = manifest["units"][u].get("ig_carousel")
+        if isinstance(ig_c, dict) and bool(ig_c.get("enabled", False)):
+            c_sched = str(ig_c.get("scheduled_kst") or "17:20")
+            if not _is_scheduled_due(target_date, c_sched, now_kst):
+                deferred_ig_carousel.append({
+                    "unit": u,
+                    "reason": "IG_CAROUSEL_NOT_YET_DUE",
+                    "scheduled_kst": c_sched,
+                    "now_kst": now_kst.strftime("%Y-%m-%d %H:%M"),
+                })
 
     if not dry_run:
         if missing_yt and not yt_in_flight["in_flight"]:
@@ -353,6 +366,7 @@ def run_daily_parity_check(
         "recovered_yt": recovered_yt,
         "recovered_ig": recovered_ig,
         "deferred_ig": deferred_ig,
+        "deferred_ig_carousel": deferred_ig_carousel,
         "deferred_yt": deferred_yt,
     }
 

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://truthofmarket.com/schemas/daily-reels-shorts-manifest-v1.json",
-  "title": "Dream Company Unified Daily IG (Reels/Carousel) & YT Shorts Manifest (v1)",
-  "description": "Single source of truth per date (data/daily_manifests/manifest_YYYY-MM-DD.json) shared by independent Instagram GHA, YouTube Shorts Data API v3 GHA, and 13:00 KST Parity Auto-Recovery GHA. Supports both Reels+Shorts days and Saturday Carousel days (25 PNG slides). Fail-Closed if any of TOM/KFG/GBA/HERO/KFK lacks complete metadata, compliance disclaimers, dynamic weekend/daily price hydration, or verified GET 302->200 /go/ links.",
+  "title": "Dream Company Unified Daily IG (Reels + Optional Evening Carousel) & YT Shorts Manifest (v1)",
+  "description": "Single source of truth per date (data/daily_manifests/manifest_YYYY-MM-DD.json) shared by independent Instagram GHA (09:10~12:30 Reels & Sat 17:20~20:40 Carousels), YouTube Shorts Data API v3 GHA (08:30), and 13:00 KST Parity Auto-Recovery GHA. Keeps morning ig_media_id strictly separate from evening ig_carousel_media_id in publish_ledger_YYYY-MM-DD.json.",
   "type": "object",
   "required": ["schema_version", "date", "generated_at_kst", "r2_base_url", "units"],
   "additionalProperties": false,
@@ -23,7 +23,7 @@
       "pattern": "^https://"
     },
     "delivery_profile": {
-      "enum": ["reels_and_shorts", "saturday_carousel_only"]
+      "enum": ["reels_and_shorts", "saturday_carousel_only", "full_reels_shorts_and_carousel"]
     },
     "units": {
       "type": "object",
@@ -76,6 +76,32 @@
             "scheduled_kst": {
               "type": "string",
               "pattern": "^\\d{2}:\\d{2}$"
+            },
+            "caption": {
+              "type": "string",
+              "minLength": 20
+            }
+          }
+        },
+        "ig_carousel": {
+          "type": "object",
+          "required": ["enabled", "mode", "scheduled_kst", "slide_urls", "caption"],
+          "additionalProperties": false,
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "mode": { "const": "carousel" },
+            "scheduled_kst": {
+              "type": "string",
+              "pattern": "^\\d{2}:\\d{2}$"
+            },
+            "slide_urls": {
+              "type": "array",
+              "minItems": 5,
+              "maxItems": 5,
+              "items": {
+                "type": "string",
+                "pattern": "^https://.+\\.png$"
+              }
             },
             "caption": {
               "type": "string",
