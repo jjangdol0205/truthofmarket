@@ -1148,10 +1148,31 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-11T20:34:59.845173+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#FinSky",
+      "date": "2026-12-12",
+      "topic_id": "TOM_S1_CURIOSITY",
+      "headline": "Two retirees both started with $1,000,000, why did one run dry 9 years sooner?",
+      "first_sentence": "Two retirees both started with $1,000,000, why did one run dry 9 years sooner?",
+      "reply_text": "To compare 60/40, all-tech, and a balanced growth-plus-healthcare sleeve across past downturns, here is the public historical workbook:",
+      "reply_delay_sec": 77.04,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4fpyudmhp2l",
+      "post_cid": "bafyreifig7faeekh5qyq2irjzqjgyhp4wbayi3c76gmqvoxgctzcxsrdgi",
+      "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4fq36ypn72l",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-12T00:40:18.032792+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-11 20:34:59 KST",
+  "updated_at_kst": "2026-12-12 00:40:18 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
