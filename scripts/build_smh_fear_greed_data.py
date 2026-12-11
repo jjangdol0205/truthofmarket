@@ -553,7 +553,7 @@ def sync_static_body_and_llms(payload: dict, tom_root: pathlib.Path | None = Non
             if p.is_file() and str(p.resolve()) not in seen:
                 seen.add(str(p.resolve()))
                 _update_body_only(p, _upd_gba_fg_body)
-        for rel in ("jp/index.html", "dist/jp/index.html", "cf_dist/jp/index.html"):
+        for rel in ("index.html", "dist/index.html", "cf_dist/index.html", "jp/index.html", "dist/jp/index.html", "cf_dist/jp/index.html"):
             p = r / rel
             if p.is_file() and str(p.resolve()) not in seen:
                 seen.add(str(p.resolve()))
