@@ -1190,10 +1190,31 @@
       "link": "https://kisfitglobal.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-12T02:07:52.065772+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card_midday",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-12",
+      "topic_id": "GBA_S2_SELF",
+      "headline": "夜中に米国株ニュースが気になってスマホを開いてしまう50〜60代の方へ。",
+      "first_sentence": "夜中に米国株ニュースが気になってスマホを開いてしまう50〜60代の方へ。",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n4g53mct362p",
+      "post_cid": "bafyreidu2e2pieuw5u5tbaqprylllauzf3jixfbxsgbqjy72pl6kjmmdbq",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-12T04:33:11.282821+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-12 02:07:52 KST",
+  "updated_at_kst": "2026-12-12 04:33:11 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
