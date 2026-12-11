@@ -1043,10 +1043,31 @@
       "link": "https://getbreakai.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-11T13:33:48.809238+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#FinSky",
+      "date": "2026-12-11",
+      "topic_id": "TOM_DEC_TAXLOS_BALANCE",
+      "headline": "December Rebalancing Math: 25-Year SMH x XLV Discipline Without Headline Stress",
+      "first_sentence": "December Rebalancing Math: 25-Year SMH x XLV Discipline Without Headline Stress",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4escfne3q2o",
+      "post_cid": "bafyreigt6mftpev2z7ghxqmdnocrvbgm6uygir7zyj6anfufh55t2cvuqe",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-11T15:47:28.064464+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-11 13:33:48 KST",
+  "updated_at_kst": "2026-12-11 15:47:28 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
