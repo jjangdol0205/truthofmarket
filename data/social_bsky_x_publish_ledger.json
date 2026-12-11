@@ -1106,10 +1106,31 @@
       "link": "https://truthofmarket.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-11T17:42:30.184483+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "reply_midday",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-11",
+      "topic_id": "KFG_S2_PATTERN",
+      "headline": "Stop buying $80 'grow taller' gummies before fixing tonight's 9:30 PM bedtime routine.",
+      "first_sentence": "Stop buying $80 'grow taller' gummies before fixing tonight's 9:30 PM bedtime routine.",
+      "reply_text": "Before booking an extra wrist X-ray, you can check elapsed-time bone-age adjustment and download our 2-page pediatrician question sheet here:",
+      "reply_delay_sec": 33.12,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n4f2b4bc352b",
+      "post_cid": "bafyreidccsn6qq3cqiovw5jw4pfz7dugy2wyeorxgq272zjpkg5xebn2uu",
+      "reply_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n4f2c4p2zn2r",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-11T18:10:28.200092+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-11 17:42:30 KST",
+  "updated_at_kst": "2026-12-11 18:10:28 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
