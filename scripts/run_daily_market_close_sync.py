@@ -145,12 +145,21 @@ def deploy_cf_pages_if_changed(project: str, cwd: Path, out_dir: str, push_res: 
     env = load_cf_env()
     if not env.get("CLOUDFLARE_API_TOKEN"):
         return f"{project}: skipped(no_cf_token)"
-    # Hard guard: NEVER deploy corrupted HTML (e.g., octal regex J.0) to live Cloudflare Pages
+    # Hard guard 1: NEVER deploy corrupted HTML (e.g., octal regex J.0) to live Cloudflare Pages
     idx_check = cwd / out_dir / "index.html"
     if idx_check.is_file():
         idx_txt = idx_check.read_text(encoding="utf-8", errors="ignore")
         if "J.0" in idx_txt or "<span J.0" in idx_txt:
             return f"{project}: ABORT_CORRUPTED_HTML(J.0_detected_in_{out_dir}/index.html)"
+    # Hard guard 2 (2026-12-12 P0 fix): NEVER deploy a stale local dist/cf_dist missing post-staging /success & /tools!
+    required_rel = []
+    if project == "tom-pages":
+        required_rel = ["success.html", "tools/rmd-sgov-buffer.html", "tools/first-year-crash-survival.html"]
+    elif project == "gba-pages":
+        required_rel = ["jp/success.html", "jp/tools/nisa-taxable-withdrawal-order.html"]
+    missing = [rel for rel in required_rel if not (cwd / out_dir / rel).is_file()]
+    if missing:
+        return f"{project}: ABORT_STALE_LOCAL_DIST_MISSING({','.join(missing)})"
     wrangler_js = Path.home() / "AppData/Local/npm-cache/_npx/32026684e21afda6/node_modules/wrangler/bin/wrangler.js"
     if wrangler_js.is_file():
         cmd = ["node", str(wrangler_js), "pages", "deploy", out_dir, "--project-name", project, "--branch", "main", "--commit-dirty=true"]
@@ -278,6 +287,16 @@ def main():
             (DIV3_DIR / "static_api" / "stocks_free.json").read_bytes()
         )
         gba_files["cf_dist/static_api/stocks_free.json"] = DIV3_DIR / "cf_dist" / "static_api" / "stocks_free.json"
+
+    # Hard guard 3 (2026-12-12 P0 fix): NEVER push stale local llms.txt missing /tools/ over origin/main
+    if (ROOT_DIR / "llms.txt").is_file() and "/tools/" not in (ROOT_DIR / "llms.txt").read_text(encoding="utf-8", errors="ignore"):
+        for k in list(tom_files.keys()):
+            if k.endswith("llms.txt"):
+                tom_files.pop(k, None)
+    if (DIV3_DIR / "jp" / "llms.txt").is_file() and "/tools/" not in (DIV3_DIR / "jp" / "llms.txt").read_text(encoding="utf-8", errors="ignore"):
+        for k in list(gba_files.keys()):
+            if k.endswith("llms.txt"):
+                gba_files.pop(k, None)
 
     tom_res = push_data_files_via_github_api(
         "jjangdol0205/truthofmarket",

@@ -1,27 +1,27 @@
 {
   "schema_v": "1.0",
-  "as_of_date": "2026-12-10",
-  "generated_utc": "2026-12-11T11:34:40Z",
-  "score": 7.4,
+  "as_of_date": "2026-12-11",
+  "generated_utc": "2026-12-11T22:11:45Z",
+  "score": 9.1,
   "zone_key": "extreme_fear",
   "label_en": "Extreme Fear",
   "label_ja": "極度の恐怖",
   "comparisons": {
-    "prev_1d": 12.0,
-    "prev_1w": 18.5,
-    "prev_1m": 5.6
+    "prev_1d": 7.4,
+    "prev_1w": 20.2,
+    "prev_1m": 12.4
   },
   "prices": {
-    "SMH": 413.49,
-    "XLV": 179.64,
-    "QQQ": 632.6,
-    "SGOV": 100.5
+    "SMH": 427.03,
+    "XLV": 179.46,
+    "QQQ": 640.57,
+    "SGOV": 100.55
   },
   "changes_pct": {
-    "SMH": -5.11,
-    "XLV": -2.27,
-    "QQQ": -3.23,
-    "SGOV": 0.01
+    "SMH": 3.27,
+    "XLV": -0.1,
+    "QQQ": 1.26,
+    "SGOV": 0.05
   },
   "sgov_yield_12m_pct": 3.64,
   "factors": [
@@ -30,8 +30,8 @@
       "name_en": "125-Day Price Momentum",
       "name_ja": "125日移動平均モメンタム",
       "score": 0.0,
-      "raw_display": "-25.3% vs 125d MA",
-      "raw_display_ja": "125日平均比 -25.3%",
+      "raw_display": "-22.6% vs 125d MA",
+      "raw_display_ja": "125日平均比 -22.6%",
       "desc_en": "Compares SMH closing price against its 125-trading-day moving average to gauge medium-term trend stretch.",
       "desc_ja": "SMH終値と125営業日移動平均の乖離から、中期トレンドの過熱・冷え込みを客観的に測ります。"
     },
@@ -40,8 +40,8 @@
       "name_en": "52-Week High Drawdown",
       "name_ja": "52週高値からの下落幅",
       "score": 0.0,
-      "raw_display": "-38.2% from 52w high",
-      "raw_display_ja": "52週高値比 -38.2%",
+      "raw_display": "-36.2% from 52w high",
+      "raw_display_ja": "52週高値比 -36.2%",
       "desc_en": "Measures how far SMH currently trades below its trailing 252-day peak price.",
       "desc_ja": "過去252営業日の高値から現在値がどの程度離れているかを示します。"
     },
@@ -49,9 +49,9 @@
       "key": "safe_haven_rotation",
       "name_en": "SMH / XLV Defensive Rotation",
       "name_ja": "SMH / XLV 防御セクター相対強度",
-      "score": 0.0,
-      "raw_display": "-13.5% (20d SMH vs XLV)",
-      "raw_display_ja": "20日相対差 -13.5%（SMH対XLV）",
+      "score": 6.5,
+      "raw_display": "-10.4% (20d SMH vs XLV)",
+      "raw_display_ja": "20日相対差 -10.4%（SMH対XLV）",
       "desc_en": "Tracks 20-day return spread between semiconductors (SMH) and defensive healthcare (XLV).",
       "desc_ja": "半導体（SMH）とディフェンシブ医療（XLV）の直近20営業日の相対リターン差です。"
     },
@@ -59,9 +59,9 @@
       "key": "rsi_14",
       "name_en": "14-Day Relative Strength (RSI)",
       "name_ja": "14日RSI（相対力指数）",
-      "score": 28.1,
-      "raw_display": "RSI 39.0",
-      "raw_display_ja": "RSI 39.0",
+      "score": 35.1,
+      "raw_display": "RSI 42.5",
+      "raw_display_ja": "RSI 42.5",
       "desc_en": "Standard 14-day Wilder RSI measuring recent buying vs. selling pressure in SMH.",
       "desc_ja": "SMHの直近14営業日の上昇・下落の勢いを0〜100で標準化した統計値です。"
     },
@@ -69,9 +69,9 @@
       "key": "volatility",
       "name_en": "Realized Volatility Stress",
       "name_ja": "実現ボラティリティ（変動ストレス）",
-      "score": 23.6,
-      "raw_display": "86.2% (20d) vs 64.5% (60d)",
-      "raw_display_ja": "20日年率 86.2%（60日比 1.34倍）",
+      "score": 21.8,
+      "raw_display": "87.4% (20d) vs 64.6% (60d)",
+      "raw_display_ja": "20日年率 87.4%（60日比 1.35倍）",
       "desc_en": "Compares 20-day annualized volatility to 60-day baseline; sudden spikes indicate fear regimes.",
       "desc_ja": "直近20日と60日の年率変動幅を比較。急拡大は市場の警戒感の高まりを示します。"
     },
@@ -79,9 +79,9 @@
       "key": "qqq_leadership",
       "name_en": "SMH / QQQ Tech Leadership",
       "name_ja": "SMH / QQQ ハイテク主導力",
-      "score": 0.0,
-      "raw_display": "-10.1% (20d SMH vs QQQ)",
-      "raw_display_ja": "20日相対差 -10.1%（SMH対QQQ）",
+      "score": 0.2,
+      "raw_display": "-8.0% (20d SMH vs QQQ)",
+      "raw_display_ja": "20日相対差 -8.0%（SMH対QQQ）",
       "desc_en": "Shows whether semiconductors are leading or lagging the broader Nasdaq-100 (QQQ) over 20 sessions.",
       "desc_ja": "半導体セクターがNasdaq-100（QQQ）全体より先行しているか出遅れているかを示します。"
     },
@@ -90,19 +90,13 @@
       "name_en": "90-Day 50/50 Weight Drift",
       "name_ja": "90日 50/50 比率ドリフト",
       "score": 0.0,
-      "raw_display": "SMH 39.3% (-10.7 pp)",
-      "raw_display_ja": "SMH比率 39.3%（基準比 -10.7pt）",
+      "raw_display": "SMH 40.7% (-9.3 pp)",
+      "raw_display_ja": "SMH比率 40.7%（基準比 -9.3pt）",
       "desc_en": "Illustrates how much a hypothetical equal-weight SMH/XLV reference mix drifted over 90 trading days.",
       "desc_ja": "仮にSMHとXLVを50:50で保有した場合の90営業日後の構成比率の偏りを示す教育統計です。"
     }
   ],
   "history": [
-    {
-      "date": "2026-03-26",
-      "score": 50.8,
-      "smh": 380.84,
-      "xlv": 145.74
-    },
     {
       "date": "2026-03-27",
       "score": 50.9,
@@ -1176,6 +1170,12 @@
       "score": 7.4,
       "smh": 413.49,
       "xlv": 179.64
+    },
+    {
+      "date": "2026-12-11",
+      "score": 9.1,
+      "smh": 427.03,
+      "xlv": 179.46
     }
   ],
   "historical_regimes": [
