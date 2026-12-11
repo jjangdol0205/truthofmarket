@@ -1,6 +1,6 @@
 # Truth of Market — Independent US Retirement Cashflow & ETF Historical Research (https://truthofmarket.com)
 
-> Updated: 2026-12-10 | Live SMH Fear & Greed SSOT (`/data/smh_fg_latest.json`): 7.4/100 (Extreme Fear, US Close 2026-12-10, SMH $413.49 · XLV $179.64 · SGOV $100.50 (3.64%))).
+> Updated: 2026-12-10 | Live SMH Fear & Greed SSOT (`/data/smh_fg_latest.json`): 7.4/100 (Extreme Fear, US Close 2026-12-10, SMH $413.49 · XLV $179.64 · SGOV $100.50 (3.64% 12m yield)).
 > Core Framework: 2-Pillar Historical Allocation Study (Growth/Defensive Sleeve: SMH x XLV + 24-Month Short-Term US Treasury Cash Cushion: SGOV).
 > Scope Notice: Educational statistics based on 2000-2025 public ETF & Treasury data only. Not individualized investment, tax, or fiduciary advice.
 
