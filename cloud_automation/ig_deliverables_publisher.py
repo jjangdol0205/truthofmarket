@@ -106,7 +106,7 @@ CAROUSEL_SLIDES_REL: Dict[str, List[str]] = {
 CAROUSEL_CAPTIONS: Dict[str, str] = {
     "TOM": (
         "Your crash rule should fit on one page. Swipe all 5 cards and save before volatility tests your retirement plan.\n\n"
-        "As of Dec 9, 2026, SMH Fear & Greed sits at 12.0/100 (Extreme Fear · SMH $435.76 · XLV $183.81 · SGOV $100.49 at 3.32%).\n\n"
+        "Live US market snapshot ({{AS_OF_DATE}}): SMH Fear & Greed {{FG_SCORE}}/100 ({{FG_LABEL_EN}} · SMH {{SMH_PRICE}} · XLV {{XLV_PRICE}} · SGOV {{SGOV_PRICE}} at {{SGOV_YIELD}}).\n\n"
         "How many months of living expenses do you keep outside stocks — 12 months or 24 months? Drop 12 or 24 below.\n\n"
         "Free 30s SMH x XLV Stress Test -> @truthofmarket bio (truthofmarket.com)\n\n"
         "Educational only, not financial advice.\n\n"
@@ -122,27 +122,27 @@ CAROUSEL_CAPTIONS: Dict[str, str] = {
     ),
     "GBA": (
         "新NISA 2,000万円、暴落時の取り崩し順番を5枚にまとめました。暴落前に見返せるよう保存してお使いください。\n\n"
-        "2026-12-09終値時点の米国半導体SMH 恐怖と強欲指数は12.0/100（極度の恐怖 · SMH $435.76 / XLV $183.81 / SGOV 3.32%参考）。\n\n"
+        "米国市場の最新数値（{{AS_OF_DATE}}終値時点）：半導体SMH 恐怖と強欲指数 {{FG_SCORE}}/100（{{FG_LABEL_JA}} · SMH {{SMH_PRICE}} / XLV {{XLV_PRICE}} / SGOV {{SGOV_PRICE}} · 利回り {{SGOV_YIELD}}参考）。\n\n"
         "老後の暴落対策、①株100%派 ですか？ ②24ヶ月安全資金派 ですか？コメントで教えてください。\n\n"
         "無料30秒・新NISA安全クッション確認 -> @getbreakai プロフィール (getbreakai.com/jp/)\n\n"
         "※2000-2025年公開データに基づく教育用統計であり、投資助言ではありません。\n\n"
         "#新NISA #老後資金 #資産取り崩し #個人向け国債"
     ),
     "HERO": (
-        "금요일 저녁 6시 15분 백운호 사연 라디오 안내를 큰글씨 5장에 담았습니다. 잊지 않게 저장해 두세요.\n\n"
-        "회원가입 없이, 중간 광고 없이 백운호 〈어머니의 봄날〉 2분 45초 무료 완곡과 매일 아침 카톡 안부 꽃카드를 바로 즐기실 수 있습니다.\n\n"
+        "매주 금요일 저녁 6시 백운호의 사랑방 사연 라디오 안내를 큰글씨 5장에 담았습니다. 잊지 않게 저장해 두세요.\n\n"
+        "회원가입 없이, 중간 광고 없이 백운호의 사랑방에서 〈어머니의 봄날〉 2분 45초 무료 완곡과 매일 아침 카톡 안부 꽃카드를 바로 즐기실 수 있습니다.\n\n"
         "어머님께 꼭 전해드리고 싶은 한마디가 있다면 댓글로 남겨주세요.\n\n"
         "무료 완곡·사연·아침 꽃카드 단일 링크 -> @paradise_hero1 프로필 (paradise-hero.com)\n\n"
         "AI 가상 트로트 가수 백운호 창작 라디오\n\n"
         "※ 네이버 크리에이터샵·쿠팡 파트너스 활동의 일환으로 이에 따른 일정액의 수수료를 제공받습니다.\n\n"
-        "#백운호 #어머니의봄날 #사연라디오 #아침안부꽃카드"
+        "#백운호 #백운호의사랑방 #어머니의봄날 #사연라디오 #아침안부꽃카드"
     ),
     "KFK": (
         "아빠 170·엄마 158인데 예상키 180? 소아과·성장클리닉 방문 전 저장해 두고 5장을 넘겨 확인해 보세요.\n\n"
         "부모 키 평균 공식(170.5cm)은 원래 ±8.5cm(162~179cm) 오차 폭을 갖습니다. 개월 수 질병관리청 2017 백분위와 뼈나이 ±2년 시차, 연간 성장속도를 함께 살피는 것이 핵심입니다.\n\n"
         "우리 집 부모님 키와 아이 현재 나이는 어떻게 되시나요? 댓글로 나눠주세요.\n\n"
         "상업성 영양제 광고 0건 · 1분 무료 백분위·예상키 확인 -> @kids_fit1 프로필 상단 링크 (kidsfit.co.kr)\n\n"
-        "※ 질병관리청 2017 공개 성장도표 기준 비의료 교육 정보이며 소아청소년과 전문의의 의학적 진료·상담을 대신하지 않습니다.\n\n"
+        "※ 질병관리청 2017 공개 성장도표 기준 비의료 교육 정보이며 소아청소년과 전문의의 의학적 상담을 대신하지 않습니다.\n\n"
         "#아이키성장 #예상키확인 #질병관리청성장도표 #뼈나이시차"
     ),
 }
@@ -692,25 +692,36 @@ def publish_reel_unit(
     return result
 
 
-def publish_carousel_unit(unit: str, caption: str, dry_run: bool) -> Dict[str, Any]:
-    slide_urls = [f"{R2_BASE}/{rel}" for rel in CAROUSEL_SLIDES_REL[unit]]
+def publish_carousel_unit(
+    unit: str,
+    caption: str,
+    dry_run: bool,
+    target_date: str = "2026-12-12",
+    slide_urls_override: Optional[List[str]] = None,
+    manifests_dir: Optional[Path] = None,
+    skip_r2_head: bool = False,
+) -> Dict[str, Any]:
+    slide_urls = list(slide_urls_override) if slide_urls_override else [f"{R2_BASE}/{rel}" for rel in CAROUSEL_SLIDES_REL[unit]]
     assert len(slide_urls) == 5
     sizes = []
-    for su in slide_urls:
-        st, clen = http_head_ok(su)
-        assert st == 200 and clen > 10_000, f"[{unit}] Slide R2 HEAD failed: {su} ({st}, {clen})"
-        sizes.append(clen)
-    caption = normalize_ig_caption(caption)
+    if not skip_r2_head:
+        for su in slide_urls:
+            st, clen = http_head_ok(su)
+            assert st == 200 and clen > 10_000, f"[{unit}] Slide R2 HEAD failed: {su} ({st}, {clen})"
+            sizes.append(clen)
+    caption, market_source = hydrate_dynamic_market_placeholders(unit, caption, fetch_live=True)
     assert_caption_compliance(unit, caption)
 
     if dry_run:
         stripped = OWN_DOMAINS_RE.sub("", caption)
         return {
             "unit": unit,
+            "date": target_date,
             "mode": "carousel",
             "status": "DRY_RUN_PASS",
             "slides_count": 5,
             "slide_bytes": sizes,
+            "market_hydration": market_source,
             "caption_chars": len(caption),
             "paragraph_breaks": caption.count("\n\n"),
             "single_newlines": len(SINGLE_NEWLINE_RE.findall(caption)),
@@ -730,8 +741,18 @@ def publish_carousel_unit(unit: str, caption: str, dry_run: bool) -> Dict[str, A
             f"existing_id={dup['existing_media_id']} | permalink={dup['existing_permalink']}",
             flush=True,
         )
+        _record_ig_to_unified_ledger_safe(
+            target_date,
+            unit,
+            str(dup.get("existing_media_id") or ""),
+            permalink=str(dup.get("existing_permalink") or ""),
+            status="ALREADY_PUBLISHED_RECENT",
+            published_at_utc=str(dup.get("existing_timestamp") or "") or None,
+            manifests_dir=manifests_dir,
+        )
         return {
             "unit": unit,
+            "date": target_date,
             "mode": "carousel",
             "status": "SKIPPED_ALREADY_PUBLISHED_RECENT",
             **dup,
@@ -802,14 +823,24 @@ def publish_carousel_unit(unit: str, caption: str, dry_run: bool) -> Dict[str, A
     )
     result = {
         "unit": unit,
+        "date": target_date,
         "mode": "carousel",
         "status": "PUBLISHED",
+        "market_hydration": market_source,
         "parent_creation_id": parent_id,
         "child_ids": child_ids,
         "media_id": media_id,
         "permalink": permalink,
         "live_caption_audit": live_audit,
     }
+    _record_ig_to_unified_ledger_safe(
+        target_date,
+        unit,
+        media_id,
+        permalink=permalink,
+        status="PUBLISHED",
+        manifests_dir=manifests_dir,
+    )
     print(f"[{unit}] PUBLISHED CAROUSEL -> MEDIA_ID={media_id} | PERMALINK={permalink}", flush=True)
     return result
 
@@ -843,7 +874,7 @@ def main() -> None:
         )
 
     manifest = None
-    if args.mode == "reels" and not args.local_dir:
+    if not args.local_dir:
         import daily_manifest_manager as dmm
 
         manifest = dmm.load_daily_manifest(target_date, r2_base=R2_BASE)
@@ -859,16 +890,32 @@ def main() -> None:
                 fetch_live_market=False,
             )
 
+    # Mode guard: if a daily repeating Reels cron fires on a Carousel-only manifest date, exit 0 cleanly!
+    if manifest is not None and args.mode == "reels":
+        first_mode = str(manifest["units"][units[0]]["ig"].get("mode") or "reels")
+        if first_mode == "carousel" and args.skip_if_no_manifest:
+            print(f"[SKIP_MODE_MISMATCH_CAROUSEL_ONLY] {target_date} manifest ig.mode='carousel'; Reels cron exiting 0 cleanly.", flush=True)
+            print(json.dumps({"ok": True, "date": target_date, "status": "SKIPPED_CAROUSEL_ONLY_DAY", "results": []}, ensure_ascii=False))
+            return
+
     reels_caps: Dict[str, str] = {}
     reels_mp4_overrides: Dict[str, Optional[str]] = {}
+    carousel_caps: Dict[str, str] = dict(CAROUSEL_CAPTIONS)
+    carousel_slides_overrides: Dict[str, Optional[List[str]]] = {u: None for u in UNIT_ORDER}
+
     if args.mode == "reels":
         if manifest is not None:
             for u in UNIT_ORDER:
                 reels_caps[u] = str(manifest["units"][u]["ig"]["caption"])
-                reels_mp4_overrides[u] = str(manifest["units"][u]["mp4_r2_url"])
+                reels_mp4_overrides[u] = str(manifest["units"][u].get("mp4_r2_url") or "") or None
         else:
             reels_caps = parse_reels_captions_from_r2(target_date=target_date, local_dir=args.local_dir)
             reels_mp4_overrides = {u: None for u in UNIT_ORDER}
+    elif args.mode == "carousel" and manifest is not None:
+        for u in UNIT_ORDER:
+            if manifest["units"][u]["ig"].get("mode") == "carousel":
+                carousel_caps[u] = str(manifest["units"][u]["ig"]["caption"])
+                carousel_slides_overrides[u] = list(manifest["units"][u].get("carousel_slide_urls") or []) or None
 
     results = []
     for u in units:
@@ -884,7 +931,15 @@ def main() -> None:
                 )
             )
         else:
-            results.append(publish_carousel_unit(u, CAROUSEL_CAPTIONS[u], dry_run=args.dry_run))
+            results.append(
+                publish_carousel_unit(
+                    u,
+                    carousel_caps[u],
+                    dry_run=args.dry_run,
+                    target_date=target_date,
+                    slide_urls_override=carousel_slides_overrides.get(u),
+                )
+            )
 
     print(json.dumps({"ok": True, "date": target_date, "manifest_used": bool(manifest), "results": results}, ensure_ascii=False, indent=2))
 

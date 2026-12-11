@@ -137,6 +137,7 @@ def test_unified_ledger_records_ig_yt_and_enforces_meta_45min_and_max1_ig_parity
         manifests_dir=tmp_path,
         check_r2_head=False,
         check_go_links_get=False,
+        check_gha_in_flight=False,
         now_utc=now_utc,
     )
     assert rep_wait["ok"] is True
@@ -153,6 +154,7 @@ def test_unified_ledger_records_ig_yt_and_enforces_meta_45min_and_max1_ig_parity
         manifests_dir=tmp_path,
         check_r2_head=False,
         check_go_links_get=False,
+        check_gha_in_flight=False,
         now_utc=now_safe,
     )
     assert [r["unit"] for r in rep_one["recovered_ig"]] == ["GBA"]
@@ -166,8 +168,117 @@ def test_unified_ledger_records_ig_yt_and_enforces_meta_45min_and_max1_ig_parity
         manifests_dir=tmp_path,
         check_r2_head=False,
         check_go_links_get=False,
+        check_gha_in_flight=False,
     )
     assert rep_none["ok"] is True and rep_none["status"] == "NO_MANIFEST_FOR_DATE"
+
+
+def test_parity_gha_in_flight_guard_and_json_conflict_free_ledger_merge(tmp_path: Path) -> None:
+    manifest = _load_real_20261211_manifest()
+    target_date = "2026-12-11"
+    (tmp_path / f"manifest_{target_date}.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+
+    # 1. When ig_publish.yml AND yt_shorts_deliverables_publish.yml are in_progress/queued -> BOTH channels skipped cleanly!
+    def _fake_in_flight(wf_file: str, **_kw):
+        return {"checked": True, "workflow": wf_file, "in_flight": True, "active_runs": [{"id": 99901, "status": "in_progress"}]}
+
+    with mock.patch.object(dpc, "check_gha_workflow_in_flight", side_effect=_fake_in_flight):
+        rep = dpc.run_daily_parity_check(
+            target_date,
+            dry_run=True,
+            manifests_dir=tmp_path,
+            check_r2_head=False,
+            check_go_links_get=False,
+            check_gha_in_flight=True,
+            now_utc=dt.datetime(2026, 12, 11, 4, 0, 0, tzinfo=dt.timezone.utc),  # 13:00 KST
+        )
+    assert rep["recovered_ig"] == [] and rep["recovered_yt"] == []
+    assert len(rep["deferred_ig"]) == 5 and all(d["reason"] == "IG_WORKFLOW_IN_FLIGHT_SKIP" for d in rep["deferred_ig"])
+    assert len(rep["deferred_yt"]) == 5 and all(d["reason"] == "YT_WORKFLOW_IN_FLIGHT_SKIP" for d in rep["deferred_yt"])
+
+    # 2. Conflict-free JSON ledger merge keeps BOTH concurrent IG + YT updates intact
+    ig_only = dmm._empty_ledger(target_date)
+    ig_only["units"]["KFK"]["ig_status"] = "PUBLISHED"
+    ig_only["units"]["KFK"]["ig_media_id"] = "ig_kfk_999"
+    ig_only["units"]["KFK"]["ig_published_at_utc"] = "2026-12-11T03:30:00Z"
+    ig_only["last_ig_publish_utc"] = "2026-12-11T03:30:00Z"
+    ig_only["last_ig_publish_unit"] = "KFK"
+
+    yt_only = dmm._empty_ledger(target_date)
+    yt_only["units"]["HERO"]["yt_status"] = "PUBLISHED"
+    yt_only["units"]["HERO"]["yt_video_id"] = "yt_hero_888"
+    yt_only["units"]["HERO"]["yt_comment_id"] = "cmt_hero_777"
+
+    merged = dmm.merge_publish_ledgers(ig_only, yt_only)
+    assert merged["units"]["KFK"]["ig_media_id"] == "ig_kfk_999"
+    assert merged["units"]["HERO"]["yt_video_id"] == "yt_hero_888"
+    assert merged["units"]["HERO"]["yt_comment_id"] == "cmt_hero_777"
+    assert merged["last_ig_publish_utc"] == "2026-12-11T03:30:00Z"
+    assert merged["last_ig_publish_unit"] == "KFK"
+
+
+def test_manifest_20261212_saturday_carousel_dynamic_prices_and_1300_not_yet_due(tmp_path: Path) -> None:
+    p12 = REPO_ROOT / "data" / "daily_manifests" / "manifest_2026-12-12.json"
+    assert p12.is_file(), f"Missing 2026-12-12 manifest: {p12}"
+    m12 = json.loads(p12.read_text(encoding="utf-8"))
+
+    # Zero hardcoded stale dates/prices in TOM & GBA Saturday captions
+    for u in ("TOM", "GBA"):
+        raw_cap = m12["units"][u]["ig"]["caption"]
+        assert "{{AS_OF_DATE}}" in raw_cap and "{{FG_SCORE}}" in raw_cap and "{{SMH_PRICE}}" in raw_cap
+        for stale in ("Dec 9", "2026-12-09", "2026-12-10", "$435.76", "$413.49", "12.0/100", "7.4/100"):
+            assert stale not in raw_cap, f"Stale hardcoded value {stale!r} in 12/12 {u} caption"
+
+    fri_snapshot = {
+        "AS_OF_DATE": "2026-12-11",
+        "FG_SCORE": "9.2",
+        "FG_LABEL_EN": "Extreme Fear",
+        "FG_LABEL_JA": "極度の恐怖",
+        "SMH_PRICE": "$418.25",
+        "XLV_PRICE": "$180.10",
+        "SGOV_PRICE": "$100.52",
+        "SGOV_YIELD": "3.65%",
+    }
+    res = dmm.validate_manifest_fail_closed(
+        m12,
+        check_r2_head=False,
+        check_go_links_get=False,
+        fetch_live_market=False,
+        market_snapshot_override=fri_snapshot,
+    )
+    assert res["ok"] is True and res["validated_units"] == 5
+    assert res["units"]["TOM"]["ig_hydration"] == "live_json:2026-12-11"
+    assert res["units"]["GBA"]["ig_hydration"] == "live_json:2026-12-11"
+    assert all(res["units"][u]["carousel_slides_count"] == 5 for u in dmm.REQUIRED_UNITS)
+
+    # At Saturday 13:00 KST (04:00 UTC), 17:20~20:40 KST carousels are IG_NOT_YET_DUE (ZERO premature fires!)
+    (tmp_path / "manifest_2026-12-12.json").write_text(json.dumps(m12, ensure_ascii=False), encoding="utf-8")
+    rep_1300 = dpc.run_daily_parity_check(
+        "2026-12-12",
+        dry_run=True,
+        manifests_dir=tmp_path,
+        check_r2_head=False,
+        check_go_links_get=False,
+        check_gha_in_flight=False,
+        now_utc=dt.datetime(2026, 12, 12, 4, 0, 0, tzinfo=dt.timezone.utc),  # Sat 13:00 KST
+    )
+    assert rep_1300["recovered_ig"] == [] and rep_1300["recovered_yt"] == []
+    assert len(rep_1300["deferred_ig"]) == 5
+    assert all(d["reason"] == "IG_NOT_YET_DUE" for d in rep_1300["deferred_ig"])
+
+    # Also verify YT dynamic market placeholder hydration on TOM & GBA descriptions + comments
+    tom_yt_tpl = {
+        "title": "Why a -30% Crash Needs +43% #Shorts",
+        "description": "Live US close ({{AS_OF_DATE}}): SMH {{FG_SCORE}}/100 · SMH {{SMH_PRICE}} · XLV {{XLV_PRICE}} · SGOV {{SGOV_PRICE}} ({{SGOV_YIELD}}).\n\nEducational only, not financial advice.\n\n#Shorts",
+        "first_comment": "Latest {{AS_OF_DATE}} score {{FG_SCORE}}/100 at https://truthofmarket.com/go/yt-b",
+    }
+    hy_tom, src_tom = dmm.hydrate_yt_market_placeholders("TOM", tom_yt_tpl, snapshot=fri_snapshot, fetch_live=False)
+    assert src_tom == "live_json:2026-12-11"
+    assert "2026-12-11" in hy_tom["description"] and "$418.25" in hy_tom["description"] and "9.2/100" in hy_tom["first_comment"]
+    assert "{{" not in hy_tom["description"] and "{{" not in hy_tom["first_comment"]
+
+    fb_tom, fb_src = dmm.hydrate_yt_market_placeholders("TOM", tom_yt_tpl, snapshot=None, fetch_live=False)
+    assert fb_src == "safe_realtime_fallback" and "{{" not in fb_tom["description"] and "{{" not in fb_tom["first_comment"]
 
 
 def test_workflows_repeating_crons_independent_concurrency_and_1300_parity() -> None:
@@ -176,20 +287,29 @@ def test_workflows_repeating_crons_independent_concurrency_and_1300_parity() -> 
     yt_wf = (wf_dir / "yt_shorts_deliverables_publish.yml").read_text(encoding="utf-8")
     parity_wf = (wf_dir / "daily_ig_yt_parity_check.yml").read_text(encoding="utf-8")
 
-    # 1. Daily repeating crons on IG (ZERO brittle one-shot '11 12' date crons!)
+    # 1. Daily repeating Reels crons + separated Saturday 17:20~20:40 KST Carousel crons (8h 10m gap!)
     assert "11 12 *" not in ig_wf
-    for cron_expr in ('"10 0 * * *"', '"0 1 * * *"', '"50 1 * * *"', '"40 2 * * *"', '"30 3 * * *"'):
-        assert cron_expr in ig_wf, f"Missing daily repeating IG cron {cron_expr}"
+    assert "10 1 * * 6" not in ig_wf  # Old overlapping 10:10 KST Saturday slot MUST be gone!
+    for cron_expr in (
+        '"10 0 * * *"', '"0 1 * * *"', '"50 1 * * *"', '"40 2 * * *"', '"30 3 * * *"',
+        '"20 8 * * 6"', '"10 9 * * 6"', '"0 10 * * 6"', '"50 10 * * 6"', '"40 11 * * 6"',
+    ):
+        assert cron_expr in ig_wf, f"Missing IG cron {cron_expr}"
     assert "--skip-if-no-manifest" in ig_wf
+    assert "--merge-ledger" in ig_wf
 
-    # 2. YT Shorts daily repeating 08:30 KST (23:30 UTC) + manifest guard
+    # 2. YT Shorts daily repeating 08:30 KST (23:30 UTC) + manifest guard + merge-ledger
     assert '"30 23 * * *"' in yt_wf
     assert "yt_deliverables_publisher.py" in yt_wf
     assert "--skip-if-no-manifest" in yt_wf
+    assert "--merge-ledger" in yt_wf
 
-    # 3. 13:00 KST (04:00 UTC) Parity Check workflow
+    # 3. 13:00 KST (04:00 UTC) Parity Check workflow + actions: read + GITHUB_TOKEN + merge-ledger
     assert '"0 4 * * *"' in parity_wf
     assert "daily_parity_checker.py" in parity_wf
+    assert "actions: read" in parity_wf
+    assert "GITHUB_TOKEN" in parity_wf
+    assert "--merge-ledger" in parity_wf
 
     # 4. Strictly independent concurrency groups across all 3 workflows
     import re as _re

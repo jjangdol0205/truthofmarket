@@ -9,16 +9,15 @@ against `manifest_YYYY-MM-DD.json` across all 5 divisions (`TOM`, `KFG`, `GBA`, 
 Safety Guarantees:
   1. If today's `manifest_YYYY-MM-DD.json` does not exist -> exits 0 cleanly (`NO_MANIFEST_FOR_DATE`).
   2. Fail-Closed validation (`validate_manifest_fail_closed`) runs BEFORE any recovery publish.
-  3. Live Duplicate-Prevention Backfill: before re-publishing any PENDING slot, probes live
-     YouTube Data API (`playlistItems`) and Meta Graph API (`find_recent_live_duplicate` 7.5h guard)
-     to backfill already-published IDs into the unified ledger instead of double-posting!
-  4. YouTube Missing Slots: safely recovers all missing YT slots sequentially (`HERO -> TOM -> GBA -> KFG -> KFK`)
-     in a single run via official YouTube Data API v3.
-  5. Meta 4-Rule Safety Guard for IG Missing Slots:
-     - Checks cross-account elapsed time since `last_ig_publish_utc`.
-     - If `< 45` minutes elapsed -> DEFERS IG recovery (`META_45MIN_SPACING_DEFERRED`).
-     - If `>= 45` minutes elapsed -> recovers AT MOST **1** IG slot per parity run
-       (`MAX_IG_RECOVERIES_PER_PARITY_RUN = 1`) so multi-account bursts NEVER occur!
+  3. GitHub Actions In-Flight Race Defense (`check_gha_workflow_in_flight`):
+     - Queries GitHub Actions REST API for `in_progress` / `queued` runs of `ig_publish.yml`
+       and `yt_shorts_deliverables_publish.yml`!
+     - If `ig_publish.yml` is still running (e.g., delayed 12:30 KST KFK slot overlapping 13:00 KST),
+       safely skips IG recovery (`IG_WORKFLOW_IN_FLIGHT_SKIP`) so ZERO duplicate posts occur!
+     - Same guard protects `yt_shorts_deliverables_publish.yml` (`YT_WORKFLOW_IN_FLIGHT_SKIP`).
+  4. Scheduled-Time Due Guard: skips IG units whose `ig.scheduled_kst` is in the future
+     relative to `now_kst` (e.g., Saturday 17:20~20:40 KST carousels are `IG_NOT_YET_DUE` at 13:00 KST!).
+  5. Live Duplicate-Prevention Backfill + Meta 45-Min Cross-Account Spacing + Max 1 IG Per Run.
 """
 
 from __future__ import annotations
@@ -28,6 +27,7 @@ import datetime as dt
 import json
 import os
 import sys
+import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -38,6 +38,73 @@ if str(CLOUD_DIR) not in sys.path:
 import daily_manifest_manager as dmm  # noqa: E402
 import ig_deliverables_publisher as igp  # noqa: E402
 import yt_deliverables_publisher as ytp  # noqa: E402
+
+IG_WORKFLOW_FILE = "ig_publish.yml"
+YT_WORKFLOW_FILE = "yt_shorts_deliverables_publish.yml"
+
+
+def check_gha_workflow_in_flight(
+    workflow_file: str,
+    *,
+    repo: Optional[str] = None,
+    token: Optional[str] = None,
+    timeout: int = 12,
+) -> Dict[str, Any]:
+    """
+    Checks GitHub Actions REST API for active (`in_progress` or `queued`) runs of `workflow_file`.
+    Prevents 13:00 KST parity recovery from colliding with a delayed 12:30 KST IG or YT workflow!
+    """
+    gh_repo = (repo if repo is not None else os.environ.get("GITHUB_REPOSITORY", "jjangdol0205/truthofmarket")).strip()
+    gh_tok = (token if token is not None else (os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or "")).strip()
+    if not gh_repo:
+        return {"checked": False, "in_flight": False, "active_runs": [], "reason": "no_repo"}
+
+    headers = {
+        "User-Agent": "DreamCompanyParityChecker/1.1",
+        "Accept": "application/vnd.github+json",
+    }
+    if gh_tok:
+        headers["Authorization"] = f"Bearer {gh_tok}"
+
+    active_runs: List[Dict[str, Any]] = []
+    for st in ("in_progress", "queued"):
+        url = f"https://api.github.com/repos/{gh_repo}/actions/workflows/{workflow_file}/runs?status={st}&per_page=5"
+        req = urllib.request.Request(url, headers=headers, method="GET")
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            for run in data.get("workflow_runs") or []:
+                active_runs.append({
+                    "id": run.get("id"),
+                    "status": run.get("status") or st,
+                    "created_at": run.get("created_at") or "",
+                    "event": run.get("event") or "",
+                })
+        except Exception as e:
+            return {
+                "checked": False,
+                "in_flight": False,
+                "active_runs": active_runs,
+                "reason": f"api_probe_warn:{type(e).__name__}",
+            }
+
+    return {
+        "checked": True,
+        "workflow": workflow_file,
+        "in_flight": bool(active_runs),
+        "active_runs": active_runs,
+    }
+
+
+def _is_scheduled_due(target_date: str, scheduled_hhmm: str, now_kst: dt.datetime) -> bool:
+    """Returns True if `target_date scheduled_hhmm KST` has already arrived (<= now_kst)."""
+    try:
+        y, m, d = [int(x) for x in target_date.split("-")]
+        hh, mm = [int(x) for x in scheduled_hhmm.split(":")]
+        due_dt = dt.datetime(y, m, d, hh, mm, tzinfo=dmm.KST)
+        return now_kst >= due_dt
+    except Exception:
+        return True
 
 
 def _backfill_live_yt_if_present(
@@ -116,17 +183,23 @@ def run_daily_parity_check(
     manifests_dir: Path = dmm.DAILY_MANIFESTS_DIR,
     check_r2_head: bool = True,
     check_go_links_get: bool = True,
+    check_gha_in_flight: bool = True,
     now_utc: Optional[dt.datetime] = None,
 ) -> Dict[str, Any]:
+    now_u = now_utc or dt.datetime.now(dmm.UTC)
+    now_kst = now_u.astimezone(dmm.KST)
+
     manifest = dmm.load_daily_manifest(target_date, manifests_dir=manifests_dir, r2_base=igp.R2_BASE)
     if manifest is None:
         return {
             "ok": True,
             "date": target_date,
             "status": "NO_MANIFEST_FOR_DATE",
+            "in_flight_guard": {},
             "recovered_yt": [],
             "recovered_ig": [],
             "deferred_ig": [],
+            "deferred_yt": [],
         }
 
     # Fail-Closed validation BEFORE any parity action
@@ -137,42 +210,78 @@ def run_daily_parity_check(
         fetch_live_market=False,
     )
 
-    ledger = dmm.load_publish_ledger(target_date, manifests_dir=manifests_dir)
-    pre_state = dmm.compute_parity_state(ledger, now_utc=now_utc)
+    # Check whether ig_publish.yml or yt_shorts_deliverables_publish.yml has in_progress/queued runs!
+    ig_in_flight = check_gha_workflow_in_flight(IG_WORKFLOW_FILE) if check_gha_in_flight else {"checked": False, "in_flight": False, "active_runs": []}
+    yt_in_flight = check_gha_workflow_in_flight(YT_WORKFLOW_FILE) if check_gha_in_flight else {"checked": False, "in_flight": False, "active_runs": []}
 
-    missing_yt = list(pre_state["missing_yt"])
-    missing_ig = list(pre_state["missing_ig"])
+    ledger = dmm.load_publish_ledger(target_date, manifests_dir=manifests_dir)
+    pre_state = dmm.compute_parity_state(ledger, now_utc=now_u)
+
+    # Filter out YT units disabled in manifest (e.g., Saturday carousel-only day)
+    missing_yt = [
+        u for u in pre_state["missing_yt"]
+        if bool((manifest["units"][u].get("yt") or {}).get("enabled", True))
+    ]
+
+    # Separate IG units that are due now vs scheduled later today (e.g., Sat 17:20~20:40 KST carousels!)
+    missing_ig_due: List[str] = []
+    deferred_ig: List[Dict[str, Any]] = []
+    deferred_yt: List[Dict[str, Any]] = []
+
+    for u in pre_state["missing_ig"]:
+        sched_kst = str((manifest["units"][u].get("ig") or {}).get("scheduled_kst") or "09:10")
+        if not _is_scheduled_due(target_date, sched_kst, now_kst):
+            deferred_ig.append({
+                "unit": u,
+                "reason": "IG_NOT_YET_DUE",
+                "scheduled_kst": sched_kst,
+                "now_kst": now_kst.strftime("%Y-%m-%d %H:%M"),
+            })
+        else:
+            missing_ig_due.append(u)
 
     if not dry_run:
-        if missing_yt:
+        if missing_yt and not yt_in_flight["in_flight"]:
             missing_yt = _backfill_live_yt_if_present(target_date, manifest, missing_yt, manifests_dir)
-        if missing_ig:
-            missing_ig = _backfill_live_ig_if_present(target_date, manifest, missing_ig, manifests_dir)
-        # Recompute spacing state AFTER live backfills so last_ig_publish_utc is exact!
+        if missing_ig_due and not ig_in_flight["in_flight"]:
+            missing_ig_due = _backfill_live_ig_if_present(target_date, manifest, missing_ig_due, manifests_dir)
         ledger = dmm.load_publish_ledger(target_date, manifests_dir=manifests_dir)
-        pre_state = dmm.compute_parity_state(ledger, now_utc=now_utc)
-        missing_yt = list(pre_state["missing_yt"])
-        missing_ig = list(pre_state["missing_ig"])
+        pre_state = dmm.compute_parity_state(ledger, now_utc=now_u)
 
     recovered_yt: List[Dict[str, Any]] = []
     recovered_ig: List[Dict[str, Any]] = []
-    deferred_ig: List[Dict[str, Any]] = []
 
-    # 1. YouTube missing slots: safe to recover sequentially in one run
-    for u in missing_yt:
-        res_yt = ytp.publish_yt_unit_from_manifest(
-            u,
-            manifest,
-            dry_run=dry_run,
-            check_r2_head=check_r2_head,
-            manifests_dir=manifests_dir,
-        )
-        recovered_yt.append(res_yt)
+    # 1. YouTube missing slots: skip if yt_shorts_deliverables_publish.yml is in-flight; otherwise recover sequentially
+    if missing_yt:
+        if yt_in_flight["in_flight"]:
+            for u in missing_yt:
+                deferred_yt.append({
+                    "unit": u,
+                    "reason": "YT_WORKFLOW_IN_FLIGHT_SKIP",
+                    "active_runs": yt_in_flight["active_runs"],
+                })
+        else:
+            for u in missing_yt:
+                res_yt = ytp.publish_yt_unit_from_manifest(
+                    u,
+                    manifest,
+                    dry_run=dry_run,
+                    check_r2_head=check_r2_head,
+                    manifests_dir=manifests_dir,
+                )
+                recovered_yt.append(res_yt)
 
-    # 2. Instagram missing slots: strict Meta 45-min cross-account spacing + max 1 slot per parity run!
-    if missing_ig:
-        if not pre_state["ig_spacing_ok"]:
-            for u in missing_ig:
+    # 2. Instagram missing due slots: GHA in-flight guard FIRST, then Meta 45-min spacing + max 1 IG per run!
+    if missing_ig_due:
+        if ig_in_flight["in_flight"]:
+            for u in missing_ig_due:
+                deferred_ig.append({
+                    "unit": u,
+                    "reason": "IG_WORKFLOW_IN_FLIGHT_SKIP",
+                    "active_runs": ig_in_flight["active_runs"],
+                })
+        elif not pre_state["ig_spacing_ok"]:
+            for u in missing_ig_due:
                 deferred_ig.append({
                     "unit": u,
                     "reason": "META_45MIN_SPACING_DEFERRED",
@@ -180,38 +289,53 @@ def run_daily_parity_check(
                     "last_ig_publish_utc": pre_state["last_ig_publish_utc"],
                 })
         else:
-            ig_target = missing_ig[0]
-            ig_cap = str(manifest["units"][ig_target]["ig"]["caption"])
-            ig_mp4_url = str(manifest["units"][ig_target]["mp4_r2_url"])
-            res_ig = igp.publish_reel_unit(
-                ig_target,
-                ig_cap,
-                dry_run=dry_run,
-                target_date=target_date,
-                mp4_url_override=ig_mp4_url,
-                manifests_dir=manifests_dir,
-                skip_r2_head=(not check_r2_head),
-            )
+            ig_target = missing_ig_due[0]
+            ig_block = manifest["units"][ig_target]["ig"]
+            ig_mode = str(ig_block.get("mode") or "reels")
+            ig_cap = str(ig_block["caption"])
+            if ig_mode == "carousel":
+                res_ig = igp.publish_carousel_unit(
+                    ig_target,
+                    ig_cap,
+                    dry_run=dry_run,
+                    target_date=target_date,
+                    slide_urls_override=list(manifest["units"][ig_target].get("carousel_slide_urls") or []) or None,
+                    manifests_dir=manifests_dir,
+                    skip_r2_head=(not check_r2_head),
+                )
+            else:
+                ig_mp4_url = str(manifest["units"][ig_target]["mp4_r2_url"])
+                res_ig = igp.publish_reel_unit(
+                    ig_target,
+                    ig_cap,
+                    dry_run=dry_run,
+                    target_date=target_date,
+                    mp4_url_override=ig_mp4_url,
+                    manifests_dir=manifests_dir,
+                    skip_r2_head=(not check_r2_head),
+                )
             recovered_ig.append(res_ig)
-            for extra_u in missing_ig[1:]:
+            for extra_u in missing_ig_due[1:]:
                 deferred_ig.append({
                     "unit": extra_u,
                     "reason": "META_MAX_1_IG_PER_PARITY_RUN_GUARD",
                     "next_safe_spacing_minutes": dmm.META_CROSS_ACCOUNT_MIN_SPACING_MIN,
                 })
 
-    # Re-read ledger & append parity audit record (live mode only)
     post_ledger = dmm.load_publish_ledger(target_date, manifests_dir=manifests_dir)
-    post_state = dmm.compute_parity_state(post_ledger, now_utc=now_utc)
-    parity_status = "PARITY_5_OF_5_OK" if (not post_state["missing_yt"] and not post_state["missing_ig"]) else "PARITY_PARTIAL_OR_DEFERRED"
+    post_state = dmm.compute_parity_state(post_ledger, now_utc=now_u)
+    parity_status = "PARITY_5_OF_5_OK" if (not missing_yt and not missing_ig_due and not deferred_ig and not deferred_yt) else "PARITY_PARTIAL_OR_DEFERRED"
 
     if not dry_run:
         post_ledger.setdefault("parity_runs", []).append({
-            "ran_at_kst": dt.datetime.now(dmm.KST).strftime("%Y-%m-%d %H:%M:%S KST"),
+            "ran_at_kst": now_kst.strftime("%Y-%m-%d %H:%M:%S KST"),
             "status": parity_status,
+            "ig_in_flight": ig_in_flight["in_flight"],
+            "yt_in_flight": yt_in_flight["in_flight"],
             "recovered_yt_units": [r.get("unit") for r in recovered_yt],
             "recovered_ig_units": [r.get("unit") for r in recovered_ig],
             "deferred_ig": deferred_ig,
+            "deferred_yt": deferred_yt,
             "post_ig_done": post_state["ig_done_count"],
             "post_yt_done": post_state["yt_done_count"],
         })
@@ -223,11 +347,13 @@ def run_daily_parity_check(
         "dry_run": dry_run,
         "status": "DRY_RUN_PARITY_PASS" if dry_run else parity_status,
         "manifest_validated_units": validation["validated_units"],
+        "in_flight_guard": {"ig": ig_in_flight, "yt": yt_in_flight},
         "pre_parity": pre_state,
         "post_parity": post_state,
         "recovered_yt": recovered_yt,
         "recovered_ig": recovered_ig,
         "deferred_ig": deferred_ig,
+        "deferred_yt": deferred_yt,
     }
 
 
@@ -237,6 +363,7 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="Inspect parity & recovery plan without live publishing")
     ap.add_argument("--skip-r2-head", action="store_true", help="Skip live R2 HEAD check (offline unit tests only)")
     ap.add_argument("--skip-go-check", action="store_true", help="Skip live GET 302->200 check (offline unit tests only)")
+    ap.add_argument("--skip-gha-probe", action="store_true", help="Skip live GitHub Actions in-flight API check")
     args = ap.parse_args()
 
     target_date = args.date.strip() or dmm.today_kst_str()
@@ -245,6 +372,7 @@ def main() -> int:
         dry_run=args.dry_run,
         check_r2_head=(not args.skip_r2_head),
         check_go_links_get=(not args.skip_go_check),
+        check_gha_in_flight=(not args.skip_gha_probe),
     )
     print(json.dumps(report, ensure_ascii=False, indent=2), flush=True)
     return 0

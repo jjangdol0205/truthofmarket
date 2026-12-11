@@ -105,22 +105,31 @@ jobs:
             --date "${{ steps.route.outputs.date }}" \
             $EXTRA_FLAGS
 
-      - name: Persist Unified Daily Publish Ledger ([skip ci])
+      - name: Persist Unified Daily Publish Ledger (Conflict-Free JSON Merge + Rebase Retry [skip ci])
         if: always() && steps.route.outputs.dry_run != 'true'
         run: |
           git config user.name "DreamCompany Cloud Bot"
           git config user.email "hello@truthofmarket.com"
-          git add data/daily_manifests/publish_ledger_*.json 2>/dev/null || true
-          if ! git diff --cached --quiet; then
-            git commit -m "chore(ledger): record YT Shorts publish (${{ steps.route.outputs.date }} ${{ steps.route.outputs.unit }}) [skip ci]"
-            for attempt in 1 2 3; do
-              git fetch origin main
-              git pull --rebase --autostash origin main || true
-              if git push origin HEAD:main; then
-                break
-              fi
-              sleep 5
-            done
-          else
-            echo "No unified ledger updates to commit."
+          LEDGER_FILE="data/daily_manifests/publish_ledger_${{ steps.route.outputs.date }}.json"
+          if [ ! -f "$LEDGER_FILE" ]; then
+            echo "No unified ledger file created for ${{ steps.route.outputs.date }}."
+            exit 0
           fi
+          cp "$LEDGER_FILE" /tmp/incoming_ledger.json
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git checkout origin/main -- "$LEDGER_FILE" 2>/dev/null || rm -f "$LEDGER_FILE"
+            python -u -X utf8 cloud_automation/daily_manifest_manager.py --merge-ledger /tmp/incoming_ledger.json "$LEDGER_FILE"
+            git add "$LEDGER_FILE"
+            if git diff --cached --quiet; then
+              echo "No unified ledger delta to commit."
+              break
+            fi
+            git commit -m "chore(ledger): record YT Shorts publish (${{ steps.route.outputs.date }} ${{ steps.route.outputs.unit }}) [skip ci]"
+            git pull --rebase --autostash origin main || { git rebase --abort 2>/dev/null || true; git reset --hard origin/main; continue; }
+            if git push origin HEAD:main; then
+              break
+            fi
+            git reset --hard origin/main
+            sleep 5
+          done

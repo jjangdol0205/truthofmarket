@@ -49,9 +49,24 @@ def test_assert_caption_compliance_catches_glued_and_single_newline() -> None:
 
 def test_all_5_carousel_captions_pass_compliance_with_double_newlines() -> None:
     assert set(igp.CAROUSEL_CAPTIONS.keys()) == {"TOM", "KFG", "GBA", "HERO", "KFK"}
+    sample_snap = {
+        "AS_OF_DATE": "2026-12-11",
+        "FG_SCORE": "7.4",
+        "FG_LABEL_EN": "Extreme Fear",
+        "FG_LABEL_JA": "極度の恐怖",
+        "SMH_PRICE": "$413.49",
+        "XLV_PRICE": "$179.64",
+        "SGOV_PRICE": "$100.50",
+        "SGOV_YIELD": "3.64%",
+    }
+    assert "{{" in igp.CAROUSEL_CAPTIONS["TOM"] and "{{" in igp.CAROUSEL_CAPTIONS["GBA"]
+    assert "Dec 9" not in igp.CAROUSEL_CAPTIONS["TOM"] and "2026-12-09" not in igp.CAROUSEL_CAPTIONS["GBA"]
     for unit, cap in igp.CAROUSEL_CAPTIONS.items():
-        igp.assert_caption_compliance(unit, cap)
-        assert cap.count("\n\n") >= 4
+        hydrated, _ = igp.hydrate_dynamic_market_placeholders(unit, cap, snapshot=sample_snap, fetch_live=False)
+        igp.assert_caption_compliance(unit, hydrated)
+        assert hydrated.count("\n\n") >= 4
+        fb, _ = igp.hydrate_dynamic_market_placeholders(unit, cap, snapshot=None, fetch_live=False)
+        igp.assert_caption_compliance(unit, fb)
 
 
 def test_graph_request_post_sends_utf8_form_body_preserving_double_newlines() -> None:

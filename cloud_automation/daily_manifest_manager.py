@@ -182,6 +182,54 @@ def verify_go_link_get_302_to_200(go_url: str, fallback_url: str = "", timeout: 
     return False, go_url, f"GET {step1}->{final_status} (expected 302->200)"
 
 
+def hydrate_yt_market_placeholders(
+    unit: str,
+    yt_meta: Dict[str, Any],
+    *,
+    snapshot: Optional[Dict[str, str]] = None,
+    fetch_live: bool = True,
+) -> Tuple[Dict[str, Any], str]:
+    """
+    Dynamically substitutes {{AS_OF_DATE}}, {{FG_SCORE}}, {{FG_LABEL_EN}}, {{FG_LABEL_JA}},
+    {{SMH_PRICE}}, {{XLV_PRICE}}, {{SGOV_PRICE}}, {{SGOV_YIELD}} in YT title, description,
+    and first_comment from live smh_fg_latest.json (ZERO hardcoded stale yesterday numbers!).
+    On network outage, swaps placeholder paragraphs for a clean date-independent sentence.
+    """
+    u = unit.upper()
+    out = dict(yt_meta)
+    fields = ("title", "description", "first_comment")
+    has_placeholder = any("{{" in str(out.get(f) or "") for f in fields)
+    if not has_placeholder:
+        return out, "static_no_placeholders"
+
+    snap = snapshot if snapshot is not None else (igp.fetch_live_market_snapshot(u) if fetch_live else None)
+    if snap:
+        for f in fields:
+            val = str(out.get(f) or "")
+            for k, v in snap.items():
+                val = val.replace(f"{{{{{k}}}}}", str(v))
+            out[f] = val
+        return out, f"live_json:{snap['AS_OF_DATE']}"
+
+    fallback_line = igp.LIVE_MARKET_FALLBACK_PARAGRAPH.get(u, "")
+    for f in fields:
+        raw = str(out.get(f) or "")
+        if "{{" not in raw and "}}" not in raw:
+            continue
+        if f == "title":
+            out[f] = re.sub(r"\s*[\(\（]?[^()\（\）]*\{\{[^}]+\}\}[^()\（\）]*[\)\）]?", "", raw).strip()
+            continue
+        new_paras: List[str] = []
+        for para in raw.split("\n\n"):
+            if "{{" in para or "}}" in para:
+                if fallback_line:
+                    new_paras.append(fallback_line)
+            else:
+                new_paras.append(para)
+        out[f] = "\n\n".join(new_paras)
+    return out, "safe_realtime_fallback"
+
+
 def assert_yt_unit_compliance(unit: str, yt: Dict[str, Any]) -> None:
     u = unit.upper()
     if not isinstance(yt, dict):
@@ -213,6 +261,8 @@ def assert_yt_unit_compliance(unit: str, yt: Dict[str, Any]) -> None:
 
     if not title or len(title) > 100:
         raise ManifestValidationError(f"[{u}] yt.title invalid length: {len(title)}")
+    if "{{" in all_text or "}}" in all_text:
+        raise ManifestValidationError(f"[{u}] Unexpanded dynamic market placeholder in yt metadata!")
     if "#Shorts" not in title or "#Shorts" not in desc:
         raise ManifestValidationError(f"[{u}] yt.title and yt.description must both include #Shorts")
     if not desc or not comment:
@@ -313,32 +363,51 @@ def validate_manifest_fail_closed(
         if not isinstance(entry, dict):
             raise ManifestValidationError(f"[{u}] Unit entry must be an object")
 
-        mp4_url = str(entry.get("mp4_r2_url") or "").strip()
-        mp4_fn = str(entry.get("mp4_filename") or "").strip()
-        if not mp4_url.startswith("https://") or not mp4_url.endswith(".mp4"):
-            raise ManifestValidationError(f"[{u}] Invalid mp4_r2_url: {mp4_url!r}")
-        if not mp4_fn.endswith(".mp4"):
-            raise ManifestValidationError(f"[{u}] Invalid mp4_filename: {mp4_fn!r}")
-
-        r2_bytes = int(entry.get("mp4_bytes") or 0)
-        if check_r2_head:
-            st, clen = igp.http_head_ok(mp4_url, timeout=20)
-            if st != 200 or clen <= 100_000:
-                raise ManifestValidationError(f"[{u}] R2 MP4 HEAD check failed: status={st} bytes={clen}")
-            r2_bytes = clen
-
-        # 1. IG block validation
+        # 1. IG block validation (supports both 'reels' MP4 and 'carousel' 5-slide PNGs!)
         ig_block = entry.get("ig")
         if not isinstance(ig_block, dict):
             raise ManifestValidationError(f"[{u}] Missing 'ig' metadata block")
-        if ig_block.get("mode") not in ("reels", "carousel"):
-            raise ManifestValidationError(f"[{u}] Invalid ig.mode: {ig_block.get('mode')!r}")
+        ig_mode = ig_block.get("mode")
+        if ig_mode not in ("reels", "carousel"):
+            raise ManifestValidationError(f"[{u}] Invalid ig.mode: {ig_mode!r}")
         sched = str(ig_block.get("scheduled_kst") or "")
         if not re.fullmatch(r"\d{2}:\d{2}", sched):
             raise ManifestValidationError(f"[{u}] Invalid ig.scheduled_kst: {sched!r}")
         raw_cap = str(ig_block.get("caption") or "")
         if not raw_cap.strip():
             raise ManifestValidationError(f"[{u}] Empty ig.caption")
+
+        mp4_url = str(entry.get("mp4_r2_url") or "").strip()
+        mp4_fn = str(entry.get("mp4_filename") or "").strip()
+        slide_urls = list(entry.get("carousel_slide_urls") or [])
+        r2_bytes = int(entry.get("mp4_bytes") or 0)
+        slides_verified = 0
+
+        yt_block = entry.get("yt")
+        if not isinstance(yt_block, dict):
+            raise ManifestValidationError(f"[{u}] Missing 'yt' metadata block")
+        yt_enabled = bool(yt_block.get("enabled", True))
+
+        if ig_mode == "reels" or yt_enabled:
+            if not mp4_url.startswith("https://") or not mp4_url.endswith(".mp4"):
+                raise ManifestValidationError(f"[{u}] Invalid mp4_r2_url: {mp4_url!r}")
+            if not mp4_fn.endswith(".mp4"):
+                raise ManifestValidationError(f"[{u}] Invalid mp4_filename: {mp4_fn!r}")
+            if check_r2_head:
+                st, clen = igp.http_head_ok(mp4_url, timeout=20)
+                if st != 200 or clen <= 100_000:
+                    raise ManifestValidationError(f"[{u}] R2 MP4 HEAD check failed: status={st} bytes={clen}")
+                r2_bytes = clen
+
+        if ig_mode == "carousel":
+            if len(slide_urls) != 5 or not all(isinstance(s, str) and s.startswith("https://") and s.endswith(".png") for s in slide_urls):
+                raise ManifestValidationError(f"[{u}] Carousel mode requires exact 5 https://...png carousel_slide_urls")
+            if check_r2_head:
+                for su in slide_urls:
+                    st, clen = igp.http_head_ok(su, timeout=20)
+                    if st != 200 or clen <= 10_000:
+                        raise ManifestValidationError(f"[{u}] R2 carousel slide HEAD failed: {su} (status={st} bytes={clen})")
+                    slides_verified += 1
 
         hydrated_cap, hydrate_src = igp.hydrate_dynamic_market_placeholders(
             u, raw_cap, snapshot=market_snapshot_override, fetch_live=fetch_live_market
@@ -348,28 +417,42 @@ def validate_manifest_fail_closed(
         except AssertionError as e:
             raise ManifestValidationError(f"[{u}] IG compliance failed: {e}") from e
 
-        # 2. YT block validation
-        yt_block = entry.get("yt")
-        assert_yt_unit_compliance(u, yt_block)
+        # 2. YT block validation (hydrates dynamic market placeholders first; always checks /go/ GET 302->200!)
+        yt_hydrate_src = "disabled"
+        if yt_enabled:
+            hydrated_yt, yt_hydrate_src = hydrate_yt_market_placeholders(
+                u, yt_block, snapshot=market_snapshot_override, fetch_live=fetch_live_market
+            )
+            assert_yt_unit_compliance(u, hydrated_yt)
+        else:
+            go_u = str(yt_block.get("go_url") or "").strip()
+            if not go_u.startswith("https://") or "/go/yt" not in go_u:
+                raise ManifestValidationError(f"[{u}] yt.go_url required even when yt.enabled=False: {go_u!r}")
+            hydrated_yt = yt_block
 
         go_detail = "skipped_offline"
         if check_go_links_get:
             ok_go, resolved_go, go_detail = verify_go_link_get_302_to_200(
-                str(yt_block["go_url"]),
-                str(yt_block.get("fallback_url") or ""),
+                str(hydrated_yt["go_url"]),
+                str(hydrated_yt.get("fallback_url") or ""),
             )
             if not ok_go:
                 raise ManifestValidationError(f"[{u}] /go/ link GET 302->200 failed: {go_detail}")
         else:
-            resolved_go = str(yt_block["go_url"])
+            resolved_go = str(hydrated_yt["go_url"])
 
         summary_units[u] = {
+            "ig_mode": ig_mode,
             "mp4_r2_url": mp4_url,
             "mp4_bytes": r2_bytes,
+            "carousel_slides_count": len(slide_urls),
+            "carousel_slides_head_ok": slides_verified,
             "ig_scheduled_kst": sched,
             "ig_hydration": hydrate_src,
-            "yt_synthetic": bool(yt_block["containsSyntheticMedia"]),
-            "yt_kids": bool(yt_block["selfDeclaredMadeForKids"]),
+            "yt_enabled": yt_enabled,
+            "yt_hydration": yt_hydrate_src,
+            "yt_synthetic": bool(hydrated_yt.get("containsSyntheticMedia", False)),
+            "yt_kids": bool(hydrated_yt.get("selfDeclaredMadeForKids", False)),
             "go_url": resolved_go,
             "go_check": go_detail,
         }
@@ -598,14 +681,86 @@ def build_and_save_daily_manifest(
     return out_path, report
 
 
+def merge_publish_ledgers(base_ledger: Dict[str, Any], incoming_ledger: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Conflict-free JSON merge for concurrent GHA ledger commits (`ig_publish.yml`,
+    `yt_shorts_deliverables_publish.yml`, `daily_ig_yt_parity_check.yml`):
+    preserves every non-empty `ig_*` and `yt_*` field from BOTH sides and keeps
+    the latest `last_ig_publish_utc` timestamp.
+    """
+    date_s = str(incoming_ledger.get("date") or base_ledger.get("date") or today_kst_str())
+    merged = _empty_ledger(date_s)
+    b_units = base_ledger.get("units") or {}
+    i_units = incoming_ledger.get("units") or {}
+
+    latest_ig_dt: Optional[dt.datetime] = None
+    latest_ig_unit = ""
+
+    for candidate in (base_ledger, incoming_ledger):
+        c_dt = _parse_iso_utc(str(candidate.get("last_ig_publish_utc") or ""))
+        if c_dt and (latest_ig_dt is None or c_dt >= latest_ig_dt):
+            latest_ig_dt = c_dt
+            latest_ig_unit = str(candidate.get("last_ig_publish_unit") or latest_ig_unit)
+
+    for u in REQUIRED_UNITS:
+        bu = b_units.get(u) or {}
+        iu = i_units.get(u) or {}
+        rec = merged["units"][u]
+        # Prefer incoming non-empty IG/YT fields, otherwise keep base non-empty fields
+        for grp_key, grp_fields in (
+            ("ig_media_id", ("ig_status", "ig_media_id", "ig_permalink", "ig_published_at_utc")),
+            ("yt_video_id", ("yt_status", "yt_video_id", "yt_comment_id", "yt_shorts_url", "yt_published_at_utc")),
+        ):
+            src_u = iu if str(iu.get(grp_key) or "").strip() else (bu if str(bu.get(grp_key) or "").strip() else iu)
+            alt_u = bu if src_u is iu else iu
+            for fld in grp_fields:
+                val = str(src_u.get(fld) or "").strip() or str(alt_u.get(fld) or "").strip()
+                if val:
+                    rec[fld] = val
+        u_ig_dt = _parse_iso_utc(str(rec.get("ig_published_at_utc") or ""))
+        if u_ig_dt and (latest_ig_dt is None or u_ig_dt > latest_ig_dt):
+            latest_ig_dt = u_ig_dt
+            latest_ig_unit = u
+
+    if latest_ig_dt:
+        merged["last_ig_publish_utc"] = latest_ig_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+        merged["last_ig_publish_unit"] = latest_ig_unit
+
+    # Merge parity_runs deduplicated by ran_at_kst
+    seen_runs = set()
+    runs_out: List[Dict[str, Any]] = []
+    for run_entry in list(base_ledger.get("parity_runs") or []) + list(incoming_ledger.get("parity_runs") or []):
+        if isinstance(run_entry, dict):
+            rk = str(run_entry.get("ran_at_kst") or json.dumps(run_entry, sort_keys=True))
+            if rk not in seen_runs:
+                seen_runs.add(rk)
+                runs_out.append(run_entry)
+    merged["parity_runs"] = runs_out[-20:]
+    merged["updated_at_kst"] = dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S KST")
+    return merged
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Dream Company Unified Daily Manifest Validator & Ledger Utility")
     ap.add_argument("--validate", action="store_true", help="Fail-Closed validate manifest_YYYY-MM-DD.json")
+    ap.add_argument("--merge-ledger", nargs=2, metavar=("INCOMING_JSON", "TARGET_JSON"), help="Conflict-free merge INCOMING ledger into TARGET ledger")
     ap.add_argument("--date", default="", help="Target YYYY-MM-DD (defaults to today KST)")
-    ap.add_argument("--check-r2", action="store_true", help="Verify HTTP HEAD 200 on every mp4_r2_url")
+    ap.add_argument("--check-r2", action="store_true", help="Verify HTTP HEAD 200 on every mp4_r2_url / carousel_slide_urls")
     ap.add_argument("--skip-go-check", action="store_true", help="Skip live GET 302->200 /go/ check (offline tests only)")
     ap.add_argument("--fetch-live-market", action="store_true", help="Hydrate TOM/GBA placeholders against live smh_fg_latest.json")
     args = ap.parse_args()
+
+    if args.merge_ledger:
+        inc_p, tgt_p = Path(args.merge_ledger[0]), Path(args.merge_ledger[1])
+        inc_d = json.loads(inc_p.read_text(encoding="utf-8"))
+        tgt_d = json.loads(tgt_p.read_text(encoding="utf-8")) if tgt_p.is_file() else _empty_ledger(str(inc_d.get("date") or today_kst_str()))
+        merged = merge_publish_ledgers(tgt_d, inc_d)
+        tgt_p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = tgt_p.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(merged, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        os.replace(tmp, tgt_p)
+        print(f"MERGED_LEDGER_OK: {tgt_p}", flush=True)
+        return 0
 
     target_date = args.date.strip() or today_kst_str()
     if args.validate:

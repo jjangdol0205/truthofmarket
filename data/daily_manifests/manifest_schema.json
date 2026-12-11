@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://truthofmarket.com/schemas/daily-reels-shorts-manifest-v1.json",
-  "title": "Dream Company Unified Daily IG Reels & YT Shorts Manifest (v1)",
-  "description": "Single source of truth per date (data/daily_manifests/manifest_YYYY-MM-DD.json) shared by independent Instagram Reels GHA, YouTube Shorts Data API v3 GHA, and 13:00 KST Parity Auto-Recovery GHA. Fail-Closed if any of TOM/KFG/GBA/HERO/KFK lacks complete ig or yt metadata, compliance disclaimers, or verified GET 302->200 /go/ links.",
+  "title": "Dream Company Unified Daily IG (Reels/Carousel) & YT Shorts Manifest (v1)",
+  "description": "Single source of truth per date (data/daily_manifests/manifest_YYYY-MM-DD.json) shared by independent Instagram GHA, YouTube Shorts Data API v3 GHA, and 13:00 KST Parity Auto-Recovery GHA. Supports both Reels+Shorts days and Saturday Carousel days (25 PNG slides). Fail-Closed if any of TOM/KFG/GBA/HERO/KFK lacks complete metadata, compliance disclaimers, dynamic weekend/daily price hydration, or verified GET 302->200 /go/ links.",
   "type": "object",
   "required": ["schema_version", "date", "generated_at_kst", "r2_base_url", "units"],
   "additionalProperties": false,
@@ -22,6 +22,9 @@
       "type": "string",
       "pattern": "^https://"
     },
+    "delivery_profile": {
+      "enum": ["reels_and_shorts", "saturday_carousel_only"]
+    },
     "units": {
       "type": "object",
       "required": ["TOM", "KFG", "GBA", "HERO", "KFK"],
@@ -38,7 +41,7 @@
   "$defs": {
     "unitEntry": {
       "type": "object",
-      "required": ["mp4_r2_url", "mp4_filename", "ig", "yt"],
+      "required": ["ig", "yt"],
       "additionalProperties": false,
       "properties": {
         "mp4_r2_url": {
@@ -52,6 +55,15 @@
         "mp4_bytes": {
           "type": "integer",
           "minimum": 100001
+        },
+        "carousel_slide_urls": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "type": "string",
+            "pattern": "^https://.+\\.png$"
+          }
         },
         "ig": {
           "type": "object",
@@ -73,22 +85,11 @@
         },
         "yt": {
           "type": "object",
-          "required": [
-            "channel_handle",
-            "title",
-            "description",
-            "first_comment",
-            "go_url",
-            "fallback_url",
-            "category_id",
-            "lang",
-            "tags",
-            "privacyStatus",
-            "selfDeclaredMadeForKids",
-            "containsSyntheticMedia"
-          ],
+          "required": ["go_url", "fallback_url"],
           "additionalProperties": false,
           "properties": {
+            "enabled": { "type": "boolean" },
+            "skip_reason": { "type": "string" },
             "channel_handle": { "type": "string", "minLength": 2 },
             "title": { "type": "string", "minLength": 10, "maxLength": 100 },
             "description": { "type": "string", "minLength": 30 },

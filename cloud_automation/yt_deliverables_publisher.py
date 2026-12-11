@@ -224,12 +224,30 @@ def publish_yt_unit_from_manifest(
     *,
     dry_run: bool = False,
     check_r2_head: bool = True,
+    fetch_live_market: bool = True,
+    market_snapshot_override: Optional[Dict[str, str]] = None,
     manifests_dir: Path = dmm.DAILY_MANIFESTS_DIR,
 ) -> Dict[str, Any]:
     u = unit.upper()
     target_date = str(manifest["date"])
     entry = manifest["units"][u]
-    yt = dict(entry["yt"])
+    yt_raw = dict(entry["yt"])
+    if not bool(yt_raw.get("enabled", True)):
+        reason = str(yt_raw.get("skip_reason") or "yt_disabled_in_manifest")
+        print(f"[{u}] [SKIP_YT_DISABLED] {reason}", flush=True)
+        return {
+            "unit": u,
+            "date": target_date,
+            "status": "SKIPPED_YT_DISABLED",
+            "reason": reason,
+        }
+
+    yt, market_source = dmm.hydrate_yt_market_placeholders(
+        u,
+        yt_raw,
+        snapshot=market_snapshot_override,
+        fetch_live=fetch_live_market,
+    )
     mp4_url = str(entry["mp4_r2_url"])
 
     dmm.assert_yt_unit_compliance(u, yt)
@@ -243,6 +261,7 @@ def publish_yt_unit_from_manifest(
             "status": "SKIPPED_ALREADY_IN_LEDGER",
             "yt_video_id": existing_vid,
             "yt_comment_id": str((ledger["units"][u]).get("yt_comment_id") or ""),
+            "market_hydration": market_source,
         }
 
     r2_bytes = int(entry.get("mp4_bytes") or 0)
@@ -258,6 +277,7 @@ def publish_yt_unit_from_manifest(
             "status": "DRY_RUN_PASS",
             "mp4_r2_url": mp4_url,
             "r2_bytes": r2_bytes,
+            "market_hydration": market_source,
             "title": yt["title"],
             "go_url": yt["go_url"],
             "selfDeclaredMadeForKids": yt["selfDeclaredMadeForKids"],

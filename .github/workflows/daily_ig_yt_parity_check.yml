@@ -22,6 +22,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 env:
   TZ: Asia/Seoul
@@ -60,8 +61,10 @@ jobs:
           echo "dry_run=$DRY" >> "$GITHUB_OUTPUT"
           echo "Running 13:00 KST IG/YT Parity Check: date=$DATE dry_run=$DRY"
 
-      - name: Audit Unified Ledger & Safely Recover Missing Slots (Meta 45m Guard + YT Sequential)
+      - name: Audit Unified Ledger & Safely Recover Missing Slots (GHA In-Flight Guard + Meta 45m Guard)
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
           R2_STAGING_BASE_URL: "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev"
           IG_ACCESS_TOKEN_TOM: ${{ secrets.IG_ACCESS_TOKEN_TOM }}
           IG_USER_ID_TOM: ${{ secrets.IG_USER_ID_TOM }}
@@ -91,22 +94,31 @@ jobs:
             --date "${{ steps.route.outputs.date }}" \
             $DRY_FLAG
 
-      - name: Persist Updated Unified Daily Publish Ledger ([skip ci])
+      - name: Persist Updated Unified Daily Publish Ledger (Conflict-Free JSON Merge + Rebase Retry [skip ci])
         if: always() && steps.route.outputs.dry_run != 'true'
         run: |
           git config user.name "DreamCompany Cloud Bot"
           git config user.email "hello@truthofmarket.com"
-          git add data/daily_manifests/publish_ledger_*.json 2>/dev/null || true
-          if ! git diff --cached --quiet; then
-            git commit -m "chore(ledger): 13:00 KST parity audit & recovery (${{ steps.route.outputs.date }}) [skip ci]"
-            for attempt in 1 2 3; do
-              git fetch origin main
-              git pull --rebase --autostash origin main || true
-              if git push origin HEAD:main; then
-                break
-              fi
-              sleep 5
-            done
-          else
-            echo "No parity ledger updates to commit."
+          LEDGER_FILE="data/daily_manifests/publish_ledger_${{ steps.route.outputs.date }}.json"
+          if [ ! -f "$LEDGER_FILE" ]; then
+            echo "No unified ledger file created for ${{ steps.route.outputs.date }}."
+            exit 0
           fi
+          cp "$LEDGER_FILE" /tmp/incoming_ledger.json
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git checkout origin/main -- "$LEDGER_FILE" 2>/dev/null || rm -f "$LEDGER_FILE"
+            python -u -X utf8 cloud_automation/daily_manifest_manager.py --merge-ledger /tmp/incoming_ledger.json "$LEDGER_FILE"
+            git add "$LEDGER_FILE"
+            if git diff --cached --quiet; then
+              echo "No parity ledger updates to commit."
+              break
+            fi
+            git commit -m "chore(ledger): 13:00 KST parity audit & recovery (${{ steps.route.outputs.date }}) [skip ci]"
+            git pull --rebase --autostash origin main || { git rebase --abort 2>/dev/null || true; git reset --hard origin/main; continue; }
+            if git push origin HEAD:main; then
+              break
+            fi
+            git reset --hard origin/main
+            sleep 5
+          done
