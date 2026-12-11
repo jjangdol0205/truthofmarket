@@ -143,13 +143,29 @@ def test_compute_flow_vault_theme_scores_promote_demote_and_observing() -> None:
     updated_kst = "2026-12-10 09:00:00 KST"
 
     uploads = [
-        # 1. Winner theme (48h+ matured, 60 views vs median 20 = 3.0x, 2 /go/ clicks) -> PROMOTED_CHAMPION (weight 2.0)
+        # 1. Winner theme (3 matured >= 48h episodes, avg 70 views vs median 20 = 3.0x+, /go/ clicks) -> PROMOTED_CHAMPION (weight 2.0)
         {
             "div": "HERO",
             "date": "2026-12-06",
             "yt_video_id": "yt_win_1",
             "ig_media_id": "ig_win_1",
             "vault_clip_ids": ["HERO_W1_STAGE_01"],
+            "vault_theme_tags": ["hero_mother_spring"],
+            "vault_wave_id": "wave_1",
+        },
+        {
+            "div": "HERO",
+            "date": "2026-12-05",
+            "yt_video_id": "yt_win_2",
+            "vault_clip_ids": ["HERO_W1_STAGE_02"],
+            "vault_theme_tags": ["hero_mother_spring"],
+            "vault_wave_id": "wave_1",
+        },
+        {
+            "div": "HERO",
+            "date": "2026-12-04",
+            "yt_video_id": "yt_win_3",
+            "vault_clip_ids": ["HERO_W1_STAGE_03"],
             "vault_theme_tags": ["hero_mother_spring"],
             "vault_wave_id": "wave_1",
         },
@@ -187,12 +203,33 @@ def test_compute_flow_vault_theme_scores_promote_demote_and_observing() -> None:
             "vault_theme_tags": ["kfk_generic_bg"],
             "vault_wave_id": "wave_1",
         },
-        # 4. Composite winner via manifest lookup fallback (moderate views=26 / 20=1.3x, strong /go/=3 & engagement=6) -> PROMOTED_CHAMPION
+        # 4. Composite winner via manifest lookup fallback (3 matured episodes, moderate views=26 / 20=1.3x, strong /go/ & engagement) -> PROMOTED_CHAMPION
         {
             "div": "TOM",
             "date": "2026-12-06",
             "yt_video_id": "yt_comp_1",
             "vault_clip_ids": ["TOM_W1_CALM_01"],
+        },
+        {
+            "div": "TOM",
+            "date": "2026-12-05",
+            "yt_video_id": "yt_comp_2",
+            "vault_clip_ids": ["TOM_W1_CALM_01"],
+        },
+        {
+            "div": "TOM",
+            "date": "2026-12-04",
+            "yt_video_id": "yt_comp_3",
+            "vault_clip_ids": ["TOM_W1_CALM_01"],
+        },
+        # 5. TICKET-PROMO-01 guard: single-episode fluke (n=1 matured, 3.0x views, go=0) MUST stay OBSERVING (weight=1.0), NOT 2.0x!
+        {
+            "div": "KFK",
+            "date": "2026-12-06",
+            "yt_video_id": "yt_fluke_1",
+            "vault_clip_ids": ["KFK_W1_LAMP_01"],
+            "vault_theme_tags": ["kfk_bedtime_930_cozy_lamp"],
+            "vault_wave_id": "wave_1",
         },
     ]
 
@@ -208,6 +245,18 @@ def test_compute_flow_vault_theme_scores_promote_demote_and_observing() -> None:
             "published_at": "2026-12-06T00:00:00Z", "age_hours": 96.0,
             "views": 10, "likes": 1, "comments": 0, "saves": 1, "shares": 1,
             "go_clicks": 1, "channel_median_14d": 15.0,
+        },
+        {
+            "div_code": "HERO", "platform": "youtube", "post_id": "yt_win_2",
+            "published_at": "2026-12-05T00:00:00Z", "age_hours": 120.0,
+            "views": 70, "likes": 5, "comments": 2, "saves": 0, "shares": 0,
+            "go_clicks": 2, "channel_median_14d": 20.0,
+        },
+        {
+            "div_code": "HERO", "platform": "youtube", "post_id": "yt_win_3",
+            "published_at": "2026-12-04T00:00:00Z", "age_hours": 144.0,
+            "views": 70, "likes": 5, "comments": 1, "saves": 0, "shares": 0,
+            "go_clicks": 1, "channel_median_14d": 20.0,
         },
         {
             "div_code": "KFG", "platform": "youtube", "post_id": "yt_new_1",
@@ -239,6 +288,24 @@ def test_compute_flow_vault_theme_scores_promote_demote_and_observing() -> None:
             "views": 26, "likes": 4, "comments": 2, "saves": 0, "shares": 0,
             "go_clicks": 3, "channel_median_14d": 20.0,
         },
+        {
+            "div_code": "TOM", "platform": "youtube", "post_id": "yt_comp_2",
+            "published_at": "2026-12-05T00:00:00Z", "age_hours": 120.0,
+            "views": 26, "likes": 4, "comments": 2, "saves": 0, "shares": 0,
+            "go_clicks": 2, "channel_median_14d": 20.0,
+        },
+        {
+            "div_code": "TOM", "platform": "youtube", "post_id": "yt_comp_3",
+            "published_at": "2026-12-04T00:00:00Z", "age_hours": 144.0,
+            "views": 26, "likes": 4, "comments": 2, "saves": 0, "shares": 0,
+            "go_clicks": 2, "channel_median_14d": 20.0,
+        },
+        {
+            "div_code": "KFK", "platform": "youtube", "post_id": "yt_fluke_1",
+            "published_at": "2026-12-06T00:00:00Z", "age_hours": 96.0,
+            "views": 60, "likes": 2, "comments": 0, "saves": 0, "shares": 0,
+            "go_clicks": 0, "channel_median_14d": 20.0,
+        },
     ]
 
     lookup = {"TOM_W1_CALM_01": ("tom_calm_retirement_broll", "wave_1")}
@@ -249,15 +316,15 @@ def test_compute_flow_vault_theme_scores_promote_demote_and_observing() -> None:
     themes = out["themes"]
 
     # Verify required schema keys & verdicts
-    for key in ("hero_mother_spring", "kfg_barefoot_wall", "kfk_generic_bg", "tom_calm_retirement_broll"):
+    for key in ("hero_mother_spring", "kfg_barefoot_wall", "kfk_generic_bg", "tom_calm_retirement_broll", "kfk_bedtime_930_cozy_lamp"):
         row = themes[key]
         for req_field in ("division", "episodes", "avg_views", "median_ratio", "go_clicks", "composite_score", "verdict", "weight"):
             assert req_field in row, f"Missing {req_field} in theme {key}"
 
     assert themes["hero_mother_spring"]["division"] == "HERO"
-    assert themes["hero_mother_spring"]["episodes"] == 1
+    assert themes["hero_mother_spring"]["episodes"] == 3
     assert themes["hero_mother_spring"]["avg_views"] == 70.0
-    assert themes["hero_mother_spring"]["go_clicks"] == 3
+    assert themes["hero_mother_spring"]["go_clicks"] == 6
     assert themes["hero_mother_spring"]["verdict"] == "PROMOTED_CHAMPION"
     assert themes["hero_mother_spring"]["weight"] == 2.0
 
@@ -272,6 +339,10 @@ def test_compute_flow_vault_theme_scores_promote_demote_and_observing() -> None:
     assert themes["tom_calm_retirement_broll"]["verdict"] == "PROMOTED_CHAMPION"
     assert themes["tom_calm_retirement_broll"]["weight"] == 2.0
     assert "wave_1" in themes["tom_calm_retirement_broll"]["wave_ids"]
+
+    assert themes["kfk_bedtime_930_cozy_lamp"]["episodes"] == 1
+    assert themes["kfk_bedtime_930_cozy_lamp"]["verdict"] == "OBSERVING"
+    assert themes["kfk_bedtime_930_cozy_lamp"]["weight"] == 1.0
 
 
 def test_multichannel_tracker_writes_dual_flow_vault_theme_scores_and_workflow_adds_it(tmp_path: Path) -> None:

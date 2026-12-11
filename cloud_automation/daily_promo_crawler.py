@@ -86,6 +86,8 @@ YOUTUBE_RSS_NS = {
     "media": "http://search.yahoo.com/mrss/",
 }
 
+EXCLUDED_NOISE_BENCHMARK_HANDLES = frozenset({"@doctormike", "@ytnnews24"})
+
 # Portable fallback benchmark handles (human-crafted channels ONLY, aligned with benchmark_targets_5div.json)
 DEFAULT_BENCHMARK_HANDLES: Dict[str, List[Dict[str, str]]] = {
     "TOM": [
@@ -95,7 +97,6 @@ DEFAULT_BENCHMARK_HANDLES: Dict[str, List[Dict[str, str]]] = {
         {"handle": "@JosephCarlsonShow", "name": "Joseph Carlson", "lang": "en"},
     ],
     "KFG": [
-        {"handle": "@DoctorMike", "name": "Doctor Mike", "lang": "en"},
         {"handle": "@Beachgem10", "name": "Dr. Meghan Martin", "lang": "en"},
         {"handle": "@PedsDocTalk", "name": "Dr. Mona Amin", "lang": "en"},
     ],
@@ -112,7 +113,6 @@ DEFAULT_BENCHMARK_HANDLES: Dict[str, List[Dict[str, str]]] = {
     "KFK": [
         {"handle": "@우리동네어린이병원", "name": "우리동네 어린이병원", "lang": "ko"},
         {"handle": "@EBSDocumentary", "name": "EBS 부모·육아 다큐", "lang": "ko"},
-        {"handle": "@ytnnews24", "name": "YTN 팩트체크", "lang": "ko"},
     ],
 }
 
@@ -135,7 +135,7 @@ STRUCTURAL_CHALLENGER_TEMPLATES: Dict[str, Dict[str, Dict[str, Any]]] = {
             "hook_3s_template": "If a -25% drop hits in your first 3 retirement years, selling shares for bills locks in permanent damage.",
             "question_cta": "How many months of living expenses do you keep outside stocks today — under 12 or 24+?",
             "target_duration_sec": 42,
-            "format_tag": "yt-fg",
+            "format_tag": "yt-b",
         },
         "warning_before_action": {
             "formula_name": "Before-You-Rebalance Checklist (Zero Panic Rule)",
@@ -187,7 +187,7 @@ STRUCTURAL_CHALLENGER_TEMPLATES: Dict[str, Dict[str, Dict[str, Any]]] = {
             "hook_3s_template": "SMH恐怖と強欲指数が極度の恐怖圏にある今、25年データ（SMH×XLV -27.8% vs S&P500 -50.9%）で国債クッションの目安を30秒確認しましょう。",
             "question_cta": "いま新NISAと現金・個人向け国債クッションの比率は何割くらいで分けていますか？",
             "target_duration_sec": 38,
-            "format_tag": "yt-fg",
+            "format_tag": "yt-b",
         },
         "warning_before_action": {
             "formula_name": "一括投資・売却前の1分確認チェック型",
@@ -328,10 +328,13 @@ def _load_benchmark_registry(hq_root: Path = HQ_ROOT) -> Dict[str, List[Dict[str
                 bms = (divs.get(d) or {}).get("youtube_benchmarks") or []
                 for b in bms:
                     if isinstance(b, dict) and b.get("handle"):
+                        h_clean = str(b["handle"]).strip()
+                        if h_clean.lower() in EXCLUDED_NOISE_BENCHMARK_HANDLES:
+                            continue
                         out[d].append(
                             {
-                                "handle": str(b["handle"]).strip(),
-                                "name": str(b.get("name") or b["handle"]).strip(),
+                                "handle": h_clean,
+                                "name": str(b.get("name") or h_clean).strip(),
                                 "lang": str(b.get("lang") or "en").strip(),
                             }
                         )

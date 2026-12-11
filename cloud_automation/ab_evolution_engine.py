@@ -240,6 +240,26 @@ def select_stage12_ab_cell(matrix_db: Dict[str, Any], div: str, date_str: str, a
 # ==============================================================================
 # 2. Phase Calculator (Phase 1 Shadow 14d -> Phase 2 Active Evolve on 2026-12-09)
 # ==============================================================================
+def _mirror_data_json_bidirectional(primary_path: Path, filename: str, payload_text: str) -> None:
+    """
+    TICKET-PROMO-03 (2026-12-11): Bidirectionally syncs canonical data JSON files between
+    `D:\\드림컴퍼니\\data\\<filename>` and `D:\\드림컴퍼니\\1사업부\\data\\<filename>`
+    regardless of whether the engine was launched from workspace root or `1사업부/`.
+    """
+    prim_res = primary_path.resolve()
+    candidates = [
+        ROOT / "data" / filename,
+        ROOT / "1사업부" / "data" / filename,
+        ROOT.parent / "data" / filename,
+    ]
+    for cand in candidates:
+        try:
+            if cand.parent.exists() and cand.resolve() != prim_res:
+                cand.write_text(payload_text, encoding="utf-8")
+        except Exception:
+            pass
+
+
 def compute_learning_phase(eval_date: Optional[dt.date] = None, force_shadow: bool = False) -> Tuple[str, int]:
     today_d = eval_date or dt.datetime.now(KST).date()
     start_d = dt.date.fromisoformat(SHADOW_START_DATE)
@@ -1387,15 +1407,17 @@ def run_promo_learning_cycle(
     if not dry_run:
         snapshot_path.parent.mkdir(parents=True, exist_ok=True)
         snap_json = json.dumps(snapshot_obj, ensure_ascii=False, indent=2) + "\n"
-        snapshot_path.write_text(snap_json, encoding="utf-8")
-        # Mirror snapshot to workspace root data/ when running against canonical SNAPSHOT_PATH
-        if snapshot_path.resolve() == SNAPSHOT_PATH.resolve():
-            root_mirror = ROOT.parent / "data" / "promo_learning_snapshot.json"
-            if root_mirror.parent.exists():
-                try:
-                    root_mirror.write_text(snap_json, encoding="utf-8")
-                except Exception:
-                    pass
+        # TICKET-PROMO-03 guard: after ACTIVE_UNLOCK_DATE, --shadow-now MUST NOT regress canonical snapshot back to shadow_14d!
+        skip_shadow_clobber = (
+            force_shadow
+            and DIRECTIVE_45_ACTIVE_UNLOCK
+            and snapshot_path.resolve() == SNAPSHOT_PATH.resolve()
+            and compute_learning_phase(eval_date=eval_date, force_shadow=False)[0] == "active_evolve"
+        )
+        if not skip_shadow_clobber:
+            snapshot_path.write_text(snap_json, encoding="utf-8")
+            if snapshot_path.resolve() == SNAPSHOT_PATH.resolve():
+                _mirror_data_json_bidirectional(snapshot_path, "promo_learning_snapshot.json", snap_json)
         # STRICT Phase 1 Lock: NEVER touch message_matrix_5div.json when phase == "shadow_14d"!
         if phase == "active_evolve" and matrix_mutated:
             db["updated_at_kst"] = now_kst.strftime("%Y-%m-%d %H:%M:%S KST")
@@ -1409,12 +1431,7 @@ def run_promo_learning_cycle(
             mat_json = json.dumps(db, ensure_ascii=False, indent=2) + "\n"
             matrix_path.write_text(mat_json, encoding="utf-8")
             if matrix_path.resolve() == MATRIX_PATH.resolve():
-                mat_mirror = ROOT.parent / "data" / "message_matrix_5div.json"
-                if mat_mirror.parent.exists():
-                    try:
-                        mat_mirror.write_text(mat_json, encoding="utf-8")
-                    except Exception:
-                        pass
+                _mirror_data_json_bidirectional(matrix_path, "message_matrix_5div.json", mat_json)
         ingest_res = ingest_to_central_d1(ingest_payload, env)
         if phase == "active_evolve":
             d1_ab_log_res = record_ab_hook_evolution_log_d1(run_week, runs, evolution_actions, env)

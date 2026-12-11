@@ -36,6 +36,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import math
 import os
 import re
 import statistics
@@ -59,8 +60,16 @@ UTC = dt.timezone.utc
 _THIS_FILE = Path(__file__).resolve()
 _PARENT_DIR = _THIS_FILE.parent
 if _PARENT_DIR.name == "cloud_automation":
-    DIV1_ROOT = _PARENT_DIR.parent
-    HQ_ROOT = DIV1_ROOT.parent if (DIV1_ROOT.name == "1사업부" and (DIV1_ROOT.parent / "data").exists()) else DIV1_ROOT
+    _cand_root = _PARENT_DIR.parent
+    if _cand_root.name == "1사업부" and (_cand_root.parent / "data").exists():
+        DIV1_ROOT = _cand_root
+        HQ_ROOT = _cand_root.parent
+    elif (_cand_root / "1사업부" / "data").exists():
+        HQ_ROOT = _cand_root
+        DIV1_ROOT = _cand_root / "1사업부"
+    else:
+        DIV1_ROOT = _cand_root
+        HQ_ROOT = _cand_root
     CLOUD_DIR = _PARENT_DIR
 else:
     HQ_ROOT = _PARENT_DIR.parent
@@ -197,6 +206,46 @@ def compute_age_hours_and_bucket(published_at: str, now_utc: dt.datetime) -> Tup
     return round(age_h, 2), "older"
 
 
+def _distribute_go_clicks_proportionally(
+    rows: List[Dict[str, Any]],
+    total_clicks: int,
+) -> None:
+    """
+    TICKET-PROMO-01 (2026-12-11 Supreme Kaizen Council):
+    Distributes slug-level D1 `/go/` clicks proportionally by views (Hamilton / Largest-Remainder)
+    so exact integer sums are preserved (`sum(go_clicks) == total_clicks`, ZERO inflation) while
+    ending winner-take-all blindness that zeroed out Flow Vault themes.
+    """
+    tot = int(total_clicks or 0)
+    if tot <= 0 or not rows:
+        return
+    weights = [max(0, int(r.get("views") or 0)) for r in rows]
+    sum_w = sum(weights)
+    n = len(rows)
+    if sum_w <= 0:
+        base_share = tot // n
+        rem = tot - base_share * n
+        order = sorted(range(n), key=lambda i: str(rows[i].get("published_at") or ""), reverse=True)
+        for i in range(n):
+            rows[i]["go_clicks"] = int(rows[i].get("go_clicks") or 0) + base_share
+        for idx in order[:rem]:
+            rows[idx]["go_clicks"] = int(rows[idx].get("go_clicks") or 0) + 1
+        return
+
+    exact_shares = [tot * (w / float(sum_w)) for w in weights]
+    floors = [int(math.floor(q)) for q in exact_shares]
+    rem = tot - sum(floors)
+    order = sorted(
+        range(n),
+        key=lambda i: (exact_shares[i] - floors[i], weights[i], str(rows[i].get("published_at") or "")),
+        reverse=True,
+    )
+    for i in range(n):
+        rows[i]["go_clicks"] = int(rows[i].get("go_clicks") or 0) + floors[i]
+    for idx in order[:rem]:
+        rows[idx]["go_clicks"] = int(rows[idx].get("go_clicks") or 0) + 1
+
+
 def classify_yt_format_and_go_slug(
     description: str,
     length_sec: int,
@@ -208,18 +257,25 @@ def classify_yt_format_and_go_slug(
         return "yt-b", "/go/yt-b"
     if "/go/yt-list" in tset:
         return "yt-list", "/go/yt-list"
+    if "/go/yt-radio" in tset:
+        return "yt-radio", "/go/yt-radio"
+    if "/go/yt-card" in tset:
+        return "yt-card", "/go/yt-card"
     if "/go/yt-fg-a" in tset:
         return "yt-fg-a", "/go/yt-fg-a"
     if "/go/yt-fg" in tset:
         return "yt-fg", "/go/yt-fg"
     if "/go/yt-a" in tset:
         return "yt-a", "/go/yt-a"
+    if "/go/yt-sample" in tset:
+        return "yt-sample", "/go/yt-sample"
     if "/go/yt" in tset:
         return ("yt-longform" if length_sec > 185 else "yt-short"), "/go/yt"
     if isinstance(promo_entry, dict):
-        if str(promo_entry.get("ab_track") or "").lower() == "slot_b_flowchar":
+        ab_trk = str(promo_entry.get("ab_track") or "").lower()
+        if ab_trk in ("slot_b_flowchar", "slot_b_flow_broll"):
             return "yt-b", "/go/yt-b"
-        if str(promo_entry.get("ab_track") or "").lower() == "slot_a_realui":
+        if ab_trk == "slot_a_realui":
             return "yt-a", "/go/yt-a"
     return ("yt-longform" if length_sec > 185 else "yt-short"), "/go/yt"
 
@@ -447,9 +503,8 @@ def collect_youtube_post_metrics(
                 slug_bare = gs.lstrip("/").replace("go/", "", 1)
                 tot_clk = int(go_clicks_by_div_slug.get((div, slug_bare), 0) or 0)
                 if tot_clk > 0 and rows_in_slug:
-                    # Attribute total slug clicks to the highest-view recent post in that slug (zero inflation!)
-                    top_r = max(rows_in_slug, key=lambda x: (x["views"], x["published_at"]))
-                    top_r["go_clicks"] = tot_clk
+                    # Views-weighted proportional allocation (exact total preserved, zero inflation!)
+                    _distribute_go_clicks_proportionally(rows_in_slug, tot_clk)
 
             items.extend(pub_rows)
             status_by_div[div] = {
@@ -590,7 +645,8 @@ def collect_instagram_graph_metrics(
                 if d_c == div and (sl == "ig" or sl.startswith("ig-"))
             )
             if ig_clk > 0 and div_rows:
-                max(div_rows, key=lambda x: (x["views"], x["published_at"]))["go_clicks"] = ig_clk
+                recent_ig = [r for r in div_rows if float(r["age_hours"]) <= 336.0] or div_rows
+                _distribute_go_clicks_proportionally(recent_ig, ig_clk)
 
             items.extend(div_rows)
             status_by_div[div] = {
@@ -1658,8 +1714,9 @@ def compute_flow_vault_theme_scores(
             ):
                 verdict = "DEMOTED_035X"
                 weight = 0.35
-            elif (median_ratio >= 1.5 and avg_views >= 15.0) or (
-                composite >= 1.5 and (tot_go >= 2 or tot_eng >= 3)
+            elif len(matured) >= 3 and (
+                (median_ratio >= 1.5 and avg_views >= 15.0)
+                or (composite >= 1.5 and (tot_go >= 2 or tot_eng >= 3))
             ):
                 verdict = "PROMOTED_CHAMPION"
                 weight = 2.0

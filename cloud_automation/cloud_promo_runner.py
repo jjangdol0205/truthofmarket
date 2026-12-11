@@ -784,6 +784,21 @@ def load_history() -> Dict[str, Any]:
     }
 
 
+def should_promote_slot_a_to_btrack(div: str, slot_id: str, doy: int) -> bool:
+    """
+    Standing Directive #75 (2026-12-11 Chairman Confirmed): Option C B-Track Promoted.
+    - SLOT_B (50% of daily slots): 100% Option C B-Track (`slot_b_flow_broll`, Zero-TTS + Flow real-motion + real UI)
+    - SLOT_A (50% of daily slots): 60% promoted to Option C B-Track & 40% retained as `slot_a_realui`
+      -> Exact 80% B-Track / 20% A-Track across every 5-day cycle per division (`yt-fg` retired).
+    """
+    if str(slot_id or "").upper() != "SLOT_A":
+        return False
+    if str(div or "").upper() not in FLOW_BROLL_SLOT_B_DIVS:
+        return False
+    div_offset = {"TOM": 0, "KFG": 1, "GBA": 2, "HERO": 3, "KFK": 4}.get(str(div or "").upper(), 0)
+    return ((int(doy) + div_offset) % 5) in (0, 1, 2)
+
+
 def collect_episode_vault_attribution(
     vault_clip: Optional[Dict[str, Any]] = None,
     flow_elig: Optional[Dict[str, Any]] = None,
@@ -4530,19 +4545,16 @@ def main() -> int:
             flush=True,
         )
 
-        # Plan B + Plan C Dual-Track Eligibility & Graceful Fallback:
-        # - SLOT_A (`07:17~10:57 KST`): ALWAYS `slot_a_realui` (100% protected 0.0s mobile real-UI,
-        #   now diversified across 4-5 live targets/div via Pillar 2!).
-        # - SLOT_B (`19:23~22:08 KST`):
-        #   * `TOM`, `KFG`, `GBA`: Pillar 3 Flow Vault 4K faceless/family B-roll intro (`0~3.5s`, `-an`,
-        #     7-slot LRU cooldown, 0% AI faces on TOM/GBA, 0% grotesque 3D on KFG) + diversified real-UI!
-        #   * `KFK`: Existing Plan C character short-drama pilot (`FLOW_CHAR_PILOT_DIVS={"KFK"}`)!
-        #   * Missing/failed assets gracefully fall back to diversified `slot_a_realui` (ZERO crash!).
+        # Standing Directive #75 (2026-12-11 Chairman Confirmed): Option C B-Track Promoted!
+        # - SLOT_B (50% of daily slots): 100% Option C B-Track (`slot_b_flow_broll`, Zero-TTS + Flow real-motion + real UI)
+        # - SLOT_A (50% of daily slots): 60% promoted to Option C B-Track (`slot_b_flow_broll`) & 40% retained as `slot_a_realui`
+        #   (`yt-a` / `yt-list` upgraded to #73 Zero-TTS) -> Total daily mix = 80% B-Track / 20% A-Track (`yt-fg` retired!).
         episode_key = f"{div}_{today_str}_{slot_id}_{matrix_meta['matrix_id']}"
-        if slot_id == "SLOT_B" and div in FLOW_BROLL_SLOT_B_DIVS:
+        _promote_slot_a_btrack = should_promote_slot_a_to_btrack(div, slot_id, doy)
+        if div in FLOW_BROLL_SLOT_B_DIVS and (slot_id == "SLOT_B" or _promote_slot_a_btrack):
             flow_elig = select_slot_b_flow_broll_clip(
                 div=div,
-                slot_id=slot_id,
+                slot_id="SLOT_B",
                 episode_key=episode_key,
                 flow_manifest=flow_manifest,
                 hook_type=str(matrix_meta.get("hook_type") or ""),
