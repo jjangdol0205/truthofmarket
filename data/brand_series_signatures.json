@@ -1,6 +1,6 @@
 {
   "schema_version": "brand-series-signatures-v1",
-  "updated_at_kst": "2026-12-10 13:08:04 KST",
+  "updated_at_kst": "2026-12-12 01:21:45 KST",
   "maturation_protection_until": "2026-12-12",
   "divisions": {
     "TOM": {
@@ -31,7 +31,7 @@
       "lang": "ko",
       "series": "김쌤 & 가수 백운호의 오늘의 사랑방",
       "ep_fmt": "제{n}화",
-      "next_episode": 6,
+      "next_episode": 7,
       "tagline": "어머님 사연에 노래로 답해드리는 백운호 무료 효도 라디오입니다.",
       "club": "백운호 사랑방 & 아침 꽃카드 (paradise-hero.com/go/yt)"
     },
