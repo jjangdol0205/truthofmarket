@@ -10,6 +10,7 @@ Dream Company — Instagram Reels & Carousel Deliverables Publisher (Official Me
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import os
 import re
@@ -389,6 +390,74 @@ def assert_caption_compliance(unit: str, caption: str) -> None:
         assert not re.search(r"\d[\d,]*\s*원", caption)
 
 
+def _parse_ig_timestamp_utc(ts_raw: str) -> Optional[dt.datetime]:
+    s = (ts_raw or "").strip()
+    if not s:
+        return None
+    if s.endswith("Z"):
+        s = s[:-1] + "+00:00"
+    elif re.search(r"[+-]\d{4}$", s):
+        s = s[:-2] + ":" + s[-2:]
+    try:
+        parsed = dt.datetime.fromisoformat(s)
+        return parsed.astimezone(dt.timezone.utc) if parsed.tzinfo else parsed.replace(tzinfo=dt.timezone.utc)
+    except Exception:
+        return None
+
+
+def _norm_caption_prefix(text: str, n: int = 40) -> str:
+    return re.sub(r"\s+", "", (text or "").lower())[:n]
+
+
+def find_recent_live_duplicate(
+    ig_user_id: str,
+    token: str,
+    caption: str,
+    min_spacing_hours: float = 7.5,
+    same_caption_hours: float = 24.0,
+    now_utc: Optional[dt.datetime] = None,
+) -> Optional[Dict[str, Any]]:
+    """Live Meta Graph API idempotency & 8-hour spacing guard (prevents cron+dispatch double-post)."""
+    code, body = graph_request(
+        "GET",
+        f"{GRAPH_API_BASE}/{ig_user_id}/media",
+        {"fields": "id,timestamp,media_type,caption,permalink", "limit": "5", "access_token": token},
+        timeout=20,
+    )
+    if code >= 400 or not isinstance(body, dict):
+        print(f"  [DEDUP_WARN] Live media probe HTTP {code}; continuing safely", flush=True)
+        return None
+    now = now_utc or dt.datetime.now(dt.timezone.utc)
+    want_prefix = _norm_caption_prefix(caption)
+    for item in body.get("data") or []:
+        if not isinstance(item, dict):
+            continue
+        post_dt = _parse_ig_timestamp_utc(str(item.get("timestamp") or ""))
+        if post_dt is None:
+            continue
+        age_hours = (now - post_dt).total_seconds() / 3600.0
+        if age_hours < 0:
+            age_hours = 0.0
+        live_prefix = _norm_caption_prefix(str(item.get("caption") or ""))
+        if age_hours < min_spacing_hours:
+            return {
+                "reason": "recent_within_spacing_window",
+                "age_hours": round(age_hours, 2),
+                "existing_media_id": str(item.get("id") or ""),
+                "existing_permalink": str(item.get("permalink") or ""),
+                "existing_timestamp": str(item.get("timestamp") or ""),
+            }
+        if want_prefix and live_prefix == want_prefix and age_hours < same_caption_hours:
+            return {
+                "reason": "duplicate_caption_within_24h",
+                "age_hours": round(age_hours, 2),
+                "existing_media_id": str(item.get("id") or ""),
+                "existing_permalink": str(item.get("permalink") or ""),
+                "existing_timestamp": str(item.get("timestamp") or ""),
+            }
+    return None
+
+
 def poll_container_finished(creation_id: str, token: str, timeout_sec: int = 180, poll_sec: int = 6) -> Dict[str, Any]:
     deadline = time.time() + timeout_sec
     last_body: Dict[str, Any] = {}
@@ -455,6 +524,21 @@ def publish_reel_unit(
     if not token or not ig_user_id:
         print(f"[SKIP] missing IG secrets for {unit} (need IG_ACCESS_TOKEN_{unit} & IG_USER_ID_{unit})", flush=True)
         return {"unit": unit, "mode": "reels", "status": "SKIPPED_MISSING_SECRETS"}
+
+    dup = find_recent_live_duplicate(ig_user_id, token, caption)
+    if dup:
+        print(
+            f"[{unit}] [SKIP_IDEMPOTENT] {dup['reason']} (age={dup['age_hours']}h) -> "
+            f"existing_id={dup['existing_media_id']} | permalink={dup['existing_permalink']}",
+            flush=True,
+        )
+        return {
+            "unit": unit,
+            "date": target_date,
+            "mode": "reels",
+            "status": "SKIPPED_ALREADY_PUBLISHED_RECENT",
+            **dup,
+        }
 
     mp4_bytes = http_get_bytes(mp4_url, timeout=90)
     print(f"[{unit}] Downloaded R2 MP4 ({len(mp4_bytes)} bytes); initializing Meta Resumable Upload...", flush=True)
@@ -589,6 +673,20 @@ def publish_carousel_unit(unit: str, caption: str, dry_run: bool) -> Dict[str, A
     if not token or not ig_user_id:
         print(f"[SKIP] missing IG secrets for {unit}", flush=True)
         return {"unit": unit, "mode": "carousel", "status": "SKIPPED_MISSING_SECRETS"}
+
+    dup = find_recent_live_duplicate(ig_user_id, token, caption)
+    if dup:
+        print(
+            f"[{unit}] [SKIP_IDEMPOTENT] {dup['reason']} (age={dup['age_hours']}h) -> "
+            f"existing_id={dup['existing_media_id']} | permalink={dup['existing_permalink']}",
+            flush=True,
+        )
+        return {
+            "unit": unit,
+            "mode": "carousel",
+            "status": "SKIPPED_ALREADY_PUBLISHED_RECENT",
+            **dup,
+        }
 
     # 1. Create 5 child containers
     child_ids: List[str] = []

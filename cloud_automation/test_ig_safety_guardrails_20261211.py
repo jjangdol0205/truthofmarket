@@ -108,3 +108,28 @@ def test_20261211_local_captions_md_all_5_units_pass_with_live_or_mock_snapshot(
         # Also verify safe fallback path passes compliance!
         fb, _ = igp.hydrate_dynamic_market_placeholders(unit, cap, snapshot=None, fetch_live=False)
         igp.assert_caption_compliance(unit, fb)
+
+
+def test_live_api_idempotent_dedup_and_spacing_guard() -> None:
+    import datetime as dt
+
+    now = dt.datetime(2026, 12, 11, 0, 30, 0, tzinfo=dt.timezone.utc)
+    cap = "Selling stocks during a -20% drop locks in permanent loss.\n\nNot financial advice."
+
+    # 1. Recent post 0.5h ago -> blocked (prevents delayed cron + workflow_dispatch double-post)
+    recent_resp = (200, {"data": [{"id": "111", "timestamp": "2026-12-11T00:00:00+0000", "caption": "Different post", "permalink": "https://www.instagram.com/reel/AAA/"}]})
+    with mock.patch.object(igp, "graph_request", return_value=recent_resp):
+        dup = igp.find_recent_live_duplicate("uid", "tok", cap, now_utc=now)
+        assert dup is not None and dup["reason"] == "recent_within_spacing_window" and dup["existing_media_id"] == "111"
+
+    # 2. Same caption 12h ago -> blocked within 24h
+    same_cap_resp = (200, {"data": [{"id": "222", "timestamp": "2026-12-10T12:30:00+0000", "caption": cap, "permalink": "https://www.instagram.com/reel/BBB/"}]})
+    with mock.patch.object(igp, "graph_request", return_value=same_cap_resp):
+        dup = igp.find_recent_live_duplicate("uid", "tok", cap, now_utc=now)
+        assert dup is not None and dup["reason"] == "duplicate_caption_within_24h" and dup["existing_media_id"] == "222"
+
+    # 3. Different caption 12h ago (yesterday's Reel) -> ALLOWED!
+    old_diff_resp = (200, {"data": [{"id": "333", "timestamp": "2026-12-10T12:30:00+0000", "caption": "Yesterday completely different caption", "permalink": "https://www.instagram.com/reel/CCC/"}]})
+    with mock.patch.object(igp, "graph_request", return_value=old_diff_resp):
+        assert igp.find_recent_live_duplicate("uid", "tok", cap, now_utc=now) is None
+
