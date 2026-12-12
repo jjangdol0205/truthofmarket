@@ -22,6 +22,13 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+_CLOUD_DIR = Path(__file__).resolve().parent
+if str(_CLOUD_DIR) not in sys.path:
+    sys.path.insert(0, str(_CLOUD_DIR))
+from pythonw_safe_io import ensure_pythonw_safe_stdio  # noqa: E402
+
+ensure_pythonw_safe_stdio()
+
 R2_BASE = os.environ.get("R2_STAGING_BASE_URL", "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev").rstrip("/")
 GRAPH_API_BASE = "https://graph.facebook.com/v22.0"
 DEFAULT_DELIVERABLE_DATE = "2026-12-10"

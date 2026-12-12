@@ -7,13 +7,13 @@ on:
     - cron: "3 1 * * *"     # 10:03 KST -> KFG Reels (today KST, --skip-if-no-manifest)
     - cron: "53 1 * * *"    # 10:53 KST -> GBA Reels (today KST, --skip-if-no-manifest)
     - cron: "43 2 * * *"    # 11:43 KST -> HERO Reels (today KST, --skip-if-no-manifest)
-    - cron: "37 3 * * *"    # 12:37 KST -> KFK Reels (today KST, --skip-if-no-manifest)
-    # Saturday Evening 5-Slide Carousel slots (non-congested prime minutes, +8h 10m~16m after morning Reels, >=48m spacing!)
-    - cron: "23 8 * * 6"    # Sat 17:23 KST -> TOM Carousel (+8h 10m vs 09:13 Reels)
-    - cron: "13 9 * * 6"    # Sat 18:13 KST -> KFG Carousel (+8h 10m vs 10:03 Reels)
-    - cron: "7 10 * * 6"    # Sat 19:07 KST -> GBA Carousel (+8h 14m vs 10:53 Reels)
-    - cron: "59 10 * * 6"   # Sat 19:59 KST -> HERO Carousel (+8h 16m vs 11:43 Reels)
-    - cron: "47 11 * * 6"   # Sat 20:47 KST -> KFK Carousel (+8h 10m vs 12:37 Reels)
+    - cron: "33 3 * * *"    # 12:33 KST -> KFK Reels (today KST, 50m after HERO, --skip-if-no-manifest)
+    # Weekend (Sat/Sun) Evening 5-Slide Carousel slots (fires ONLY when manifest ig_carousel.enabled=true, +8h10m~16m vs morning Reels!)
+    - cron: "23 8 * * 0,6"  # Sat/Sun 17:23 KST -> TOM Carousel (+8h 10m vs 09:13 Reels)
+    - cron: "13 9 * * 0,6"  # Sat/Sun 18:13 KST -> KFG Carousel (+8h 10m vs 10:03 Reels)
+    - cron: "7 10 * * 0,6"  # Sat/Sun 19:07 KST -> GBA Carousel (+8h 14m vs 10:53 Reels)
+    - cron: "59 10 * * 0,6" # Sat/Sun 19:59 KST -> HERO Carousel (+8h 16m vs 11:43 Reels; skipped when enabled=false)
+    - cron: "47 11 * * 0,6" # Sat/Sun 20:47 KST -> KFK Carousel (+8h 14m vs 12:33 Reels)
   workflow_dispatch:
     inputs:
       mode:
@@ -95,12 +95,12 @@ jobs:
             "3 1 * * *")   MODE="reels";    UNIT="KFG";  DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
             "53 1 * * *")  MODE="reels";    UNIT="GBA";  DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
             "43 2 * * *")  MODE="reels";    UNIT="HERO"; DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
-            "37 3 * * *")  MODE="reels";    UNIT="KFK";  DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
-            "23 8 * * 6")  MODE="carousel"; UNIT="TOM";  DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
-            "13 9 * * 6")  MODE="carousel"; UNIT="KFG";  DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
-            "7 10 * * 6")  MODE="carousel"; UNIT="GBA";  DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
-            "59 10 * * 6") MODE="carousel"; UNIT="HERO"; DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
-            "47 11 * * 6") MODE="carousel"; UNIT="KFK";  DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
+            "33 3 * * *")    MODE="reels";    UNIT="KFK";  DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
+            "23 8 * * 0,6")  MODE="carousel"; UNIT="TOM";  DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
+            "13 9 * * 0,6")  MODE="carousel"; UNIT="KFG";  DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
+            "7 10 * * 0,6")  MODE="carousel"; UNIT="GBA";  DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
+            "59 10 * * 0,6") MODE="carousel"; UNIT="HERO"; DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
+            "47 11 * * 0,6") MODE="carousel"; UNIT="KFK";  DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
           esac
 
           echo "mode=$MODE" >> "$GITHUB_OUTPUT"

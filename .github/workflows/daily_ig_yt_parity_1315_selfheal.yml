@@ -3,9 +3,10 @@ name: Dream Company Daily 13:15 KST Self-Healing IG/YT Parity & Failure Alert
 on:
   schedule:
     # Daily 7 days/week (weekday + weekend, ZERO weekend skip!):
-    # Primary 13:15 KST (04:15 UTC) + Idempotent non-congested prime backup 13:23 KST (04:23 UTC)
+    # Primary 13:15 KST (04:15 UTC) + 13:23 KST backup (04:23 UTC) + 21:23 KST post-carousel evening parity (12:23 UTC, prime minute avoiding :20 congestion!)
     - cron: "15 4 * * *"
     - cron: "23 4 * * *"
+    - cron: "23 12 * * *"
   workflow_dispatch:
     inputs:
       date:

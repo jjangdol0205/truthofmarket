@@ -359,8 +359,8 @@ def test_workflows_repeating_crons_independent_concurrency_and_1300_parity() -> 
     assert "11 12 *" not in ig_wf
     assert "10 1 * * 6" not in ig_wf
     for cron_expr in (
-        '"13 0 * * *"', '"3 1 * * *"', '"53 1 * * *"', '"43 2 * * *"', '"37 3 * * *"',
-        '"23 8 * * 6"', '"13 9 * * 6"', '"7 10 * * 6"', '"59 10 * * 6"', '"47 11 * * 6"',
+        '"13 0 * * *"', '"3 1 * * *"', '"53 1 * * *"', '"43 2 * * *"', '"33 3 * * *"',
+        '"23 8 * * 0,6"', '"13 9 * * 0,6"', '"7 10 * * 0,6"', '"59 10 * * 0,6"', '"47 11 * * 0,6"',
     ):
         assert cron_expr in ig_wf, f"Missing IG prime cron {cron_expr}"
     assert "--skip-if-no-manifest" in ig_wf
@@ -373,9 +373,10 @@ def test_workflows_repeating_crons_independent_concurrency_and_1300_parity() -> 
     assert "--skip-if-no-manifest" in yt_wf
     assert "--merge-ledger" in yt_wf
 
-    # 3. 13:15 KST + 13:23 KST Self-Healing Parity workflow + actions: read + BREVO/beable9489@gmail.com + merge-ledger
+    # 3. 13:15 KST + 13:23 KST + 21:23 KST post-carousel Self-Healing Parity workflow + actions: read + BREVO/beable9489@gmail.com + merge-ledger
     assert '"15 4 * * *"' in parity_wf
     assert '"23 4 * * *"' in parity_wf
+    assert '"23 12 * * *"' in parity_wf
     assert "daily_parity_checker.py" in parity_wf
     assert "actions: read" in parity_wf
     assert "GITHUB_TOKEN" in parity_wf

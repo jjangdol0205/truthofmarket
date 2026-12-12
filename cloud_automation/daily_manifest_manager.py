@@ -45,6 +45,9 @@ if str(CLOUD_DIR) not in sys.path:
 
 import ig_deliverables_publisher as igp  # noqa: E402
 from promo_hard_gate import check_promo_hard_gate  # noqa: E402
+from pythonw_safe_io import ensure_pythonw_safe_stdio  # noqa: E402
+
+ensure_pythonw_safe_stdio()
 
 KST = dt.timezone(dt.timedelta(hours=9))
 UTC = dt.timezone.utc

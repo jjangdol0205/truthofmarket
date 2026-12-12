@@ -38,6 +38,11 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 import numpy as np
 
 CLOUD_DIR = Path(__file__).resolve().parent
+if str(CLOUD_DIR) not in sys.path:
+    sys.path.insert(0, str(CLOUD_DIR))
+from pythonw_safe_io import WINDOWS_BELOW_NORMAL_NO_WINDOW, ensure_pythonw_safe_stdio  # noqa: E402
+
+ensure_pythonw_safe_stdio()
 REPO_ROOT = CLOUD_DIR.parent
 HQ_ROOT = REPO_ROOT.parent if (REPO_ROOT.name == "1사업부" and (REPO_ROOT.parent / "4사업부").exists()) else REPO_ROOT
 
@@ -250,7 +255,7 @@ def _decode_pcm_mono_16k(
     """Decodes an audio slice into 16kHz mono float32 PCM via FFmpeg (`-threads 2`, BelowNormal)."""
     sr = 16000
     ffmpeg = get_ffmpeg_exe()
-    cflags = 0x00004000 if sys.platform == "win32" else 0
+    cflags = WINDOWS_BELOW_NORMAL_NO_WINDOW
     cmd = [ffmpeg, "-nostdin", "-loglevel", "error", "-nostats", "-threads", "2"]
     if start_sec > 0.01:
         cmd.extend(["-ss", f"{float(start_sec):.3f}"])
@@ -433,7 +438,7 @@ def align_lyrics_with_whisper(
 
     cache_dir = _pin_local_whisper_cache_env()
     ffmpeg = get_ffmpeg_exe()
-    cflags = 0x00004000 if sys.platform == "win32" else 0
+    cflags = WINDOWS_BELOW_NORMAL_NO_WINDOW
     with tempfile.TemporaryDirectory(prefix="dc_whisper_sync_") as tmp:
         wav_p = Path(tmp) / "slice_16k.wav"
         cmd = [ffmpeg, "-nostdin", "-loglevel", "error", "-nostats", "-y", "-threads", "2"]

@@ -125,3 +125,25 @@ def test_parity_meta_8h_same_account_guard_and_today_kst_iso_parser() -> None:
     assert dpc._iso_to_kst_date("2026-12-11T16:21:37+0000") == "2026-12-12"
     assert dpc._iso_to_kst_date("2026-12-11T23:20:32Z") == "2026-12-12"
     assert dpc._iso_to_kst_date("2026-12-11T10:28:36+0000") == "2026-12-11"
+
+
+def test_pythonw_safe_stdio_redirects_none_streams_and_sets_create_no_window(tmp_path: Path) -> None:
+    import pythonw_safe_io as pwio
+
+    log_p = tmp_path / "pw_test.log"
+    orig_out, orig_err = sys.stdout, sys.stderr
+    try:
+        with mock.patch.object(sys, "platform", "win32"):
+            sys.stdout = None
+            sys.stderr = None
+            pwio.ensure_pythonw_safe_stdio(log_file=log_p)
+            assert sys.stdout is not None and sys.stderr is not None
+            print("pythonw_safe_ok", flush=True)
+            sys.stdout.close()
+            sys.stderr.close()
+    finally:
+        sys.stdout, sys.stderr = orig_out, orig_err
+    assert "pythonw_safe_ok" in log_p.read_text(encoding="utf-8")
+    if sys.platform == "win32":
+        assert pwio.WINDOWS_CREATE_NO_WINDOW != 0
+        assert (pwio.WINDOWS_BELOW_NORMAL_NO_WINDOW & pwio.WINDOWS_CREATE_NO_WINDOW) == pwio.WINDOWS_CREATE_NO_WINDOW

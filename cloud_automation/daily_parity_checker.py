@@ -32,6 +32,9 @@ if str(CLOUD_DIR) not in sys.path:
 import daily_manifest_manager as dmm  # noqa: E402
 import ig_deliverables_publisher as igp  # noqa: E402
 import yt_deliverables_publisher as ytp  # noqa: E402
+from pythonw_safe_io import ensure_pythonw_safe_stdio  # noqa: E402
+
+ensure_pythonw_safe_stdio()
 
 IG_WORKFLOW_FILE = "ig_publish.yml"
 YT_WORKFLOW_FILE = "yt_shorts_deliverables_publish.yml"
@@ -268,6 +271,62 @@ def _backfill_live_ig_if_present(
     return still_missing
 
 
+def _probe_live_ig_carousel_today_kst(unit: str, target_date: str) -> Optional[Dict[str, Any]]:
+    """Checks live Instagram Graph API for a CAROUSEL_ALBUM published today (KST)."""
+    token = str(os.environ.get(f"IG_ACCESS_TOKEN_{unit}") or "").strip()
+    uid = str(os.environ.get(f"IG_USER_ID_{unit}") or "").strip()
+    if not token or not uid:
+        return None
+    url = f"{igp.GRAPH_API_BASE}/{uid}/media?fields=id,media_type,timestamp,permalink&limit=5&access_token={token}"
+    req = urllib.request.Request(url, headers={"User-Agent": "DreamCompanyParityChecker/2.0"})
+    data = json.loads(urllib.request.urlopen(req, timeout=20).read().decode("utf-8"))
+    for it in data.get("data") or []:
+        ts_str = str(it.get("timestamp") or "")
+        if str(it.get("media_type") or "").upper() == "CAROUSEL_ALBUM" and _iso_to_kst_date(ts_str) == target_date:
+            return {
+                "existing_media_id": str(it.get("id") or ""),
+                "existing_permalink": str(it.get("permalink") or ""),
+                "existing_timestamp": ts_str,
+                "match_type": "today_kst_live_carousel",
+            }
+    return None
+
+
+def _backfill_live_ig_carousel_if_present(
+    target_date: str,
+    missing_carousel: List[str],
+    manifests_dir: Path,
+    errors_out: List[Dict[str, Any]],
+) -> List[str]:
+    still_missing: List[str] = []
+    for u in missing_carousel:
+        token = str(os.environ.get(f"IG_ACCESS_TOKEN_{u}") or "").strip()
+        uid = str(os.environ.get(f"IG_USER_ID_{u}") or "").strip()
+        if not token or not uid:
+            still_missing.append(u)
+            continue
+        try:
+            found = _probe_live_ig_carousel_today_kst(u, target_date)
+            if found and found.get("existing_media_id"):
+                dmm.record_ig_publish(
+                    target_date,
+                    u,
+                    str(found["existing_media_id"]),
+                    permalink=str(found.get("existing_permalink") or ""),
+                    status="BACKFILLED_LIVE",
+                    published_at_utc=str(found.get("existing_timestamp") or "") or None,
+                    manifests_dir=manifests_dir,
+                    mode="carousel",
+                )
+                print(f"[PARITY_BACKFILL_IG_CAROUSEL] {u} already live -> {found['existing_media_id']}", flush=True)
+                continue
+        except Exception as e:
+            print(f"[PARITY_WARN_IG_CAROUSEL_PROBE] {u}: {e}", flush=True)
+            errors_out.append({"unit": u, "platform": "IG_CAROUSEL", "stage": "live_probe", "error": str(e)[:300]})
+        still_missing.append(u)
+    return still_missing
+
+
 def send_parity_failure_alert_email(
     report: Dict[str, Any],
     *,
@@ -283,15 +342,17 @@ def send_parity_failure_alert_email(
     t_date = str(report.get("date") or "")
     rem_yt = list(report.get("remaining_zero_yt") or [])
     rem_ig = list(report.get("remaining_zero_ig") or [])
+    rem_ig_c = list(report.get("remaining_zero_ig_carousel") or [])
     errs = list(report.get("recovery_errors") or [])
 
-    subject = f"[DreamCompany P1 Alert] {t_date} 13:15 KST IG/YT Parity Gap (YT missing={len(rem_yt)}, IG missing={len(rem_ig)}, errors={len(errs)})"
+    subject = f"[DreamCompany P1 Alert] {t_date} IG/YT Parity Gap (YT missing={len(rem_yt)}, IG missing={len(rem_ig)}, Carousel missing={len(rem_ig_c)}, errors={len(errs)})"
     body_lines = [
-        f"Dream Company 13:15 KST Self-Healing Parity Alert ({t_date})",
+        f"Dream Company Self-Healing Parity Alert ({t_date})",
         "",
         f"- Status: {report.get('status')}",
         f"- Remaining 0-count YT channels: {rem_yt}",
         f"- Remaining 0-count IG accounts: {rem_ig}",
+        f"- Remaining 0-count IG Carousels (due): {rem_ig_c}",
         f"- Deferred IG (Meta 45m/8h/in-flight guards): {report.get('deferred_ig')}",
         f"- Recovery API/Token Errors ({len(errs)}): {json.dumps(errs, ensure_ascii=False)}",
         f"- Post-recovery counts: YT={report.get('post_parity', {}).get('yt_done_count')}/5, IG={report.get('post_parity', {}).get('ig_done_count')}/5",
@@ -455,10 +516,11 @@ def run_daily_parity_check(
         else:
             missing_ig_due.append(u)
 
+    missing_ig_carousel_due: List[str] = []
     for u in pre_state.get("missing_ig_carousel") or []:
         ig_c = manifest["units"][u].get("ig_carousel")
         if isinstance(ig_c, dict) and bool(ig_c.get("enabled", False)):
-            c_sched = str(ig_c.get("scheduled_kst") or "17:20")
+            c_sched = str(ig_c.get("scheduled_kst") or "17:23")
             if not _is_scheduled_due(target_date, c_sched, now_kst):
                 deferred_ig_carousel.append({
                     "unit": u,
@@ -466,6 +528,8 @@ def run_daily_parity_check(
                     "scheduled_kst": c_sched,
                     "now_kst": now_kst.strftime("%Y-%m-%d %H:%M"),
                 })
+            else:
+                missing_ig_carousel_due.append(u)
 
     if not dry_run:
         if missing_yt and not yt_in_flight["in_flight"]:
@@ -473,6 +537,10 @@ def run_daily_parity_check(
         if missing_ig_due and not ig_in_flight["in_flight"]:
             missing_ig_due = _backfill_live_ig_if_present(
                 target_date, manifest, missing_ig_due, manifests_dir, now_u, same_account_ages, recovery_errors
+            )
+        if missing_ig_carousel_due and not ig_in_flight["in_flight"]:
+            missing_ig_carousel_due = _backfill_live_ig_carousel_if_present(
+                target_date, missing_ig_carousel_due, manifests_dir, recovery_errors
             )
         ledger = dmm.load_publish_ledger(target_date, manifests_dir=manifests_dir)
         pre_state = dmm.compute_parity_state(ledger, now_utc=now_u)
@@ -577,8 +645,14 @@ def run_daily_parity_check(
     ]
     not_due_ig_units = {d["unit"] for d in deferred_ig if d.get("reason") == "IG_NOT_YET_DUE"}
     remaining_zero_ig = [u for u in post_state["missing_ig"] if u not in not_due_ig_units]
+    not_due_carousel_units = {d["unit"] for d in deferred_ig_carousel if d.get("reason") == "IG_CAROUSEL_NOT_YET_DUE"}
+    remaining_zero_ig_carousel = [
+        u for u in (post_state.get("missing_ig_carousel") or [])
+        if bool((manifest["units"][u].get("ig_carousel") or {}).get("enabled", False))
+        and u not in not_due_carousel_units
+    ]
 
-    parity_ok = (not remaining_zero_yt and not remaining_zero_ig and not recovery_errors)
+    parity_ok = (not remaining_zero_yt and not remaining_zero_ig and not remaining_zero_ig_carousel and not recovery_errors)
     parity_status = "PARITY_5_OF_5_OK" if parity_ok else "PARITY_PARTIAL_OR_DEFERRED"
 
     report: Dict[str, Any] = {
@@ -597,12 +671,13 @@ def run_daily_parity_check(
         "deferred_yt": deferred_yt,
         "remaining_zero_yt": remaining_zero_yt,
         "remaining_zero_ig": remaining_zero_ig,
+        "remaining_zero_ig_carousel": remaining_zero_ig_carousel,
         "recovery_errors": recovery_errors,
         "email_alert": {"alert_needed": False, "sent": False},
     }
 
     # Trigger immediate diagnostic alert to beable9489@gmail.com if any 0-count gap or API error persists!
-    need_alert = bool(recovery_errors or (not dry_run and (remaining_zero_yt or remaining_zero_ig)))
+    need_alert = bool(recovery_errors or (not dry_run and (remaining_zero_yt or remaining_zero_ig or remaining_zero_ig_carousel)))
     if send_alert_email and need_alert:
         report["email_alert"] = send_parity_failure_alert_email(report, dry_run=dry_run)
 

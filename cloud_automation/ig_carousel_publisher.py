@@ -34,16 +34,13 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from PIL import Image, ImageDraw, ImageFont
 
-if hasattr(sys.stdout, "reconfigure"):
-    try:
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
-    except Exception:
-        pass
-
 KST = dt.timezone(dt.timedelta(hours=9))
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from pythonw_safe_io import ensure_pythonw_safe_stdio  # noqa: E402
+
+ensure_pythonw_safe_stdio()
 
 from outbound_allowlist import (
     ALLOWED_IG_ACCOUNTS,

@@ -34,6 +34,9 @@ if str(CLOUD_DIR) not in sys.path:
 
 import daily_manifest_manager as dmm  # noqa: E402
 import ig_deliverables_publisher as igp  # noqa: E402
+from pythonw_safe_io import ensure_pythonw_safe_stdio  # noqa: E402
+
+ensure_pythonw_safe_stdio()
 
 EXPECTED_YT_CHANNEL_IDS: Dict[str, str] = {
     "HERO": "UCVsUonyLFpyWHfLi0tqJzPg",
