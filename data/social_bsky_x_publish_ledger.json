@@ -1211,10 +1211,31 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-12T04:33:11.282821+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-12",
+      "topic_id": "GBA_S2_PROOF",
+      "headline": "新NISAで頻繁に売買すると、今年の年間投資枠360万円は売却しても当年中には復活しません。",
+      "first_sentence": "新NISAで頻繁に売買すると、今年の年間投資枠360万円は売却しても当年中には復活しません。",
+      "reply_text": "50代・60代の取り崩し期に向けたSMH×XLV＋個人向け国債の過去統計シミュレーション（登録不要・無料）はこちらから確認できます：",
+      "reply_delay_sec": 88.63,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n4gxwrgjid2j",
+      "post_cid": "bafyreid7udeo5jbp2qpy43dd45szozh3vflznya6gn3jguidz26kfboxq4",
+      "reply_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n4gxzgq6l22j",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-12T12:35:08.712652+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-12 04:33:11 KST",
+  "updated_at_kst": "2026-12-12 12:35:08 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
