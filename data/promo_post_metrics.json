@@ -6051,23 +6051,35 @@
     }
   ],
   "external_voc_alerts": {
-    "updated_at_kst": "2026-12-11 20:06:53 KST",
+    "updated_at_kst": "2026-12-12 20:26:51 KST",
     "offline_mode": false,
     "yt_quota_units_used": 20,
     "yt_quota_hard_cap": 25,
-    "total_external_comments": 0,
+    "total_external_comments": 1,
     "s_grade_count": 0,
-    "a_grade_count": 0,
+    "a_grade_count": 1,
     "poll_votes_count": 0,
     "filtered_out_count": 34,
     "by_div": {
       "TOM": 0,
       "KFG": 0,
-      "GBA": 0,
+      "GBA": 1,
       "HERO": 0,
       "KFK": 0
     },
-    "alerts": [],
-    "briefing_line": ""
+    "alerts": [
+      {
+        "div": "GBA",
+        "platform": "bluesky",
+        "grade": "A",
+        "post_id": "3n4g53mct362p",
+        "author": "presentcode99.bsky.social",
+        "likes": 0,
+        "published_at": "2026-12-12T00:38:06.914Z",
+        "summary": "[GBA/BLUESKY/A] 睡眠を削る運用は手数料より高いコスト、という言い方が刺さりました。値動きが気になって眠れないのは比率が合っていないサインというのも、年代に関係なく見直しの目安になりそうですね。",
+        "text": "睡眠を削る運用は手数料より高いコスト、という言い方が刺さりました。値動きが気になって眠れないのは比率が合っていないサインというのも、年代に関係なく見直しの目安になりそうですね。"
+      }
+    ],
+    "briefing_line": "💬 순수 외부 시청자 댓글 1건 (S 0·A 1): [GBA/BLUESKY/A] 睡眠を削る運用は手数料より高いコスト、という言い方が刺さりました。値動きが気になって眠れないのは比率が合っていないサインというのも、年代に関係なく見直しの目安になりそうですね。"
   }
 }
