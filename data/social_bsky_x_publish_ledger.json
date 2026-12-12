@@ -1277,7 +1277,7 @@
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-12 16:03:03 KST",
+  "updated_at_kst": "2026-12-12 16:46:16 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
@@ -1304,6 +1304,15 @@
       "parent_uri": "at://did:plc:4uj45xam3nbjkighr4sw3v4n/app.bsky.feed.post/3n4b2ic2lfs2x",
       "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4evdef47c2x",
       "replied_at_utc": "2026-12-11T07:41:39Z",
+      "status": "published_live"
+    },
+    {
+      "division": "TOM",
+      "author_handle": "bencarlson007.bsky.social",
+      "topic_key": "tom:ushouseholdshaveneverhadahigheralloc",
+      "parent_uri": "at://did:plc:bgfbfmm3bpt7ddtp6w23q4qs/app.bsky.feed.post/3n4djihwf3c27",
+      "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4hg2ifvvw2v",
+      "replied_at_utc": "2026-12-12T07:46:15Z",
       "status": "published_live"
     }
   ]
