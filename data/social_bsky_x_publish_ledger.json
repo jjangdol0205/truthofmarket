@@ -1358,10 +1358,31 @@
       "link": "https://truthofmarket.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-13T00:01:59.977764+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-13",
+      "topic_id": "KFG_S1_SELF",
+      "headline": "Parents of kids ages 6 to 12: try this 10-second hallway wall check tonight.",
+      "first_sentence": "Parents of kids ages 6 to 12: try this 10-second hallway wall check tonight.",
+      "reply_text": "To see how your child's 6-to-12 month inches-per-year pace lines up on official US CDC curves without supplement ads, check the free reference here:",
+      "reply_delay_sec": 38.11,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n4ibtiszlp2z",
+      "post_cid": "bafyreid3wckqesr3qazx3oj6zytmeqeavczc44evvkb56fgxn5ctzlkexq",
+      "reply_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n4ibunvkeb2r",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-13T01:04:05.621208+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-13 00:01:59 KST",
+  "updated_at_kst": "2026-12-13 01:04:05 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
