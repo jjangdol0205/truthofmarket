@@ -62,17 +62,19 @@
         "KFK_AB02_LOSS_B",
         "KFK_AB03_CURIOSITY_A",
         "KFK_AB04_CURIOSITY_B",
-        "KFK_AB05_SELF_A"
+        "KFK_AB05_SELF_A",
+        "KFK_AB06_SELF_B"
       ],
       "use_counts": {
         "KFK_AB01_LOSS_A": 1,
         "KFK_AB02_LOSS_B": 1,
         "KFK_AB03_CURIOSITY_A": 1,
         "KFK_AB04_CURIOSITY_B": 1,
-        "KFK_AB05_SELF_A": 1
+        "KFK_AB05_SELF_A": 1,
+        "KFK_AB06_SELF_B": 1
       },
-      "last_episode_key": "KFK_2026-12-12_SLOT_B_KFK_S2_PATTERN"
+      "last_episode_key": "KFK_2026-12-13_SLOT_A_KFK_S2_PATTERN"
     }
   },
-  "updated_at_kst": "2026-12-12 15:33:38 KST"
+  "updated_at_kst": "2026-12-13 01:09:46 KST"
 }
