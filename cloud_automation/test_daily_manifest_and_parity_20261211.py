@@ -285,9 +285,26 @@ def test_manifest_20261212_full_integrated_5revisions_and_dual_ledger_keys(tmp_p
     )
     assert res["ok"] is True and res["validated_units"] == 5
     assert all(res["units"][u]["ig_mode"] == "reels" and res["units"][u]["yt_enabled"] is True for u in dmm.REQUIRED_UNITS)
-    assert all(res["units"][u]["ig_carousel_enabled"] is True and res["units"][u]["carousel_slides_count"] == 5 for u in dmm.REQUIRED_UNITS)
-    assert res["units"]["TOM"]["ig_carousel_hydration"] == "live_json:2026-12-11"
-    assert res["units"]["GBA"]["ig_carousel_hydration"] == "live_json:2026-12-11"
+    # Meta 8-hour same-account safety guard (2026-12-12 afternoon Reels recovery):
+    # HERO (01:21 KST Reel) keeps Sat 19:59 carousel enabled; TOM/KFG/GBA/KFK carousels cleanly deferred!
+    assert res["units"]["HERO"]["ig_carousel_enabled"] is True and res["units"]["HERO"]["carousel_slides_count"] == 5
+    for defer_u in ("TOM", "KFG", "GBA", "KFK"):
+        assert m12["units"][defer_u]["ig_carousel"]["enabled"] is False
+        assert "META_8H" in str(m12["units"][defer_u]["ig_carousel"].get("defer_reason") or "")
+        assert len(m12["units"][defer_u]["ig_carousel"]["slide_urls"]) == 5
+    # Verify full 5-unit carousel hydration & parity defer behavior on an enabled copy as well
+    m12_enabled = json.loads(json.dumps(m12))
+    for u in dmm.REQUIRED_UNITS:
+        m12_enabled["units"][u]["ig_carousel"]["enabled"] = True
+    res_en = dmm.validate_manifest_fail_closed(
+        m12_enabled,
+        check_r2_head=False,
+        check_go_links_get=False,
+        fetch_live_market=False,
+        market_snapshot_override=fri_snapshot,
+    )
+    assert res_en["units"]["TOM"]["ig_carousel_hydration"] == "live_json:2026-12-11"
+    assert res_en["units"]["GBA"]["ig_carousel_hydration"] == "live_json:2026-12-11"
 
     # 7) Dual-key ledger separation: morning IG Reels (`ig_media_id`) vs afternoon IG Carousel (`ig_carousel_media_id`) NEVER collide!
     dmm.record_ig_publish("2026-12-12", "TOM", "reel_tom_0910", published_at_utc="2026-12-12T00:10:00Z", manifests_dir=tmp_path, mode="reels")
@@ -297,11 +314,11 @@ def test_manifest_20261212_full_integrated_5revisions_and_dual_ledger_keys(tmp_p
     assert led["units"]["TOM"]["ig_carousel_media_id"] == "carousel_tom_1720"
     assert led["last_ig_publish_utc"] == "2026-12-12T08:20:00Z"
 
-    # 8) At Saturday 13:00 KST (04:00 UTC), morning YT + IG Reels are checked while afternoon 17:20~20:40 carousels are IG_CAROUSEL_NOT_YET_DUE!
-    (tmp_path / "manifest_2026-12-12.json").write_text(json.dumps(m12, ensure_ascii=False), encoding="utf-8")
+    # 8) At Saturday 13:15 KST (04:15 UTC), morning YT + IG Reels are checked while afternoon 17:23~20:47 carousels are IG_CAROUSEL_NOT_YET_DUE!
+    (tmp_path / "manifest_2026-12-12.json").write_text(json.dumps(m12_enabled, ensure_ascii=False), encoding="utf-8")
     p2 = tmp_path / "clean_parity"
     p2.mkdir()
-    (p2 / "manifest_2026-12-12.json").write_text(json.dumps(m12, ensure_ascii=False), encoding="utf-8")
+    (p2 / "manifest_2026-12-12.json").write_text(json.dumps(m12_enabled, ensure_ascii=False), encoding="utf-8")
     # Simulate all 5 morning YT + all 5 morning IG Reels already published by 12:30 KST
     for u in dmm.REQUIRED_UNITS:
         dmm.record_yt_publish("2026-12-12", u, f"yt_{u}", comment_id=f"c_{u}", manifests_dir=p2)
@@ -313,7 +330,7 @@ def test_manifest_20261212_full_integrated_5revisions_and_dual_ledger_keys(tmp_p
         check_r2_head=False,
         check_go_links_get=False,
         check_gha_in_flight=False,
-        now_utc=dt.datetime(2026, 12, 12, 4, 0, 0, tzinfo=dt.timezone.utc),  # Sat 13:00 KST
+        now_utc=dt.datetime(2026, 12, 12, 4, 15, 0, tzinfo=dt.timezone.utc),  # Sat 13:15 KST
     )
     assert rep_1300["recovered_yt"] == [] and rep_1300["recovered_ig"] == []
     assert len(rep_1300["deferred_ig_carousel"]) == 5
@@ -336,38 +353,37 @@ def test_workflows_repeating_crons_independent_concurrency_and_1300_parity() -> 
     wf_dir = REPO_ROOT / ".github" / "workflows"
     ig_wf = (wf_dir / "ig_publish.yml").read_text(encoding="utf-8")
     yt_wf = (wf_dir / "yt_shorts_deliverables_publish.yml").read_text(encoding="utf-8")
-    parity_wf = (wf_dir / "daily_ig_yt_parity_check.yml").read_text(encoding="utf-8")
+    parity_wf = (wf_dir / "daily_ig_yt_parity_1315_selfheal.yml").read_text(encoding="utf-8")
 
-    # 1. Daily repeating Reels crons + separated Saturday 17:20~20:40 KST Carousel crons (8h 10m gap!)
+    # 1. Non-congested prime-minute daily Reels crons + Saturday 17:23~20:47 KST Carousel crons (>=8h 10m gap, >=48m spacing!)
     assert "11 12 *" not in ig_wf
-    assert "10 1 * * 6" not in ig_wf  # Old overlapping 10:10 KST Saturday slot MUST be gone!
+    assert "10 1 * * 6" not in ig_wf
     for cron_expr in (
-        '"10 0 * * *"', '"0 1 * * *"', '"50 1 * * *"', '"40 2 * * *"', '"30 3 * * *"',
-        '"20 8 * * 6"', '"10 9 * * 6"', '"0 10 * * 6"', '"50 10 * * 6"', '"40 11 * * 6"',
+        '"13 0 * * *"', '"3 1 * * *"', '"53 1 * * *"', '"43 2 * * *"', '"37 3 * * *"',
+        '"23 8 * * 6"', '"13 9 * * 6"', '"7 10 * * 6"', '"59 10 * * 6"', '"47 11 * * 6"',
     ):
-        assert cron_expr in ig_wf, f"Missing IG cron {cron_expr}"
+        assert cron_expr in ig_wf, f"Missing IG prime cron {cron_expr}"
     assert "--skip-if-no-manifest" in ig_wf
     assert "--merge-ledger" in ig_wf
 
-    # 2. YT Shorts daily repeating 08:30 KST (23:30 UTC) + manifest guard + merge-ledger
-    assert '"30 23 * * *"' in yt_wf
+    # 2. YT Shorts daily repeating prime minutes (08:23 KST + 08:41 KST backup) + manifest guard + merge-ledger
+    assert '"23 23 * * *"' in yt_wf
+    assert '"41 23 * * *"' in yt_wf
     assert "yt_deliverables_publisher.py" in yt_wf
     assert "--skip-if-no-manifest" in yt_wf
     assert "--merge-ledger" in yt_wf
 
-    # 3. 13:00 KST (04:00 UTC) Parity Check workflow + actions: read + GITHUB_TOKEN + merge-ledger
-    assert '"0 4 * * *"' in parity_wf
+    # 3. 13:15 KST + 13:23 KST Self-Healing Parity workflow + actions: read + BREVO/beable9489@gmail.com + merge-ledger
+    assert '"15 4 * * *"' in parity_wf
+    assert '"23 4 * * *"' in parity_wf
     assert "daily_parity_checker.py" in parity_wf
     assert "actions: read" in parity_wf
     assert "GITHUB_TOKEN" in parity_wf
+    assert "beable9489@gmail.com" in parity_wf
+    assert "BREVO_API_KEY" in parity_wf
     assert "--merge-ledger" in parity_wf
 
-    # 4. Strictly independent concurrency groups across all 3 workflows
-    import re as _re
-
-    groups = []
-    for txt in (ig_wf, yt_wf, parity_wf):
-        m = _re.search(r"group:\s*([a-zA-Z0-9_-]+)", txt)
-        assert m, "Missing concurrency group"
-        groups.append(m.group(1))
-    assert len(set(groups)) == 3, f"Concurrency groups must be 3 distinct groups, got: {groups}"
+    # 4. Per-division/independent concurrency groups across all 3 workflows (zero cross-division queue blocking!)
+    assert "dreamcompany-ig-${{" in ig_wf
+    assert "dreamcompany-yt-${{" in yt_wf
+    assert "dreamcompany-parity-1315-selfheal" in parity_wf

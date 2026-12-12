@@ -2,8 +2,9 @@ name: Dream Company YouTube Shorts Deliverables Publisher (Official Data API v3)
 
 on:
   schedule:
-    # Daily repeating 08:30 KST (23:30 UTC previous calendar day; TZ=Asia/Seoul resolves exact KST date)
-    - cron: "30 23 * * *"
+    # Daily repeating 7 days/week on non-congested prime minutes (08:23 KST primary + 08:41 KST idempotent backup!)
+    - cron: "23 23 * * *"
+    - cron: "41 23 * * *"
   workflow_dispatch:
     inputs:
       unit:
@@ -39,7 +40,8 @@ env:
   TZ: Asia/Seoul
 
 concurrency:
-  group: dreamcompany-yt-deliverables-serial
+  # Per-unit isolated concurrency so manual unit dispatches never collide with scheduled runs
+  group: dreamcompany-yt-${{ github.event.inputs.unit || 'schedule' }}
   cancel-in-progress: false
 
 jobs:

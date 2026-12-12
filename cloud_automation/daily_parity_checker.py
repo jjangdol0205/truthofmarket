@@ -1,23 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Dream Company — Daily 13:00 KST (04:00 UTC) IG/YT Parity Checker & Safe Auto-Recovery
-================================================================================
-Runs 30 minutes BEFORE the 13:30 KST RSS watchdog to inspect `publish_ledger_YYYY-MM-DD.json`
-against `manifest_YYYY-MM-DD.json` across all 5 divisions (`TOM`, `KFG`, `GBA`, `HERO`, `KFK`).
-
-Safety Guarantees:
-  1. If today's `manifest_YYYY-MM-DD.json` does not exist -> exits 0 cleanly (`NO_MANIFEST_FOR_DATE`).
-  2. Fail-Closed validation (`validate_manifest_fail_closed`) runs BEFORE any recovery publish.
-  3. GitHub Actions In-Flight Race Defense (`check_gha_workflow_in_flight`):
-     - Queries GitHub Actions REST API for `in_progress` / `queued` runs of `ig_publish.yml`
-       and `yt_shorts_deliverables_publish.yml`!
-     - If `ig_publish.yml` is still running (e.g., delayed 12:30 KST KFK slot overlapping 13:00 KST),
-       safely skips IG recovery (`IG_WORKFLOW_IN_FLIGHT_SKIP`) so ZERO duplicate posts occur!
-     - Same guard protects `yt_shorts_deliverables_publish.yml` (`YT_WORKFLOW_IN_FLIGHT_SKIP`).
-  4. Scheduled-Time Due Guard: skips IG units whose `ig.scheduled_kst` is in the future
-     relative to `now_kst` (e.g., Saturday 17:20~20:40 KST carousels are `IG_NOT_YET_DUE` at 13:00 KST!).
-  5. Live Duplicate-Prevention Backfill + Meta 45-Min Cross-Account Spacing + Max 1 IG Per Run.
+Dream Company — Daily 13:15 KST (04:15 UTC + 04:23 UTC Backup) IG/YT Self-Healing Parity Checker
+================================================================================================
+Runs 7 days/week (weekday + weekend, zero weekend skips) to verify live YouTube Data API v3
+and Instagram Graph API publish counts for today (KST) across ALL 5 divisions
+(`TOM`, `KFG`, `GBA`, `HERO`, `KFK`), auto-recover any 0-count channels/platforms while
+strictly honoring Meta 4-Rule Safety (>= 45m cross-account, >= 8h same-account, auto-comment OFF),
+and immediately email `beable9489@gmail.com` (Brevo API -> SMTP fallback) if any 0-count gap
+or API error remains after recovery.
 """
 
 from __future__ import annotations
@@ -26,10 +17,13 @@ import argparse
 import datetime as dt
 import json
 import os
+import smtplib
 import sys
+import urllib.error
 import urllib.request
+from email.mime.text import MIMEText
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 CLOUD_DIR = Path(__file__).resolve().parent
 if str(CLOUD_DIR) not in sys.path:
@@ -41,6 +35,8 @@ import yt_deliverables_publisher as ytp  # noqa: E402
 
 IG_WORKFLOW_FILE = "ig_publish.yml"
 YT_WORKFLOW_FILE = "yt_shorts_deliverables_publish.yml"
+DEFAULT_ALERT_EMAIL = "beable9489@gmail.com"
+BREVO_SMTP_API_URL = "https://api.brevo.com/v3/smtp/email"
 
 
 def check_gha_workflow_in_flight(
@@ -50,17 +46,14 @@ def check_gha_workflow_in_flight(
     token: Optional[str] = None,
     timeout: int = 12,
 ) -> Dict[str, Any]:
-    """
-    Checks GitHub Actions REST API for active (`in_progress` or `queued`) runs of `workflow_file`.
-    Prevents 13:00 KST parity recovery from colliding with a delayed 12:30 KST IG or YT workflow!
-    """
+    """Checks GitHub Actions REST API for active (`in_progress` or `queued`) runs of `workflow_file`."""
     gh_repo = (repo if repo is not None else os.environ.get("GITHUB_REPOSITORY", "jjangdol0205/truthofmarket")).strip()
     gh_tok = (token if token is not None else (os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or "")).strip()
     if not gh_repo:
         return {"checked": False, "in_flight": False, "active_runs": [], "reason": "no_repo"}
 
     headers = {
-        "User-Agent": "DreamCompanyParityChecker/1.1",
+        "User-Agent": "DreamCompanyParityChecker/2.0",
         "Accept": "application/vnd.github+json",
     }
     if gh_tok:
@@ -97,7 +90,6 @@ def check_gha_workflow_in_flight(
 
 
 def _is_scheduled_due(target_date: str, scheduled_hhmm: str, now_kst: dt.datetime) -> bool:
-    """Returns True if `target_date scheduled_hhmm KST` has already arrived (<= now_kst)."""
     try:
         y, m, d = [int(x) for x in target_date.split("-")]
         hh, mm = [int(x) for x in scheduled_hhmm.split(":")]
@@ -107,11 +99,107 @@ def _is_scheduled_due(target_date: str, scheduled_hhmm: str, now_kst: dt.datetim
         return True
 
 
+def _iso_to_kst_date(ts_str: str) -> str:
+    s = (ts_str or "").strip()
+    if not s:
+        return ""
+    try:
+        if s.endswith("Z"):
+            parsed = dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
+        elif len(s) >= 5 and s[-5] in ("+", "-") and s[-3] != ":":
+            parsed = dt.datetime.strptime(s, "%Y-%m-%dT%H:%M:%S%z")
+        else:
+            parsed = dt.datetime.fromisoformat(s)
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=dmm.UTC)
+        return parsed.astimezone(dmm.KST).strftime("%Y-%m-%d")
+    except Exception:
+        return ""
+
+
+def _parse_iso_utc(ts_str: str) -> Optional[dt.datetime]:
+    s = (ts_str or "").strip()
+    if not s:
+        return None
+    try:
+        if s.endswith("Z"):
+            parsed = dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
+        elif len(s) >= 5 and s[-5] in ("+", "-") and s[-3] != ":":
+            parsed = dt.datetime.strptime(s, "%Y-%m-%dT%H:%M:%S%z")
+        else:
+            parsed = dt.datetime.fromisoformat(s)
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=dmm.UTC)
+        return parsed.astimezone(dmm.UTC)
+    except Exception:
+        return None
+
+
+def _probe_live_yt_today_kst(unit: str, target_date: str, manifest_title: str) -> Optional[Dict[str, str]]:
+    """Checks BOTH exact manifest title match AND any live upload on `target_date` (KST) via YouTube Data API v3."""
+    if not str(os.environ.get(f"YT_REFRESH_TOKEN_{unit}") or "").strip():
+        return None
+    atok = ytp.refresh_yt_access_token(unit)
+    dup = ytp.find_existing_yt_video_by_title(unit, atok, manifest_title)
+    if dup and dup.get("video_id"):
+        return {**dup, "match_type": "title_match"}
+    ch = (ytp.yt_api_get_json(atok, "/channels?part=contentDetails&mine=true").get("items") or [{}])[0]
+    upl_id = str(((ch.get("contentDetails") or {}).get("relatedPlaylists") or {}).get("uploads") or "")
+    if not upl_id:
+        return None
+    items = ytp.yt_api_get_json(atok, f"/playlistItems?part=snippet&playlistId={upl_id}&maxResults=5").get("items") or []
+    for it in items:
+        sn = it.get("snippet") or {}
+        pub = str(sn.get("publishedAt") or "")
+        if _iso_to_kst_date(pub) == target_date:
+            vid = str(((sn.get("resourceId") or {}).get("videoId")) or "")
+            if vid:
+                return {"video_id": vid, "published_at": pub, "title": str(sn.get("title") or ""), "match_type": "today_kst_live"}
+    return None
+
+
+def _probe_live_ig_today_kst(unit: str, target_date: str, manifest_caption: str, now_utc: dt.datetime) -> Tuple[Optional[Dict[str, Any]], float]:
+    """
+    Checks live Instagram Graph API for (a) any post published today (KST) or recent duplicate caption,
+    and (b) hours elapsed since the account's latest live post (for Meta 8-hour same-account guard).
+    """
+    token = str(os.environ.get(f"IG_ACCESS_TOKEN_{unit}") or "").strip()
+    uid = str(os.environ.get(f"IG_USER_ID_{unit}") or "").strip()
+    if not token or not uid:
+        return None, 999.0
+    url = f"{igp.GRAPH_API_BASE}/{uid}/media?fields=id,media_product_type,timestamp,permalink,caption&limit=5&access_token={token}"
+    req = urllib.request.Request(url, headers={"User-Agent": "DreamCompanyParityChecker/2.0"})
+    data = json.loads(urllib.request.urlopen(req, timeout=20).read().decode("utf-8"))
+    items = data.get("data") or []
+    min_age_hours = 999.0
+    for it in items:
+        ts_str = str(it.get("timestamp") or "")
+        ts_dt = _parse_iso_utc(ts_str)
+        if ts_dt is not None:
+            age_h = max(0.0, (now_utc - ts_dt).total_seconds() / 3600.0)
+            min_age_hours = min(min_age_hours, age_h)
+        if _iso_to_kst_date(ts_str) == target_date:
+            return {
+                "existing_media_id": str(it.get("id") or ""),
+                "existing_permalink": str(it.get("permalink") or ""),
+                "existing_timestamp": ts_str,
+                "age_hours": round(min_age_hours, 2),
+                "match_type": "today_kst_live",
+            }, min_age_hours
+    # Fallback caption dedup check
+    hydrated, _ = igp.hydrate_dynamic_market_placeholders(unit, manifest_caption, fetch_live=False)
+    dup = igp.find_recent_live_duplicate(uid, token, hydrated)
+    if dup and dup.get("existing_media_id"):
+        return {**dup, "match_type": "caption_dup"}, min_age_hours
+    return None, min_age_hours
+
+
 def _backfill_live_yt_if_present(
     target_date: str,
     manifest: Dict[str, Any],
     missing_yt: List[str],
     manifests_dir: Path,
+    errors_out: List[Dict[str, Any]],
 ) -> List[str]:
     still_missing: List[str] = []
     for u in missing_yt:
@@ -119,21 +207,21 @@ def _backfill_live_yt_if_present(
             still_missing.append(u)
             continue
         try:
-            atok = ytp.refresh_yt_access_token(u)
-            dup = ytp.find_existing_yt_video_by_title(u, atok, str(manifest["units"][u]["yt"]["title"]))
-            if dup and dup.get("video_id"):
+            found = _probe_live_yt_today_kst(u, target_date, str(manifest["units"][u]["yt"]["title"]))
+            if found and found.get("video_id"):
                 dmm.record_yt_publish(
                     target_date,
                     u,
-                    dup["video_id"],
+                    found["video_id"],
                     status="BACKFILLED_LIVE",
-                    published_at_utc=dup.get("published_at") or None,
+                    published_at_utc=found.get("published_at") or None,
                     manifests_dir=manifests_dir,
                 )
-                print(f"[PARITY_BACKFILL_YT] {u} already live -> {dup['video_id']}", flush=True)
+                print(f"[PARITY_BACKFILL_YT] {u} already live ({found.get('match_type')}) -> {found['video_id']}", flush=True)
                 continue
         except Exception as e:
             print(f"[PARITY_WARN_YT_PROBE] {u}: {e}", flush=True)
+            errors_out.append({"unit": u, "platform": "YT", "stage": "live_probe", "error": str(e)[:300]})
         still_missing.append(u)
     return still_missing
 
@@ -143,6 +231,9 @@ def _backfill_live_ig_if_present(
     manifest: Dict[str, Any],
     missing_ig: List[str],
     manifests_dir: Path,
+    now_utc: dt.datetime,
+    same_account_ages_out: Dict[str, float],
+    errors_out: List[Dict[str, Any]],
 ) -> List[str]:
     still_missing: List[str] = []
     for u in missing_ig:
@@ -153,27 +244,148 @@ def _backfill_live_ig_if_present(
             continue
         try:
             raw_cap = str(manifest["units"][u]["ig"]["caption"])
-            hydrated, _ = igp.hydrate_dynamic_market_placeholders(u, raw_cap, fetch_live=False)
-            dup = igp.find_recent_live_duplicate(uid, token, hydrated)
-            if dup and dup.get("existing_media_id"):
+            found, age_h = _probe_live_ig_today_kst(u, target_date, raw_cap, now_utc)
+            same_account_ages_out[u] = age_h
+            if found and found.get("existing_media_id"):
                 dmm.record_ig_publish(
                     target_date,
                     u,
-                    str(dup["existing_media_id"]),
-                    permalink=str(dup.get("existing_permalink") or ""),
+                    str(found["existing_media_id"]),
+                    permalink=str(found.get("existing_permalink") or ""),
                     status="BACKFILLED_LIVE",
-                    published_at_utc=str(dup.get("existing_timestamp") or "") or None,
+                    published_at_utc=str(found.get("existing_timestamp") or "") or None,
                     manifests_dir=manifests_dir,
                 )
                 print(
-                    f"[PARITY_BACKFILL_IG] {u} already live (age={dup.get('age_hours')}h) -> {dup['existing_media_id']}",
+                    f"[PARITY_BACKFILL_IG] {u} already live ({found.get('match_type')}, age={found.get('age_hours')}h) -> {found['existing_media_id']}",
                     flush=True,
                 )
                 continue
         except Exception as e:
             print(f"[PARITY_WARN_IG_PROBE] {u}: {e}", flush=True)
+            errors_out.append({"unit": u, "platform": "IG", "stage": "live_probe", "error": str(e)[:300]})
         still_missing.append(u)
     return still_missing
+
+
+def send_parity_failure_alert_email(
+    report: Dict[str, Any],
+    *,
+    to_email: Optional[str] = None,
+    dry_run: bool = False,
+) -> Dict[str, Any]:
+    """
+    Sends an immediate diagnostic alert email to `beable9489@gmail.com` when any 0-count channel/platform
+    remains unrecovered or an API/token error occurred during the 13:15 KST self-healing parity check.
+    Transport priority: 1) Brevo API (`BREVO_API_KEY`) -> 2) SMTP STARTTLS (`SMTP_USER`/`SMTP_PASS`).
+    """
+    recipient = (to_email or os.environ.get("HQ_MASTER_EMAIL") or DEFAULT_ALERT_EMAIL).strip()
+    t_date = str(report.get("date") or "")
+    rem_yt = list(report.get("remaining_zero_yt") or [])
+    rem_ig = list(report.get("remaining_zero_ig") or [])
+    errs = list(report.get("recovery_errors") or [])
+
+    subject = f"[DreamCompany P1 Alert] {t_date} 13:15 KST IG/YT Parity Gap (YT missing={len(rem_yt)}, IG missing={len(rem_ig)}, errors={len(errs)})"
+    body_lines = [
+        f"Dream Company 13:15 KST Self-Healing Parity Alert ({t_date})",
+        "",
+        f"- Status: {report.get('status')}",
+        f"- Remaining 0-count YT channels: {rem_yt}",
+        f"- Remaining 0-count IG accounts: {rem_ig}",
+        f"- Deferred IG (Meta 45m/8h/in-flight guards): {report.get('deferred_ig')}",
+        f"- Recovery API/Token Errors ({len(errs)}): {json.dumps(errs, ensure_ascii=False)}",
+        f"- Post-recovery counts: YT={report.get('post_parity', {}).get('yt_done_count')}/5, IG={report.get('post_parity', {}).get('ig_done_count')}/5",
+        "",
+        "Action: Inspect GitHub Actions workflow daily_ig_yt_parity_1315_selfheal.yml logs and publish_ledger.",
+    ]
+    text_body = "\n".join(body_lines)
+
+    if dry_run:
+        return {
+            "alert_needed": True,
+            "sent": False,
+            "transport": "dry_run",
+            "to": recipient,
+            "subject": subject,
+        }
+
+    # Transport 1: Brevo Transactional API
+    brevo_key = str(os.environ.get("BREVO_API_KEY") or "").strip()
+    if brevo_key:
+        payload = {
+            "sender": {"name": "Dream Company HQ Parity Bot", "email": "hello@truthofmarket.com"},
+            "to": [{"email": recipient}],
+            "subject": subject,
+            "textContent": text_body,
+        }
+        req = urllib.request.Request(
+            BREVO_SMTP_API_URL,
+            data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+            method="POST",
+            headers={
+                "api-key": brevo_key,
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+                "User-Agent": "DreamCompanyParityAlert/2.0",
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                raw = resp.read().decode("utf-8", errors="replace")
+                return {
+                    "alert_needed": True,
+                    "sent": True,
+                    "transport": "brevo_api",
+                    "http_status": int(resp.status),
+                    "to": recipient,
+                    "subject": subject,
+                    "response": raw[:200],
+                }
+        except Exception as e:
+            brevo_err = str(e)[:200]
+    else:
+        brevo_err = "missing_BREVO_API_KEY"
+
+    # Transport 2: SMTP STARTTLS fallback
+    smtp_user = str(os.environ.get("SMTP_USER") or os.environ.get("GMAIL_USER") or "").strip()
+    smtp_pass = str(os.environ.get("SMTP_PASS") or os.environ.get("GMAIL_APP_PASSWORD") or "").strip()
+    smtp_host = str(os.environ.get("SMTP_HOST") or "smtp.gmail.com").strip()
+    smtp_port = int(os.environ.get("SMTP_PORT") or "587")
+    if smtp_user and smtp_pass:
+        try:
+            msg = MIMEText(text_body, _charset="utf-8")
+            msg["Subject"] = subject
+            msg["From"] = smtp_user
+            msg["To"] = recipient
+            with smtplib.SMTP(smtp_host, smtp_port, timeout=20) as srv:
+                srv.starttls()
+                srv.login(smtp_user, smtp_pass)
+                srv.sendmail(smtp_user, [recipient], msg.as_string())
+            return {
+                "alert_needed": True,
+                "sent": True,
+                "transport": "smtp_starttls",
+                "to": recipient,
+                "subject": subject,
+            }
+        except Exception as e:
+            return {
+                "alert_needed": True,
+                "sent": False,
+                "transport": "smtp_failed",
+                "to": recipient,
+                "brevo_error": brevo_err,
+                "smtp_error": str(e)[:200],
+            }
+
+    return {
+        "alert_needed": True,
+        "sent": False,
+        "transport": "unconfigured_alert_transport",
+        "to": recipient,
+        "brevo_error": brevo_err,
+        "subject": subject,
+    }
 
 
 def run_daily_parity_check(
@@ -184,6 +396,7 @@ def run_daily_parity_check(
     check_r2_head: bool = True,
     check_go_links_get: bool = True,
     check_gha_in_flight: bool = True,
+    send_alert_email: bool = True,
     now_utc: Optional[dt.datetime] = None,
 ) -> Dict[str, Any]:
     now_u = now_utc or dt.datetime.now(dmm.UTC)
@@ -200,9 +413,12 @@ def run_daily_parity_check(
             "recovered_ig": [],
             "deferred_ig": [],
             "deferred_yt": [],
+            "recovery_errors": [],
+            "remaining_zero_yt": [],
+            "remaining_zero_ig": [],
+            "email_alert": {"alert_needed": False, "sent": False},
         }
 
-    # Fail-Closed validation BEFORE any parity action
     validation = dmm.validate_manifest_fail_closed(
         manifest,
         check_r2_head=check_r2_head,
@@ -210,24 +426,22 @@ def run_daily_parity_check(
         fetch_live_market=False,
     )
 
-    # Check whether ig_publish.yml or yt_shorts_deliverables_publish.yml has in_progress/queued runs!
     ig_in_flight = check_gha_workflow_in_flight(IG_WORKFLOW_FILE) if check_gha_in_flight else {"checked": False, "in_flight": False, "active_runs": []}
     yt_in_flight = check_gha_workflow_in_flight(YT_WORKFLOW_FILE) if check_gha_in_flight else {"checked": False, "in_flight": False, "active_runs": []}
 
     ledger = dmm.load_publish_ledger(target_date, manifests_dir=manifests_dir)
     pre_state = dmm.compute_parity_state(ledger, now_utc=now_u)
 
-    # Filter out YT units disabled in manifest (e.g., Saturday carousel-only day)
     missing_yt = [
         u for u in pre_state["missing_yt"]
         if bool((manifest["units"][u].get("yt") or {}).get("enabled", True))
     ]
-
-    # Separate IG morning Reels (due now vs later) AND optional evening IG Carousels (`ig_carousel`, e.g., 17:20~20:40 KST -> IG_CAROUSEL_NOT_YET_DUE at 13:00!)
     missing_ig_due: List[str] = []
     deferred_ig: List[Dict[str, Any]] = []
     deferred_ig_carousel: List[Dict[str, Any]] = []
     deferred_yt: List[Dict[str, Any]] = []
+    recovery_errors: List[Dict[str, Any]] = []
+    same_account_ages: Dict[str, float] = {}
 
     for u in pre_state["missing_ig"]:
         sched_kst = str((manifest["units"][u].get("ig") or {}).get("scheduled_kst") or "09:10")
@@ -255,16 +469,18 @@ def run_daily_parity_check(
 
     if not dry_run:
         if missing_yt and not yt_in_flight["in_flight"]:
-            missing_yt = _backfill_live_yt_if_present(target_date, manifest, missing_yt, manifests_dir)
+            missing_yt = _backfill_live_yt_if_present(target_date, manifest, missing_yt, manifests_dir, recovery_errors)
         if missing_ig_due and not ig_in_flight["in_flight"]:
-            missing_ig_due = _backfill_live_ig_if_present(target_date, manifest, missing_ig_due, manifests_dir)
+            missing_ig_due = _backfill_live_ig_if_present(
+                target_date, manifest, missing_ig_due, manifests_dir, now_u, same_account_ages, recovery_errors
+            )
         ledger = dmm.load_publish_ledger(target_date, manifests_dir=manifests_dir)
         pre_state = dmm.compute_parity_state(ledger, now_utc=now_u)
 
     recovered_yt: List[Dict[str, Any]] = []
     recovered_ig: List[Dict[str, Any]] = []
 
-    # 1. YouTube missing slots: skip if yt_shorts_deliverables_publish.yml is in-flight; otherwise recover sequentially
+    # 1. YouTube missing slots: skip if yt workflow in-flight; otherwise auto-recover all missing sequentially
     if missing_yt:
         if yt_in_flight["in_flight"]:
             for u in missing_yt:
@@ -275,16 +491,19 @@ def run_daily_parity_check(
                 })
         else:
             for u in missing_yt:
-                res_yt = ytp.publish_yt_unit_from_manifest(
-                    u,
-                    manifest,
-                    dry_run=dry_run,
-                    check_r2_head=check_r2_head,
-                    manifests_dir=manifests_dir,
-                )
-                recovered_yt.append(res_yt)
+                try:
+                    res_yt = ytp.publish_yt_unit_from_manifest(
+                        u,
+                        manifest,
+                        dry_run=dry_run,
+                        check_r2_head=check_r2_head,
+                        manifests_dir=manifests_dir,
+                    )
+                    recovered_yt.append(res_yt)
+                except Exception as e:
+                    recovery_errors.append({"unit": u, "platform": "YT", "stage": "recover_publish", "error": str(e)[:300]})
 
-    # 2. Instagram missing due slots: GHA in-flight guard FIRST, then Meta 45-min spacing + max 1 IG per run!
+    # 2. Instagram missing due slots: GHA in-flight guard + Meta 45m cross-account + Meta 8h same-account + max 1/run
     if missing_ig_due:
         if ig_in_flight["in_flight"]:
             for u in missing_ig_due:
@@ -302,60 +521,68 @@ def run_daily_parity_check(
                     "last_ig_publish_utc": pre_state["last_ig_publish_utc"],
                 })
         else:
-            ig_target = missing_ig_due[0]
-            ig_block = manifest["units"][ig_target]["ig"]
-            ig_mode = str(ig_block.get("mode") or "reels")
-            ig_cap = str(ig_block["caption"])
-            if ig_mode == "carousel":
-                res_ig = igp.publish_carousel_unit(
-                    ig_target,
-                    ig_cap,
-                    dry_run=dry_run,
-                    target_date=target_date,
-                    slide_urls_override=list(manifest["units"][ig_target].get("carousel_slide_urls") or []) or None,
-                    manifests_dir=manifests_dir,
-                    skip_r2_head=(not check_r2_head),
-                )
-            else:
-                ig_mp4_url = str(manifest["units"][ig_target]["mp4_r2_url"])
-                res_ig = igp.publish_reel_unit(
-                    ig_target,
-                    ig_cap,
-                    dry_run=dry_run,
-                    target_date=target_date,
-                    mp4_url_override=ig_mp4_url,
-                    manifests_dir=manifests_dir,
-                    skip_r2_head=(not check_r2_head),
-                )
-            recovered_ig.append(res_ig)
-            for extra_u in missing_ig_due[1:]:
-                deferred_ig.append({
-                    "unit": extra_u,
-                    "reason": "META_MAX_1_IG_PER_PARITY_RUN_GUARD",
-                    "next_safe_spacing_minutes": dmm.META_CROSS_ACCOUNT_MIN_SPACING_MIN,
-                })
+            # Pick first unit that satisfies Meta 8-hour same-account guard
+            picked: Optional[str] = None
+            for cand in missing_ig_due:
+                age_h = same_account_ages.get(cand, 999.0)
+                if age_h < 8.0:
+                    deferred_ig.append({
+                        "unit": cand,
+                        "reason": "META_8H_SAME_ACCOUNT_GUARD",
+                        "hours_since_last_post": round(age_h, 2),
+                    })
+                elif picked is None:
+                    picked = cand
+                else:
+                    deferred_ig.append({
+                        "unit": cand,
+                        "reason": "META_MAX_1_IG_PER_PARITY_RUN_GUARD",
+                        "next_safe_spacing_minutes": dmm.META_CROSS_ACCOUNT_MIN_SPACING_MIN,
+                    })
+            if picked is not None:
+                ig_block = manifest["units"][picked]["ig"]
+                ig_mode = str(ig_block.get("mode") or "reels")
+                ig_cap = str(ig_block["caption"])
+                try:
+                    if ig_mode == "carousel":
+                        res_ig = igp.publish_carousel_unit(
+                            picked,
+                            ig_cap,
+                            dry_run=dry_run,
+                            target_date=target_date,
+                            slide_urls_override=list(manifest["units"][picked].get("carousel_slide_urls") or []) or None,
+                            manifests_dir=manifests_dir,
+                            skip_r2_head=(not check_r2_head),
+                        )
+                    else:
+                        ig_mp4_url = str(manifest["units"][picked]["mp4_r2_url"])
+                        res_ig = igp.publish_reel_unit(
+                            picked,
+                            ig_cap,
+                            dry_run=dry_run,
+                            target_date=target_date,
+                            mp4_url_override=ig_mp4_url,
+                            manifests_dir=manifests_dir,
+                            skip_r2_head=(not check_r2_head),
+                        )
+                    recovered_ig.append(res_ig)
+                except Exception as e:
+                    recovery_errors.append({"unit": picked, "platform": "IG", "stage": "recover_publish", "error": str(e)[:300]})
 
     post_ledger = dmm.load_publish_ledger(target_date, manifests_dir=manifests_dir)
     post_state = dmm.compute_parity_state(post_ledger, now_utc=now_u)
-    parity_status = "PARITY_5_OF_5_OK" if (not missing_yt and not missing_ig_due and not deferred_ig and not deferred_yt) else "PARITY_PARTIAL_OR_DEFERRED"
+    remaining_zero_yt = [
+        u for u in post_state["missing_yt"]
+        if bool((manifest["units"][u].get("yt") or {}).get("enabled", True))
+    ]
+    not_due_ig_units = {d["unit"] for d in deferred_ig if d.get("reason") == "IG_NOT_YET_DUE"}
+    remaining_zero_ig = [u for u in post_state["missing_ig"] if u not in not_due_ig_units]
 
-    if not dry_run:
-        post_ledger.setdefault("parity_runs", []).append({
-            "ran_at_kst": now_kst.strftime("%Y-%m-%d %H:%M:%S KST"),
-            "status": parity_status,
-            "ig_in_flight": ig_in_flight["in_flight"],
-            "yt_in_flight": yt_in_flight["in_flight"],
-            "recovered_yt_units": [r.get("unit") for r in recovered_yt],
-            "recovered_ig_units": [r.get("unit") for r in recovered_ig],
-            "deferred_ig": deferred_ig,
-            "deferred_yt": deferred_yt,
-            "post_ig_done": post_state["ig_done_count"],
-            "post_yt_done": post_state["yt_done_count"],
-        })
-        dmm.save_publish_ledger(target_date, post_ledger, manifests_dir=manifests_dir)
+    parity_ok = (not remaining_zero_yt and not remaining_zero_ig and not recovery_errors)
+    parity_status = "PARITY_5_OF_5_OK" if parity_ok else "PARITY_PARTIAL_OR_DEFERRED"
 
-    return {
-        "ok": True,
+    report: Dict[str, Any] = {
+        "ok": (not recovery_errors),
         "date": target_date,
         "dry_run": dry_run,
         "status": "DRY_RUN_PARITY_PASS" if dry_run else parity_status,
@@ -368,16 +595,45 @@ def run_daily_parity_check(
         "deferred_ig": deferred_ig,
         "deferred_ig_carousel": deferred_ig_carousel,
         "deferred_yt": deferred_yt,
+        "remaining_zero_yt": remaining_zero_yt,
+        "remaining_zero_ig": remaining_zero_ig,
+        "recovery_errors": recovery_errors,
+        "email_alert": {"alert_needed": False, "sent": False},
     }
+
+    # Trigger immediate diagnostic alert to beable9489@gmail.com if any 0-count gap or API error persists!
+    need_alert = bool(recovery_errors or (not dry_run and (remaining_zero_yt or remaining_zero_ig)))
+    if send_alert_email and need_alert:
+        report["email_alert"] = send_parity_failure_alert_email(report, dry_run=dry_run)
+
+    if not dry_run:
+        post_ledger.setdefault("parity_runs", []).append({
+            "ran_at_kst": now_kst.strftime("%Y-%m-%d %H:%M:%S KST"),
+            "status": parity_status,
+            "ig_in_flight": ig_in_flight["in_flight"],
+            "yt_in_flight": yt_in_flight["in_flight"],
+            "recovered_yt_units": [r.get("unit") for r in recovered_yt],
+            "recovered_ig_units": [r.get("unit") for r in recovered_ig],
+            "remaining_zero_yt": remaining_zero_yt,
+            "remaining_zero_ig": remaining_zero_ig,
+            "recovery_errors": recovery_errors,
+            "email_alert_sent": bool(report["email_alert"].get("sent")),
+            "post_ig_done": post_state["ig_done_count"],
+            "post_yt_done": post_state["yt_done_count"],
+        })
+        dmm.save_publish_ledger(target_date, post_ledger, manifests_dir=manifests_dir)
+
+    return report
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Dream Company 13:00 KST IG/YT Parity Checker & Safe Auto-Recovery")
+    ap = argparse.ArgumentParser(description="Dream Company 13:15 KST Self-Healing IG/YT Parity Checker")
     ap.add_argument("--date", default="", help="Target YYYY-MM-DD (defaults to today KST)")
     ap.add_argument("--dry-run", action="store_true", help="Inspect parity & recovery plan without live publishing")
     ap.add_argument("--skip-r2-head", action="store_true", help="Skip live R2 HEAD check (offline unit tests only)")
     ap.add_argument("--skip-go-check", action="store_true", help="Skip live GET 302->200 check (offline unit tests only)")
     ap.add_argument("--skip-gha-probe", action="store_true", help="Skip live GitHub Actions in-flight API check")
+    ap.add_argument("--no-email-alert", action="store_true", help="Disable email alert dispatch")
     args = ap.parse_args()
 
     target_date = args.date.strip() or dmm.today_kst_str()
@@ -387,6 +643,7 @@ def main() -> int:
         check_r2_head=(not args.skip_r2_head),
         check_go_links_get=(not args.skip_go_check),
         check_gha_in_flight=(not args.skip_gha_probe),
+        send_alert_email=(not args.no_email_alert),
     )
     print(json.dumps(report, ensure_ascii=False, indent=2), flush=True)
     return 0

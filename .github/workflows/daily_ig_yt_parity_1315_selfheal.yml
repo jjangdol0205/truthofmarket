@@ -1,9 +1,11 @@
-name: Dream Company Daily 13:00 KST IG/YT Parity Check & Safe Auto-Recovery
+name: Dream Company Daily 13:15 KST Self-Healing IG/YT Parity & Failure Alert
 
 on:
   schedule:
-    # Daily 13:00 KST (04:00 UTC) — runs 30 minutes BEFORE 13:30 KST RSS watchdog!
-    - cron: "0 4 * * *"
+    # Daily 7 days/week (weekday + weekend, ZERO weekend skip!):
+    # Primary 13:15 KST (04:15 UTC) + Idempotent non-congested prime backup 13:23 KST (04:23 UTC)
+    - cron: "15 4 * * *"
+    - cron: "23 4 * * *"
   workflow_dispatch:
     inputs:
       date:
@@ -28,11 +30,11 @@ env:
   TZ: Asia/Seoul
 
 concurrency:
-  group: dreamcompany-daily-parity-check
+  group: dreamcompany-parity-1315-selfheal
   cancel-in-progress: false
 
 jobs:
-  daily-parity-check:
+  daily-parity-selfheal:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -59,13 +61,19 @@ jobs:
           fi
           echo "date=$DATE" >> "$GITHUB_OUTPUT"
           echo "dry_run=$DRY" >> "$GITHUB_OUTPUT"
-          echo "Running 13:00 KST IG/YT Parity Check: date=$DATE dry_run=$DRY"
+          echo "Running 13:15 KST Self-Healing IG/YT Parity Check: date=$DATE dry_run=$DRY schedule='${{ github.event.schedule }}'"
 
-      - name: Audit Unified Ledger & Safely Recover Missing Slots (GHA In-Flight Guard + Meta 45m Guard)
+      - name: Live 5-Div IG/YT Audit, Safe Auto-Recovery & Failure Email Alert (beable9489@gmail.com)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           R2_STAGING_BASE_URL: "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev"
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          HQ_MASTER_EMAIL: ${{ secrets.HQ_MASTER_EMAIL || 'beable9489@gmail.com' }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
           IG_ACCESS_TOKEN_TOM: ${{ secrets.IG_ACCESS_TOKEN_TOM }}
           IG_USER_ID_TOM: ${{ secrets.IG_USER_ID_TOM }}
           IG_ACCESS_TOKEN_KFG: ${{ secrets.IG_ACCESS_TOKEN_KFG }}
@@ -114,7 +122,7 @@ jobs:
               echo "No parity ledger updates to commit."
               break
             fi
-            git commit -m "chore(ledger): 13:00 KST parity audit & recovery (${{ steps.route.outputs.date }}) [skip ci]"
+            git commit -m "chore(ledger): 13:15 KST parity self-heal (${{ steps.route.outputs.date }}) [skip ci]"
             git pull --rebase --autostash origin main || { git rebase --abort 2>/dev/null || true; git reset --hard origin/main; continue; }
             if git push origin HEAD:main; then
               break

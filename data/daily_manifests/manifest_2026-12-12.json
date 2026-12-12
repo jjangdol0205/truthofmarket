@@ -15,7 +15,7 @@
         "caption": "1–2 years of cash, or 5?\n\nOne to two years feels light when a bear market lasts three. Five years feels safe — but that's five years of money not growing.\n\nThe real question: how many months can you go without selling a single share? $1M falls 20% to $800K, you withdraw $50K, you're at $750K. Even a 25% recovery only gets you to $937,500. The market recovered. Your money didn't.\n\nVote in the comments: 12, 24, or 60 months? Save this for your next review.\n\nRun the free 1-minute cash buffer stress check via @truthofmarket profile link (truthofmarket.com, no login).\n\nEducational only, not financial advice.\n\n#RetirementPlanning #CashBuffer #SequenceRisk #TreasuryBills #RetirementIncome"
       },
       "ig_carousel": {
-        "enabled": true,
+        "enabled": false,
         "mode": "carousel",
         "scheduled_kst": "17:20",
         "slide_urls": [
@@ -25,19 +25,26 @@
           "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-12/tom_carousel_2026-12-12/slide_04_smh_fear_table.png",
           "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-12/tom_carousel_2026-12-12/slide_05_cta.png"
         ],
-        "caption": "Your crash rule should fit on one page. Swipe all 5 cards and save before volatility tests your retirement plan.\n\nLive US market snapshot ({{AS_OF_DATE}}): SMH Fear & Greed {{FG_SCORE}}/100 ({{FG_LABEL_EN}} · SMH {{SMH_PRICE}} · XLV {{XLV_PRICE}} · SGOV {{SGOV_PRICE}} at {{SGOV_YIELD}}).\n\nHow many months of living expenses do you keep outside stocks — 12 months or 24 months? Drop 12 or 24 below.\n\nFree 30s SMH x XLV Stress Test -> @truthofmarket bio (truthofmarket.com)\n\nEducational only, not financial advice.\n\n#RetirementPlanning #SequenceRisk #TreasuryBills #WealthPreservation"
+        "caption": "Your crash rule should fit on one page. Swipe all 5 cards and save before volatility tests your retirement plan.\n\nLive US market snapshot ({{AS_OF_DATE}}): SMH Fear & Greed {{FG_SCORE}}/100 ({{FG_LABEL_EN}} · SMH {{SMH_PRICE}} · XLV {{XLV_PRICE}} · SGOV {{SGOV_PRICE}} at {{SGOV_YIELD}}).\n\nHow many months of living expenses do you keep outside stocks — 12 months or 24 months? Drop 12 or 24 below.\n\nFree 30s SMH x XLV Stress Test -> @truthofmarket bio (truthofmarket.com)\n\nEducational only, not financial advice.\n\n#RetirementPlanning #SequenceRisk #TreasuryBills #WealthPreservation",
+        "defer_reason": "META_8H_SAME_ACCOUNT_GUARD_AFTER_1212_AFTERNOON_REELS_RECOVERY_DEFERRED_TO_2026-12-13"
       },
       "yt": {
         "enabled": true,
         "channel_handle": "@TruthOfMarketUS",
         "title": "1–2 Years of Cash Buffer, or 5? Vote 12, 24, or 60 Months #Shorts",
-        "description": "1–2 years of cash, or 5?\n\nOne to two years feels light when a bear market lasts three. Five years feels safe — but that's five years of money not growing.\n\nThe real question isn't the headline number. It's how many months you can go without selling a single share. If $1M falls 20% to $800K and you withdraw $50K, you're at $750K. Even a 25% recovery only gets you to $937,500. The market recovered. Your money didn't.\n\nFree 1-minute RMD & SGOV cash buffer check (no login):\nhttps://truthofmarket.com/tools/rmd-sgov-buffer\nhttps://truthofmarket.com/go/yt-b\n\nVote in the comments — 12, 24, or 60 months? Save this for your next review.\n\nEducational only, not financial advice.\n\n#Shorts #RetirementPlanning #CashBuffer #SequenceRisk #TreasuryBills",
+        "description": "1–2 years of cash, or 5?\n\nOne to two years feels light when a bear market lasts three. Five years feels safe — but that's five years of money not growing.\n\nThe real question isn't the headline number. It's how many months you can go without selling a single share. If $1M falls 20% to $800K and you withdraw $50K, you're at $750K. Even a 25% recovery only gets you to $937,500. The market recovered. Your money didn't.\n\nUS market close (2026-12-11): SMH Fear & Greed 9.1/100 (Extreme Fear) · SMH $427.03 · XLV $179.46 · SGOV $100.55 (3.64% yield).\n\nFree 1-minute RMD & SGOV cash buffer check (no login):\nhttps://truthofmarket.com/tools/rmd-sgov-buffer\nhttps://truthofmarket.com/go/yt-b\n\nVote in the comments — 12, 24, or 60 months? Save this for your next review.\n\nEducational only, not financial advice.\n\n#Shorts #RetirementPlanning #CashBuffer #SequenceRisk #TreasuryBills",
         "first_comment": "Run your free 1-minute cash buffer check (no login): https://truthofmarket.com/tools/rmd-sgov-buffer (or https://truthofmarket.com/go/yt-b) ❤️\n\nVote your cash buffer months below — 12, 24, or 60? (Educational only, not financial advice.)",
         "go_url": "https://truthofmarket.com/go/yt-b",
         "fallback_url": "https://truthofmarket.com/?utm_source=youtube&utm_medium=shorts",
         "category_id": "27",
         "lang": "en",
-        "tags": ["RetirementPlanning", "CashBuffer", "SequenceRisk", "TreasuryBills", "Shorts"],
+        "tags": [
+          "RetirementPlanning",
+          "CashBuffer",
+          "SequenceRisk",
+          "TreasuryBills",
+          "Shorts"
+        ],
         "privacyStatus": "public",
         "selfDeclaredMadeForKids": false,
         "containsSyntheticMedia": false
@@ -53,7 +60,7 @@
         "caption": "Bone age +2 years: does that mean shorter adult height?\n\nBone age tells you how much growing time is left. If it runs two years ahead, the growth plates may close earlier, so the same height today can mean a shorter adult height.\n\nCheck two things: has the curve stayed on its own track over the last 6 to 12 months, and what is the bone age compared with the real age? Bring both numbers to your next pediatric visit.\n\nDrop Age + Height (ft/in) below — Bone Age optional if you know it. Save this for your next checkup.\n\nCheck your child's free 1-minute US CDC 2000 percentile curve via @kisfitglobal profile link (kisfitglobal.com, zero supplement ads).\n\nEducational guide based on public US CDC 2000 reference charts. Not medical advice.\n\n#ChildGrowth #BoneAge #USCDC #GrowthChart #ParentingTips"
       },
       "ig_carousel": {
-        "enabled": true,
+        "enabled": false,
         "mode": "carousel",
         "scheduled_kst": "18:10",
         "slide_urls": [
@@ -63,7 +70,8 @@
           "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-12/kfg_carousel_2026-12-12/slide_04_parent_checklist.png",
           "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-12/kfg_carousel_2026-12-12/slide_05_cta.png"
         ],
-        "caption": "Among 100 kids the same age, where is yours? Swipe all 5 cards and save before your next pediatric checkup.\n\nThe classic (Dad + Mom ± 5\") ÷ 2 formula swings ±3.3 inches (±8.5 cm) — exact age-in-months US CDC 2000 percentiles plus annual growth speed tell the real story.\n\nDrop Age + Height (ft/in) below — Bone Age optional if you know it.\n\nFree 30s US CDC Percentile Check (zero supplement ads) -> @kisfitglobal bio (kisfitglobal.com)\n\nEducational guide based on public US CDC 2000 reference charts. Not medical advice.\n\n#ChildGrowth #USCDC #GrowthChart #ParentingTips"
+        "caption": "Among 100 kids the same age, where is yours? Swipe all 5 cards and save before your next pediatric checkup.\n\nThe classic (Dad + Mom ± 5\") ÷ 2 formula swings ±3.3 inches (±8.5 cm) — exact age-in-months US CDC 2000 percentiles plus annual growth speed tell the real story.\n\nDrop Age + Height (ft/in) below — Bone Age optional if you know it.\n\nFree 30s US CDC Percentile Check (zero supplement ads) -> @kisfitglobal bio (kisfitglobal.com)\n\nEducational guide based on public US CDC 2000 reference charts. Not medical advice.\n\n#ChildGrowth #USCDC #GrowthChart #ParentingTips",
+        "defer_reason": "META_8H_SAME_ACCOUNT_GUARD_AFTER_1212_AFTERNOON_REELS_RECOVERY_DEFERRED_TO_2026-12-13"
       },
       "yt": {
         "enabled": true,
@@ -75,7 +83,13 @@
         "fallback_url": "https://kisfitglobal.com/?utm_source=youtube&utm_medium=shorts",
         "category_id": "27",
         "lang": "en",
-        "tags": ["ChildGrowth", "BoneAge", "USCDC", "GrowthChart", "Shorts"],
+        "tags": [
+          "ChildGrowth",
+          "BoneAge",
+          "USCDC",
+          "GrowthChart",
+          "Shorts"
+        ],
         "privacyStatus": "public",
         "selfDeclaredMadeForKids": false,
         "containsSyntheticMedia": false
@@ -91,7 +105,7 @@
         "caption": "4%取り崩しで本当に枯渇しないのか。同じ794万円でも、78歳で枯渇するか、約83〜85歳までもつか。\n\n月3万円×15年で794万円、65歳から月5万円ずつ。現金化して使うだけなら78歳で底をつき、防御しながら取り崩せば約83〜85歳まで。差は約5〜7年です。\n\n4%ルールは「いくら使うか」ではなく「どう取り崩すか」が決め手です。\n\nあなたの取り崩し計画は何歳までもちますか？コメントに年齢だけ書いてください。保存して、次の見直しのときに見返してください。\n\n暴落時の取り崩し順序・1分無料チェックは @getbreakai プロフィールのリンク（getbreakai.com/jp/）から確認できます。\n\n※年利約4.9%積立・取り崩し期3.5〜4.5%想定（税金考慮せず・投資助言ではありません）\n\n#新NISA #4パーセントルール #老後資金 #資産取り崩し #50代からの資産運用"
       },
       "ig_carousel": {
-        "enabled": true,
+        "enabled": false,
         "mode": "carousel",
         "scheduled_kst": "19:00",
         "slide_urls": [
@@ -101,19 +115,26 @@
           "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-12/gba_carousel_2026-12-12/slide_04_smh_12_table.png",
           "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-12/gba_carousel_2026-12-12/slide_05_cta.png"
         ],
-        "caption": "新NISAの暴落時取り崩し順番を5枚にまとめました。暴落前に見返せるよう保存してお使いください。\n\n米国市場の最新数値（{{AS_OF_DATE}}終値時点）：半導体SMH 恐怖と強欲指数 {{FG_SCORE}}/100（{{FG_LABEL_JA}} · SMH {{SMH_PRICE}} / XLV {{XLV_PRICE}} / SGOV {{SGOV_PRICE}} · 利回り {{SGOV_YIELD}}参考）。\n\n老後の暴落対策、①株100%派 ですか？ ②24ヶ月安全資金派 ですか？コメントで教えてください。\n\n無料30秒・新NISA安全クッション確認 -> @getbreakai プロフィール (getbreakai.com/jp/)\n\n※年利約4.9%積立・取り崩し期3.5〜4.5%想定（税金考慮せず・投資助言ではありません）\n\n#新NISA #老後資金 #資産取り崩し #個人向け国債"
+        "caption": "新NISAの暴落時取り崩し順番を5枚にまとめました。暴落前に見返せるよう保存してお使いください。\n\n米国市場の最新数値（{{AS_OF_DATE}}終値時点）：半導体SMH 恐怖と強欲指数 {{FG_SCORE}}/100（{{FG_LABEL_JA}} · SMH {{SMH_PRICE}} / XLV {{XLV_PRICE}} / SGOV {{SGOV_PRICE}} · 利回り {{SGOV_YIELD}}参考）。\n\n老後の暴落対策、①株100%派 ですか？ ②24ヶ月安全資金派 ですか？コメントで教えてください。\n\n無料30秒・新NISA安全クッション確認 -> @getbreakai プロフィール (getbreakai.com/jp/)\n\n※年利約4.9%積立・取り崩し期3.5〜4.5%想定（税金考慮せず・投資助言ではありません）\n\n#新NISA #老後資金 #資産取り崩し #個人向け国債",
+        "defer_reason": "META_8H_SAME_ACCOUNT_GUARD_AFTER_1212_AFTERNOON_REELS_RECOVERY_DEFERRED_TO_2026-12-13"
       },
       "yt": {
         "enabled": true,
         "channel_handle": "@GetBreakAI",
         "title": "794万円は78歳で枯渇？約83〜85歳までもつ取り崩し順の差 #Shorts",
-        "description": "4%取り崩しで本当に枯渇しないのか。同じ794万円でも、取り崩し方で寿命が変わります。\n\n月3万円を15年積み立てて794万円。65歳から月5万円ずつ使うと、現金化して使うだけなら78歳で底をつきます。でも、防御しながら取り崩せば約83〜85歳までもつ計算です。差は約5〜7年。\n\n4%ルールは「いくら使うか」ではなく「どう取り崩すか」が決め手です。\n\n暴落時の取り崩し順序・1分無料チェックはこちら（登録不要）：\nhttps://getbreakai.com/jp/tools/nisa-taxable-withdrawal-order\nhttps://getbreakai.com/go/yt-b\n\nあなたの取り崩し計画は何歳までもちますか？コメントに年齢だけ書いてください。\n\n※年利約4.9%積立・取り崩し期3.5〜4.5%想定（税金考慮せず・投資助言ではありません）\n\n#Shorts #新NISA #4パーセントルール #老後資金 #資産取り崩し",
+        "description": "4%取り崩しで本当に枯渇しないのか。同じ794万円でも、取り崩し方で寿命が変わります。\n\n月3万円を15年積み立てて794万円。65歳から月5万円ずつ使うと、現金化して使うだけなら78歳で底をつきます。でも、防御しながら取り崩せば約83〜85歳までもつ計算です。差は約5〜7年。\n\n4%ルールは「いくら使うか」ではなく「どう取り崩すか」が決め手です。\n\n米国市場終値（2026-12-11時点）：半導体SMH 恐怖と強欲指数 9.1/100（極度の恐怖）· SMH $427.03 / XLV $179.46 / SGOV $100.55（利回り3.64%参考）。\n\n暴落時の取り崩し順序・1分無料チェックはこちら（登録不要）：\nhttps://getbreakai.com/jp/tools/nisa-taxable-withdrawal-order\nhttps://getbreakai.com/go/yt-b\n\nあなたの取り崩し計画は何歳までもちますか？コメントに年齢だけ書いてください。\n\n※年利約4.9%積立・取り崩し期3.5〜4.5%想定（税金考慮せず・投資助言ではありません）\n\n#Shorts #新NISA #4パーセントルール #老後資金 #資産取り崩し",
         "first_comment": "暴落時の取り崩し順序を1分無料で確認できます：https://getbreakai.com/jp/tools/nisa-taxable-withdrawal-order （https://getbreakai.com/go/yt-b） ❤️\n\nあなたの取り崩し計画は何歳までもちますか？コメントに年齢だけ書いてください。※投資助言ではありません",
         "go_url": "https://getbreakai.com/go/yt-b",
         "fallback_url": "https://getbreakai.com/jp/?utm_source=youtube&utm_medium=shorts",
         "category_id": "27",
         "lang": "ja",
-        "tags": ["新NISA", "4パーセントルール", "老後資金", "資産取り崩し", "Shorts"],
+        "tags": [
+          "新NISA",
+          "4パーセントルール",
+          "老後資金",
+          "資産取り崩し",
+          "Shorts"
+        ],
         "privacyStatus": "public",
         "selfDeclaredMadeForKids": false,
         "containsSyntheticMedia": false
@@ -151,7 +172,14 @@
         "fallback_url": "https://paradise-hero.com/?utm_source=youtube&utm_medium=shorts",
         "category_id": "10",
         "lang": "ko",
-        "tags": ["백운호", "백운호의사랑방", "사연모집", "사연라디오", "트로트", "Shorts"],
+        "tags": [
+          "백운호",
+          "백운호의사랑방",
+          "사연모집",
+          "사연라디오",
+          "트로트",
+          "Shorts"
+        ],
         "privacyStatus": "public",
         "selfDeclaredMadeForKids": false,
         "containsSyntheticMedia": true
@@ -167,7 +195,7 @@
         "caption": "1분 체크. 뼈나이 검사는 몇 학년부터 해야 하나요?\n\n정답부터 말하면 학년이 아니라 신호예요. 지난 1년 키 곡선이 자기 자리를 벗어났을 때, 같은 반보다 눈에 띄게 작거나 너무 빨리 클 때, 초3 전후 2차 성징 신호가 보일 때 점검해 볼 수 있습니다.\n\n뼈나이는 \"지금 몇 살 뼈냐\"가 아니라 \"성장판이 얼마나 남았냐\"를 보는 검사입니다. 방문 전에는 지난 1년 키·몸무게 기록을 꼭 챙기세요.\n\n댓글에 \"우리 아이는 몇 학년, 몇 cm예요?\"라고 적어주세요. 저장해 두시고 다음 점검 때 꺼내 보세요.\n\n프로필 링크(kidsfit.co.kr)에서 상업성 영양제 광고 없이 1분 무료 예상키·백분위도 확인해 보세요.\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#아이키성장 #뼈나이검사시기 #질병관리청성장도표 #예상키확인 #초등키성장"
       },
       "ig_carousel": {
-        "enabled": true,
+        "enabled": false,
         "mode": "carousel",
         "scheduled_kst": "20:40",
         "slide_urls": [
@@ -177,7 +205,8 @@
           "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-12/kfk_carousel_2026-12-12/slide_04_1min_checklist.png",
           "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-12/kfk_carousel_2026-12-12/slide_05_cta.png"
         ],
-        "caption": "아빠 170·엄마 158인데 예상키 180? 소아과·성장클리닉 방문 전 저장해 두고 5장을 넘겨 확인해 보세요.\n\n부모 키 평균 공식(170.5cm)은 원래 ±8.5cm(162~179cm) 오차 폭을 갖습니다. 개월 수 질병관리청 2017 백분위와 뼈나이 ±2년 시차, 연간 성장속도를 함께 살피는 것이 핵심입니다.\n\n우리 집 부모님 키와 아이 현재 나이는 어떻게 되시나요? 댓글로 나눠주세요.\n\n상업성 영양제 광고 0건 · 1분 무료 백분위·예상키 확인 -> @kids_fit1 프로필 상단 링크 (kidsfit.co.kr)\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#아이키성장 #예상키확인 #질병관리청성장도표 #뼈나이시차"
+        "caption": "아빠 170·엄마 158인데 예상키 180? 소아과·성장클리닉 방문 전 저장해 두고 5장을 넘겨 확인해 보세요.\n\n부모 키 평균 공식(170.5cm)은 원래 ±8.5cm(162~179cm) 오차 폭을 갖습니다. 개월 수 질병관리청 2017 백분위와 뼈나이 ±2년 시차, 연간 성장속도를 함께 살피는 것이 핵심입니다.\n\n우리 집 부모님 키와 아이 현재 나이는 어떻게 되시나요? 댓글로 나눠주세요.\n\n상업성 영양제 광고 0건 · 1분 무료 백분위·예상키 확인 -> @kids_fit1 프로필 상단 링크 (kidsfit.co.kr)\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#아이키성장 #예상키확인 #질병관리청성장도표 #뼈나이시차",
+        "defer_reason": "META_8H_SAME_ACCOUNT_GUARD_AFTER_1212_AFTERNOON_REELS_RECOVERY_DEFERRED_TO_2026-12-13"
       },
       "yt": {
         "enabled": true,
@@ -189,7 +218,13 @@
         "fallback_url": "https://kidsfit.co.kr/?utm_source=youtube&utm_medium=shorts",
         "category_id": "27",
         "lang": "ko",
-        "tags": ["아이키성장", "뼈나이검사시기", "질병관리청성장도표", "예상키확인", "Shorts"],
+        "tags": [
+          "아이키성장",
+          "뼈나이검사시기",
+          "질병관리청성장도표",
+          "예상키확인",
+          "Shorts"
+        ],
         "privacyStatus": "public",
         "selfDeclaredMadeForKids": false,
         "containsSyntheticMedia": false

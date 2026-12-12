@@ -907,6 +907,7 @@ def main() -> None:
     carousel_caps: Dict[str, str] = dict(CAROUSEL_CAPTIONS)
     carousel_slides_overrides: Dict[str, Optional[List[str]]] = {u: None for u in UNIT_ORDER}
 
+    carousel_enabled_units = set()
     if args.mode == "reels":
         if manifest is not None:
             for u in UNIT_ORDER:
@@ -923,10 +924,12 @@ def main() -> None:
             if isinstance(ig_c, dict) and bool(ig_c.get("enabled", False)):
                 carousel_caps[u] = str(ig_c["caption"])
                 carousel_slides_overrides[u] = list(ig_c.get("slide_urls") or []) or None
+                carousel_enabled_units.add(u)
                 any_carousel_enabled = True
             elif u_entry["ig"].get("mode") == "carousel":
                 carousel_caps[u] = str(u_entry["ig"]["caption"])
                 carousel_slides_overrides[u] = list(u_entry.get("carousel_slide_urls") or []) or None
+                carousel_enabled_units.add(u)
                 any_carousel_enabled = True
         if not any_carousel_enabled and args.skip_if_no_manifest:
             print(f"[SKIP_NO_CAROUSEL_IN_MANIFEST] {target_date} manifest has no carousel enabled; exiting 0 cleanly.", flush=True)
@@ -947,6 +950,11 @@ def main() -> None:
                 )
             )
         else:
+            if manifest is not None and u not in carousel_enabled_units:
+                defer_reason = str(((manifest["units"][u].get("ig_carousel") or {}).get("defer_reason")) or "ig_carousel_disabled_in_manifest")
+                print(f"[{u}] [SKIP_CAROUSEL_DISABLED_OR_DEFERRED] {defer_reason}", flush=True)
+                results.append({"unit": u, "date": target_date, "mode": "carousel", "status": "SKIPPED_CAROUSEL_DEFERRED", "reason": defer_reason})
+                continue
             results.append(
                 publish_carousel_unit(
                     u,
