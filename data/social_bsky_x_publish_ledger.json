@@ -1379,10 +1379,31 @@
       "link": "https://kisfitglobal.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-13T01:04:05.621208+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card_midday",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-13",
+      "topic_id": "GBA_S2_PATTERN",
+      "headline": "退職金が入った日に、銀行窓口の「退職金定期＋おすすめ投信セット」にサインしないでください。",
+      "first_sentence": "退職金が入った日に、銀行窓口の「退職金定期＋おすすめ投信セット」にサインしないでください。",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n4iizagjba2k",
+      "post_cid": "bafyreiebrp2vsb2giphtkpmwn75zls5bddwpkb3dizanj3qdxfm47xklja",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-13T03:11:55.927236+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-13 01:04:05 KST",
+  "updated_at_kst": "2026-12-13 03:11:55 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
