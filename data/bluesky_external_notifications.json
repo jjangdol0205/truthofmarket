@@ -1,17 +1,28 @@
 {
-  "updated_at_kst": "2026-12-12 04:33:13 KST",
+  "updated_at_kst": "2026-12-12 13:29:25 KST",
   "sources_used": {
     "TOM": "listNotifications_auth",
     "KFG": "listNotifications_auth",
     "GBA": "listNotifications_auth"
   },
-  "total_external_events": 2,
-  "new_external_events": 0,
+  "total_external_events": 3,
+  "new_external_events": 1,
   "seen_uris": [
     "at://did:plc:dovsaze42sf4m5tyc43kefmi/app.bsky.feed.post/3n3pypl2bc32o",
-    "at://did:plc:le4l5d5l7b2ugtqbbcmkpod3/app.bsky.feed.post/3n3xtppp2wl2c"
+    "at://did:plc:le4l5d5l7b2ugtqbbcmkpod3/app.bsky.feed.post/3n3xtppp2wl2c",
+    "at://did:plc:tszztsv6iwa2pjmtmlfbw7kd/app.bsky.feed.post/3n4go4v3rl52d"
   ],
   "events": [
+    {
+      "division": "GBA",
+      "reason": "reply",
+      "author_handle": "presentcode99.bsky.social",
+      "author_did": "did:plc:tszztsv6iwa2pjmtmlfbw7kd",
+      "uri": "at://did:plc:tszztsv6iwa2pjmtmlfbw7kd/app.bsky.feed.post/3n4go4v3rl52d",
+      "text": "睡眠を削る運用は手数料より高いコスト、という言い方が刺さりました。値動きが気になって眠れないのは比率が合っていないサインというのも、年代に関係なく見直しの目安になりそうですね。",
+      "created_at": "2026-12-12T00:38:06.914Z",
+      "is_new": true
+    },
     {
       "division": "TOM",
       "reason": "reply",
