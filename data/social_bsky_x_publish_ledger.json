@@ -1337,10 +1337,31 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-12T20:52:48.584680+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#EconSky",
+      "date": "2026-12-13",
+      "topic_id": "TOM_S2_CURIOSITY",
+      "headline": "Why did high-yield 10% income funds leave many retirees poorer than they started?",
+      "first_sentence": "Why did high-yield 10% income funds leave many retirees poorer than they started?",
+      "reply_text": "We put the 2000-2025 SMH x XLV + SGOV recovery periods and a 2-page printable summary table together here (no login required):",
+      "reply_delay_sec": 50.64,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4i6e3qbo42v",
+      "post_cid": "bafyreih2b3n6i3yqdaaacibxbas33v6wldq7r5v44ngrj4xunwubq4776q",
+      "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4i6fmua622l",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-13T00:01:59.977764+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-12 20:52:48 KST",
+  "updated_at_kst": "2026-12-13 00:01:59 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
