@@ -1274,10 +1274,31 @@
       "link": "https://kisfitglobal.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-12T16:03:03.012126+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "reply_midday",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#EconSky",
+      "date": "2026-12-12",
+      "topic_id": "TOM_S1_SELF",
+      "headline": "Age 55 to 67 and within 10 years of retirement? Check this one blind spot tonight.",
+      "first_sentence": "Age 55 to 67 and within 10 years of retirement?",
+      "reply_text": "If you want to test how a 24-month SGOV cash sleeve changes first-5-year drawdown math using 2000-2025 public ETF data, the free calculator is here:",
+      "reply_delay_sec": 53.21,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4hk2fbnbu2x",
+      "post_cid": "bafyreiclkxs7tjfcl7pyzrfwllfywdlrrn7zrt7yrfbvrq2skl5fh2cgbu",
+      "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4hk3yprvn25",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-12T17:58:42.038105+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-12 16:46:16 KST",
+  "updated_at_kst": "2026-12-12 17:58:42 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
