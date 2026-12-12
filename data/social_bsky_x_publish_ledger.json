@@ -1232,10 +1232,31 @@
       "link": "https://getbreakai.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-12T12:35:08.712652+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#EconSky",
+      "date": "2026-12-12",
+      "topic_id": "TOM_S1_PROOF",
+      "headline": "Across 2000–2025, classic 60/40 bonds and stocks both fell together in 2022.",
+      "first_sentence": "Across 2000–2025, classic 60/40 bonds and stocks both fell together in 2022.",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4hcm2sa6j26",
+      "post_cid": "bafyreibcrsz3c3n3givg4l6gmafsh3aipuyqupwjzrpuhqzv7cmc6cwulu",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-12T15:44:31.567940+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-12 12:35:08 KST",
+  "updated_at_kst": "2026-12-12 15:44:31 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
