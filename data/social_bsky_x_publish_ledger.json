@@ -1253,10 +1253,31 @@
       "link": "https://truthofmarket.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-12T15:44:31.567940+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-12",
+      "topic_id": "KFG_S2_CURIOSITY",
+      "headline": "Why do some of the tallest 3rd graders suddenly stop growing first in middle school?",
+      "first_sentence": "Why do some of the tallest 3rd graders suddenly stop growing first in middle school?",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n4hdn6l46u2x",
+      "post_cid": "bafyreihkd7ksoye4ruqiz2yl2zr2d74gzfucyhfavrhaqcxgngj5dhh7i4",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-12T16:03:03.012126+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-12 15:44:31 KST",
+  "updated_at_kst": "2026-12-12 16:03:03 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
