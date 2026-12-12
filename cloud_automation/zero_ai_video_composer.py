@@ -2081,11 +2081,11 @@ D73_AGE_PRESETS: Dict[str, Dict[str, Any]] = {
 }
 
 D73_CTA_2STEP_BY_DIV: Dict[str, Tuple[str, str]] = {
-    "KFK": ("① 30초 무료 진단 찍고 → ② 맞춤 처방표 샘플 확인", "설명란 1번 링크 · 고정댓글 1번"),
+    "KFK": ("① 1분 무료 예상키 확인 → ② 2p 성장 체크리스트 샘플", "설명란 1번 링크 · 고정댓글 1번"),
     "KFG": ("1) 30s Free CDC Check → 2) View Action Guide Sample", "Link #1 in Description · Pinned Comment #1"),
-    "TOM": ("1) 30s Free Stress-Test → 2) Check 2p Buffer Sample", "Link #1 in Description · Pinned Comment #1"),
-    "GBA": ("① 30秒無料診断 → ② 自分専用クッション見本を確認", "概要欄1番リンク・固定コメント1番"),
-    "HERO": ("① 광고 0초 무료 완곡 → ② 백운호 사연 사랑방", "설명란 1번 링크 · 고정댓글 1번"),
+    "TOM": ("1) 60s Free Stress-Test → 2) Check 2p Buffer Sample", "Link #1 in Description · Pinned Comment #1"),
+    "GBA": ("① 30秒無料確認 → ② 自分専用クッション見本を確認", "概要欄1番リンク・固定コメント1番"),
+    "HERO": ("① 광고 0초 무료 완곡 → ② 백운호의 사랑방", "설명란 1번 링크 · 고정댓글 1번"),
 }
 
 _D73_CORE_NUM_RE = re.compile(
@@ -2256,10 +2256,17 @@ def build_d73_notts_audio_track(
     if div_u == "HERO":
         # Prefer explicit local original MP3 chorus slice (`start_sec >= 10.0s`, zero 0.0s intro!), else cloud-bundled chorus
         src_cand: Optional[Path] = None
-        ss_sec = max(10.0, float(hero_start_sec or 41.77))
         if hero_vocal_mp3 and Path(hero_vocal_mp3).is_file():
             src_cand = Path(hero_vocal_mp3)
+            src_dur = _probe_dur(src_cand)
+            if float(hero_start_sec or 0.0) > 0.01:
+                ss_sec = float(hero_start_sec)
+            elif src_dur >= 60.0:
+                ss_sec = 41.77
+            else:
+                ss_sec = 0.0
         else:
+            ss_sec = max(10.0, float(hero_start_sec or 41.77))
             local_default = Path(__file__).resolve().parent.parent / "4사업부" / "assets" / "audio" / "baek_woonho_01_mothers_spring.mp3"
             bundled_chorus = BGM_DIR / "hero_chorus_climax_14lufs.mp3"
             if local_default.is_file():
@@ -2613,6 +2620,9 @@ def compose_directive73_notts_short(
     out_mp4: Path,
     *,
     punchline_cues: Optional[Sequence[str]] = None,
+    hero_timed_cues: Optional[Sequence[Tuple[float, float, str]]] = None,
+    hero_song_id: str = "",
+    hero_timecodes_cache_path: Optional[Path] = None,
     real_ui_mp4: Optional[Path] = None,
     flow_clip_paths: Optional[List[Path]] = None,
     smh_fg_meta: Optional[Dict[str, Any]] = None,
@@ -2630,11 +2640,18 @@ def compose_directive73_notts_short(
       - Strict age-targeted pacing:
           * `KFK`/`KFG` (`13.5~15.0s`, `72px`, `1.6~2.0s` cuts + `2.4s` Free→Paid continuous scroll)
           * `GBA`/`TOM` (`20.0~23.0s`, `92px`, 4 cuts × `4.5~5.5s`, Cut 2 Free→Paid continuous scroll)
-          * `HERO` (`18.0~21.0s`, `96px`, Baek Woon-ho vocal chorus climax, 0 web UI, hook <=340px, CTA y=1260..1560px)
+          * `HERO` (`18.0~21.0s`, `96px`, Baek Woon-ho vocal chorus climax, 0 web UI, hook <=340px, CTA y=1260..1560px,
+            real vocal timecode alignment via `hero_vocal_sync.align_hero_lyric_cues` — ZERO fixed uniform split!)
       - Verified `-14 LUFS` audio (`0.35s` fade-in, `0.80s` fade-out) + soft gradient scrim subtitles + `0` orphan chunks.
       - Strict OOM / Kernel-Power 41 protection (`-loglevel error -nostats -threads 2`, `BelowNormal`, serial).
     """
     from flow_clip_normalizer import OUTPUT_CLIPS_ROOT, select_flow_clip_smart_lru
+    from hero_vocal_sync import (
+        align_hero_lyric_cues,
+        assert_hero_no_legacy_copy,
+        assert_korean_particle_spacing_clean,
+        lint_and_fix_korean_particle_spacing,
+    )
     from topic_bundle_guard import sanitize_tom_real_cash
 
     div_u = str(div or "TOM").upper().strip()
@@ -2647,7 +2664,13 @@ def compose_directive73_notts_short(
         _sep = "、" if lang == "ja" else (", " if lang == "ko" else " - ")
         script_clean = re.sub(r"\s*—\s*", _sep, script_clean).strip()
 
-    # Build punchline subtitle cues (no TTS timing dependency -> char-weighted exact preset duration!)
+    if lang == "ko":
+        hook_clean, _ = lint_and_fix_korean_particle_spacing(hook_clean)
+        assert_korean_particle_spacing_clean(hook_clean, context=f"{div_u}_d73_hook")
+    if div_u == "HERO":
+        assert_hero_no_legacy_copy(hook_clean, context="hero_d73_hook")
+
+    # Build punchline subtitle cues (HERO uses real vocal-synced alignment — NEVER fixed uniform split!)
     if punchline_cues:
         raw_lines = [
             sanitize_tom_real_cash(str(x).strip()) if div_u == "TOM" else str(x).strip()
@@ -2659,19 +2682,70 @@ def compose_directive73_notts_short(
     if not raw_lines:
         raw_lines = [hook_clean or script_clean[:28]]
 
-    total_dur = float(preset["target_dur_sec"])
-    weights = [max(4, len(re.sub(r"\s+", "", ln))) for ln in raw_lines]
-    tot_w = float(sum(weights))
-    raw_timed: List[Tuple[float, float, str]] = []
-    cur_t = 0.0
-    for idx_l, (ln, wt) in enumerate(zip(raw_lines, weights)):
-        seg_t = (total_dur - cur_t) if idx_l == len(raw_lines) - 1 else round(total_dur * (wt / tot_w), 3)
-        raw_timed.append((round(cur_t, 3), round(min(total_dur, cur_t + seg_t), 3), ln))
-        cur_t += seg_t
+    if lang == "ko":
+        cleaned_ko_lines: List[str] = []
+        for idx_ko, ln in enumerate(raw_lines):
+            fixed_ln, _ = lint_and_fix_korean_particle_spacing(ln)
+            assert_korean_particle_spacing_clean(fixed_ln, context=f"{div_u}_d73_line_{idx_ko}")
+            cleaned_ko_lines.append(fixed_ln)
+        raw_lines = cleaned_ko_lines
 
-    cues_before = len(raw_timed)
-    timed_cues = rebalance_d72_orphan_cues(raw_timed, lang=lang, div=div_u)
-    orphans_remaining = sum(1 for _, _, t in timed_cues if is_d72_orphan_chunk(t, lang=lang))
+    total_dur = float(preset["target_dur_sec"])
+    hero_sync_meta: Dict[str, Any] = {}
+    if div_u == "HERO":
+        # Resolve exact HERO vocal audio source BEFORE cue alignment so acoustic onset / sidecar lookup matches audio!
+        eff_hero_audio: Optional[Path] = None
+        if hero_vocal_mp3 and Path(hero_vocal_mp3).is_file():
+            eff_hero_audio = Path(hero_vocal_mp3)
+        else:
+            local_default = Path(__file__).resolve().parent.parent / "4사업부" / "assets" / "audio" / "baek_woonho_01_mothers_spring.mp3"
+            hq_default = Path(__file__).resolve().parent.parent.parent / "4사업부" / "assets" / "audio" / "baek_woonho_01_mothers_spring.mp3"
+            bundled_chorus = BGM_DIR / "hero_chorus_climax_14lufs.mp3"
+            if local_default.is_file():
+                eff_hero_audio = local_default
+            elif hq_default.is_file():
+                eff_hero_audio = hq_default
+            elif bundled_chorus.is_file():
+                eff_hero_audio = bundled_chorus
+        eff_hero_start = 0.0
+        if eff_hero_audio and eff_hero_audio.name != "hero_chorus_climax_14lufs.mp3":
+            if float(hero_start_sec or 0.0) > 0.01:
+                eff_hero_start = float(hero_start_sec)
+            elif _probe_dur(eff_hero_audio) >= 60.0:
+                eff_hero_start = 41.77
+            else:
+                eff_hero_start = 0.0
+        timed_cues, hero_sync_meta = align_hero_lyric_cues(
+            raw_lines,
+            total_dur,
+            audio_path=eff_hero_audio,
+            hero_start_sec=eff_hero_start,
+            explicit_timed_cues=hero_timed_cues,
+            song_id=hero_song_id,
+            cache_path=hero_timecodes_cache_path,
+        )
+        cues_before = len(timed_cues)
+        orphans_remaining = sum(1 for _, _, t in timed_cues if is_d72_orphan_chunk(t, lang=lang))
+    else:
+        weights = [max(4, len(re.sub(r"\s+", "", ln))) for ln in raw_lines]
+        tot_w = float(sum(weights))
+        raw_timed: List[Tuple[float, float, str]] = []
+        cur_t = 0.0
+        for idx_l, (ln, wt) in enumerate(zip(raw_lines, weights)):
+            seg_t = (total_dur - cur_t) if idx_l == len(raw_lines) - 1 else round(total_dur * (wt / tot_w), 3)
+            raw_timed.append((round(cur_t, 3), round(min(total_dur, cur_t + seg_t), 3), ln))
+            cur_t += seg_t
+
+        cues_before = len(raw_timed)
+        timed_cues = rebalance_d72_orphan_cues(raw_timed, lang=lang, div=div_u)
+        if lang == "ko":
+            timed_cues = [
+                (a, b, lint_and_fix_korean_particle_spacing(t)[0])
+                for a, b, t in timed_cues
+            ]
+            for _, _, t in timed_cues:
+                assert_korean_particle_spacing_clean(t, context=f"{div_u}_d73_final")
+        orphans_remaining = sum(1 for _, _, t in timed_cues if is_d72_orphan_chunk(t, lang=lang))
     srt_text = build_synced_srt(timed_cues)
 
     # Smart LRU Flow Clip resolution (`min(7, N-1)`)
@@ -2816,6 +2890,11 @@ def compose_directive73_notts_short(
             ov_metas: List[Dict[str, Any]] = []
             # Split cues neatly at exact hook_end_t / cta_start_t boundaries so Stage-1 hook & final 3.0s CTA appear deterministically!
             split_cues: List[Tuple[float, float, str]] = []
+            # If HERO vocal onset starts after an instrumental intro (e.g. 4~6s), render top hook ONLY with empty lyric until onset!
+            if div_u == "HERO" and timed_cues and timed_cues[0][0] > 0.25:
+                intro_hook_end = min(hook_end_t, timed_cues[0][0] - 0.02)
+                if intro_hook_end >= 0.20:
+                    split_cues.append((0.0, round(intro_hook_end, 2), ""))
             for c0, c1, ltxt in timed_cues:
                 pts = [c0]
                 for bnd in (hook_end_t, cta_start_t):
@@ -2824,6 +2903,10 @@ def compose_directive73_notts_short(
                 pts.append(c1)
                 for a, b in zip(pts[:-1], pts[1:]):
                     split_cues.append((a, b, ltxt))
+            if div_u == "HERO" and timed_cues and timed_cues[-1][1] < total_dur - 0.15:
+                tail_start = max(cta_start_t, timed_cues[-1][1] + 0.02)
+                if tail_start < total_dur - 0.15:
+                    split_cues.append((round(tail_start, 2), round(total_dur, 2), ""))
             for ci, (c0, c1, ltxt) in enumerate(split_cues):
                 mid_t = 0.5 * (c0 + c1)
                 st_name = "hook" if mid_t < hook_end_t else ("cta" if mid_t >= cta_start_t else "body")
@@ -2883,6 +2966,8 @@ def compose_directive73_notts_short(
             "cues_after": len(timed_cues),
             "orphans_remaining": orphans_remaining,
         },
+        "vocal_sync_meta": hero_sync_meta,
+        "timed_cues": timed_cues,
         "srt_text": srt_text,
     }
 
@@ -2930,6 +3015,11 @@ def compose_zero_ai_short(
     lines = split_to_short_subtitle_lines(spoken_script, lang=lang)
     if not lines:
         raise ValueError(f"No subtitle lines produced for {div_u}")
+    if lang == "ko":
+        from hero_vocal_sync import assert_korean_particle_spacing_clean, lint_and_fix_korean_particle_spacing
+        lines = [lint_and_fix_korean_particle_spacing(ln)[0] for ln in lines]
+        for ln in lines:
+            assert_korean_particle_spacing_clean(ln, context=f"{div_u}_short_subtitle")
 
     ffmpeg = _get_ffmpeg()
     with tempfile.TemporaryDirectory(prefix=f"dc_short_{div_u}_") as tmp:

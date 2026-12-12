@@ -811,7 +811,7 @@ def render_playbook_markdown(playbook: Dict[str, Any]) -> str:
             "| **TOM** | `No password, 60s 2000-2025 ETF stress-test + free 2-page crash-recovery sample PDF` |",
             "| **KFG** | `Before a $300 Bone-Age X-Ray: Show My Child's US CDC Percentile (Free · 30s, 3 fields, ft/in, no email) + free 2p PDF` |",
             "| **GBA** | `暴落時に狼狽売りしない新NISAと個人向け国債の比率を25年データ(-27.8% vs -50.9%)で30秒無料確認＋2p見本PDF` |",
-            "| **HERO** | `광고 0초·로그인 없음 — 백운호 〈어머니의 봄날〉 2분 45초 무료 완곡 듣기 + 금 18:15 정규 라디오 & 큰글씨 꽃카드` |",
+            "| **HERO** | `광고 0초·로그인 없음 — 백운호 〈어머니의 봄날〉 2분 45초 무료 완곡 듣기 + 금요일 저녁 6시(18:00) 백운호의 사랑방 정규 라디오 & 큰글씨 꽃카드` |",
             "| **KFK** | `비밀번호 없이 1분 질병관리청 2017 예상키 확인 + 소아과 질문 3가지 2p 샘플 PDF 무료 받기` |",
             "",
             "## 4. 절대 가드레일 (Sanctuary & Anti-Plagiarism Lock)",

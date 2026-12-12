@@ -1986,6 +1986,20 @@ def check_promo_hard_gate(
         if _EMOJI_RE.search(s):
             errors.append("srt_contains_emoji")
 
+    # 7b. HERO legacy schedule/lounge guard (2026-12-12 Chairman Mandate)
+    if div_u == "HERO" and surface in ("youtube_desc", "youtube_comment", "ig_caption", "ig_carousel", "srt"):
+        for legacy_tok in (
+            "6시 15분",
+            "18시 15분",
+            "18:15",
+            "김쌤의 사랑방",
+            "김쌤 & 가수 백운호의 오늘의 사랑방",
+            "김쌤 & 가수 백운호",
+            "오늘의 사랑방",
+        ):
+            if legacy_tok in combined:
+                errors.append(f"hero_legacy_copy_forbidden:{legacy_tok}")
+
     return len(errors) == 0, errors
 
 
@@ -2451,7 +2465,7 @@ def build_clean_social_comment(
         lead = (
             f"광고 0초·로그인 없음 — 백운호 〈{clean_song}〉 2분 45초 무료 완곡 듣기 & 카톡 큰글씨 안부카드:\n"
             f"{go_url}\n"
-            f"매주 금요일 저녁 6시 정규 15분 사연 라디오 (화·금 18:15 방송): {guide_url}\n\n"
+            f"매주 금요일 저녁 6시(18:00) 백운호의 사랑방 정규 15분 사연 라디오: {guide_url}\n\n"
             f"{q}"
         )
     else:  # KFK

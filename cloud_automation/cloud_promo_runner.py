@@ -1413,7 +1413,7 @@ HERO_CHORUS_MIN_SEC = 15.0
 HERO_CHORUS_MAX_SEC = 30.0
 HERO_LYRIC_FONT_MAIN_PX = 76
 HERO_LYRIC_FONT_SUB_PX = 70
-HERO_LONGFORM_RADIO_SCHEDULE_LABEL = "매주 금요일 저녁 6시 정규 15분 사연 라디오"
+HERO_LONGFORM_RADIO_SCHEDULE_LABEL = "매주 금요일 저녁 6시(18:00) 정규 15분 사연 라디오"
 HERO_LONGFORM_MV_BY_SONG: Dict[str, str] = {
     "mothers_spring": "https://www.youtube.com/watch?v=pWAPQDb-KRE",
     "01_mothers_spring": "https://www.youtube.com/watch?v=pWAPQDb-KRE",
@@ -1491,9 +1491,14 @@ def build_hero_3step_flywheel_copy(
     )
     ep1_url = FLAGSHIP_16X9_GUIDE_BY_DIV["HERO"]["url"]
     radio_line = (
-        f"{HERO_LONGFORM_RADIO_SCHEDULE_LABEL} (금 18:15 방송 · {ep_label}): {matched_radio_url}"
+        f"{HERO_LONGFORM_RADIO_SCHEDULE_LABEL} ({ep_label}): {matched_radio_url}"
         if matched_radio_url == ep1_url
-        else f"{HERO_LONGFORM_RADIO_SCHEDULE_LABEL} (금 18:15 방송 · {ep_label}): {matched_radio_url} | 1화: {ep1_url}"
+        else f"{HERO_LONGFORM_RADIO_SCHEDULE_LABEL} ({ep_label}): {matched_radio_url} | 1화: {ep1_url}"
+    )
+    from hero_vocal_sync import (
+        assert_hero_no_legacy_copy,
+        assert_korean_particle_spacing_clean,
+        lint_and_fix_korean_particle_spacing,
     )
     lyric_lines: List[str] = []
     _cue_sym_re = re.compile(r"[\U0001F300-\U0001FAFF\U00002600-\U000027BF]")
@@ -1501,34 +1506,39 @@ def build_hero_3step_flywheel_copy(
         if isinstance(cue, (list, tuple)) and len(cue) >= 4:
             seg = f"{str(cue[2] or '').strip()} {str(cue[3] or '').strip()}".strip()
             seg = _cue_sym_re.sub("", re.sub(r"https?://\S+", "", seg)).strip()
+            seg, _ = lint_and_fix_korean_particle_spacing(seg)
+            assert_korean_particle_spacing_clean(seg, context="hero_flywheel_lyric")
             if seg:
                 lyric_lines.append(seg)
     lyric_excerpt = " / ".join(lyric_lines)[:150]
     if lyric_excerpt:
         slide_body = (
             f"{opener_chosen}. 백운호 〈{s_title}〉 ({sl_label}) 가사: {lyric_excerpt}. "
-            f"금요일 18:15 정규 사연 라디오와 무료 완곡 무대에서 이어 들으세요."
+            f"금요일 저녁 6시(18:00) 백운호의 사랑방 정규 사연 라디오와 무료 완곡 무대에서 이어 들으세요."
         )
     else:
         slide_body = (
             f"{opener_chosen}. AI 가상 트로트 가수 백운호 〈{s_title}〉 ({sl_label} · 왕글씨 가사). "
-            f"금요일 18:15 정규 사연 라디오와 무료 완곡 무대에서 이어 들으세요."
+            f"금요일 저녁 6시(18:00) 백운호의 사랑방 정규 사연 라디오와 무료 완곡 무대에서 이어 들으세요."
         )
     # 2026-12-08 Chairman 20:00 KST Repair #3: Dynamic `{s_title}` binding (ZERO hardcoded 〈어머니의 봄날〉!)
-    # + Senior-friendly 2-link compression (① free song/card lounge `/go/yt-a` 1x, ② Friday 15m radio 1x ONLY!)
+    # + Senior-friendly 2-link compression (① free song/card lounge `/go/yt-a` 1x, ② Friday 18:00 15m radio 1x ONLY!)
     from topic_bundle_guard import build_atomic_topic_bundle
     hero_bundle = build_atomic_topic_bundle("HERO", f"hero_mv_{s_id}", f"{opener_chosen} 〈{s_title}〉", body=slide_body, song_title=s_title)
     hero_q = hero_bundle["comment_question"]
     pinned_comment = (
         f"{hero_q}\n"
-        f"① 광고 0초·로그인 없음 · 백운호 〈{s_title}〉 무료 완곡·큰글씨 꽃카드 라디오방: {utm_yt}\n"
-        f"② 매주 금요일 저녁 6시 15분 정규 15분 사연 라디오 ({ep_label} 바로 듣기): {matched_radio_url}"
+        f"① 광고 0초·로그인 없음 · 백운호 〈{s_title}〉 무료 완곡·큰글씨 꽃카드 백운호의 사랑방: {utm_yt}\n"
+        f"② 매주 금요일 저녁 6시(18:00) 정규 15분 사연 라디오 ({ep_label} 바로 듣기): {matched_radio_url}"
     )
     desc = (
-        f"① 광고 0초·로그인 없음 · 백운호 〈{s_title}〉 무료 완곡·큰글씨 꽃카드 라디오방: {utm_yt}\n"
-        f"② 매주 금요일 저녁 6시 15분 정규 15분 사연 라디오 ({ep_label} 바로 듣기): {matched_radio_url}\n\n"
+        f"① 광고 0초·로그인 없음 · 백운호 〈{s_title}〉 무료 완곡·큰글씨 꽃카드 백운호의 사랑방: {utm_yt}\n"
+        f"② 매주 금요일 저녁 6시(18:00) 정규 15분 사연 라디오 ({ep_label} 바로 듣기): {matched_radio_url}\n\n"
         f"{opener_chosen} — 백운호 〈{s_title}〉\n\n{slide_body}\n\n{hero_q}{disclosure_footer}"
     )
+    assert_hero_no_legacy_copy(slide_body, context="hero_slide_body")
+    assert_hero_no_legacy_copy(pinned_comment, context="hero_pinned_comment")
+    assert_hero_no_legacy_copy(desc, context="hero_desc")
     return {
         "song_title": s_title,
         "matched_mv_url": matched_mv_url,
@@ -1542,11 +1552,16 @@ def build_hero_3step_flywheel_copy(
 
 
 def _build_hero_cues_srt(sl: Dict[str, Any]) -> str:
+    from hero_vocal_sync import assert_korean_particle_spacing_clean, lint_and_fix_korean_particle_spacing
     cues_srt: List[str] = []
     _srt_sym_re = re.compile(r"[\U0001F300-\U0001FAFF\U00002600-\U000027BF]")
     for ci, (a, b, l1, l2) in enumerate(sl.get("cues") or [], start=1):
         c1 = _srt_sym_re.sub("", re.sub(r"https?://\S+", "", str(l1 or ""))).strip()
         c2 = _srt_sym_re.sub("", re.sub(r"https?://\S+", "", str(l2 or ""))).strip()
+        c1, _ = lint_and_fix_korean_particle_spacing(c1)
+        c2, _ = lint_and_fix_korean_particle_spacing(c2)
+        assert_korean_particle_spacing_clean(c1, context="hero_srt_l1")
+        assert_korean_particle_spacing_clean(c2, context="hero_srt_l2")
         cues_srt.append(f"{ci}\n{_fmt_srt_ts(float(a))} --> {_fmt_srt_ts(float(b))}\n{c1}\n{c2}\n")
     return "\n".join(cues_srt)
 
@@ -1754,7 +1769,14 @@ def render_hero_trot_music_short_mp4(
 
     raw_dur = float(sl.get("duration_sec", 30.0))
     start_s = float(sl.get("start_sec", 41.0))
-    raw_cues = [(float(a), float(b), str(c), str(d)) for a, b, c, d in (sl.get("cues") or [])]
+    from hero_vocal_sync import assert_korean_particle_spacing_clean, lint_and_fix_korean_particle_spacing
+    raw_cues: List[Tuple[float, float, str, str]] = []
+    for a, b, c, d in (sl.get("cues") or []):
+        l1_c, _ = lint_and_fix_korean_particle_spacing(str(c))
+        l2_c, _ = lint_and_fix_korean_particle_spacing(str(d))
+        assert_korean_particle_spacing_clean(l1_c, context="hero_trot_short_l1")
+        assert_korean_particle_spacing_clean(l2_c, context="hero_trot_short_l2")
+        raw_cues.append((float(a), float(b), l1_c, l2_c))
     voc_end_raw = float(sl.get("vocal_end_rel_sec") or 26.0)
 
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
@@ -4975,11 +4997,17 @@ def main() -> int:
                 spoken_script_actual = f"{title} {opener_chosen} {slide_body}".strip()
                 hero_d73_dir = D72_FLOW_CLIPS_ROOT / "hero"
                 if hero_d73_dir.is_dir() and any(hero_d73_dir.glob("*.mp4")):
-                    _hero_cues = [
-                        f"{str(c[2]).strip()} {str(c[3]).strip()}".strip()
-                        for c in (hero_mv_slice.get("cues") or [])
-                        if len(c) >= 4 and "♪" not in str(c[2])
-                    ][:4]
+                    from hero_vocal_sync import lint_and_fix_korean_particle_spacing
+                    _hero_timed_cues: List[Tuple[float, float, str]] = []
+                    _hero_cues: List[str] = []
+                    for c in (hero_mv_slice.get("cues") or []):
+                        if len(c) >= 4 and "♪" not in str(c[2]):
+                            _ltxt, _ = lint_and_fix_korean_particle_spacing(
+                                f"{str(c[2]).strip()} {str(c[3]).strip()}".strip()
+                            )
+                            if _ltxt:
+                                _hero_timed_cues.append((float(c[0]), float(c[1]), _ltxt))
+                                _hero_cues.append(_ltxt)
                     if not _hero_cues:
                         _hero_cues = [opener_chosen or title, slide_body[:36]]
                     d73_hero_res = compose_directive73_notts_short(
@@ -4989,6 +5017,8 @@ def main() -> int:
                         hook_copy=(opener_chosen or re.sub(r"#\S+", "", str(title or "")).strip()),
                         out_mp4=out_mp4,
                         punchline_cues=_hero_cues,
+                        hero_timed_cues=(_hero_timed_cues or None),
+                        hero_song_id=str(hero_mv_song.get("song_id") or ""),
                         real_ui_mp4=None,  # HERO emotional exception: ZERO web UI!
                         flow_clip_paths=(d72_hero_bg_clips or None),
                         hero_vocal_mp3=vocal_track,

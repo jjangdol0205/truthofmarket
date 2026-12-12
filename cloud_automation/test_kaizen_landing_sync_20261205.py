@@ -3,7 +3,7 @@
 """
 Deterministic Unit Tests for 2026-12-05 Kaizen Locked Landing Hook Synchronization
 (Homepage Room 1921e31e -> Promo Room 849c7334):
-  - HERO (`200b755`): "새벽 부엌 어머니 사연과 백운호 2분 45초 완곡 라디오" / 광고 0초·로그인 없음 / 금 18:15
+  - HERO (`200b755`): "새벽 부엌 어머니 사연과 백운호 2분 45초 완곡 라디오" / 광고 0초·로그인 없음 / 금요일 저녁 6시(18:00)
   - KFG (`4562d17`): "Before a $300 Bone-Age X-Ray: Check Your Child's US CDC Height Percentile in 30s" (3 fields, ft/in, no email, 2p PDF)
   - GBA (`c3ddbeb`): "暴落時に狼狽売りしない新NISAと個人向け国債の比率を、25年データで30秒確認。" (-27.8% vs -50.9%, ZERO 最適, ZERO Hangul)
 """
@@ -36,7 +36,7 @@ HANGUL_RE = re.compile(r"[가-힣ㄱ-ㅎㅏ-ㅣ]")
 
 
 def test_kaizen_20261205_hero_kfg_gba_hooks_and_ctas_aligned() -> None:
-    # 1. HERO locked landing message-match (광고 0초 · 로그인 없음 · 2분 45초 무료 완곡 · 금 18:15)
+    # 1. HERO locked landing message-match (광고 0초 · 로그인 없음 · 2분 45초 무료 완곡 · 금요일 저녁 6시(18:00))
     assert "새벽 부엌 어머니 사연" in cpr.HERO_EMOTIONAL_ONE_LINE_OPENERS[0]
     assert "2분 45초" in cpr.HERO_EMOTIONAL_ONE_LINE_OPENERS[0]
     assert "2분 45초" in phg.ENDING_CTA_RELATED_1TAP_BY_DIV["HERO"]
@@ -45,7 +45,9 @@ def test_kaizen_20261205_hero_kfg_gba_hooks_and_ctas_aligned() -> None:
 
     hero_cmt = phg.build_clean_social_comment("HERO", 0)
     assert "2분 45초 무료 완곡" in hero_cmt
-    assert "18:15" in hero_cmt
+    assert "금요일 저녁 6시(18:00)" in hero_cmt
+    assert "백운호의 사랑방" in hero_cmt
+    assert "18:15" not in hero_cmt
     assert "화·금" not in hero_cmt
 
     # 2. KFG locked landing message-match ($300 Bone-Age X-Ray · 30s · 3 fields · ft/in · no email · 2p PDF)
@@ -108,6 +110,6 @@ def test_kaizen_20261205_playbook_synced_with_locked_hooks(tmp_path: Path) -> No
         write_outputs=True,
     )
     md = (tmp_path / "docs" / "promo_viral_playbook.md").read_text(encoding="utf-8")
-    for tok in ("$300 Bone-Age X-Ray", "ft/in", "-27.8% vs -50.9%", "個人向け国債", "2분 45초 무료 완곡", "금 18:15"):
+    for tok in ("$300 Bone-Age X-Ray", "ft/in", "-27.8% vs -50.9%", "個人向け国債", "2분 45초 무료 완곡", "금요일 저녁 6시(18:00)"):
         assert tok in md, f"Missing synced Kaizen token {tok!r} in playbook"
     assert "最適" not in md
