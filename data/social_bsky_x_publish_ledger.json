@@ -1316,10 +1316,31 @@
       "link": "https://kisfitglobal.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-12T18:29:10.082043+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-12",
+      "topic_id": "GBA_S2_CURIOSITY",
+      "headline": "米国株100%の50代が「株安×円高」の同時襲来で一番困る本当の理由とは？",
+      "first_sentence": "米国株100%の50代が「株安×円高」の同時襲来で一番困る本当の理由とは？",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n4httcuxqq2v",
+      "post_cid": "bafyreifxo4sclw63qfx2zhwq4gwei3ek5cqrflnme2wbvhntrpwi4rtdta",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-12T20:52:48.584680+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-12 18:29:10 KST",
+  "updated_at_kst": "2026-12-12 20:52:48 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
