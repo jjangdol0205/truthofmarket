@@ -52,8 +52,8 @@
       "format_tag": "yt-a",
       "experiment_tag": "chl_gba_number_loss_contrast_20261207",
       "views": 230,
-      "channel_median_14d": 19.0,
-      "ratio_vs_median": 12.11,
+      "channel_median_14d": 21.5,
+      "ratio_vs_median": 10.7,
       "reason": "views>=1.5x_median_48h"
     },
     {
@@ -63,8 +63,8 @@
       "format_tag": "yt-fg",
       "experiment_tag": "chl_gba_number_loss_contrast_20261203",
       "views": 35,
-      "channel_median_14d": 19.0,
-      "ratio_vs_median": 1.84,
+      "channel_median_14d": 21.5,
+      "ratio_vs_median": 1.63,
       "reason": "views>=1.5x_median_48h"
     },
     {
@@ -74,8 +74,8 @@
       "format_tag": "yt-list",
       "experiment_tag": "hamster_v4_gba_yt_list",
       "views": 114,
-      "channel_median_14d": 19.0,
-      "ratio_vs_median": 6.0,
+      "channel_median_14d": 21.5,
+      "ratio_vs_median": 5.3,
       "reason": "views>=1.5x_median_48h"
     },
     {
@@ -85,8 +85,8 @@
       "format_tag": "yt-a",
       "experiment_tag": "chl_hero_warning_before_action_20261205",
       "views": 88,
-      "channel_median_14d": 38.0,
-      "ratio_vs_median": 2.32,
+      "channel_median_14d": 37.5,
+      "ratio_vs_median": 2.35,
       "reason": "views>=1.5x_median_48h"
     },
     {
@@ -95,9 +95,9 @@
       "post_id": "UegiYgAmuWo",
       "format_tag": "yt-b",
       "experiment_tag": "chl_kfk_warning_before_action_20261207",
-      "views": 208,
-      "channel_median_14d": 31.0,
-      "ratio_vs_median": 6.71,
+      "views": 209,
+      "channel_median_14d": 32.0,
+      "ratio_vs_median": 6.53,
       "reason": "views>=1.5x_median_48h"
     },
     {
@@ -107,8 +107,8 @@
       "format_tag": "yt-a",
       "experiment_tag": "chl_kfk_warning_before_action_20261206",
       "views": 70,
-      "channel_median_14d": 31.0,
-      "ratio_vs_median": 2.26,
+      "channel_median_14d": 32.0,
+      "ratio_vs_median": 2.19,
       "reason": "views>=1.5x_median_48h"
     },
     {
@@ -118,8 +118,8 @@
       "format_tag": "yt-a",
       "experiment_tag": "chl_kfk_warning_before_action_20261205",
       "views": 128,
-      "channel_median_14d": 31.0,
-      "ratio_vs_median": 4.13,
+      "channel_median_14d": 32.0,
+      "ratio_vs_median": 4.0,
       "reason": "views>=1.5x_median_48h"
     }
   ],
@@ -134,7 +134,7 @@
         3,
         7
       ],
-      "channel_median_14d": 19.0,
+      "channel_median_14d": 21.5,
       "reason": "3_consecutive_below_50pct_median"
     }
   ],
@@ -161,7 +161,7 @@
       ],
       "format_tag": "yt-a",
       "experiment_tag": "chl_gba_number_loss_contrast_20261207",
-      "ratio_vs_median": 12.11
+      "ratio_vs_median": 10.7
     },
     {
       "source_div": "GBA",
@@ -173,7 +173,7 @@
       ],
       "format_tag": "yt-fg",
       "experiment_tag": "chl_gba_number_loss_contrast_20261203",
-      "ratio_vs_median": 1.84
+      "ratio_vs_median": 1.63
     },
     {
       "source_div": "GBA",
@@ -185,7 +185,7 @@
       ],
       "format_tag": "yt-list",
       "experiment_tag": "hamster_v4_gba_yt_list",
-      "ratio_vs_median": 6.0
+      "ratio_vs_median": 5.3
     },
     {
       "source_div": "HERO",
@@ -197,7 +197,7 @@
       ],
       "format_tag": "yt-a",
       "experiment_tag": "chl_hero_warning_before_action_20261205",
-      "ratio_vs_median": 2.32
+      "ratio_vs_median": 2.35
     },
     {
       "source_div": "KFK",
@@ -209,7 +209,7 @@
       ],
       "format_tag": "yt-b",
       "experiment_tag": "chl_kfk_warning_before_action_20261207",
-      "ratio_vs_median": 6.71
+      "ratio_vs_median": 6.53
     },
     {
       "source_div": "KFK",
@@ -221,7 +221,7 @@
       ],
       "format_tag": "yt-a",
       "experiment_tag": "chl_kfk_warning_before_action_20261206",
-      "ratio_vs_median": 2.26
+      "ratio_vs_median": 2.19
     },
     {
       "source_div": "KFK",
@@ -233,7 +233,7 @@
       ],
       "format_tag": "yt-a",
       "experiment_tag": "chl_kfk_warning_before_action_20261205",
-      "ratio_vs_median": 4.13
+      "ratio_vs_median": 4.0
     }
   ],
   "divisions": {
@@ -1222,5 +1222,5 @@
       }
     }
   },
-  "verdicts_updated_at_kst": "2026-12-11 20:23:12 KST"
+  "verdicts_updated_at_kst": "2026-12-12 12:07:29 KST"
 }
