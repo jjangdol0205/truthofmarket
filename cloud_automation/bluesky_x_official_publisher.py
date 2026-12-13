@@ -1189,6 +1189,384 @@ def _pick_single_bsky_tag(div_u: str, week_seed: int) -> str:
     return tags[abs(int(week_seed)) % len(tags)]
 
 
+BLUESKY_EVERGREEN_TOPIC_BANK: Dict[str, List[Dict[str, str]]] = {
+    "TOM": [
+        {
+            "id": "tom_eg_01_sequence_first_5yrs",
+            "headline": "Why the first 5 years of retirement decide whether a portfolio lasts 30 years",
+            "lead": "Two retirees can earn the exact same average return, yet early withdrawals during a drawdown permanently shrink remaining shares. Test a 24-month Treasury buffer in 60 seconds and save the 2-page Crisis Summary PDF.",
+        },
+        {
+            "id": "tom_eg_02_breakeven_drawdown_math",
+            "headline": "A 40% stock drop requires a 67% gain just to get back to even",
+            "lead": "When monthly bills force sales at the bottom, recovery math gets even steeper. Separating short-term T-Bills from growth shares helps avoid panic selling.",
+        },
+        {
+            "id": "tom_eg_03_three_bucket_cash_rule",
+            "headline": "How a 3-bucket retirement layout keeps monthly bills calm during market drops",
+            "lead": "Bucket 1 holds 12 to 24 months of spending in short-term Treasury bills while growth assets recover untouched. Run a free 60-second stress check before the next market swing.",
+        },
+        {
+            "id": "tom_eg_04_rmd_age_73_tax_drag",
+            "headline": "Turning 73 soon? Forced RMDs during a down market can lock in losses",
+            "lead": "Under current SECURE 2.0 law, US Required Minimum Distributions begin at age 73 and move to 75 in 2033. Holding cash inside your IRA lets you satisfy distributions without selling battered equities.",
+        },
+        {
+            "id": "tom_eg_05_dividend_cut_buffer",
+            "headline": "Why dividend stocks alone do not replace a 24-month cash cushion",
+            "lead": "Companies can trim payouts right when stock prices fall 30%. Keeping two years of core expenses in short-duration Treasuries separates income stability from stock volatility.",
+        },
+        {
+            "id": "tom_eg_06_healthcare_inflation_gap",
+            "headline": "Retirement healthcare costs often rise faster than headline inflation",
+            "lead": "Building a dedicated medical reserve alongside a 24-month spending buffer protects long-term growth shares from surprise withdrawals. Check your cash cushion in 60 seconds.",
+        },
+        {
+            "id": "tom_eg_07_rebalance_band_discipline",
+            "headline": "Rebalancing by a written 5% band beats guessing market tops and bottoms",
+            "lead": "Rules written during calm weeks stop emotional trades during fear spikes. Pairing cyclical growth with defensive healthcare and T-Bills keeps drawdowns manageable.",
+        },
+        {
+            "id": "tom_eg_08_cash_drag_vs_forced_sale",
+            "headline": "Too much cash loses buying power; too little cash forces bottom-tick sales",
+            "lead": "At 3% annual inflation, idle zero-yield cash loses roughly a quarter of real purchasing power over 10 years. Sizing your T-Bill runway to 18 to 24 months balances both risks.",
+        },
+        {
+            "id": "tom_eg_09_spousal_survivor_income_drop",
+            "headline": "What happens to household cash flow when one Social Security check stops?",
+            "lead": "The surviving spouse keeps the higher benefit, not both checks, while tax brackets narrow to single-filer rates. Stress-testing survivor cash flow early prevents sudden portfolio strain.",
+        },
+        {
+            "id": "tom_eg_10_bond_duration_trap",
+            "headline": "Why long-term bonds can fall alongside stocks when rates jump",
+            "lead": "A 20-year bond fund carries heavy interest-rate sensitivity right when retirees expect safety. Short-term 0 to 3 month Treasury bills keep principal volatility near zero.",
+        },
+        {
+            "id": "tom_eg_11_tax_bracket_withdrawal_order",
+            "headline": "Drawing taxable, tax-deferred, and Roth accounts in the wrong order costs years",
+            "lead": "Blending withdrawals across account types before age 73 RMDs begin can smooth lifetime tax bills. Map your cash cushion and withdrawal sequence in 60 seconds.",
+        },
+        {
+            "id": "tom_eg_12_single_sector_concentration",
+            "headline": "Holding 60% in one high-beta sector feels great until a 50% drawdown hits",
+            "lead": "Pairing semiconductor growth exposure with defensive healthcare and a T-Bill cash cushion reduces peak-to-trough pain without abandoning long-term compounding.",
+        },
+        {
+            "id": "tom_eg_13_early_retirement_bridge",
+            "headline": "Retiring at 60 means funding 5 to 10 bridge years before full benefits start",
+            "lead": "Bridge years magnify sequence risk because every dollar of living expense comes straight from savings. Sizing a dedicated 24-month T-Bill sleeve protects the remaining runway.",
+        },
+        {
+            "id": "tom_eg_14_reinvestment_dry_powder",
+            "headline": "How a pre-sized Treasury sleeve turns fear spikes into calm rebalancing",
+            "lead": "When semiconductor sentiment falls into extreme fear, retirees with written cash rules never scramble for liquidity. Review your 2-page Crisis Summary PDF before volatility arrives.",
+        },
+        {
+            "id": "tom_eg_15_lump_sum_vs_phased_entry",
+            "headline": "Moving a 401(k) rollover into the market? Pace risk with a Treasury landing pad",
+            "lead": "Parking 24 months of planned withdrawals in short-term Treasuries first keeps day-one market swings from shaking your plan.",
+        },
+        {
+            "id": "tom_eg_16_fixed_vs_flexible_withdrawal",
+            "headline": "Trimming discretionary spending by 10% in down years extends portfolio life",
+            "lead": "Flexible guardrails paired with a 24-month cash reserve dramatically raise 30-year survival odds compared with rigid inflation-adjusted withdrawals.",
+        },
+        {
+            "id": "tom_eg_17_property_tax_annual_lumpy_bills",
+            "headline": "Annual property taxes and insurance bills can ambush monthly retirement budgets",
+            "lead": "Setting aside 12 months of lumpy non-monthly bills inside a T-Bill bucket stops forced equity sales every spring and fall.",
+        },
+        {
+            "id": "tom_eg_18_one_page_crash_checklist",
+            "headline": "Does your retirement crash rule fit on one page you can read in 60 seconds?",
+            "lead": "Complex spreadsheets get ignored when headlines turn red. A simple target split between growth, defensive healthcare, and 24-month T-Bills keeps decisions steady.",
+        },
+        {
+            "id": "tom_eg_19_roth_conversion_quiet_years",
+            "headline": "The low-income window between retirement and age 73 RMDs is prime Roth timing",
+            "lead": "Converting modest slices before Required Minimum Distributions start at age 73 can reduce future bracket spikes. Keep cash ready outside stocks so taxes never force equity sales.",
+        },
+        {
+            "id": "tom_eg_20_cash_ladder_maturity_spacing",
+            "headline": "Staggering 3-month, 6-month, and 12-month Treasury maturities simplifies cash flow",
+            "lead": "A rolling short-term Treasury ladder replaces checking-account guesswork with predictable quarterly liquidity while equities compound undisturbed.",
+        },
+        {
+            "id": "tom_eg_21_volatility_drag_math",
+            "headline": "Two funds averaging 8% can finish decades apart if one swings twice as wide",
+            "lead": "Large drawdowns quietly erode compound annual growth rate through volatility drag. Balancing growth chips with defensive healthcare and T-Bills narrows the swing.",
+        },
+        {
+            "id": "tom_eg_22_inflation_adjusted_bucket_refill",
+            "headline": "Refill your 24-month Treasury bucket only after green market quarters, never red ones",
+            "lead": "A written refill trigger removes guesswork and keeps you from selling quality shares during extreme fear weeks. Check your stress buffer in 60 seconds.",
+        },
+        {
+            "id": "tom_eg_23_emergency_home_repair_sleeve",
+            "headline": "A roof replacement during a 30% market dip is sequence risk in disguise",
+            "lead": "Separating irregular home and auto reserves from your retirement equity sleeve keeps one surprise bill from disrupting a 25-year withdrawal plan.",
+        },
+        {
+            "id": "tom_eg_24_semi_annual_calm_review",
+            "headline": "Checking retirement weights twice a year beats reacting to daily market headlines",
+            "lead": "Daily price noise triggers panic trades while scheduled reviews enforce your target growth, healthcare, and Treasury cushion weights calmly.",
+        },
+    ],
+    "KFG": [
+        {
+            "id": "kfg_eg_01_age_in_months_shift",
+            "headline": "Two 8-year-olds born 11 months apart belong on completely different US CDC lines",
+            "lead": "Comparing a child only by grade level hides nearly a full year of normal growth. Plotting exact age-in-months on public US CDC 2000 charts takes 30 seconds.",
+        },
+        {
+            "id": "kfg_eg_02_velocity_vs_single_dot",
+            "headline": "One height number is a snapshot; 6-month growth speed tells the real story",
+            "lead": "Before adolescence, many children grow roughly 2 to 2.5 inches per year along a steady curve. Tracking two consecutive readings reveals curve shifts far earlier than one checkup.",
+        },
+        {
+            "id": "kfg_eg_03_evening_vs_morning_height",
+            "headline": "Measuring your child at night can look up to half an inch shorter than morning",
+            "lead": "Spinal discs compress naturally across the day from standing and play. Always measure barefoot against a flat wall at the same morning hour every 6 months.",
+        },
+        {
+            "id": "kfg_eg_04_midparental_wide_band",
+            "headline": "The classic Mom and Dad height formula leaves a 6.6-inch total spread",
+            "lead": "Because the standard mid-parental estimate swings roughly plus or minus 3.3 inches, tracking your child's own US CDC 2000 curve matters far more than one static number.",
+        },
+        {
+            "id": "kfg_eg_05_bone_age_remaining_runway",
+            "headline": "Why two 10-year-olds of the exact same height can finish 4 inches apart",
+            "lead": "Skeletal maturity can run 1 to 2 years ahead of or behind calendar age, changing how many growing years remain. Check your child's free 30s US CDC 2000 baseline first.",
+        },
+        {
+            "id": "kfg_eg_06_deep_sleep_hormone_window",
+            "headline": "Consistent early bedtimes support the deepest nightly growth-hormone pulses",
+            "lead": "Irregular weekend sleep schedules break slow-wave sleep timing more than parents realize. Keeping weekday and weekend lights-out within 45 minutes protects nightly recovery.",
+        },
+        {
+            "id": "kfg_eg_07_morning_sunlight_circadian",
+            "headline": "10 minutes of morning outdoor light helps kids fall asleep faster at 9 PM",
+            "lead": "Daylight anchors the circadian clock so melatonin rises naturally before bedtime. Simple daily habits outperform pricey height gummies with zero proven benefit.",
+        },
+        {
+            "id": "kfg_eg_08_protein_breakfast_habit",
+            "headline": "A protein-rich breakfast supports steady energy and bone-building nutrition",
+            "lead": "Eggs, yogurt, beans, or fish give growing kids amino acids without relying on sugary cereals or unproven supplement ads. Pair daily food basics with 6-month CDC tracking.",
+        },
+        {
+            "id": "kfg_eg_09_jump_impact_bone_density",
+            "headline": "20 minutes of jump rope or basketball gives growing bones healthy mechanical load",
+            "lead": "Weight-bearing play stimulates bone strength far better than sitting through extra screen time. Track height trends every 6 months on US CDC 2000 charts in 30 seconds.",
+        },
+        {
+            "id": "kfg_eg_10_growth_curve_crossing_lines",
+            "headline": "When does a percentile line drop deserve a calm pediatric checkup question?",
+            "lead": "Staying steadily at the 25th percentile is often completely normal, whereas crossing two major percentile lines downward is worth noting for your pediatrician.",
+        },
+        {
+            "id": "kfg_eg_11_puberty_spurt_timing_gap",
+            "headline": "Early bloomers look tallest in 4th grade; late bloomers often catch up in high school",
+            "lead": "Peak height velocity arrives years earlier for some children than others. Recording exact age-in-months percentiles keeps parents calm during middle-school shifts.",
+        },
+        {
+            "id": "kfg_eg_12_shoe_size_early_clue",
+            "headline": "Sudden shoe-size jumps often arrive months before a visible height spurt",
+            "lead": "Hands and feet typically accelerate slightly ahead of long leg bones. Logging semi-annual wall measurements alongside US CDC 2000 percentiles captures the full curve.",
+        },
+        {
+            "id": "kfg_eg_13_posture_wall_alignment",
+            "headline": "Slouched desk posture can hide nearly an inch of height on measurement day",
+            "lead": "Heels, hips, and shoulder blades lightly touching the wall with eyes level gives a repeatable reading. Save our free 2-page US CDC 2000 Sample PDF for your next home check.",
+        },
+        {
+            "id": "kfg_eg_14_seasonal_growth_rhythm",
+            "headline": "Many children add slightly more height in spring and summer than in winter",
+            "lead": "Longer daylight, outdoor movement, and sleep patterns can create natural seasonal waves. Reviewing 12-month annualized speed smooths out short-term noise.",
+        },
+        {
+            "id": "kfg_eg_15_siblings_different_curves",
+            "headline": "Same parents, same kitchen table, yet siblings follow totally different growth curves",
+            "lead": "Genetics reshuffles across every child, making individual US CDC 2000 tracking far more useful than sibling comparisons. Run a free 30-second percentile check anytime.",
+        },
+        {
+            "id": "kfg_eg_16_screen_blue_light_bedtime",
+            "headline": "Turning off bright tablets 60 minutes before bed protects deep sleep timing",
+            "lead": "Late-night blue light delays melatonin release in school-age kids. Calm reading lamps and consistent sleep times support natural overnight recovery.",
+        },
+        {
+            "id": "kfg_eg_17_hydration_and_calcium_foods",
+            "headline": "Whole foods rich in calcium and vitamin D beat expensive height powders",
+            "lead": "Milk, fortified yogurt, leafy greens, and safe outdoor sunshine cover everyday bone-building nutrients with zero supplement hype.",
+        },
+        {
+            "id": "kfg_eg_18_pediatric_visit_prep_sheet",
+            "headline": "Bring 3 dated height measurements to your next pediatric checkup",
+            "lead": "Walking in with exact age-in-months readings and annual growth speed turns a rushed 5-minute visit into a clear, calm conversation. Get your free 30s US CDC 2000 summary.",
+        },
+        {
+            "id": "kfg_eg_19_backpack_weight_posture",
+            "headline": "Heavy school backpacks over 10% of body weight strain kids' posture every afternoon",
+            "lead": "Adjusting both straps snugly and clearing unused binders each Sunday keeps shoulders upright. Pair healthy daily posture with 6-month US CDC 2000 height tracking.",
+        },
+        {
+            "id": "kfg_eg_20_barefoot_wall_ruler_book",
+            "headline": "Use a flat hardcover book instead of a pencil tilt when marking wall height",
+            "lead": "A slight upward angle on a pencil can skew a home measurement by half an inch and distort annual growth speed. Consistent technique makes every 6-month check reliable.",
+        },
+        {
+            "id": "kfg_eg_21_desk_chair_foot_support",
+            "headline": "Feet dangling off a tall homework chair pull a child's spine into a slump",
+            "lead": "Adding a simple footrest and eye-level book stand protects alignment during long study hours. Track steady growth curves every 6 months on US CDC 2000 charts.",
+        },
+        {
+            "id": "kfg_eg_22_sugar_drinks_evening_sleep",
+            "headline": "Late afternoon soda or sweet snacks can fragment deep sleep hours later",
+            "lead": "Swapping evening sugar for water and protein-rich dinners supports steadier overnight rest. Save the free 2-page US CDC 2000 Sample PDF to track habits alongside height.",
+        },
+        {
+            "id": "kfg_eg_23_sports_recovery_rest_days",
+            "headline": "Youth athletes need full rest days and 9 to 10 hours of sleep to recover well",
+            "lead": "Back-to-back late tournaments without recovery wear down growing bodies. Balancing active play with sleep consistency supports healthy year-round growth velocity.",
+        },
+        {
+            "id": "kfg_eg_24_percentile_not_school_grade",
+            "headline": "A 30th percentile child is not failing a test; steady curve tracking is what counts",
+            "lead": "Percentiles describe normal spread across 100 peers of the exact same age in months, not a pass-fail score. Run a calm 30-second US CDC 2000 baseline check anytime.",
+        },
+    ],
+    "GBA": [
+        {
+            "id": "gba_eg_01_nisa_1800_lifetime_rule",
+            "headline": "新NISA生涯1,800万円を活かす鍵は「暴落年に売らない順序」にあります",
+            "lead": "成長投資枠1,200万円・つみたて投資枠600万円（年間360万円）の非課税メリットも、急落時の狼狽売りで大きく目減りします。25年データで30秒確認と無料2p PDFをチェック。",
+        },
+        {
+            "id": "gba_eg_02_drawdown_40_recovery_67",
+            "headline": "株価が40%下がると元値へ戻すには+67%の上昇が必要です",
+            "lead": "老後の取り崩し期に底値で口数を減らすと回復力がさらに落ちます。生活費24ヶ月分の個人向け国債・安全資金を別枠で持つ設計が効きます。",
+        },
+        {
+            "id": "gba_eg_03_sequence_risk_first_5yrs",
+            "headline": "老後資産の寿命を決めるのは平均利回りより「退職直後5年の相場」です",
+            "lead": "同じ平均リターンでも、取り崩し初期に暴落が来ると資産の減り方が大きく変わります。25年データ30秒確認で安全クッションの目安を点検できます。",
+        },
+        {
+            "id": "gba_eg_04_gov_bond_vs_bank_idle",
+            "headline": "生活防衛資金を個人向け国債と預金に分けるだけで暴落時の安心感が変わります",
+            "lead": "値動きの大きい株式100%でもなく、インフレに弱い現金100%でもない中間設計が50代・60代の現実解です。",
+        },
+        {
+            "id": "gba_eg_05_smh_xlv_defense_balance",
+            "headline": "成長セクターとディフェンシブ資産を組み合わせると最大下落幅を抑えられます",
+            "lead": "半導体のような高成長資産にヘルスケアや安全資金を組み合わせることで、急落局面でも持ち続けやすい比率を作れます。",
+        },
+        {
+            "id": "gba_eg_06_taxable_first_nisa_last",
+            "headline": "老後の取り崩しは「特定口座から先・新NISAは後」が非課税効果を伸ばします",
+            "lead": "非課税で複利が働く新NISA（生涯1,800万円）をできるだけ長く残す順序を事前に決めておくと、相場変動時にも迷いません。",
+        },
+        {
+            "id": "gba_eg_07_inflation_2pct_10yr_impact",
+            "headline": "年2%の物価上昇が続くと現金1,000万円の実質価値は10年で約820万円になります",
+            "lead": "元本割れを避けるために全額預金へ置くと、静かに購買力が削られます。24ヶ月分の安全資金と運用資産の役割分担が大切です。",
+        },
+        {
+            "id": "gba_eg_08_pension_bridge_60_to_65",
+            "headline": "60歳から65歳の年金開始までの5年間は取り崩しリスクが最も高い時期です",
+            "lead": "収入が一時的に減るつなぎ期間に暴落が重なっても株を売らずに済むよう、先に生活費クッションを確保する設計が安心です。",
+        },
+        {
+            "id": "gba_eg_09_fx_shock_yen_buffer",
+            "headline": "米国株と円高が同時に起きても慌てないための「円建て24ヶ月クッション」",
+            "lead": "外貨建て資産は株価と為替の二重変動を受けます。当面の生活費を円建ての安全資産で確保しておけば、円高局面での売却を避けられます。",
+        },
+        {
+            "id": "gba_eg_10_fixed_rate_vs_fixed_yen",
+            "headline": "定額取り崩しと定率取り崩しを組み合わせると資産枯渇リスクが下がります",
+            "lead": "下落年だけ取り崩し額を1割抑えるルールを決めておけば、25年〜30年の長期運用での耐久力が大きく改善します。",
+        },
+        {
+            "id": "gba_eg_11_rebalance_written_rule",
+            "headline": "暴落ニュースを見る前に「年1回のリバランス基準」を紙1枚に決めておく",
+            "lead": "相場が荒れてから判断すると感情に流されがちです。平常時に目標比率を30秒で確認し、無料2p PDFを手元に残しておきましょう。",
+        },
+        {
+            "id": "gba_eg_12_medical_care_separate_reserve",
+            "headline": "医療・介護の予備費は投資口座と完全に分けて管理するのが鉄則です",
+            "lead": "急な出費で株式を売却せずに済む別口座の予備費があると、新NISAの長期運用を腰を据えて続けられます。",
+        },
+        {
+            "id": "gba_eg_13_lump_sum_retirement_pacing",
+            "headline": "退職金を一括投資する前にまず生活費24ヶ月分を安全枠へ隔離する理由",
+            "lead": "まとまった資金ほど開始直後の下落が心理的負担になります。守りの資金を先に確定させると落ち着いて配分できます。",
+        },
+        {
+            "id": "gba_eg_14_annual_360_cap_discipline",
+            "headline": "新NISA年間360万円枠は無理に満額埋めず「続けられる比率」が最優先です",
+            "lead": "生活防衛資金を削って満額を急ぐと、急落時に途中で手放す原因になります。家計の余力と24ヶ月クッションを先に確かめましょう。",
+        },
+        {
+            "id": "gba_eg_15_two_stage_crash_rule",
+            "headline": "急落時に「売らない」だけでなく「どこから生活費を出すか」まで決めていますか？",
+            "lead": "安全資金24ヶ月分から先に引き出し、相場回復後に補充する2段階ルールなら、暴落中でも暮らしのリズムを守れます。",
+        },
+        {
+            "id": "gba_eg_16_spouse_asset_handover_clarity",
+            "headline": "家族が見ても30秒でわかるシンプルな配分設計が老後資産を守ります",
+            "lead": "銘柄数を増やしすぎると管理や引き継ぎが難しくなります。成長・守り・安全資金の3区分なら家族とも方針を共有しやすくなります。",
+        },
+        {
+            "id": "gba_eg_17_dividend_alone_drawdown_gap",
+            "headline": "高配当株だけでも景気後退期の減配リスクには安全資金クッションが必要です",
+            "lead": "配当収入に加えて24ヶ月分の安全資金を備えておけば、一時的な減配があっても生活費の不足を防げます。",
+        },
+        {
+            "id": "gba_eg_18_25yr_data_calm_check",
+            "headline": "25年分の過去データで見ると「暴落を耐えた後の回復期」が成果の大半を作ります",
+            "lead": "市場から退場しない設計こそが最大の防御です。新NISAと個人向け国債の安全比率を25年データで30秒確認できます。",
+        },
+        {
+            "id": "gba_eg_19_volatility_drag_compounding",
+            "headline": "同じ平均リターンでも値動きが大きい資産ほど長期の複利効率は下がります",
+            "lead": "大きな下落を小さく抑えるほど、その後の回復スピードは早くなります。成長資産と防御資産・安全資金の3区分で波を穏やかに整えましょう。",
+        },
+        {
+            "id": "gba_eg_20_annual_lumpy_tax_buffer",
+            "headline": "固定資産税や車検など年1回の大型出費は投資口座と分けて確保しておく",
+            "lead": "毎月の生活費だけを計算すると、季節ごとのまとまった出費で相場下落中に取り崩す原因になります。12ヶ月〜24ヶ月の安全枠で備えましょう。",
+        },
+        {
+            "id": "gba_eg_21_cash_refill_green_quarters",
+            "headline": "安全資金24ヶ月分の補充は「相場が回復した年」だけに行うルールが有効です",
+            "lead": "下落年に株式を売らず、好調な年に利益の一部を安全枠へ移すだけで、取り崩し期の精神的な余裕が大きく変わります。",
+        },
+        {
+            "id": "gba_eg_22_tsumitate_600_steady_core",
+            "headline": "新NISAつみたて投資枠600万円と成長投資枠1,200万円は役割を分けると迷いません",
+            "lead": "生涯1,800万円の非課税枠を長期の土台にしつつ、生活防衛資金を別枠で保つことで、急落ニュースでも積立を続けやすくなります。",
+        },
+        {
+            "id": "gba_eg_23_semi_annual_calm_review",
+            "headline": "老後資産の点検は毎日の値動きではなく「年2回の比率確認」で十分です",
+            "lead": "日々のニュースに反応すると高値買い・安値売りになりがちです。半年ごとに25年データ30秒確認と無料2p PDFで方針を見直しましょう。",
+        },
+        {
+            "id": "gba_eg_24_retirement_house_repair_reserve",
+            "headline": "60代以降の住宅修繕費を別枠で確保すると新NISAの長期運用が崩れません",
+            "lead": "予定外の修繕費と相場下落が重なると資産寿命が一気に縮みます。個人向け国債などの安全資金と運用資金を明確に分けて管理しましょう。",
+        },
+    ],
+}
+
+
+def _clean_bsky_source_text(raw: str, lang: str) -> str:
+    txt, _ = scrub_ai_slop(str(raw or ""), lang=lang, max_em_dashes=0, is_html=False)
+    txt = FORBIDDEN_LINK_RE.sub("", txt.replace("—", " - ")).strip()
+    txt = txt.replace("…", "").replace("...", "").strip()
+    txt = HASHTAG_RE.sub("", txt).strip()
+    return txt
+
+
 def build_social_post_spec(
     div: str,
     platform: str,
@@ -1223,51 +1601,88 @@ def build_social_post_spec(
     active_ledger = ledger if isinstance(ledger, dict) else load_social_ledger(LEDGER_PATH)
 
     is_card_track = (plat_l == "bsky" and track_l in ("card", "card_midday"))
+    is_reply_track = (plat_l == "bsky" and track_l in ("reply", "reply_midday"))
     seed_offset = (
         2 if (plat_l == "bsky" and track_l in ("card_midday", "reply_midday"))
         else (1 if (plat_l == "bsky" and track_l == "reply") else 0)
     )
     seed_eff = int(week_seed) + seed_offset
 
-    # Build combined candidate pool (December seasonal bank + evergreen matrix fallback) so 14-day dedupe NEVER repeats!
+    # Build wide candidate pool (>42 unique topics/div: Seasonal + AB pair + ALL active matrix cells + Evergreen bank)
+    # so 3x/day x 14-day dedupe window (42 posts) NEVER exhausts!
     candidates: List[Tuple[str, str, str]] = []
+    seen_norm_heads: set = set()
+
+    def _add_candidate(tid: str, raw_h: str, raw_l: str) -> None:
+        h_s = str(raw_h or "").strip()
+        l_s = str(raw_l or "").strip()
+        if not h_s or not l_s:
+            return
+        k = _norm_dedupe_key(_clean_bsky_source_text(h_s, lang))
+        if not k or k in seen_norm_heads:
+            return
+        seen_norm_heads.add(k)
+        candidates.append((str(tid), h_s, l_s))
+
     if is_december_seasonal_window(today) and DECEMBER_SEASONAL_TOPICS.get(div_u):
         pool = DECEMBER_SEASONAL_TOPICS[div_u]
         for shift in range(len(pool)):
             it = pool[(seed_eff + shift) % len(pool)]
-            candidates.append((str(it["id"]), str(it["headline"]).strip(), str(it["lead"]).strip()))
+            _add_candidate(str(it["id"]), str(it["headline"]), str(it["lead"]))
     db = matrix_db if matrix_db is not None else (json.loads(MATRIX_PATH.read_text(encoding="utf-8")) if MATRIX_PATH.exists() else None)
     if db is not None:
         for shift in range(8):
             try:
-                arm_a, _ = select_article_ab_pair(db, div_u, week_seed=seed_eff + shift)
-                candidates.append((str(arm_a["id"]), str(arm_a["hook_line"]).strip(), str(arm_a["slide_script_body"]).strip()))
+                arm_a, arm_b = select_article_ab_pair(db, div_u, week_seed=seed_eff + shift)
+                _add_candidate(str(arm_a["id"]), str(arm_a["hook_line"]), str(arm_a["slide_script_body"]))
+                if isinstance(arm_b, dict) and arm_b.get("hook_line"):
+                    _add_candidate(str(arm_b["id"]), str(arm_b["hook_line"]), str(arm_b["slide_script_body"]))
             except Exception:
                 break
+        # Include ALL active non-archived matrix cells for this division (not only Stage 3-4 subset)
+        div_cells = [
+            c for c in (((db.get("divisions") or {}).get(div_u) or {}).get("matrix") or [])
+            if isinstance(c, dict) and str(c.get("status") or "").lower() != "archived"
+        ]
+        if div_cells:
+            for shift in range(len(div_cells)):
+                cell = div_cells[(seed_eff + shift) % len(div_cells)]
+                _add_candidate(str(cell.get("id") or f"mat_{shift}"), str(cell.get("hook_line") or ""), str(cell.get("slide_script_body") or ""))
+
+    eg_pool = BLUESKY_EVERGREEN_TOPIC_BANK.get(div_u) or []
+    if eg_pool:
+        for shift in range(len(eg_pool)):
+            it = eg_pool[(seed_eff + shift) % len(eg_pool)]
+            _add_candidate(str(it["id"]), str(it["headline"]), str(it["lead"]))
 
     chosen = candidates[0]
     for cand_tid, cand_h, cand_l in candidates:
         if plat_l == "bsky":
-            is_dup, _ = is_bsky_duplicate_within_14d(active_ledger, div_u, cand_h, cand_h, today)
+            clean_h = _clean_bsky_source_text(cand_h, lang)
+            clean_l = _clean_bsky_source_text(cand_l, lang)
+            is_dup, _ = is_bsky_duplicate_within_14d(
+                active_ledger,
+                div_u,
+                clean_h,
+                f"{clean_h}\n\n{clean_l}",
+                today,
+                allow_pending_parent_recovery=is_reply_track,
+            )
             if is_dup:
                 continue
             try:
-                assert_bsky_current_law_facts(div_u, f"{cand_h} {cand_l}")
+                assert_bsky_current_law_facts(div_u, f"{clean_h} {clean_l}")
             except BlueskyFactGateBlockedError:
+                continue
+            ok_gate, _ = check_promo_hard_gate(div_u, f"{clean_h}\n\n{clean_l}", surface="youtube_desc")
+            if not ok_gate:
                 continue
         chosen = (cand_tid, cand_h, cand_l)
         break
     topic_id, raw_head, raw_lead = chosen
 
-    head, _ = scrub_ai_slop(raw_head, lang=lang, max_em_dashes=0, is_html=False)
-    lead, _ = scrub_ai_slop(raw_lead, lang=lang, max_em_dashes=0, is_html=False)
-    head = FORBIDDEN_LINK_RE.sub("", head.replace("—", " - ")).strip()
-    lead = FORBIDDEN_LINK_RE.sub("", lead.replace("—", " - ")).strip()
-    head = head.replace("…", "").replace("...", "").strip()
-    lead = lead.replace("…", "").replace("...", "").strip()
-    # Strip any stray hashtags from source headline/lead so our single-tag policy is 100% pure
-    head = HASHTAG_RE.sub("", head).strip()
-    lead = HASHTAG_RE.sub("", lead).strip()
+    head = _clean_bsky_source_text(raw_head, lang)
+    lead = _clean_bsky_source_text(raw_lead, lang)
 
     # Render 1200x675 high-contrast numeric chart card PNG (< 900KB guaranteed, dynamic KFG theme!)
     footer_by_div = {
