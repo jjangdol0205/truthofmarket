@@ -1505,10 +1505,31 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-13T18:41:08.544590+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-14",
+      "topic_id": "KFG_S5_PROOF",
+      "headline": "Clear family guarantee: free 2-page US CDC sample + 7-day unopened full refund + zero auto-renewal.",
+      "first_sentence": "Clear family guarantee",
+      "reply_text": "If winter break sleep routines shifted this week, here is the calm 30-second US CDC pace check and habit checklist for parents:",
+      "reply_delay_sec": 79.56,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n4korep2j625",
+      "post_cid": "bafyreigmj5utopkgf6dx3jlxu4xfc5qpy6dto3nsuivo2pxtegc2lskjdu",
+      "reply_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n4kotqqujc2z",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-14T00:01:33.153742+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-13 18:41:08 KST",
+  "updated_at_kst": "2026-12-14 00:01:33 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
