@@ -1442,10 +1442,31 @@
       "link": "https://truthofmarket.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-13T14:22:08.536052+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-13",
+      "topic_id": "KFG_S2_SELF",
+      "headline": "Does your child wake up with dry lips and reach straight for water every morning?",
+      "first_sentence": "Does your child wake up with dry lips and reach straight for water every morning?",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n4jpagpz5x27",
+      "post_cid": "bafyreifqt24fjhjuhordbuyilmtyobz6mu34i3bwu4ccmdhrtvfwwljobm",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-13T14:35:59.747958+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-13 14:22:08 KST",
+  "updated_at_kst": "2026-12-13 14:35:59 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
