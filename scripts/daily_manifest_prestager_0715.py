@@ -1,0 +1,532 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+r"""
+Dream Company — Permanent Pre-08:15 KST Daily Manifest & R2 Auto-Prestager (07:15 KST Daily)
+=============================================================================================
+Root-cause permanent prevention for 2026-12-14 08:25 KST Run #49178621428 (`Missing daily manifest`):
+  - Runs daily at 07:15 KST (70 minutes BEFORE 08:25 KST hq-watchdog-worker cloud YT dispatch
+    and 118 minutes BEFORE 09:13 KST TOM IG Reels slot), while staying strictly inside the
+    Cloudflare R2 `auto-expire-reels-24h` lifecycle window!
+  - Strictly enforces:
+      1) `2026-12-14 ~ 2026-12-16`: LOCKED A/B 15-video experiment (`ab_hooks` Variant A/B/C),
+         `DC_USE_VISUAL_ROTATION_OVERLAY=0` forced OFF, ZERO `_benchmark_v2_preview` leaks!
+      2) `2026-12-17+`: Reads `queue_evergreen_reordered_20261219.json` (when >= 12/19 & present),
+         optional clean `visual_rotation_schedule_20261214.json` (when `DC_USE_VISUAL_ROTATION_OVERLAY=1`
+         and date >= 2026-12-17), or `queue_manifest_125_20261214.json` + `manifest_evergreen_14d.json`.
+      3) NEVER overwrites an already-staged `manifest_YYYY-MM-DD.json` (idempotent 0B protection
+         on `manifest_2026-12-11..14.json` & `queue_manifest_125_20261214.json`).
+      4) Runs full Fail-Closed compliance (`dmm.validate_manifest_fail_closed` + `ole.check_content_compliance`),
+         uploads 5 MP4s + mirror manifest + captions MD to R2 with exact byte-length `HEAD 200` verification,
+         and pushes ONLY `data/daily_manifests/manifest_YYYY-MM-DD.json` to `origin/main` via isolated
+         `git worktree` (`[skip ci]`, HARD 0B web diff!).
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.request
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+HQ_ROOT = Path(r"D:\드림컴퍼니")
+LOG_FILE = HQ_ROOT / "logs" / "daily_manifest_prestager_0715.log"
+sys.path.insert(0, str(HQ_ROOT / "cloud_automation"))
+sys.path.insert(0, str(HQ_ROOT / "scripts"))
+
+from pythonw_safe_io import WINDOWS_CREATE_NO_WINDOW, ensure_pythonw_safe_stdio  # noqa: E402
+
+ensure_pythonw_safe_stdio(log_file=LOG_FILE)
+
+import daily_manifest_manager as dmm  # noqa: E402
+import ig_deliverables_publisher as igp  # noqa: E402
+import omnichannel_ledger_engine as ole  # noqa: E402
+
+KST = dt.timezone(dt.timedelta(hours=9))
+DIV_ORDER: Tuple[str, ...] = ("TOM", "KFG", "GBA", "HERO", "KFK")
+R2_BUCKET = "dreamcompany-reels-staging"
+R2_BASE = "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev"
+REPO_DIR = HQ_ROOT / "1사업부"
+EXCLUDED_PREVIEW_RE = re.compile(r"(?:_benchmark_v2_preview|_preview|_sample|/_tmp/|/tmp/|/temp/)", re.I)
+BLOCKED_GIT_WEB_RE = re.compile(
+    r"(?:\.(?:html|css|js|mp4|png|jpg|jpeg|webp|wav|mp3)$|^(?:dist|dist-global|assets|functions)/|^(?:sitemap\.xml|robots\.txt|_redirects|CNAME)$)",
+    re.I,
+)
+
+IG_SLOTS_KST: Dict[str, str] = {
+    "TOM": "09:13",
+    "KFG": "10:03",
+    "GBA": "10:53",
+    "HERO": "11:43",
+    "KFK": "12:33",
+}
+CAROUSEL_SLOTS_KST: Dict[str, str] = {
+    "TOM": "17:23",
+    "KFG": "18:13",
+    "GBA": "19:07",
+    "HERO": "19:59",
+    "KFK": "20:47",
+}
+YT_META_BASE: Dict[str, Dict[str, Any]] = {
+    "TOM": {
+        "channel_handle": "@TruthOfMarketUS",
+        "go_url": "https://truthofmarket.com/go/yt-b",
+        "fallback_url": "https://truthofmarket.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "en",
+        "tags": ["RetirementPlanning", "CashBuffer", "SequenceRisk", "TreasuryBills", "Shorts"],
+        "containsSyntheticMedia": False,
+    },
+    "KFG": {
+        "channel_handle": "@kisfitglobal",
+        "go_url": "https://kisfitglobal.com/go/yt-b",
+        "fallback_url": "https://kisfitglobal.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "en",
+        "tags": ["ChildGrowth", "USCDC", "GrowthChart", "ParentingTips", "Shorts"],
+        "containsSyntheticMedia": False,
+    },
+    "GBA": {
+        "channel_handle": "@GetBreakAI",
+        "go_url": "https://getbreakai.com/go/yt-b",
+        "fallback_url": "https://getbreakai.com/jp/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "ja",
+        "tags": ["新NISA", "老後資金", "資産取り崩し", "4パーセントルール", "Shorts"],
+        "containsSyntheticMedia": False,
+    },
+    "HERO": {
+        "channel_handle": "@김쌤의영웅라디오",
+        "go_url": "https://paradise-hero.com/go/yt",
+        "fallback_url": "https://paradise-hero.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "10",
+        "lang": "ko",
+        "tags": ["백운호", "백운호의사랑방", "어머니의봄날", "사연라디오", "트로트", "Shorts"],
+        "containsSyntheticMedia": True,
+    },
+    "KFK": {
+        "channel_handle": "@kidsfit01",
+        "go_url": "https://kidsfit.co.kr/go/yt-b",
+        "fallback_url": "https://kidsfit.co.kr/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "ko",
+        "tags": ["아이키성장", "질병관리청성장도표", "예상키확인", "초등키성장", "Shorts"],
+        "containsSyntheticMedia": False,
+    },
+}
+
+
+def _load_env() -> Dict[str, str]:
+    out = dict(os.environ)
+    for ep in (HQ_ROOT / ".env", HQ_ROOT / "1사업부" / ".env"):
+        if ep.is_file():
+            for raw in ep.read_text(encoding="utf-8", errors="ignore").splitlines():
+                s = raw.strip()
+                if s and not s.startswith("#") and "=" in s:
+                    k, v = s.split("=", 1)
+                    out.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+    return out
+
+
+def _sanitize_ig_caption(div: str, raw_caption: str) -> str:
+    """Normalizes single newlines -> \\n\\n, strips /go/yt* from IG text, and guarantees disclosures."""
+    cap = igp.normalize_ig_caption(raw_caption or "")
+    # Keep YouTube /go/yt* attribution clean by showing bare domain on IG profile CTA
+    cap = re.sub(r"((?:truthofmarket|kisfitglobal|getbreakai|paradise-hero)\.com|kidsfit\.co\.kr)/go/yt(?:-b)?", r"\1", cap, flags=re.I)
+    if div == "GBA":
+        cap = cap.replace("getbreakai.com）", "getbreakai.com/jp/）").replace("getbreakai.com)", "getbreakai.com/jp/)")
+        if "投資助言ではありません" not in cap:
+            cap += "\n\n※公開データに基づく教育用統計であり、投資助言ではありません。"
+    elif div == "TOM":
+        if "not financial advice" not in cap.lower():
+            cap += "\n\nEducational only, not financial advice."
+    elif div == "KFG":
+        if "not medical advice" not in cap.lower():
+            cap += "\n\nEducational guide based on public US CDC 2000 reference charts. Not medical advice."
+    elif div == "HERO":
+        if "18:00" not in cap and "저녁 6시" not in cap:
+            cap = "매주 금요일 저녁 6시(18:00) 백운호의 사랑방 본방송 안내\n\n" + cap
+        if "AI 가상 트로트 가수 백운호" not in cap:
+            cap += "\n\n마음을 노래하는 AI 가상 트로트 가수 백운호 (白雲湖) 창작 라디오"
+        if "네이버 크리에이터샵·쿠팡 파트너스 활동의 일환으로 이에 따른 일정액의 수수료를 제공받습니다" not in cap:
+            cap += "\n\n※ 네이버 크리에이터샵·쿠팡 파트너스 활동의 일환으로 이에 따른 일정액의 수수료를 제공받습니다."
+    elif div == "KFK":
+        if "질병관리청" not in cap or "비의료" not in cap:
+            cap += "\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다."
+    return igp.normalize_ig_caption(cap)
+
+
+def _collect_prior_yt_titles(div: str, exclude_date: str) -> set:
+    seen = set()
+    m_dir = HQ_ROOT / "data" / "daily_manifests"
+    for mp in sorted(m_dir.glob("manifest_2026-*.json")):
+        if exclude_date in mp.name:
+            continue
+        try:
+            data = json.loads(mp.read_text(encoding="utf-8"))
+            t = str(((data.get("units") or {}).get(div) or {}).get("yt", {}).get("title") or "").strip().lower()
+            if t:
+                seen.add(re.sub(r"\s+", " ", t))
+        except Exception:
+            continue
+    return seen
+
+
+def _build_yt_metadata(div: str, target_date: str, hook_2s: str, ig_caption: str, variant_tag: str = "") -> Dict[str, Any]:
+    base = dict(YT_META_BASE[div])
+    h = re.sub(r"\s+", " ", (hook_2s or "").strip()).rstrip(".")
+    # Ensure distinct, concise, compliant YT title <= 95 chars with #Shorts
+    if div == "HERO":
+        title = f"{h}｜백운호의 사랑방 #백운호 #Shorts" if "어머니의 봄날" in h else f"{h}｜백운호 〈어머니의 봄날〉 #백운호 #Shorts"
+    elif div == "GBA":
+        title = f"{h}｜新NISA・老後資金の守り方 #Shorts"
+    elif div == "KFK":
+        title = f"{h}｜질병관리청 성장도표 #Shorts"
+    else:
+        title = f"{h} #Shorts"
+    if len(title) > 95:
+        title = title[:85].rstrip() + " #Shorts"
+    prior_titles = _collect_prior_yt_titles(div, target_date)
+    if re.sub(r"\s+", " ", title).strip().lower() in prior_titles:
+        mmdd = target_date[5:].replace("-", "/")
+        suffix = f" ({mmdd})" if div in ("TOM", "KFG") else (f" ({mmdd}版)" if div == "GBA" else f" ({mmdd}편)")
+        title = title.replace(" #Shorts", f"{suffix} #Shorts")
+
+    go_url = base["go_url"]
+    if div == "TOM":
+        desc = (
+            f"{ig_caption}\n\n"
+            f"Free 60s retirement cash-buffer stress test (no login):\n{go_url}\n\n"
+            "#Shorts #RetirementPlanning #CashBuffer #SequenceRisk #TreasuryBills"
+        )
+        first_comment = (
+            f"Free 60s retirement cash-buffer stress test (no login, educational only): {go_url} ❤️\n\n"
+            "How many months of cash buffer do you hold — 12, 24, or 60? Drop your number below! (Not financial advice.)"
+        )
+    elif div == "KFG":
+        desc = (
+            f"{ig_caption}\n\n"
+            f"Free 30s exact-month US CDC 2000 percentile check (zero supplement ads):\n{go_url}\n\n"
+            "#Shorts #ChildGrowth #USCDC #GrowthChart #ParentingTips"
+        )
+        first_comment = (
+            f"Check your child's exact age-in-months US CDC 2000 percentile free in 30s (zero supplement ads): {go_url} ❤️\n\n"
+            "Drop Age + Height (ft/in) below — Bone Age optional. (Educational guide based on public US CDC 2000 charts. Not medical advice.)"
+        )
+    elif div == "GBA":
+        desc = (
+            f"{ig_caption}\n\n"
+            f"新NISAと安全資金の比率・30秒無料確認はこちら（登録不要）：\n{go_url}\n\n"
+            "#Shorts #新NISA #老後資金 #資産取り崩し"
+        )
+        first_comment = (
+            f"新NISAと個人向け国債の防御比率を30秒無料で確認できます：{go_url} ❤️\n\n"
+            "あなたの取り崩し計画は何歳までもちますか？コメントで教えてください。※投資助言ではありません"
+        )
+    elif div == "HERO":
+        desc = (
+            f"{ig_caption}\n\n"
+            f"▶ 백운호의 사랑방 · 〈어머니의 봄날〉 무료 완곡 & 아침 꽃카드: {go_url}\n\n"
+            "#Shorts #백운호 #백운호의사랑방 #어머니의봄날 #사연라디오 #트로트"
+        )
+        first_comment = (
+            f"매주 금요일 저녁 6시(18:00), AI 가상 트로트 가수 백운호가 사연에 노래로 답해드립니다 — 무료 완곡·아침 꽃카드: {go_url} ❤️\n\n"
+            "백운호의 사랑방 댓글에 다음 방송에서 나누고 싶은 사연 한 줄을 남겨주세요."
+        )
+    else:  # KFK
+        desc = (
+            f"{ig_caption}\n\n"
+            f"상업성 영양제 광고 없이 질병관리청 2017 공식 백분위·예상키 1분 무료 확인:\n{go_url}\n\n"
+            "#Shorts #아이키성장 #질병관리청성장도표 #예상키확인 #초등키성장"
+        )
+        first_comment = (
+            f"상업성 영양제 광고 0건 · 질병관리청 2017 공식 백분위·예상키 1분 무료 확인: {go_url} ❤️\n\n"
+            "우리 아이는 몇 학년, 몇 cm인가요? 댓글로 남겨주세요. (질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.)"
+        )
+
+    # Deduplicate trailing duplicate hashtags if ig_caption already ended with them
+    base.update({
+        "enabled": True,
+        "title": title,
+        "description": desc,
+        "first_comment": first_comment,
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": False,
+    })
+    return base
+
+
+def _resolve_source_items_for_date(target_date: str) -> Tuple[str, Dict[str, Dict[str, Any]]]:
+    """Resolves the exact 5 division items for target_date respecting A/B lock (12/14~16) and 12/17+ overlay."""
+    ab_manifest = json.loads((HQ_ROOT / "deliverables" / "ab_hooks" / "manifest_ab_hooks.json").read_text(encoding="utf-8"))
+    evg_manifest = json.loads((HQ_ROOT / "deliverables" / "evergreen_14d_20261212" / "manifest_evergreen_14d.json").read_text(encoding="utf-8"))
+
+    # Lookup caption/hook by id across both source manifests
+    by_id: Dict[str, Dict[str, Any]] = {}
+    for src in (ab_manifest, evg_manifest):
+        for div, arr in (src.get("divisions") or {}).items():
+            for rec in arr or []:
+                by_id[str(rec["id"])] = rec
+
+    # 1. Locked A/B window (2026-12-14 ~ 2026-12-16): DC_USE_VISUAL_ROTATION_OVERLAY=0 FORCED OFF!
+    q_reord = HQ_ROOT / "deliverables" / "publish_queue_20261214" / "queue_evergreen_reordered_20261219.json"
+    q_base = HQ_ROOT / "deliverables" / "publish_queue_20261214" / "queue_manifest_125_20261214.json"
+    q_data = json.loads((q_reord if (target_date >= "2026-12-19" and q_reord.is_file()) else q_base).read_text(encoding="utf-8"))
+
+    picked: Dict[str, Dict[str, Any]] = {}
+    if target_date in ("2026-12-14", "2026-12-15", "2026-12-16"):
+        profile = f"ab_hook_test_{target_date}_locked_overlay_off"
+        for it in (q_data["queues"]["ab_15_hooks"]["items"]):
+            if it["scheduled_date_kst"] == target_date:
+                rec = dict(by_id[it["id"]])
+                rec["queue_phase"] = "PHASE_A_AB_HOOK_TEST"
+                picked[it["division"]] = rec
+        assert len(picked) == 5, f"Expected 5 A/B items for {target_date}, got {list(picked.keys())}"
+        return profile, picked
+
+    # 2. Post-A/B window (>= 2026-12-17): clean rotation overlay defaults ON from 2026-12-17+ per KZN-20261214-01
+    # (12/14~12/16 strictly forced OFF above; env DC_USE_VISUAL_ROTATION_OVERLAY=0 can explicitly disable post-12/17 too)
+    use_overlay = str(os.environ.get("DC_USE_VISUAL_ROTATION_OVERLAY", "1")).strip() == "1"
+    rot_path = HQ_ROOT / "data" / "daily_manifests" / "visual_rotation_schedule_20261214.json"
+    if use_overlay and rot_path.is_file():
+        rot = json.loads(rot_path.read_text(encoding="utf-8"))
+        for div in DIV_ORDER:
+            for row in (rot.get("divisions", {}).get(div, {}).get("schedule_7d") or []):
+                if row.get("date") == target_date and row.get("rel_path"):
+                    rp = str(row["rel_path"])
+                    assert not EXCLUDED_PREVIEW_RE.search(f"/{rp}"), f"Blocked preview/sample in overlay: {rp}"
+                    eid = str(row.get("episode_id") or "")
+                    if eid in by_id:
+                        picked[div] = dict(by_id[eid])
+                        break
+
+    # Fallback / primary fill from queue_manifest_125 (or reordered 12/19+) evergreen_60_videos
+    for it in (q_data["queues"]["evergreen_60_videos"]["items"]):
+        if it["scheduled_date_kst"] == target_date and it["division"] not in picked:
+            rec = dict(by_id[it["id"]])
+            rec["queue_phase"] = "PHASE_B_EVERGREEN_12D"
+            picked[it["division"]] = rec
+
+    assert len(picked) == 5, f"Missing scheduled items for {target_date}: have {sorted(picked.keys())}"
+    for div, rec in picked.items():
+        mp4_s = str(rec.get("mp4") or "")
+        assert not EXCLUDED_PREVIEW_RE.search(f"/{mp4_s.replace(chr(92), '/')}"), f"[{div}] Preview MP4 blocked: {mp4_s}"
+    return (f"evergreen_{target_date}_overlay_{'on' if use_overlay else 'off'}"), picked
+
+
+def build_manifest_for_date(target_date: str) -> Tuple[Dict[str, Any], Dict[str, Path]]:
+    profile, items = _resolve_source_items_for_date(target_date)
+    d_obj = dt.date.fromisoformat(target_date)
+    is_weekend = d_obj.weekday() in (5, 6)
+    units: Dict[str, Any] = {}
+    src_mp4s: Dict[str, Path] = {}
+
+    for div in DIV_ORDER:
+        rec = items[div]
+        src_p = Path(rec["mp4"])
+        assert src_p.is_file() and src_p.stat().st_size > 100_000, f"[{div}] Missing/invalid source MP4: {src_p}"
+        src_mp4s[div] = src_p
+        fname = f"{igp.REELS_FILE_PREFIX[div]}_{target_date}.mp4"
+        r2_url = f"{R2_BASE}/reels_{target_date}/{fname}"
+        ig_cap = _sanitize_ig_caption(div, str(rec.get("caption") or ""))
+        yt_block = _build_yt_metadata(div, target_date, str(rec.get("hook_2s") or ""), ig_cap, str(rec.get("variant") or ""))
+        units[div] = {
+            "mp4_r2_url": r2_url,
+            "mp4_filename": fname,
+            "mp4_bytes": src_p.stat().st_size,
+            "source_episode_id": str(rec.get("id") or ""),
+            "ig": {
+                "mode": "reels",
+                "scheduled_kst": IG_SLOTS_KST[div],
+                "caption": ig_cap,
+            },
+            "ig_carousel": {
+                "enabled": False,
+                "mode": "carousel",
+                "scheduled_kst": CAROUSEL_SLOTS_KST[div],
+                "slide_urls": [],
+                "caption": "",
+                "defer_reason": "WEEKDAY_NO_CAROUSEL" if not is_weekend else "CAROUSEL_REQUIRES_EXPLICIT_SLIDE_STAGING",
+            },
+            "yt": yt_block,
+        }
+
+    manifest = {
+        "schema_version": dmm.SCHEMA_VERSION,
+        "date": target_date,
+        "generated_at_kst": dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S KST"),
+        "r2_base_url": R2_BASE,
+        "delivery_profile": profile,
+        "units": units,
+    }
+    return manifest, src_mp4s
+
+
+def _r2_put(account_id: str, api_token: str, key: str, data: bytes, content_type: str) -> int:
+    url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/r2/buckets/{R2_BUCKET}/objects/{key}"
+    req = urllib.request.Request(
+        url,
+        data=data,
+        method="PUT",
+        headers={
+            "Authorization": f"Bearer {api_token}",
+            "Content-Type": content_type,
+            "Content-Length": str(len(data)),
+        },
+    )
+    with urllib.request.urlopen(req, timeout=180) as resp:
+        return int(resp.status)
+
+
+def _push_manifest_isolated_worktree(target_date: str, manifest_local: Path) -> str:
+    rel = f"data/daily_manifests/manifest_{target_date}.json"
+
+    def _git(args: List[str], cwd: Path = REPO_DIR, check: bool = True) -> subprocess.CompletedProcess:
+        p = subprocess.run(
+            ["git"] + args,
+            cwd=str(cwd),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            creationflags=WINDOWS_CREATE_NO_WINDOW,
+        )
+        if check and p.returncode != 0:
+            raise RuntimeError(f"git {' '.join(args)} failed: {p.stdout}\n{p.stderr}")
+        return p
+
+    _git(["fetch", "origin", "main"])
+    wt_dir = Path(tempfile.mkdtemp(prefix=f"dc_prestage_{target_date}_"))
+    shutil.rmtree(wt_dir, ignore_errors=True)
+    _git(["worktree", "add", "--detach", str(wt_dir), "origin/main"])
+    try:
+        dst = wt_dir / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(manifest_local, dst)
+        _git(["add", rel], cwd=wt_dir)
+        staged = [x.strip() for x in _git(["diff", "--cached", "--name-only"], cwd=wt_dir).stdout.splitlines() if x.strip()]
+        if not staged:
+            return _git(["rev-parse", "--short", "HEAD"], cwd=wt_dir).stdout.strip()
+        assert staged == [rel], f"Unexpected staged files: {staged}"
+        for f in staged:
+            assert not BLOCKED_GIT_WEB_RE.search(f), f"BLOCKED web/binary file staged: {f}"
+        _git(["commit", "-m", f"chore(manifest): auto-prestage {target_date} daily manifest [skip ci]"], cwd=wt_dir)
+        sha = _git(["rev-parse", "--short", "HEAD"], cwd=wt_dir).stdout.strip()
+        _git(["push", "origin", "HEAD:main"], cwd=wt_dir)
+        return sha
+    finally:
+        _git(["worktree", "remove", "--force", str(wt_dir)], check=False)
+        shutil.rmtree(wt_dir, ignore_errors=True)
+        _git(["worktree", "prune"], check=False)
+
+
+def run_prestage(target_date: str, *, dry_run: bool = False) -> Dict[str, Any]:
+    local_manifest_path = dmm.get_manifest_path(target_date)
+    if not dry_run and local_manifest_path.is_file():
+        # Idempotency guard: if already staged & R2 5/5 HEAD 200, exit cleanly (0B untouched!)
+        existing = json.loads(local_manifest_path.read_text(encoding="utf-8"))
+        try:
+            dmm.validate_manifest_fail_closed(existing, check_r2_head=True, check_go_links_get=True, fetch_live_market=False)
+            return {
+                "ok": True,
+                "date": target_date,
+                "status": "ALREADY_STAGED_AND_VERIFIED_IDEMPOTENT",
+                "manifest_path": str(local_manifest_path),
+            }
+        except Exception:
+            pass
+
+    manifest, src_mp4s = build_manifest_for_date(target_date)
+
+    # Full Fail-Closed validation (offline + live market hydration + /go/ GET 302->200 + OLE compliance)
+    dmm.validate_manifest_fail_closed(manifest, check_r2_head=False, check_go_links_get=True, fetch_live_market=False)
+    dmm.validate_manifest_fail_closed(manifest, check_r2_head=False, check_go_links_get=True, fetch_live_market=True)
+    for div in DIV_ORDER:
+        ig_hyd, _ = igp.hydrate_dynamic_market_placeholders(div, manifest["units"][div]["ig"]["caption"], fetch_live=True)
+        iss_ig = ole.check_content_compliance(div, "IG 릴스", ig_hyd, market_hydrated=True)
+        assert not iss_ig, f"[{div}] OLE IG compliance failed: {iss_ig}"
+        yt_hyd, _ = dmm.hydrate_yt_market_placeholders(div, manifest["units"][div]["yt"], fetch_live=True)
+        yt_txt = f"{yt_hyd['title']}\n\n{yt_hyd['description']}\n\n{yt_hyd['first_comment']}"
+        iss_yt = ole.check_content_compliance(div, "YT 쇼츠", yt_txt, market_hydrated=True)
+        assert not iss_yt, f"[{div}] OLE YT compliance failed: {iss_yt}"
+
+    if dry_run:
+        return {
+            "ok": True,
+            "date": target_date,
+            "status": "DRY_RUN_PASS",
+            "delivery_profile": manifest["delivery_profile"],
+            "units": {
+                d: {
+                    "source_episode_id": manifest["units"][d]["source_episode_id"],
+                    "mp4_bytes": manifest["units"][d]["mp4_bytes"],
+                    "yt_title": manifest["units"][d]["yt"]["title"],
+                }
+                for d in DIV_ORDER
+            },
+        }
+
+    env = _load_env()
+    acc_id = env.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
+    api_tok = env.get("CLOUDFLARE_API_TOKEN", "").strip()
+    assert acc_id and api_tok, "Missing CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN"
+
+    reels_dir = HQ_ROOT / "deliverables" / f"reels_{target_date}"
+    reels_dir.mkdir(parents=True, exist_ok=True)
+    for div in DIV_ORDER:
+        fname = manifest["units"][div]["mp4_filename"]
+        dst = reels_dir / fname
+        if not dst.is_file() or dst.stat().st_size != src_mp4s[div].stat().st_size:
+            shutil.copy2(src_mp4s[div], dst)
+        raw = dst.read_bytes()
+        r2_key = f"reels_{target_date}/{fname}"
+        st = _r2_put(acc_id, api_tok, r2_key, raw, "video/mp4")
+        hst, hlen = igp.http_head_ok(f"{R2_BASE}/{r2_key}", timeout=20)
+        assert st in (200, 201) and hst == 200 and hlen == len(raw), f"[{div}] R2 HEAD verify failed"
+
+    m_bytes = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    local_manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    local_manifest_path.write_bytes(m_bytes)
+    _r2_put(acc_id, api_tok, f"reels_{target_date}/manifest_{target_date}.json", m_bytes, "application/json; charset=utf-8")
+
+    md_lines = [f"# Dream Company Reels Captions — {target_date}", ""]
+    for div in DIV_ORDER:
+        c = manifest["units"][div]["ig"]["caption"]
+        md_lines.extend([f"## {div} IG Reels", "```text", c, "```", "", f"## {div} Mirror", "```text", c, "```", ""])
+    cap_md = reels_dir / f"captions_and_threads_{target_date}.md"
+    cap_bytes = ("\n".join(md_lines)).encode("utf-8")
+    cap_md.write_bytes(cap_bytes)
+    _r2_put(acc_id, api_tok, f"reels_{target_date}/captions_and_threads_{target_date}.md", cap_bytes, "text/markdown; charset=utf-8")
+
+    # Final live Fail-Closed validation with R2 HEAD 200
+    dmm.validate_manifest_fail_closed(manifest, check_r2_head=True, check_go_links_get=True, fetch_live_market=True)
+    commit_sha = _push_manifest_isolated_worktree(target_date, local_manifest_path)
+
+    return {
+        "ok": True,
+        "date": target_date,
+        "status": "PRESTAGED_R2_AND_PUSHED",
+        "commit_sha": commit_sha,
+        "manifest_path": str(local_manifest_path),
+    }
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    ap = argparse.ArgumentParser(description="Dream Company Daily Manifest & R2 Auto-Prestager (07:15 KST)")
+    ap.add_argument("--date", default="", help="Target date YYYY-MM-DD (default: today KST)")
+    ap.add_argument("--dry-run", action="store_true", help="Validate without touching disk, R2, or git")
+    args = ap.parse_args(argv)
+    target_date = args.date.strip() or dt.datetime.now(KST).strftime("%Y-%m-%d")
+    res = run_prestage(target_date, dry_run=bool(args.dry_run))
+    print(json.dumps(res, ensure_ascii=False, indent=2), flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

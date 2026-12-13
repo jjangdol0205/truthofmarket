@@ -1,0 +1,215 @@
+{
+  "schema_version": "dream-company-niche-profiles-v2",
+  "updated_at_kst": "2026-12-13",
+  "global_guardrails": {
+    "paid_llm_api_usd": 0.0,
+    "tts_globally_forbidden": true,
+    "pexels_stock_forbidden": true,
+    "remotion_chromium_forbidden": true,
+    "ffmpeg_serial_max_workers": 1,
+    "ffmpeg_threads": 2,
+    "ffmpeg_windows_priority": "BELOW_NORMAL_NO_WINDOW"
+  },
+  "flow_credit_policy": {
+    "dry_run_credit_spend": 0,
+    "reuse_existing_vault_for_preview": true,
+    "wave3_active_from": "2026-12-18",
+    "wave3_active_from_kst": "2026-12-18T08:15:00+09:00",
+    "max_new_flow_clips_per_div_per_week": 2,
+    "hero_w2_pending_min_unused_consumption_pct": 30
+  },
+  "safe_zone_1080x1920": {
+    "width": 1080,
+    "height": 1920,
+    "top_blocked_px": 288,
+    "bottom_blocked_px": 672,
+    "left_blocked_px": 96,
+    "right_blocked_px": 192,
+    "safe_x_min": 96,
+    "safe_x_max": 888,
+    "safe_y_min": 288,
+    "safe_y_max": 1248,
+    "safe_width": 792,
+    "safe_height": 960,
+    "max_intrusion_px": 0
+  },
+  "visual_dedup_gate": {
+    "window_days": 7,
+    "sample_frames": ["0.5s_cover", "5.0s_body", "endcard"],
+    "weights": {
+      "dhash": 0.40,
+      "phash": 0.35,
+      "color_hist": 0.25
+    },
+    "frame_block_similarity_threshold": 0.88,
+    "mean_block_similarity_threshold": 0.84,
+    "warn_similarity_threshold": 0.78
+  },
+  "divisions": {
+    "TOM": {
+      "division_name": "TruthOfMarket (US Retirement & Cash Buffer)",
+      "niche_group": "finance_5070",
+      "lang": "en",
+      "format_family": "numeric_shock_buffer",
+      "hook_strategy": "Shock loss/gap number upfront + 24-month T-Bill defense buffer payoff",
+      "subtitle_mode": "bgm_beat_accent_pill_zero_tts",
+      "tts_allowed": false,
+      "duration_range_sec": [20.0, 22.0],
+      "target_duration_sec": 20.5,
+      "cover_duration_sec": 0.5,
+      "hook_window_sec": [0.5, 2.0],
+      "endcard_duration_sec": 2.5,
+      "accent_pill_rgb": [212, 68, 58],
+      "accent_gold_rgb": [244, 204, 102],
+      "hook_scorer_weights": {
+        "has_concrete_number": 32,
+        "has_direct_question": 24,
+        "concise_under_limit": 24,
+        "shock_or_contrast_signal": 20
+      },
+      "concise_limit_words": 10,
+      "compliance": {
+        "zero_hangul": true,
+        "require_market_placeholder_hydration": true,
+        "required_disclosure_substring": "not financial advice",
+        "zero_paid_prices": true,
+        "zero_tofu_glyphs": true
+      }
+    },
+    "GBA": {
+      "division_name": "GetBreakAI JP (新NISA & 老後資金防御)",
+      "niche_group": "finance_5070",
+      "lang": "ja",
+      "format_family": "numeric_shock_buffer",
+      "hook_strategy": "Shock retirement/crash gap number upfront + 新NISA defense cushion payoff",
+      "subtitle_mode": "bgm_beat_accent_pill_zero_tts",
+      "tts_allowed": false,
+      "duration_range_sec": [20.0, 22.0],
+      "target_duration_sec": 20.5,
+      "cover_duration_sec": 0.5,
+      "hook_window_sec": [0.5, 2.0],
+      "endcard_duration_sec": 2.5,
+      "accent_pill_rgb": [198, 66, 58],
+      "accent_gold_rgb": [244, 204, 102],
+      "hook_scorer_weights": {
+        "has_concrete_number": 32,
+        "has_direct_question": 24,
+        "concise_under_limit": 24,
+        "shock_or_contrast_signal": 20
+      },
+      "concise_limit_chars": 18,
+      "compliance": {
+        "zero_hangul": true,
+        "require_market_placeholder_hydration": true,
+        "required_disclosure_substring": "投資助言ではありません",
+        "zero_paid_prices": true,
+        "zero_tofu_glyphs": true
+      }
+    },
+    "KFG": {
+      "division_name": "KISFIT Global (US CDC 2000 Child Growth)",
+      "niche_group": "child_growth_3040",
+      "lang": "en",
+      "format_family": "numeric_parent_question",
+      "hook_strategy": "'My child's number & percentile' self-substitution question + US CDC 2000 / bone-age Δt payoff",
+      "subtitle_mode": "bgm_beat_accent_pill_zero_tts",
+      "tts_allowed": false,
+      "duration_range_sec": [13.5, 15.0],
+      "target_duration_sec": 14.5,
+      "cover_duration_sec": 0.5,
+      "hook_window_sec": [0.5, 2.0],
+      "endcard_duration_sec": 2.5,
+      "accent_pill_rgb": [36, 134, 102],
+      "accent_gold_rgb": [244, 208, 108],
+      "hook_scorer_weights": {
+        "has_concrete_number": 30,
+        "has_direct_question": 28,
+        "concise_under_limit": 22,
+        "parent_self_substitution": 20
+      },
+      "concise_limit_words": 10,
+      "compliance": {
+        "zero_hangul": true,
+        "required_source_substring": "CDC 2000",
+        "required_disclosure_substring": "not medical advice",
+        "banned_terms": ["diagnose", "diagnosis", "prescription", "prescribe", "119cm", "lemonsqueezy"],
+        "zero_paid_prices": true,
+        "zero_tofu_glyphs": true
+      }
+    },
+    "KFK": {
+      "division_name": "KIDS-FIT Korea (질병관리청 2017 성장 트래커)",
+      "niche_group": "child_growth_3040",
+      "lang": "ko",
+      "format_family": "numeric_parent_question",
+      "hook_strategy": "'우리 아이 숫자·등수' 대입 질문 + 질병관리청 백분위/뼈나이 Δt 페이오프",
+      "subtitle_mode": "bgm_beat_accent_pill_zero_tts",
+      "tts_allowed": false,
+      "duration_range_sec": [13.5, 15.0],
+      "target_duration_sec": 14.5,
+      "cover_duration_sec": 0.5,
+      "hook_window_sec": [0.5, 2.0],
+      "endcard_duration_sec": 2.5,
+      "accent_pill_rgb": [34, 132, 98],
+      "accent_gold_rgb": [244, 208, 108],
+      "hook_scorer_weights": {
+        "has_concrete_number": 30,
+        "has_direct_question": 28,
+        "concise_under_limit": 22,
+        "parent_self_substitution": 20
+      },
+      "concise_limit_chars": 18,
+      "compliance": {
+        "zero_hangul": false,
+        "required_source_substring": "질병관리청",
+        "required_disclosure_substring": "비의료",
+        "banned_terms": [
+          "진단", "치료", "처방", "골든타임", "저신장증", "성장장애", "질환",
+          "119cm", "최저가", "할인율", "특가", "폭탄세일", "lemonsqueezy", "쿠팡"
+        ],
+        "zero_paid_prices": true,
+        "zero_tofu_glyphs": true
+      }
+    },
+    "HERO": {
+      "division_name": "Paradise Hero (백운호의 사랑방 시니어 라디오)",
+      "niche_group": "senior_radio_5070",
+      "lang": "ko",
+      "format_family": "story_empathy_lyric",
+      "hook_strategy": "Evening warmth & family story question + Baek Woonho original trot chorus comfort payoff",
+      "subtitle_mode": "real_vocal_lrc_highlight",
+      "tts_allowed": false,
+      "real_vocal_lrc_required": true,
+      "uniform_split_forbidden": true,
+      "duration_range_sec": [18.0, 21.0],
+      "target_duration_sec": 20.0,
+      "cover_duration_sec": 0.5,
+      "hook_window_sec": [0.5, 2.0],
+      "endcard_duration_sec": 2.5,
+      "accent_pill_rgb": [174, 118, 34],
+      "accent_gold_rgb": [255, 224, 126],
+      "hook_scorer_weights": {
+        "empathy_resonance": 36,
+        "story_immersion": 30,
+        "warm_question_invitation": 20,
+        "senior_readability_brevity": 14
+      },
+      "concise_limit_chars": 20,
+      "compliance": {
+        "zero_hangul": false,
+        "required_lounge_name": "백운호의 사랑방",
+        "required_broadcast_time": "18:00",
+        "required_ai_disclosure": "AI 가상 트로트 가수 백운호",
+        "required_ftc_substring": "수수료",
+        "banned_terms": [
+          "김쌤의 사랑방", "18시 15분", "6시 15분", "18:15",
+          "면역력", "혈압", "혈당", "당뇨", "관절염", "치매", "항암",
+          "치료", "예방", "효능", "개선", "완치", "특효", "기침",
+          "황영웅", "임영웅"
+        ],
+        "zero_paid_prices": true,
+        "zero_tofu_glyphs": true
+      }
+    }
+  }
+}

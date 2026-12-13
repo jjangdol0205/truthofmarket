@@ -660,6 +660,12 @@ def assert_bsky_clean_text_and_single_tag(div: str, text: str) -> str:
         raise BlueskyPolicyBlockedError(
             f"[BSKY_TAG_MUST_BE_TRAILING] Single tag '{tags[0]}' must appear at end of post text"
         )
+    if div_u == "GBA":
+        for bad_jp in ("最適", "おすすめ", "推奨", "t.me"):
+            if bad_jp in raw.lower() or bad_jp in raw:
+                raise BlueskyPolicyBlockedError(
+                    f"[BSKY_GBA_FORBIDDEN_ADVICE_WORD] Forbidden GBA advice/telegram term {bad_jp!r} detected!"
+                )
     assert_bsky_current_law_facts(div_u, raw)
     assert_bsky_no_truncation(raw)
     return raw
@@ -1311,6 +1317,16 @@ BLUESKY_EVERGREEN_TOPIC_BANK: Dict[str, List[Dict[str, str]]] = {
             "headline": "Checking retirement weights twice a year beats reacting to daily market headlines",
             "lead": "Daily price noise triggers panic trades while scheduled reviews enforce your target growth, healthcare, and Treasury cushion weights calmly.",
         },
+        {
+            "id": "tom_eg_25_azulwells_40k_cash_buffer",
+            "headline": "$40k/Yr Retired: 2-Yr Cash Buffer or 5?",
+            "lead": "Too little cash forces bottom-tick stock sales, while 5 years idle loses ground to inflation. Run a Free 60s cash-buffer check and save the 2-Page Crisis Summary PDF. Educational only, not financial advice.",
+        },
+        {
+            "id": "tom_eg_26_sweep_vs_sgov_cash_drag",
+            "headline": "Why idle brokerage sweep cash quietly trails short-term Treasury bills every year",
+            "lead": "Holding 24 months of living expenses in short-duration T-Bills bridges bear markets without letting cash sit stagnant. Try our Free 60s check + 2-Page Crisis Summary PDF. Not financial advice.",
+        },
     ],
     "KFG": [
         {
@@ -1433,6 +1449,16 @@ BLUESKY_EVERGREEN_TOPIC_BANK: Dict[str, List[Dict[str, str]]] = {
             "headline": "A 30th percentile child is not failing a test; steady curve tracking is what counts",
             "lead": "Percentiles describe normal spread across 100 peers of the exact same age in months, not a pass-fail score. Run a calm 30-second US CDC 2000 baseline check anytime.",
         },
+        {
+            "id": "kfg_eg_25_before_300_xray_cdc2000",
+            "headline": "Before a $300 X-Ray: Your Child's CDC 2000 Percentile?",
+            "lead": "Plot exact age-in-months on public US CDC 2000 reference charts before scheduling extra clinic tests. Run a Free 30s check and save the 2-Page Sample PDF. Not medical advice.",
+        },
+        {
+            "id": "kfg_eg_26_off_33in_parent_formula",
+            "headline": "Off ±3.3 in? Where's Your Child on CDC 2000?",
+            "lead": "The classic Mom and Dad height formula spans a 6.6-inch band, while exact-month US CDC 2000 curves plus 6-month velocity show real trend stability. Free 30s check + 2-Page Sample PDF. Not medical advice.",
+        },
     ],
     "GBA": [
         {
@@ -1554,6 +1580,16 @@ BLUESKY_EVERGREEN_TOPIC_BANK: Dict[str, List[Dict[str, str]]] = {
             "id": "gba_eg_24_retirement_house_repair_reserve",
             "headline": "60代以降の住宅修繕費を別枠で確保すると新NISAの長期運用が崩れません",
             "lead": "予定外の修繕費と相場下落が重なると資産寿命が一気に縮みます。個人向け国債などの安全資金と運用資金を明確に分けて管理しましょう。",
+        },
+        {
+            "id": "gba_eg_25_fuyuko_3_35pct_rule",
+            "headline": "65歳出口: 定額vs定率、差は?",
+            "lead": "3〜3.5%ルールや65歳時点の4:6配分で暴落時に無リスク資産へ切り替える手順を事前に確認しておくと安心です。25年データ30秒確認＋無料2p要約PDF（投資助言ではありません）。",
+        },
+        {
+            "id": "gba_eg_26_50s_nisa_crash_50pct",
+            "headline": "50代新NISA、暴落-50%なら?",
+            "lead": "急落局面で株を底値売却しないよう生活費24ヶ月分の安全資金と取り崩し順序を平常時に点検しましょう。25年データ30秒確認＋無料2p要約PDF（投資助言ではありません）。",
         },
     ],
 }
@@ -1792,12 +1828,12 @@ def build_social_post_spec(
 
         card_title = f"{wcfg['brand']}: {head[:68]}"
         card_desc = (
-            "No-password 60s 2000-2025 ETF stress-test + free 2-page crash-recovery sample PDF."
+            "Free 60s 2000-2025 ETF stress-test + 2-Page Crisis Summary PDF (educational only, not financial advice)."
             if div_u == "TOM"
             else (
-                "Before a $300 bone-age X-ray: Free 30s US CDC 2000 percentile check (3 fields, ft/in, no email) + free 2p PDF."
+                "Before a $300 X-Ray: Free 30s US CDC 2000 percentile check + 2-Page Sample PDF (not medical advice)."
                 if div_u == "KFG"
-                else "暴落時に狼狽売りしない新NISA×個人向け国債比率を25年データ(-27.8% vs -50.9%)で30秒確認＋無料2p見本PDF（教育目的・非投資助言）。"
+                else "暴落時に狼狽売りしない新NISA×個人向け国債比率を25年データ30秒確認＋無料2p要約PDF（投資助言ではありません）。"
             )
         )
         reply_text = build_contextual_bsky_reply_text(div_u, head, lead, seed_eff, ledger=active_ledger)
