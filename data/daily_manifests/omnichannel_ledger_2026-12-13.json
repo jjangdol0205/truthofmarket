@@ -1,7 +1,7 @@
 {
   "schema_version": "omnichannel-ledger-v1-directive77",
   "date": "2026-12-13",
-  "generated_at_kst": "2026-12-12 21:31:40 KST",
+  "generated_at_kst": "2026-12-13 10:21:29 KST",
   "columns": [
     "날짜",
     "사업부",
@@ -24,9 +24,9 @@
       "예정 시각(KST)": "08:23",
       "파일 경로": "D:\\드림컴퍼니\\deliverables\\reels_2026-12-13\\tom_truthofmarket_2026-12-13.mp4",
       "캡션/제목 경로": "D:\\드림컴퍼니\\data\\daily_manifests\\manifest_2026-12-13.json",
-      "상태": "예정",
-      "실제 URL": "",
-      "비고": "GHA 08:23(백업 08:41) + 13:15 패리티",
+      "상태": "검증완료",
+      "실제 URL": "https://youtube.com/shorts/mhH26X1Kf9g",
+      "비고": "10:15 즉시 복구 완료(/go/yt-b 첫댓글 검증)",
       "r2_urls": [
         "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-13/tom_truthofmarket_2026-12-13.mp4"
       ],
@@ -34,7 +34,13 @@
       "scheduler_type": "gha_workflow",
       "scheduler_ref": "yt_shorts_deliverables_publish.yml",
       "gha_cron": "23 23 * * *",
-      "deferred": false
+      "deferred": false,
+      "preflight_at_kst": "2026-12-13 07:51:03 KST",
+      "preflight_passed": true,
+      "preflight_issues": [],
+      "verify_at_kst": "2026-12-13 10:21:01 KST",
+      "recovery_cancelled_dedup": true,
+      "recovery_task_registered": false
     },
     {
       "entry_id": "2026-12-13_KFG_YT_SHORTS",
@@ -45,9 +51,9 @@
       "예정 시각(KST)": "08:23",
       "파일 경로": "D:\\드림컴퍼니\\deliverables\\reels_2026-12-13\\kfg_kisfitglobal_2026-12-13.mp4",
       "캡션/제목 경로": "D:\\드림컴퍼니\\data\\daily_manifests\\manifest_2026-12-13.json",
-      "상태": "예정",
-      "실제 URL": "",
-      "비고": "GHA 08:23(백업 08:41) + 13:15 패리티",
+      "상태": "검증완료",
+      "실제 URL": "https://youtube.com/shorts/eT05SMLJR-8",
+      "비고": "10:15 즉시 복구 완료(/go/yt-b 첫댓글 검증)",
       "r2_urls": [
         "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-13/kfg_kisfitglobal_2026-12-13.mp4"
       ],
@@ -55,7 +61,13 @@
       "scheduler_type": "gha_workflow",
       "scheduler_ref": "yt_shorts_deliverables_publish.yml",
       "gha_cron": "23 23 * * *",
-      "deferred": false
+      "deferred": false,
+      "preflight_at_kst": "2026-12-13 07:51:03 KST",
+      "preflight_passed": true,
+      "preflight_issues": [],
+      "verify_at_kst": "2026-12-13 10:21:01 KST",
+      "recovery_cancelled_dedup": true,
+      "recovery_task_registered": false
     },
     {
       "entry_id": "2026-12-13_GBA_YT_SHORTS",
@@ -66,9 +78,9 @@
       "예정 시각(KST)": "08:23",
       "파일 경로": "D:\\드림컴퍼니\\deliverables\\reels_2026-12-13\\gba_getbreakai_2026-12-13.mp4",
       "캡션/제목 경로": "D:\\드림컴퍼니\\data\\daily_manifests\\manifest_2026-12-13.json",
-      "상태": "예정",
-      "실제 URL": "",
-      "비고": "GHA 08:23(백업 08:41) + 13:15 패리티",
+      "상태": "검증완료",
+      "실제 URL": "https://youtube.com/shorts/pFzO16YgViA",
+      "비고": "10:15 즉시 복구 완료(/go/yt-b 첫댓글 검증)",
       "r2_urls": [
         "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-13/gba_getbreakai_2026-12-13.mp4"
       ],
@@ -76,7 +88,13 @@
       "scheduler_type": "gha_workflow",
       "scheduler_ref": "yt_shorts_deliverables_publish.yml",
       "gha_cron": "23 23 * * *",
-      "deferred": false
+      "deferred": false,
+      "preflight_at_kst": "2026-12-13 07:51:04 KST",
+      "preflight_passed": true,
+      "preflight_issues": [],
+      "verify_at_kst": "2026-12-13 10:21:01 KST",
+      "recovery_cancelled_dedup": true,
+      "recovery_task_registered": false
     },
     {
       "entry_id": "2026-12-13_HERO_YT_SHORTS",
@@ -87,9 +105,9 @@
       "예정 시각(KST)": "08:23",
       "파일 경로": "D:\\드림컴퍼니\\deliverables\\reels_2026-12-13\\hero_paradise_2026-12-13.mp4",
       "캡션/제목 경로": "D:\\드림컴퍼니\\data\\daily_manifests\\manifest_2026-12-13.json",
-      "상태": "예정",
-      "실제 URL": "",
-      "비고": "GHA 08:23(백업 08:41) + 13:15 패리티",
+      "상태": "검증완료",
+      "실제 URL": "https://www.youtube.com/shorts/GGoXqzl0dKU",
+      "비고": "08:25 정시 기발행 완료(중복 차단)",
       "r2_urls": [
         "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-13/hero_paradise_2026-12-13.mp4"
       ],
@@ -97,7 +115,12 @@
       "scheduler_type": "gha_workflow",
       "scheduler_ref": "yt_shorts_deliverables_publish.yml",
       "gha_cron": "23 23 * * *",
-      "deferred": false
+      "deferred": false,
+      "preflight_at_kst": "2026-12-13 07:51:05 KST",
+      "preflight_passed": true,
+      "preflight_issues": [],
+      "verify_at_kst": "2026-12-13 08:41:02 KST",
+      "recovery_task_registered": false
     },
     {
       "entry_id": "2026-12-13_KFK_YT_SHORTS",
@@ -108,9 +131,9 @@
       "예정 시각(KST)": "08:23",
       "파일 경로": "D:\\드림컴퍼니\\deliverables\\reels_2026-12-13\\kfk_kidsfit_2026-12-13.mp4",
       "캡션/제목 경로": "D:\\드림컴퍼니\\data\\daily_manifests\\manifest_2026-12-13.json",
-      "상태": "예정",
-      "실제 URL": "",
-      "비고": "GHA 08:23(백업 08:41) + 13:15 패리티",
+      "상태": "검증완료",
+      "실제 URL": "https://youtube.com/shorts/957kxcMS4n0",
+      "비고": "10:16 즉시 복구 완료(/go/yt-b 첫댓글 검증)",
       "r2_urls": [
         "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-13/kfk_kidsfit_2026-12-13.mp4"
       ],
@@ -118,7 +141,13 @@
       "scheduler_type": "gha_workflow",
       "scheduler_ref": "yt_shorts_deliverables_publish.yml",
       "gha_cron": "23 23 * * *",
-      "deferred": false
+      "deferred": false,
+      "preflight_at_kst": "2026-12-13 07:51:05 KST",
+      "preflight_passed": true,
+      "preflight_issues": [],
+      "verify_at_kst": "2026-12-13 10:21:01 KST",
+      "recovery_cancelled_dedup": true,
+      "recovery_task_registered": false
     },
     {
       "entry_id": "2026-12-13_TOM_IG_REELS",
@@ -126,12 +155,12 @@
       "사업부": "TOM",
       "채널": "IG 릴스",
       "콘텐츠 종류": "안 C 릴스 (무TTS/실보컬)",
-      "예정 시각(KST)": "09:13",
+      "예정 시각(KST)": "10:15",
       "파일 경로": "D:\\드림컴퍼니\\deliverables\\reels_2026-12-13\\tom_truthofmarket_2026-12-13.mp4",
       "캡션/제목 경로": "D:\\드림컴퍼니\\deliverables\\reels_2026-12-13\\captions_and_threads_2026-12-13.md",
-      "상태": "예정",
-      "실제 URL": "",
-      "비고": "GHA 50분 간격 + 13:15 패리티",
+      "상태": "검증완료",
+      "실제 URL": "https://www.instagram.com/reel/Dg3rN2aRb1i/",
+      "비고": "10:15:35 실발행 3/3 검증완료(ID 18134338615697600)",
       "r2_urls": [
         "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-13/tom_truthofmarket_2026-12-13.mp4"
       ],
@@ -139,7 +168,13 @@
       "scheduler_type": "gha_workflow",
       "scheduler_ref": "ig_publish.yml",
       "gha_cron": "13 0 * * *",
-      "deferred": false
+      "deferred": false,
+      "preflight_at_kst": "2026-12-13 08:41:07 KST",
+      "preflight_passed": true,
+      "preflight_issues": [],
+      "verify_at_kst": "2026-12-13 10:21:01 KST",
+      "recovery_cancelled_dedup": true,
+      "recovery_task_registered": false
     },
     {
       "entry_id": "2026-12-13_KFG_IG_REELS",
@@ -147,20 +182,29 @@
       "사업부": "KFG",
       "채널": "IG 릴스",
       "콘텐츠 종류": "안 C 릴스 (무TTS/실보컬)",
-      "예정 시각(KST)": "10:03",
+      "예정 시각(KST)": "11:05",
       "파일 경로": "D:\\드림컴퍼니\\deliverables\\reels_2026-12-13\\kfg_kisfitglobal_2026-12-13.mp4",
       "캡션/제목 경로": "D:\\드림컴퍼니\\deliverables\\reels_2026-12-13\\captions_and_threads_2026-12-13.md",
-      "상태": "예정",
+      "상태": "사전점검완료",
       "실제 URL": "",
-      "비고": "GHA 50분 간격 + 13:15 패리티",
+      "비고": "로컬 50분+ 안전배치(DC_IG_Recover_20261213_KFG_1105 @ 11:05, XML+preflight PASS)",
       "r2_urls": [
         "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-13/kfg_kisfitglobal_2026-12-13.mp4"
       ],
       "caption_preview": "Does the classic (Dad + Mom ± 5\") ÷ 2 height formula actually predict your child's adult height?\n\nThat formula is only a wide target range — it swings ±3.3 inches (±8.5 cm) around the midpoint. Two children with the exact same parents can end up more than 6 inches apart depending on growth curve stability and puberty timing.\n\nInstead of guessing from a single calculator number, track your child's exact age-in-months US CDC 2000 percentile every 6 months to see if they stay steadily on their own curve.\n\nDrop Mom and Dad's heights below — Child's Age and Height optional if you want to compare. Save this for your next pediatric checkup.\n\nCheck your child's free 1-minute US CDC 2000 percentile curve (zero supplement ads) via @kisfitglobal profile link (kisfitglobal.com).\n\nEducational guide based on public US CDC 2000 reference charts. Not medical advice.\n\n#ChildGrowth #USCDC #GrowthChart #HeightPrediction #ParentingTips",
-      "scheduler_type": "gha_workflow",
-      "scheduler_ref": "ig_publish.yml",
+      "scheduler_type": "both_gha_and_win",
+      "scheduler_ref": "ig_publish.yml|\\DC_IG_Recover_20261213_KFG_1105",
       "gha_cron": "3 1 * * *",
-      "deferred": false
+      "deferred": false,
+      "preflight_at_kst": "2026-12-13 09:31:09 KST",
+      "preflight_passed": true,
+      "preflight_issues": [],
+      "recovery_task_name": "DC_IG_Recover_20261213_KFG_1105",
+      "recovery_scheduled_kst": "2026-12-13 11:05",
+      "recovery_task_registered": true,
+      "win_task_name": "\\DC_IG_Recover_20261213_KFG_1105",
+      "scheduler_xml_verified": true,
+      "scheduler_self_test_rc": 0
     },
     {
       "entry_id": "2026-12-13_GBA_IG_REELS",
@@ -168,20 +212,29 @@
       "사업부": "GBA",
       "채널": "IG 릴스",
       "콘텐츠 종류": "안 C 릴스 (무TTS/실보컬)",
-      "예정 시각(KST)": "10:53",
+      "예정 시각(KST)": "11:55",
       "파일 경로": "D:\\드림컴퍼니\\deliverables\\reels_2026-12-13\\gba_getbreakai_2026-12-13.mp4",
       "캡션/제목 경로": "D:\\드림컴퍼니\\deliverables\\reels_2026-12-13\\captions_and_threads_2026-12-13.md",
-      "상태": "예정",
+      "상태": "사전점검완료",
       "실제 URL": "",
-      "비고": "GHA 50분 간격 + 13:15 패리티",
+      "비고": "로컬 50분+ 안전배치(DC_IG_Recover_20261213_GBA_1155 @ 11:55, XML+preflight PASS)",
       "r2_urls": [
         "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-13/gba_getbreakai_2026-12-13.mp4"
       ],
       "caption_preview": "新NISAで毎月5万円を25年間積み立てると、元本だけで1,500万円になります（月5万円×300回）。\n\nけれど本当に差がつくのは「いくら貯めたか」より「暴落した年に売らずに守れるか」です。2026-12-11の米国市場終値では、半導体SMH 恐怖と強欲指数が9.1/100（極度の恐怖 · SMH $427.03 · XLV $179.46 · SGOV $100.55 利回り3.64%参考）まで冷え込んでいます。\n\n生活費24ヶ月分の安全資金をあらかじめ分けておけば、こうした急落局面でも株を底値で取り崩さずに回復を待てる設計になります。\n\nあなたは毎月いくら積み立てていますか？コメントで金額や年数を教えてください。保存して次の見直しにお使いください。\n\n暴落時の防御設計・1分無料チェックは @getbreakai プロフィールのリンク（getbreakai.com/jp/）から確認できます。\n\n※税金・手数料考慮せず・公開データに基づく教育用統計であり、投資助言ではありません。\n\n#新NISA #老後資金 #月5万円積立 #資産取り崩し #50代からの資産運用",
-      "scheduler_type": "gha_workflow",
-      "scheduler_ref": "ig_publish.yml",
+      "scheduler_type": "both_gha_and_win",
+      "scheduler_ref": "ig_publish.yml|\\DC_IG_Recover_20261213_GBA_1155",
       "gha_cron": "53 1 * * *",
-      "deferred": false
+      "deferred": false,
+      "preflight_at_kst": "2026-12-13 10:21:07 KST",
+      "preflight_passed": true,
+      "preflight_issues": [],
+      "recovery_task_name": "DC_IG_Recover_20261213_GBA_1155",
+      "recovery_scheduled_kst": "2026-12-13 11:55",
+      "recovery_task_registered": true,
+      "win_task_name": "\\DC_IG_Recover_20261213_GBA_1155",
+      "scheduler_xml_verified": true,
+      "scheduler_self_test_rc": 0
     },
     {
       "entry_id": "2026-12-13_HERO_IG_REELS",
@@ -189,20 +242,26 @@
       "사업부": "HERO",
       "채널": "IG 릴스",
       "콘텐츠 종류": "안 C 릴스 (무TTS/실보컬)",
-      "예정 시각(KST)": "11:43",
+      "예정 시각(KST)": "13:35",
       "파일 경로": "D:\\드림컴퍼니\\deliverables\\reels_2026-12-13\\hero_paradise_2026-12-13.mp4",
       "캡션/제목 경로": "D:\\드림컴퍼니\\deliverables\\reels_2026-12-13\\captions_and_threads_2026-12-13.md",
-      "상태": "예정",
+      "상태": "사전점검완료",
       "실제 URL": "",
-      "비고": "GHA 50분 간격 + 13:15 패리티",
+      "비고": "로컬 50분+ 안전배치(DC_IG_Recover_20261213_HERO_1335 @ 13:35, XML+preflight PASS)",
       "r2_urls": [
         "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-13/hero_paradise_2026-12-13.mp4"
       ],
       "caption_preview": "오랜 병간호 끝에 남편을 먼저 보내고 홀로 저녁 식탁에서 울던 날, 딸이 틀어준 백운호의 〈어머니의 봄날〉로 하루를 버틸 위로를 얻으신 대구 달서구 이순자 어머님의 사연이 지난 3화 방송에서 많은 분들의 눈시울을 적셨습니다.\n\n말로는 다 꺼내지 못했던 그리움과 고마움, 백운호의 사랑방이 노래로 함께 안아드립니다. 매주 금요일 저녁 6시(18:00), AI 가상 트로트 가수 백운호가 여러분의 사연을 정성껏 노래로 답해드립니다.\n\n다음 금요일 방송에 전하고 싶은 사연이나 보고 싶은 분의 이름을 댓글로 남겨주세요. 저장해 두시고 가족 단톡방에도 따뜻하게 나눠주세요.\n\n프로필 링크(paradise-hero.com)에서 〈어머니의 봄날〉 무료 완곡과 매일 아침 꽃카드도 바로 받아가실 수 있습니다.\n\nAI 가상 트로트 가수 백운호 창작 라디오\n\n※ 네이버 크리에이터샵·쿠팡 파트너스 활동의 일환으로 이에 따른 일정액의 수수료를 제공받습니다.\n\n#백운호 #백운호의사랑방 #어머니의봄날 #사연라디오 #트로트",
-      "scheduler_type": "gha_workflow",
-      "scheduler_ref": "ig_publish.yml",
+      "scheduler_type": "both_gha_and_win",
+      "scheduler_ref": "ig_publish.yml|\\DC_IG_Recover_20261213_HERO_1335",
       "gha_cron": "43 2 * * *",
-      "deferred": false
+      "deferred": false,
+      "recovery_task_name": "DC_IG_Recover_20261213_HERO_1335",
+      "recovery_scheduled_kst": "2026-12-13 13:35",
+      "recovery_task_registered": true,
+      "win_task_name": "\\DC_IG_Recover_20261213_HERO_1335",
+      "scheduler_xml_verified": true,
+      "scheduler_self_test_rc": 0
     },
     {
       "entry_id": "2026-12-13_KFK_IG_REELS",
@@ -210,20 +269,26 @@
       "사업부": "KFK",
       "채널": "IG 릴스",
       "콘텐츠 종류": "안 C 릴스 (무TTS/실보컬)",
-      "예정 시각(KST)": "12:33",
+      "예정 시각(KST)": "12:45",
       "파일 경로": "D:\\드림컴퍼니\\deliverables\\reels_2026-12-13\\kfk_kidsfit_2026-12-13.mp4",
       "캡션/제목 경로": "D:\\드림컴퍼니\\deliverables\\reels_2026-12-13\\captions_and_threads_2026-12-13.md",
-      "상태": "예정",
+      "상태": "사전점검완료",
       "실제 URL": "",
-      "비고": "GHA 50분 간격 + 13:15 패리티",
+      "비고": "로컬 50분+ 안전배치(DC_IG_Recover_20261213_KFK_1245 @ 12:45, XML+preflight PASS)",
       "r2_urls": [
         "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-13/kfk_kidsfit_2026-12-13.mp4"
       ],
       "caption_preview": "같은 초등학교 반인데 1월생과 12월생은 무려 11개월 차이가 납니다.\n\n학년 평균이나 반 친구 키와 단순 비교하면 실제 성장 흐름을 놓치기 쉽습니다. 먼저 확인해야 할 기준은 학년이 아니라 아이의 정확한 생월 기준 질병관리청 2017 백분위입니다.\n\n그리고 한 번 잰 키보다 6개월 간격으로 키 곡선이 자기 자리에서 꾸준히 이어지는지 함께 기록해 두면 성장 흐름이 훨씬 선명해집니다.\n\n댓글에 우리 아이 생월과 현재 키를 남겨주세요. 저장해 두시고 다음 키 기록 때 꼭 비교해 보세요.\n\n프로필 링크(kidsfit.co.kr)에서 상업성 영양제 광고 없이 1분 무료 예상키·백분위도 바로 확인해 보세요.\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#아이키성장 #생월백분위 #질병관리청성장도표 #예상키확인 #초등키성장",
-      "scheduler_type": "gha_workflow",
-      "scheduler_ref": "ig_publish.yml",
+      "scheduler_type": "both_gha_and_win",
+      "scheduler_ref": "ig_publish.yml|\\DC_IG_Recover_20261213_KFK_1245",
       "gha_cron": "33 3 * * *",
-      "deferred": false
+      "deferred": false,
+      "recovery_task_name": "DC_IG_Recover_20261213_KFK_1245",
+      "recovery_scheduled_kst": "2026-12-13 12:45",
+      "recovery_task_registered": true,
+      "win_task_name": "\\DC_IG_Recover_20261213_KFK_1245",
+      "scheduler_xml_verified": true,
+      "scheduler_self_test_rc": 0
     },
     {
       "entry_id": "2026-12-13_TOM_IG_CAROUSEL",
@@ -231,12 +296,12 @@
       "사업부": "TOM",
       "채널": "IG 캐러셀",
       "콘텐츠 종류": "토요 5장 캐러셀 (12/12 이연)",
-      "예정 시각(KST)": "17:23",
+      "예정 시각(KST)": "18:19",
       "파일 경로": "D:\\드림컴퍼니\\deliverables\\carousels_2026-12-12\\tom_carousel_2026-12-12",
       "캡션/제목 경로": "D:\\드림컴퍼니\\data\\daily_manifests\\manifest_2026-12-13.json",
-      "상태": "예정",
+      "상태": "사전점검완료",
       "실제 URL": "",
-      "비고": "이연(8시간 룰, 2026-12-13 17:23)",
+      "비고": "이연(8시간 룰, 2026-12-13 18:19)",
       "r2_urls": [
         "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-12/tom_carousel_2026-12-12/slide_01_hook.png",
         "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-12/tom_carousel_2026-12-12/slide_02_sequence_math.png",
@@ -251,7 +316,11 @@
       "win_task_name": "\\DC_IG_Carousel_20261213_TOM",
       "scheduler_xml_verified": true,
       "scheduler_self_test_rc": 0,
-      "deferred": true
+      "deferred": true,
+      "source_manifest_date": "2026-12-12",
+      "recovery_task_name": "DC_IG_Carousel_20261213_TOM",
+      "recovery_scheduled_kst": "2026-12-13 18:19",
+      "recovery_task_registered": true
     },
     {
       "entry_id": "2026-12-13_KFG_IG_CAROUSEL",
@@ -259,12 +328,12 @@
       "사업부": "KFG",
       "채널": "IG 캐러셀",
       "콘텐츠 종류": "토요 5장 캐러셀 (12/12 이연)",
-      "예정 시각(KST)": "18:13",
+      "예정 시각(KST)": "19:13",
       "파일 경로": "D:\\드림컴퍼니\\deliverables\\carousels_2026-12-12\\kfg_carousel_2026-12-12",
       "캡션/제목 경로": "D:\\드림컴퍼니\\data\\daily_manifests\\manifest_2026-12-13.json",
-      "상태": "예정",
+      "상태": "사전점검완료",
       "실제 URL": "",
-      "비고": "이연(8시간 룰, 2026-12-13 18:13)",
+      "비고": "이연(8시간 룰, 2026-12-13 19:13)",
       "r2_urls": [
         "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-12/kfg_carousel_2026-12-12/slide_01_hook.png",
         "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-12/kfg_carousel_2026-12-12/slide_02_formula_spread.png",
@@ -279,7 +348,11 @@
       "win_task_name": "\\DC_IG_Carousel_20261213_KFG",
       "scheduler_xml_verified": true,
       "scheduler_self_test_rc": 0,
-      "deferred": true
+      "deferred": true,
+      "source_manifest_date": "2026-12-12",
+      "recovery_task_name": "DC_IG_Carousel_20261213_KFG",
+      "recovery_scheduled_kst": "2026-12-13 19:13",
+      "recovery_task_registered": true
     },
     {
       "entry_id": "2026-12-13_GBA_IG_CAROUSEL",
@@ -287,12 +360,12 @@
       "사업부": "GBA",
       "채널": "IG 캐러셀",
       "콘텐츠 종류": "토요 5장 캐러셀 (12/12 이연)",
-      "예정 시각(KST)": "19:07",
+      "예정 시각(KST)": "20:07",
       "파일 경로": "D:\\드림컴퍼니\\deliverables\\carousels_2026-12-12\\gba_carousel_2026-12-12",
       "캡션/제목 경로": "D:\\드림컴퍼니\\data\\daily_manifests\\manifest_2026-12-13.json",
-      "상태": "예정",
+      "상태": "사전점검완료",
       "실제 URL": "",
-      "비고": "이연(8시간 룰, 2026-12-13 19:07)",
+      "비고": "이연(8시간 룰, 2026-12-13 20:07)",
       "r2_urls": [
         "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-12/gba_carousel_2026-12-12/slide_01_hook.png",
         "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-12/gba_carousel_2026-12-12/slide_02_withdrawal_order.png",
@@ -307,7 +380,11 @@
       "win_task_name": "\\DC_IG_Carousel_20261213_GBA",
       "scheduler_xml_verified": true,
       "scheduler_self_test_rc": 0,
-      "deferred": true
+      "deferred": true,
+      "source_manifest_date": "2026-12-12",
+      "recovery_task_name": "DC_IG_Carousel_20261213_GBA",
+      "recovery_scheduled_kst": "2026-12-13 20:07",
+      "recovery_task_registered": true
     },
     {
       "entry_id": "2026-12-13_HERO_IG_CAROUSEL",
@@ -340,12 +417,12 @@
       "사업부": "KFK",
       "채널": "IG 캐러셀",
       "콘텐츠 종류": "토요 5장 캐러셀 (12/12 이연)",
-      "예정 시각(KST)": "20:47",
+      "예정 시각(KST)": "20:59",
       "파일 경로": "D:\\드림컴퍼니\\deliverables\\carousels_2026-12-12\\kfk_carousel_2026-12-12",
       "캡션/제목 경로": "D:\\드림컴퍼니\\data\\daily_manifests\\manifest_2026-12-13.json",
-      "상태": "예정",
+      "상태": "사전점검완료",
       "실제 URL": "",
-      "비고": "이연(8시간 룰, 2026-12-13 20:47)",
+      "비고": "이연(8시간 룰, 2026-12-13 20:59)",
       "r2_urls": [
         "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-12/kfk_carousel_2026-12-12/slide_01_hook.png",
         "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-12/kfk_carousel_2026-12-12/slide_02_parent_formula_gap.png",
@@ -360,7 +437,11 @@
       "win_task_name": "\\DC_IG_Carousel_20261213_KFK",
       "scheduler_xml_verified": true,
       "scheduler_self_test_rc": 0,
-      "deferred": true
+      "deferred": true,
+      "source_manifest_date": "2026-12-12",
+      "recovery_task_name": "DC_IG_Carousel_20261213_KFK",
+      "recovery_scheduled_kst": "2026-12-13 20:59",
+      "recovery_task_registered": true
     },
     {
       "entry_id": "2026-12-13_HERO_YT_LONGFORM",
@@ -388,7 +469,7 @@
       "채널": "블루스카이",
       "콘텐츠 종류": "Bsky Reply/Card 3x (02:41·09:37·22:37)",
       "예정 시각(KST)": "09:37",
-      "파일 경로": "D:\\드림컴퍼니\\cloud_automation\\social_bsky_x_golden_publisher.py",
+      "파일 경로": "D:\\드림컴퍼니\\1사업부\\cloud_automation\\bluesky_x_official_publisher.py",
       "캡션/제목 경로": "D:\\드림컴퍼니\\data\\social_bsky_x_publish_ledger.json",
       "상태": "예정",
       "실제 URL": "",
@@ -396,7 +477,12 @@
       "scheduler_type": "gha_workflow",
       "scheduler_ref": "social-bsky-x-golden.yml",
       "gha_cron": "37 0 * * *",
-      "deferred": false
+      "deferred": false,
+      "preflight_at_kst": "2026-12-13 09:11:06 KST",
+      "preflight_passed": false,
+      "preflight_issues": [
+        "LOCAL_FILE_MISSING:D:\\드림컴퍼니\\cloud_automation\\social_bsky_x_golden_publisher.py"
+      ]
     },
     {
       "entry_id": "2026-12-13_KFG_BLUESKY",
@@ -405,7 +491,7 @@
       "채널": "블루스카이",
       "콘텐츠 종류": "Bsky Reply/Card 3x (03:11·10:37·23:07)",
       "예정 시각(KST)": "10:37",
-      "파일 경로": "D:\\드림컴퍼니\\cloud_automation\\social_bsky_x_golden_publisher.py",
+      "파일 경로": "D:\\드림컴퍼니\\1사업부\\cloud_automation\\bluesky_x_official_publisher.py",
       "캡션/제목 경로": "D:\\드림컴퍼니\\data\\social_bsky_x_publish_ledger.json",
       "상태": "예정",
       "실제 URL": "",
@@ -413,7 +499,12 @@
       "scheduler_type": "gha_workflow",
       "scheduler_ref": "social-bsky-x-golden.yml",
       "gha_cron": "37 1 * * *",
-      "deferred": false
+      "deferred": false,
+      "preflight_at_kst": "2026-12-13 10:11:10 KST",
+      "preflight_passed": false,
+      "preflight_issues": [
+        "LOCAL_FILE_MISSING:D:\\드림컴퍼니\\cloud_automation\\social_bsky_x_golden_publisher.py"
+      ]
     },
     {
       "entry_id": "2026-12-13_GBA_BLUESKY",
@@ -422,7 +513,7 @@
       "채널": "블루스카이",
       "콘텐츠 종류": "Bsky Card/Reply 3x (07:37·12:17·20:37)",
       "예정 시각(KST)": "07:37",
-      "파일 경로": "D:\\드림컴퍼니\\cloud_automation\\social_bsky_x_golden_publisher.py",
+      "파일 경로": "D:\\드림컴퍼니\\1사업부\\cloud_automation\\bluesky_x_official_publisher.py",
       "캡션/제목 경로": "D:\\드림컴퍼니\\data\\social_bsky_x_publish_ledger.json",
       "상태": "예정",
       "실제 URL": "",
@@ -430,7 +521,12 @@
       "scheduler_type": "gha_workflow",
       "scheduler_ref": "social-bsky-x-golden.yml",
       "gha_cron": "37 22 * * *",
-      "deferred": false
+      "deferred": false,
+      "preflight_at_kst": "2026-12-13 07:11:02 KST",
+      "preflight_passed": false,
+      "preflight_issues": [
+        "LOCAL_FILE_MISSING:D:\\드림컴퍼니\\cloud_automation\\social_bsky_x_golden_publisher.py"
+      ]
     },
     {
       "entry_id": "2026-12-13_TOM_PINTEREST",
@@ -441,13 +537,16 @@
       "예정 시각(KST)": "07:17",
       "파일 경로": "D:\\드림컴퍼니\\1사업부\\pinterest-rss.xml",
       "캡션/제목 경로": "D:\\드림컴퍼니\\data\\pinterest_rss_catalog.json",
-      "상태": "예정",
+      "상태": "사전점검완료",
       "실제 URL": "",
       "비고": "GHA 07:17 RSS 갱신 · 일 2핀 드립(일괄발행 금지)",
       "scheduler_type": "gha_workflow",
       "scheduler_ref": "daily-auto-promo.yml",
       "gha_cron": "17 22 * * *",
-      "deferred": false
+      "deferred": false,
+      "preflight_at_kst": "2026-12-13 06:51:02 KST",
+      "preflight_passed": true,
+      "preflight_issues": []
     },
     {
       "entry_id": "2026-12-13_KFG_PINTEREST",
@@ -458,7 +557,7 @@
       "예정 시각(KST)": "07:27",
       "파일 경로": "D:\\드림컴퍼니\\scripts\\daily_kfg_gba_pinterest_rss_sync.py",
       "캡션/제목 경로": "D:\\드림컴퍼니\\deliverables\\pinterest_50_20261212",
-      "상태": "예정",
+      "상태": "사전점검완료",
       "실제 URL": "",
       "비고": "로컬 07:27 RSS 동기화 · 일 2핀 드립",
       "scheduler_type": "windows_schtask",
@@ -466,7 +565,10 @@
       "win_task_name": "\\DreamCompany_KFG_GBA_Pinterest_RSS_0727",
       "scheduler_xml_verified": true,
       "scheduler_self_test_rc": 0,
-      "deferred": false
+      "deferred": false,
+      "preflight_at_kst": "2026-12-13 07:01:02 KST",
+      "preflight_passed": true,
+      "preflight_issues": []
     },
     {
       "entry_id": "2026-12-13_GBA_PINTEREST",
@@ -477,7 +579,7 @@
       "예정 시각(KST)": "07:27",
       "파일 경로": "D:\\드림컴퍼니\\scripts\\daily_kfg_gba_pinterest_rss_sync.py",
       "캡션/제목 경로": "D:\\드림컴퍼니\\deliverables\\pinterest_50_20261212",
-      "상태": "예정",
+      "상태": "사전점검완료",
       "실제 URL": "",
       "비고": "로컬 07:27 RSS 동기화 · 일 2핀 드립",
       "scheduler_type": "windows_schtask",
@@ -485,7 +587,10 @@
       "win_task_name": "\\DreamCompany_KFG_GBA_Pinterest_RSS_0727",
       "scheduler_xml_verified": true,
       "scheduler_self_test_rc": 0,
-      "deferred": false
+      "deferred": false,
+      "preflight_at_kst": "2026-12-13 07:01:02 KST",
+      "preflight_passed": true,
+      "preflight_issues": []
     },
     {
       "entry_id": "2026-12-13_ALL_EMAIL",
@@ -496,7 +601,7 @@
       "예정 시각(KST)": "07:00",
       "파일 경로": "D:\\드림컴퍼니\\1사업부\\scripts\\hq_24h_hourly_scheduler.py",
       "캡션/제목 경로": "D:\\드림컴퍼니\\1사업부\\data\\hq_24h_work_log.jsonl",
-      "상태": "예정",
+      "상태": "사전점검완료",
       "실제 URL": "",
       "비고": "HQ_5Div_Hourly_AutoPromo + Brevo 일 250통 큐",
       "scheduler_type": "windows_schtask",
@@ -504,7 +609,10 @@
       "win_task_name": "\\HQ_5Div_Hourly_AutoPromo",
       "scheduler_xml_verified": true,
       "scheduler_self_test_rc": 0,
-      "deferred": false
+      "deferred": false,
+      "preflight_at_kst": "2026-12-13 06:31:02 KST",
+      "preflight_passed": true,
+      "preflight_issues": []
     },
     {
       "entry_id": "2026-12-13_TOM_FROZEN_X",

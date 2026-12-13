@@ -47,6 +47,18 @@ EXPECTED_YT_CHANNEL_IDS: Dict[str, str] = {
 }
 
 
+def _load_local_env_defaults() -> None:
+    """Loads local .env files with setdefault so GHA secrets in os.environ always take precedence."""
+    root = CLOUD_DIR.parent
+    for ep in (root / ".env", root / "1사업부" / ".env", root / "4사업부" / ".env"):
+        if ep.is_file():
+            for raw in ep.read_text(encoding="utf-8", errors="ignore").splitlines():
+                s = raw.strip()
+                if s and not s.startswith("#") and "=" in s:
+                    k, v = s.split("=", 1)
+                    os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
 def refresh_yt_access_token(unit: str, env: Optional[Dict[str, str]] = None) -> str:
     u = unit.upper()
     src = env if env is not None else os.environ
@@ -350,11 +362,14 @@ def main() -> int:
     ap.add_argument("--unit", choices=["HERO", "TOM", "GBA", "KFG", "KFK", "ALL"], default="ALL")
     ap.add_argument("--date", default="", help="Deliverable date YYYY-MM-DD (defaults to today KST)")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--preflight", action="store_true", help="Alias for non-publishing preflight check (schtasks_safe_register)")
     ap.add_argument("--skip-if-no-manifest", action="store_true", help="Exit 0 cleanly if manifest_YYYY-MM-DD.json does not exist")
     ap.add_argument("--skip-r2-head", action="store_true", help="Skip live R2 HEAD check (offline unit tests only)")
     ap.add_argument("--skip-go-check", action="store_true", help="Skip live GET 302->200 check (offline unit tests only)")
     args = ap.parse_args()
 
+    _load_local_env_defaults()
+    is_dry = bool(args.dry_run or args.preflight)
     target_date = args.date.strip() or dmm.today_kst_str()
     manifest = dmm.load_daily_manifest(target_date, r2_base=igp.R2_BASE)
     if manifest is None:
@@ -378,7 +393,7 @@ def main() -> int:
             publish_yt_unit_from_manifest(
                 u,
                 manifest,
-                dry_run=args.dry_run,
+                dry_run=is_dry,
                 check_r2_head=(not args.skip_r2_head),
             )
         )
