@@ -1466,7 +1466,7 @@
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-13 14:35:59 KST",
+  "updated_at_kst": "2026-12-13 15:00:52 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
@@ -1502,6 +1502,15 @@
       "parent_uri": "at://did:plc:bgfbfmm3bpt7ddtp6w23q4qs/app.bsky.feed.post/3n4djihwf3c27",
       "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4hg2ifvvw2v",
       "replied_at_utc": "2026-12-12T07:46:15Z",
+      "status": "published_live"
+    },
+    {
+      "division": "TOM",
+      "author_handle": "fullcarry.net",
+      "topic_key": "tom:asexpectedfedrestartsrmppurchases",
+      "parent_uri": "at://did:plc:pu76nca4whbkwubc5kokvil6/app.bsky.feed.post/3n4g6utf3acm7",
+      "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4jqmx4juk2o",
+      "replied_at_utc": "2026-12-13T06:00:51Z",
       "status": "published_live"
     }
   ]
