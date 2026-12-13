@@ -105,6 +105,131 @@ def test_42_consecutive_posts_over_14_days_never_exhaust_pool(tmp_path: Path, st
 
 
 def test_workflow_apt_install_fonts_has_retry_guard() -> None:
-    wf = (REPO_ROOT / ".github" / "workflows" / "social-bsky-x-golden.yml").read_text(encoding="utf-8")
-    assert "for attempt in 1 2 3; do" in wf
-    assert "--fix-missing fonts-noto-cjk fontconfig" in wf
+    import yaml
+
+    wf_text = (REPO_ROOT / ".github" / "workflows" / "social-bsky-x-golden.yml").read_text(encoding="utf-8")
+    parsed = yaml.safe_load(wf_text)
+    assert isinstance(parsed, dict) and "jobs" in parsed
+    assert "BACKOFFS=(0 5 15)" in wf_text
+    assert "for attempt in 1 2 3; do" in wf_text
+    assert "--no-install-recommends" in wf_text
+    assert "sudo apt-get clean" in wf_text
+    assert "sudo rm -rf /var/lib/apt/lists/*" in wf_text
+
+
+def test_case_a_first_candidate_14d_dup_bypasses_to_next_non_duplicate_and_succeeds(tmp_path: Path) -> None:
+    """Case (a): 1st candidate hits BSKY_14D_DUPLICATE_BLOCKED -> bypasses up to 3x -> succeeds on non-overlapping 2nd candidate."""
+    from unittest import mock
+
+    ledger_path = tmp_path / "case_a_ledger.json"
+    ledger_path.write_text(
+        json.dumps({"schema_version": "social-bsky-x-v1", "posts": [], "cooldowns": {}, "whitelist_replies": []}),
+        encoding="utf-8",
+    )
+
+    orig_publish = bsky.publish_bluesky_post
+    seen_specs = []
+
+    def _dup_first_then_real_guard(spec, **kwargs):
+        seen_specs.append((spec["topic_id"], spec["headline"]))
+        if len(seen_specs) == 1:
+            raise bsky.BlueskyDuplicateBlockedError(
+                f"[BSKY_14D_DUPLICATE_BLOCKED] {spec['division']}: duplicate_headline_within_14d(2026-12-10)"
+            )
+        return orig_publish(spec, **kwargs)
+
+    with mock.patch.object(bsky, "publish_bluesky_post", side_effect=_dup_first_then_real_guard):
+        out = bsky.run_global_3div_social_batch(
+            date_str="2026-12-13",
+            divs=("KFG",),
+            platforms=("bsky",),
+            bsky_tracks=("reply_midday",),
+            dry_run=True,
+            ledger_path=ledger_path,
+        )
+
+    assert out["ok"] is True
+    assert len(seen_specs) == 2
+    # Must have switched to a genuinely distinct non-overlapping headline!
+    assert bsky._norm_dedupe_key(seen_specs[0][1]) != bsky._norm_dedupe_key(seen_specs[1][1])
+    pub = out["results"][0]["publish"]
+    assert pub["ok"] is True
+    assert pub["dup_fallback_attempts"] == 1
+    assert pub["bypassed_duplicate_count"] == 1
+
+
+def test_case_b_all_candidates_collide_14d_skips_with_zero_publish_and_exit_0(tmp_path: Path, monkeypatch, capsys) -> None:
+    """Case (b): Every candidate collides within 14d -> 0 published, SKIP_DUPLICATE logged, CLI exits 0."""
+    from unittest import mock
+
+    ledger_path = tmp_path / "case_b_ledger.json"
+    ledger_path.write_text(
+        json.dumps({"schema_version": "social-bsky-x-v1", "posts": [], "cooldowns": {}, "whitelist_replies": []}),
+        encoding="utf-8",
+    )
+
+    publish_attempts = []
+    network_calls = []
+
+    def _always_dup(spec, **kwargs):
+        publish_attempts.append(spec["headline"])
+        raise bsky.BlueskyDuplicateBlockedError(
+            f"[BSKY_14D_DUPLICATE_BLOCKED] {spec['division']}: duplicate_headline_within_14d(2026-12-10)"
+        )
+
+    monkeypatch.setattr(bsky, "LEDGER_PATH", ledger_path)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["bluesky_x_official_publisher.py", "--divs", "KFG", "--platform", "bsky", "--bsky-track", "reply_midday", "--date", "2026-12-13", "--dry-run"],
+    )
+    with (
+        mock.patch.object(bsky, "publish_bluesky_post", side_effect=_always_dup),
+        mock.patch("urllib.request.urlopen", side_effect=lambda *a, **kw: network_calls.append(a)),
+    ):
+        rc = bsky.main()
+
+    captured = capsys.readouterr()
+    assert rc == 0, f"Expected exit 0 on SKIP_DUPLICATE, got {rc}"
+    assert len(network_calls) == 0, "Must publish 0 posts when all candidates collide!"
+    assert len(publish_attempts) == bsky.MAX_BSKY_DUP_FALLBACK_ATTEMPTS + 1  # initial + 3 fallbacks = 4
+    assert "[SKIP_DUPLICATE]" in captured.out
+    # Parse trailing JSON summary from stdout
+    json_start = captured.out.index("{")
+    summary = json.loads(captured.out[json_start:])
+    assert summary["ok"] is True
+    pub = summary["results"][0]["publish"]
+    assert pub["ok"] is True
+    assert pub["skipped"] is True
+    assert pub["reason"] == "SKIP_DUPLICATE"
+
+
+def test_case_c_real_api_auth_error_stays_fail_closed_exit_1(tmp_path: Path, monkeypatch, capsys) -> None:
+    """Case (c): Genuine API/auth failure MUST remain Fail-Closed (ok=False, exit 1), never swallowed as SKIP_DUPLICATE."""
+    from unittest import mock
+
+    ledger_path = tmp_path / "case_c_ledger.json"
+    ledger_path.write_text(
+        json.dumps({"schema_version": "social-bsky-x-v1", "posts": [], "cooldowns": {}, "whitelist_replies": []}),
+        encoding="utf-8",
+    )
+
+    monkeypatch.setattr(bsky, "LEDGER_PATH", ledger_path)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["bluesky_x_official_publisher.py", "--divs", "TOM", "--platform", "bsky", "--bsky-track", "card", "--date", "2026-12-13", "--dry-run"],
+    )
+    with mock.patch.object(bsky, "publish_bluesky_post", side_effect=RuntimeError("Bluesky createSession HTTP 401 Invalid identifier or password")):
+        rc = bsky.main()
+
+    captured = capsys.readouterr()
+    assert rc == 1, f"Expected Fail-Closed exit 1 on real API error, got {rc}"
+    assert "[SOCIAL_ACCOUNT_ISOLATED_ERROR]" in captured.err
+    json_start = captured.out.index("{")
+    summary = json.loads(captured.out[json_start:])
+    assert summary["ok"] is False
+    pub = summary["results"][0]["publish"]
+    assert pub["ok"] is False
+    assert pub.get("reason") != "SKIP_DUPLICATE"
+    assert "HTTP 401" in pub["error"]

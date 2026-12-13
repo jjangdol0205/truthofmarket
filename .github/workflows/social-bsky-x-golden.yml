@@ -67,13 +67,20 @@ jobs:
 
       - name: Install Pillow & Noto CJK fonts (zero tofu glyphs on 1200x675 cards)
         run: |
+          BACKOFFS=(0 5 15)
           for attempt in 1 2 3; do
-            if sudo apt-get update -qq && sudo apt-get install -y -qq --fix-missing fonts-noto-cjk fontconfig > /dev/null; then
+            if sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends --fix-missing fonts-noto-cjk fontconfig > /dev/null; then
               break
             fi
-            echo "apt-get retry ${attempt}/3 failed; sleeping 10s..."
-            [ "$attempt" -eq 3 ] && exit 100
-            sleep 10
+            if [ "$attempt" -eq 3 ]; then
+              echo "apt-get install fonts-noto-cjk failed after 3 attempts" >&2
+              exit 100
+            fi
+            wait_sec="${BACKOFFS[$attempt]}"
+            echo "apt-get attempt ${attempt}/3 failed; cleaning apt cache/lists and retrying in ${wait_sec}s..." >&2
+            sudo apt-get clean || true
+            sudo rm -rf /var/lib/apt/lists/* || true
+            sleep "$wait_sec"
           done
           fc-cache -f
           pip install -q pillow

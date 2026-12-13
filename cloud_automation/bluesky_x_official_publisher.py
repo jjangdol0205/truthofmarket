@@ -1567,6 +1567,9 @@ def _clean_bsky_source_text(raw: str, lang: str) -> str:
     return txt
 
 
+MAX_BSKY_DUP_FALLBACK_ATTEMPTS: int = 3
+
+
 def build_social_post_spec(
     div: str,
     platform: str,
@@ -1576,6 +1579,8 @@ def build_social_post_spec(
     bsky_track: str = "card",
     card_out_dir: Path = SOCIAL_CARD_OUT_DIR,
     ledger: Optional[Dict[str, Any]] = None,
+    exclude_topic_ids: Optional[set] = None,
+    exclude_norm_heads: Optional[set] = None,
 ) -> Dict[str, Any]:
     """
     Builds a Fail-Closed verified Bluesky (`card` or `reply` track, 0 inline URLs, 1 tag,
@@ -1613,13 +1618,18 @@ def build_social_post_spec(
     candidates: List[Tuple[str, str, str]] = []
     seen_norm_heads: set = set()
 
+    excluded_tids = {str(x) for x in (exclude_topic_ids or ())}
+    excluded_heads = {str(x) for x in (exclude_norm_heads or ())}
+
     def _add_candidate(tid: str, raw_h: str, raw_l: str) -> None:
         h_s = str(raw_h or "").strip()
         l_s = str(raw_l or "").strip()
         if not h_s or not l_s:
             return
+        if str(tid) in excluded_tids:
+            return
         k = _norm_dedupe_key(_clean_bsky_source_text(h_s, lang))
-        if not k or k in seen_norm_heads:
+        if not k or k in seen_norm_heads or k in excluded_heads:
             return
         seen_norm_heads.add(k)
         candidates.append((str(tid), h_s, l_s))
@@ -1654,6 +1664,11 @@ def build_social_post_spec(
         for shift in range(len(eg_pool)):
             it = eg_pool[(seed_eff + shift) % len(eg_pool)]
             _add_candidate(str(it["id"]), str(it["headline"]), str(it["lead"]))
+
+    if not candidates:
+        raise BlueskyDuplicateBlockedError(
+            f"[BSKY_14D_DUPLICATE_BLOCKED] {div_u}: no_remaining_non_duplicate_candidates"
+        )
 
     chosen = candidates[0]
     for cand_tid, cand_h, cand_l in candidates:
@@ -2717,43 +2732,102 @@ def run_global_3div_social_batch(
         for plat in platforms:
             if plat == "bsky":
                 for trk in bsky_tracks:
-                    try:
-                        spec = build_social_post_spec(
-                            div_u, "bsky", date_str=today, week_seed=day_seed, matrix_db=matrix_db, bsky_track=trk
-                        )
-                        pub = publish_bluesky_post(spec, dry_run=dry_run, ledger_path=ledger_path)
-                        results.append({
-                            "division": div_u,
-                            "platform": "bsky",
-                            "bsky_track": trk,
-                            "go_slug": spec["go_slug"],
-                            "single_hashtag": spec["single_hashtag"],
-                            "topic_id": spec["topic_id"],
-                            "link": spec["link"],
-                            "char_len": spec["char_len"],
-                            "utf8_bytes": spec["utf8_bytes"],
-                            "card_png_bytes": spec["card_png_bytes"],
-                            "publish": pub,
-                        })
-                    except Exception as exc:
-                        print(
-                            f"[SOCIAL_ACCOUNT_ISOLATED_ERROR] div={div_u} plat=bsky track={trk} "
-                            f"err={type(exc).__name__}: {str(exc)[:180]}",
-                            file=sys.stderr,
-                            flush=True,
-                        )
-                        results.append({
-                            "division": div_u,
-                            "platform": "bsky",
-                            "bsky_track": trk,
-                            "publish": {
-                                "ok": False,
-                                "error": f"{type(exc).__name__}: {str(exc)[:200]}",
+                    tried_topic_ids: set = set()
+                    tried_norm_heads: set = set()
+                    dup_errors: List[str] = []
+                    last_spec: Optional[Dict[str, Any]] = None
+
+                    for attempt_idx in range(MAX_BSKY_DUP_FALLBACK_ATTEMPTS + 1):
+                        try:
+                            active_ledger = load_social_ledger(ledger_path)
+                            spec = build_social_post_spec(
+                                div_u,
+                                "bsky",
+                                date_str=today,
+                                week_seed=day_seed + attempt_idx,
+                                matrix_db=matrix_db,
+                                bsky_track=trk,
+                                ledger=active_ledger,
+                                exclude_topic_ids=tried_topic_ids if tried_topic_ids else None,
+                                exclude_norm_heads=tried_norm_heads if tried_norm_heads else None,
+                            )
+                            last_spec = spec
+                            pub = publish_bluesky_post(spec, dry_run=dry_run, ledger_path=ledger_path)
+                            if attempt_idx > 0:
+                                pub = dict(pub)
+                                pub["dup_fallback_attempts"] = attempt_idx
+                                pub["bypassed_duplicate_count"] = len(dup_errors)
+                            results.append({
                                 "division": div_u,
                                 "platform": "bsky",
                                 "bsky_track": trk,
-                            },
-                        })
+                                "go_slug": spec["go_slug"],
+                                "single_hashtag": spec["single_hashtag"],
+                                "topic_id": spec["topic_id"],
+                                "link": spec["link"],
+                                "char_len": spec["char_len"],
+                                "utf8_bytes": spec["utf8_bytes"],
+                                "card_png_bytes": spec["card_png_bytes"],
+                                "publish": pub,
+                            })
+                            break
+                        except BlueskyDuplicateBlockedError as dup_exc:
+                            dup_errors.append(str(dup_exc)[:180])
+                            if last_spec is not None:
+                                if last_spec.get("topic_id"):
+                                    tried_topic_ids.add(str(last_spec["topic_id"]))
+                                if last_spec.get("headline"):
+                                    tried_norm_heads.add(_norm_dedupe_key(str(last_spec["headline"])))
+                            if attempt_idx < MAX_BSKY_DUP_FALLBACK_ATTEMPTS:
+                                print(
+                                    f"[BSKY_14D_DUP_FALLBACK] div={div_u} plat=bsky track={trk} "
+                                    f"retry={attempt_idx + 1}/{MAX_BSKY_DUP_FALLBACK_ATTEMPTS} "
+                                    f"err={str(dup_exc)[:160]}",
+                                    file=sys.stderr,
+                                    flush=True,
+                                )
+                                continue
+                            print(
+                                f"[SKIP_DUPLICATE] div={div_u} plat=bsky track={trk} "
+                                f"attempts={attempt_idx + 1} reason=all_candidates_blocked_within_14d",
+                                flush=True,
+                            )
+                            results.append({
+                                "division": div_u,
+                                "platform": "bsky",
+                                "bsky_track": trk,
+                                "publish": {
+                                    "ok": True,
+                                    "skipped": True,
+                                    "reason": "SKIP_DUPLICATE",
+                                    "division": div_u,
+                                    "platform": "bsky",
+                                    "bsky_track": trk,
+                                    "attempts": attempt_idx + 1,
+                                    "blocked_reasons": dup_errors,
+                                },
+                            })
+                            break
+                        except Exception as exc:
+                            print(
+                                f"[SOCIAL_ACCOUNT_ISOLATED_ERROR] div={div_u} plat=bsky track={trk} "
+                                f"err={type(exc).__name__}: {str(exc)[:180]}",
+                                file=sys.stderr,
+                                flush=True,
+                            )
+                            results.append({
+                                "division": div_u,
+                                "platform": "bsky",
+                                "bsky_track": trk,
+                                "publish": {
+                                    "ok": False,
+                                    "error": f"{type(exc).__name__}: {str(exc)[:200]}",
+                                    "division": div_u,
+                                    "platform": "bsky",
+                                    "bsky_track": trk,
+                                },
+                            })
+                            break
             else:
                 try:
                     spec = build_social_post_spec(div_u, "x", date_str=today, week_seed=day_seed, matrix_db=matrix_db)
