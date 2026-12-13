@@ -1421,10 +1421,31 @@
       "link": "https://getbreakai.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-13T12:05:04.949793+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#FinSky",
+      "date": "2026-12-13",
+      "topic_id": "TOM_S2_SELF",
+      "headline": "Still checking your 401(k) balance every morning? Read why it hurts calm retirees.",
+      "first_sentence": "Still checking your 401(k) balance every morning?",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4johobm4h2l",
+      "post_cid": "bafyreialjr3a4txs2l4ktjq2poc7usxz775tkqmktx3qybppexfry76ila",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-13T14:22:08.536052+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-13 12:05:04 KST",
+  "updated_at_kst": "2026-12-13 14:22:08 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
