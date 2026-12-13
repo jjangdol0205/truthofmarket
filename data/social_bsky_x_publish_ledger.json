@@ -1400,10 +1400,31 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-13T03:11:55.927236+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-13",
+      "topic_id": "GBA_S1_CURIOSITY",
+      "headline": "同じ資産3,000万円で退職した2人、 - なぜ片方だけ老後資金が5年早く尽きたのか？",
+      "first_sentence": "同じ資産3,000万円で退職した2人、 - なぜ片方だけ老後資金が5年早く尽きたのか？",
+      "reply_text": "成長投資枠1,200万円・つみたて投資枠600万円の配分を、過去25年の回復期間データとあわせて整理した教育用ページはこちらです：",
+      "reply_delay_sec": 88.99,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n4jgpwcpwq2f",
+      "post_cid": "bafyreictht5bquaxeqs57felqtpshizwjhxkjxzm4yyi2bz53ocr5xsude",
+      "reply_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n4jgslxxaq22",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-13T12:05:04.949793+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-13 03:11:55 KST",
+  "updated_at_kst": "2026-12-13 12:05:04 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
