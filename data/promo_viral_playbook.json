@@ -148,6 +148,19 @@
       ],
       "channel_median_14d": 26.0,
       "reason": "3_consecutive_below_50pct_median"
+    },
+    {
+      "div_code": "HERO",
+      "format_tag": "yt-longform",
+      "experiment_tag": "",
+      "weight_multiplier": 0.35,
+      "last3_views": [
+        8,
+        19,
+        18
+      ],
+      "channel_median_14d": 53.5,
+      "reason": "3_consecutive_below_50pct_median"
     }
   ],
   "horizontal_rollout_queue": [
@@ -991,5 +1004,6 @@
         "plagiarism_hits": 0
       }
     }
-  }
+  },
+  "verdicts_updated_at_kst": "2026-12-13 18:26:02 KST"
 }
