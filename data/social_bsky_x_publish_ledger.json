@@ -1463,10 +1463,31 @@
       "link": "https://kisfitglobal.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-13T14:35:59.747958+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "reply_midday",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#FinSky",
+      "date": "2026-12-13",
+      "topic_id": "TOM_S1_PATTERN",
+      "headline": "Stop assuming 100% bank CDs is the 'safest' retirement choice at age 62.",
+      "first_sentence": "Stop assuming 100% bank CDs is the 'safest' retirement choice at age 62.",
+      "reply_text": "To compare 60/40, all-tech, and a balanced growth-plus-healthcare sleeve across past downturns, here is the public historical workbook:",
+      "reply_delay_sec": 40.37,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4ju53wmo424",
+      "post_cid": "bafyreihk2lyf3bnagak27q55yqmh4gsq2tamjizag2a4ojk26dwmizljpy",
+      "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4ju6ddyfy2z",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-13T16:04:17.181648+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-13 15:00:52 KST",
+  "updated_at_kst": "2026-12-13 16:04:17 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
