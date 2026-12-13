@@ -1547,10 +1547,31 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-14T02:41:30.208454+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-14",
+      "topic_id": "GBA_S5_PROOF",
+      "headline": "3つの安心約束：無料2pサンプル事前確認・未閲覧7日以内全額返金・定期1クリック解約。",
+      "first_sentence": "3つの安心約束：無料2pサンプル事前確認・未閲覧7日以内全額返金・定期1クリック解約。",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n4lijm4jlg2j",
+      "post_cid": "bafyreigmo52xilik2r5vhm22dnwrqfjxdunjvgsnmfzvcazt6gomao6ahm",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-14T07:41:10.544544+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-14 02:41:30 KST",
+  "updated_at_kst": "2026-12-14 07:41:10 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
