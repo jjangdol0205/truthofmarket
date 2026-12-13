@@ -94,4 +94,36 @@ jobs:
             exit 1
           fi
           test -f functions/go/[slug].js
+          python - << 'PY'
+          from pathlib import Path
+          bundle = Path("dist")
+          idx = (bundle / "index.html").read_text(encoding="utf-8", errors="ignore")
+          assert "J.0" not in idx, "ABORT: J.0 corruption in dist/index.html"
+          js = bundle / "hq_member_crm_client.js"
+          assert js.is_file(), "ABORT: missing dist/hq_member_crm_client.js"
+          jtxt = js.read_text(encoding="utf-8", errors="ignore")
+          assert len(jtxt) > 10000 and not jtxt.lstrip().startswith("<") and "DreamCompanyCRM" in jtxt, "ABORT: invalid dist/hq_member_crm_client.js"
+          succ = bundle / "success.html"
+          assert succ.is_file() and succ.stat().st_size > 2000 and succ.read_text(encoding="utf-8", errors="ignore") != idx, "ABORT: invalid dist/success.html"
+          tools = list((bundle / "tools").glob("*.html")) if (bundle / "tools").is_dir() else []
+          assert len(tools) >= 5 and (bundle / "tools" / "rmd-sgov-buffer.html").is_file(), f"ABORT: missing dist/tools/* ({len(tools)})"
+          sm = bundle / "sitemap.xml"
+          assert sm.is_file(), "ABORT: missing dist/sitemap.xml"
+          sm_txt = sm.read_text(encoding="utf-8", errors="ignore")
+          assert "<urlset" in sm_txt and "https://truthofmarket.com/" in sm_txt and "<!doctype html" not in sm_txt.lstrip()[:200].lower(), "ABORT: invalid dist/sitemap.xml"
+          print(f"TOM PRE-DEPLOY ASSERT PASS: js={len(jtxt)}B tools={len(tools)} sitemap={len(sm_txt)}B")
+          PY
           npx --yes wrangler@4 pages deploy dist --project-name tom-pages --branch main --commit-dirty=true
+          python - << 'PY'
+          import time, urllib.request
+          time.sleep(15)
+          for url, exp in (
+              ("https://truthofmarket.com/hq_member_crm_client.js?nocache=syncverify", "javascript"),
+              ("https://truthofmarket.com/sitemap.xml?nocache=syncverify", "xml"),
+          ):
+              req = urllib.request.Request(url, headers={"User-Agent": "TOMSyncVerify/1.0", "Cache-Control": "no-cache"})
+              with urllib.request.urlopen(req, timeout=15) as r:
+                  ct = (r.headers.get("Content-Type") or "").lower()
+                  assert r.status == 200 and exp in ct, f"POST-DEPLOY CT FAIL: {url} status={r.status} ct={ct}"
+                  print(f"POST-DEPLOY LIVE CT PASS: {url} -> {r.status} {ct}")
+          PY

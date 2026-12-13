@@ -139,27 +139,115 @@ def load_cf_env() -> dict[str, str]:
     return env
 
 
+def validate_static_bundle_before_deploy(project: str, cwd: Path, out_dir: str) -> str:
+    """Fail-Closed pre-deploy gate (2026-12-13 d03e5914 prevention): blocks deploy if any critical JS/XML/HTML/Functions asset is missing or SPA-corrupted."""
+    bundle = cwd / out_dir
+    if not bundle.is_dir():
+        return f"ABORT_MISSING_BUNDLE_DIR({out_dir})"
+    if not (cwd / "functions" / "go" / "[slug].js").is_file():
+        return "ABORT_MISSING_FUNCTIONS(functions/go/[slug].js)"
+
+    idx_path = bundle / "index.html"
+    idx_txt = idx_path.read_text(encoding="utf-8", errors="ignore") if idx_path.is_file() else ""
+    if "J.0" in idx_txt or "<span J.0" in idx_txt:
+        return f"ABORT_CORRUPTED_HTML(J.0_detected_in_{out_dir}/index.html)"
+
+    if project == "tom-pages":
+        js_rels = ["hq_member_crm_client.js"]
+        success_rel = "success.html"
+        tools_dir = bundle / "tools"
+        min_tools = 5
+        required_tools = ["tools/rmd-sgov-buffer.html", "tools/first-year-crash-survival.html"]
+        sitemap_must_have = "https://truthofmarket.com/"
+        sitemap_forbid = ""
+    elif project == "gba-pages":
+        js_rels = ["hq_member_crm_client.js", "jp/hq_member_crm_client.js"]
+        success_rel = "jp/success.html"
+        tools_dir = bundle / "jp" / "tools"
+        min_tools = 4
+        required_tools = ["jp/tools/nisa-taxable-withdrawal-order.html"]
+        sitemap_must_have = "https://getbreakai.com/jp/"
+        sitemap_forbid = "/index.html</loc>"
+    else:
+        return ""
+
+    # 1. CRM JS must exist, be >10KB, NOT start with '<' (HTML SPA fallback), and contain DreamCompanyCRM
+    for js_rel in js_rels:
+        jp = bundle / js_rel
+        if not jp.is_file():
+            return f"ABORT_MISSING_JS({js_rel})"
+        jtxt = jp.read_text(encoding="utf-8", errors="ignore")
+        if len(jtxt) < 10_000 or jtxt.lstrip().startswith("<") or "DreamCompanyCRM" not in jtxt:
+            return f"ABORT_INVALID_JS({js_rel}:len={len(jtxt)})"
+
+    # 2. /success page must exist, be >2KB, and NOT equal SPA index.html
+    sp = bundle / success_rel
+    if not sp.is_file():
+        return f"ABORT_MISSING_SUCCESS({success_rel})"
+    stxt = sp.read_text(encoding="utf-8", errors="ignore")
+    if len(stxt) < 2_000 or (idx_txt and stxt == idx_txt):
+        return f"ABORT_INVALID_SUCCESS({success_rel}:len={len(stxt)})"
+
+    # 3. /tools/* pages must exist
+    missing_tools = [rel for rel in required_tools if not (bundle / rel).is_file()]
+    if missing_tools:
+        return f"ABORT_MISSING_TOOLS({','.join(missing_tools)})"
+    tool_htmls = list(tools_dir.glob("*.html")) if tools_dir.is_dir() else []
+    if len(tool_htmls) < min_tools:
+        return f"ABORT_TOO_FEW_TOOLS({len(tool_htmls)}<{min_tools})"
+
+    # 4. sitemap.xml must exist, be valid XML (<urlset), NOT HTML, and pass canonical check
+    sm = bundle / "sitemap.xml"
+    if not sm.is_file():
+        return "ABORT_MISSING_SITEMAP(sitemap.xml)"
+    sm_txt = sm.read_text(encoding="utf-8", errors="ignore")
+    sm_head = sm_txt.lstrip()[:200].lower()
+    if len(sm_txt) < 500 or "<!doctype html" in sm_head or "<html" in sm_head or "<urlset" not in sm_txt:
+        return f"ABORT_INVALID_SITEMAP_XML(len={len(sm_txt)})"
+    if sitemap_must_have and sitemap_must_have not in sm_txt:
+        return f"ABORT_SITEMAP_MISSING_CANONICAL({sitemap_must_have})"
+    if sitemap_forbid and sitemap_forbid in sm_txt:
+        return f"ABORT_SITEMAP_FORBIDDEN_LOC({sitemap_forbid})"
+    return ""
+
+
+def verify_live_content_types_post_deploy(project: str) -> str:
+    """Post-deploy live HTTP 200 + JS/XML Content-Type verifier."""
+    import urllib.request
+    if project == "tom-pages":
+        checks = [
+            ("https://truthofmarket.com/hq_member_crm_client.js", "javascript"),
+            ("https://truthofmarket.com/sitemap.xml", "xml"),
+        ]
+    elif project == "gba-pages":
+        checks = [
+            ("https://getbreakai.com/hq_member_crm_client.js", "javascript"),
+            ("https://getbreakai.com/sitemap.xml", "xml"),
+        ]
+    else:
+        return "ok"
+    for url, expect_ct in checks:
+        req = urllib.request.Request(
+            f"{url}?nocache=syncverify",
+            headers={"User-Agent": "DreamCompanySyncVerify/1.0", "Cache-Control": "no-cache"},
+        )
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            ct = (resp.headers.get("Content-Type") or "").lower()
+            if resp.status != 200 or expect_ct not in ct:
+                return f"LIVE_CT_FAIL({url}:status={resp.status},ct={ct})"
+    return "LIVE_CT_PASS"
+
+
 def deploy_cf_pages_if_changed(project: str, cwd: Path, out_dir: str, push_res: str, force: bool = False) -> str:
     if not force and "pushed " not in (push_res or ""):
         return f"{project}: skipped(no_data_change)"
     env = load_cf_env()
     if not env.get("CLOUDFLARE_API_TOKEN"):
         return f"{project}: skipped(no_cf_token)"
-    # Hard guard 1: NEVER deploy corrupted HTML (e.g., octal regex J.0) to live Cloudflare Pages
-    idx_check = cwd / out_dir / "index.html"
-    if idx_check.is_file():
-        idx_txt = idx_check.read_text(encoding="utf-8", errors="ignore")
-        if "J.0" in idx_txt or "<span J.0" in idx_txt:
-            return f"{project}: ABORT_CORRUPTED_HTML(J.0_detected_in_{out_dir}/index.html)"
-    # Hard guard 2 (2026-12-12 P0 fix): NEVER deploy a stale local dist/cf_dist missing post-staging /success & /tools!
-    required_rel = []
-    if project == "tom-pages":
-        required_rel = ["success.html", "tools/rmd-sgov-buffer.html", "tools/first-year-crash-survival.html"]
-    elif project == "gba-pages":
-        required_rel = ["jp/success.html", "jp/tools/nisa-taxable-withdrawal-order.html"]
-    missing = [rel for rel in required_rel if not (cwd / out_dir / rel).is_file()]
-    if missing:
-        return f"{project}: ABORT_STALE_LOCAL_DIST_MISSING({','.join(missing)})"
+    # Hard Fail-Closed Pre-Deploy Gate: JS/XML/HTML/Tools/Functions integrity check
+    abort_reason = validate_static_bundle_before_deploy(project, cwd, out_dir)
+    if abort_reason:
+        return f"{project}: {abort_reason}"
     wrangler_js = Path.home() / "AppData/Local/npm-cache/_npx/32026684e21afda6/node_modules/wrangler/bin/wrangler.js"
     if wrangler_js.is_file():
         cmd = ["node", str(wrangler_js), "pages", "deploy", out_dir, "--project-name", project, "--branch", "main", "--commit-dirty=true"]
@@ -177,10 +265,15 @@ def deploy_cf_pages_if_changed(project: str, cwd: Path, out_dir: str, push_res: 
             timeout=180,
         )
         if proc.returncode == 0:
+            ct_status = "LIVE_CT_SKIP"
+            try:
+                ct_status = verify_live_content_types_post_deploy(project)
+            except Exception as exc:
+                ct_status = f"LIVE_CT_ERR({exc})"
             for ln in (proc.stdout or "").splitlines():
                 if ".pages.dev" in ln:
-                    return f"{project}: deployed({ln.strip()[-60:]})"
-            return f"{project}: deployed(OK)"
+                    return f"{project}: deployed({ln.strip()[-60:]} | {ct_status})"
+            return f"{project}: deployed(OK | {ct_status})"
         err_tail = ((proc.stderr or "") + " " + (proc.stdout or "")).strip()[-180:]
         return f"{project}: deploy_failed(rc={proc.returncode}: {err_tail})"
     except Exception as exc:
