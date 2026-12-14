@@ -1589,10 +1589,31 @@
       "link": "https://truthofmarket.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-14T09:41:50.114359+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-14",
+      "topic_id": "GBA_S2_LOSS",
+      "headline": "利回り10%に飛びついた50代が、分配金以上に元本を減らしてしまう残酷な算数。",
+      "first_sentence": "利回り10%に飛びついた50代が、分配金以上に元本を減らしてしまう残酷な算数。",
+      "reply_text": "年末の駆け込み前に家計の安全資金ラインを紙1枚で確認できる無料2p見本PDFと統計ツールはこちらにまとめています：",
+      "reply_delay_sec": 80.4,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n4lvkgiuyo22",
+      "post_cid": "bafyreifzu6dqh7cgs72xhyas7jjro72xb7hhzfdewhr4bk5xp4i2lxvsfu",
+      "reply_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n4lvmuqbxt2j",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-14T11:35:38.408879+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-14 09:41:50 KST",
+  "updated_at_kst": "2026-12-14 11:35:38 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
