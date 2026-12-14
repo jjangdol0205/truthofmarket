@@ -1652,10 +1652,31 @@
       "link": "https://kisfitglobal.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-14T13:59:24.556014+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "reply_midday",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#EconSky",
+      "date": "2026-12-14",
+      "topic_id": "TOM_S1_LOSS",
+      "headline": "Your broker sweep may pay 0.01% on idle IRA cash, that's $10 a year on $100,000.",
+      "first_sentence": "Your broker sweep may pay 0.01% on idle IRA cash, that's $10 a year on $100,000.",
+      "reply_text": "If you prefer checking sequence-of-returns math on one calm page before year-end rebalancing, the free 60-second stress-test is linked below:",
+      "reply_delay_sec": 62.9,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4mez4k67g2x",
+      "post_cid": "bafyreie32gwqlkkqmjfdgpdrefvppqjssucyf6limjishok4txa7fkmwcq",
+      "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4mf2ze6p62o",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-14T16:11:59.117738+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-14 14:45:52 KST",
+  "updated_at_kst": "2026-12-14 16:11:59 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
