@@ -26,6 +26,39 @@
       "cta_text": "Try Free US CDC Percentile Calculator",
       "rss_title": "How to Measure Your Child's Standing Height Accurately at Home",
       "rss_description": "Avoid common half-inch home measurement mistakes with four simple steps: morning barefoot wall alignment, flat-floor positioning, horizontal book leveling, and 30-to-90 day US CDC curve logging. Educational parent reference only; not medical advice or diagnosis.",
+      "id": "kfg-pin-20261214-01",
+      "div": "KFG",
+      "filename": "kfg-pin-20261214-01.png",
+      "slug": "pin-morning-measure-20261214",
+      "guid": "kfg-pin-20261214-01-v1",
+      "pub_iso": "2026-12-14T09:56:00+00:00"
+    },
+    {
+      "eyebrow": "Accurate Home Tracking",
+      "headline": "How to Measure Standing Height at Home Without 1/2-Inch Errors",
+      "subtitle": "Small posture and time-of-day shifts can hide two full months of real childhood height progress.",
+      "layout": "checklist",
+      "items": [
+        {
+          "title": "1. Always Measure Within 30 Minutes of Waking",
+          "detail": "Spinal discs compress up to 0.4-0.6 inches by late afternoon."
+        },
+        {
+          "title": "2. Barefoot on Hard Flat Flooring",
+          "detail": "Skip thick rugs or baseboards; align heels, calves, shoulders, and back of head."
+        },
+        {
+          "title": "3. Use a Flat Book Held Perfectly Horizontal",
+          "detail": "Keep eyes looking straight ahead (Frankfort horizontal plane) while marking lightly."
+        },
+        {
+          "title": "4. Log Every 30-90 Days on US CDC Charts",
+          "detail": "Quarterly intervals smooth out natural childhood growth pulses."
+        }
+      ],
+      "cta_text": "Try Free US CDC Percentile Calculator",
+      "rss_title": "How to Measure Your Child's Standing Height Accurately at Home",
+      "rss_description": "Avoid common half-inch home measurement mistakes with four simple steps: morning barefoot wall alignment, flat-floor positioning, horizontal book leveling, and 30-to-90 day US CDC curve logging. Educational parent reference only; not medical advice or diagnosis.",
       "id": "kfg-pin-20261213-02",
       "div": "KFG",
       "filename": "kfg-pin-20261213-02.png",
@@ -1119,6 +1152,39 @@
     }
   ],
   "TOM": [
+    {
+      "eyebrow": "Calm Execution Reference",
+      "headline": "Why Retirees Use Limit Orders Instead of 9:30 AM Market Orders",
+      "subtitle": "Understanding opening-bell ETF spreads and clean self-directed order entry on major US brokerages.",
+      "layout": "checklist",
+      "items": [
+        {
+          "title": "1. Skip the First 15 Minutes After 9:30 AM ET",
+          "detail": "ETF bid-ask spreads are widest during the chaotic opening auction window."
+        },
+        {
+          "title": "2. Set a Clear Limit Price Near the Midpoint",
+          "detail": "Limit orders cap your exact fill price instead of accepting sudden market-order slippage."
+        },
+        {
+          "title": "3. Stick to Liquid 1x Spot ETFs",
+          "detail": "Broadly traded 1x ETFs like SMH, XLV, and SGOV keep execution transparent."
+        },
+        {
+          "title": "4. Review Twice a Year, Not Every Hour",
+          "detail": "Calm written rules protect retirees from impulsive midday headlines."
+        }
+      ],
+      "cta_text": "Open Free 2p Brokerage Study Sample",
+      "rss_title": "Why Long-Term Retirees Prefer Limit Orders Over Opening-Bell Market Orders",
+      "rss_description": "An educational guide to ETF bid-ask spreads, avoiding 9:30 AM ET opening volatility, and placing clean limit orders on self-directed US brokerage platforms such as Fidelity, Schwab, and Vanguard. Independent educational publisher reference only; not investment advice.",
+      "id": "tom-pin-20261214-01",
+      "div": "TOM",
+      "filename": "tom-pin-20261214-01.png",
+      "slug": "pin-limit-order-20261214",
+      "guid": "tom-pin-20261214-01-v1",
+      "pub_iso": "2026-12-14T09:56:00+00:00"
+    },
     {
       "eyebrow": "Calm Execution Reference",
       "headline": "Why Retirees Use Limit Orders Instead of 9:30 AM Market Orders",
@@ -2714,6 +2780,59 @@
     }
   ],
   "GBA": [
+    {
+      "eyebrow": "2000-2025年 公開ETF統計比較",
+      "headline": "暴落時に狼狽売りしない新NISAと個人向け国債の比率を30秒確認",
+      "subtitle": "極度の恐怖圏でも慌てず継続するための過去25年最大下落データ比較（教育目的・非投資助言）。",
+      "layout": "bars",
+      "kpis": [
+        {
+          "val": "-27.8%",
+          "label": "SMH×XLV 最大下落"
+        },
+        {
+          "val": "-50.9%",
+          "label": "S&P500 最大下落"
+        },
+        {
+          "val": "30秒",
+          "label": "パスワード不要確認"
+        }
+      ],
+      "chart_title": "2000–2025年 最大下落幅の公開統計比較（教育参考モデル）",
+      "bars": [
+        {
+          "label": "S&P500 単独（過去25年 最大下落）",
+          "val_text": "-50.9%",
+          "pct": 0.9,
+          "warn": true,
+          "note": "大きな下落時に生活費のため取り崩すと、老後資金の回復が大きく遅れます。"
+        },
+        {
+          "label": "SMH×XLV 2本柱バランス（過去25年 最大下落）",
+          "val_text": "-27.8%",
+          "pct": 0.5,
+          "highlight": true,
+          "note": "成長の半導体と防衛のヘルスケアを組み合わせ、下落の深さを抑えた公開データ。"
+        },
+        {
+          "label": "＋個人向け国債・生活防衛キャッシュ併用",
+          "val_text": "狼狽売り回避の目安",
+          "pct": 0.34,
+          "highlight": true,
+          "note": "短期生活費を株式から切り離し、30秒確認と無料2ページ見本PDFで冷静に点検。"
+        }
+      ],
+      "cta_text": "25年データで30秒無料確認＋2p見本PDF",
+      "rss_title": "暴落時に狼狽売りしない新NISAと個人向け国債の比率を25年データ(-27.8% vs -50.9%)で30秒確認",
+      "rss_description": "2000–2025年の公開ETF統計（SMH×XLV 最大下落 -27.8% vs S&P500 -50.9%）をもとに、暴落局面でも狼狽売りしないための新NISAと個人向け国債の比率目安を30秒で確認できる教育資料です。個別の投資助言・売買推奨ではありません。",
+      "id": "gba-pin-20261214-01",
+      "div": "GBA",
+      "filename": "gba-pin-20261214-01.png",
+      "slug": "pin-nisa-278-20261214",
+      "guid": "gba-pin-20261214-01-v1",
+      "pub_iso": "2026-12-14T09:56:00+00:00"
+    },
     {
       "eyebrow": "2000-2025年 公開ETF統計比較",
       "headline": "暴落時に狼狽売りしない新NISAと個人向け国債の比率を30秒確認",
