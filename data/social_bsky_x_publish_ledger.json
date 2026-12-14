@@ -1610,10 +1610,31 @@
       "link": "https://getbreakai.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-14T11:35:38.408879+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#EconSky",
+      "date": "2026-12-14",
+      "topic_id": "TOM_S5_PROOF",
+      "headline": "Transparent policy: free 2-page sample + 7-day unopened full refund + 1-click subscription cancel.",
+      "first_sentence": "Transparent policy",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4m47pw43c24",
+      "post_cid": "bafyreiawkgbhgwwawn7aoeuu5bhevo6zil6yjv63nf4tf3p4m3vcm3mkuu",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-14T13:33:33.784360+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-14 11:35:38 KST",
+  "updated_at_kst": "2026-12-14 13:33:33 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
