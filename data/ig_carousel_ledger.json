@@ -213,7 +213,73 @@
           }
         }
       ]
+    },
+    {
+      "date": "2026-12-14",
+      "ran_at_kst": "2026-12-14T18:01:37.738402+09:00",
+      "results": [
+        {
+          "division": "GBA",
+          "matrix_id": "GBA_S1_SELF",
+          "publish": {
+            "ok": true,
+            "skipped": "meta_live_8h_gap_guard(age=425m)",
+            "status": "deferred_by_meta_4rule_guard:meta_live_8h_gap_guard(age=425m)",
+            "slide_count": 5,
+            "live_recent_media_id": "17922019881544122",
+            "live_count_24h": 2
+          }
+        },
+        {
+          "division": "KFK",
+          "matrix_id": "KFK_S1_PATTERN",
+          "publish": {
+            "ok": true,
+            "skipped": "meta_live_8h_gap_guard(age=308m)",
+            "status": "deferred_by_meta_4rule_guard:meta_live_8h_gap_guard(age=308m)",
+            "slide_count": 5,
+            "live_recent_media_id": "18002881566020860",
+            "live_count_24h": 2
+          }
+        },
+        {
+          "division": "HERO",
+          "matrix_id": "HERO_S1_SELF",
+          "publish": {
+            "ok": true,
+            "skipped": "meta_live_8h_gap_guard(age=375m)",
+            "status": "deferred_by_meta_4rule_guard:meta_live_8h_gap_guard(age=375m)",
+            "slide_count": 5,
+            "live_recent_media_id": "18491737339117318",
+            "live_count_24h": 1
+          }
+        },
+        {
+          "division": "KFG",
+          "matrix_id": "KFG_S1_CURIOSITY",
+          "publish": {
+            "ok": true,
+            "skipped": "meta_live_2per24h_cap(count=2)",
+            "status": "deferred_by_meta_4rule_guard:meta_live_2per24h_cap(count=2)",
+            "slide_count": 5,
+            "live_recent_media_id": "18071574407716603",
+            "live_count_24h": 2
+          }
+        },
+        {
+          "division": "TOM",
+          "matrix_id": "TOM_S2_PROOF",
+          "publish": {
+            "ok": true,
+            "skipped": "meta_live_2per24h_cap(count=2)",
+            "status": "deferred_by_meta_4rule_guard:meta_live_2per24h_cap(count=2)",
+            "slide_count": 5,
+            "live_recent_media_id": "17969932409984016",
+            "live_count_24h": 2
+          }
+        }
+      ]
     }
   ],
-  "updated_at_kst": "2026-12-11T19:28:42.261676+09:00"
+  "updated_at_kst": "2026-12-14T18:01:37.738419+09:00"
 }
