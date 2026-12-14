@@ -1736,10 +1736,31 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-15T04:14:00.289642+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-15",
+      "topic_id": "GBA_S3_CURIOSITY",
+      "headline": "ITバブル・リーマン・2022年の3大危機を、なぜ「成長×防衛＋国債」は穏やかに通過できたのか？",
+      "first_sentence": "ITバブル・リーマン・2022年の3大危機を、なぜ「成長×防衛＋国債」は穏やかに通過できたのか？",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n4nyz2p4bg2f",
+      "post_cid": "bafyreibywfkp4v3bfktmcsob6tqeayijvl4b3lfsgm7teayhmws24osj3y",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-15T07:41:28.554108+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-15 04:14:00 KST",
+  "updated_at_kst": "2026-12-15 07:41:28 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
