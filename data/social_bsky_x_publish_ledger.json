@@ -1673,10 +1673,31 @@
       "link": "https://truthofmarket.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-14T16:11:59.117738+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "reply_midday",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-14",
+      "topic_id": "KFG_S1_PROOF",
+      "headline": "US CDC reference tables show healthy kids ages 4–10 usually grow 2.0 to 2.5 inches every year.",
+      "first_sentence": "US CDC reference tables show healthy kids ages 4–10 usually grow 2.0 to 2.5 inches every",
+      "reply_text": "If you want to plot exact age-in-days US CDC 2000 percentiles and your family mid-parental range in ft/in (no email wall), the free tool is here:",
+      "reply_delay_sec": 45.61,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n4mgxzdkm42q",
+      "post_cid": "bafyreiatezbq5tatobat3qqawfpfnxvqicin7twc2fedzrf7rklkufuv2q",
+      "reply_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n4mgzfn6zn27",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-14T16:46:52.390487+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-14 16:11:59 KST",
+  "updated_at_kst": "2026-12-14 16:46:52 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
