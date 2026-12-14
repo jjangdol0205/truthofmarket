@@ -1631,10 +1631,31 @@
       "link": "https://truthofmarket.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-14T13:33:33.784360+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-14",
+      "topic_id": "KFG_S1_PATTERN",
+      "headline": "Stop pouring 4 cups of plain milk a day hoping for extra height inches.",
+      "first_sentence": "Stop pouring 4 cups of plain milk a day hoping for extra height inches.",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n4m5nwnzxf2t",
+      "post_cid": "bafyreibyja5havvflhepwhv5te5qckse2drwrv5qrt65qbo7xh5wtfgdry",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-14T13:59:24.556014+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-14 13:33:33 KST",
+  "updated_at_kst": "2026-12-14 13:59:24 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
