@@ -1655,7 +1655,7 @@
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-14 13:59:24 KST",
+  "updated_at_kst": "2026-12-14 14:45:52 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
@@ -1700,6 +1700,15 @@
       "parent_uri": "at://did:plc:pu76nca4whbkwubc5kokvil6/app.bsky.feed.post/3n4g6utf3acm7",
       "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4jqmx4juk2o",
       "replied_at_utc": "2026-12-13T06:00:51Z",
+      "status": "published_live"
+    },
+    {
+      "division": "TOM",
+      "author_handle": "mikezaccardi.bsky.social",
+      "topic_key": "tom:2026chartoftheyearwwwtkercopstockmar",
+      "parent_uri": "at://did:plc:4uj45xam3nbjkighr4sw3v4n/app.bsky.feed.post/3n4klgx6lrk2q",
+      "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4mab2dhfu2z",
+      "replied_at_utc": "2026-12-14T05:45:51Z",
       "status": "published_live"
     }
   ]
