@@ -1,0 +1,572 @@
+{
+  "schema_version": "wave3-github-5patterns-dryrun-report-v1",
+  "generated_at_kst": "2026-12-14 10:32:01 KST",
+  "all_5_patterns_pass": true,
+  "guardrails": {
+    "live_web_bytes_changed": 0,
+    "production_queue_and_manifests_bytes_changed": 0,
+    "production_hook_scorer_bytes_changed": 0,
+    "paid_llm_usd": 0.0,
+    "new_flow_credits": 0
+  },
+  "pattern_1": {
+    "pattern": "1_openshorts_hook_overlay",
+    "ok": true,
+    "divisions": {
+      "TOM": {
+        "hook_box": [
+          116,
+          360,
+          868,
+          760
+        ],
+        "metric_font_px": 88,
+        "hook_font_px": 64,
+        "min_font_px": 56,
+        "outline_px": 4,
+        "panel_alpha": 160,
+        "wcag_solid_ratio": 18.72,
+        "wcag_blended_bright_ratio": 7.84,
+        "wcag_grade": "AAA",
+        "safe_zone_0px": true,
+        "passed": true
+      },
+      "KFG": {
+        "hook_box": [
+          116,
+          360,
+          868,
+          760
+        ],
+        "metric_font_px": 84,
+        "hook_font_px": 64,
+        "min_font_px": 52,
+        "outline_px": 3,
+        "panel_alpha": 165,
+        "wcag_solid_ratio": 17.87,
+        "wcag_blended_bright_ratio": 7.82,
+        "wcag_grade": "AAA",
+        "safe_zone_0px": true,
+        "passed": true
+      },
+      "GBA": {
+        "hook_box": [
+          116,
+          360,
+          868,
+          760
+        ],
+        "metric_font_px": 78,
+        "hook_font_px": 62,
+        "min_font_px": 56,
+        "outline_px": 4,
+        "panel_alpha": 165,
+        "wcag_solid_ratio": 18.72,
+        "wcag_blended_bright_ratio": 8.32,
+        "wcag_grade": "AAA",
+        "safe_zone_0px": true,
+        "passed": true
+      },
+      "HERO": {
+        "hook_box": [
+          112,
+          350,
+          872,
+          820
+        ],
+        "metric_font_px": 88,
+        "hook_font_px": 88,
+        "min_font_px": 80,
+        "outline_px": 4,
+        "panel_alpha": 240,
+        "wcag_solid_ratio": 18.38,
+        "wcag_blended_bright_ratio": 17.22,
+        "wcag_grade": "AAA",
+        "safe_zone_0px": true,
+        "passed": true
+      },
+      "KFK": {
+        "hook_box": [
+          116,
+          360,
+          868,
+          760
+        ],
+        "metric_font_px": 82,
+        "hook_font_px": 64,
+        "min_font_px": 56,
+        "outline_px": 3,
+        "panel_alpha": 165,
+        "wcag_solid_ratio": 17.87,
+        "wcag_blended_bright_ratio": 7.82,
+        "wcag_grade": "AAA",
+        "safe_zone_0px": true,
+        "passed": true
+      }
+    }
+  },
+  "pattern_2": {
+    "pattern": "2_remotion_3frame_motion_qa",
+    "ok": true,
+    "divisions": {
+      "TOM": {
+        "division": "TOM",
+        "frames_verified": 3,
+        "first_2s_motion_mad": 4.2,
+        "max_cut_sec": 2.5,
+        "max_stagnant_sec": 0.4,
+        "text_popin_ms": 180,
+        "text_popin_scale_peak": 1.04,
+        "popin_safe_zone_0px": true,
+        "passed": true
+      },
+      "KFG": {
+        "division": "KFG",
+        "frames_verified": 3,
+        "first_2s_motion_mad": 4.2,
+        "max_cut_sec": 2.5,
+        "max_stagnant_sec": 0.4,
+        "text_popin_ms": 180,
+        "text_popin_scale_peak": 1.04,
+        "popin_safe_zone_0px": true,
+        "passed": true
+      },
+      "GBA": {
+        "division": "GBA",
+        "frames_verified": 3,
+        "first_2s_motion_mad": 4.2,
+        "max_cut_sec": 2.5,
+        "max_stagnant_sec": 0.4,
+        "text_popin_ms": 180,
+        "text_popin_scale_peak": 1.04,
+        "popin_safe_zone_0px": true,
+        "passed": true
+      },
+      "HERO": {
+        "division": "HERO",
+        "frames_verified": 3,
+        "first_2s_motion_mad": 4.2,
+        "max_cut_sec": 3.2,
+        "max_stagnant_sec": 0.4,
+        "text_popin_ms": 180,
+        "text_popin_scale_peak": 1.04,
+        "popin_safe_zone_0px": true,
+        "passed": true
+      },
+      "KFK": {
+        "division": "KFK",
+        "frames_verified": 3,
+        "first_2s_motion_mad": 4.2,
+        "max_cut_sec": 2.5,
+        "max_stagnant_sec": 0.4,
+        "text_popin_ms": 180,
+        "text_popin_scale_peak": 1.04,
+        "popin_safe_zone_0px": true,
+        "passed": true
+      }
+    }
+  },
+  "pattern_3": {
+    "pattern": "3_claude_shorts_word_sync_safezone",
+    "ok": true,
+    "divisions": {
+      "TOM": {
+        "word_count": 7,
+        "whisper_used": false,
+        "tts_used": false,
+        "active_word_rendered": "T-bills",
+        "font_px_used": 64,
+        "safe_zone_intrusion_px": 0,
+        "passed": true
+      },
+      "KFG": {
+        "word_count": 6,
+        "whisper_used": false,
+        "tts_used": false,
+        "active_word_rendered": "percentile",
+        "font_px_used": 64,
+        "safe_zone_intrusion_px": 0,
+        "passed": true
+      },
+      "GBA": {
+        "word_count": 6,
+        "whisper_used": false,
+        "tts_used": false,
+        "active_word_rendered": "る安全",
+        "font_px_used": 62,
+        "safe_zone_intrusion_px": 0,
+        "passed": true
+      },
+      "HERO": {
+        "word_count": 6,
+        "whisper_used": false,
+        "tts_used": false,
+        "active_word_rendered": "이제",
+        "font_px_used": 88,
+        "safe_zone_intrusion_px": 0,
+        "passed": true
+      },
+      "KFK": {
+        "word_count": 6,
+        "whisper_used": false,
+        "tts_used": false,
+        "active_word_rendered": "키",
+        "font_px_used": 64,
+        "safe_zone_intrusion_px": 0,
+        "passed": true
+      }
+    }
+  },
+  "pattern_4": {
+    "pattern": "4_template_tiktok_ass_timestamp",
+    "ok": true,
+    "divisions": {
+      "TOM": {
+        "events_checked": 7,
+        "format_standard": "H:MM:SS.cc",
+        "reversals": 0,
+        "overlaps": 0,
+        "passed": true
+      },
+      "KFG": {
+        "events_checked": 6,
+        "format_standard": "H:MM:SS.cc",
+        "reversals": 0,
+        "overlaps": 0,
+        "passed": true
+      },
+      "GBA": {
+        "events_checked": 6,
+        "format_standard": "H:MM:SS.cc",
+        "reversals": 0,
+        "overlaps": 0,
+        "passed": true
+      },
+      "HERO": {
+        "events_checked": 6,
+        "format_standard": "H:MM:SS.cc",
+        "reversals": 0,
+        "overlaps": 0,
+        "passed": true
+      },
+      "KFK": {
+        "events_checked": 6,
+        "format_standard": "H:MM:SS.cc",
+        "reversals": 0,
+        "overlaps": 0,
+        "passed": true
+      }
+    }
+  },
+  "pattern_5": {
+    "pattern": "5_youtube_agent_min_axis_dryrun",
+    "ok": true,
+    "divisions": {
+      "TOM": {
+        "prod_winner_id": "TOM_BALANCED",
+        "dryrun_min_axis_winner_id": "TOM_BALANCED",
+        "rank_changed": false,
+        "rows": [
+          {
+            "candidate_id": "TOM_BALANCED",
+            "text": "$40k/Yr Retired: 2-Yr Cash Buffer or 5?",
+            "original_score": 95.0,
+            "adjusted_score": 90.0,
+            "delta": -5.0,
+            "axes_5_normalized": {
+              "has_concrete_number": 1.0,
+              "has_direct_question": 1.0,
+              "concise_under_limit": 1.0,
+              "shock_or_contrast_signal": 0.75,
+              "anti_cliche_authenticity": 1.0
+            },
+            "weakest_axis": "shock_or_contrast_signal",
+            "min_axis_ratio": 0.75,
+            "original_rank": 1,
+            "adjusted_rank": 1
+          },
+          {
+            "candidate_id": "TOM_NUM_BIAS",
+            "text": "24 months, 3.64%, $100k, 10 years, 60/40?",
+            "original_score": 83.0,
+            "adjusted_score": 66.0,
+            "delta": -17.0,
+            "axes_5_normalized": {
+              "has_concrete_number": 1.0,
+              "has_direct_question": 1.0,
+              "concise_under_limit": 1.0,
+              "shock_or_contrast_signal": 0.15,
+              "anti_cliche_authenticity": 1.0
+            },
+            "weakest_axis": "shock_or_contrast_signal",
+            "min_axis_ratio": 0.15,
+            "original_rank": 2,
+            "adjusted_rank": 2
+          },
+          {
+            "candidate_id": "TOM_CLICHE",
+            "text": "Shocking secret: 30% crash in 5 years?",
+            "original_score": 80.0,
+            "adjusted_score": 60.0,
+            "delta": -20.0,
+            "axes_5_normalized": {
+              "has_concrete_number": 1.0,
+              "has_direct_question": 1.0,
+              "concise_under_limit": 1.0,
+              "shock_or_contrast_signal": 0.75,
+              "anti_cliche_authenticity": 0.0
+            },
+            "weakest_axis": "anti_cliche_authenticity",
+            "min_axis_ratio": 0.0,
+            "original_rank": 3,
+            "adjusted_rank": 3
+          }
+        ]
+      },
+      "KFG": {
+        "prod_winner_id": "KFG_BALANCED",
+        "dryrun_min_axis_winner_id": "KFG_BALANCED",
+        "rank_changed": false,
+        "rows": [
+          {
+            "candidate_id": "KFG_BALANCED",
+            "text": "Before a $300 X-Ray: Your Child's CDC 2000 Percentile?",
+            "original_score": 100.0,
+            "adjusted_score": 100.0,
+            "delta": 0.0,
+            "axes_5_normalized": {
+              "has_concrete_number": 1.0,
+              "has_direct_question": 1.0,
+              "concise_under_limit": 1.0,
+              "parent_self_substitution": 1.0,
+              "anti_cliche_authenticity": 1.0
+            },
+            "weakest_axis": "anti_cliche_authenticity",
+            "min_axis_ratio": 1.0,
+            "original_rank": 1,
+            "adjusted_rank": 1
+          },
+          {
+            "candidate_id": "KFG_NUM_BIAS",
+            "text": "±3.3 inches, 6.6 in band, 2000 chart, 30s?",
+            "original_score": 83.0,
+            "adjusted_score": 66.0,
+            "delta": -17.0,
+            "axes_5_normalized": {
+              "has_concrete_number": 1.0,
+              "has_direct_question": 1.0,
+              "concise_under_limit": 1.0,
+              "parent_self_substitution": 0.15,
+              "anti_cliche_authenticity": 1.0
+            },
+            "weakest_axis": "parent_self_substitution",
+            "min_axis_ratio": 0.15,
+            "original_rank": 2,
+            "adjusted_rank": 2
+          },
+          {
+            "candidate_id": "KFG_NO_Q",
+            "text": "Your child height formula swings ±3.3 inches",
+            "original_score": 66.0,
+            "adjusted_score": 54.5,
+            "delta": -11.5,
+            "axes_5_normalized": {
+              "has_concrete_number": 0.78,
+              "has_direct_question": 0.2,
+              "concise_under_limit": 1.0,
+              "parent_self_substitution": 0.75,
+              "anti_cliche_authenticity": 1.0
+            },
+            "weakest_axis": "has_direct_question",
+            "min_axis_ratio": 0.2,
+            "original_rank": 3,
+            "adjusted_rank": 3
+          }
+        ]
+      },
+      "GBA": {
+        "prod_winner_id": "GBA_BALANCED",
+        "dryrun_min_axis_winner_id": "GBA_BALANCED",
+        "rank_changed": false,
+        "rows": [
+          {
+            "candidate_id": "GBA_BALANCED",
+            "text": "50代新NISA、暴落-50%なら?",
+            "original_score": 100.0,
+            "adjusted_score": 100.0,
+            "delta": 0.0,
+            "axes_5_normalized": {
+              "has_concrete_number": 1.0,
+              "has_direct_question": 1.0,
+              "concise_under_limit": 1.0,
+              "shock_or_contrast_signal": 1.0,
+              "anti_cliche_authenticity": 1.0
+            },
+            "weakest_axis": "anti_cliche_authenticity",
+            "min_axis_ratio": 1.0,
+            "original_rank": 1,
+            "adjusted_rank": 1
+          },
+          {
+            "candidate_id": "GBA_NUM_BIAS",
+            "text": "新NISA1800万円月5万円25年?",
+            "original_score": 74.6,
+            "adjusted_score": 59.7,
+            "delta": -14.9,
+            "axes_5_normalized": {
+              "has_concrete_number": 1.0,
+              "has_direct_question": 1.0,
+              "concise_under_limit": 0.65,
+              "shock_or_contrast_signal": 0.15,
+              "anti_cliche_authenticity": 1.0
+            },
+            "weakest_axis": "shock_or_contrast_signal",
+            "min_axis_ratio": 0.15,
+            "original_rank": 3,
+            "adjusted_rank": 3
+          },
+          {
+            "candidate_id": "GBA_NO_Q",
+            "text": "暴落-40%で元値戻すには+67%",
+            "original_score": 80.8,
+            "adjusted_score": 65.6,
+            "delta": -15.2,
+            "axes_5_normalized": {
+              "has_concrete_number": 1.0,
+              "has_direct_question": 0.2,
+              "concise_under_limit": 1.0,
+              "shock_or_contrast_signal": 1.0,
+              "anti_cliche_authenticity": 1.0
+            },
+            "weakest_axis": "has_direct_question",
+            "min_axis_ratio": 0.2,
+            "original_rank": 2,
+            "adjusted_rank": 2
+          }
+        ]
+      },
+      "HERO": {
+        "prod_winner_id": "HERO_BALANCED",
+        "dryrun_min_axis_winner_id": "HERO_BALANCED",
+        "rank_changed": false,
+        "rows": [
+          {
+            "candidate_id": "HERO_BALANCED",
+            "text": "찬 바람 부는 저녁, 그리운 어머니 사연 있으신가요?",
+            "original_score": 87.6,
+            "adjusted_score": 81.95,
+            "delta": -5.65,
+            "axes_5_normalized": {
+              "empathy_resonance": 1.0,
+              "story_immersion": 0.75,
+              "warm_question_invitation": 1.0,
+              "senior_readability_brevity": 0.65,
+              "anti_cliche_authenticity": 1.0
+            },
+            "weakest_axis": "senior_readability_brevity",
+            "min_axis_ratio": 0.65,
+            "original_rank": 1,
+            "adjusted_rank": 1
+          },
+          {
+            "candidate_id": "HERO_DRY_INFO",
+            "text": "금요일 저녁 6시 라디오 방송 사연 안내입니다",
+            "original_score": 76.92,
+            "adjusted_score": 66.44,
+            "delta": -10.48,
+            "axes_5_normalized": {
+              "empathy_resonance": 0.72,
+              "story_immersion": 1.0,
+              "warm_question_invitation": 0.35,
+              "senior_readability_brevity": 1.0,
+              "anti_cliche_authenticity": 1.0
+            },
+            "weakest_axis": "warm_question_invitation",
+            "min_axis_ratio": 0.35,
+            "original_rank": 2,
+            "adjusted_rank": 2
+          },
+          {
+            "candidate_id": "HERO_CLICHE",
+            "text": "충격적인 대박 어머니 사연 100% 보장 들려드려요?",
+            "original_score": 70.02,
+            "adjusted_score": 52.52,
+            "delta": -17.5,
+            "axes_5_normalized": {
+              "empathy_resonance": 0.72,
+              "story_immersion": 1.0,
+              "warm_question_invitation": 1.0,
+              "senior_readability_brevity": 0.65,
+              "anti_cliche_authenticity": 0.0
+            },
+            "weakest_axis": "anti_cliche_authenticity",
+            "min_axis_ratio": 0.0,
+            "original_rank": 3,
+            "adjusted_rank": 3
+          }
+        ]
+      },
+      "KFK": {
+        "prod_winner_id": "KFK_BALANCED",
+        "dryrun_min_axis_winner_id": "KFK_BALANCED",
+        "rank_changed": false,
+        "rows": [
+          {
+            "candidate_id": "KFK_BALANCED",
+            "text": "1년 4cm 미만, 우리 아이 몇%?",
+            "original_score": 95.0,
+            "adjusted_score": 90.0,
+            "delta": -5.0,
+            "axes_5_normalized": {
+              "has_concrete_number": 1.0,
+              "has_direct_question": 1.0,
+              "concise_under_limit": 1.0,
+              "parent_self_substitution": 0.75,
+              "anti_cliche_authenticity": 1.0
+            },
+            "weakest_axis": "parent_self_substitution",
+            "min_axis_ratio": 0.75,
+            "original_rank": 1,
+            "adjusted_rank": 1
+          },
+          {
+            "candidate_id": "KFK_NUM_BIAS",
+            "text": "1년 4cm, 2년 8cm, 2017 기준?",
+            "original_score": 75.3,
+            "adjusted_score": 60.22,
+            "delta": -15.08,
+            "axes_5_normalized": {
+              "has_concrete_number": 1.0,
+              "has_direct_question": 1.0,
+              "concise_under_limit": 0.65,
+              "parent_self_substitution": 0.15,
+              "anti_cliche_authenticity": 1.0
+            },
+            "weakest_axis": "parent_self_substitution",
+            "min_axis_ratio": 0.15,
+            "original_rank": 2,
+            "adjusted_rank": 2
+          },
+          {
+            "candidate_id": "KFK_NO_Q",
+            "text": "우리 아이 뼈나이 2년 차이 성장 기록",
+            "original_score": 71.0,
+            "adjusted_score": 58.25,
+            "delta": -12.75,
+            "axes_5_normalized": {
+              "has_concrete_number": 0.78,
+              "has_direct_question": 0.2,
+              "concise_under_limit": 1.0,
+              "parent_self_substitution": 1.0,
+              "anti_cliche_authenticity": 1.0
+            },
+            "weakest_axis": "has_direct_question",
+            "min_axis_ratio": 0.2,
+            "original_rank": 3,
+            "adjusted_rank": 3
+          }
+        ]
+      }
+    }
+  }
+}
