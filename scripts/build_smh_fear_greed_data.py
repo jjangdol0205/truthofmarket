@@ -589,14 +589,24 @@ def sync_llms_txt_market_data(payload: dict) -> list[str]:
     )
 
     def _patch_tom(txt: str) -> str:
-        new_txt, n = re.subn(
+        new_txt, _ = re.subn(
             r"^> Updated: .*Live SMH Fear & Greed SSOT.*$",
             tom_line,
             txt,
             count=1,
             flags=re.MULTILINE,
         )
-        return new_txt if n else txt
+        new_txt = re.sub(
+            r"(live reading )\d+(?:\.\d+)?/100 [^)]+?( as of )\d{4}-\d{2}-\d{2}( US close)",
+            rf"\g<1>{score_1f}/100 {label_en}\g<2>{as_of}\g<3>",
+            new_txt,
+        )
+        new_txt = re.sub(
+            r"(currently )\d+(?:\.\d+)?/100 [^)]+?( as of )\d{4}-\d{2}-\d{2}( US close)",
+            rf"\g<1>{score_1f}/100 {label_en}\g<2>{as_of}\g<3>",
+            new_txt,
+        )
+        return new_txt
 
     def _patch_gba(txt: str) -> str:
         new_txt = txt.replace("/jp/guides/index.html", "/jp/guides/")

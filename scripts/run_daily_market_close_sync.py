@@ -66,45 +66,77 @@ def push_data_files_via_github_api(repo: str, files_map: dict[str, Path], commit
         with urllib.request.urlopen(req, timeout=25) as r:
             return json.loads(r.read().decode("utf-8"))
 
-    ref = gh_req("GET", f"/repos/{repo}/git/ref/heads/main")
-    head_sha = ref["object"]["sha"]
-    head_commit = gh_req("GET", f"/repos/{repo}/git/commits/{head_sha}")
-    base_tree = head_commit["tree"]["sha"]
+    import time as _time
+    for attempt in range(3):
+        ref = gh_req("GET", f"/repos/{repo}/git/ref/heads/main")
+        head_sha = ref["object"]["sha"]
+        head_commit = gh_req("GET", f"/repos/{repo}/git/commits/{head_sha}")
+        base_tree = head_commit["tree"]["sha"]
 
-    tree_items = []
-    for remote_path, local_path in files_map.items():
-        if not local_path.is_file():
-            continue
-        raw = local_path.read_bytes()
-        # Normalize LF for text JSON/YAML/Python/TXT files
-        if local_path.suffix.lower() in {".json", ".yml", ".yaml", ".py", ".txt"}:
-            raw = raw.replace(b"\r\n", b"\n")
-        blob = gh_req("POST", f"/repos/{repo}/git/blobs", {
-            "content": base64.b64encode(raw).decode("ascii"),
-            "encoding": "base64",
+        tree_items = []
+        for remote_path, local_path in files_map.items():
+            if not local_path.is_file():
+                continue
+            raw = local_path.read_bytes()
+            # Normalize LF for text JSON/YAML/Python/TXT files
+            if local_path.suffix.lower() in {".json", ".yml", ".yaml", ".py", ".txt"}:
+                raw = raw.replace(b"\r\n", b"\n")
+            blob = gh_req("POST", f"/repos/{repo}/git/blobs", {
+                "content": base64.b64encode(raw).decode("ascii"),
+                "encoding": "base64",
+            })
+            tree_items.append({"path": remote_path, "mode": "100644", "type": "blob", "sha": blob["sha"]})
+
+        if not tree_items:
+            return f"{repo}: no_files"
+
+        new_tree = gh_req("POST", f"/repos/{repo}/git/trees", {
+            "base_tree": base_tree,
+            "tree": tree_items,
         })
-        tree_items.append({"path": remote_path, "mode": "100644", "type": "blob", "sha": blob["sha"]})
+        if new_tree["sha"] == base_tree:
+            return f"{repo}: up_to_date(0_changes)"
 
-    if not tree_items:
-        return f"{repo}: no_files"
+        new_commit = gh_req("POST", f"/repos/{repo}/git/commits", {
+            "message": commit_msg,
+            "tree": new_tree["sha"],
+            "parents": [head_sha],
+        })
+        try:
+            gh_req("PATCH", f"/repos/{repo}/git/refs/heads/main", {
+                "sha": new_commit["sha"],
+                "force": False,
+            })
+            return f"{repo}: pushed {new_commit['sha'][:7]} ({len(tree_items)} data files)"
+        except urllib.error.HTTPError as exc:
+            if exc.code == 422 and attempt < 2:
+                _time.sleep(3)
+                continue
+            raise
+    return f"{repo}: push_conflict_exhausted"
 
-    new_tree = gh_req("POST", f"/repos/{repo}/git/trees", {
-        "base_tree": base_tree,
-        "tree": tree_items,
-    })
-    if new_tree["sha"] == base_tree:
-        return f"{repo}: up_to_date(0_changes)"
 
-    new_commit = gh_req("POST", f"/repos/{repo}/git/commits", {
-        "message": commit_msg,
-        "tree": new_tree["sha"],
-        "parents": [head_sha],
-    })
-    gh_req("PATCH", f"/repos/{repo}/git/refs/heads/main", {
-        "sha": new_commit["sha"],
-        "force": False,
-    })
-    return f"{repo}: pushed {new_commit['sha'][:7]} ({len(tree_items)} data files)"
+def trigger_gha_market_sync_fallback(repo: str, workflow_file: str, token: str) -> str:
+    """When local dist/ fails pre-deploy static assert (stale vs origin/main), dispatch cloud GHA to deploy clean origin/main bundle."""
+    if not token:
+        return "gha_fallback_skipped(no_token)"
+    url = f"https://api.github.com/repos/{repo}/actions/workflows/{workflow_file}/dispatches"
+    req = urllib.request.Request(
+        url,
+        data=json.dumps({"ref": "main"}).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "DC-MarketDataSync/2.0",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            return f"gha_fallback_dispatched(HTTP_{resp.status})"
+    except Exception as exc:
+        return f"gha_fallback_err({exc})"
 
 
 def get_as_of_summary() -> str:
@@ -404,7 +436,13 @@ def main():
         token,
     )
     cf_tom = "skipped(--skip-cf-deploy)" if skip_cf else deploy_cf_pages_if_changed("tom-pages", ROOT_DIR, "dist", tom_res, force=force_cf)
+    if "ABORT_" in cf_tom:
+        fb = trigger_gha_market_sync_fallback("jjangdol0205/truthofmarket", "daily_market_sync.yml", token)
+        cf_tom = f"{cf_tom} -> {fb}"
     cf_gba = "skipped(--skip-cf-deploy)" if skip_cf else deploy_cf_pages_if_changed("gba-pages", DIV3_DIR, "cf_dist", gba_res, force=force_cf)
+    if "ABORT_" in cf_gba:
+        fb_gba = trigger_gha_market_sync_fallback("jjangdol0205/getbreakai", "daily_market_sync_gba.yml", token)
+        cf_gba = f"{cf_gba} -> {fb_gba}"
     summary = get_as_of_summary()
     final_msg = (
         f"[1·3사업부 일일 종가 데이터 전용 동기화 완료 (HTML/SEO 0줄)]\n"

@@ -61,11 +61,33 @@ jobs:
           fi
           if [ "$BEFORE_DATE" = "$AFTER_DATE" ] && git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "Already up-to-date (${AFTER_DATE}); 0s no-op exit."
+            echo "Repo data already up-to-date (${AFTER_DATE})."
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
             echo "as_of_date=${AFTER_DATE}" >> "$GITHUB_OUTPUT"
           fi
+          LIVE_CHECK=$(python - << 'PY'
+          import json, pathlib, time, urllib.request
+          local_d = json.loads(pathlib.Path("data/smh_fg_latest.json").read_text(encoding="utf-8"))
+          want_date = str(local_d.get("as_of_date", ""))
+          want_score = f"{float(local_d.get('score', 0)):.1f}"
+          try:
+              req = urllib.request.Request(
+                  f"https://truthofmarket.com/data/smh_fg_latest.json?nocache={int(time.time())}",
+                  headers={"User-Agent": "TOMSyncCheck/1.0", "Cache-Control": "no-cache"},
+              )
+              live_d = json.loads(urllib.request.urlopen(req, timeout=15).read().decode("utf-8"))
+              live_date = str(live_d.get("as_of_date", ""))
+              live_score = f"{float(live_d.get('score', 0)):.1f}"
+          except Exception:
+              live_date, live_score = "", ""
+          stale = (live_date != want_date) or (live_score != want_score)
+          print(f"needs_deploy={'true' if stale else 'false'}")
+          print(f"live_status=live({live_date},{live_score})_vs_repo({want_date},{want_score})")
+          PY
+          )
+          echo "$LIVE_CHECK"
+          echo "$LIVE_CHECK" >> "$GITHUB_OUTPUT"
 
       - name: Commit and push data-only market snapshots (NO [skip ci], zero HTML/SEO changes)
         if: steps.sync.outputs.changed == 'true'
@@ -75,14 +97,15 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m "chore(market-data): data-only US close sync (${{ steps.sync.outputs.as_of_date }}, JSON+llms.txt only)"
             for attempt in 1 2 3; do
-              git pull --rebase --autostash origin main || true
+              git fetch origin main
+              git pull --rebase --autostash origin main || { git rebase --abort 2>/dev/null || true; sleep 3; continue; }
               if git push origin HEAD:main; then break; fi
               sleep 5
             done
           fi
 
       - name: Deploy tom-pages to Cloudflare Pages WITH Functions (direct-upload sync)
-        if: steps.sync.outputs.changed == 'true'
+        if: steps.sync.outputs.changed == 'true' || steps.sync.outputs.needs_deploy == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
