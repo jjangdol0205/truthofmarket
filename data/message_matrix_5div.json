@@ -1,6 +1,6 @@
 {
   "schema_version": "2026.11.21-matrix-5x5-v1",
-  "updated_at_kst": "2026-12-11 08:54:01 KST",
+  "updated_at_kst": "2026-12-14 18:31:44 KST",
   "allocation_policy": {
     "shorts_reels_stage_1_2_ratio": 0.8,
     "landing_and_drip_day2_stage_3_4_ratio": 0.15,
@@ -17,65 +17,67 @@
   },
   "total_cells": 125,
   "weekly_evolution_summary": {
-    "last_evaluated_at_kst": "2026-12-11 08:54:01 KST",
+    "last_evaluated_at_kst": "2026-12-14 18:31:44 KST",
     "status": "ACTIVE_EVOLVE_DIRECTIVE45_70_30_APPLIED",
     "phase": "active_evolve",
-    "shadow_day": 17,
+    "shadow_day": 20,
     "evolution_actions": [
       {
         "div_code": "TOM",
-        "winner_hook_type": "proof",
-        "winner_score": 36.21,
-        "runner_up_score": 35.82,
-        "channel_median_48h_views": 6.0,
-        "culled_below_0_5x_hooks": [
-          "loss"
-        ],
-        "winners_2x_plus_hooks": [],
-        "promoted_ids": [
-          "TOM_S1_PROOF",
-          "TOM_S2_PROOF"
-        ],
-        "blocked_by_hard_gate": [],
-        "paused_ids": [
-          "TOM_S1_LOSS",
-          "TOM_S2_LOSS"
-        ],
-        "relative_gap_pct": 24.3
-      },
-      {
-        "div_code": "KFG",
-        "winner_hook_type": "self",
-        "winner_score": 57.26,
-        "runner_up_score": 44.44,
-        "channel_median_48h_views": 14.0,
+        "winner_hook_type": "curiosity",
+        "winner_score": 37.09,
+        "runner_up_score": 34.19,
+        "channel_median_48h_views": 3.0,
         "culled_below_0_5x_hooks": [],
         "winners_2x_plus_hooks": [
           "curiosity",
           "self"
         ],
         "promoted_ids": [
+          "TOM_S1_CURIOSITY",
+          "TOM_S1_SELF",
+          "TOM_S2_CURIOSITY",
+          "TOM_S2_SELF"
+        ],
+        "blocked_by_hard_gate": [],
+        "paused_ids": [],
+        "relative_gap_pct": 26.6
+      },
+      {
+        "div_code": "KFG",
+        "winner_hook_type": "pattern",
+        "winner_score": 42.7,
+        "runner_up_score": 40.92,
+        "channel_median_48h_views": 12.0,
+        "culled_below_0_5x_hooks": [
+          "proof"
+        ],
+        "winners_2x_plus_hooks": [
+          "curiosity",
+          "pattern"
+        ],
+        "promoted_ids": [
           "KFG_S1_CURIOSITY",
-          "KFG_S1_SELF",
           "KFG_S2_CURIOSITY",
-          "KFG_S2_SELF"
+          "KFG_S2_PATTERN"
         ],
         "blocked_by_hard_gate": [],
         "paused_ids": [
+          "KFG_S1_LOSS",
           "KFG_S1_PATTERN"
         ],
-        "relative_gap_pct": 39.9
+        "relative_gap_pct": 28.7
       },
       {
         "div_code": "GBA",
-        "winner_hook_type": "self",
-        "winner_score": 45.47,
-        "runner_up_score": 41.76,
-        "channel_median_48h_views": 11.0,
+        "winner_hook_type": "curiosity",
+        "winner_score": 48.3,
+        "runner_up_score": 42.44,
+        "channel_median_48h_views": 15.0,
         "culled_below_0_5x_hooks": [],
         "winners_2x_plus_hooks": [
-          "proof",
           "curiosity",
+          "proof",
           "self"
         ],
         "promoted_ids": [
@@ -88,47 +90,52 @@
         ],
         "blocked_by_hard_gate": [],
         "paused_ids": [
-          "GBA_S1_LOSS",
-          "GBA_S2_LOSS"
+          "GBA_S1_LOSS"
         ],
-        "relative_gap_pct": 24.4
+        "relative_gap_pct": 28.9
       },
       {
         "div_code": "HERO",
         "winner_hook_type": "pattern",
-        "winner_score": 47.83,
-        "runner_up_score": 45.95,
-        "channel_median_48h_views": 83.0,
-        "culled_below_0_5x_hooks": [
-          "proof"
+        "winner_score": 54.1,
+        "runner_up_score": 41.58,
+        "channel_median_48h_views": 76.0,
+        "culled_below_0_5x_hooks": [],
+        "winners_2x_plus_hooks": [
+          "pattern"
         ],
-        "winners_2x_plus_hooks": [],
         "promoted_ids": [
           "HERO_S1_PATTERN",
           "HERO_S2_PATTERN"
         ],
         "blocked_by_hard_gate": [],
         "paused_ids": [
-          "HERO_S2_PROOF"
+          "HERO_S1_SELF",
+          "HERO_S2_SELF"
         ],
-        "relative_gap_pct": 51.6
+        "relative_gap_pct": 35.1
       },
       {
         "div_code": "KFK",
-        "winner_hook_type": "proof",
-        "winner_score": 67.89,
-        "runner_up_score": 67.65,
+        "winner_hook_type": "pattern",
+        "winner_score": 71.56,
+        "runner_up_score": 66.93,
         "channel_median_48h_views": 58.0,
-        "culled_below_0_5x_hooks": [],
+        "culled_below_0_5x_hooks": [
+          "self"
+        ],
         "winners_2x_plus_hooks": [],
-        "promoted_ids": [],
+        "promoted_ids": [
+          "KFK_S1_PATTERN",
+          "KFK_S2_PATTERN"
+        ],
         "blocked_by_hard_gate": [],
         "paused_ids": [
           "KFK_S1_CURIOSITY",
           "KFK_S1_SELF",
           "KFK_S2_SELF"
         ],
-        "relative_gap_pct": 10.3
+        "relative_gap_pct": 21.4
       }
     ]
   },
@@ -197,7 +204,7 @@
           "utm_content": "TOM_S1_CURIOSITY_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 2.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -221,7 +228,7 @@
           "utm_content": "TOM_S1_SELF_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 2.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -318,7 +325,7 @@
           "utm_content": "TOM_S2_CURIOSITY_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 2.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -342,7 +349,7 @@
           "utm_content": "TOM_S2_SELF_v1",
           "version": 1,
           "status": "active",
-          "weight": 1.0,
+          "weight": 2.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -803,8 +810,8 @@
           "cta": "Check your child's free 30-second US CDC height curve",
           "utm_content": "KFG_S1_LOSS_v1",
           "version": 1,
-          "status": "active",
-          "weight": 1.0,
+          "status": "paused",
+          "weight": 0.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -815,7 +822,8 @@
           },
           "flow_visual_prompt": "Vertical 9:16 warm ivory-toned bedroom shot at 9 PM: a loving American mother gently tucks her 8-year-old child into crisp linen sheets and dims the warm amber bedside lamp as moonlight softens the window. Strictly zero text, zero captions, zero watermarks, zero logos. Hand-painted matte watercolor and gouache on textured cotton paper, natural soft room light, muted editorial tones, zero plastic sheen.",
           "flow_aspect_ratio": "9:16",
-          "flow_uses_hero_refs": false
+          "flow_uses_hero_refs": false,
+          "archived_reason": "below_0_5x_median_48h(1.0<6.0)"
         },
         {
           "id": "KFG_S1_CURIOSITY",
@@ -828,7 +836,7 @@
           "utm_content": "KFG_S1_CURIOSITY_v1",
           "version": 1,
           "status": "active",
-          "weight": 2.0,
+          "weight": 2.5,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -950,7 +958,7 @@
           "utm_content": "KFG_S2_CURIOSITY_v1",
           "version": 1,
           "status": "active",
-          "weight": 2.0,
+          "weight": 2.5,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -998,7 +1006,7 @@
           "utm_content": "KFG_S2_PATTERN_v1",
           "version": 1,
           "status": "active",
-          "weight": 2.0,
+          "weight": 2.5,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2070,7 +2078,7 @@
           "utm_content": "HERO_S1_LOSS_v1",
           "version": 1,
           "status": "active",
-          "weight": 0.45,
+          "weight": 0.34,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2119,8 +2127,8 @@
           "cta": "평생 100% 무료 백운호 사랑방 놀러가기",
           "utm_content": "HERO_S1_SELF_v1",
           "version": 1,
-          "status": "active",
-          "weight": 1.0,
+          "status": "paused",
+          "weight": 0.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2131,7 +2139,8 @@
           },
           "flow_visual_prompt": "Widescreen 16:9 heartwarming scene of gentleman singer Baek Woon-ho from the reference images in his burgundy velvet stage suit, singing soulfully with gentle eyes on an intimate golden-lit concert stage surrounded by drifting pink spring cherry blossom petals. Korean sentimental webtoon watercolor illustration style, strictly consistent face matching the reference images of dignified middle-aged Korean gentleman trot singer Baek Woon-ho, strictly zero text, zero captions, zero watermarks, seamless gentle looping motion.",
           "flow_aspect_ratio": "16:9",
-          "flow_uses_hero_refs": true
+          "flow_uses_hero_refs": true,
+          "archived_reason": "below_0_5x_median_48h(20.5<38.0)"
         },
         {
           "id": "HERO_S1_PATTERN",
@@ -2144,7 +2153,7 @@
           "utm_content": "HERO_S1_PATTERN_v1",
           "version": 1,
           "status": "active",
-          "weight": 2.25,
+          "weight": 1.12,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2155,7 +2164,9 @@
           },
           "flow_visual_prompt": "Widescreen 16:9 tranquil dawn scene of gentleman singer Baek Woon-ho from the reference images in a warm wool coat over cream turtleneck, standing near a misty blue Korean mountain lake pier as first golden morning rays shimmer across the water. Korean sentimental webtoon watercolor illustration style, strictly consistent face matching the reference images of dignified middle-aged Korean gentleman trot singer Baek Woon-ho, strictly zero text, zero captions, zero watermarks, seamless gentle looping motion.",
           "flow_aspect_ratio": "16:9",
-          "flow_uses_hero_refs": true
+          "flow_uses_hero_refs": true,
+          "vanity_ctr_demoted": true,
+          "vanity_ctr_reason": "zero_go_zero_signup_mult_0.45"
         },
         {
           "id": "HERO_S1_PROOF",
@@ -2240,8 +2251,8 @@
           "cta": "무료 카톡 아침 안부카드 3초 만들기",
           "utm_content": "HERO_S2_SELF_v1",
           "version": 1,
-          "status": "active",
-          "weight": 1.0,
+          "status": "paused",
+          "weight": 0.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2252,7 +2263,10 @@
           },
           "flow_visual_prompt": "Widescreen 16:9 warm intimate stage scene of gentleman singer Baek Woon-ho from the reference images in burgundy velvet suit with golden camellia lapel pin, holding a classic chrome microphone while warm golden subtle window light texture float gently in spotlight beams. Korean sentimental webtoon watercolor illustration style, strictly consistent face matching the reference images of dignified middle-aged Korean gentleman trot singer Baek Woon-ho, strictly zero text, zero captions, zero watermarks, seamless gentle looping motion.",
           "flow_aspect_ratio": "16:9",
-          "flow_uses_hero_refs": true
+          "flow_uses_hero_refs": true,
+          "vanity_ctr_demoted": true,
+          "vanity_ctr_reason": "zero_go_zero_signup_mult_0.45",
+          "archived_reason": "bottom_20pct_gap_35.1pct"
         },
         {
           "id": "HERO_S2_PATTERN",
@@ -2265,7 +2279,7 @@
           "utm_content": "HERO_S2_PATTERN_v1",
           "version": 1,
           "status": "active",
-          "weight": 2.25,
+          "weight": 2.5,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2778,7 +2792,7 @@
           "utm_content": "KFK_S1_PATTERN_v1",
           "version": 1,
           "status": "active",
-          "weight": 2.0,
+          "weight": 2.5,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -2900,7 +2914,7 @@
           "utm_content": "KFK_S2_PATTERN_v1",
           "version": 1,
           "status": "active",
-          "weight": 2.0,
+          "weight": 2.5,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
