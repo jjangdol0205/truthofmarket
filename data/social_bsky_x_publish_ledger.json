@@ -1568,10 +1568,31 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-14T07:41:10.544544+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#FinSky",
+      "date": "2026-12-14",
+      "topic_id": "TOM_S2_PATTERN",
+      "headline": "Stop blindly trusting a Target-Date 2030 fund once you actually begin withdrawals.",
+      "first_sentence": "Stop blindly trusting a Target-Date 2030 fund once you actually begin withdrawals.",
+      "reply_text": "If you want to test how a 24-month SGOV cash sleeve changes first-5-year drawdown math using 2000-2025 public ETF data, the free calculator is here:",
+      "reply_delay_sec": 36.09,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4lpabcdw62x",
+      "post_cid": "bafyreict7ip5yvdke4jkwpvuvpopsndredhf7ve3t5iej4peudnolfg3xi",
+      "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4lpberybx2l",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-14T09:41:50.114359+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-14 07:41:10 KST",
+  "updated_at_kst": "2026-12-14 09:41:50 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
