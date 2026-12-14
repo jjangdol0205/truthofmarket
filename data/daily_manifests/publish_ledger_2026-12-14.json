@@ -1,9 +1,9 @@
 {
   "schema_version": "daily-publish-ledger-v1",
   "date": "2026-12-14",
-  "updated_at_kst": "2026-12-14 12:36:49 KST",
-  "last_ig_publish_utc": "2026-12-14T02:46:34Z",
-  "last_ig_publish_unit": "HERO",
+  "updated_at_kst": "2026-12-14 12:53:27 KST",
+  "last_ig_publish_utc": "2026-12-14T03:53:27Z",
+  "last_ig_publish_unit": "KFK",
   "units": {
     "TOM": {
       "ig_status": "PUBLISHED",
@@ -66,10 +66,10 @@
       "yt_published_at_utc": "2026-12-13T23:39:11Z"
     },
     "KFK": {
-      "ig_status": "PENDING",
-      "ig_media_id": "",
-      "ig_permalink": "",
-      "ig_published_at_utc": "",
+      "ig_status": "PUBLISHED",
+      "ig_media_id": "18002881566020860",
+      "ig_permalink": "https://www.instagram.com/reel/Dg6iD-SNuQP/",
+      "ig_published_at_utc": "2026-12-14T03:53:27Z",
       "ig_carousel_status": "PENDING",
       "ig_carousel_media_id": "",
       "ig_carousel_permalink": "",
@@ -81,5 +81,22 @@
       "yt_published_at_utc": "2026-12-13T23:39:43Z"
     }
   },
-  "parity_runs": []
+  "parity_runs": [
+    {
+      "ran_at_kst": "2026-12-14 12:52:42 KST",
+      "status": "PARITY_5_OF_5_OK",
+      "ig_in_flight": false,
+      "yt_in_flight": false,
+      "recovered_yt_units": [],
+      "recovered_ig_units": [
+        "KFK"
+      ],
+      "remaining_zero_yt": [],
+      "remaining_zero_ig": [],
+      "recovery_errors": [],
+      "email_alert_sent": false,
+      "post_ig_done": 5,
+      "post_yt_done": 5
+    }
+  ]
 }
