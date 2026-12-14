@@ -65,7 +65,8 @@
         "KFK_AB05_SELF_A",
         "KFK_AB06_SELF_B",
         "KFK_AB07_PATTERN_A",
-        "KFK_AB08_PATTERN_B"
+        "KFK_AB08_PATTERN_B",
+        "KFK_AB09_PROOF_A"
       ],
       "use_counts": {
         "KFK_AB01_LOSS_A": 1,
@@ -75,10 +76,11 @@
         "KFK_AB05_SELF_A": 1,
         "KFK_AB06_SELF_B": 1,
         "KFK_AB07_PATTERN_A": 1,
-        "KFK_AB08_PATTERN_B": 1
+        "KFK_AB08_PATTERN_B": 1,
+        "KFK_AB09_PROOF_A": 1
       },
-      "last_episode_key": "KFK_2026-12-14_SLOT_A_KFK_S2_PATTERN"
+      "last_episode_key": "KFK_2026-12-14_SLOT_B_KFK_S2_PATTERN"
     }
   },
-  "updated_at_kst": "2026-12-14 00:05:54 KST"
+  "updated_at_kst": "2026-12-14 13:24:07 KST"
 }
