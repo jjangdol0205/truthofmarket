@@ -1694,10 +1694,31 @@
       "link": "https://kisfitglobal.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-14T16:46:52.390487+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-15",
+      "topic_id": "KFG_S2_PROOF",
+      "headline": "Averaging mom and dad's height alone carries a +/- 3.5 inch spread on US CDC reference charts.",
+      "first_sentence": "Averaging mom and dad's height alone carries a +/- 3.5 inch spread on US CDC reference",
+      "reply_text": "Before booking an extra wrist X-ray, you can check elapsed-time bone-age adjustment and download our 2-page pediatrician question sheet here:",
+      "reply_delay_sec": 75.66,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n4ndqloaa723",
+      "post_cid": "bafyreiea6gf7xkgyhziuyxkukafl4pplqxyxh5lcn5m7zy4bhm6bejgy7i",
+      "reply_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n4ndsusfqq22",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-15T01:22:11.936779+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-14 16:46:52 KST",
+  "updated_at_kst": "2026-12-15 01:22:11 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
