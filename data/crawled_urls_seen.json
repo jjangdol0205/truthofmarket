@@ -1,5 +1,5 @@
 {
-  "updated_at_kst": "2026-12-11T20:46:42+09:00",
+  "updated_at_kst": "2026-12-14T19:13:08+09:00",
   "urls": {
     "https://baymard.com/blog/cart-abandonment-rate": {
       "id": "INS-20261203-01",
@@ -134,6 +134,33 @@
       "bottleneck_mode": "MODE_TRAFFIC",
       "title": "How to find viral formats before anyone else",
       "original_url": "https://www.youtube.com/shorts/nlhoFF8JOZQ",
+      "status": "PENDING"
+    },
+    "https://baymard.com/blog/dark-deceptive-patterns-ecommerce-ux": {
+      "id": "INS-20261214-01",
+      "first_seen_kst": "2026-12-14T19:13:08+09:00",
+      "source": "source_b_baymard",
+      "bottleneck_mode": "MODE_CHECKOUT",
+      "title": "Dark Patterns in UX: The Hidden Cost to Ecommerce Conversion",
+      "original_url": "https://baymard.com/blog/dark-deceptive-patterns-ecommerce-ux",
+      "status": "PENDING"
+    },
+    "https://marketingexamples.com/copywriting/conversion": {
+      "id": "INS-20261214-02",
+      "first_seen_kst": "2026-12-14T19:13:08+09:00",
+      "source": "source_a_marketingexamples",
+      "bottleneck_mode": "MODE_SIGNUP",
+      "title": "7 practical ways to write copy that converts",
+      "original_url": "https://marketingexamples.com/copywriting/conversion",
+      "status": "PENDING"
+    },
+    "https://youtube.com/shorts/QW-r_A0oss4": {
+      "id": "INS-20261214-03",
+      "first_seen_kst": "2026-12-14T19:13:08+09:00",
+      "source": "source_d_greg_isenberg_yt",
+      "bottleneck_mode": "MODE_TRAFFIC",
+      "title": "The secret to going viral in any niche",
+      "original_url": "https://www.youtube.com/shorts/QW-r_A0oss4",
       "status": "PENDING"
     }
   }

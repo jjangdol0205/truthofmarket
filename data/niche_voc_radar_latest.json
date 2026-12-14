@@ -1,13 +1,13 @@
 {
   "ok": true,
   "ran": true,
-  "run_date_kst": "2026-12-11",
+  "run_date_kst": "2026-12-14",
   "quota_units_used": 18,
   "quota_hard_cap": 25,
-  "total_comments_scanned": 135,
-  "s_grade_total": 13,
-  "a_grade_total": 25,
-  "c_grade_discarded": 97,
+  "total_comments_scanned": 139,
+  "s_grade_total": 8,
+  "a_grade_total": 37,
+  "c_grade_discarded": 94,
   "by_div": {
     "TOM": [
       {
@@ -15,7 +15,7 @@
         "grade": "S",
         "video_id": "YlR9qkZ_AXk",
         "source_handle": "@JosephCarlsonShow",
-        "like_count": 113,
+        "like_count": 117,
         "text": "CostCo will be the only stock left on the planet.",
         "published_at": "2026-12-01T00:08:23Z"
       },
@@ -24,50 +24,59 @@
         "grade": "S",
         "video_id": "YlR9qkZ_AXk",
         "source_handle": "@JosephCarlsonShow",
-        "like_count": 10,
+        "like_count": 11,
         "text": "mike judge has a better record that leopold at predicting the future, as he saw the long-term success of both costco and crocs!",
         "published_at": "2026-12-01T00:22:21Z"
       },
       {
         "div": "TOM",
         "grade": "S",
-        "video_id": "mqcXuoXIQUs",
+        "video_id": "ocjwZ3HijUw",
         "source_handle": "@AzulWells",
-        "like_count": 3,
-        "text": "My discovery was after age 60 I discovered my expenses soared compared to a few decades earlier. When I was in my 50's health issues were not a problem and the house was fine. Once",
-        "published_at": "2026-12-10T16:31:37Z"
+        "like_count": 1,
+        "text": "One important factor does not address at what age you retire. If you retired when you are 78 with a nominal life expectancy of 12 years (90) it does not male sense for 30 years whe",
+        "published_at": "2026-12-13T20:58:24Z"
       }
     ],
     "KFG": [
       {
         "div": "KFG",
-        "grade": "S",
-        "video_id": "ywwWHvaSML0",
+        "grade": "A",
+        "video_id": "lSiWNl5VHOw",
         "source_handle": "@DoctorMike",
-        "like_count": 490,
-        "text": "About the mold in the car: I had moved into an apartment that I discovered later had terrible humidity issues (in less than 6 months I had visible mold on clothes in my wardrobe, o",
-        "published_at": "2026-12-09T17:34:35Z"
+        "like_count": 512,
+        "text": "You should absolutely cover Jules Biachi, formula 1 driver, he dies in Japan, they retired his number 17, and he’s the reason the safety halo, which later went on to save his god s",
+        "published_at": "2026-12-13T17:05:22Z"
       },
       {
         "div": "KFG",
         "grade": "A",
-        "video_id": "ywwWHvaSML0",
+        "video_id": "lSiWNl5VHOw",
         "source_handle": "@DoctorMike",
-        "like_count": 1097,
-        "text": "I don't smoke, but even I know how DUMB it is to light a cigarette before, during, after fueling the vehicle...he's so lucky he was able to get himself out of the vehicle",
-        "published_at": "2026-12-09T16:06:49Z"
+        "like_count": 250,
+        "text": "One of the sad things about Pat Tillman is that he was coming out against the Iraq War, which he believed was illegal and wrong, but the Army didn't want this to come out so they b",
+        "published_at": "2026-12-13T15:36:06Z"
       },
       {
         "div": "KFG",
         "grade": "A",
-        "video_id": "ywwWHvaSML0",
+        "video_id": "lSiWNl5VHOw",
         "source_handle": "@DoctorMike",
-        "like_count": 499,
-        "text": "I'm 49 and I wish I had read You Are Built To Heal by Dr. Laura Mitchell years ago. My doctor never once mentioned the body could fix this on its own.",
-        "published_at": "2026-12-11T01:33:05Z"
+        "like_count": 119,
+        "text": "What really gets me is “that’s just who I am.” How often do we say that about something we’ve heard from other people for years? Oren Avel’s book What Silence Keeps raises that ver",
+        "published_at": "2026-12-14T02:39:41Z"
       }
     ],
     "GBA": [
+      {
+        "div": "GBA",
+        "grade": "S",
+        "video_id": "MWnDCymLA08",
+        "source_handle": "@bankacademy",
+        "like_count": 21,
+        "text": "コロナショックからもうすぐ10年...？",
+        "published_at": "2026-12-12T11:09:45Z"
+      },
       {
         "div": "GBA",
         "grade": "S",
@@ -85,38 +94,9 @@
         "like_count": 1,
         "text": "あくまで今段階の想定ですが、65歳退職時点で、リスク資産と無リスク資産の比率を4:6または5:5くらいで持っておき、株価暴落時は取り崩しをリスク資産から無リスク資産に切り替えようと考えています。あと、年金生活になる前には株式インデックスから少しずつ4資産分散型に切り替えてボラティリティを抑えていきたいと考えています。出口戦略も大事ですよね。",
         "published_at": "2026-11-21T04:15:42Z"
-      },
-      {
-        "div": "GBA",
-        "grade": "S",
-        "video_id": "1hvRTlSIhpc",
-        "source_handle": "@fuyuko_money",
-        "like_count": 1,
-        "text": "いつから取り崩すかで変わりますね。考えてるのは、年金に対して1月にいくら足りないかが、人によって違うでしょうから。私は今と同じ生活をしようとすれば、月5万不足するので、年間60万必要になります。４％ルールなら、1500万ですかね。新Nisa満額なら大丈夫か？でも物価上昇も考えないとですね。😅",
-        "published_at": "2026-11-21T07:09:27Z"
       }
     ],
-    "HERO": [
-      {
-        "div": "HERO",
-        "grade": "S",
-        "video_id": "4Sb3bbnEZy0",
-        "source_handle": "@EBSDocumentary",
-        "like_count": 0,
-        "text": "우와 아직도 이런 가격에???",
-        "published_at": "2026-12-11T11:39:49Z"
-      }
-    ],
-    "KFK": [
-      {
-        "div": "KFK",
-        "grade": "S",
-        "video_id": "4Sb3bbnEZy0",
-        "source_handle": "@EBSDocumentary",
-        "like_count": 0,
-        "text": "우와 아직도 이런 가격에???",
-        "published_at": "2026-12-11T11:39:49Z"
-      }
-    ]
+    "HERO": [],
+    "KFK": []
   }
 }
