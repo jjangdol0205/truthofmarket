@@ -1,0 +1,235 @@
+{
+  "schema_version": "daily-reels-shorts-manifest-v1",
+  "date": "2026-12-16",
+  "generated_at_kst": "2026-12-15 19:22:04 KST",
+  "r2_base_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev",
+  "delivery_profile": "ab_hook_test_2026-12-16_locked_overlay_off__yt_ig_split",
+  "units": {
+    "TOM": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-16/tom_truthofmarket_2026-12-16.mp4",
+      "mp4_filename": "tom_truthofmarket_2026-12-16.mp4",
+      "mp4_bytes": 28872118,
+      "source_episode_id": "tom_ab_hook_C_loss_aversion",
+      "ig": {
+        "mode": "reels",
+        "scheduled_kst": "09:13",
+        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-16_ig/tom_truthofmarket_2026-12-16_ig.mp4",
+        "mp4_filename": "tom_truthofmarket_2026-12-16_ig.mp4",
+        "mp4_bytes": 25456771,
+        "source_episode_id": "tom_evg_12_fragile_decade_rule",
+        "is_ai_generated": true,
+        "caption": "The 5 years that decide retirement\n\nPeak risk: 5 yrs pre/post · Key shield: 24-mo T-bills · Review once per quarter.\n\nLive US market snapshot ({{AS_OF_DATE}}): SMH {{SMH_PRICE}} · Fear & Greed {{FG_SCORE}}/100 · XLV {{XLV_PRICE}} · SGOV {{SGOV_PRICE}} ({{SGOV_YIELD}}).\n\nHow many years away from retirement (or into it) are you? Comment below.\n\nRun the free 60s retirement cash-buffer check via @truthofmarket profile link (truthofmarket.com, no login).\n\nEducational only, not financial advice.\n\n#RetirementPlanning #CashBuffer #SequenceRisk #TreasuryBills"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "17:23",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "WEEKDAY_NO_CAROUSEL"
+      },
+      "yt": {
+        "channel_handle": "@TruthOfMarketUS",
+        "go_url": "https://truthofmarket.com/go/yt-b",
+        "fallback_url": "https://truthofmarket.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "en",
+        "tags": [
+          "RetirementPlanning",
+          "CashBuffer",
+          "SequenceRisk",
+          "TreasuryBills",
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "enabled": true,
+        "title": "Don't let Year-1 crashes break retirement #Shorts",
+        "description": "Don't let Year-1 crashes break retirement\n\n12 mo: Light in deep dips · 24 mo: Balanced bear bridge · 60 mo: High inflation drag.\n\nLive US market snapshot ({{AS_OF_DATE}}): SMH {{SMH_PRICE}} · Fear & Greed {{FG_SCORE}}/100 · XLV {{XLV_PRICE}} · SGOV {{SGOV_PRICE}} ({{SGOV_YIELD}}).\n\nHow many months of cash buffer do you hold — 12, 24, or 60? Vote below.\n\nRun the free 60s retirement cash-buffer check via @truthofmarket profile link (truthofmarket.com, no login).\n\nEducational only, not financial advice.\n\n#RetirementPlanning #CashBuffer #SequenceRisk #TreasuryBills\n\nFree 60s retirement cash-buffer stress test (no login):\nhttps://truthofmarket.com/go/yt-b\n\n#Shorts #RetirementPlanning #CashBuffer #SequenceRisk #TreasuryBills",
+        "first_comment": "Free 60s retirement cash-buffer stress test (no login, educational only): https://truthofmarket.com/go/yt-b ❤️\n\nHow many months of cash buffer do you hold — 12, 24, or 60? Drop your number below! (Not financial advice.)",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false
+      }
+    },
+    "KFG": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-16/kfg_kisfitglobal_2026-12-16.mp4",
+      "mp4_filename": "kfg_kisfitglobal_2026-12-16.mp4",
+      "mp4_bytes": 13495700,
+      "source_episode_id": "kfg_ab_hook_C_myth_buster",
+      "ig": {
+        "mode": "reels",
+        "scheduled_kst": "10:03",
+        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-16_ig/kfg_kisfitglobal_2026-12-16_ig.mp4",
+        "mp4_filename": "kfg_kisfitglobal_2026-12-16_ig.mp4",
+        "mp4_bytes": 16154125,
+        "source_episode_id": "kfg_evg_12_six_month_cadence_rule",
+        "is_ai_generated": true,
+        "caption": "Stop measuring height every single week\n\nWeekly: High noise & stress · Every 6 mos: True velocity · Plot free in 30s (zero ads).\n\nHow often do you log your child's height — monthly or every 6 months?\n\nCheck your child's exact-month US CDC 2000 percentile free in 30s via @kisfitglobal profile link (kisfitglobal.com, zero supplement ads).\n\nEducational guide based on public US CDC 2000 reference charts. Not medical advice.\n\n#ChildGrowth #USCDC #GrowthChart #ParentingTips"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "WEEKDAY_NO_CAROUSEL"
+      },
+      "yt": {
+        "channel_handle": "@kisfitglobal",
+        "go_url": "https://kisfitglobal.com/go/yt-b",
+        "fallback_url": "https://kisfitglobal.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "en",
+        "tags": [
+          "ChildGrowth",
+          "USCDC",
+          "GrowthChart",
+          "ParentingTips",
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "enabled": true,
+        "title": "Stop trusting (Dad + Mom) / 2 alone #Shorts",
+        "description": "Stop trusting (Dad + Mom) / 2 alone\n\nFormula swing: +/- 3.3 in · That is a 6.6-inch band! · Check US CDC 2000 in 30s.\n\nDrop your child's Age + Height (ft/in) below — Bone Age optional if you know it.\n\nCheck your child's exact-month US CDC 2000 percentile free in 30s via @kisfitglobal profile link (kisfitglobal.com, zero supplement ads).\n\nEducational guide based on public US CDC 2000 reference charts. Not medical advice.\n\n#ChildGrowth #USCDC #GrowthChart #ParentingTips\n\nFree 30s exact-month US CDC 2000 percentile check (zero supplement ads):\nhttps://kisfitglobal.com/go/yt-b\n\n#Shorts #ChildGrowth #USCDC #GrowthChart #ParentingTips",
+        "first_comment": "Check your child's exact age-in-months US CDC 2000 percentile free in 30s (zero supplement ads): https://kisfitglobal.com/go/yt-b ❤️\n\nDrop Age + Height (ft/in) below — Bone Age optional. (Educational guide based on public US CDC 2000 charts. Not medical advice.)",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false
+      }
+    },
+    "GBA": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-16/gba_getbreakai_2026-12-16.mp4",
+      "mp4_filename": "gba_getbreakai_2026-12-16.mp4",
+      "mp4_bytes": 20252219,
+      "source_episode_id": "gba_ab_hook_C_loss_aversion",
+      "ig": {
+        "mode": "reels",
+        "scheduled_kst": "10:53",
+        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-16_ig/gba_getbreakai_2026-12-16_ig.mp4",
+        "mp4_filename": "gba_getbreakai_2026-12-16_ig.mp4",
+        "mp4_bytes": 25511764,
+        "source_episode_id": "gba_evg_12_one_page_crash_sheet",
+        "is_ai_generated": true,
+        "caption": "暴落前夜に1枚だけ書く「家族の防衛メモ」\n\n① 年金に対する月不足額 ／ ② 安全資金の残月数 ／ ③ 暴落時の取り崩し順番。\n\n米国市場の最新数値（{{AS_OF_DATE}}時点）：SMH {{SMH_PRICE}} · 恐怖と強欲指数 {{FG_SCORE}}/100 · XLV {{XLV_PRICE}} · SGOV {{SGOV_PRICE}}（利回り {{SGOV_YIELD}}参考）。\n\nご家庭で老後資金の取り崩しメモを共有していますか？コメントへ。\n\n30秒無料確認・新NISAと個人向け国債の比率チェックは @getbreakai プロフィール（getbreakai.com/jp/）から。\n\n※投資助言ではありません（教育・参考目的）\n\n#新NISA #老後資金 #4パーセントルール #資産取り崩し"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "19:07",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "WEEKDAY_NO_CAROUSEL"
+      },
+      "yt": {
+        "channel_handle": "@GetBreakAI",
+        "go_url": "https://getbreakai.com/go/yt-b",
+        "fallback_url": "https://getbreakai.com/jp/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "ja",
+        "tags": [
+          "新NISA",
+          "老後資金",
+          "資産取り崩し",
+          "4パーセントルール",
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "enabled": true,
+        "title": "4%ルール、取り崩し順を間違えると危険｜新NISA・老後資金の守り方 #Shorts",
+        "description": "4%ルール、取り崩し順を間違えると危険\n\n月3万円×15年 ＝ 794万円 ／ 現金化のみ：78歳で枯渇 ／ 防御運用：約83〜85歳（差5〜7年）。\n\n米国市場の最新数値（{{AS_OF_DATE}}時点）：SMH {{SMH_PRICE}} · 恐怖と強欲指数 {{FG_SCORE}}/100 · XLV {{XLV_PRICE}} · SGOV {{SGOV_PRICE}}（利回り {{SGOV_YIELD}}参考）。\n\nあなたの取り崩し計画は何歳までもちますか？コメントに年齢だけ書いてください。\n\n30秒無料確認・新NISAと個人向け国債の比率チェックは @getbreakai プロフィール（getbreakai.com/jp/）から。\n\n※投資助言ではありません（教育・参考目的）\n\n#新NISA #老後資金 #4パーセントルール #資産取り崩し\n\n新NISAと安全資金の比率・30秒無料確認はこちら（登録不要）：\nhttps://getbreakai.com/go/yt-b\n\n#Shorts #新NISA #老後資金 #資産取り崩し",
+        "first_comment": "新NISAと個人向け国債の防御比率を30秒無料で確認できます：https://getbreakai.com/go/yt-b ❤️\n\nあなたの取り崩し計画は何歳までもちますか？コメントで教えてください。※投資助言ではありません",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false
+      }
+    },
+    "HERO": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-16/hero_paradise_2026-12-16.mp4",
+      "mp4_filename": "hero_paradise_2026-12-16.mp4",
+      "mp4_bytes": 16879378,
+      "source_episode_id": "hero_ab_hook_C_comfort_promise",
+      "ig": {
+        "mode": "reels",
+        "scheduled_kst": "11:43",
+        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-16_ig/hero_paradise_2026-12-16_ig.mp4",
+        "mp4_filename": "hero_paradise_2026-12-16_ig.mp4",
+        "mp4_bytes": 22323818,
+        "source_episode_id": "hero_evg_12_golden_sunset_of_life_chorus2",
+        "is_ai_generated": true,
+        "caption": "지금 이 순간이 내 인생 가장 찬란한 노을\n\n백운호의 사랑방 · 매주 금요일 18:00 본방송에서 어머님·아버님 사연에 노래로 답해드립니다. 백운호 〈내 인생의 금빛 노을〉 무료 완곡과 큰글씨 아침 꽃카드는 프로필 링크(paradise-hero.com)에서 회원가입 없이 바로 만나보세요.\n\n이번 금요일 18:00 백운호의 사랑방에서 듣고 싶은 신청곡은 무엇인가요?\n\n※ 마음을 노래하는 AI 가상 트로트 가수 백운호 (白雲湖)\n\n※ 네이버 크리에이터샵·쿠팡 파트너스 활동의 일환으로 이에 따른 일정액의 수수료를 제공받습니다.\n\n#백운호 #백운호의사랑방 #사연라디오 #트로트"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "19:59",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "WEEKDAY_NO_CAROUSEL"
+      },
+      "yt": {
+        "channel_handle": "@김쌤의영웅라디오",
+        "go_url": "https://paradise-hero.com/go/yt",
+        "fallback_url": "https://paradise-hero.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "10",
+        "lang": "ko",
+        "tags": [
+          "백운호",
+          "백운호의사랑방",
+          "어머니의봄날",
+          "사연라디오",
+          "트로트",
+          "Shorts"
+        ],
+        "containsSyntheticMedia": true,
+        "enabled": true,
+        "title": "광고 없이 듣는 백운호 〈어머니의 봄날〉｜백운호의 사랑방 #백운호 #Shorts",
+        "description": "광고 없이 듣는 백운호 〈어머니의 봄날〉\n\n백운호의 사랑방 · 매주 금요일 18:00 본방송에서 어머님·아버님 사연에 노래로 답해드립니다. 백운호 〈어머니의 봄날〉 무료 완곡과 큰글씨 아침 꽃카드는 프로필 링크(paradise-hero.com)에서 회원가입 없이 바로 만나보세요.\n\n어머님이 가장 그리운 계절은 봄날인가요, 가을녘인가요? 댓글로 한 줄 남겨주세요.\n\n※ 마음을 노래하는 AI 가상 트로트 가수 백운호 (白雲湖)\n\n※ 네이버 크리에이터샵·쿠팡 파트너스 활동의 일환으로 이에 따른 일정액의 수수료를 제공받습니다.\n\n#백운호 #백운호의사랑방 #사연라디오 #트로트\n\n▶ 백운호의 사랑방 · 〈어머니의 봄날〉 무료 완곡 & 아침 꽃카드: https://paradise-hero.com/go/yt\n\n#Shorts #백운호 #백운호의사랑방 #어머니의봄날 #사연라디오 #트로트",
+        "first_comment": "매주 금요일 저녁 6시(18:00), AI 가상 트로트 가수 백운호가 사연에 노래로 답해드립니다 — 무료 완곡·아침 꽃카드: https://paradise-hero.com/go/yt ❤️\n\n백운호의 사랑방 댓글에 다음 방송에서 나누고 싶은 사연 한 줄을 남겨주세요.",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false
+      }
+    },
+    "KFK": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-16/kfk_kidsfit_2026-12-16.mp4",
+      "mp4_filename": "kfk_kidsfit_2026-12-16.mp4",
+      "mp4_bytes": 8310288,
+      "source_episode_id": "kfk_ab_hook_C_loss_aversion",
+      "ig": {
+        "mode": "reels",
+        "scheduled_kst": "12:33",
+        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-16_ig/kfk_kidsfit_2026-12-16_ig.mp4",
+        "mp4_filename": "kfk_kidsfit_2026-12-16_ig.mp4",
+        "mp4_bytes": 10163122,
+        "source_episode_id": "kfk_evg_12_backpack_weight_10pct",
+        "is_ai_generated": true,
+        "caption": "초등 책가방, 체중의 10% 넘으면 무리입니다\n\n25kg 아이 → 2.5kg 이하 · 35kg 아이 → 3.5kg 이하 · 양쪽 어깨끈 균형 밀착.\n\n우리 아이 책가방 무게는 어느 정도인가요? 댓글로 나눠주세요.\n\n상업성 영양제 광고 없이 질병관리청 2017 공식 백분위·예상키 1분 무료 확인 → @kids_fit1 프로필 링크 (kidsfit.co.kr).\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#아이키성장 #질병관리청성장도표 #예상키확인 #초등키성장"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "20:47",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "WEEKDAY_NO_CAROUSEL"
+      },
+      "yt": {
+        "channel_handle": "@kidsfit01",
+        "go_url": "https://kidsfit.co.kr/go/yt-b",
+        "fallback_url": "https://kidsfit.co.kr/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "ko",
+        "tags": [
+          "아이키성장",
+          "질병관리청성장도표",
+          "예상키확인",
+          "초등키성장",
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "enabled": true,
+        "title": "시기 놓치기 전, 1년 키 곡선부터 확인하세요｜질병관리청 성장도표 #Shorts",
+        "description": "시기 놓치기 전, 1년 키 곡선부터 확인하세요\n\n1) 지난 1년 키 곡선 이탈 · 2) 또래 대비 급감·급성장 · 3) 초3 전후 2차 성징 신호.\n\n우리 아이는 몇 학년, 몇 cm인가요? 댓글로 남겨주세요.\n\n상업성 영양제 광고 없이 질병관리청 2017 공식 백분위·예상키 1분 무료 확인 → @kids_fit1 프로필 링크 (kidsfit.co.kr).\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#아이키성장 #질병관리청성장도표 #예상키확인 #초등키성장\n\n상업성 영양제 광고 없이 질병관리청 2017 공식 백분위·예상키 1분 무료 확인:\nhttps://kidsfit.co.kr/go/yt-b\n\n#Shorts #아이키성장 #질병관리청성장도표 #예상키확인 #초등키성장",
+        "first_comment": "상업성 영양제 광고 0건 · 질병관리청 2017 공식 백분위·예상키 1분 무료 확인: https://kidsfit.co.kr/go/yt-b ❤️\n\n우리 아이는 몇 학년, 몇 cm인가요? 댓글로 남겨주세요. (질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.)",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false
+      }
+    }
+  }
+}
