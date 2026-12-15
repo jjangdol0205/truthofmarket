@@ -1820,10 +1820,31 @@
       "link": "https://truthofmarket.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-15T19:58:26.800876+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-15",
+      "topic_id": "KFG_S3_LOSS",
+      "headline": "3 things a 10-minute annual checkup rarely has time to walk parents through.",
+      "first_sentence": "3 things a 10-minute annual checkup rarely has time to walk parents through.",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n4pdiho4xf2u",
+      "post_cid": "bafyreibly2y5coegk3irwfmygjxovyxyvoauc3w7y3h7iifgqwvobsbesi",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-15T20:21:42.804525+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-15 19:58:26 KST",
+  "updated_at_kst": "2026-12-15 20:21:42 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
