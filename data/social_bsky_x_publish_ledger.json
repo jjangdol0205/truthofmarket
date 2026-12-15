@@ -1988,10 +1988,31 @@
       "link": "https://kisfitglobal.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-16T05:54:51.004138+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card_midday",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-16",
+      "topic_id": "GBA_S3_PROOF",
+      "headline": "2000〜2025年の25年実統計＆新NISA成長投資枠1,200万円上限に完全準拠した比較表。",
+      "first_sentence": "2000〜2025年の25年実統計＆新NISA成長投資枠1,200万円上限に完全準拠した比較表。",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n4qks3yskd2y",
+      "post_cid": "bafyreihqklrszenbf64abawmhksl5yffr3lyuyrweqhfp76vl4uhtimipy",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-16T08:05:01.908850+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-16 05:54:51 KST",
+  "updated_at_kst": "2026-12-16 08:05:01 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
