@@ -1,6 +1,39 @@
 {
   "KFG": [
     {
+      "eyebrow": "30-Second Parent Prep (ft/in)",
+      "headline": "Before a $300 Bone-Age X-Ray: Check US CDC Height Percentile in 30s",
+      "subtitle": "Enter 3 quick fields (no email needed, ft/in supported) and preview a free 2-page parent question sheet before paying for extra imaging.",
+      "layout": "checklist",
+      "items": [
+        {
+          "title": "1. Enter Age, Sex & Standing Height (ft/in)",
+          "detail": "Takes 30 seconds across 3 fields with zero email gate or supplement ads."
+        },
+        {
+          "title": "2. Compare Against US CDC 2000 Curve",
+          "detail": "See exact peer percentile band before deciding whether a wrist X-ray is urgent."
+        },
+        {
+          "title": "3. Check 12-Month Growth Pace",
+          "detail": "Annual velocity between ages 4-10 often clarifies far more than one office reading."
+        },
+        {
+          "title": "4. Preview Free 2-Page Sample PDF",
+          "detail": "Bring clear, organized questions to your next pediatrician visit."
+        }
+      ],
+      "cta_text": "Show My Child's US CDC Percentile (Free · 30s)",
+      "rss_title": "Before a $300 Bone-Age X-Ray: Check Your Child's US CDC Height Percentile in 30s",
+      "rss_description": "Before scheduling a $300 bone-age X-ray, check your child's US CDC 2000 height percentile in 30 seconds using 3 simple fields (ft/in supported, no email required) and preview a free 2-page pediatrician question sample PDF. Educational parent reference only; not medical advice.",
+      "id": "kfg-pin-20261215-02",
+      "div": "KFG",
+      "filename": "kfg-pin-20261215-02.png",
+      "slug": "pin-boneage-300-20261215-2",
+      "guid": "kfg-pin-20261215-02-v1",
+      "pub_iso": "2026-12-15T15:52:00+00:00"
+    },
+    {
       "eyebrow": "Sleep & Growth Rhythm",
       "headline": "Why the 9:00-11:00 PM Deep-Sleep Window Matters for Kids",
       "subtitle": "How consistent school-night lights-out habits align with natural overnight recovery in elementary ages.",
@@ -1218,6 +1251,39 @@
     }
   ],
   "TOM": [
+    {
+      "eyebrow": "Calm Execution Reference",
+      "headline": "Why Retirees Use Limit Orders Instead of 9:30 AM Market Orders",
+      "subtitle": "Understanding opening-bell ETF spreads and clean self-directed order entry on major US brokerages.",
+      "layout": "checklist",
+      "items": [
+        {
+          "title": "1. Skip the First 15 Minutes After 9:30 AM ET",
+          "detail": "ETF bid-ask spreads are widest during the chaotic opening auction window."
+        },
+        {
+          "title": "2. Set a Clear Limit Price Near the Midpoint",
+          "detail": "Limit orders cap your exact fill price instead of accepting sudden market-order slippage."
+        },
+        {
+          "title": "3. Stick to Liquid 1x Spot ETFs",
+          "detail": "Broadly traded 1x ETFs like SMH, XLV, and SGOV keep execution transparent."
+        },
+        {
+          "title": "4. Review Twice a Year, Not Every Hour",
+          "detail": "Calm written rules protect retirees from impulsive midday headlines."
+        }
+      ],
+      "cta_text": "Open Free 2p Brokerage Study Sample",
+      "rss_title": "Why Long-Term Retirees Prefer Limit Orders Over Opening-Bell Market Orders",
+      "rss_description": "An educational guide to ETF bid-ask spreads, avoiding 9:30 AM ET opening volatility, and placing clean limit orders on self-directed US brokerage platforms such as Fidelity, Schwab, and Vanguard. Independent educational publisher reference only; not investment advice.",
+      "id": "tom-pin-20261215-02",
+      "div": "TOM",
+      "filename": "tom-pin-20261215-02.png",
+      "slug": "pin-limit-order-20261215-2",
+      "guid": "tom-pin-20261215-02-v1",
+      "pub_iso": "2026-12-15T15:52:00+00:00"
+    },
     {
       "eyebrow": "Calm Execution Reference",
       "headline": "Why Retirees Use Limit Orders Instead of 9:30 AM Market Orders",
@@ -2912,6 +2978,39 @@
     }
   ],
   "GBA": [
+    {
+      "eyebrow": "落ち着いた注文とスプレッド知識",
+      "headline": "米国ETFで寄り付き直後の成行注文を避ける4つの基本ルール",
+      "subtitle": "米国市場の開始直後は気配値スプレッドが広がりやすく、指値注文の基本を知ることで無駄なズレを防げます。",
+      "layout": "checklist",
+      "items": [
+        {
+          "title": "1. 米国市場オープン直後の15分間は静観する",
+          "detail": "開始直後は出来高が集中し、ビッド・アスクの価格差が一時的に広がりやすい時間帯です。"
+        },
+        {
+          "title": "2. 中値付近で落ち着いた指値注文を活用する",
+          "detail": "成行注文による想定外の約定ズレを避け、希望上限価格を明確にして管理します。"
+        },
+        {
+          "title": "3. 流動性の高い1倍現物ETFを中心構造に据える",
+          "detail": "SMH・XLV・SGOVのような大型1倍ETFは価格形成の透明性が高いのが特徴です。"
+        },
+        {
+          "title": "4. 確認頻度は年2回に絞りノイズを遮断する",
+          "detail": "毎晩の相場チェックを手放し、あらかじめ決めた点検ルールだけで静かに運用します。"
+        }
+      ],
+      "cta_text": "過去25年統計ガイドを無料で確認",
+      "rss_title": "米国ETF取引で寄り付き直後の成行注文を避ける4つの静かな基本ルール",
+      "rss_description": "米国ETFのビッド・アスクスプレッドの仕組みや、市場開始直後15分の値動き変動を避けるための指値注文の基礎知識を分かりやすく整理した教育ガイドです。投資助言ではなく公開市場の仕組み解説です。",
+      "id": "gba-pin-20261215-02",
+      "div": "GBA",
+      "filename": "gba-pin-20261215-02.png",
+      "slug": "pin-limit-order-20261215-2",
+      "guid": "gba-pin-20261215-02-v1",
+      "pub_iso": "2026-12-15T15:52:00+00:00"
+    },
     {
       "eyebrow": "新NISA・インフレと生活防衛",
       "headline": "現金100%のインフレ目減りと株式100%の暴落リスクを比較",
