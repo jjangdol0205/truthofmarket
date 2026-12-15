@@ -517,10 +517,12 @@ def _empty_ledger(target_date: str) -> Dict[str, Any]:
                 "ig_media_id": "",
                 "ig_permalink": "",
                 "ig_published_at_utc": "",
+                "ig_is_ai_generated": None,
                 "ig_carousel_status": "PENDING",
                 "ig_carousel_media_id": "",
                 "ig_carousel_permalink": "",
                 "ig_carousel_published_at_utc": "",
+                "ig_carousel_is_ai_generated": None,
                 "yt_status": "PENDING",
                 "yt_video_id": "",
                 "yt_comment_id": "",
@@ -593,11 +595,12 @@ def record_ig_publish(
     published_at_utc: Optional[str] = None,
     manifests_dir: Path = DAILY_MANIFESTS_DIR,
     mode: str = "reels",
+    is_ai_generated: Optional[bool] = None,
 ) -> Dict[str, Any]:
     """
     Records IG publish in unified ledger with STRICT key separation:
-      - mode=='reels'    -> writes `ig_status`, `ig_media_id`, `ig_permalink`, `ig_published_at_utc`
-      - mode=='carousel' -> writes `ig_carousel_status`, `ig_carousel_media_id`, `ig_carousel_permalink`, `ig_carousel_published_at_utc`
+      - mode=='reels'    -> writes `ig_status`, `ig_media_id`, `ig_permalink`, `ig_published_at_utc`, `ig_is_ai_generated`
+      - mode=='carousel' -> writes `ig_carousel_status`, `ig_carousel_media_id`, `ig_carousel_permalink`, `ig_carousel_published_at_utc`, `ig_carousel_is_ai_generated`
     Both update `last_ig_publish_utc` so Meta 45-min cross-account spacing stays exact.
     """
     u = unit.upper()
@@ -611,6 +614,8 @@ def record_ig_publish(
         if permalink:
             rec["ig_carousel_permalink"] = str(permalink)
         rec["ig_carousel_published_at_utc"] = ts
+        if is_ai_generated is not None:
+            rec["ig_carousel_is_ai_generated"] = bool(is_ai_generated)
     else:
         rec["ig_status"] = status
         if media_id:
@@ -618,6 +623,8 @@ def record_ig_publish(
         if permalink:
             rec["ig_permalink"] = str(permalink)
         rec["ig_published_at_utc"] = ts
+        if is_ai_generated is not None:
+            rec["ig_is_ai_generated"] = bool(is_ai_generated)
 
     # Track the most recent IG publish timestamp across ALL 5 accounts for Meta 45-min spacing
     prev_dt = _parse_iso_utc(str(ledger.get("last_ig_publish_utc") or ""))
@@ -784,6 +791,11 @@ def merge_publish_ledgers(base_ledger: Dict[str, Any], incoming_ledger: Dict[str
                 val = str(src_u.get(fld) or "").strip() or str(alt_u.get(fld) or "").strip()
                 if val:
                     rec[fld] = val
+        for ai_fld in ("ig_is_ai_generated", "ig_carousel_is_ai_generated"):
+            if iu.get(ai_fld) is not None:
+                rec[ai_fld] = bool(iu.get(ai_fld))
+            elif bu.get(ai_fld) is not None:
+                rec[ai_fld] = bool(bu.get(ai_fld))
         for ts_fld in ("ig_published_at_utc", "ig_carousel_published_at_utc"):
             u_ig_dt = _parse_iso_utc(str(rec.get(ts_fld) or ""))
             if u_ig_dt and (latest_ig_dt is None or u_ig_dt > latest_ig_dt):

@@ -432,8 +432,8 @@ def verify_ig_post_readback_graph_api(
     if not tok and http_getter is None:
         return {"ok": False, "error": "missing_access_token", "division": div_u, "media_id": mid}
 
-    fields = "id,caption,media_type,permalink,timestamp,children{id,media_type}"
-    url = f"https://graph.facebook.com/v21.0/{urllib.parse.quote(mid)}?fields={urllib.parse.quote(fields)}&access_token={urllib.parse.quote(tok)}"
+    fields = "id,caption,media_type,permalink,timestamp,is_ai_generated,children{id,media_type}"
+    url = f"https://graph.facebook.com/v22.0/{urllib.parse.quote(mid)}?fields={urllib.parse.quote(fields)}&access_token={urllib.parse.quote(tok)}"
     try:
         if http_getter is not None:
             data = http_getter(url)
@@ -451,6 +451,7 @@ def verify_ig_post_readback_graph_api(
     live_caption = str(data.get("caption") or "")
     media_type = str(data.get("media_type") or "")
     permalink = str(data.get("permalink") or "")
+    is_ai_generated = data.get("is_ai_generated") if isinstance(data.get("is_ai_generated"), bool) else None
     children = ((data.get("children") or {}).get("data") or []) if isinstance(data.get("children"), dict) else []
 
     cap_check = check_ig_caption_5rules(div_u, live_caption) if live_caption else {"ok": False, "errors": ["EMPTY_LIVE_CAPTION"]}
@@ -466,6 +467,7 @@ def verify_ig_post_readback_graph_api(
         "media_type": media_type,
         "permalink": permalink,
         "timestamp": str(data.get("timestamp") or ""),
+        "is_ai_generated": is_ai_generated,
         "children_count": len(children),
         "expected_slide_count": expected_slide_count,
         "children_ok": child_ok,

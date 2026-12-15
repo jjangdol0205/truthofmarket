@@ -3355,6 +3355,7 @@ def publish_instagram_reel_via_r2(
         "media_type": "REELS",
         "video_url": video_url,
         "caption": caption[:2100],
+        "is_ai_generated": "true",
         "access_token": ig_tok,
     }
     if cover_url:
@@ -3365,7 +3366,7 @@ def publish_instagram_reel_via_r2(
     try:
         try:
             req = urllib.request.Request(
-                f"https://graph.facebook.com/v21.0/{ig_uid}/media",
+                f"https://graph.facebook.com/v22.0/{ig_uid}/media",
                 data=urllib.parse.urlencode(create_params).encode("utf-8"),
                 method="POST",
             )
@@ -3373,8 +3374,19 @@ def publish_instagram_reel_via_r2(
                 cid = json.loads(r.read().decode("utf-8")).get("id")
         except urllib.error.HTTPError as e_cov:
             cov_body = e_cov.read().decode("utf-8", errors="replace")[:260]
+            # Fail-Safe: if Meta rejects ONLY `is_ai_generated` with #100, log and retry once without it (avoid 12h cooldown)
+            if e_cov.code == 400 and "100" in cov_body and "is_ai_generated" in cov_body.lower():
+                print(f"[{div}] [IG_AI_LABEL_PARAM_REJECTED] reels retrying without is_ai_generated: {cov_body}", flush=True)
+                no_ai_params = {k: v for k, v in create_params.items() if k != "is_ai_generated"}
+                req_no_ai = urllib.request.Request(
+                    f"https://graph.facebook.com/v22.0/{ig_uid}/media",
+                    data=urllib.parse.urlencode(no_ai_params).encode("utf-8"),
+                    method="POST",
+                )
+                with urllib.request.urlopen(req_no_ai, timeout=30) as r_na:
+                    cid = json.loads(r_na.read().decode("utf-8")).get("id")
             # If Graph API specifically rejected cover_url (transient fetch/format issue), retry cleanly once with thumb_offset=500!
-            if cover_url and e_cov.code == 400 and ("cover" in cov_body.lower() or "image" in cov_body.lower() or "url" in cov_body.lower()):
+            elif cover_url and e_cov.code == 400 and ("cover" in cov_body.lower() or "image" in cov_body.lower() or "url" in cov_body.lower()):
                 cover_url = None
                 used_cover_key = None
                 fb_params = {
@@ -3382,10 +3394,11 @@ def publish_instagram_reel_via_r2(
                     "video_url": video_url,
                     "caption": caption[:2100],
                     "thumb_offset": "500",
+                    "is_ai_generated": "true",
                     "access_token": ig_tok,
                 }
                 req_fb = urllib.request.Request(
-                    f"https://graph.facebook.com/v21.0/{ig_uid}/media",
+                    f"https://graph.facebook.com/v22.0/{ig_uid}/media",
                     data=urllib.parse.urlencode(fb_params).encode("utf-8"),
                     method="POST",
                 )
@@ -3402,7 +3415,7 @@ def publish_instagram_reel_via_r2(
         for _ in range(18):
             time.sleep(5)
             sreq = urllib.request.Request(
-                f"https://graph.facebook.com/v21.0/{cid}?fields=status_code&access_token={urllib.parse.quote(ig_tok)}"
+                f"https://graph.facebook.com/v22.0/{cid}?fields=status_code&access_token={urllib.parse.quote(ig_tok)}"
             )
             with urllib.request.urlopen(sreq, timeout=20) as sr:
                 status_code = str(json.loads(sr.read().decode("utf-8")).get("status_code", ""))
@@ -3413,7 +3426,7 @@ def publish_instagram_reel_via_r2(
         if status_code != "FINISHED":
             return {"ok": False, "error": f"ig_container_timeout({status_code})"}
         pub_qs = urllib.parse.urlencode({"creation_id": cid, "access_token": ig_tok}).encode("utf-8")
-        preq = urllib.request.Request(f"https://graph.facebook.com/v21.0/{ig_uid}/media_publish", data=pub_qs, method="POST")
+        preq = urllib.request.Request(f"https://graph.facebook.com/v22.0/{ig_uid}/media_publish", data=pub_qs, method="POST")
         with urllib.request.urlopen(preq, timeout=30) as pr:
             mid = json.loads(pr.read().decode("utf-8")).get("id")
         if hist is not None:
@@ -3427,6 +3440,7 @@ def publish_instagram_reel_via_r2(
             "cover_url": cover_url,
             "ig_cover_key": used_cover_key,
             "ig_thumb_mode": "dynamic_cover_url" if cover_url else "thumb_offset_500",
+            "is_ai_generated": readback_res.get("is_ai_generated") if isinstance(readback_res, dict) else None,
             "graph_readback": readback_res,
         }
     except urllib.error.HTTPError as e:

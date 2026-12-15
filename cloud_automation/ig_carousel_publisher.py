@@ -678,9 +678,10 @@ def publish_ig_carousel(
         img_url = stage_png_to_r2_24h(Path(p_str), f"carousel/{date_str}/{div.lower()}_s{idx}.png")
         if not img_url:
             return {"ok": False, "error": f"r2_stage_failed_slide_{idx}"}
+        # Carousel child items MUST NOT include `is_ai_generated` (Meta API only accepts it on parent CAROUSEL)
         qs = urllib.parse.urlencode({"image_url": img_url, "is_carousel_item": "true", "access_token": ig_tok}).encode("utf-8")
         try:
-            with urllib.request.urlopen(urllib.request.Request(f"https://graph.facebook.com/v21.0/{ig_uid}/media", data=qs, method="POST"), timeout=30) as r:
+            with urllib.request.urlopen(urllib.request.Request(f"https://graph.facebook.com/v22.0/{ig_uid}/media", data=qs, method="POST"), timeout=30) as r:
                 cid = json.loads(r.read().decode("utf-8")).get("id")
                 if cid:
                     child_ids.append(cid)
@@ -692,19 +693,33 @@ def publish_ig_carousel(
     if len(child_ids) != len(png_paths):
         return {"ok": False, "error": "incomplete_carousel_children"}
 
-    # Parent CAROUSEL container + publish (ZERO auto-comments!)
-    p_qs = urllib.parse.urlencode({
+    # Parent CAROUSEL container + publish (ZERO auto-comments!; `is_ai_generated='true'` on parent ONLY!)
+    parent_payload = {
         "media_type": "CAROUSEL",
         "children": ",".join(child_ids),
         "caption": caption,
+        "is_ai_generated": "true",
         "access_token": ig_tok,
-    }).encode("utf-8")
+    }
+    p_qs = urllib.parse.urlencode(parent_payload).encode("utf-8")
     try:
-        with urllib.request.urlopen(urllib.request.Request(f"https://graph.facebook.com/v21.0/{ig_uid}/media", data=p_qs, method="POST"), timeout=30) as r:
-            parent_id = json.loads(r.read().decode("utf-8")).get("id")
+        try:
+            with urllib.request.urlopen(urllib.request.Request(f"https://graph.facebook.com/v22.0/{ig_uid}/media", data=p_qs, method="POST"), timeout=30) as r:
+                parent_id = json.loads(r.read().decode("utf-8")).get("id")
+        except urllib.error.HTTPError as e_ai:
+            body_ai = e_ai.read().decode("utf-8", errors="replace")[:260]
+            if e_ai.code == 400 and "100" in body_ai and "is_ai_generated" in body_ai.lower():
+                print(f"[{div}] [IG_AI_LABEL_PARAM_REJECTED] carousel_parent retrying without is_ai_generated: {body_ai}", flush=True)
+                fb_payload = {k: v for k, v in parent_payload.items() if k != "is_ai_generated"}
+                fb_qs = urllib.parse.urlencode(fb_payload).encode("utf-8")
+                with urllib.request.urlopen(urllib.request.Request(f"https://graph.facebook.com/v22.0/{ig_uid}/media", data=fb_qs, method="POST"), timeout=30) as r_fb:
+                    parent_id = json.loads(r_fb.read().decode("utf-8")).get("id")
+            else:
+                _record_oauth_cooldown(e_ai.code, body_ai)
+                return {"ok": False, "http_error": e_ai.code, "body": body_ai}
         time.sleep(5)
         pub_qs = urllib.parse.urlencode({"creation_id": parent_id, "access_token": ig_tok}).encode("utf-8")
-        with urllib.request.urlopen(urllib.request.Request(f"https://graph.facebook.com/v21.0/{ig_uid}/media_publish", data=pub_qs, method="POST"), timeout=30) as pr:
+        with urllib.request.urlopen(urllib.request.Request(f"https://graph.facebook.com/v22.0/{ig_uid}/media_publish", data=pub_qs, method="POST"), timeout=30) as pr:
             mid = json.loads(pr.read().decode("utf-8")).get("id")
         t_pub = float(now_ts if now_ts is not None else time.time())
         hist.setdefault("ig_last_publish_ts", {})[div.upper()] = t_pub
@@ -716,6 +731,7 @@ def publish_ig_carousel(
             "status": "published_carousel_live",
             "media_id": mid,
             "children": len(child_ids),
+            "is_ai_generated": readback.get("is_ai_generated") if isinstance(readback, dict) else None,
             "graph_readback": readback,
         }
     except urllib.error.HTTPError as e:

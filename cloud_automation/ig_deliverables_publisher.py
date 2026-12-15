@@ -31,6 +31,7 @@ ensure_pythonw_safe_stdio()
 
 R2_BASE = os.environ.get("R2_STAGING_BASE_URL", "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev").rstrip("/")
 GRAPH_API_BASE = "https://graph.facebook.com/v22.0"
+DEFAULT_IS_AI_GENERATED = True
 DEFAULT_DELIVERABLE_DATE = "2026-12-10"
 CAPTIONS_MD_REL = f"reels_{DEFAULT_DELIVERABLE_DATE}/captions_and_threads_{DEFAULT_DELIVERABLE_DATE}.md"
 
@@ -489,6 +490,70 @@ def poll_container_finished(creation_id: str, token: str, timeout_sec: int = 180
     raise TimeoutError(f"Container {creation_id} timed out after {timeout_sec}s: {last_body}")
 
 
+def _is_ai_label_param_rejected(err_code: Any, err_msg: str) -> bool:
+    """Detect Meta #100 rejection specifically targeting the `is_ai_generated` parameter."""
+    try:
+        code_int = int(err_code) if err_code is not None else 0
+    except Exception:
+        code_int = 0
+    return code_int == 100 and "is_ai_generated" in str(err_msg or "").lower()
+
+
+def _parse_live_is_ai_generated(body: Any) -> Optional[bool]:
+    if not isinstance(body, dict) or "is_ai_generated" not in body:
+        return None
+    val = body.get("is_ai_generated")
+    if isinstance(val, bool):
+        return val
+    if isinstance(val, str):
+        low = val.strip().lower()
+        if low == "true":
+            return True
+        if low == "false":
+            return False
+    return None
+
+
+def _create_ig_media_container_with_ai_failsafe(
+    ig_user_id: str,
+    params: Dict[str, str],
+    *,
+    unit: str,
+    label_context: str,
+) -> Tuple[int, Dict[str, Any], bool]:
+    """
+    Creates an IG media container via POST /{ig_user_id}/media.
+    Fail-Safe: if Meta rejects ONLY the `is_ai_generated` param with #100, logs
+    `[IG_AI_LABEL_PARAM_REJECTED]` and retries once without `is_ai_generated` so a
+    parameter mismatch never triggers a 12-hour OAuth cooldown.
+    """
+    req_params = dict(params)
+    ai_requested = str(req_params.get("is_ai_generated") or "").lower() == "true"
+    code, body = graph_request(
+        "POST",
+        f"{GRAPH_API_BASE}/{ig_user_id}/media",
+        req_params,
+    )
+    if code >= 400 and ai_requested and isinstance(body, dict):
+        err = body.get("error") or {}
+        err_code = err.get("code") if isinstance(err, dict) else None
+        err_msg = str(err.get("message") if isinstance(err, dict) else body)
+        if _is_ai_label_param_rejected(err_code, err_msg):
+            print(
+                f"[{unit}] [IG_AI_LABEL_PARAM_REJECTED] ctx={label_context} code={err_code} "
+                f"msg={err_msg[:200]} -> retrying container once without is_ai_generated",
+                flush=True,
+            )
+            fallback_params = {k: v for k, v in req_params.items() if k != "is_ai_generated"}
+            code, body = graph_request(
+                "POST",
+                f"{GRAPH_API_BASE}/{ig_user_id}/media",
+                fallback_params,
+            )
+            return code, body, False
+    return code, body, ai_requested
+
+
 def _record_ig_to_unified_ledger_safe(
     target_date: str,
     unit: str,
@@ -498,6 +563,7 @@ def _record_ig_to_unified_ledger_safe(
     published_at_utc: Optional[str] = None,
     manifests_dir: Optional[Path] = None,
     mode: str = "reels",
+    is_ai_generated: Optional[bool] = None,
 ) -> None:
     if not media_id:
         return
@@ -510,6 +576,8 @@ def _record_ig_to_unified_ledger_safe(
             "published_at_utc": published_at_utc,
             "mode": mode,
         }
+        if is_ai_generated is not None:
+            kwargs["is_ai_generated"] = bool(is_ai_generated)
         if manifests_dir is not None:
             kwargs["manifests_dir"] = manifests_dir
         dmm.record_ig_publish(target_date, unit, media_id, **kwargs)
@@ -526,6 +594,7 @@ def publish_reel_unit(
     mp4_url_override: Optional[str] = None,
     manifests_dir: Optional[Path] = None,
     skip_r2_head: bool = False,
+    is_ai_generated: bool = DEFAULT_IS_AI_GENERATED,
 ) -> Dict[str, Any]:
     mp4_rel = get_reels_mp4_rel(unit, target_date)
     mp4_url = mp4_url_override or f"{R2_BASE}/{mp4_rel}"
@@ -558,6 +627,7 @@ def publish_reel_unit(
             "single_newlines": len(SINGLE_NEWLINE_RE.findall(caption)),
             "dot_upper_glued": len(re.findall(r"\.[A-Z]", stripped)),
             "upload_strategy": "resumable_first_with_r2_fallback",
+            "is_ai_generated": bool(is_ai_generated),
         }
 
     token = (os.environ.get(f"IG_ACCESS_TOKEN_{unit}") or "").strip()
@@ -595,16 +665,20 @@ def publish_reel_unit(
 
     # 1. Try Official Resumable Upload FIRST (`rupload.facebook.com`)
     upload_mode_used = "resumable"
-    code, body = graph_request(
-        "POST",
-        f"{GRAPH_API_BASE}/{ig_user_id}/media",
-        {
-            "media_type": "REELS",
-            "upload_type": "resumable",
-            "caption": caption,
-            "share_to_feed": "true",
-            "access_token": token,
-        },
+    resumable_params: Dict[str, str] = {
+        "media_type": "REELS",
+        "upload_type": "resumable",
+        "caption": caption,
+        "share_to_feed": "true",
+        "access_token": token,
+    }
+    if is_ai_generated:
+        resumable_params["is_ai_generated"] = "true"
+    code, body, ai_param_applied = _create_ig_media_container_with_ai_failsafe(
+        ig_user_id,
+        resumable_params,
+        unit=unit,
+        label_context="reels_resumable",
     )
     if code >= 400:
         err = body.get("error") or {}
@@ -616,16 +690,20 @@ def publish_reel_unit(
         if err_code in (100,) and ("upload_type" in err_msg.lower() or "resumable" in err_msg.lower()):
             print(f"[{unit}] Resumable upload_type unsupported (code={err_code}); falling back to verified R2 video_url...", flush=True)
             upload_mode_used = "r2_video_url_fallback"
-            code, body = graph_request(
-                "POST",
-                f"{GRAPH_API_BASE}/{ig_user_id}/media",
-                {
-                    "media_type": "REELS",
-                    "video_url": mp4_url,
-                    "caption": caption,
-                    "share_to_feed": "true",
-                    "access_token": token,
-                },
+            r2_fallback_params: Dict[str, str] = {
+                "media_type": "REELS",
+                "video_url": mp4_url,
+                "caption": caption,
+                "share_to_feed": "true",
+                "access_token": token,
+            }
+            if is_ai_generated:
+                r2_fallback_params["is_ai_generated"] = "true"
+            code, body, ai_param_applied = _create_ig_media_container_with_ai_failsafe(
+                ig_user_id,
+                r2_fallback_params,
+                unit=unit,
+                label_context="reels_r2_fallback",
             )
             if code >= 400:
                 e2 = body.get("error") or body
@@ -663,18 +741,20 @@ def publish_reel_unit(
         raise RuntimeError(f"[{unit}] media_publish failed HTTP {p_code}: {err}")
     media_id = str(p_body.get("id") or "")
 
-    # 4. Fetch permalink + live stored caption & audit newline preservation via Graph API (Safety Guardrail 3)
+    # 4. Fetch permalink + live stored caption + is_ai_generated via Graph API (Safety Guardrail 3)
     l_code, l_body = graph_request(
         "GET",
         f"{GRAPH_API_BASE}/{media_id}",
-        {"fields": "id,permalink,caption", "access_token": token},
+        {"fields": "id,permalink,caption,is_ai_generated", "access_token": token},
     )
     permalink = str(l_body.get("permalink") or "") if l_code < 400 else ""
     live_caption = str(l_body.get("caption") or "") if l_code < 400 else ""
+    live_is_ai = _parse_live_is_ai_generated(l_body) if l_code < 400 else None
     live_audit = audit_live_caption_text(live_caption) if live_caption else {"chars": 0, "has_double_newline": False, "single_newlines": 0, "dot_upper_glued": 0}
     print(
         f"[{unit}] LIVE_CAPTION_AUDIT -> chars={live_audit['chars']} "
-        f"has_double_nl={live_audit['has_double_newline']} dot_upper_glued={live_audit['dot_upper_glued']}",
+        f"has_double_nl={live_audit['has_double_newline']} dot_upper_glued={live_audit['dot_upper_glued']} "
+        f"is_ai_generated={live_is_ai}",
         flush=True,
     )
     result = {
@@ -687,6 +767,8 @@ def publish_reel_unit(
         "creation_id": creation_id,
         "media_id": media_id,
         "permalink": permalink,
+        "is_ai_generated": live_is_ai,
+        "is_ai_generated_requested": bool(ai_param_applied),
         "live_caption_audit": live_audit,
     }
     _record_ig_to_unified_ledger_safe(
@@ -696,8 +778,125 @@ def publish_reel_unit(
         permalink=permalink,
         status="PUBLISHED",
         manifests_dir=manifests_dir,
+        is_ai_generated=live_is_ai,
     )
-    print(f"[{unit}] PUBLISHED REEL -> MEDIA_ID={media_id} | PERMALINK={permalink}", flush=True)
+    print(f"[{unit}] PUBLISHED REEL -> MEDIA_ID={media_id} | PERMALINK={permalink} | is_ai_generated={live_is_ai}", flush=True)
+    return result
+
+
+def publish_single_image_unit(
+    unit: str,
+    image_url: str,
+    caption: str,
+    dry_run: bool,
+    target_date: str = DEFAULT_DELIVERABLE_DATE,
+    manifests_dir: Optional[Path] = None,
+    skip_r2_head: bool = False,
+    is_ai_generated: bool = DEFAULT_IS_AI_GENERATED,
+) -> Dict[str, Any]:
+    """Single Image IG container publisher attaching `is_ai_generated='true'` + Graph API readback."""
+    if not skip_r2_head:
+        st, clen = http_head_ok(image_url)
+        assert st == 200 and clen > 10_000, f"[{unit}] Image URL invalid: {image_url} ({st}, {clen})"
+    else:
+        clen = 0
+    caption, market_source = hydrate_dynamic_market_placeholders(unit, caption, fetch_live=True)
+    assert_caption_compliance(unit, caption)
+
+    if dry_run:
+        stripped = OWN_DOMAINS_RE.sub("", caption)
+        return {
+            "unit": unit,
+            "date": target_date,
+            "mode": "image",
+            "status": "DRY_RUN_PASS",
+            "image_url": image_url,
+            "image_bytes": clen,
+            "market_hydration": market_source,
+            "caption_chars": len(caption),
+            "paragraph_breaks": caption.count("\n\n"),
+            "single_newlines": len(SINGLE_NEWLINE_RE.findall(caption)),
+            "dot_upper_glued": len(re.findall(r"\.[A-Z]", stripped)),
+            "is_ai_generated": bool(is_ai_generated),
+        }
+
+    token = (os.environ.get(f"IG_ACCESS_TOKEN_{unit}") or "").strip()
+    ig_user_id = (os.environ.get(f"IG_USER_ID_{unit}") or "").strip()
+    if not token or not ig_user_id:
+        print(f"[SKIP] missing IG secrets for {unit}", flush=True)
+        return {"unit": unit, "mode": "image", "status": "SKIPPED_MISSING_SECRETS"}
+
+    dup = find_recent_live_duplicate(ig_user_id, token, caption)
+    if dup:
+        return {
+            "unit": unit,
+            "date": target_date,
+            "mode": "image",
+            "status": "SKIPPED_ALREADY_PUBLISHED_RECENT",
+            **dup,
+        }
+
+    img_params: Dict[str, str] = {
+        "image_url": image_url,
+        "caption": caption,
+        "access_token": token,
+    }
+    if is_ai_generated:
+        img_params["is_ai_generated"] = "true"
+    code, body, ai_param_applied = _create_ig_media_container_with_ai_failsafe(
+        ig_user_id,
+        img_params,
+        unit=unit,
+        label_context="single_image",
+    )
+    if code >= 400:
+        raise RuntimeError(f"[{unit}] Single image container failed HTTP {code}: {body.get('error') or body}")
+    creation_id = str(body.get("id") or "")
+    if not creation_id:
+        raise RuntimeError(f"[{unit}] Single image container missing id: {body}")
+    poll_container_finished(creation_id, token, timeout_sec=120, poll_sec=4)
+
+    pub_code, pub_body = graph_request(
+        "POST",
+        f"{GRAPH_API_BASE}/{ig_user_id}/media_publish",
+        {"creation_id": creation_id, "access_token": token},
+    )
+    if pub_code >= 400:
+        raise RuntimeError(f"[{unit}] Single image media_publish failed HTTP {pub_code}: {pub_body.get('error') or pub_body}")
+    media_id = str(pub_body.get("id") or "")
+
+    l_code, l_body = graph_request(
+        "GET",
+        f"{GRAPH_API_BASE}/{media_id}",
+        {"fields": "id,permalink,caption,is_ai_generated", "access_token": token},
+    )
+    permalink = str(l_body.get("permalink") or "") if l_code < 400 else ""
+    live_caption = str(l_body.get("caption") or "") if l_code < 400 else ""
+    live_is_ai = _parse_live_is_ai_generated(l_body) if l_code < 400 else None
+    live_audit = audit_live_caption_text(live_caption) if live_caption else {"chars": 0, "has_double_newline": False, "single_newlines": 0, "dot_upper_glued": 0}
+    result = {
+        "unit": unit,
+        "date": target_date,
+        "mode": "image",
+        "status": "PUBLISHED",
+        "market_hydration": market_source,
+        "creation_id": creation_id,
+        "media_id": media_id,
+        "permalink": permalink,
+        "is_ai_generated": live_is_ai,
+        "is_ai_generated_requested": bool(ai_param_applied),
+        "live_caption_audit": live_audit,
+    }
+    _record_ig_to_unified_ledger_safe(
+        target_date,
+        unit,
+        media_id,
+        permalink=permalink,
+        status="PUBLISHED",
+        manifests_dir=manifests_dir,
+        mode="image",
+        is_ai_generated=live_is_ai,
+    )
     return result
 
 
@@ -709,6 +908,7 @@ def publish_carousel_unit(
     slide_urls_override: Optional[List[str]] = None,
     manifests_dir: Optional[Path] = None,
     skip_r2_head: bool = False,
+    is_ai_generated: bool = DEFAULT_IS_AI_GENERATED,
 ) -> Dict[str, Any]:
     slide_urls = list(slide_urls_override) if slide_urls_override else [f"{R2_BASE}/{rel}" for rel in CAROUSEL_SLIDES_REL[unit]]
     assert len(slide_urls) == 5
@@ -735,6 +935,7 @@ def publish_carousel_unit(
             "paragraph_breaks": caption.count("\n\n"),
             "single_newlines": len(SINGLE_NEWLINE_RE.findall(caption)),
             "dot_upper_glued": len(re.findall(r"\.[A-Z]", stripped)),
+            "is_ai_generated": bool(is_ai_generated),
         }
 
     token = (os.environ.get(f"IG_ACCESS_TOKEN_{unit}") or "").strip()
@@ -768,17 +969,18 @@ def publish_carousel_unit(
             **dup,
         }
 
-    # 1. Create 5 child containers
+    # 1. Create 5 child containers (NEVER pass `is_ai_generated` on carousel child items — Meta rejects it!)
     child_ids: List[str] = []
     for idx, su in enumerate(slide_urls, 1):
+        child_params = {
+            "image_url": su,
+            "is_carousel_item": "true",
+            "access_token": token,
+        }
         code, body = graph_request(
             "POST",
             f"{GRAPH_API_BASE}/{ig_user_id}/media",
-            {
-                "image_url": su,
-                "is_carousel_item": "true",
-                "access_token": token,
-            },
+            child_params,
         )
         if code >= 400:
             raise RuntimeError(f"[{unit}] Carousel child #{idx} failed HTTP {code}: {body.get('error') or body}")
@@ -792,16 +994,20 @@ def publish_carousel_unit(
     for cid in child_ids:
         poll_container_finished(cid, token, timeout_sec=120, poll_sec=4)
 
-    # 3. Create parent CAROUSEL container
-    p_code, p_body = graph_request(
-        "POST",
-        f"{GRAPH_API_BASE}/{ig_user_id}/media",
-        {
-            "media_type": "CAROUSEL",
-            "children": ",".join(child_ids),
-            "caption": caption,
-            "access_token": token,
-        },
+    # 3. Create parent CAROUSEL container (attach `is_ai_generated='true'` ONLY on parent container!)
+    parent_params: Dict[str, str] = {
+        "media_type": "CAROUSEL",
+        "children": ",".join(child_ids),
+        "caption": caption,
+        "access_token": token,
+    }
+    if is_ai_generated:
+        parent_params["is_ai_generated"] = "true"
+    p_code, p_body, ai_param_applied = _create_ig_media_container_with_ai_failsafe(
+        ig_user_id,
+        parent_params,
+        unit=unit,
+        label_context="carousel_parent",
     )
     if p_code >= 400:
         raise RuntimeError(f"[{unit}] Carousel parent failed HTTP {p_code}: {p_body.get('error') or p_body}")
@@ -821,14 +1027,16 @@ def publish_carousel_unit(
     l_code, l_body = graph_request(
         "GET",
         f"{GRAPH_API_BASE}/{media_id}",
-        {"fields": "id,permalink,caption", "access_token": token},
+        {"fields": "id,permalink,caption,is_ai_generated", "access_token": token},
     )
     permalink = str(l_body.get("permalink") or "") if l_code < 400 else ""
     live_caption = str(l_body.get("caption") or "") if l_code < 400 else ""
+    live_is_ai = _parse_live_is_ai_generated(l_body) if l_code < 400 else None
     live_audit = audit_live_caption_text(live_caption) if live_caption else {"chars": 0, "has_double_newline": False, "single_newlines": 0, "dot_upper_glued": 0}
     print(
         f"[{unit}] LIVE_CAPTION_AUDIT -> chars={live_audit['chars']} "
-        f"has_double_nl={live_audit['has_double_newline']} dot_upper_glued={live_audit['dot_upper_glued']}",
+        f"has_double_nl={live_audit['has_double_newline']} dot_upper_glued={live_audit['dot_upper_glued']} "
+        f"is_ai_generated={live_is_ai}",
         flush=True,
     )
     result = {
@@ -841,6 +1049,8 @@ def publish_carousel_unit(
         "child_ids": child_ids,
         "media_id": media_id,
         "permalink": permalink,
+        "is_ai_generated": live_is_ai,
+        "is_ai_generated_requested": bool(ai_param_applied),
         "live_caption_audit": live_audit,
     }
     _record_ig_to_unified_ledger_safe(
@@ -851,8 +1061,9 @@ def publish_carousel_unit(
         status="PUBLISHED",
         manifests_dir=manifests_dir,
         mode="carousel",
+        is_ai_generated=live_is_ai,
     )
-    print(f"[{unit}] PUBLISHED CAROUSEL -> MEDIA_ID={media_id} | PERMALINK={permalink}", flush=True)
+    print(f"[{unit}] PUBLISHED CAROUSEL -> MEDIA_ID={media_id} | PERMALINK={permalink} | is_ai_generated={live_is_ai}", flush=True)
     return result
 
 
