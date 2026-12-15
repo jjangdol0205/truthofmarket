@@ -1799,10 +1799,31 @@
       "link": "https://getbreakai.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-15T16:53:03.028602+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#FinSky",
+      "date": "2026-12-15",
+      "topic_id": "TOM_S3_LOSS",
+      "headline": "3 silent gaps most free retirement calculators miss, and why they underestimate crash damage.",
+      "first_sentence": "3 silent gaps most free retirement calculators miss, and why they underestimate crash",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4pc6unl3c2y",
+      "post_cid": "bafyreicaf3hh3ki6hgint2tdkwpxme5sqfwidsjyueil5lz4ghwclyxev4",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-15T19:58:26.800876+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-15 16:53:03 KST",
+  "updated_at_kst": "2026-12-15 19:58:26 KST",
   "whitelist_replies": [
     {
       "division": "TOM",

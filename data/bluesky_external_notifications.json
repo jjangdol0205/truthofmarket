@@ -1,8 +1,8 @@
 {
-  "updated_at_kst": "2026-12-15 17:55:34 KST",
+  "updated_at_kst": "2026-12-15 19:58:29 KST",
   "sources_used": {
     "TOM": "listNotifications_auth",
-    "KFG": "public_thread_fallback",
+    "KFG": "listNotifications_auth",
     "GBA": "listNotifications_auth"
   },
   "total_external_events": 2,
