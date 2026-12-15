@@ -1946,10 +1946,31 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-16T01:02:37.157204+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#FinSky",
+      "date": "2026-12-16",
+      "topic_id": "TOM_S3_PATTERN",
+      "headline": "You don't need 25 tickers or daily chart alerts to protect a retirement portfolio.",
+      "first_sentence": "You don't need 25 tickers or daily chart alerts to protect a retirement portfolio.",
+      "reply_text": "If you want to test how a 24-month SGOV cash sleeve changes first-5-year drawdown math using 2000-2025 public ETF data, the free calculator is here:",
+      "reply_delay_sec": 42.88,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4q7sfs7ix2i",
+      "post_cid": "bafyreibw4ce4gwhjt5y56dw3zxsggnfm6fsqyobhvwzcp7jbl4n5ehlfjq",
+      "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4q7tpie6g2c",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-16T04:49:04.162966+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-16 01:02:37 KST",
+  "updated_at_kst": "2026-12-16 04:49:04 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
