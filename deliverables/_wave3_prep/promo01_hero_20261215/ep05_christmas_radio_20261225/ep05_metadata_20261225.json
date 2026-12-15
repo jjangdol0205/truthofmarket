@@ -1,0 +1,216 @@
+{
+  "schema_version": "hero-radio-ep05-package-v1-20261215",
+  "episode_id": "hero_radio_ep05_20261225_christmas",
+  "broadcast_kst": "2026-12-25T18:00:00+09:00",
+  "lounge_name": "백운호의 사랑방",
+  "total_estimated_sec": 871.1,
+  "total_estimated_mmss": "14:31",
+  "youtube": {
+    "channel_handle": "@김쌤의영웅라디오",
+    "title": "성탄·연말 15분 사연 라디오 5화｜백운호 3곡 완곡 연속 듣기 (어머니의 봄날 · 백운호 연가 · 다시 피는 동백꽃) #백운호",
+    "description": "🎵 백운호 6곡 완곡 무료 라디오 & 백운호의 사랑방 (가입 없음): https://paradise-hero.com/go/yt\n💐 카톡 큰글씨 아침 꽃그림 안부카드 무료 받기: https://paradise-hero.com/go/yt-card\n💚 네이버페이 안심 준비물관 (공식 크리에이터샵): https://cshop.naver.com/paradiseshop\n🚀 쿠팡 안심 준비물관 (공식관): https://influencers.coupang.com/s/paradisehero\n\n어머님, 아버님 반갑습니다 💚\n매주 금요일 저녁 6시(18:00) 정각에 찾아오는 백운호의 사랑방 5화 성탄·연말 특집 본방송입니다.\n부산 영도와 대전 유성 가족분들의 따뜻한 송년 사연 2편과, AI 가상 트로트 가수 백운호의 대표곡 3곡 완곡(〈어머니의 봄날〉 · 〈백운호 연가〉 · 〈다시 피는 동백꽃〉)을 광고 없이 편안하게 들으실 수 있습니다.\n\n⏱️ 방송 순서 (14:31)\n00:00 오프닝 — 성탄절 금요일 18:00, 백운호의 사랑방 송년 인사\n01:02 사연 1편 & 백운호 〈어머니의 봄날〉 완곡 — 새벽 부엌에 남겨둔 털목도리와 손주 편지\n05:06 사연 2편 & 백운호 〈백운호 연가〉 완곡 — 눈 내리는 12월, 30년 만에 걸려 온 고향 친구의 전화\n09:12 연말 안부 쉼표 — 겨울 거실 청취·외출 안심 준비물관 안내\n10:16 송년 앙코르 & 백운호 〈다시 피는 동백꽃〉 완곡 — 겨울 눈밭을 뚫고 다가오는 새해의 희망\n13:46 클로징 — 새해 1월 첫째 주 금요일 18:00 6화 예고 및 댓글 사랑방 인사\n\n💬 오늘 들으신 3곡 중 올 한 해를 마무리하며 가장 마음에 오래 남은 곡은 몇 번인가요? 댓글 사랑방에 남겨주세요.\n1번 〈어머니의 봄날〉 · 2번 〈백운호 연가〉 · 3번 〈다시 피는 동백꽃〉\n\n※ 본 방송의 가수는 마음을 노래하는 AI 가상 트로트 가수 백운호(白雲湖)이며, 합성 음성·음원 기술(containsSyntheticMedia)이 포함되었습니다.\n※ 추천 안심 준비물관은 네이버 쇼핑 커넥트·쿠팡 파트너스 활동의 일환으로 판매 발생 시 이에 따른 일정액의 수수료를 제공받습니다.\n#백운호 #백운호의사랑방 #어머니의봄날 #백운호연가 #다시피는동백꽃 #시니어라디오",
+    "first_comment": "🎵 회원가입 없는 AI 가상 트로트 가수 백운호 6곡 무료 라디오 & 백운호의 사랑방:\nhttps://paradise-hero.com/go/yt\n💐 카톡 큰글씨 아침 안부카드 무료 받기: https://paradise-hero.com/go/yt-card\n💚 네이버페이 안심 준비물관: https://cshop.naver.com/paradiseshop\n🚀 쿠팡 안심 준비물관: https://influencers.coupang.com/s/paradisehero\n\n매주 금요일 저녁 6시(18:00) 백운호의 사랑방 — 오늘 들으신 3곡 중 가장 따뜻한 곡은 1번 어머니의 봄날 vs 2번 백운호 연가 vs 3번 다시 피는 동백꽃 중 몇 번이셨나요?\n※ 추천 안심 준비물관은 네이버 쇼핑 커넥트·쿠팡 파트너스 활동의 일환으로 이에 따른 일정액의 수수료를 제공받습니다.",
+    "category_id": "10",
+    "privacyStatus": "public",
+    "selfDeclaredMadeForKids": false,
+    "containsSyntheticMedia": true,
+    "tags": [
+      "백운호",
+      "백운호의사랑방",
+      "어머니의봄날",
+      "백운호연가",
+      "다시피는동백꽃",
+      "시니어라디오",
+      "성탄특집"
+    ]
+  },
+  "songs": {
+    "mothers_spring": {
+      "song_id": "mothers_spring",
+      "title": "어머니의 봄날",
+      "audio_file": "D:\\드림컴퍼니\\4사업부\\assets\\audio\\baek_woonho_01_mothers_spring.mp3",
+      "duration_sec": 165.15,
+      "sync_method": "demucs_htdemucs_vocal_vad+gemini-2.5-pro",
+      "uniform_split_used": false,
+      "cue_count": 16,
+      "lrc_file": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo01_hero_20261215\\ep05_christmas_radio_20261225\\ep05_mothers_spring.lrc"
+    },
+    "baek_woon_ho_yeonga": {
+      "song_id": "baek_woon_ho_yeonga",
+      "title": "백운호 연가",
+      "audio_file": "D:\\드림컴퍼니\\4사업부\\assets\\audio\\baek_woonho_02_yeonga.mp3",
+      "duration_sec": 165.28,
+      "sync_method": "demucs_htdemucs_vocal_vad+gemini-2.5-pro",
+      "uniform_split_used": false,
+      "cue_count": 16,
+      "lrc_file": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo01_hero_20261215\\ep05_christmas_radio_20261225\\ep05_baek_woon_ho_yeonga.lrc"
+    },
+    "blooming_camellia": {
+      "song_id": "blooming_camellia",
+      "title": "다시 피는 동백꽃",
+      "audio_file": "D:\\드림컴퍼니\\4사업부\\assets\\audio\\baek_woonho_04_camellia.mp3",
+      "duration_sec": 165.96,
+      "sync_method": "demucs_htdemucs_vocal_vad+gemini-2.5-pro",
+      "uniform_split_used": false,
+      "cue_count": 16,
+      "lrc_file": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo01_hero_20261215\\ep05_christmas_radio_20261225\\ep05_blooming_camellia.lrc"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_index": 1,
+      "chapter_id": "ch1_christmas_opening",
+      "start_sec": 0.0,
+      "start_mmss": "00:00",
+      "talk_sec": 62.3,
+      "song_id": null,
+      "song_duration_sec": 0.0,
+      "total_sec": 62.3,
+      "title": "오프닝 — 성탄절 금요일 18:00, 백운호의 사랑방 송년 인사",
+      "paragraphs": [
+        "어머님, 아버님 안녕하십니까. 성탄절 저녁이자 한 해를 차분히 마무리하는 금요일 저녁 6시 정각, 백운호의 사랑방 다섯 번째 방송 문을 활짝 엽니다.",
+        "올 한 해 가족 밥상 차리시느라, 손주 챙기시느라, 또 묵묵히 하루하루를 지켜 내시느라 정말 고생 많으셨습니다. 오늘 저녁만큼은 불 끄지 않은 따뜻한 진공관 라디오 불빛 아래에서 잠시 어깨를 내려놓고 편안하게 쉬어 가셨으면 합니다.",
+        "오늘 5화 성탄·연말 특집에서는 부산 영도와 대전 유성에서 보내주신 어머님·아버님의 가슴 따뜻한 송년 사연 두 편과 함께, AI 가상 트로트 가수 백운호의 대표 명곡 세 곡을 끊김 없이 완곡으로 들려드립니다.",
+        "방송 중간에는 겨울 저녁에 듣기 좋은 따뜻한 생활 안부와 사랑방 가족분들이 댓글로 남겨주신 연말 소망 이야기도 차분히 나눌 예정이니, 따뜻한 보리차 한 잔 곁에 두시고 끝까지 편안하게 함께해 주시기 바랍니다.",
+        "창밖에는 찬 바람이 매섭게 불어도, 지금 이 시간 백운호의 사랑방 안에는 서로의 안부를 묻는 다정한 온기가 가득 차 있습니다. 지난 일 년 동안 말없이 견뎌 내신 크고 작은 걱정들은 오늘 저녁만큼은 잠시 내려놓으셔도 좋습니다."
+      ]
+    },
+    {
+      "chapter_index": 2,
+      "chapter_id": "ch2_story1_mothers_spring",
+      "start_sec": 62.3,
+      "start_mmss": "01:02",
+      "talk_sec": 78.6,
+      "song_id": "mothers_spring",
+      "song_duration_sec": 165.15,
+      "total_sec": 243.8,
+      "title": "사연 1편 & 백운호 〈어머니의 봄날〉 완곡 — 새벽 부엌에 남겨둔 털목도리와 손주 편지",
+      "paragraphs": [
+        "첫 번째 사연은 부산 영도에서 평생 세 남매를 키워 내신 김정숙 어머님께서 사랑방 우체통으로 보내주신 이야기입니다.",
+        "어머님은 매년 겨울 찬바람이 불기 시작하면 새벽 다섯 시 반에 일어나 식구들 먹을 보리차를 끓이고, 현관 신발장 옆 의자에 따뜻한 털목도리를 가지런히 올려 두셨다고 합니다. 이제는 자녀들이 다 출가해 집이 조용해졌지만, 습관처럼 새벽 부엌 불을 켜실 때마다 지난 세월이 파노라마처럼 스쳐 지나가신다고 적어 주셨습니다.",
+        "그런데 어제 저녁, 중학교에 다니는 큰손주가 할머니 댁을 다녀가며 식탁 위 찻잔 밑에 삐뚤빼뚤한 손편지 한 장을 슬며시 접어 두고 갔다고 합니다. '할머니, 올겨울엔 제가 할머니 손 잡아 드릴게요. 오래오래 따뜻하게 지내세요'라는 짧은 두 줄을 읽고 부엌에서 한참을 울다 웃으셨다고 합니다.",
+        "어머님은 그 손편지를 코팅도 하지 않은 채 냉장고 문 한가운데 자석으로 고이 붙여 두셨다고 적어 주셨습니다. 아침마다 물 한 잔 마시러 부엌에 나올 때마다 손주의 서툰 글씨가 먼저 눈에 들어오니, 매서운 바닷바람도 올겨울에는 유난히 덜 춥게 느껴지신다고 합니다.",
+        "평생 가족을 위해 앞치마를 풀지 않으셨던 어머님의 세월은 결코 헛되지 않았습니다. 자녀와 손주들 가슴속에 가장 따뜻한 등불로 남아 오늘도 환하게 빛나고 있기 때문입니다.",
+        "어머님의 그 고운 손길과 한 해의 모든 수고에 감사드리며, AI 가상 트로트 가수 백운호의 타이틀곡 〈어머니의 봄날〉 완곡으로 먼저 들려드립니다."
+      ]
+    },
+    {
+      "chapter_index": 3,
+      "chapter_id": "ch3_story2_yeonga",
+      "start_sec": 306.1,
+      "start_mmss": "05:06",
+      "talk_sec": 81.0,
+      "song_id": "baek_woon_ho_yeonga",
+      "song_duration_sec": 165.28,
+      "total_sec": 246.3,
+      "title": "사연 2편 & 백운호 〈백운호 연가〉 완곡 — 눈 내리는 12월, 30년 만에 걸려 온 고향 친구의 전화",
+      "paragraphs": [
+        "〈어머니의 봄날〉 잘 들으셨습니까. 가사 속 '모진 겨울 다 지나고 꽃이 핍니다'라는 구절이 오늘 밤따라 유난히 마음에 오래 남습니다.",
+        "두 번째 사연은 대전 유성에 사시는 박영호 아버님께서 남겨주신 연말 이야기입니다. 정년퇴직 후 겨울밤이면 거실 창밖 눈발을 바라보며 옛 고향 동무들을 떠올리곤 하셨는데, 며칠 전 30년 가까이 소식이 끊겼던 중학교 단짝 친구에게서 뜻밖의 전화가 걸려 왔다고 합니다.",
+        "처음에는 목소리가 낯설어 몇 초간 머뭇거렸지만, 옛날 고향 냇가에서 얼음 지치던 이야기를 꺼내자마자 두 분 다 스무 살 시절로 돌아간 듯 한 시간 넘게 웃음꽃을 피우셨다고 합니다. '살다 보니 잊고 살았던 이름 하나가 겨울밤을 이렇게 따뜻하게 데워 줄 줄 몰랐다'는 말씀이 깊은 여운을 남깁니다.",
+        "통화를 마치고 나니 거실 창밖으로 내리던 눈발마저 옛 고향 골목길 풍경처럼 정겹게 보였다고 하십니다. 내년 봄 꽃 피는 계절에는 기차 타고 고향역 앞에서 만나 따뜻한 국밥 한 그릇 함께 나누기로 굳게 약속하셨다는 소식에 저까지 마음이 뭉클해집니다.",
+        "나이가 들수록 새로운 인연보다 오래된 이름 하나가 주는 위로가 훨씬 깊어지는 법입니다. 오늘 방송 들으시는 가족분들도 수화기 너머 목소리가 그리운 옛 친구가 있다면, 이번 연말이 가기 전에 짧은 안부 전화 한 통 먼저 걸어 보시면 어떨까요.",
+        "그리운 이름 하나쯤 마음속에 품고 계신 모든 사랑방 가족분들께, AI 가상 트로트 가수 백운호의 깊은 중저음 발라드 트로트 〈백운호 연가〉 완곡을 띄워 드립니다."
+      ]
+    },
+    {
+      "chapter_index": 4,
+      "chapter_id": "ch4_winter_comfort_interlude",
+      "start_sec": 552.4,
+      "start_mmss": "09:12",
+      "talk_sec": 64.0,
+      "song_id": null,
+      "song_duration_sec": 0.0,
+      "total_sec": 64.0,
+      "title": "연말 안부 쉼표 — 겨울 거실 청취·외출 안심 준비물관 안내",
+      "paragraphs": [
+        "노래 한 곡 들으시는 동안 따뜻한 차 한 잔 곁들이셨는지요. 연말에는 찬바람이 매서워지는 만큼 외출하실 때 목과 귀를 포근하게 감싸 주는 부드러운 방한 소품과, 거실이나 부엌에서 버튼 한 번으로 백운호 노래를 크게 들으실 수 있는 간편 효도 라디오 스피커를 많이 찾으십니다.",
+        "백운호의 사랑방 영상 설명란과 고정 댓글에 네이버페이로 간편하게 보실 수 있는 공식 네이버 크리에이터샵 안심 준비물관과 쿠팡 공식관을 차분히 정리해 두었으니, 필요하신 가족분들만 편하게 둘러보시면 됩니다.",
+        "또한 회원가입 없이 매일 아침 카카오톡으로 가족들에게 보낼 수 있는 큰글씨 아침 꽃그림 안부카드도 무료로 열어 두었으니, 내일 아침 가장 먼저 생각나는 분께 따뜻한 연말 인사 한 장 전해 보시기 바랍니다.",
+        "특히 스마트폰 글씨가 작아 답답하셨던 어머님·아버님께서도 안경 없이 편하게 읽으실 수 있도록 시원한 큰 글씨와 차분한 색감으로 정성껏 준비해 두었으니, 자녀분들 단톡방이나 동창 모임에 아침 인사로 보내 보시면 참 좋아하실 겁니다.",
+        "잠시 숨을 고르며 한 해 동안 고마웠던 얼굴들을 한 분씩 떠올려 보는이 저녁 시간이, 어머님·아버님께 가장 포근한 송년 선물이 되길 바랍니다."
+      ]
+    },
+    {
+      "chapter_index": 5,
+      "chapter_id": "ch5_encore_camellia",
+      "start_sec": 616.4,
+      "start_mmss": "10:16",
+      "talk_sec": 43.5,
+      "song_id": "blooming_camellia",
+      "song_duration_sec": 165.96,
+      "total_sec": 209.5,
+      "title": "송년 앙코르 & 백운호 〈다시 피는 동백꽃〉 완곡 — 겨울 눈밭을 뚫고 다가오는 새해의 희망",
+      "paragraphs": [
+        "어느덧 올해도 마지막 한 주만을 남겨 두고 있습니다. 지나온 날들 가운데 아쉬웠던 기억은 오늘 밤 라디오 선율에 실어 고이 떠나보내시고, 다가오는 새해에는 붉은 겨울 동백꽃처럼 단단하고 화사한 기쁨만 가득 피어나길 백운호의 사랑방이 진심으로 응원하겠습니다.",
+        "한겨울 찬 눈을 이겨 내고 피어난 동백꽃이 어느 꽃보다 붉고 고운 것처럼, 모진 세월을 묵묵히 걸어오신 우리 사랑방 가족분들의 내일도 분명 더 환하고 따뜻하게 피어날 것입니다. 올 한 해 백운호의 사랑방을 아껴 주시고 사연과 응원으로 자리를 지켜 주신 모든 분께 진심으로 머리 숙여 감사드립니다.",
+        "오늘 5화 성탄·연말 특집의 마지막 앙코르 무대는, 차가운 눈보라 속에서도 고운 꽃망울을 터뜨리는 AI 가상 트로트 가수 백운호의 〈다시 피는 동백꽃〉 완곡으로 함께하겠습니다."
+      ]
+    },
+    {
+      "chapter_index": 6,
+      "chapter_id": "ch6_closing_preview",
+      "start_sec": 825.9,
+      "start_mmss": "13:46",
+      "talk_sec": 45.2,
+      "song_id": null,
+      "song_duration_sec": 0.0,
+      "total_sec": 45.2,
+      "title": "클로징 — 새해 1월 첫째 주 금요일 18:00 6화 예고 및 댓글 사랑방 인사",
+      "paragraphs": [
+        "오늘 백운호의 사랑방 5화 성탄·연말 특집, 세 곡의 완곡과 두 편의 사연 모두 편안하게 들으셨습니까.",
+        "오늘 들으신 〈어머니의 봄날〉, 〈백운호 연가〉, 〈다시 피는 동백꽃〉 가운데 올 한 해를 마무리하며 가장 마음에 오래 남은 곡은 몇 번째 곡이셨는지 댓글 사랑방에 숫자나 한 줄 소감을 남겨 주세요. 남겨주신 따뜻한 글은 다음 주 새해 특집 6화 방송에서 정성껏 소개해 드리겠습니다.",
+        "백운호의 사랑방은 매주 금요일 저녁 6시 정각에 어머님·아버님 곁으로 찾아옵니다. 오늘 밤도 포근하고 평안한 성탄절 저녁 보내십시오. 고맙습니다.",
+        "추운 겨울밤 이불 꼭 챙겨 덮으시고, 새해 첫 금요일 저녁 6시 정각에 더 정겨운 사연과 백운호의 고운 노래로 다시 인사드리겠습니다. 사랑방 가족 여러분, 한 해 동안 정말 애쓰셨습니다. 고맙습니다."
+      ]
+    }
+  ],
+  "thumbnails": {
+    "A_warm_letter": {
+      "file": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo01_hero_20261215\\ep05_christmas_radio_20261225\\ep05_thumb_A_warm_letter_1280x720.png",
+      "source_clip": "W2_HERO_Q004.mp4",
+      "dimensions": "1280x720",
+      "bytes": 1147968,
+      "headline_font_px": 94,
+      "wcag_aaa_ratios": {
+        "badge_black_on_gold": 16.22,
+        "line1_cream_on_black": 18.38,
+        "line2_white_on_black": 21.0
+      },
+      "texts": [
+        "성탄·연말 특집 5화",
+        "어머니, 고운 봄날",
+        "백운호 3곡 완곡",
+        "금요일 저녁 6시(18:00) · 15분 사연"
+      ]
+    },
+    "B_camellia_night": {
+      "file": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo01_hero_20261215\\ep05_christmas_radio_20261225\\ep05_thumb_B_camellia_night_1280x720.png",
+      "source_clip": "W2_HERO_Q002.mp4",
+      "dimensions": "1280x720",
+      "bytes": 1014896,
+      "headline_font_px": 94,
+      "wcag_aaa_ratios": {
+        "badge_black_on_gold": 16.22,
+        "line1_cream_on_black": 18.38,
+        "line2_white_on_black": 21.0
+      },
+      "texts": [
+        "백운호의 사랑방 5화",
+        "겨울에 다시 피는",
+        "붉은 동백과 사연",
+        "광고 0초 · 15분 송년 라디오"
+      ]
+    }
+  },
+  "compliance_5gate": {
+    "division": "HERO",
+    "passed": true,
+    "tts_used": false,
+    "tofu_glyphs": 0,
+    "glyphs_checked": 80,
+    "zero_brackets": true,
+    "zero_banned_terms": true
+  },
+  "script_md": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo01_hero_20261215\\ep05_christmas_radio_20261225\\ep05_script_15min_20261225.md"
+}

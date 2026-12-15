@@ -1,0 +1,129 @@
+{
+  "schema_version": "promo01-hero-qa-report-v1-20261215",
+  "item_id": "PROMO-01",
+  "ep05_longform": {
+    "total_estimated_mmss": "14:31",
+    "chapters": 6,
+    "lrc_songs": [
+      "mothers_spring",
+      "baek_woon_ho_yeonga",
+      "blooming_camellia"
+    ],
+    "uniform_split_used": false,
+    "thumbnails": [
+      "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo01_hero_20261215\\ep05_christmas_radio_20261225\\ep05_thumb_A_warm_letter_1280x720.png",
+      "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo01_hero_20261215\\ep05_christmas_radio_20261225\\ep05_thumb_B_camellia_night_1280x720.png"
+    ],
+    "compliance_5gate": {
+      "division": "HERO",
+      "passed": true,
+      "tts_used": false,
+      "tofu_glyphs": 0,
+      "glyphs_checked": 80,
+      "zero_brackets": true,
+      "zero_banned_terms": true
+    }
+  },
+  "shorts_v2_4pack": {
+    "yt_only_count": 2,
+    "ig_only_count": 2,
+    "unique_vault_clips_used": 12,
+    "unique_sha256_count": 4,
+    "min_font_px_observed": 82,
+    "safe_zone_0px_all_passed": true,
+    "motion_qa_all_passed": true,
+    "compliance_5gate_all_passed": true,
+    "qa_sheet_png": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo01_hero_20261215\\qa_sheet_wave3_hero_01.png",
+    "items": [
+      {
+        "short_id": "hero_w3_yt_01_mothers_spring_v2",
+        "platform_track": "yt_only",
+        "song_title": "어머니의 봄날",
+        "vault_clip_ids": [
+          "W2_HERO_Q003",
+          "W2_HERO_Q001",
+          "W2_HERO_Q005"
+        ],
+        "duration_sec": 20.0,
+        "size_bytes": 18728532,
+        "sha256_16": "bf65be8ccc8568d3",
+        "first_2s_max_mad": 11.38,
+        "font_sizes_px": [
+          88,
+          92,
+          96,
+          96,
+          82
+        ],
+        "is_ai_generated": true
+      },
+      {
+        "short_id": "hero_w3_yt_02_camellia_snow_v2",
+        "platform_track": "yt_only",
+        "song_title": "다시 피는 동백꽃",
+        "vault_clip_ids": [
+          "W2_HERO_Q010",
+          "W2_HERO_Q006",
+          "W2_HERO_Q008"
+        ],
+        "duration_sec": 20.0,
+        "size_bytes": 21190303,
+        "sha256_16": "9a51aa2da2b02ea8",
+        "first_2s_max_mad": 6.42,
+        "font_sizes_px": [
+          88,
+          92,
+          84,
+          82
+        ],
+        "is_ai_generated": true
+      },
+      {
+        "short_id": "hero_w3_ig_01_yeonga_evening_v2",
+        "platform_track": "ig_only",
+        "song_title": "백운호 연가",
+        "vault_clip_ids": [
+          "W2_HERO_Q011",
+          "W2_HERO_Q013",
+          "W2_HERO_Q015"
+        ],
+        "duration_sec": 20.0,
+        "size_bytes": 23163523,
+        "sha256_16": "c917b10de084328d",
+        "first_2s_max_mad": 35.64,
+        "font_sizes_px": [
+          88,
+          96,
+          92,
+          84,
+          82
+        ],
+        "is_ai_generated": true
+      },
+      {
+        "short_id": "hero_w3_ig_02_sunset_comfort_v2",
+        "platform_track": "ig_only",
+        "song_title": "내 인생의 금빛 노을",
+        "vault_clip_ids": [
+          "W2_HERO_Q016",
+          "HERO_Q14",
+          "HERO_Q18"
+        ],
+        "duration_sec": 20.0,
+        "size_bytes": 24301212,
+        "sha256_16": "e9f887f2b24623ca",
+        "first_2s_max_mad": 31.61,
+        "font_sizes_px": [
+          84,
+          96,
+          96,
+          96,
+          82
+        ],
+        "is_ai_generated": true
+      }
+    ]
+  },
+  "FINAL_VERDICT": "ALL_PASS",
+  "visual_qa_fix_applied": "IG-02 endcard moved to compact lower box y=[830..1210] (0px Safe Zone, zero face occlusion)"
+}

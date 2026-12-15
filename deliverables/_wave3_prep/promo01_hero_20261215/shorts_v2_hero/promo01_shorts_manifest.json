@@ -1,0 +1,231 @@
+{
+  "schema_version": "promo01-hero-wave3-shorts-v1-20261215",
+  "apply_from_kst": "2026-12-18T14:00:00+09:00",
+  "flow_credits_spent": 0,
+  "paid_llm_usd": 0.0,
+  "yt_ig_distinct_verified": true,
+  "yt_count": 2,
+  "ig_count": 2,
+  "ig_is_ai_generated_all_true": true,
+  "shorts": [
+    {
+      "short_id": "hero_w3_yt_01_mothers_spring_v2",
+      "platform_track": "yt_only",
+      "is_ai_generated": true,
+      "containsSyntheticMedia": true,
+      "song_id": "mothers_spring",
+      "song_title": "어머니의 봄날",
+      "slice_id": "chorus1",
+      "vault_clip_ids": [
+        "W2_HERO_Q003",
+        "W2_HERO_Q001",
+        "W2_HERO_Q005"
+      ],
+      "mp4_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo01_hero_20261215\\shorts_v2_hero\\hero_w3_yt_01_mothers_spring_v2.mp4",
+      "probe": {
+        "duration_sec": 20.0,
+        "is_1080x1920": true,
+        "has_h264": true,
+        "has_aac_audio": true,
+        "size_bytes": 18728532,
+        "sha256": "bf65be8ccc8568d3cd42c80223fbb92a14ca781a31ad695523e3378c0ac4dca0"
+      },
+      "caption": "매주 금요일 저녁 6시(18:00) 백운호의 사랑방 본방송 안내\n\n새벽 부엌에서 가족을 위해 보리차 끓이시던 어머님 손길을 떠올리며, AI 가상 트로트 가수 백운호의 〈어머니의 봄날〉 후렴을 큰글씨 가사로 띄워 드립니다.\n\n오늘 밤 가장 먼저 떠오르는 분은 어머님인가요, 아버님인가요? 댓글 사랑방에 한 줄 남겨주세요.\n\n무료 6곡 완곡 라디오 & 아침 꽃카드 -> https://paradise-hero.com/go/yt\n\n※ 네이버 크리에이터샵·쿠팡 파트너스 활동의 일환으로 이에 따른 일정액의 수수료를 제공받습니다.\n\n#백운호 #백운호의사랑방 #어머니의봄날 #시니어트로트 #Shorts",
+      "yt_title": "오늘 밤 가장 그리운 이름은 누구신가요?｜백운호 〈어머니의 봄날〉 #백운호 #Shorts",
+      "overlay_count": 5,
+      "overlay_font_sizes_px": [
+        88,
+        92,
+        96,
+        96,
+        82
+      ],
+      "safe_zone_0px_all_layers": true,
+      "motion_qa": {
+        "mad_00_05": 9.6,
+        "mad_05_15": 11.38,
+        "mad_05_50": 88.18,
+        "first_2s_max_mad": 11.38,
+        "passed": true
+      },
+      "compliance_5gate": {
+        "division": "HERO",
+        "passed": true,
+        "tts_used": false,
+        "tofu_glyphs": 0,
+        "glyphs_checked": 54,
+        "zero_brackets": true,
+        "zero_banned_terms": true
+      },
+      "frames": {
+        "0.5s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo01_hero_20261215\\shorts_v2_hero\\hero_w3_yt_01_mothers_spring_v2_frame_05s.png",
+        "5.0s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo01_hero_20261215\\shorts_v2_hero\\hero_w3_yt_01_mothers_spring_v2_frame_50s.png",
+        "endcard": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo01_hero_20261215\\shorts_v2_hero\\hero_w3_yt_01_mothers_spring_v2_frame_endcard.png"
+      }
+    },
+    {
+      "short_id": "hero_w3_yt_02_camellia_snow_v2",
+      "platform_track": "yt_only",
+      "is_ai_generated": true,
+      "containsSyntheticMedia": true,
+      "song_id": "blooming_camellia",
+      "song_title": "다시 피는 동백꽃",
+      "slice_id": "chorus1",
+      "vault_clip_ids": [
+        "W2_HERO_Q010",
+        "W2_HERO_Q006",
+        "W2_HERO_Q008"
+      ],
+      "mp4_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo01_hero_20261215\\shorts_v2_hero\\hero_w3_yt_02_camellia_snow_v2.mp4",
+      "probe": {
+        "duration_sec": 20.0,
+        "is_1080x1920": true,
+        "has_h264": true,
+        "has_aac_audio": true,
+        "size_bytes": 21190303,
+        "sha256": "9a51aa2da2b02ea878e7428091786fc8e3e4fcb14d5a0c58fc2a2a7c0f039c6d"
+      },
+      "caption": "매주 금요일 저녁 6시(18:00) 백운호의 사랑방 송년 특집 안내\n\n한 해 동안 묵묵히 버텨 오신 어머님·아버님께 AI 가상 트로트 가수 백운호의 〈다시 피는 동백꽃〉 완곡 하이라이트를 전합니다.\n\n다가오는 새해에 가장 바라는 소원 한 가지를 댓글 사랑방에 나눠 주세요.\n\n무료 6곡 완곡 라디오 & 아침 꽃카드 -> https://paradise-hero.com/go/yt\n\n※ 네이버 크리에이터샵·쿠팡 파트너스 활동의 일환으로 이에 따른 일정액의 수수료를 제공받습니다.\n\n#백운호 #백운호의사랑방 #다시피는동백꽃 #시니어라디오 #Shorts",
+      "yt_title": "겨울 눈밭에도 꽃은 다시 핍니다｜백운호 〈다시 피는 동백꽃〉 #백운호 #Shorts",
+      "overlay_count": 4,
+      "overlay_font_sizes_px": [
+        88,
+        92,
+        84,
+        82
+      ],
+      "safe_zone_0px_all_layers": true,
+      "motion_qa": {
+        "mad_00_05": 5.23,
+        "mad_05_15": 6.42,
+        "mad_05_50": 74.79,
+        "first_2s_max_mad": 6.42,
+        "passed": true
+      },
+      "compliance_5gate": {
+        "division": "HERO",
+        "passed": true,
+        "tts_used": false,
+        "tofu_glyphs": 0,
+        "glyphs_checked": 55,
+        "zero_brackets": true,
+        "zero_banned_terms": true
+      },
+      "frames": {
+        "0.5s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo01_hero_20261215\\shorts_v2_hero\\hero_w3_yt_02_camellia_snow_v2_frame_05s.png",
+        "5.0s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo01_hero_20261215\\shorts_v2_hero\\hero_w3_yt_02_camellia_snow_v2_frame_50s.png",
+        "endcard": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo01_hero_20261215\\shorts_v2_hero\\hero_w3_yt_02_camellia_snow_v2_frame_endcard.png"
+      }
+    },
+    {
+      "short_id": "hero_w3_ig_01_yeonga_evening_v2",
+      "platform_track": "ig_only",
+      "is_ai_generated": true,
+      "containsSyntheticMedia": true,
+      "song_id": "baek_woon_ho_yeonga",
+      "song_title": "백운호 연가",
+      "slice_id": "chorus1",
+      "vault_clip_ids": [
+        "W2_HERO_Q011",
+        "W2_HERO_Q013",
+        "W2_HERO_Q015"
+      ],
+      "mp4_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo01_hero_20261215\\shorts_v2_hero\\hero_w3_ig_01_yeonga_evening_v2.mp4",
+      "probe": {
+        "duration_sec": 20.0,
+        "is_1080x1920": true,
+        "has_h264": true,
+        "has_aac_audio": true,
+        "size_bytes": 23163523,
+        "sha256": "c917b10de084328d6f4fe17eb6b99318fc888617ba51adab0cc762d65daa95a3"
+      },
+      "caption": "매주 금요일 저녁 6시(18:00) 백운호의 사랑방 본방송 안내\n\n겨울 저녁, 문득 잊고 살았던 옛 이름 하나가 떠오르실 때 AI 가상 트로트 가수 백운호의 〈백운호 연가〉 한 소절로 마음을 데워 보세요.\n\n오늘 저녁 가장 보고 싶은 분께 이 릴스를 저장해 두었다가 안부 인사를 건네 보시겠어요?\n\n무료 6곡 완곡 라디오 & 카톡 아침 꽃카드 -> @paradise_hero1 프로필 링크 (paradise-hero.com)\n\n※ 네이버 크리에이터샵·쿠팡 파트너스 활동의 일환으로 이에 따른 일정액의 수수료를 제공받습니다.\n\n#백운호 #백운호의사랑방 #백운호연가 #시니어트로트 #트로트신곡",
+      "yt_title": "",
+      "overlay_count": 5,
+      "overlay_font_sizes_px": [
+        88,
+        96,
+        92,
+        84,
+        82
+      ],
+      "safe_zone_0px_all_layers": true,
+      "motion_qa": {
+        "mad_00_05": 29.06,
+        "mad_05_15": 35.64,
+        "mad_05_50": 87.45,
+        "first_2s_max_mad": 35.64,
+        "passed": true
+      },
+      "compliance_5gate": {
+        "division": "HERO",
+        "passed": true,
+        "tts_used": false,
+        "tofu_glyphs": 0,
+        "glyphs_checked": 60,
+        "zero_brackets": true,
+        "zero_banned_terms": true
+      },
+      "frames": {
+        "0.5s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo01_hero_20261215\\shorts_v2_hero\\hero_w3_ig_01_yeonga_evening_v2_frame_05s.png",
+        "5.0s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo01_hero_20261215\\shorts_v2_hero\\hero_w3_ig_01_yeonga_evening_v2_frame_50s.png",
+        "endcard": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo01_hero_20261215\\shorts_v2_hero\\hero_w3_ig_01_yeonga_evening_v2_frame_endcard.png"
+      }
+    },
+    {
+      "short_id": "hero_w3_ig_02_sunset_comfort_v2",
+      "platform_track": "ig_only",
+      "is_ai_generated": true,
+      "containsSyntheticMedia": true,
+      "song_id": "golden_sunset_of_life",
+      "song_title": "내 인생의 금빛 노을",
+      "slice_id": "chorus1",
+      "vault_clip_ids": [
+        "W2_HERO_Q016",
+        "HERO_Q14",
+        "HERO_Q18"
+      ],
+      "mp4_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo01_hero_20261215\\shorts_v2_hero\\hero_w3_ig_02_sunset_comfort_v2.mp4",
+      "probe": {
+        "duration_sec": 20.0,
+        "is_1080x1920": true,
+        "has_h264": true,
+        "has_aac_audio": true,
+        "size_bytes": 24301212,
+        "sha256": "e9f887f2b24623ca4ae9aff25e50ebfb2d5b217bc9a8965e6edda448f9911e88"
+      },
+      "caption": "매주 금요일 저녁 6시(18:00) 백운호의 사랑방 연말 위로곡 안내\n\n오늘 하루도 가족을 위해 애쓰신 어머님·아버님께 AI 가상 트로트 가수 백운호의 〈내 인생의 금빛 노을〉 후렴 무대를 띄워 드립니다.\n\n지나온 세월 중 가장 고마웠던 순간을 댓글 사랑방에 한 줄 남겨 주세요.\n\n무료 6곡 완곡 라디오 & 카톡 아침 꽃카드 -> @paradise_hero1 프로필 링크 (paradise-hero.com)\n\n※ 네이버 크리에이터샵·쿠팡 파트너스 활동의 일환으로 이에 따른 일정액의 수수료를 제공받습니다.\n\n#백운호 #백운호의사랑방 #내인생의금빛노을 #시니어트로트 #인생사연",
+      "yt_title": "",
+      "overlay_count": 5,
+      "overlay_font_sizes_px": [
+        84,
+        96,
+        96,
+        96,
+        82
+      ],
+      "safe_zone_0px_all_layers": true,
+      "motion_qa": {
+        "mad_00_05": 21.64,
+        "mad_05_15": 31.61,
+        "mad_05_50": 79.52,
+        "first_2s_max_mad": 31.61,
+        "passed": true
+      },
+      "compliance_5gate": {
+        "division": "HERO",
+        "passed": true,
+        "tts_used": false,
+        "tofu_glyphs": 0,
+        "glyphs_checked": 56,
+        "zero_brackets": true,
+        "zero_banned_terms": true
+      },
+      "frames": {
+        "0.5s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo01_hero_20261215\\shorts_v2_hero\\hero_w3_ig_02_sunset_comfort_v2_frame_05s.png",
+        "5.0s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo01_hero_20261215\\shorts_v2_hero\\hero_w3_ig_02_sunset_comfort_v2_frame_50s.png",
+        "endcard": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo01_hero_20261215\\shorts_v2_hero\\hero_w3_ig_02_sunset_comfort_v2_frame_endcard.png"
+      }
+    }
+  ]
+}
