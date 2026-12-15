@@ -1067,6 +1067,27 @@ def publish_carousel_unit(
     return result
 
 
+def resolve_ig_reel_mp4_url(unit_entry: Dict[str, Any]) -> Optional[str]:
+    """
+    Resolve the Instagram Reels MP4 R2 URL with strict YT/IG separation priority:
+      1) units[u]['ig']['mp4_r2_url']
+      2) units[u]['ig_mp4_r2_url']
+      3) units[u]['mp4_r2_url'] (legacy fallback)
+    """
+    if not isinstance(unit_entry, dict):
+        return None
+    ig_blk = unit_entry.get("ig") if isinstance(unit_entry.get("ig"), dict) else {}
+    for cand in (
+        ig_blk.get("mp4_r2_url"),
+        unit_entry.get("ig_mp4_r2_url"),
+        unit_entry.get("mp4_r2_url"),
+    ):
+        s = str(cand or "").strip()
+        if s:
+            return s
+    return None
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Dream Company Instagram Reels & Carousel Deliverables Publisher")
     ap.add_argument("--mode", choices=["reels", "carousel"], default="reels")
@@ -1129,8 +1150,9 @@ def main() -> None:
     if args.mode == "reels":
         if manifest is not None:
             for u in UNIT_ORDER:
-                reels_caps[u] = str(manifest["units"][u]["ig"]["caption"])
-                reels_mp4_overrides[u] = str(manifest["units"][u].get("mp4_r2_url") or "") or None
+                u_entry = manifest["units"][u]
+                reels_caps[u] = str(u_entry["ig"]["caption"])
+                reels_mp4_overrides[u] = resolve_ig_reel_mp4_url(u_entry)
         else:
             reels_caps = parse_reels_captions_from_r2(target_date=target_date, local_dir=args.local_dir)
             reels_mp4_overrides = {u: None for u in UNIT_ORDER}

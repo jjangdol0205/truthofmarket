@@ -334,6 +334,25 @@ def assert_yt_unit_compliance(unit: str, yt: Dict[str, Any]) -> None:
                 raise ManifestValidationError(f"[KFK] Forbidden term/price in yt metadata: {bad}")
 
 
+def resolve_ig_mp4_r2_url(unit_entry: Dict[str, Any]) -> str:
+    """Resolve IG Reels MP4 URL prioritizing `ig.mp4_r2_url` -> `ig_mp4_r2_url` -> legacy `mp4_r2_url`."""
+    if not isinstance(unit_entry, dict):
+        return ""
+    ig_blk = unit_entry.get("ig") if isinstance(unit_entry.get("ig"), dict) else {}
+    for cand in (
+        ig_blk.get("mp4_r2_url"),
+        unit_entry.get("ig_mp4_r2_url"),
+        unit_entry.get("mp4_r2_url"),
+    ):
+        s = str(cand or "").strip()
+        if s:
+            return s
+    return ""
+
+
+YT_IG_SPLIT_ENFORCE_FROM_DATE = "2026-12-17"
+
+
 def validate_manifest_fail_closed(
     manifest: Dict[str, Any],
     *,
@@ -385,8 +404,11 @@ def validate_manifest_fail_closed(
 
         mp4_url = str(entry.get("mp4_r2_url") or "").strip()
         mp4_fn = str(entry.get("mp4_filename") or "").strip()
+        ig_explicit_mp4_url = str(ig_block.get("mp4_r2_url") or entry.get("ig_mp4_r2_url") or "").strip()
+        ig_mp4_url = resolve_ig_mp4_r2_url(entry)
         slide_urls = list(entry.get("carousel_slide_urls") or [])
         r2_bytes = int(entry.get("mp4_bytes") or 0)
+        ig_r2_bytes = int(ig_block.get("mp4_bytes") or r2_bytes or 0)
         slides_verified = 0
 
         yt_block = entry.get("yt")
@@ -404,6 +426,35 @@ def validate_manifest_fail_closed(
                 if st != 200 or clen <= 100_000:
                     raise ManifestValidationError(f"[{u}] R2 MP4 HEAD check failed: status={st} bytes={clen}")
                 r2_bytes = clen
+
+        if ig_mode == "reels" and ig_explicit_mp4_url:
+            if not ig_explicit_mp4_url.startswith("https://") or not ig_explicit_mp4_url.endswith(".mp4"):
+                raise ManifestValidationError(f"[{u}] Invalid ig.mp4_r2_url: {ig_explicit_mp4_url!r}")
+            if yt_enabled and ig_explicit_mp4_url == mp4_url:
+                raise ManifestValidationError(
+                    f"[{u}] YT/IG separation violation on {date_s}: ig.mp4_r2_url must differ from YT mp4_r2_url"
+                )
+            yt_ep = str(entry.get("source_episode_id") or "").strip()
+            ig_ep = str(ig_block.get("source_episode_id") or "").strip()
+            if yt_enabled and yt_ep and ig_ep and yt_ep == ig_ep:
+                raise ManifestValidationError(
+                    f"[{u}] YT/IG separation violation on {date_s}: ig.source_episode_id ({ig_ep}) equals YT source_episode_id"
+                )
+            if check_r2_head:
+                ig_st, ig_clen = igp.http_head_ok(ig_explicit_mp4_url, timeout=20)
+                if ig_st != 200 or ig_clen <= 100_000:
+                    raise ManifestValidationError(
+                        f"[{u}] R2 IG MP4 HEAD check failed: {ig_explicit_mp4_url} (status={ig_st} bytes={ig_clen})"
+                    )
+                ig_r2_bytes = ig_clen
+
+        # Permanent 2026-12-17+ Fail-Closed Rule: IG Reels MP4 MUST be distinct from YT Shorts MP4
+        if date_s >= YT_IG_SPLIT_ENFORCE_FROM_DATE and ig_mode == "reels" and yt_enabled:
+            if not ig_explicit_mp4_url or ig_mp4_url == mp4_url:
+                raise ManifestValidationError(
+                    f"[{u}] Permanent YT/IG split required from {YT_IG_SPLIT_ENFORCE_FROM_DATE}+: "
+                    f"ig.mp4_r2_url must be explicitly set and distinct from YT mp4_r2_url ({mp4_url!r})"
+                )
 
         if ig_mode == "carousel":
             if len(slide_urls) != 5 or not all(isinstance(s, str) and s.startswith("https://") and s.endswith(".png") for s in slide_urls):
@@ -480,6 +531,9 @@ def validate_manifest_fail_closed(
             "ig_mode": ig_mode,
             "mp4_r2_url": mp4_url,
             "mp4_bytes": r2_bytes,
+            "ig_mp4_r2_url": ig_mp4_url,
+            "ig_mp4_bytes": ig_r2_bytes,
+            "yt_ig_separated": bool(ig_mp4_url and mp4_url and ig_mp4_url != mp4_url),
             "ig_scheduled_kst": sched,
             "ig_hydration": hydrate_src,
             "ig_carousel_enabled": ig_carousel_enabled,

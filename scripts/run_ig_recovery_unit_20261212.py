@@ -245,9 +245,13 @@ def run_preflight_only(unit: str, target_date: str) -> Dict[str, Any]:
     assert man_path.is_file(), f"Manifest missing: {man_path}"
     manifest = json.loads(man_path.read_text(encoding="utf-8"))
     entry = manifest["units"][unit]
-    mp4_url = str(entry["mp4_r2_url"])
+    mp4_url = igp.resolve_ig_reel_mp4_url(entry) or str(entry["mp4_r2_url"])
+    ig_mp4_name = str((entry.get("ig") or {}).get("mp4_filename") or "").strip()
     mp4_name = str(entry.get("mp4_filename") or "")
-    local_mp4 = HQ_ROOT / "deliverables" / f"reels_{target_date}" / mp4_name
+    if ig_mp4_name:
+        local_mp4 = HQ_ROOT / "deliverables" / f"reels_{target_date}_ig" / ig_mp4_name
+    else:
+        local_mp4 = HQ_ROOT / "deliverables" / f"reels_{target_date}" / mp4_name
 
     st, clen = igp.http_head_ok(mp4_url, timeout=20)
     assert st == 200 and clen > 0, f"[{unit}] R2 HEAD failed: status={st} len={clen}"
@@ -329,7 +333,7 @@ def main() -> int:
         raise SystemExit(f"[{unit}] [FAIL_CLOSED_META_8H] Only {live_pre['hours_since_last']}h since last post")
 
     ig_cap = str(manifest["units"][unit]["ig"]["caption"])
-    mp4_url = str(manifest["units"][unit]["mp4_r2_url"])
+    mp4_url = igp.resolve_ig_reel_mp4_url(manifest["units"][unit]) or str(manifest["units"][unit]["mp4_r2_url"])
     try:
         res = igp.publish_reel_unit(
             unit,

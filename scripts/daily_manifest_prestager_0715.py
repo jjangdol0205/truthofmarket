@@ -320,12 +320,96 @@ def _resolve_source_items_for_date(target_date: str) -> Tuple[str, Dict[str, Dic
     return (f"evergreen_{target_date}_overlay_{'on' if use_overlay else 'off'}"), picked
 
 
-def build_manifest_for_date(target_date: str) -> Tuple[Dict[str, Any], Dict[str, Path]]:
+YT_IG_SPLIT_START_DATE = "2026-12-16"
+
+
+def _collect_recent_used_episodes_7d(div: str, target_date: str) -> set:
+    """Collect both YT and IG source_episode_ids used in the preceding 7 days to prevent repeat publishing."""
+    seen = set()
+    try:
+        t_day = dt.date.fromisoformat(target_date)
+    except Exception:
+        return seen
+    m_dir = HQ_ROOT / "data" / "daily_manifests"
+    for delta in range(1, 8):
+        d_str = (t_day - dt.timedelta(days=delta)).isoformat()
+        mp = m_dir / f"manifest_{d_str}.json"
+        if not mp.is_file():
+            continue
+        try:
+            data = json.loads(mp.read_text(encoding="utf-8"))
+            u_entry = (data.get("units") or {}).get(div) or {}
+            yt_ep = str(u_entry.get("source_episode_id") or "").strip()
+            ig_ep = str((u_entry.get("ig") or {}).get("source_episode_id") or "").strip()
+            if yt_ep:
+                seen.add(yt_ep)
+            if ig_ep:
+                seen.add(ig_ep)
+        except Exception:
+            continue
+    return seen
+
+
+def _resolve_separated_ig_items_for_date(
+    target_date: str,
+    yt_items: Dict[str, Dict[str, Any]],
+) -> Dict[str, Dict[str, Any]]:
+    """
+    Selects 5 distinct, non-overlapping IG Reels items (1 per division) from completed evergreen pool
+    so IG Reels NEVER duplicate the same day's YT Shorts or any video published in the preceding 7 days.
+    Preference order: furthest-out scheduled evergreen items first (e.g. *_evg_12_* on 2026-12-16).
+    """
+    evg_manifest = json.loads((HQ_ROOT / "deliverables" / "evergreen_14d_20261212" / "manifest_evergreen_14d.json").read_text(encoding="utf-8"))
+    q_base = json.loads((HQ_ROOT / "deliverables" / "publish_queue_20261214" / "queue_manifest_125_20261214.json").read_text(encoding="utf-8"))
+    sched_by_id = {
+        str(it["id"]): str(it.get("scheduled_date_kst") or "")
+        for it in (q_base.get("queues", {}).get("evergreen_60_videos", {}).get("items") or [])
+    }
+
+    picked_ig: Dict[str, Dict[str, Any]] = {}
+    for div in DIV_ORDER:
+        yt_rec = yt_items[div]
+        yt_id = str(yt_rec.get("id") or "").strip()
+        yt_mp4_res = Path(str(yt_rec["mp4"])).resolve()
+        recent_7d = _collect_recent_used_episodes_7d(div, target_date)
+
+        # Sort candidates so furthest future scheduled_date (or unscheduled) comes FIRST, avoiding near-term YT dates
+        pool = list((evg_manifest.get("divisions") or {}).get(div) or [])
+        pool.sort(key=lambda r: (sched_by_id.get(str(r.get("id") or ""), "9999-99-99"), str(r.get("id") or "")), reverse=True)
+
+        chosen = None
+        for cand in pool:
+            cid = str(cand.get("id") or "").strip()
+            cmp4_s = str(cand.get("mp4") or "")
+            if not cid or cid == yt_id or cid in recent_7d:
+                continue
+            if EXCLUDED_PREVIEW_RE.search(f"/{cmp4_s.replace(chr(92), '/')}"):
+                continue
+            cp = Path(cmp4_s)
+            if not cp.is_file() or cp.stat().st_size <= 100_000:
+                continue
+            if cp.resolve() == yt_mp4_res:
+                continue
+            chosen = dict(cand)
+            break
+
+        assert chosen is not None, f"[{div}] Unable to find non-overlapping IG MP4 candidate for {target_date}"
+        picked_ig[div] = chosen
+    return picked_ig
+
+
+def build_manifest_with_split_mp4s(target_date: str) -> Tuple[Dict[str, Any], Dict[str, Path], Dict[str, Path]]:
     profile, items = _resolve_source_items_for_date(target_date)
+    split_enabled = target_date >= YT_IG_SPLIT_START_DATE
+    ig_items = _resolve_separated_ig_items_for_date(target_date, items) if split_enabled else {}
+    if split_enabled:
+        profile = f"{profile}__yt_ig_split"
+
     d_obj = dt.date.fromisoformat(target_date)
     is_weekend = d_obj.weekday() in (5, 6)
     units: Dict[str, Any] = {}
     src_mp4s: Dict[str, Path] = {}
+    ig_src_mp4s: Dict[str, Path] = {}
 
     for div in DIV_ORDER:
         rec = items[div]
@@ -334,18 +418,41 @@ def build_manifest_for_date(target_date: str) -> Tuple[Dict[str, Any], Dict[str,
         src_mp4s[div] = src_p
         fname = f"{igp.REELS_FILE_PREFIX[div]}_{target_date}.mp4"
         r2_url = f"{R2_BASE}/reels_{target_date}/{fname}"
-        ig_cap = _sanitize_ig_caption(div, str(rec.get("caption") or ""))
-        yt_block = _build_yt_metadata(div, target_date, str(rec.get("hook_2s") or ""), ig_cap, str(rec.get("variant") or ""))
+        yt_base_cap = _sanitize_ig_caption(div, str(rec.get("caption") or ""))
+        yt_block = _build_yt_metadata(div, target_date, str(rec.get("hook_2s") or ""), yt_base_cap, str(rec.get("variant") or ""))
+
+        if split_enabled:
+            ig_rec = ig_items[div]
+            ig_src_p = Path(ig_rec["mp4"])
+            assert ig_src_p.is_file() and ig_src_p.stat().st_size > 100_000, f"[{div}] Missing/invalid IG MP4: {ig_src_p}"
+            assert ig_src_p.resolve() != src_p.resolve(), f"[{div}] YT and IG MP4 paths collided: {ig_src_p}"
+            ig_src_mp4s[div] = ig_src_p
+            ig_fname = f"{igp.REELS_FILE_PREFIX[div]}_{target_date}_ig.mp4"
+            ig_r2_url = f"{R2_BASE}/reels_{target_date}_ig/{ig_fname}"
+            ig_cap = _sanitize_ig_caption(div, str(ig_rec.get("caption") or ""))
+            ig_block: Dict[str, Any] = {
+                "mode": "reels",
+                "scheduled_kst": IG_SLOTS_KST[div],
+                "mp4_r2_url": ig_r2_url,
+                "mp4_filename": ig_fname,
+                "mp4_bytes": ig_src_p.stat().st_size,
+                "source_episode_id": str(ig_rec.get("id") or ""),
+                "is_ai_generated": True,
+                "caption": ig_cap,
+            }
+        else:
+            ig_block = {
+                "mode": "reels",
+                "scheduled_kst": IG_SLOTS_KST[div],
+                "caption": yt_base_cap,
+            }
+
         units[div] = {
             "mp4_r2_url": r2_url,
             "mp4_filename": fname,
             "mp4_bytes": src_p.stat().st_size,
             "source_episode_id": str(rec.get("id") or ""),
-            "ig": {
-                "mode": "reels",
-                "scheduled_kst": IG_SLOTS_KST[div],
-                "caption": ig_cap,
-            },
+            "ig": ig_block,
             "ig_carousel": {
                 "enabled": False,
                 "mode": "carousel",
@@ -365,6 +472,11 @@ def build_manifest_for_date(target_date: str) -> Tuple[Dict[str, Any], Dict[str,
         "delivery_profile": profile,
         "units": units,
     }
+    return manifest, src_mp4s, ig_src_mp4s
+
+
+def build_manifest_for_date(target_date: str) -> Tuple[Dict[str, Any], Dict[str, Path]]:
+    manifest, src_mp4s, _ = build_manifest_with_split_mp4s(target_date)
     return manifest, src_mp4s
 
 
@@ -442,7 +554,7 @@ def run_prestage(target_date: str, *, dry_run: bool = False) -> Dict[str, Any]:
         except Exception:
             pass
 
-    manifest, src_mp4s = build_manifest_for_date(target_date)
+    manifest, src_mp4s, ig_src_mp4s = build_manifest_with_split_mp4s(target_date)
 
     # Full Fail-Closed validation (offline + live market hydration + /go/ GET 302->200 + OLE compliance)
     dmm.validate_manifest_fail_closed(manifest, check_r2_head=False, check_go_links_get=True, fetch_live_market=False)
@@ -466,6 +578,9 @@ def run_prestage(target_date: str, *, dry_run: bool = False) -> Dict[str, Any]:
                 d: {
                     "source_episode_id": manifest["units"][d]["source_episode_id"],
                     "mp4_bytes": manifest["units"][d]["mp4_bytes"],
+                    "ig_source_episode_id": manifest["units"][d]["ig"].get("source_episode_id") or manifest["units"][d]["source_episode_id"],
+                    "ig_mp4_r2_url": manifest["units"][d]["ig"].get("mp4_r2_url") or manifest["units"][d]["mp4_r2_url"],
+                    "ig_mp4_bytes": manifest["units"][d]["ig"].get("mp4_bytes") or manifest["units"][d]["mp4_bytes"],
                     "yt_title": manifest["units"][d]["yt"]["title"],
                 }
                 for d in DIV_ORDER
@@ -488,7 +603,21 @@ def run_prestage(target_date: str, *, dry_run: bool = False) -> Dict[str, Any]:
         r2_key = f"reels_{target_date}/{fname}"
         st = _r2_put(acc_id, api_tok, r2_key, raw, "video/mp4")
         hst, hlen = igp.http_head_ok(f"{R2_BASE}/{r2_key}", timeout=20)
-        assert st in (200, 201) and hst == 200 and hlen == len(raw), f"[{div}] R2 HEAD verify failed"
+        assert st in (200, 201) and hst == 200 and hlen == len(raw), f"[{div}] R2 YT MP4 HEAD verify failed"
+
+    if ig_src_mp4s:
+        ig_reels_dir = HQ_ROOT / "deliverables" / f"reels_{target_date}_ig"
+        ig_reels_dir.mkdir(parents=True, exist_ok=True)
+        for div in DIV_ORDER:
+            ig_fname = str(manifest["units"][div]["ig"]["mp4_filename"])
+            ig_dst = ig_reels_dir / ig_fname
+            if not ig_dst.is_file() or ig_dst.stat().st_size != ig_src_mp4s[div].stat().st_size:
+                shutil.copy2(ig_src_mp4s[div], ig_dst)
+            ig_raw = ig_dst.read_bytes()
+            ig_r2_key = f"reels_{target_date}_ig/{ig_fname}"
+            ig_st = _r2_put(acc_id, api_tok, ig_r2_key, ig_raw, "video/mp4")
+            ig_hst, ig_hlen = igp.http_head_ok(f"{R2_BASE}/{ig_r2_key}", timeout=20)
+            assert ig_st in (200, 201) and ig_hst == 200 and ig_hlen == len(ig_raw), f"[{div}] R2 IG MP4 HEAD verify failed"
 
     m_bytes = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     local_manifest_path.parent.mkdir(parents=True, exist_ok=True)
