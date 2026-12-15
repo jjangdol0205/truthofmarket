@@ -1844,7 +1844,7 @@
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-15 21:05:44 KST",
+  "updated_at_kst": "2026-12-15 21:50:00 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
@@ -1907,6 +1907,15 @@
       "parent_uri": "at://did:plc:bgfbfmm3bpt7ddtp6w23q4qs/app.bsky.feed.post/3n4ndkleltk2a",
       "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4pfx7fmww2v",
       "replied_at_utc": "2026-12-15T12:05:42Z",
+      "status": "published_live"
+    },
+    {
+      "division": "KFG",
+      "author_handle": "ylepidemiologist.bsky.social",
+      "topic_key": "kfg:nutrition",
+      "parent_uri": "at://did:plc:kobfj6rmspbkpzydlklgy7yu/app.bsky.feed.post/3n4g7btmtns2f",
+      "reply_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n4pigex6un2d",
+      "replied_at_utc": "2026-12-15T12:49:59Z",
       "status": "published_live"
     }
   ]
