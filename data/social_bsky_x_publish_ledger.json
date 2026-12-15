@@ -1967,10 +1967,31 @@
       "link": "https://truthofmarket.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-16T04:49:04.162966+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-16",
+      "topic_id": "KFG_S3_PATTERN",
+      "headline": "You don't need complicated spreadsheets or expensive pills to support healthy kid growth.",
+      "first_sentence": "You don't need complicated spreadsheets or expensive pills to support healthy kid growth.",
+      "reply_text": "Before booking an extra wrist X-ray, you can check elapsed-time bone-age adjustment and download our 2-page pediatrician question sheet here:",
+      "reply_delay_sec": 83.25,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n4qdgtbhpw2y",
+      "post_cid": "bafyreihuft2tmc3qhq6zzgysi434udg3admc3aqk5wdgchdhpr47uvk7ie",
+      "reply_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n4qdjdig672q",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-16T05:54:51.004138+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-16 04:49:04 KST",
+  "updated_at_kst": "2026-12-16 05:54:51 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
