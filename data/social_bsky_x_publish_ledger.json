@@ -1757,10 +1757,31 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-15T07:41:28.554108+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#EconSky",
+      "date": "2026-12-15",
+      "topic_id": "TOM_S2_LOSS",
+      "headline": "Why a 'tiny' 1% advisory fee quietly eats 28% of a 25-year nest egg.",
+      "first_sentence": "Why a 'tiny' 1% advisory fee quietly eats 28% of a 25-year nest egg.",
+      "reply_text": "For anyone mapping SECURE 2.0 age-73 RMD timing alongside short-term Treasury liquidity, you can inspect the 25-year historical comparison here:",
+      "reply_delay_sec": 88.35,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4o7pom3mk2r",
+      "post_cid": "bafyreiftvbtrrdm25wlsgylgwxjzdzw6cpw5unqwvfbozko4rlqlwi6h3a",
+      "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4o7sdm7ir2e",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-15T09:42:58.663541+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-15 07:41:28 KST",
+  "updated_at_kst": "2026-12-15 09:42:58 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
