@@ -351,6 +351,282 @@ def resolve_ig_mp4_r2_url(unit_entry: Dict[str, Any]) -> str:
 
 
 YT_IG_SPLIT_ENFORCE_FROM_DATE = "2026-12-17"
+HERO_CONSECUTIVE_DEDUP_ENFORCE_FROM_DATE = "2026-12-18"
+
+HERO_CANONICAL_SONG_MAP: Dict[str, Tuple[str, ...]] = {
+    "mothers_spring": ("mothers_spring", "어머니의 봄날", "hero_ab_hook_"),
+    "baek_woon_ho_yeonga": ("baek_woon_ho_yeonga", "백운호 연가"),
+    "harbor_light": ("harbor_light", "항구의 등불"),
+    "blooming_camellia": ("blooming_camellia", "다시 피는 동백꽃"),
+    "hometown_first_train": ("hometown_first_train", "고향역 첫차"),
+    "golden_sunset_of_life": ("golden_sunset_of_life", "내 인생의 금빛 노을"),
+}
+
+HERO_SONG_ID_TO_TITLE: Dict[str, str] = {
+    "mothers_spring": "어머니의 봄날",
+    "baek_woon_ho_yeonga": "백운호 연가",
+    "harbor_light": "항구의 등불",
+    "blooming_camellia": "다시 피는 동백꽃",
+    "hometown_first_train": "고향역 첫차",
+    "golden_sunset_of_life": "내 인생의 금빛 노을",
+}
+
+
+def normalize_hero_clip_id(raw: Any) -> str:
+    """Normalize clip filename/path/id to canonical lowercase stem (e.g. 'hero_01_mother_sewing')."""
+    s = str(raw or "").strip().replace("\\", "/")
+    if not s:
+        return ""
+    base = s.rsplit("/", 1)[-1].strip()
+    if "." in base:
+        base = base.rsplit(".", 1)[0]
+    return base.strip().lower()
+
+
+def normalize_hero_song_id(raw_song_id: Any = "", raw_song_title: Any = "", fallback_text: Any = "") -> str:
+    """Resolve canonical Baek Woon-ho song_id from explicit id/title or episode/title/caption text."""
+    for raw in (raw_song_id, raw_song_title):
+        s = str(raw or "").strip()
+        if not s:
+            continue
+        low = s.lower()
+        if low in HERO_CANONICAL_SONG_MAP:
+            return low
+        for canonical, aliases in HERO_CANONICAL_SONG_MAP.items():
+            for alias in aliases:
+                if alias.lower() in low or alias in s:
+                    return canonical
+        # Preserve unknown future new Baek Woon-ho song IDs explicitly instead of dropping them
+        if raw is raw_song_id and re.fullmatch(r"[a-z0-9_\-]+", low):
+            return low
+
+    fb = str(fallback_text or "").strip()
+    if fb:
+        fb_low = fb.lower()
+        for canonical, aliases in HERO_CANONICAL_SONG_MAP.items():
+            for alias in aliases:
+                if alias.lower() in fb_low or alias in fb:
+                    return canonical
+    return ""
+
+
+def extract_hero_clip_ids_from_record(rec: Dict[str, Any]) -> List[str]:
+    """Extract sorted unique normalized clip IDs from any manifest unit, ig block, or queue/episode record."""
+    if not isinstance(rec, dict):
+        return []
+    found = set()
+    for list_key in ("clip_ids", "vault_clip_ids", "clips"):
+        vals = rec.get(list_key)
+        if isinstance(vals, (list, tuple, set)):
+            for v in vals:
+                cid = normalize_hero_clip_id(v)
+                if cid:
+                    found.add(cid)
+    for single_key in ("clip_open", "clip_body", "source_open_clip", "source_body_clip"):
+        cid = normalize_hero_clip_id(rec.get(single_key))
+        if cid:
+            found.add(cid)
+    return sorted(found)
+
+
+def extract_hero_song_and_clips(hero_entry: Dict[str, Any], *, track: str = "yt") -> Dict[str, Any]:
+    """Extract canonical HERO (song_id, song_title, clip_ids, episode_id) for 'yt' or 'ig' track."""
+    if not isinstance(hero_entry, dict):
+        return {"song_id": "", "song_title": "", "clip_ids": [], "episode_id": ""}
+    t = str(track or "yt").lower()
+    ig_blk = hero_entry.get("ig") if isinstance(hero_entry.get("ig"), dict) else {}
+    yt_blk = hero_entry.get("yt") if isinstance(hero_entry.get("yt"), dict) else {}
+
+    if t == "ig" and (ig_blk.get("mp4_r2_url") or ig_blk.get("source_episode_id") or ig_blk.get("song_id") or ig_blk.get("clip_ids")):
+        src = ig_blk
+        ep_id = str(ig_blk.get("source_episode_id") or "").strip()
+        fb_text = f"{ep_id}\n{ig_blk.get('caption') or ''}"
+    else:
+        src = hero_entry
+        ep_id = str(hero_entry.get("source_episode_id") or hero_entry.get("ab_hook_id") or "").strip()
+        fb_text = f"{ep_id}\n{yt_blk.get('title') or ''}\n{ig_blk.get('caption') or ''}"
+
+    song_id = normalize_hero_song_id(
+        src.get("song_id") or (yt_blk.get("song_id") if t == "yt" else ""),
+        src.get("song_title") or (yt_blk.get("song_title") if t == "yt" else ""),
+        fb_text,
+    )
+    song_title = str(src.get("song_title") or HERO_SONG_ID_TO_TITLE.get(song_id, "")).strip()
+    clip_ids = extract_hero_clip_ids_from_record(src)
+    if not clip_ids and t == "yt":
+        clip_ids = extract_hero_clip_ids_from_record(yt_blk)
+    return {
+        "song_id": song_id,
+        "song_title": song_title,
+        "clip_ids": clip_ids,
+        "episode_id": ep_id,
+    }
+
+
+def validate_hero_consecutive_dedup(
+    manifest: Dict[str, Any],
+    *,
+    previous_manifest: Optional[Dict[str, Any]] = None,
+    manifests_dir: Optional[Path] = DAILY_MANIFESTS_DIR,
+    enforce_from_date: str = HERO_CONSECUTIVE_DEDUP_ENFORCE_FROM_DATE,
+) -> Dict[str, Any]:
+    """
+    Fail-Closed HERO consecutive-day song & clip duplication blocker (effective 2026-12-18+).
+    Preserves locked 12/14~12/16 A/B hook experiment and 12/17 transition untouched.
+    From `enforce_from_date` onward:
+      1) Active HERO YT and IG reels MUST declare non-empty `song_id` and `clip_ids`.
+      2) Same-day YT vs IG HERO MUST NOT share `song_id` or any clip in `clip_ids`.
+      3) Consecutive-day (D-1 -> D) HERO YT MUST NOT repeat `song_id` or any clip in `clip_ids`.
+      4) Consecutive-day (D-1 -> D) HERO IG MUST NOT repeat `song_id` or any clip in `clip_ids`.
+    """
+    date_s = str(manifest.get("date") or "")
+    if not DATE_RE.fullmatch(date_s) or date_s < enforce_from_date:
+        return {"enforced": False, "date": date_s, "reason": f"before_{enforce_from_date}"}
+
+    hero_entry = (manifest.get("units") or {}).get("HERO")
+    if not isinstance(hero_entry, dict):
+        raise ManifestValidationError(f"[HERO] Missing HERO entry for consecutive dedup on {date_s}")
+
+    yt_blk = hero_entry.get("yt") if isinstance(hero_entry.get("yt"), dict) else {}
+    ig_blk = hero_entry.get("ig") if isinstance(hero_entry.get("ig"), dict) else {}
+    yt_enabled = bool(yt_blk.get("enabled", True))
+    ig_reels = str(ig_blk.get("mode") or "") == "reels"
+
+    curr_yt = extract_hero_song_and_clips(hero_entry, track="yt")
+    curr_ig = extract_hero_song_and_clips(hero_entry, track="ig")
+
+    if yt_enabled:
+        if not curr_yt["song_id"]:
+            raise ManifestValidationError(
+                f"[HERO] Consecutive dedup ({enforce_from_date}+) requires non-empty HERO YT song_id on {date_s}"
+            )
+        if not curr_yt["clip_ids"]:
+            raise ManifestValidationError(
+                f"[HERO] Consecutive dedup ({enforce_from_date}+) requires non-empty HERO YT clip_ids on {date_s}"
+            )
+
+    if ig_reels:
+        if not curr_ig["song_id"]:
+            raise ManifestValidationError(
+                f"[HERO] Consecutive dedup ({enforce_from_date}+) requires non-empty HERO IG song_id on {date_s}"
+            )
+        if not curr_ig["clip_ids"]:
+            raise ManifestValidationError(
+                f"[HERO] Consecutive dedup ({enforce_from_date}+) requires non-empty HERO IG clip_ids on {date_s}"
+            )
+
+    if yt_enabled and ig_reels:
+        if curr_yt["song_id"] == curr_ig["song_id"]:
+            raise ManifestValidationError(
+                f"[HERO] Same-day YT/IG song repeat blocked on {date_s}: song_id={curr_yt['song_id']!r}"
+            )
+        same_day_clips = sorted(set(curr_yt["clip_ids"]) & set(curr_ig["clip_ids"]))
+        if same_day_clips:
+            raise ManifestValidationError(
+                f"[HERO] Same-day YT/IG clip repeat blocked on {date_s}: clips={same_day_clips}"
+            )
+
+    prev_date = (dt.date.fromisoformat(date_s) - dt.timedelta(days=1)).isoformat()
+    prev_m = previous_manifest
+    if prev_m is None and manifests_dir is not None:
+        prev_p = get_manifest_path(prev_date, manifests_dir=manifests_dir)
+        if prev_p.is_file():
+            prev_m = json.loads(prev_p.read_text(encoding="utf-8"))
+
+    prev_checked = False
+    if isinstance(prev_m, dict) and isinstance((prev_m.get("units") or {}).get("HERO"), dict):
+        prev_checked = True
+        prev_hero = prev_m["units"]["HERO"]
+        prev_yt = extract_hero_song_and_clips(prev_hero, track="yt")
+        prev_ig = extract_hero_song_and_clips(prev_hero, track="ig")
+
+        if yt_enabled:
+            if prev_yt["song_id"] and curr_yt["song_id"] == prev_yt["song_id"]:
+                raise ManifestValidationError(
+                    f"[HERO] Consecutive-day YT song repeat blocked ({prev_date} -> {date_s}): song_id={curr_yt['song_id']!r}"
+                )
+            yt_clip_overlap = sorted(set(prev_yt["clip_ids"]) & set(curr_yt["clip_ids"]))
+            if yt_clip_overlap:
+                raise ManifestValidationError(
+                    f"[HERO] Consecutive-day YT clip repeat blocked ({prev_date} -> {date_s}): clips={yt_clip_overlap}"
+                )
+
+        if ig_reels:
+            if prev_ig["song_id"] and curr_ig["song_id"] == prev_ig["song_id"]:
+                raise ManifestValidationError(
+                    f"[HERO] Consecutive-day IG song repeat blocked ({prev_date} -> {date_s}): song_id={curr_ig['song_id']!r}"
+                )
+            ig_clip_overlap = sorted(set(prev_ig["clip_ids"]) & set(curr_ig["clip_ids"]))
+            if ig_clip_overlap:
+                raise ManifestValidationError(
+                    f"[HERO] Consecutive-day IG clip repeat blocked ({prev_date} -> {date_s}): clips={ig_clip_overlap}"
+                )
+
+    return {
+        "enforced": True,
+        "date": date_s,
+        "prev_date": prev_date,
+        "prev_manifest_checked": prev_checked,
+        "yt_song_id": curr_yt["song_id"],
+        "yt_clip_ids": curr_yt["clip_ids"],
+        "ig_song_id": curr_ig["song_id"],
+        "ig_clip_ids": curr_ig["clip_ids"],
+        "ok": True,
+    }
+
+
+def validate_hero_queue_consecutive_dedup(
+    hero_items: List[Dict[str, Any]],
+    *,
+    enforce_from_date: str = HERO_CONSECUTIVE_DEDUP_ENFORCE_FROM_DATE,
+) -> Dict[str, Any]:
+    """
+    Fail-Closed queue validator for chronological HERO schedule items (2026-12-18+).
+    Raises `ManifestValidationError` if any consecutive-day pair (D-1 -> D where D >= enforce_from_date)
+    repeats the same song_id or shares any clip_id.
+    """
+    dated: List[Tuple[dt.date, str, Dict[str, Any]]] = []
+    for it in hero_items:
+        if not isinstance(it, dict):
+            continue
+        d_str = str(it.get("scheduled_date_kst") or it.get("date") or "").strip()
+        if not DATE_RE.fullmatch(d_str):
+            continue
+        dated.append((dt.date.fromisoformat(d_str), d_str, it))
+    dated.sort(key=lambda x: x[0])
+
+    checked_pairs = 0
+    for (d_prev, s_prev, prev_it), (d_curr, s_curr, curr_it) in zip(dated, dated[1:]):
+        if s_curr < enforce_from_date:
+            continue
+        if (d_curr - d_prev).days != 1:
+            continue
+        checked_pairs += 1
+        prev_song = normalize_hero_song_id(
+            prev_it.get("song_id"),
+            prev_it.get("song_title"),
+            f"{prev_it.get('id') or ''}\n{prev_it.get('episode_id') or ''}\n{prev_it.get('hook_2s') or ''}",
+        )
+        curr_song = normalize_hero_song_id(
+            curr_it.get("song_id"),
+            curr_it.get("song_title"),
+            f"{curr_it.get('id') or ''}\n{curr_it.get('episode_id') or ''}\n{curr_it.get('hook_2s') or ''}",
+        )
+        if prev_song and curr_song and prev_song == curr_song:
+            raise ManifestValidationError(
+                f"[HERO_QUEUE] Consecutive-day song repeat blocked ({s_prev} -> {s_curr}): "
+                f"song_id={curr_song!r} ({prev_it.get('id')} -> {curr_it.get('id')})"
+            )
+        prev_clips = set(extract_hero_clip_ids_from_record(prev_it))
+        curr_clips = set(extract_hero_clip_ids_from_record(curr_it))
+        overlap = sorted(prev_clips & curr_clips)
+        if overlap:
+            raise ManifestValidationError(
+                f"[HERO_QUEUE] Consecutive-day clip repeat blocked ({s_prev} -> {s_curr}): "
+                f"clips={overlap} ({prev_it.get('id')} -> {curr_it.get('id')})"
+            )
+
+    return {"ok": True, "enforce_from_date": enforce_from_date, "checked_pairs": checked_pairs}
 
 
 def validate_manifest_fail_closed(
@@ -360,6 +636,9 @@ def validate_manifest_fail_closed(
     check_go_links_get: bool = True,
     fetch_live_market: bool = False,
     market_snapshot_override: Optional[Dict[str, str]] = None,
+    previous_manifest: Optional[Dict[str, Any]] = None,
+    manifests_dir: Optional[Path] = DAILY_MANIFESTS_DIR,
+    check_hero_consecutive_dedup: bool = True,
 ) -> Dict[str, Any]:
     """
     Fail-Closed validator for `manifest_YYYY-MM-DD.json`.
@@ -549,12 +828,21 @@ def validate_manifest_fail_closed(
             "go_check": go_detail,
         }
 
+    hero_dedup_report: Dict[str, Any] = {"enforced": False, "reason": "disabled"}
+    if check_hero_consecutive_dedup:
+        hero_dedup_report = validate_hero_consecutive_dedup(
+            manifest,
+            previous_manifest=previous_manifest,
+            manifests_dir=manifests_dir,
+        )
+
     return {
         "ok": True,
         "schema_version": SCHEMA_VERSION,
         "date": date_s,
         "validated_units": len(summary_units),
         "units": summary_units,
+        "hero_consecutive_dedup": hero_dedup_report,
     }
 
 

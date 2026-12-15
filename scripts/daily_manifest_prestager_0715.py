@@ -135,10 +135,13 @@ def _load_env() -> Dict[str, str]:
 
 
 def _sanitize_ig_caption(div: str, raw_caption: str) -> str:
-    """Normalizes single newlines -> \\n\\n, strips /go/yt* from IG text, and guarantees disclosures."""
+    """Normalizes single newlines -> \\n\\n, strips /go/yt* from IG text, avoids ai_slop arrow chains, and guarantees disclosures."""
     cap = igp.normalize_ig_caption(raw_caption or "")
     # Keep YouTube /go/yt* attribution clean by showing bare domain on IG profile CTA
     cap = re.sub(r"((?:truthofmarket|kisfitglobal|getbreakai|paradise-hero)\.com|kidsfit\.co\.kr)/go/yt(?:-b)?", r"\1", cap, flags=re.I)
+    if len(re.findall(r"(?:→|->|➜)", cap)) >= 2:
+        sep = "：" if div == "GBA" else ": "
+        cap = re.sub(r"\s*(?:→|->|➜)\s*", sep, cap)
     if div == "GBA":
         cap = cap.replace("getbreakai.com）", "getbreakai.com/jp/）").replace("getbreakai.com)", "getbreakai.com/jp/)")
         if "投資助言ではありません" not in cap:
@@ -178,12 +181,22 @@ def _collect_prior_yt_titles(div: str, exclude_date: str) -> set:
     return seen
 
 
-def _build_yt_metadata(div: str, target_date: str, hook_2s: str, ig_caption: str, variant_tag: str = "") -> Dict[str, Any]:
+def _build_yt_metadata(
+    div: str,
+    target_date: str,
+    hook_2s: str,
+    ig_caption: str,
+    variant_tag: str = "",
+    song_title: str = "",
+) -> Dict[str, Any]:
     base = dict(YT_META_BASE[div])
     h = re.sub(r"\s+", " ", (hook_2s or "").strip()).rstrip(".")
+    hero_song = (song_title or "").strip() or "어머니의 봄날"
     # Ensure distinct, concise, compliant YT title <= 95 chars with #Shorts
     if div == "HERO":
-        title = f"{h}｜백운호의 사랑방 #백운호 #Shorts" if "어머니의 봄날" in h else f"{h}｜백운호 〈어머니의 봄날〉 #백운호 #Shorts"
+        title = f"{h}｜백운호의 사랑방 #백운호 #Shorts" if hero_song in h else f"{h}｜백운호 〈{hero_song}〉 #백운호 #Shorts"
+        song_tag = re.sub(r"\s+", "", hero_song)
+        base["tags"] = ["백운호", "백운호의사랑방", song_tag, "사연라디오", "트로트", "Shorts"]
     elif div == "GBA":
         title = f"{h}｜新NISA・老後資金の守り方 #Shorts"
     elif div == "KFK":
@@ -230,10 +243,11 @@ def _build_yt_metadata(div: str, target_date: str, hook_2s: str, ig_caption: str
             "あなたの取り崩し計画は何歳までもちますか？コメントで教えてください。※投資助言ではありません"
         )
     elif div == "HERO":
+        song_tag = re.sub(r"\s+", "", hero_song)
         desc = (
             f"{ig_caption}\n\n"
-            f"▶ 백운호의 사랑방 · 〈어머니의 봄날〉 무료 완곡 & 아침 꽃카드: {go_url}\n\n"
-            "#Shorts #백운호 #백운호의사랑방 #어머니의봄날 #사연라디오 #트로트"
+            f"▶ 백운호의 사랑방 · 〈{hero_song}〉 무료 완곡 & 아침 꽃카드: {go_url}\n\n"
+            f"#Shorts #백운호 #백운호의사랑방 #{song_tag} #사연라디오 #트로트"
         )
         first_comment = (
             f"매주 금요일 저녁 6시(18:00), AI 가상 트로트 가수 백운호가 사연에 노래로 답해드립니다 — 무료 완곡·아침 꽃카드: {go_url} ❤️\n\n"
@@ -262,7 +276,63 @@ def _build_yt_metadata(div: str, target_date: str, hook_2s: str, ig_caption: str
     return base
 
 
-def _resolve_source_items_for_date(target_date: str) -> Tuple[str, Dict[str, Dict[str, Any]]]:
+def _extract_hero_rec_media(rec: Dict[str, Any]) -> Dict[str, Any]:
+    sid = dmm.normalize_hero_song_id(
+        rec.get("song_id"),
+        rec.get("song_title"),
+        f"{rec.get('id') or ''}\n{rec.get('hook_2s') or ''}\n{rec.get('caption') or ''}",
+    )
+    stitle = str(rec.get("song_title") or dmm.HERO_SONG_ID_TO_TITLE.get(sid, "")).strip()
+    cids = dmm.extract_hero_clip_ids_from_record(rec)
+    return {"song_id": sid, "song_title": stitle, "clip_ids": cids}
+
+
+def _load_prev_day_hero_usage(
+    target_date: str,
+    *,
+    by_id: Optional[Dict[str, Dict[str, Any]]] = None,
+    manifests_dir: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """Loads D-1 HERO YT & IG song_id and clip_ids (enriching from source catalog if legacy manifest lacked clip_ids)."""
+    empty = {"prev_date": "", "yt_song_id": "", "yt_clip_ids": set(), "ig_song_id": "", "ig_clip_ids": set()}
+    try:
+        prev_date = (dt.date.fromisoformat(target_date) - dt.timedelta(days=1)).isoformat()
+    except Exception:
+        return empty
+    m_dir = manifests_dir or (HQ_ROOT / "data" / "daily_manifests")
+    mp = m_dir / f"manifest_{prev_date}.json"
+    if not mp.is_file():
+        return {**empty, "prev_date": prev_date}
+    try:
+        data = json.loads(mp.read_text(encoding="utf-8"))
+        hero = (data.get("units") or {}).get("HERO") or {}
+    except Exception:
+        return {**empty, "prev_date": prev_date}
+
+    yt_info = dmm.extract_hero_song_and_clips(hero, track="yt")
+    ig_info = dmm.extract_hero_song_and_clips(hero, track="ig")
+    cat = by_id or {}
+    yt_clips = set(yt_info["clip_ids"])
+    if not yt_clips and yt_info["episode_id"] in cat:
+        yt_clips = set(dmm.extract_hero_clip_ids_from_record(cat[yt_info["episode_id"]]))
+    ig_clips = set(ig_info["clip_ids"])
+    if not ig_clips and ig_info["episode_id"] in cat:
+        ig_clips = set(dmm.extract_hero_clip_ids_from_record(cat[ig_info["episode_id"]]))
+
+    return {
+        "prev_date": prev_date,
+        "yt_song_id": yt_info["song_id"],
+        "yt_clip_ids": yt_clips,
+        "ig_song_id": ig_info["song_id"],
+        "ig_clip_ids": ig_clips,
+    }
+
+
+def _resolve_source_items_for_date(
+    target_date: str,
+    *,
+    manifests_dir: Optional[Path] = None,
+) -> Tuple[str, Dict[str, Dict[str, Any]]]:
     """Resolves the exact 5 division items for target_date respecting A/B lock (12/14~16) and 12/17+ overlay."""
     ab_manifest = json.loads((HQ_ROOT / "deliverables" / "ab_hooks" / "manifest_ab_hooks.json").read_text(encoding="utf-8"))
     evg_manifest = json.loads((HQ_ROOT / "deliverables" / "evergreen_14d_20261212" / "manifest_evergreen_14d.json").read_text(encoding="utf-8"))
@@ -314,6 +384,47 @@ def _resolve_source_items_for_date(target_date: str) -> Tuple[str, Dict[str, Dic
             picked[it["division"]] = rec
 
     assert len(picked) == 5, f"Missing scheduled items for {target_date}: have {sorted(picked.keys())}"
+
+    # 3. Permanent 2026-12-18+ HERO consecutive-day song & clip non-overlap guard (Fail-Closed!)
+    if target_date >= dmm.HERO_CONSECUTIVE_DEDUP_ENFORCE_FROM_DATE:
+        prev_hero = _load_prev_day_hero_usage(target_date, by_id=by_id, manifests_dir=manifests_dir)
+        curr_meta = _extract_hero_rec_media(picked["HERO"])
+        song_hit = bool(prev_hero["yt_song_id"] and curr_meta["song_id"] == prev_hero["yt_song_id"])
+        clip_hit = bool(prev_hero["yt_clip_ids"] and (set(curr_meta["clip_ids"]) & prev_hero["yt_clip_ids"]))
+        if song_hit or clip_hit:
+            recent_7d = _collect_recent_used_episodes_7d("HERO", target_date, manifests_dir=manifests_dir)
+            hero_pool = list((evg_manifest.get("divisions") or {}).get("HERO") or [])
+            swapped = None
+            for allow_recent in (False, True):
+                for cand in hero_pool:
+                    cid = str(cand.get("id") or "").strip()
+                    if not cid or (not allow_recent and cid in recent_7d):
+                        continue
+                    cmp4 = str(cand.get("mp4") or "")
+                    if EXCLUDED_PREVIEW_RE.search(f"/{cmp4.replace(chr(92), '/')}"):
+                        continue
+                    cp = Path(cmp4)
+                    if not cp.is_file() or cp.stat().st_size <= 100_000:
+                        continue
+                    cm = _extract_hero_rec_media(cand)
+                    if not cm["song_id"] or not cm["clip_ids"]:
+                        continue
+                    if prev_hero["yt_song_id"] and cm["song_id"] == prev_hero["yt_song_id"]:
+                        continue
+                    if prev_hero["yt_clip_ids"] and (set(cm["clip_ids"]) & prev_hero["yt_clip_ids"]):
+                        continue
+                    swapped = dict(cand)
+                    swapped["hero_consecutive_dedup_swapped"] = True
+                    break
+                if swapped is not None:
+                    break
+            if swapped is None:
+                raise dmm.ManifestValidationError(
+                    f"[HERO] Fail-Closed prestage block on {target_date}: no consecutive song/clip-disjoint YT candidate "
+                    f"(prev_date={prev_hero['prev_date']}, prev_song={prev_hero['yt_song_id']!r}, prev_clips={sorted(prev_hero['yt_clip_ids'])})"
+                )
+            picked["HERO"] = swapped
+
     for div, rec in picked.items():
         mp4_s = str(rec.get("mp4") or "")
         assert not EXCLUDED_PREVIEW_RE.search(f"/{mp4_s.replace(chr(92), '/')}"), f"[{div}] Preview MP4 blocked: {mp4_s}"
@@ -323,14 +434,19 @@ def _resolve_source_items_for_date(target_date: str) -> Tuple[str, Dict[str, Dic
 YT_IG_SPLIT_START_DATE = "2026-12-16"
 
 
-def _collect_recent_used_episodes_7d(div: str, target_date: str) -> set:
+def _collect_recent_used_episodes_7d(
+    div: str,
+    target_date: str,
+    *,
+    manifests_dir: Optional[Path] = None,
+) -> set:
     """Collect both YT and IG source_episode_ids used in the preceding 7 days to prevent repeat publishing."""
     seen = set()
     try:
         t_day = dt.date.fromisoformat(target_date)
     except Exception:
         return seen
-    m_dir = HQ_ROOT / "data" / "daily_manifests"
+    m_dir = manifests_dir or (HQ_ROOT / "data" / "daily_manifests")
     for delta in range(1, 8):
         d_str = (t_day - dt.timedelta(days=delta)).isoformat()
         mp = m_dir / f"manifest_{d_str}.json"
@@ -353,55 +469,95 @@ def _collect_recent_used_episodes_7d(div: str, target_date: str) -> set:
 def _resolve_separated_ig_items_for_date(
     target_date: str,
     yt_items: Dict[str, Dict[str, Any]],
+    *,
+    manifests_dir: Optional[Path] = None,
 ) -> Dict[str, Dict[str, Any]]:
     """
     Selects 5 distinct, non-overlapping IG Reels items (1 per division) from completed evergreen pool
     so IG Reels NEVER duplicate the same day's YT Shorts or any video published in the preceding 7 days.
-    Preference order: furthest-out scheduled evergreen items first (e.g. *_evg_12_* on 2026-12-16).
+    From 2026-12-18+ onward, HERO IG also enforces Fail-Closed non-overlap of song_id & clip_ids against
+    BOTH same-day HERO YT and D-1 HERO IG.
     """
     evg_manifest = json.loads((HQ_ROOT / "deliverables" / "evergreen_14d_20261212" / "manifest_evergreen_14d.json").read_text(encoding="utf-8"))
+    ab_manifest = json.loads((HQ_ROOT / "deliverables" / "ab_hooks" / "manifest_ab_hooks.json").read_text(encoding="utf-8"))
     q_base = json.loads((HQ_ROOT / "deliverables" / "publish_queue_20261214" / "queue_manifest_125_20261214.json").read_text(encoding="utf-8"))
     sched_by_id = {
         str(it["id"]): str(it.get("scheduled_date_kst") or "")
         for it in (q_base.get("queues", {}).get("evergreen_60_videos", {}).get("items") or [])
     }
+    by_id: Dict[str, Dict[str, Any]] = {}
+    for src in (ab_manifest, evg_manifest):
+        for _d, arr in (src.get("divisions") or {}).items():
+            for r in arr or []:
+                by_id[str(r["id"])] = r
+    prev_hero = (
+        _load_prev_day_hero_usage(target_date, by_id=by_id, manifests_dir=manifests_dir)
+        if target_date >= dmm.HERO_CONSECUTIVE_DEDUP_ENFORCE_FROM_DATE
+        else {"yt_song_id": "", "yt_clip_ids": set(), "ig_song_id": "", "ig_clip_ids": set()}
+    )
 
     picked_ig: Dict[str, Dict[str, Any]] = {}
     for div in DIV_ORDER:
         yt_rec = yt_items[div]
         yt_id = str(yt_rec.get("id") or "").strip()
         yt_mp4_res = Path(str(yt_rec["mp4"])).resolve()
-        recent_7d = _collect_recent_used_episodes_7d(div, target_date)
+        recent_7d = _collect_recent_used_episodes_7d(div, target_date, manifests_dir=manifests_dir)
+        yt_hero_meta = _extract_hero_rec_media(yt_rec) if div == "HERO" else {"song_id": "", "clip_ids": []}
 
         # Sort candidates so furthest future scheduled_date (or unscheduled) comes FIRST, avoiding near-term YT dates
         pool = list((evg_manifest.get("divisions") or {}).get(div) or [])
         pool.sort(key=lambda r: (sched_by_id.get(str(r.get("id") or ""), "9999-99-99"), str(r.get("id") or "")), reverse=True)
 
         chosen = None
-        for cand in pool:
-            cid = str(cand.get("id") or "").strip()
-            cmp4_s = str(cand.get("mp4") or "")
-            if not cid or cid == yt_id or cid in recent_7d:
-                continue
-            if EXCLUDED_PREVIEW_RE.search(f"/{cmp4_s.replace(chr(92), '/')}"):
-                continue
-            cp = Path(cmp4_s)
-            if not cp.is_file() or cp.stat().st_size <= 100_000:
-                continue
-            if cp.resolve() == yt_mp4_res:
-                continue
-            chosen = dict(cand)
-            break
+        enforce_hero_1218 = (div == "HERO" and target_date >= dmm.HERO_CONSECUTIVE_DEDUP_ENFORCE_FROM_DATE)
+        for allow_recent in (False, True) if enforce_hero_1218 else (False,):
+            for cand in pool:
+                cid = str(cand.get("id") or "").strip()
+                cmp4_s = str(cand.get("mp4") or "")
+                if not cid or cid == yt_id or (not allow_recent and cid in recent_7d):
+                    continue
+                if EXCLUDED_PREVIEW_RE.search(f"/{cmp4_s.replace(chr(92), '/')}"):
+                    continue
+                cp = Path(cmp4_s)
+                if not cp.is_file() or cp.stat().st_size <= 100_000:
+                    continue
+                if cp.resolve() == yt_mp4_res:
+                    continue
+                if enforce_hero_1218:
+                    cm = _extract_hero_rec_media(cand)
+                    if not cm["song_id"] or not cm["clip_ids"]:
+                        continue
+                    # Must not collide with same-day HERO YT song or clips
+                    if yt_hero_meta["song_id"] and cm["song_id"] == yt_hero_meta["song_id"]:
+                        continue
+                    if yt_hero_meta["clip_ids"] and (set(cm["clip_ids"]) & set(yt_hero_meta["clip_ids"])):
+                        continue
+                    # Must not collide with D-1 HERO IG song or clips
+                    if prev_hero["ig_song_id"] and cm["song_id"] == prev_hero["ig_song_id"]:
+                        continue
+                    if prev_hero["ig_clip_ids"] and (set(cm["clip_ids"]) & prev_hero["ig_clip_ids"]):
+                        continue
+                chosen = dict(cand)
+                break
+            if chosen is not None:
+                break
 
-        assert chosen is not None, f"[{div}] Unable to find non-overlapping IG MP4 candidate for {target_date}"
+        if chosen is None:
+            raise dmm.ManifestValidationError(
+                f"[{div}] Fail-Closed: Unable to find non-overlapping IG MP4 candidate for {target_date}"
+            )
         picked_ig[div] = chosen
     return picked_ig
 
 
-def build_manifest_with_split_mp4s(target_date: str) -> Tuple[Dict[str, Any], Dict[str, Path], Dict[str, Path]]:
-    profile, items = _resolve_source_items_for_date(target_date)
+def build_manifest_with_split_mp4s(
+    target_date: str,
+    *,
+    manifests_dir: Optional[Path] = None,
+) -> Tuple[Dict[str, Any], Dict[str, Path], Dict[str, Path]]:
+    profile, items = _resolve_source_items_for_date(target_date, manifests_dir=manifests_dir)
     split_enabled = target_date >= YT_IG_SPLIT_START_DATE
-    ig_items = _resolve_separated_ig_items_for_date(target_date, items) if split_enabled else {}
+    ig_items = _resolve_separated_ig_items_for_date(target_date, items, manifests_dir=manifests_dir) if split_enabled else {}
     if split_enabled:
         profile = f"{profile}__yt_ig_split"
 
@@ -419,7 +575,15 @@ def build_manifest_with_split_mp4s(target_date: str) -> Tuple[Dict[str, Any], Di
         fname = f"{igp.REELS_FILE_PREFIX[div]}_{target_date}.mp4"
         r2_url = f"{R2_BASE}/reels_{target_date}/{fname}"
         yt_base_cap = _sanitize_ig_caption(div, str(rec.get("caption") or ""))
-        yt_block = _build_yt_metadata(div, target_date, str(rec.get("hook_2s") or ""), yt_base_cap, str(rec.get("variant") or ""))
+        hero_yt_meta = _extract_hero_rec_media(rec) if div == "HERO" else {"song_id": "", "song_title": "", "clip_ids": []}
+        yt_block = _build_yt_metadata(
+            div,
+            target_date,
+            str(rec.get("hook_2s") or ""),
+            yt_base_cap,
+            str(rec.get("variant") or ""),
+            song_title=hero_yt_meta["song_title"] if div == "HERO" else "",
+        )
 
         if split_enabled:
             ig_rec = ig_items[div]
@@ -440,6 +604,11 @@ def build_manifest_with_split_mp4s(target_date: str) -> Tuple[Dict[str, Any], Di
                 "is_ai_generated": True,
                 "caption": ig_cap,
             }
+            if div == "HERO":
+                hero_ig_meta = _extract_hero_rec_media(ig_rec)
+                ig_block["song_id"] = hero_ig_meta["song_id"]
+                ig_block["song_title"] = hero_ig_meta["song_title"]
+                ig_block["clip_ids"] = hero_ig_meta["clip_ids"]
         else:
             ig_block = {
                 "mode": "reels",
@@ -447,7 +616,7 @@ def build_manifest_with_split_mp4s(target_date: str) -> Tuple[Dict[str, Any], Di
                 "caption": yt_base_cap,
             }
 
-        units[div] = {
+        unit_entry: Dict[str, Any] = {
             "mp4_r2_url": r2_url,
             "mp4_filename": fname,
             "mp4_bytes": src_p.stat().st_size,
@@ -463,6 +632,11 @@ def build_manifest_with_split_mp4s(target_date: str) -> Tuple[Dict[str, Any], Di
             },
             "yt": yt_block,
         }
+        if div == "HERO":
+            unit_entry["song_id"] = hero_yt_meta["song_id"]
+            unit_entry["song_title"] = hero_yt_meta["song_title"]
+            unit_entry["clip_ids"] = hero_yt_meta["clip_ids"]
+        units[div] = unit_entry
 
     manifest = {
         "schema_version": dmm.SCHEMA_VERSION,

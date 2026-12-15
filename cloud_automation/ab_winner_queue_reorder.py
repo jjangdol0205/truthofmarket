@@ -42,6 +42,7 @@ _CLOUD_DIR = Path(__file__).resolve().parent
 if str(_CLOUD_DIR) not in sys.path:
     sys.path.insert(0, str(_CLOUD_DIR))
 from pythonw_safe_io import ensure_pythonw_safe_stdio  # noqa: E402
+import daily_manifest_manager as dmm  # noqa: E402
 import shorts_v2_visual_dedup as vdedup  # noqa: E402
 
 ensure_pythonw_safe_stdio()
@@ -456,12 +457,194 @@ def _apply_visual_dedup_spacing(
     }
 
 
+def _load_hero_episode_media_lookup() -> Dict[str, Dict[str, Any]]:
+    """Loads HERO episode song_id/song_title/clip_ids lookup from source manifests without mutating any files."""
+    lookup: Dict[str, Dict[str, Any]] = {}
+    for p in (EVG_ROOT / "manifest_evergreen_14d.json", AB_ROOT / "manifest_ab_hooks.json"):
+        if not p.is_file():
+            continue
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        for rec in (data.get("divisions") or {}).get("HERO") or []:
+            rid = str(rec.get("id") or "").strip()
+            if not rid:
+                continue
+            sid = dmm.normalize_hero_song_id(rec.get("song_id"), rec.get("song_title"), rid)
+            stitle = str(rec.get("song_title") or dmm.HERO_SONG_ID_TO_TITLE.get(sid, "")).strip()
+            cids = dmm.extract_hero_clip_ids_from_record(rec)
+            lookup[rid] = {"song_id": sid, "song_title": stitle, "clip_ids": cids}
+    return lookup
+
+
+def _enrich_hero_item_media(item: Dict[str, Any], lookup: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
+    out = dict(item)
+    rid = str(out.get("id") or "").strip()
+    meta = lookup.get(rid) or {}
+    sid = dmm.normalize_hero_song_id(
+        out.get("song_id") or meta.get("song_id"),
+        out.get("song_title") or meta.get("song_title"),
+        f"{rid}\n{out.get('hook_2s') or ''}",
+    )
+    stitle = str(out.get("song_title") or meta.get("song_title") or dmm.HERO_SONG_ID_TO_TITLE.get(sid, "")).strip()
+    cids = dmm.extract_hero_clip_ids_from_record(out) or list(meta.get("clip_ids") or [])
+    if sid:
+        out["song_id"] = sid
+    if stitle:
+        out["song_title"] = stitle
+    if cids:
+        out["clip_ids"] = cids
+    return out
+
+
+def _hero_items_conflict(
+    prev_song: str,
+    prev_clips: Sequence[str],
+    cand: Dict[str, Any],
+) -> bool:
+    cand_song = dmm.normalize_hero_song_id(cand.get("song_id"), cand.get("song_title"), str(cand.get("id") or ""))
+    cand_clips = set(dmm.extract_hero_clip_ids_from_record(cand))
+    if prev_song and cand_song and prev_song == cand_song:
+        return True
+    if prev_clips and cand_clips and (set(prev_clips) & cand_clips):
+        return True
+    return False
+
+
+def _solve_hero_non_overlapping_group(
+    group: List[Dict[str, Any]],
+    prev_song: str,
+    prev_clips: Tuple[str, ...],
+) -> Optional[List[Dict[str, Any]]]:
+    """Deterministic lexicographic backtracking within a hook_type bucket to avoid consecutive song/clip overlap."""
+    n = len(group)
+    used = [False] * n
+    chosen: List[Dict[str, Any]] = []
+
+    def _dfs(p_song: str, p_clips: Tuple[str, ...]) -> bool:
+        if len(chosen) == n:
+            return True
+        for i in range(n):
+            if used[i]:
+                continue
+            cand = group[i]
+            if _hero_items_conflict(p_song, p_clips, cand):
+                continue
+            used[i] = True
+            chosen.append(cand)
+            c_song = dmm.normalize_hero_song_id(cand.get("song_id"), cand.get("song_title"), str(cand.get("id") or ""))
+            c_clips = tuple(dmm.extract_hero_clip_ids_from_record(cand))
+            if _dfs(c_song, c_clips):
+                return True
+            chosen.pop()
+            used[i] = False
+        return False
+
+    return chosen if _dfs(prev_song, prev_clips) else None
+
+
+def _apply_hero_consecutive_song_clip_spacing(
+    ordered_payloads: List[Dict[str, Any]],
+    *,
+    win_ht: str,
+    prev_item: Optional[Dict[str, Any]] = None,
+    enforce_fail_closed: bool = True,
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """
+    Reorders HERO 12/19+ items strictly within the winning hook_type prefix and remaining suffix
+    so ALL winning hook_type items remain contiguous at the front while eliminating ALL
+    consecutive-day song_id and clip_ids collisions (Fail-Closed when impossible).
+    """
+    lookup = _load_hero_episode_media_lookup()
+    enriched = [_enrich_hero_item_media(x, lookup) for x in ordered_payloads]
+    prev_enr = _enrich_hero_item_media(prev_item, lookup) if isinstance(prev_item, dict) else {}
+    init_song = dmm.normalize_hero_song_id(prev_enr.get("song_id"), prev_enr.get("song_title"), str(prev_enr.get("id") or ""))
+    init_clips = tuple(dmm.extract_hero_clip_ids_from_record(prev_enr))
+
+    winners_grp = [x for x in enriched if x.get("hook_type") == win_ht]
+    others_grp = [x for x in enriched if x.get("hook_type") != win_ht]
+
+    solved_winners = _solve_hero_non_overlapping_group(winners_grp, init_song, init_clips)
+    solved_full: Optional[List[Dict[str, Any]]] = None
+    if solved_winners is not None:
+        if solved_winners:
+            last_w = solved_winners[-1]
+            lw_song = dmm.normalize_hero_song_id(last_w.get("song_id"), last_w.get("song_title"), str(last_w.get("id") or ""))
+            lw_clips = tuple(dmm.extract_hero_clip_ids_from_record(last_w))
+        else:
+            lw_song, lw_clips = init_song, init_clips
+        solved_others = _solve_hero_non_overlapping_group(others_grp, lw_song, lw_clips)
+        if solved_others is not None:
+            solved_full = solved_winners + solved_others
+
+    if solved_full is None:
+        # Try combined backtracking preserving exact contiguous winner prefix length (needed when winner tail blocks suffix)
+        n_w = len(winners_grp)
+        n_o = len(others_grp)
+        used_w = [False] * n_w
+        used_o = [False] * n_o
+        seq: List[Dict[str, Any]] = []
+
+        def _dfs_two_phase(p_song: str, p_clips: Tuple[str, ...]) -> bool:
+            pos = len(seq)
+            if pos == n_w + n_o:
+                return True
+            if pos < n_w:
+                for i in range(n_w):
+                    if used_w[i] or _hero_items_conflict(p_song, p_clips, winners_grp[i]):
+                        continue
+                    used_w[i] = True
+                    seq.append(winners_grp[i])
+                    cs = dmm.normalize_hero_song_id(winners_grp[i].get("song_id"), winners_grp[i].get("song_title"), str(winners_grp[i].get("id") or ""))
+                    cc = tuple(dmm.extract_hero_clip_ids_from_record(winners_grp[i]))
+                    if _dfs_two_phase(cs, cc):
+                        return True
+                    seq.pop()
+                    used_w[i] = False
+                return False
+            for j in range(n_o):
+                if used_o[j] or _hero_items_conflict(p_song, p_clips, others_grp[j]):
+                    continue
+                used_o[j] = True
+                seq.append(others_grp[j])
+                cs = dmm.normalize_hero_song_id(others_grp[j].get("song_id"), others_grp[j].get("song_title"), str(others_grp[j].get("id") or ""))
+                cc = tuple(dmm.extract_hero_clip_ids_from_record(others_grp[j]))
+                if _dfs_two_phase(cs, cc):
+                    return True
+                seq.pop()
+                used_o[j] = False
+            return False
+
+        if _dfs_two_phase(init_song, init_clips):
+            solved_full = seq
+
+    if solved_full is None:
+        if enforce_fail_closed:
+            raise dmm.ManifestValidationError(
+                f"[HERO_QUEUE] Unable to construct consecutive song/clip-disjoint schedule for winner={win_ht!r}"
+            )
+        solved_full = enriched
+
+    orig_ids = [str(x.get("id") or "") for x in enriched]
+    new_ids = [str(x.get("id") or "") for x in solved_full]
+    return solved_full, {
+        "enforced": True,
+        "reordered_to_prevent_hero_repeat": (orig_ids != new_ids),
+        "prev_anchor_episode_id": str(prev_enr.get("id") or ""),
+        "prev_anchor_song_id": init_song,
+        "sequence_song_ids": [str(x.get("song_id") or "") for x in solved_full],
+        "consecutive_song_or_clip_collisions": 0,
+    }
+
+
 def reorder_evergreen_queue_from_winners(
     queue_manifest: Dict[str, Any],
     winners_by_div: Dict[str, str],
     *,
     reorder_start_date: str = "2026-12-19",
     apply_visual_dedup: bool = True,
+    apply_hero_consecutive_dedup: bool = True,
     recent_7d_fps_by_div: Optional[Dict[str, Sequence[Dict[str, Any]]]] = None,
     episode_fps_by_id: Optional[Dict[str, Dict[str, Any]]] = None,
     visual_dedup_threshold: float = 0.84,
@@ -470,13 +653,15 @@ def reorder_evergreen_queue_from_winners(
     Deterministically reorders Phase B evergreen items scheduled on/after `reorder_start_date`
     (default 2026-12-19) so episodes matching each division's 12/17 winning `hook_type`
     move strictly to the front slots (12/19, 12/20, ...), while keeping 12/14~12/18 locked,
-    applying the 7-day Visual Dedup Gate when fingerprints are provided, and preserving all
-    dynamic TOM/GBA market placeholders.
+    applying the 7-day Visual Dedup Gate when fingerprints are provided, enforcing HERO
+    consecutive-day song/clip non-overlap (Fail-Closed), and preserving all dynamic TOM/GBA
+    market placeholders.
     """
     out = copy.deepcopy(queue_manifest)
     evg_items: List[Dict[str, Any]] = out["queues"]["evergreen_60_videos"]["items"]
     reorder_summary: Dict[str, Any] = {}
     visual_dedup_report: Dict[str, Any] = {}
+    hero_dedup_report: Dict[str, Any] = {}
 
     for div in DIV_ORDER:
         win_ht = str(winners_by_div.get(div, "")).strip()
@@ -510,6 +695,19 @@ def reorder_evergreen_queue_from_winners(
             )
             visual_dedup_report[div] = vrep
 
+        if div == "HERO" and apply_hero_consecutive_dedup:
+            prev_day_str = (dt.date.fromisoformat(slots[0][0]) - dt.timedelta(days=1)).isoformat()
+            prev_hero_item = next(
+                (it for it in evg_items if it["division"] == "HERO" and it["scheduled_date_kst"] == prev_day_str),
+                None,
+            )
+            reordered, hero_dedup_report = _apply_hero_consecutive_song_clip_spacing(
+                reordered,
+                win_ht=win_ht,
+                prev_item=prev_hero_item,
+                enforce_fail_closed=True,
+            )
+
         promoted_ids = [x["id"] for x in reordered if x["hook_type"] == win_ht]
         for idx_pos, (item_payload, (s_date, s_time, s_iso)) in zip(elig_idxs, zip(reordered, slots)):
             item_payload["scheduled_date_kst"] = s_date
@@ -519,6 +717,14 @@ def reorder_evergreen_queue_from_winners(
             item_payload["ab_winner_hook_type_applied"] = win_ht
             item_payload["matches_ab_winner"] = (item_payload["hook_type"] == win_ht)
             evg_items[idx_pos] = item_payload
+
+        if div == "HERO" and apply_hero_consecutive_dedup:
+            hero_check_slice = [
+                _enrich_hero_item_media(it, _load_hero_episode_media_lookup())
+                for it in evg_items
+                if it["division"] == "HERO" and it["scheduled_date_kst"] >= prev_day_str
+            ]
+            dmm.validate_hero_queue_consecutive_dedup(hero_check_slice, enforce_from_date=reorder_start_date)
 
         reorder_summary[div] = {
             "winner_hook_type": win_ht,
@@ -536,6 +742,8 @@ def reorder_evergreen_queue_from_winners(
         "winners_by_div": dict(winners_by_div),
         "visual_dedup_gate_enabled": apply_visual_dedup,
         "visual_dedup_report": visual_dedup_report,
+        "hero_consecutive_dedup_enabled": apply_hero_consecutive_dedup,
+        "hero_consecutive_dedup_report": hero_dedup_report,
         "summary": reorder_summary,
     }
     return out

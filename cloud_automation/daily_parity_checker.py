@@ -623,7 +623,8 @@ def run_daily_parity_check(
                             skip_r2_head=(not check_r2_head),
                         )
                     else:
-                        ig_mp4_url = str(manifest["units"][picked]["mp4_r2_url"])
+                        ig_mp4_url = dmm.resolve_ig_mp4_r2_url(manifest["units"][picked])
+                        ig_ai_flag = bool(ig_block.get("is_ai_generated", igp.DEFAULT_IS_AI_GENERATED))
                         res_ig = igp.publish_reel_unit(
                             picked,
                             ig_cap,
@@ -632,6 +633,7 @@ def run_daily_parity_check(
                             mp4_url_override=ig_mp4_url,
                             manifests_dir=manifests_dir,
                             skip_r2_head=(not check_r2_head),
+                            is_ai_generated=ig_ai_flag,
                         )
                     recovered_ig.append(res_ig)
                 except Exception as e:
