@@ -1,9 +1,9 @@
 {
   "schema_version": "daily-publish-ledger-v1",
   "date": "2026-12-16",
-  "updated_at_kst": "2026-12-16 08:26:08 KST",
-  "last_ig_publish_utc": "2026-12-15T20:55:54Z",
-  "last_ig_publish_unit": "GBA",
+  "updated_at_kst": "2026-12-16 08:42:30 KST",
+  "last_ig_publish_utc": "2026-12-15T23:42:29Z",
+  "last_ig_publish_unit": "KFK",
   "units": {
     "TOM": {
       "ig_status": "PUBLISHED",
@@ -74,11 +74,11 @@
       "yt_published_at_utc": "2026-12-15T16:53:30Z"
     },
     "KFK": {
-      "ig_status": "PENDING",
-      "ig_media_id": "",
-      "ig_permalink": "",
-      "ig_published_at_utc": "",
-      "ig_is_ai_generated": null,
+      "ig_status": "PUBLISHED",
+      "ig_media_id": "18141948968497618",
+      "ig_permalink": "https://www.instagram.com/reel/Dg_O7aphxfy/",
+      "ig_published_at_utc": "2026-12-15T23:42:29Z",
+      "ig_is_ai_generated": true,
       "ig_carousel_status": "PENDING",
       "ig_carousel_media_id": "",
       "ig_carousel_permalink": "",
