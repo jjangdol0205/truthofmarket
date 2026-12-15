@@ -1778,10 +1778,31 @@
       "link": "https://truthofmarket.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-15T09:42:58.663541+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-15",
+      "topic_id": "GBA_S3_SELF",
+      "headline": "50〜60代が新NISAの資産配分を比較するとき、最初に確認すべき3つの客観基準。",
+      "first_sentence": "50〜60代が新NISAの資産配分を比較するとき、最初に確認すべき3つの客観基準。",
+      "reply_text": "2000〜2025年の公開ETFデータをもとに、新NISA（生涯1,800万円）と安全資金の比率を30秒で確認できる無料ページと2p見本PDFはこちらです：",
+      "reply_delay_sec": 64.76,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n4oxrfxoxb2g",
+      "post_cid": "bafyreierfek6qrnlc4tyjmieqmurzogfotxqhx5gwurh34qiccis2zd5c4",
+      "reply_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n4oxtekk7g2j",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-15T16:53:03.028602+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-15 09:42:58 KST",
+  "updated_at_kst": "2026-12-15 16:53:03 KST",
   "whitelist_replies": [
     {
       "division": "TOM",

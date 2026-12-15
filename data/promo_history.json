@@ -1,6 +1,6 @@
 {
   "schema_version": "stage4-v1",
-  "last_run_kst": "2026-12-15T01:27:58.726175+09:00",
+  "last_run_kst": "2026-12-15T16:51:39.158738+09:00",
   "uploads": [
     {
       "div": "TOM",
@@ -5947,7 +5947,12 @@
     "lPOYcNZyKKs": "existing_owner_comment",
     "9gqTLIvzy9M": "existing_owner_comment",
     "XT1JHeR-MYI": "existing_owner_comment",
-    "m3ehlY4Lj_g": "existing_owner_comment"
+    "m3ehlY4Lj_g": "existing_owner_comment",
+    "Z2yF3bHYkZs": "existing_owner_comment",
+    "EVTdr4qXzc4": "existing_owner_comment",
+    "VubgtZsfUY8": "existing_owner_comment",
+    "NrGbUrfhV4Q": "existing_owner_comment",
+    "S-_LC99GRmg": "existing_owner_comment"
   },
   "ig_cooldown_until": {
     "TOM": 1796551200.0,
