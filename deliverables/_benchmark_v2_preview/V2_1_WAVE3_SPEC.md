@@ -74,3 +74,19 @@
   - `min_axis_ratio = min(5 normalized axes)`를 추출하고 보정 점수 산출:
     $$\text{adjusted\_score} = \text{round}\big(0.75 \times \text{raw\_score} + 0.25 \times (100.0 \times \text{min\_axis\_ratio}),\; 2\big)$$
   - **효과**: 숫자만 나열하고 질문·대비·부모대입 중 1축이 붕괴(`0.15~0.20`)한 '숫자 편향 훅'에는 최대 `-17~-21점` 보정이 적용되어, 전 축이 고르게 탄탄한 균형 훅이 상위로 역전 승격됨을 dry-run 비교표(`deliverables/_wave3_prep/wave3_dryrun_report_20261214.md`)로 입증.
+
+---
+
+## HERO 5070 시니어 가독성 표준 프리셋 (`12/18+` 신규 제작분 전용 · 2026-12-15)
+- **기계 판독 프리셋 파일**: `deliverables/_wave3_prep/hero_senior_readability_preset_v1.json`
+- **적용 시점**: `2026-12-18 14:00 KST` 이후 신규 제작분 전용 (현행 `12/15~16` A/B 큐 `0B` 무간섭).
+- **시니어 큰글씨·고대비 규격 (`WCAG AAA` 실측 검증)**:
+  - **최소 폰트 하한**: **`80px`** (`malgunbd.ttf`, Zero-Tofu 검증) — 사연 훅 `88px`(1줄 `<= 9자`, 최대 2줄), 실보컬 가사 `96px`(1줄 `<= 8자`, 최대 2줄), 엔드카드 롱폼 유도 `82px`(1줄 `<= 9자`, 최대 2줄).
+  - **회색 글씨 `0건` · WCAG AAA 대비비 (`#000000` `alpha=240` + `4px #000000` 외곽선)**:
+    - 훅 크림옐로우 `#FFF0B4`: 솔리드 **`18.38:1`** · 밝은 배경(`RGB 190`) 합성 **`17.22:1`** (**AAA**)
+    - 가사 순백색 `#FFFFFF`: 솔리드 **`21.00:1`** · 밝은 배경 합성 **`19.68:1`** (**AAA**)
+    - 활성 가사 골드 `#FFE07E`: 솔리드 **`16.22:1`** · 밝은 배경 합성 **`15.20:1`** (**AAA**)
+- **차분한 컷 템포 & 관련 동영상 버튼 보호**:
+  - 컷 유지 **`3.0~3.5초`** + 부드러운 크로스페이드 **`0.6~0.8초`** + 텍스트 페이드인 `220~260ms` (`scale <= 1.03`, 급점프컷·깜빡임 `0건`).
+  - `1080×1920` RGBA 3프레임(`hook`, `lyric`, `endcard_related_bridge`) 전량 `shorts_v2_compliance_gate.assert_overlay_safe_zone_zero_intrusion()` **`0px` 침범 PASS** — 하단 `672px`(`y>=1248`) 완전 공백 보장으로 YouTube Shorts 하단 **관련 동영상 버튼**을 시니어가 가림 없이 터치 가능.
+  - 오디오·컴플라이언스: 무TTS(`tts_used=false`), 실보컬 `.lrc` 싱크(`uniform_split_used=false`), `containsSyntheticMedia=true`, `백운호의 사랑방`·`매주 금요일 저녁 6시(18:00)`·`AI 가상 트로트 가수 백운호`·FTC `수수료` 고지 필수, 실존 가수(`황영웅`/`임영웅`)·`18:15`·질병 효능어 **`0건`**.

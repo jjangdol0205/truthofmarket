@@ -1,0 +1,95 @@
+{
+  "schema_version": "hero-senior-readability-preset-v1-20261215",
+  "division": "HERO",
+  "channel_handle": "@김쌤의영웅라디오",
+  "status": "WAVE3_PREP_VAULT_ONLY_1218_PLUS",
+  "apply_from_kst": "2026-12-18T14:00:00+09:00",
+  "non_interference_lock": {
+    "current_ab_queue_1215_1216_bytes_changed": 0,
+    "live_web_6domains_bytes_changed": 0,
+    "paid_llm_api_usd": 0.0,
+    "new_flow_credits_spent": 0
+  },
+  "audience_profile": {
+    "age_band": "50-70s KR Senior Radio Listeners",
+    "device_assumption": "Mobile vertical 9:16 portrait (often without reading glasses)",
+    "design_philosophy": "Calm, warm, high-contrast large print — zero gray text, zero strobe, zero visual clutter"
+  },
+  "canvas_and_safe_zone": {
+    "canvas_w": 1080,
+    "canvas_h": 1920,
+    "safe_x_min": 96,
+    "safe_x_max": 888,
+    "safe_y_min": 288,
+    "safe_y_max": 1248,
+    "bottom_blocked_px": 672,
+    "related_video_pill_clearance_note": "Keep bottom 672px (y>=1248) 100% alpha=0 so YouTube Shorts Related Video link button remains completely unobstructed for senior tap.",
+    "max_intrusion_px": 0
+  },
+  "typography": {
+    "font_path": "C:\\Windows\\Fonts\\malgunbd.ttf",
+    "zero_tofu_required": true,
+    "zero_gray_text": true,
+    "min_font_px": 80,
+    "hook_font_px": 88,
+    "lyric_font_px": 96,
+    "endcard_cta_font_px": 82,
+    "sub_cue_font_px": 80,
+    "line_spacing_px": 26,
+    "hook_max_chars_per_line": 9,
+    "hook_max_lines": 2,
+    "lyric_max_chars_per_line": 8,
+    "lyric_max_lines": 2,
+    "endcard_max_chars_per_line": 9,
+    "endcard_max_lines": 2
+  },
+  "color_and_wcag_aaa": {
+    "wcag_target_level": "AAA",
+    "wcag_min_ratio_solid": 15.0,
+    "wcag_min_ratio_blended_bright_bg": 14.0,
+    "worst_case_bright_bg_rgb": [190, 190, 190],
+    "hook_fg_rgb": [255, 240, 180],
+    "lyric_fg_rgb": [255, 255, 255],
+    "lyric_active_fg_rgb": [255, 224, 126],
+    "backplate_rgb": [0, 0, 0],
+    "backplate_alpha": 240,
+    "outline_px": 4,
+    "outline_rgb": [0, 0, 0],
+    "border_accent_rgb": [174, 118, 34],
+    "forbidden_low_contrast_gray_hex": ["#666666", "#777777", "#888888", "#999999", "#AAAAAA"]
+  },
+  "layout_boxes_1080x1920": {
+    "hook_box": [112, 350, 872, 820],
+    "lyric_box": [112, 850, 872, 1210],
+    "endcard_related_bridge_box": [112, 390, 872, 1210]
+  },
+  "pacing_and_motion": {
+    "target_duration_sec": 20.0,
+    "duration_range_sec": [18.0, 21.0],
+    "cut_hold_sec_min": 3.0,
+    "cut_hold_sec_max": 3.5,
+    "transition_style": "gentle_crossfade",
+    "crossfade_sec_range": [0.6, 0.8],
+    "text_fade_in_ms_range": [220, 260],
+    "scale_overshoot_max": 1.03,
+    "strobe_or_rapid_flash_allowed": false,
+    "jump_cut_under_2s_allowed": false
+  },
+  "audio_and_compliance": {
+    "subtitle_mode": "real_vocal_lrc_highlight",
+    "tts_allowed": false,
+    "whisper_used": false,
+    "real_vocal_lrc_required": true,
+    "uniform_split_used": false,
+    "contains_synthetic_media": true,
+    "required_lounge_name": "백운호의 사랑방",
+    "required_broadcast_time": "18:00",
+    "required_ai_disclosure": "AI 가상 트로트 가수 백운호",
+    "required_ftc_substring": "수수료",
+    "related_video_endcard_cue_lines": [
+      "아래 버튼 눌러",
+      "15분 완곡 듣기"
+    ],
+    "banned_terms_inherited_from": "config/niche_profiles.json#divisions.HERO.compliance.banned_terms"
+  }
+}
