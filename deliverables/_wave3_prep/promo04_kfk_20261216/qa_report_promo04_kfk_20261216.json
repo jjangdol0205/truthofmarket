@@ -1,0 +1,139 @@
+{
+  "schema_version": "promo04-kfk-qa-report-v21-20261216",
+  "item_id": "PROMO-04",
+  "division": "KFK",
+  "created_at_kst": "2026-12-16T20:22:34+09:00",
+  "apply_from_kst": "2026-12-18T14:00:00+09:00",
+  "flow_credits_spent": 0,
+  "paid_llm_usd": 0.0,
+  "live_web_bytes_changed": 0,
+  "yt_only_count": 3,
+  "ig_only_count": 3,
+  "unique_vault_clips_used": 12,
+  "ai_faces_pre_audited": 0,
+  "retired_birch_clips_used": 0,
+  "unique_sha256_count": 6,
+  "ig_is_ai_generated_all_true": true,
+  "ig_emerald_non_yellow_all_passed": true,
+  "v21_top_metric_1line_min_px": 62,
+  "v21_center_scrim_px_max": 0,
+  "v21_body_overlay_coverage_pct_max": 15.29,
+  "safe_zone_0px_all_passed": true,
+  "motion_qa_all_passed": true,
+  "compliance_5gate_all_passed": true,
+  "medical_banned_terms_leaks": 0,
+  "affiliate_leaks": 0,
+  "sns_paid_price_leaks": 0,
+  "qa_sheet_png": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo04_kfk_20261216\\qa_sheet_wave3_kfk_v21.png",
+  "items": [
+    {
+      "short_id": "kfk_w3_yt_01_desk_3cm_story_v21",
+      "platform_track": "yt_only",
+      "story_archetype": "elem3_desk_height_3cm_posture_to_calc_bridge",
+      "vault_clip_files": [
+        "kfk_07_KFK_AB04_CURIOSITY_B.mp4",
+        "kfk_01_korea_height_mark.mp4"
+      ],
+      "duration_sec": 14.5,
+      "size_bytes": 5759831,
+      "sha256_16": "6393a9536f504422",
+      "top_metric_1line_px_min": 62,
+      "center_scrim_px": 0,
+      "body_coverage_pct_max": 15.29,
+      "first_2s_max_mad": 46.04,
+      "mad_05_50": 51.79,
+      "is_ai_generated": true
+    },
+    {
+      "short_id": "kfk_w3_yt_02_bone_age_2yr_story_v21",
+      "platform_track": "yt_only",
+      "story_archetype": "same_height_bone_age_2yr_gap_story",
+      "vault_clip_files": [
+        "kfk_06_KFK_AB02_LOSS_B.mp4",
+        "kfk_05_KFK_AB09_PROOF_A.mp4"
+      ],
+      "duration_sec": 14.5,
+      "size_bytes": 6763779,
+      "sha256_16": "c8e68b3597438c0f",
+      "top_metric_1line_px_min": 62,
+      "center_scrim_px": 0,
+      "body_coverage_pct_max": 15.29,
+      "first_2s_max_mad": 36.93,
+      "mad_05_50": 39.73,
+      "is_ai_generated": true
+    },
+    {
+      "short_id": "kfk_w3_yt_03_annual_4cm_velocity_v21",
+      "platform_track": "yt_only",
+      "story_archetype": "annual_under_4cm_growth_velocity_story",
+      "vault_clip_files": [
+        "flow_veo31_kfk_20261213_022318_09d6277c.mp4",
+        "kfk_03_jump_rope_park.mp4"
+      ],
+      "duration_sec": 14.5,
+      "size_bytes": 8247262,
+      "sha256_16": "368f12c9f5f2fd32",
+      "top_metric_1line_px_min": 62,
+      "center_scrim_px": 0,
+      "body_coverage_pct_max": 15.29,
+      "first_2s_max_mad": 20.35,
+      "mad_05_50": 24.05,
+      "is_ai_generated": true
+    },
+    {
+      "short_id": "kfk_w3_ig_01_10pm_tablet_sleep_v21",
+      "platform_track": "ig_only",
+      "story_archetype": "10pm_tablet_door_crack_sleep_routine",
+      "vault_clip_files": [
+        "flow_veo31_kfk_20261206_170226_64446912.mp4",
+        "flow_veo31_kfk_20261205_173916_8b32ada5.mp4"
+      ],
+      "duration_sec": 14.5,
+      "size_bytes": 5872506,
+      "sha256_16": "e80080dd6f37e83e",
+      "top_metric_1line_px_min": 62,
+      "center_scrim_px": 0,
+      "body_coverage_pct_max": 15.29,
+      "first_2s_max_mad": 11.93,
+      "mad_05_50": 16.45,
+      "is_ai_generated": true
+    },
+    {
+      "short_id": "kfk_w3_ig_02_jan_vs_dec_birth_v21",
+      "platform_track": "ig_only",
+      "story_archetype": "jan_vs_dec_11month_percentile_relief",
+      "vault_clip_files": [
+        "flow_veo31_kfk_20261212_015630_c6b1bd50.mp4",
+        "kfk_02_night_study_sleep.mp4"
+      ],
+      "duration_sec": 14.5,
+      "size_bytes": 6350653,
+      "sha256_16": "c3c8290362e17d6b",
+      "top_metric_1line_px_min": 62,
+      "center_scrim_px": 0,
+      "body_coverage_pct_max": 15.29,
+      "first_2s_max_mad": 21.35,
+      "mad_05_50": 34.0,
+      "is_ai_generated": true
+    },
+    {
+      "short_id": "kfk_w3_ig_03_morning_protein_table_v21",
+      "platform_track": "ig_only",
+      "story_archetype": "home_protein_breakfast_zero_supplement_story",
+      "vault_clip_files": [
+        "flow_veo31_kfk_20261213_015504_001197e0.mp4",
+        "kfk_04_KFK_AB07_PATTERN_A.mp4"
+      ],
+      "duration_sec": 14.5,
+      "size_bytes": 7648348,
+      "sha256_16": "734b34b17cf5dec2",
+      "top_metric_1line_px_min": 62,
+      "center_scrim_px": 0,
+      "body_coverage_pct_max": 15.29,
+      "first_2s_max_mad": 21.53,
+      "mad_05_50": 25.17,
+      "is_ai_generated": true
+    }
+  ],
+  "FINAL_VERDICT": "ALL_PASS"
+}

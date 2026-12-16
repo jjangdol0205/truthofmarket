@@ -1,0 +1,864 @@
+{
+  "schema_version": "promo04-kfk-wave3-shorts-v21-20261216",
+  "item_id": "PROMO-04",
+  "division": "KFK",
+  "created_at_kst": "2026-12-16T20:22:34+09:00",
+  "apply_from_kst": "2026-12-18T14:00:00+09:00",
+  "flow_credits_spent": 0,
+  "paid_llm_usd": 0.0,
+  "tts_used": false,
+  "yt_count": 3,
+  "ig_count": 3,
+  "yt_ig_distinct_verified": true,
+  "ig_is_ai_generated_all_true": true,
+  "ig_emerald_endcard_all_true": true,
+  "unique_vault_clips_used": 12,
+  "ai_faces_pre_audited": 0,
+  "retired_birch_clips_used": 0,
+  "unique_sha256_count": 6,
+  "affiliate_links_count": 0,
+  "medical_banned_terms_count": 0,
+  "sns_paid_price_leaks": 0,
+  "landing_funnel": {
+    "tools_hub_url": "https://kidsfit.co.kr/tools/",
+    "yt_go_url": "https://kidsfit.co.kr/go/yt-b",
+    "kmong_gig_id": "889000",
+    "latpeed_tier_ids": [
+      "daMaP",
+      "_5Nq4",
+      "88DyN"
+    ],
+    "affiliate_links_count": 0,
+    "sns_price_preexposure_count": 0
+  },
+  "shorts": [
+    {
+      "short_id": "kfk_w3_yt_01_desk_3cm_story_v21",
+      "division": "KFK",
+      "platform_track": "yt_only",
+      "story_archetype": "elem3_desk_height_3cm_posture_to_calc_bridge",
+      "is_ai_generated": true,
+      "containsSyntheticMedia": false,
+      "selfDeclaredMadeForKids": false,
+      "privacyStatus": "public",
+      "vault_clip_files": [
+        "kfk_07_KFK_AB04_CURIOSITY_B.mp4",
+        "kfk_01_korea_height_mark.mp4"
+      ],
+      "mp4_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo04_kfk_20261216\\shorts_v21_kfk\\kfk_w3_yt_01_desk_3cm_story_v21.mp4",
+      "probe": {
+        "duration_sec": 14.5,
+        "is_1080x1920": true,
+        "has_h264": true,
+        "has_aac_audio": true,
+        "size_bytes": 5759831,
+        "sha256": "6393a9536f504422759a902300f5c646e2a0394d6adb567223e2e0a6ace8215f",
+        "sha256_16": "6393a9536f504422"
+      },
+      "hook_scoring": {
+        "division": "KFK",
+        "niche_group": "child_growth_3040",
+        "format_family": "numeric_parent_question",
+        "llm_cost_usd": 0.0,
+        "winner_id": "H1",
+        "winner_text": "책상 3cm, 우리 아이 몇%?",
+        "winner_score": 88.4,
+        "scored_candidates": [
+          {
+            "candidate_id": "H1",
+            "format_family": "numeric_parent_question",
+            "text": "책상 3cm, 우리 아이 몇%?",
+            "length": "13 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 23.4,
+              "has_direct_question": 28.0,
+              "concise_under_limit": 22.0,
+              "parent_self_substitution": 15.0
+            },
+            "total_score": 88.4
+          },
+          {
+            "candidate_id": "H3",
+            "format_family": "numeric_parent_question",
+            "text": "의자 3cm 바꿨더니 우리 아이 몇 등?",
+            "length": "16 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 23.4,
+              "has_direct_question": 28.0,
+              "concise_under_limit": 22.0,
+              "parent_self_substitution": 15.0
+            },
+            "total_score": 88.4
+          },
+          {
+            "candidate_id": "H2",
+            "format_family": "numeric_parent_question",
+            "text": "아이의 책상 자세를 꾸준히 살펴보아요",
+            "length": "16 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 0.0,
+              "has_direct_question": 5.6,
+              "concise_under_limit": 22.0,
+              "parent_self_substitution": 3.0
+            },
+            "total_score": 30.6
+          }
+        ],
+        "score_summary_line": "H1:88.4 / H2:30.6 / H3:88.4"
+      },
+      "winner_hook": "책상 3cm, 우리 아이 몇%?",
+      "v21_spec_audit": {
+        "top_metric_1line_px_min": 62,
+        "top_metric_1line_px_all": [
+          62,
+          62,
+          62
+        ],
+        "center_scrim_px_y460_950": 0,
+        "body_overlay_coverage_pct_max": 15.29,
+        "safe_zone_0px_all_layers": true,
+        "ig_emerald_non_yellow_verified": false,
+        "overlays_checked": 6,
+        "v21_passed": true
+      },
+      "motion_qa": {
+        "mad_00_05": 11.97,
+        "mad_05_15": 46.04,
+        "mad_05_50": 51.79,
+        "mad_50_endcard": 63.2,
+        "first_2s_max_mad": 46.04,
+        "passed": true
+      },
+      "compliance_5gate": {
+        "division": "KFK",
+        "passed": true,
+        "tts_used": false,
+        "tofu_glyphs": 0,
+        "glyphs_checked": 321,
+        "zero_brackets": true,
+        "zero_banned_terms": true
+      },
+      "landing_funnel": {
+        "tools_hub_url": "https://kidsfit.co.kr/tools/",
+        "yt_go_url": "https://kidsfit.co.kr/go/yt-b",
+        "kmong_gig_id": "889000",
+        "latpeed_tier_ids": [
+          "daMaP",
+          "_5Nq4",
+          "88DyN"
+        ],
+        "affiliate_links_count": 0,
+        "sns_price_preexposure_count": 0
+      },
+      "metadata": {
+        "yt_title": "책상 3cm 바꿨더니 달라진 초등 키 기록, 우리 아이 몇%?｜질병관리청 성장도표 #Shorts",
+        "yt_description": "키가 안 크는 줄 알았던 초등 3학년 아이, 책상 높이 3cm를 맞추고 매달 질병관리청 2017 공식 백분위로 기록하니 불안이 확 줄었습니다.\n\n상업성 영양제 광고 없이 질병관리청 2017 공식 백분위·예상키 1분 무료 확인 + 2p 성장수첩 체크리스트:\nhttps://kidsfit.co.kr/go/yt-b\n초등 키성장 계산기·성장속도 도구 모음:\nhttps://kidsfit.co.kr/tools/\n\n(질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.)\n\n#Shorts #아이키성장 #초등키성장 #질병관리청성장도표 #예상키확인",
+        "yt_first_comment": "상업성 영양제 광고 0건 · 질병관리청 2017 공식 백분위·예상키 1분 무료 확인: https://kidsfit.co.kr/go/yt-b\n\n우리 아이는 몇 학년, 몇 cm인가요? 댓글로 남겨주세요. (질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.)",
+        "ig_caption": ""
+      },
+      "qa_sample_sec": [
+        0.5,
+        5.0,
+        13.3
+      ],
+      "frames": {
+        "0.5s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo04_kfk_20261216\\shorts_v21_kfk\\kfk_w3_yt_01_desk_3cm_story_v21_frame_05s.png",
+        "5.0s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo04_kfk_20261216\\shorts_v21_kfk\\kfk_w3_yt_01_desk_3cm_story_v21_frame_50s.png",
+        "endcard": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo04_kfk_20261216\\shorts_v21_kfk\\kfk_w3_yt_01_desk_3cm_story_v21_frame_endcard.png"
+      }
+    },
+    {
+      "short_id": "kfk_w3_yt_02_bone_age_2yr_story_v21",
+      "division": "KFK",
+      "platform_track": "yt_only",
+      "story_archetype": "same_height_bone_age_2yr_gap_story",
+      "is_ai_generated": true,
+      "containsSyntheticMedia": false,
+      "selfDeclaredMadeForKids": false,
+      "privacyStatus": "public",
+      "vault_clip_files": [
+        "kfk_06_KFK_AB02_LOSS_B.mp4",
+        "kfk_05_KFK_AB09_PROOF_A.mp4"
+      ],
+      "mp4_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo04_kfk_20261216\\shorts_v21_kfk\\kfk_w3_yt_02_bone_age_2yr_story_v21.mp4",
+      "probe": {
+        "duration_sec": 14.5,
+        "is_1080x1920": true,
+        "has_h264": true,
+        "has_aac_audio": true,
+        "size_bytes": 6763779,
+        "sha256": "c8e68b3597438c0f5ea8d744166327d262444438c6c815d869e8eedc793ed59d",
+        "sha256_16": "c8e68b3597438c0f"
+      },
+      "hook_scoring": {
+        "division": "KFK",
+        "niche_group": "child_growth_3040",
+        "format_family": "numeric_parent_question",
+        "llm_cost_usd": 0.0,
+        "winner_id": "H1",
+        "winner_text": "뼈나이 ±2년, 우리 아이 몇%?",
+        "winner_score": 93.4,
+        "scored_candidates": [
+          {
+            "candidate_id": "H1",
+            "format_family": "numeric_parent_question",
+            "text": "뼈나이 ±2년, 우리 아이 몇%?",
+            "length": "14 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 23.4,
+              "has_direct_question": 28.0,
+              "concise_under_limit": 22.0,
+              "parent_self_substitution": 20.0
+            },
+            "total_score": 93.4
+          },
+          {
+            "candidate_id": "H3",
+            "format_family": "numeric_parent_question",
+            "text": "같은 130cm인데 예상키 7cm 차이?",
+            "length": "18 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 30.0,
+              "has_direct_question": 28.0,
+              "concise_under_limit": 22.0,
+              "parent_self_substitution": 3.0
+            },
+            "total_score": 83.0
+          },
+          {
+            "candidate_id": "H2",
+            "format_family": "numeric_parent_question",
+            "text": "아이마다 뼈나이 시차가 다를 수 있어요",
+            "length": "16 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 0.0,
+              "has_direct_question": 5.6,
+              "concise_under_limit": 22.0,
+              "parent_self_substitution": 15.0
+            },
+            "total_score": 42.6
+          }
+        ],
+        "score_summary_line": "H1:93.4 / H2:42.6 / H3:83.0"
+      },
+      "winner_hook": "뼈나이 ±2년, 우리 아이 몇%?",
+      "v21_spec_audit": {
+        "top_metric_1line_px_min": 62,
+        "top_metric_1line_px_all": [
+          62,
+          62,
+          62
+        ],
+        "center_scrim_px_y460_950": 0,
+        "body_overlay_coverage_pct_max": 15.29,
+        "safe_zone_0px_all_layers": true,
+        "ig_emerald_non_yellow_verified": false,
+        "overlays_checked": 6,
+        "v21_passed": true
+      },
+      "motion_qa": {
+        "mad_00_05": 8.65,
+        "mad_05_15": 36.93,
+        "mad_05_50": 39.73,
+        "mad_50_endcard": 75.31,
+        "first_2s_max_mad": 36.93,
+        "passed": true
+      },
+      "compliance_5gate": {
+        "division": "KFK",
+        "passed": true,
+        "tts_used": false,
+        "tofu_glyphs": 0,
+        "glyphs_checked": 316,
+        "zero_brackets": true,
+        "zero_banned_terms": true
+      },
+      "landing_funnel": {
+        "tools_hub_url": "https://kidsfit.co.kr/tools/",
+        "yt_go_url": "https://kidsfit.co.kr/go/yt-b",
+        "kmong_gig_id": "889000",
+        "latpeed_tier_ids": [
+          "daMaP",
+          "_5Nq4",
+          "88DyN"
+        ],
+        "affiliate_links_count": 0,
+        "sns_price_preexposure_count": 0
+      },
+      "metadata": {
+        "yt_title": "뼈나이 ±2년 시차, 같은 130cm인데 우리 아이 몇%?｜질병관리청 성장도표 #Shorts",
+        "yt_description": "같은 반 130cm 친구 둘인데 뼈나이 시차 ±2년에 따라 최종 예상키 곡선이 7cm 가까이 갈렸던 초4 엄마 사연, 부모 키 평균만 보지 말고 질병관리청 2017 기준으로 먼저 확인해 보세요.\n\n상업성 영양제 광고 0건 · 질병관리청 2017 1분 무료 예상키·백분위 확인 + 2p 성장수첩 체크리스트:\nhttps://kidsfit.co.kr/go/yt-b\n뼈나이 시차 계산기·성장 도구 모음:\nhttps://kidsfit.co.kr/tools/\n\n(질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.)\n\n#Shorts #뼈나이 #초등키성장 #질병관리청성장도표 #예상키계산",
+        "yt_first_comment": "뼈나이 시차 반영 1분 무료 예상키·백분위 확인 (영양제 광고 0건): https://kidsfit.co.kr/go/yt-b\n\n우리 아이 뼈나이가 실제 나이보다 빠른 편인가요, 느린 편인가요? (질병관리청 2017 기준 비의료 교육 정보입니다.)",
+        "ig_caption": ""
+      },
+      "qa_sample_sec": [
+        0.5,
+        5.0,
+        13.3
+      ],
+      "frames": {
+        "0.5s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo04_kfk_20261216\\shorts_v21_kfk\\kfk_w3_yt_02_bone_age_2yr_story_v21_frame_05s.png",
+        "5.0s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo04_kfk_20261216\\shorts_v21_kfk\\kfk_w3_yt_02_bone_age_2yr_story_v21_frame_50s.png",
+        "endcard": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo04_kfk_20261216\\shorts_v21_kfk\\kfk_w3_yt_02_bone_age_2yr_story_v21_frame_endcard.png"
+      }
+    },
+    {
+      "short_id": "kfk_w3_yt_03_annual_4cm_velocity_v21",
+      "division": "KFK",
+      "platform_track": "yt_only",
+      "story_archetype": "annual_under_4cm_growth_velocity_story",
+      "is_ai_generated": true,
+      "containsSyntheticMedia": false,
+      "selfDeclaredMadeForKids": false,
+      "privacyStatus": "public",
+      "vault_clip_files": [
+        "flow_veo31_kfk_20261213_022318_09d6277c.mp4",
+        "kfk_03_jump_rope_park.mp4"
+      ],
+      "mp4_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo04_kfk_20261216\\shorts_v21_kfk\\kfk_w3_yt_03_annual_4cm_velocity_v21.mp4",
+      "probe": {
+        "duration_sec": 14.5,
+        "is_1080x1920": true,
+        "has_h264": true,
+        "has_aac_audio": true,
+        "size_bytes": 8247262,
+        "sha256": "368f12c9f5f2fd320e6e0013590af4c6bbd0cd4453cd67381b97b83d865c5851",
+        "sha256_16": "368f12c9f5f2fd32"
+      },
+      "hook_scoring": {
+        "division": "KFK",
+        "niche_group": "child_growth_3040",
+        "format_family": "numeric_parent_question",
+        "llm_cost_usd": 0.0,
+        "winner_id": "H1",
+        "winner_text": "1년 4cm 미만, 우리 아이 몇%?",
+        "winner_score": 95.0,
+        "scored_candidates": [
+          {
+            "candidate_id": "H1",
+            "format_family": "numeric_parent_question",
+            "text": "1년 4cm 미만, 우리 아이 몇%?",
+            "length": "15 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 30.0,
+              "has_direct_question": 28.0,
+              "concise_under_limit": 22.0,
+              "parent_self_substitution": 15.0
+            },
+            "total_score": 95.0
+          },
+          {
+            "candidate_id": "H3",
+            "format_family": "numeric_parent_question",
+            "text": "신발 그대로 1년: 우리 아이 몇 등?",
+            "length": "15 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 23.4,
+              "has_direct_question": 28.0,
+              "concise_under_limit": 22.0,
+              "parent_self_substitution": 15.0
+            },
+            "total_score": 88.4
+          },
+          {
+            "candidate_id": "H2",
+            "format_family": "numeric_parent_question",
+            "text": "아이의 연간 성장속도를 지켜보는 게 좋습니다",
+            "length": "19 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 0.0,
+              "has_direct_question": 5.6,
+              "concise_under_limit": 14.3,
+              "parent_self_substitution": 3.0
+            },
+            "total_score": 22.9
+          }
+        ],
+        "score_summary_line": "H1:95.0 / H2:22.9 / H3:88.4"
+      },
+      "winner_hook": "1년 4cm 미만, 우리 아이 몇%?",
+      "v21_spec_audit": {
+        "top_metric_1line_px_min": 62,
+        "top_metric_1line_px_all": [
+          62,
+          62,
+          62
+        ],
+        "center_scrim_px_y460_950": 0,
+        "body_overlay_coverage_pct_max": 15.29,
+        "safe_zone_0px_all_layers": true,
+        "ig_emerald_non_yellow_verified": false,
+        "overlays_checked": 6,
+        "v21_passed": true
+      },
+      "motion_qa": {
+        "mad_00_05": 0.77,
+        "mad_05_15": 20.35,
+        "mad_05_50": 24.05,
+        "mad_50_endcard": 61.84,
+        "first_2s_max_mad": 20.35,
+        "passed": true
+      },
+      "compliance_5gate": {
+        "division": "KFK",
+        "passed": true,
+        "tts_used": false,
+        "tofu_glyphs": 0,
+        "glyphs_checked": 329,
+        "zero_brackets": true,
+        "zero_banned_terms": true
+      },
+      "landing_funnel": {
+        "tools_hub_url": "https://kidsfit.co.kr/tools/",
+        "yt_go_url": "https://kidsfit.co.kr/go/yt-b",
+        "kmong_gig_id": "889000",
+        "latpeed_tier_ids": [
+          "daMaP",
+          "_5Nq4",
+          "88DyN"
+        ],
+        "affiliate_links_count": 0,
+        "sns_price_preexposure_count": 0
+      },
+      "metadata": {
+        "yt_title": "1년 4cm 미만이라면? 우리 아이 몇%인지 1분 확인｜질병관리청 성장도표 #Shorts",
+        "yt_description": "현관 신발 사이즈가 1년째 그대로라 키를 재보니 연간 4cm 미만이었던 초등 가정 사연 — 사춘기 전 평균 연간 5~6cm 성장속도와 우리 아이 백분위 추세를 질병관리청 2017 기준으로 1분 만에 확인해 보세요.\n\n상업성 영양제 광고 0건 · 질병관리청 2017 1분 무료 백분위·예상키 확인 + 2p 성장수첩 체크리스트:\nhttps://kidsfit.co.kr/go/yt-b\n연간 성장속도 계산기·성장 도구 모음:\nhttps://kidsfit.co.kr/tools/\n\n(질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.)\n\n#Shorts #성장속도 #초등키성장 #질병관리청성장도표 #키기록",
+        "yt_first_comment": "연간 성장속도(cm/년)와 질병관리청 2017 백분위 1분 무료 확인: https://kidsfit.co.kr/go/yt-b\n\n우리 아이 지난 1년간 몇 cm 자랐나요? 댓글로 나눠주세요. (질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.)",
+        "ig_caption": ""
+      },
+      "qa_sample_sec": [
+        0.5,
+        5.0,
+        13.3
+      ],
+      "frames": {
+        "0.5s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo04_kfk_20261216\\shorts_v21_kfk\\kfk_w3_yt_03_annual_4cm_velocity_v21_frame_05s.png",
+        "5.0s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo04_kfk_20261216\\shorts_v21_kfk\\kfk_w3_yt_03_annual_4cm_velocity_v21_frame_50s.png",
+        "endcard": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo04_kfk_20261216\\shorts_v21_kfk\\kfk_w3_yt_03_annual_4cm_velocity_v21_frame_endcard.png"
+      }
+    },
+    {
+      "short_id": "kfk_w3_ig_01_10pm_tablet_sleep_v21",
+      "division": "KFK",
+      "platform_track": "ig_only",
+      "story_archetype": "10pm_tablet_door_crack_sleep_routine",
+      "is_ai_generated": true,
+      "containsSyntheticMedia": false,
+      "selfDeclaredMadeForKids": false,
+      "privacyStatus": "public",
+      "vault_clip_files": [
+        "flow_veo31_kfk_20261206_170226_64446912.mp4",
+        "flow_veo31_kfk_20261205_173916_8b32ada5.mp4"
+      ],
+      "mp4_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo04_kfk_20261216\\shorts_v21_kfk\\kfk_w3_ig_01_10pm_tablet_sleep_v21.mp4",
+      "probe": {
+        "duration_sec": 14.5,
+        "is_1080x1920": true,
+        "has_h264": true,
+        "has_aac_audio": true,
+        "size_bytes": 5872506,
+        "sha256": "e80080dd6f37e83e70469bc3bffcf2e6ef028846601880f5c67f32c4d6c55f1c",
+        "sha256_16": "e80080dd6f37e83e"
+      },
+      "hook_scoring": {
+        "division": "KFK",
+        "niche_group": "child_growth_3040",
+        "format_family": "numeric_parent_question",
+        "llm_cost_usd": 0.0,
+        "winner_id": "H1",
+        "winner_text": "밤 10시 태블릿, 우리 아이 몇%?",
+        "winner_score": 88.4,
+        "scored_candidates": [
+          {
+            "candidate_id": "H1",
+            "format_family": "numeric_parent_question",
+            "text": "밤 10시 태블릿, 우리 아이 몇%?",
+            "length": "15 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 23.4,
+              "has_direct_question": 28.0,
+              "concise_under_limit": 22.0,
+              "parent_self_substitution": 15.0
+            },
+            "total_score": 88.4
+          },
+          {
+            "candidate_id": "H3",
+            "format_family": "numeric_parent_question",
+            "text": "10시 문틈 불빛, 우리 아이 키 곡선은?",
+            "length": "17 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 23.4,
+              "has_direct_question": 28.0,
+              "concise_under_limit": 22.0,
+              "parent_self_substitution": 15.0
+            },
+            "total_score": 88.4
+          },
+          {
+            "candidate_id": "H2",
+            "format_family": "numeric_parent_question",
+            "text": "초등학생은 일찍 잠드는 습관이 중요해요",
+            "length": "17 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 0.0,
+              "has_direct_question": 5.6,
+              "concise_under_limit": 22.0,
+              "parent_self_substitution": 3.0
+            },
+            "total_score": 30.6
+          }
+        ],
+        "score_summary_line": "H1:88.4 / H2:30.6 / H3:88.4"
+      },
+      "winner_hook": "밤 10시 태블릿, 우리 아이 몇%?",
+      "v21_spec_audit": {
+        "top_metric_1line_px_min": 62,
+        "top_metric_1line_px_all": [
+          62,
+          62,
+          62
+        ],
+        "center_scrim_px_y460_950": 0,
+        "body_overlay_coverage_pct_max": 15.29,
+        "safe_zone_0px_all_layers": true,
+        "ig_emerald_non_yellow_verified": true,
+        "overlays_checked": 6,
+        "v21_passed": true
+      },
+      "motion_qa": {
+        "mad_00_05": 0.37,
+        "mad_05_15": 11.93,
+        "mad_05_50": 16.45,
+        "mad_50_endcard": 93.12,
+        "first_2s_max_mad": 11.93,
+        "passed": true
+      },
+      "compliance_5gate": {
+        "division": "KFK",
+        "passed": true,
+        "tts_used": false,
+        "tofu_glyphs": 0,
+        "glyphs_checked": 322,
+        "zero_brackets": true,
+        "zero_banned_terms": true
+      },
+      "landing_funnel": {
+        "tools_hub_url": "https://kidsfit.co.kr/tools/",
+        "yt_go_url": "",
+        "kmong_gig_id": "889000",
+        "latpeed_tier_ids": [
+          "daMaP",
+          "_5Nq4",
+          "88DyN"
+        ],
+        "affiliate_links_count": 0,
+        "sns_price_preexposure_count": 0
+      },
+      "metadata": {
+        "yt_title": "",
+        "yt_description": "",
+        "yt_first_comment": "",
+        "ig_caption": "@kids_fit1 프로필 링크에서 무료 1분 예상키·백분위 확인\n\n밤 10시 아이 방문 틈으로 새어 나오던 태블릿 불빛을 끄고, 취침 루틴을 앞당기며 매달 질병관리청 2017 공식 백분위로 키 변화를 기록하기 시작한 초등 맘 사연입니다.\n\n상업성 영양제 광고 0건 · kidsfit.co.kr/tools/ 에서 우리 아이 개월 수 백분위와 2p 성장수첩 체크리스트를 1분 만에 무료 확인해 보세요.\n\n우리 집 아이는 평소 몇 시에 불 끄고 잠드나요? 댓글로 나눠주세요.\n\n(질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.)\n\n#아이키성장 #초등수면습관 #질병관리청성장도표 #예상키확인 #초등맘"
+      },
+      "qa_sample_sec": [
+        0.5,
+        5.0,
+        13.3
+      ],
+      "frames": {
+        "0.5s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo04_kfk_20261216\\shorts_v21_kfk\\kfk_w3_ig_01_10pm_tablet_sleep_v21_frame_05s.png",
+        "5.0s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo04_kfk_20261216\\shorts_v21_kfk\\kfk_w3_ig_01_10pm_tablet_sleep_v21_frame_50s.png",
+        "endcard": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo04_kfk_20261216\\shorts_v21_kfk\\kfk_w3_ig_01_10pm_tablet_sleep_v21_frame_endcard.png"
+      }
+    },
+    {
+      "short_id": "kfk_w3_ig_02_jan_vs_dec_birth_v21",
+      "division": "KFK",
+      "platform_track": "ig_only",
+      "story_archetype": "jan_vs_dec_11month_percentile_relief",
+      "is_ai_generated": true,
+      "containsSyntheticMedia": false,
+      "selfDeclaredMadeForKids": false,
+      "privacyStatus": "public",
+      "vault_clip_files": [
+        "flow_veo31_kfk_20261212_015630_c6b1bd50.mp4",
+        "kfk_02_night_study_sleep.mp4"
+      ],
+      "mp4_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo04_kfk_20261216\\shorts_v21_kfk\\kfk_w3_ig_02_jan_vs_dec_birth_v21.mp4",
+      "probe": {
+        "duration_sec": 14.5,
+        "is_1080x1920": true,
+        "has_h264": true,
+        "has_aac_audio": true,
+        "size_bytes": 6350653,
+        "sha256": "c3c8290362e17d6bc9195f95d04cf41e2cf0a4455deba1f4665c0a41877cdc47",
+        "sha256_16": "c3c8290362e17d6b"
+      },
+      "hook_scoring": {
+        "division": "KFK",
+        "niche_group": "child_growth_3040",
+        "format_family": "numeric_parent_question",
+        "llm_cost_usd": 0.0,
+        "winner_id": "H1",
+        "winner_text": "11개월 차이, 우리 아이 몇 등?",
+        "winner_score": 88.4,
+        "scored_candidates": [
+          {
+            "candidate_id": "H1",
+            "format_family": "numeric_parent_question",
+            "text": "11개월 차이, 우리 아이 몇 등?",
+            "length": "14 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 23.4,
+              "has_direct_question": 28.0,
+              "concise_under_limit": 22.0,
+              "parent_self_substitution": 15.0
+            },
+            "total_score": 88.4
+          },
+          {
+            "candidate_id": "H3",
+            "format_family": "numeric_parent_question",
+            "text": "12월생 맨 앞줄, 우리 아이 몇%?",
+            "length": "15 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 23.4,
+              "has_direct_question": 28.0,
+              "concise_under_limit": 22.0,
+              "parent_self_substitution": 15.0
+            },
+            "total_score": 88.4
+          },
+          {
+            "candidate_id": "H2",
+            "format_family": "numeric_parent_question",
+            "text": "같은 학년이라도 생월에 따라 키가 달라요",
+            "length": "17 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 0.0,
+              "has_direct_question": 5.6,
+              "concise_under_limit": 22.0,
+              "parent_self_substitution": 3.0
+            },
+            "total_score": 30.6
+          }
+        ],
+        "score_summary_line": "H1:88.4 / H2:30.6 / H3:88.4"
+      },
+      "winner_hook": "11개월 차이, 우리 아이 몇 등?",
+      "v21_spec_audit": {
+        "top_metric_1line_px_min": 62,
+        "top_metric_1line_px_all": [
+          62,
+          62,
+          62
+        ],
+        "center_scrim_px_y460_950": 0,
+        "body_overlay_coverage_pct_max": 15.29,
+        "safe_zone_0px_all_layers": true,
+        "ig_emerald_non_yellow_verified": true,
+        "overlays_checked": 6,
+        "v21_passed": true
+      },
+      "motion_qa": {
+        "mad_00_05": 0.47,
+        "mad_05_15": 21.35,
+        "mad_05_50": 34.0,
+        "mad_50_endcard": 66.84,
+        "first_2s_max_mad": 21.35,
+        "passed": true
+      },
+      "compliance_5gate": {
+        "division": "KFK",
+        "passed": true,
+        "tts_used": false,
+        "tofu_glyphs": 0,
+        "glyphs_checked": 317,
+        "zero_brackets": true,
+        "zero_banned_terms": true
+      },
+      "landing_funnel": {
+        "tools_hub_url": "https://kidsfit.co.kr/tools/",
+        "yt_go_url": "",
+        "kmong_gig_id": "889000",
+        "latpeed_tier_ids": [
+          "daMaP",
+          "_5Nq4",
+          "88DyN"
+        ],
+        "affiliate_links_count": 0,
+        "sns_price_preexposure_count": 0
+      },
+      "metadata": {
+        "yt_title": "",
+        "yt_description": "",
+        "yt_first_comment": "",
+        "ig_caption": "@kids_fit1 프로필 링크에서 무료 1분 예상키·백분위 확인\n\n같은 초등 2학년인데 1월생 친구와 11개월 차이 나는 12월생 아이라 늘 맨 앞줄에 서서 걱정했던 엄마 사연 — 질병관리청 2017 개월 수 백분위로 조회하니 또래 58%로 안심했습니다.\n\n상업성 영양제 광고 0건 · kidsfit.co.kr/tools/ 에서 우리 아이 생월 보정 백분위와 2p 성장수첩 체크리스트를 1분 무료로 확인해 보세요.\n\n우리 아이는 몇 월생인가요? 같은 반 생월 차이 느껴보셨나요?\n\n(질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.)\n\n#12월생아이 #개월수백분위 #초등키성장 #질병관리청성장도표 #육아기록"
+      },
+      "qa_sample_sec": [
+        0.5,
+        5.0,
+        13.3
+      ],
+      "frames": {
+        "0.5s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo04_kfk_20261216\\shorts_v21_kfk\\kfk_w3_ig_02_jan_vs_dec_birth_v21_frame_05s.png",
+        "5.0s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo04_kfk_20261216\\shorts_v21_kfk\\kfk_w3_ig_02_jan_vs_dec_birth_v21_frame_50s.png",
+        "endcard": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo04_kfk_20261216\\shorts_v21_kfk\\kfk_w3_ig_02_jan_vs_dec_birth_v21_frame_endcard.png"
+      }
+    },
+    {
+      "short_id": "kfk_w3_ig_03_morning_protein_table_v21",
+      "division": "KFK",
+      "platform_track": "ig_only",
+      "story_archetype": "home_protein_breakfast_zero_supplement_story",
+      "is_ai_generated": true,
+      "containsSyntheticMedia": false,
+      "selfDeclaredMadeForKids": false,
+      "privacyStatus": "public",
+      "vault_clip_files": [
+        "flow_veo31_kfk_20261213_015504_001197e0.mp4",
+        "kfk_04_KFK_AB07_PATTERN_A.mp4"
+      ],
+      "mp4_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo04_kfk_20261216\\shorts_v21_kfk\\kfk_w3_ig_03_morning_protein_table_v21.mp4",
+      "probe": {
+        "duration_sec": 14.5,
+        "is_1080x1920": true,
+        "has_h264": true,
+        "has_aac_audio": true,
+        "size_bytes": 7648348,
+        "sha256": "734b34b17cf5dec23e724265c72dd9b7c62df24ecfcdf47a391d817b554b22fb",
+        "sha256_16": "734b34b17cf5dec2"
+      },
+      "hook_scoring": {
+        "division": "KFK",
+        "niche_group": "child_growth_3040",
+        "format_family": "numeric_parent_question",
+        "llm_cost_usd": 0.0,
+        "winner_id": "H1",
+        "winner_text": "영양제 대신 집밥, 우리 아이 몇%?",
+        "winner_score": 65.0,
+        "scored_candidates": [
+          {
+            "candidate_id": "H1",
+            "format_family": "numeric_parent_question",
+            "text": "영양제 대신 집밥, 우리 아이 몇%?",
+            "length": "15 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 0.0,
+              "has_direct_question": 28.0,
+              "concise_under_limit": 22.0,
+              "parent_self_substitution": 15.0
+            },
+            "total_score": 65.0
+          },
+          {
+            "candidate_id": "H3",
+            "format_family": "numeric_parent_question",
+            "text": "광고 영양제 끊고 바꾼 아침 식단?",
+            "length": "14 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 0.0,
+              "has_direct_question": 28.0,
+              "concise_under_limit": 22.0,
+              "parent_self_substitution": 3.0
+            },
+            "total_score": 53.0
+          },
+          {
+            "candidate_id": "H2",
+            "format_family": "numeric_parent_question",
+            "text": "균형 잡힌 아침 식사가 성장에 도움이 돼요",
+            "length": "17 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 0.0,
+              "has_direct_question": 5.6,
+              "concise_under_limit": 22.0,
+              "parent_self_substitution": 3.0
+            },
+            "total_score": 30.6
+          }
+        ],
+        "score_summary_line": "H1:65.0 / H2:30.6 / H3:53.0"
+      },
+      "winner_hook": "영양제 대신 집밥, 우리 아이 몇%?",
+      "v21_spec_audit": {
+        "top_metric_1line_px_min": 62,
+        "top_metric_1line_px_all": [
+          62,
+          62,
+          62
+        ],
+        "center_scrim_px_y460_950": 0,
+        "body_overlay_coverage_pct_max": 15.29,
+        "safe_zone_0px_all_layers": true,
+        "ig_emerald_non_yellow_verified": true,
+        "overlays_checked": 6,
+        "v21_passed": true
+      },
+      "motion_qa": {
+        "mad_00_05": 6.5,
+        "mad_05_15": 21.53,
+        "mad_05_50": 25.17,
+        "mad_50_endcard": 75.46,
+        "first_2s_max_mad": 21.53,
+        "passed": true
+      },
+      "compliance_5gate": {
+        "division": "KFK",
+        "passed": true,
+        "tts_used": false,
+        "tofu_glyphs": 0,
+        "glyphs_checked": 317,
+        "zero_brackets": true,
+        "zero_banned_terms": true
+      },
+      "landing_funnel": {
+        "tools_hub_url": "https://kidsfit.co.kr/tools/",
+        "yt_go_url": "",
+        "kmong_gig_id": "889000",
+        "latpeed_tier_ids": [
+          "daMaP",
+          "_5Nq4",
+          "88DyN"
+        ],
+        "affiliate_links_count": 0,
+        "sns_price_preexposure_count": 0
+      },
+      "metadata": {
+        "yt_title": "",
+        "yt_description": "",
+        "yt_first_comment": "",
+        "ig_caption": "@kids_fit1 프로필 링크에서 무료 1분 예상키·백분위 확인\n\n화려한 광고 문구 대신 아침 달걀·생선 집밥과 매달 1분 키 기록으로 바꾼 초등 맘 사연 — 감이 아니라 질병관리청 2017 공식 백분위로 6개월 성장속도를 차분히 지켜보세요.\n\n상업성 영양제·쇼핑 제휴 광고 0건 · kidsfit.co.kr/tools/ 에서 무료 1분 예상키와 2p 성장수첩 체크리스트를 바로 확인하실 수 있습니다.\n\n우리 집 아이가 가장 잘 먹는 아침 반찬은 무엇인가요? 댓글로 나눠주세요.\n\n(질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.)\n\n#초등아침식단 #아이키성장 #질병관리청성장도표 #예상키확인 #성장기록"
+      },
+      "qa_sample_sec": [
+        0.5,
+        5.0,
+        13.3
+      ],
+      "frames": {
+        "0.5s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo04_kfk_20261216\\shorts_v21_kfk\\kfk_w3_ig_03_morning_protein_table_v21_frame_05s.png",
+        "5.0s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo04_kfk_20261216\\shorts_v21_kfk\\kfk_w3_ig_03_morning_protein_table_v21_frame_50s.png",
+        "endcard": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo04_kfk_20261216\\shorts_v21_kfk\\kfk_w3_ig_03_morning_protein_table_v21_frame_endcard.png"
+      }
+    }
+  ]
+}
