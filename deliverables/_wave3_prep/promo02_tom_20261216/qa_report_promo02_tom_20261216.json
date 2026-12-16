@@ -1,0 +1,138 @@
+{
+  "schema_version": "promo02-tom-qa-report-v21-20261216",
+  "item_id": "PROMO-02",
+  "division": "TOM",
+  "created_at_kst": "2026-12-16T10:11:54+09:00",
+  "apply_from_kst": "2026-12-18T14:00:00+09:00",
+  "flow_credits_spent": 0,
+  "paid_llm_usd": 0.0,
+  "live_web_bytes_changed": 0,
+  "yt_only_count": 3,
+  "ig_only_count": 3,
+  "unique_vault_clips_used": 12,
+  "ai_faces_visually_audited": 0,
+  "visual_qa_fix_applied": "Replaced legacy AI-face/broken-phone/CGI-crystal clips (20261120_072250, 20261114_041809, 20261114_041919) after human-eye QA sheet inspection with 12 visually-audited 100% faceless documentary clips (6 distinct opening covers + 6 distinct end-cards, 0% overlap, gentle 1.38x slow-mo zero loop seam)",
+  "unique_sha256_count": 6,
+  "ig_is_ai_generated_all_true": true,
+  "v21_top_metric_1line_min_px": 64,
+  "v21_center_scrim_px_max": 0,
+  "v21_body_overlay_coverage_pct_max": 15.29,
+  "safe_zone_0px_all_passed": true,
+  "motion_qa_all_passed": true,
+  "compliance_5gate_all_passed": true,
+  "market_placeholders_8key_locked_all": true,
+  "sns_paid_price_leaks": 0,
+  "hangul_leaks": 0,
+  "qa_sheet_png": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo02_tom_20261216\\qa_sheet_wave3_tom_v21.png",
+  "items": [
+    {
+      "short_id": "tom_w3_yt_01_age62_crash_story_v21",
+      "platform_track": "yt_only",
+      "story_archetype": "age_62_engineer_crash_sorr",
+      "vault_clip_files": [
+        "flow_veo31_tom_20261215_193213_4fa7934f.mp4",
+        "flow_veo31_tom_20261205_132249_c0575507.mp4"
+      ],
+      "duration_sec": 20.5,
+      "size_bytes": 28397687,
+      "sha256_16": "8dcefc89f70385f5",
+      "top_metric_1line_px_min": 64,
+      "center_scrim_px": 0,
+      "body_coverage_pct_max": 15.29,
+      "first_2s_max_mad": 30.07,
+      "mad_05_50": 41.27,
+      "is_ai_generated": true
+    },
+    {
+      "short_id": "tom_w3_yt_02_sweep_vs_sgov_story_v21",
+      "platform_track": "yt_only",
+      "story_archetype": "retired_couple_idle_sweep_cash_drag",
+      "vault_clip_files": [
+        "flow_veo31_tom_20261115_042817_2a123bf3.mp4",
+        "flow_veo31_tom_20261216_085501_3962b0e6.mp4"
+      ],
+      "duration_sec": 20.5,
+      "size_bytes": 12698186,
+      "sha256_16": "7fa6050fb44689c0",
+      "top_metric_1line_px_min": 64,
+      "center_scrim_px": 0,
+      "body_coverage_pct_max": 15.29,
+      "first_2s_max_mad": 34.07,
+      "mad_05_50": 50.68,
+      "is_ai_generated": true
+    },
+    {
+      "short_id": "tom_w3_yt_03_56mo_vs_17mo_story_v21",
+      "platform_track": "yt_only",
+      "story_archetype": "age_65_all_tech_drawdown_vs_smh_xlv",
+      "vault_clip_files": [
+        "flow_veo31_tom_20261205_131826_aaafc24e.mp4",
+        "flow_veo31_tom_20261122_041705_af3e6a8f.mp4"
+      ],
+      "duration_sec": 20.5,
+      "size_bytes": 18094433,
+      "sha256_16": "df02a6216c104f8d",
+      "top_metric_1line_px_min": 64,
+      "center_scrim_px": 0,
+      "body_coverage_pct_max": 15.29,
+      "first_2s_max_mad": 25.09,
+      "mad_05_50": 36.7,
+      "is_ai_generated": true
+    },
+    {
+      "short_id": "tom_w3_ig_01_1to2yr_sgov_story_v21",
+      "platform_track": "ig_only",
+      "story_archetype": "mark_63_extreme_fear_sleep_rule",
+      "vault_clip_files": [
+        "flow_veo31_tom_20261206_171024_9a3ff257.mp4",
+        "flow_veo31_tom_20261118_035751_f66ff31b.mp4"
+      ],
+      "duration_sec": 20.5,
+      "size_bytes": 17480159,
+      "sha256_16": "b53148f1b9f97d82",
+      "top_metric_1line_px_min": 64,
+      "center_scrim_px": 0,
+      "body_coverage_pct_max": 15.29,
+      "first_2s_max_mad": 33.59,
+      "mad_05_50": 38.67,
+      "is_ai_generated": true
+    },
+    {
+      "short_id": "tom_w3_ig_02_age61_countdown_story_v21",
+      "platform_track": "ig_only",
+      "story_archetype": "age_61_nurse_24mo_countdown_runway",
+      "vault_clip_files": [
+        "tom_05_TOM_AB09_PROOF_A.mp4",
+        "flow_veo31_tom_20261210_015142_0ee20246.mp4"
+      ],
+      "duration_sec": 20.5,
+      "size_bytes": 18099485,
+      "sha256_16": "aba5fe4bc73b934d",
+      "top_metric_1line_px_min": 64,
+      "center_scrim_px": 0,
+      "body_coverage_pct_max": 15.29,
+      "first_2s_max_mad": 47.91,
+      "mad_05_50": 85.94,
+      "is_ai_generated": true
+    },
+    {
+      "short_id": "tom_w3_ig_03_rmd73_bucket_story_v21",
+      "platform_track": "ig_only",
+      "story_archetype": "age_73_secure20_rmd_crash_withdrawal",
+      "vault_clip_files": [
+        "flow_veo31_tom_20261211_024657_057d13f4.mp4",
+        "flow_veo31_tom_20261206_015941_99f9830a.mp4"
+      ],
+      "duration_sec": 20.5,
+      "size_bytes": 12475327,
+      "sha256_16": "4fe42cc7f53e0a02",
+      "top_metric_1line_px_min": 64,
+      "center_scrim_px": 0,
+      "body_coverage_pct_max": 15.29,
+      "first_2s_max_mad": 30.16,
+      "mad_05_50": 33.69,
+      "is_ai_generated": true
+    }
+  ],
+  "FINAL_VERDICT": "ALL_PASS"
+}

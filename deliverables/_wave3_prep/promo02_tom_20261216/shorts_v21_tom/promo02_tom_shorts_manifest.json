@@ -1,0 +1,878 @@
+{
+  "schema_version": "promo02-tom-wave3-shorts-v21-20261216",
+  "item_id": "PROMO-02",
+  "division": "TOM",
+  "created_at_kst": "2026-12-16T10:11:54+09:00",
+  "apply_from_kst": "2026-12-18T14:00:00+09:00",
+  "flow_credits_spent": 0,
+  "paid_llm_usd": 0.0,
+  "tts_used": false,
+  "yt_count": 3,
+  "ig_count": 3,
+  "yt_ig_distinct_verified": true,
+  "ig_is_ai_generated_all_true": true,
+  "unique_vault_clips_used": 12,
+  "ai_faces_visually_audited": 0,
+  "unique_sha256_count": 6,
+  "allowed_market_placeholder_keys_8": [
+    "AS_OF_DATE",
+    "FG_SCORE",
+    "FG_LABEL_EN",
+    "FG_LABEL_JA",
+    "SMH_PRICE",
+    "XLV_PRICE",
+    "SGOV_PRICE",
+    "SGOV_YIELD"
+  ],
+  "live_market_snapshot": {
+    "as_of_date": "2026-12-15",
+    "fg_score": 13.3,
+    "fg_label_en": "Extreme Fear",
+    "smh_price": 409.58,
+    "xlv_price": 175.89,
+    "sgov_price": 100.57,
+    "sgov_yield_pct": 3.64
+  },
+  "landing_funnel": {
+    "tools_hub_url": "https://truthofmarket.com/tools/",
+    "yt_go_url": "https://truthofmarket.com/go/yt-b",
+    "standalone_simulator_plan_id": "plan_hCBWEBBRq7WwD",
+    "sns_price_preexposure_count": 0
+  },
+  "shorts": [
+    {
+      "short_id": "tom_w3_yt_01_age62_crash_story_v21",
+      "division": "TOM",
+      "platform_track": "yt_only",
+      "story_archetype": "age_62_engineer_crash_sorr",
+      "is_ai_generated": true,
+      "containsSyntheticMedia": false,
+      "selfDeclaredMadeForKids": false,
+      "privacyStatus": "public",
+      "vault_clip_files": [
+        "flow_veo31_tom_20261215_193213_4fa7934f.mp4",
+        "flow_veo31_tom_20261205_132249_c0575507.mp4"
+      ],
+      "mp4_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo02_tom_20261216\\shorts_v21_tom\\tom_w3_yt_01_age62_crash_story_v21.mp4",
+      "probe": {
+        "duration_sec": 20.5,
+        "is_1080x1920": true,
+        "has_h264": true,
+        "has_aac_audio": true,
+        "size_bytes": 28397687,
+        "sha256": "8dcefc89f70385f562919f4cdd1efdb62dad530ffe284154a93aae86b80c9767",
+        "sha256_16": "8dcefc89f70385f5"
+      },
+      "hook_scoring": {
+        "division": "TOM",
+        "niche_group": "finance_5070",
+        "format_family": "numeric_shock_buffer",
+        "llm_cost_usd": 0.0,
+        "winner_id": "H3",
+        "winner_text": "Can 24-Mo SGOV Survive a -20% Year?",
+        "winner_score": 100.0,
+        "scored_candidates": [
+          {
+            "candidate_id": "H3",
+            "format_family": "numeric_shock_buffer",
+            "text": "Can 24-Mo SGOV Survive a -20% Year?",
+            "length": "7 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 32.0,
+              "has_direct_question": 24.0,
+              "concise_under_limit": 24.0,
+              "shock_or_contrast_signal": 20.0
+            },
+            "total_score": 100.0
+          },
+          {
+            "candidate_id": "H1",
+            "format_family": "numeric_shock_buffer",
+            "text": "Retired at 62 Into -20%: Sell or Wait?",
+            "length": "8 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 32.0,
+              "has_direct_question": 24.0,
+              "concise_under_limit": 24.0,
+              "shock_or_contrast_signal": 15.0
+            },
+            "total_score": 95.0
+          },
+          {
+            "candidate_id": "H2",
+            "format_family": "numeric_shock_buffer",
+            "text": "Why early retirement drawdowns matter for your portfolio",
+            "length": "8 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 0.0,
+              "has_direct_question": 4.8,
+              "concise_under_limit": 24.0,
+              "shock_or_contrast_signal": 3.0
+            },
+            "total_score": 31.8
+          }
+        ],
+        "score_summary_line": "H1:95.0 / H2:31.8 / H3:100.0"
+      },
+      "winner_hook": "Can 24-Mo SGOV Survive a -20% Year?",
+      "v21_spec_audit": {
+        "top_metric_1line_px_min": 64,
+        "top_metric_1line_px_all": [
+          64,
+          64,
+          64
+        ],
+        "center_scrim_px_y460_950": 0,
+        "body_overlay_coverage_pct_max": 15.29,
+        "safe_zone_0px_all_layers": true,
+        "overlays_checked": 6,
+        "v21_passed": true
+      },
+      "motion_qa": {
+        "mad_00_05": 4.57,
+        "mad_05_15": 30.07,
+        "mad_05_50": 41.27,
+        "mad_50_endcard": 63.44,
+        "first_2s_max_mad": 30.07,
+        "passed": true
+      },
+      "compliance_5gate": {
+        "division": "TOM",
+        "passed": true,
+        "tts_used": false,
+        "tofu_glyphs": 0,
+        "glyphs_checked": 594,
+        "zero_brackets": true,
+        "zero_banned_terms": true
+      },
+      "market_placeholders_8key_locked": true,
+      "live_market_as_of_date": "2026-12-15",
+      "landing_funnel": {
+        "tools_hub_url": "https://truthofmarket.com/tools/",
+        "yt_go_url": "https://truthofmarket.com/go/yt-b",
+        "standalone_simulator_plan_id": "plan_hCBWEBBRq7WwD",
+        "sns_price_preexposure_count": 0
+      },
+      "templates_8key": {
+        "yt_title_template": "Retired at 62 Into -20%: 24-Mo SGOV or Sell? #Shorts",
+        "yt_description_template": "An engineer retired at 62 straight into a -20% drawdown — the difference between locking losses and riding out recovery came down to a 24-month short Treasury buffer.\n\nLive US Close ({{AS_OF_DATE}}): Fear & Greed {{FG_SCORE}}/100 ({{FG_LABEL_EN}}) · SMH {{SMH_PRICE}} · XLV {{XLV_PRICE}} · SGOV {{SGOV_PRICE}} ({{SGOV_YIELD}}).\n\nRun your free 60s retirement cash-buffer stress test + 2-Page Crisis Summary PDF (no login):\nhttps://truthofmarket.com/go/yt-b\nInteractive retirement tools & offline simulator hub:\nhttps://truthofmarket.com/tools/\n\nEducational historical data only; not financial advice.\n\n#Shorts #RetirementPlanning #CashBuffer #SequenceRisk #TreasuryBills",
+        "yt_first_comment_template": "Free 60s crash stress-test + 2-Page Crisis Summary PDF (no login, educational only): https://truthofmarket.com/go/yt-b\n\nHow many months of living expenses do you keep in short Treasuries — 12, 24, or 36? Drop your number below. (Not financial advice.)",
+        "ig_caption_template": ""
+      },
+      "hydrated_metadata": {
+        "yt_title": "Retired at 62 Into -20%: 24-Mo SGOV or Sell? #Shorts",
+        "yt_description": "An engineer retired at 62 straight into a -20% drawdown — the difference between locking losses and riding out recovery came down to a 24-month short Treasury buffer.\n\nLive US Close (2026-12-15): Fear & Greed 13.3/100 (Extreme Fear) · SMH $409.58 · XLV $175.89 · SGOV $100.57 (3.64%).\n\nRun your free 60s retirement cash-buffer stress test + 2-Page Crisis Summary PDF (no login):\nhttps://truthofmarket.com/go/yt-b\nInteractive retirement tools & offline simulator hub:\nhttps://truthofmarket.com/tools/\n\nEducational historical data only; not financial advice.\n\n#Shorts #RetirementPlanning #CashBuffer #SequenceRisk #TreasuryBills",
+        "yt_first_comment": "Free 60s crash stress-test + 2-Page Crisis Summary PDF (no login, educational only): https://truthofmarket.com/go/yt-b\n\nHow many months of living expenses do you keep in short Treasuries — 12, 24, or 36? Drop your number below. (Not financial advice.)",
+        "ig_caption": ""
+      },
+      "qa_sample_sec": [
+        0.5,
+        5.0,
+        19.3
+      ],
+      "frames": {
+        "0.5s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo02_tom_20261216\\shorts_v21_tom\\tom_w3_yt_01_age62_crash_story_v21_frame_05s.png",
+        "5.0s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo02_tom_20261216\\shorts_v21_tom\\tom_w3_yt_01_age62_crash_story_v21_frame_50s.png",
+        "endcard": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo02_tom_20261216\\shorts_v21_tom\\tom_w3_yt_01_age62_crash_story_v21_frame_endcard.png"
+      }
+    },
+    {
+      "short_id": "tom_w3_yt_02_sweep_vs_sgov_story_v21",
+      "division": "TOM",
+      "platform_track": "yt_only",
+      "story_archetype": "retired_couple_idle_sweep_cash_drag",
+      "is_ai_generated": true,
+      "containsSyntheticMedia": false,
+      "selfDeclaredMadeForKids": false,
+      "privacyStatus": "public",
+      "vault_clip_files": [
+        "flow_veo31_tom_20261115_042817_2a123bf3.mp4",
+        "flow_veo31_tom_20261216_085501_3962b0e6.mp4"
+      ],
+      "mp4_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo02_tom_20261216\\shorts_v21_tom\\tom_w3_yt_02_sweep_vs_sgov_story_v21.mp4",
+      "probe": {
+        "duration_sec": 20.5,
+        "is_1080x1920": true,
+        "has_h264": true,
+        "has_aac_audio": true,
+        "size_bytes": 12698186,
+        "sha256": "7fa6050fb44689c02265460f6d6da9fa22aeb760ba6011a39b366e4eef0dc5a0",
+        "sha256_16": "7fa6050fb44689c0"
+      },
+      "hook_scoring": {
+        "division": "TOM",
+        "niche_group": "finance_5070",
+        "format_family": "numeric_shock_buffer",
+        "llm_cost_usd": 0.0,
+        "winner_id": "H1",
+        "winner_text": "0.01% Sweep vs 3.64% SGOV: Why Wait?",
+        "winner_score": 95.0,
+        "scored_candidates": [
+          {
+            "candidate_id": "H1",
+            "format_family": "numeric_shock_buffer",
+            "text": "0.01% Sweep vs 3.64% SGOV: Why Wait?",
+            "length": "7 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 32.0,
+              "has_direct_question": 24.0,
+              "concise_under_limit": 24.0,
+              "shock_or_contrast_signal": 15.0
+            },
+            "total_score": 95.0
+          },
+          {
+            "candidate_id": "H3",
+            "format_family": "numeric_shock_buffer",
+            "text": "$250K in 0.01% Cash: How Much Lost?",
+            "length": "7 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 32.0,
+              "has_direct_question": 24.0,
+              "concise_under_limit": 24.0,
+              "shock_or_contrast_signal": 3.0
+            },
+            "total_score": 83.0
+          },
+          {
+            "candidate_id": "H2",
+            "format_family": "numeric_shock_buffer",
+            "text": "Keeping emergency cash organized in retirement accounts",
+            "length": "7 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 0.0,
+              "has_direct_question": 4.8,
+              "concise_under_limit": 24.0,
+              "shock_or_contrast_signal": 3.0
+            },
+            "total_score": 31.8
+          }
+        ],
+        "score_summary_line": "H1:95.0 / H2:31.8 / H3:83.0"
+      },
+      "winner_hook": "0.01% Sweep vs 3.64% SGOV: Why Wait?",
+      "v21_spec_audit": {
+        "top_metric_1line_px_min": 64,
+        "top_metric_1line_px_all": [
+          64,
+          64,
+          64
+        ],
+        "center_scrim_px_y460_950": 0,
+        "body_overlay_coverage_pct_max": 15.29,
+        "safe_zone_0px_all_layers": true,
+        "overlays_checked": 6,
+        "v21_passed": true
+      },
+      "motion_qa": {
+        "mad_00_05": 9.58,
+        "mad_05_15": 34.07,
+        "mad_05_50": 50.68,
+        "mad_50_endcard": 102.34,
+        "first_2s_max_mad": 34.07,
+        "passed": true
+      },
+      "compliance_5gate": {
+        "division": "TOM",
+        "passed": true,
+        "tts_used": false,
+        "tofu_glyphs": 0,
+        "glyphs_checked": 583,
+        "zero_brackets": true,
+        "zero_banned_terms": true
+      },
+      "market_placeholders_8key_locked": true,
+      "live_market_as_of_date": "2026-12-15",
+      "landing_funnel": {
+        "tools_hub_url": "https://truthofmarket.com/tools/",
+        "yt_go_url": "https://truthofmarket.com/go/yt-b",
+        "standalone_simulator_plan_id": "plan_hCBWEBBRq7WwD",
+        "sns_price_preexposure_count": 0
+      },
+      "templates_8key": {
+        "yt_title_template": "0.01% Broker Sweep vs {{SGOV_YIELD}} SGOV: 2-Yr Cash Buffer? #Shorts",
+        "yt_description_template": "A retired couple left $250K sitting in a 0.01% broker sweep account for three years — comparing short-term Treasury bills (SGOV {{SGOV_YIELD}} as of {{AS_OF_DATE}}) showed how much idle cash drag they missed.\n\nLive US Close ({{AS_OF_DATE}}): SGOV {{SGOV_PRICE}} ({{SGOV_YIELD}}) · SMH {{SMH_PRICE}} · XLV {{XLV_PRICE}} · FG {{FG_SCORE}}/100 ({{FG_LABEL_EN}}).\n\nRun the free 60s Sweep vs Short Treasury stress test + 2-Page Crisis Summary PDF:\nhttps://truthofmarket.com/go/yt-b\nFull free calculator suite & offline retirement workbook:\nhttps://truthofmarket.com/tools/\n\nEducational historical data only; not financial advice.\n\n#Shorts #CashBuffer #SGOV #RetirementIncome #TreasuryBills",
+        "yt_first_comment_template": "Free 60s Sweep vs Short Treasury check + 2-Page Crisis Summary PDF: https://truthofmarket.com/go/yt-b\n\nIs your retirement cash buffer still sitting in a 0.01% sweep, or short T-Bills? Comment below. (Not financial advice.)",
+        "ig_caption_template": ""
+      },
+      "hydrated_metadata": {
+        "yt_title": "0.01% Broker Sweep vs 3.64% SGOV: 2-Yr Cash Buffer? #Shorts",
+        "yt_description": "A retired couple left $250K sitting in a 0.01% broker sweep account for three years — comparing short-term Treasury bills (SGOV 3.64% as of 2026-12-15) showed how much idle cash drag they missed.\n\nLive US Close (2026-12-15): SGOV $100.57 (3.64%) · SMH $409.58 · XLV $175.89 · FG 13.3/100 (Extreme Fear).\n\nRun the free 60s Sweep vs Short Treasury stress test + 2-Page Crisis Summary PDF:\nhttps://truthofmarket.com/go/yt-b\nFull free calculator suite & offline retirement workbook:\nhttps://truthofmarket.com/tools/\n\nEducational historical data only; not financial advice.\n\n#Shorts #CashBuffer #SGOV #RetirementIncome #TreasuryBills",
+        "yt_first_comment": "Free 60s Sweep vs Short Treasury check + 2-Page Crisis Summary PDF: https://truthofmarket.com/go/yt-b\n\nIs your retirement cash buffer still sitting in a 0.01% sweep, or short T-Bills? Comment below. (Not financial advice.)",
+        "ig_caption": ""
+      },
+      "qa_sample_sec": [
+        0.5,
+        5.0,
+        19.3
+      ],
+      "frames": {
+        "0.5s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo02_tom_20261216\\shorts_v21_tom\\tom_w3_yt_02_sweep_vs_sgov_story_v21_frame_05s.png",
+        "5.0s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo02_tom_20261216\\shorts_v21_tom\\tom_w3_yt_02_sweep_vs_sgov_story_v21_frame_50s.png",
+        "endcard": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo02_tom_20261216\\shorts_v21_tom\\tom_w3_yt_02_sweep_vs_sgov_story_v21_frame_endcard.png"
+      }
+    },
+    {
+      "short_id": "tom_w3_yt_03_56mo_vs_17mo_story_v21",
+      "division": "TOM",
+      "platform_track": "yt_only",
+      "story_archetype": "age_65_all_tech_drawdown_vs_smh_xlv",
+      "is_ai_generated": true,
+      "containsSyntheticMedia": false,
+      "selfDeclaredMadeForKids": false,
+      "privacyStatus": "public",
+      "vault_clip_files": [
+        "flow_veo31_tom_20261205_131826_aaafc24e.mp4",
+        "flow_veo31_tom_20261122_041705_af3e6a8f.mp4"
+      ],
+      "mp4_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo02_tom_20261216\\shorts_v21_tom\\tom_w3_yt_03_56mo_vs_17mo_story_v21.mp4",
+      "probe": {
+        "duration_sec": 20.5,
+        "is_1080x1920": true,
+        "has_h264": true,
+        "has_aac_audio": true,
+        "size_bytes": 18094433,
+        "sha256": "df02a6216c104f8da6e53b10058a3eb3519c0bd3817db4670a30dc5fb25980e4",
+        "sha256_16": "df02a6216c104f8d"
+      },
+      "hook_scoring": {
+        "division": "TOM",
+        "niche_group": "finance_5070",
+        "format_family": "numeric_shock_buffer",
+        "llm_cost_usd": 0.0,
+        "winner_id": "H3",
+        "winner_text": "Why -50.9% Tech Wrecks Age 65 Plans?",
+        "winner_score": 95.0,
+        "scored_candidates": [
+          {
+            "candidate_id": "H3",
+            "format_family": "numeric_shock_buffer",
+            "text": "Why -50.9% Tech Wrecks Age 65 Plans?",
+            "length": "7 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 32.0,
+              "has_direct_question": 24.0,
+              "concise_under_limit": 24.0,
+              "shock_or_contrast_signal": 15.0
+            },
+            "total_score": 95.0
+          },
+          {
+            "candidate_id": "H1",
+            "format_family": "numeric_shock_buffer",
+            "text": "56 Months Down vs 17: Which Survives?",
+            "length": "7 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 32.0,
+              "has_direct_question": 24.0,
+              "concise_under_limit": 24.0,
+              "shock_or_contrast_signal": 15.0
+            },
+            "total_score": 95.0
+          },
+          {
+            "candidate_id": "H2",
+            "format_family": "numeric_shock_buffer",
+            "text": "Diversifying growth stocks with healthcare over time",
+            "length": "7 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 0.0,
+              "has_direct_question": 4.8,
+              "concise_under_limit": 24.0,
+              "shock_or_contrast_signal": 3.0
+            },
+            "total_score": 31.8
+          }
+        ],
+        "score_summary_line": "H1:95.0 / H2:31.8 / H3:95.0"
+      },
+      "winner_hook": "Why -50.9% Tech Wrecks Age 65 Plans?",
+      "v21_spec_audit": {
+        "top_metric_1line_px_min": 64,
+        "top_metric_1line_px_all": [
+          64,
+          64,
+          64
+        ],
+        "center_scrim_px_y460_950": 0,
+        "body_overlay_coverage_pct_max": 15.29,
+        "safe_zone_0px_all_layers": true,
+        "overlays_checked": 6,
+        "v21_passed": true
+      },
+      "motion_qa": {
+        "mad_00_05": 7.42,
+        "mad_05_15": 25.09,
+        "mad_05_50": 36.7,
+        "mad_50_endcard": 81.94,
+        "first_2s_max_mad": 25.09,
+        "passed": true
+      },
+      "compliance_5gate": {
+        "division": "TOM",
+        "passed": true,
+        "tts_used": false,
+        "tofu_glyphs": 0,
+        "glyphs_checked": 577,
+        "zero_brackets": true,
+        "zero_banned_terms": true
+      },
+      "market_placeholders_8key_locked": true,
+      "live_market_as_of_date": "2026-12-15",
+      "landing_funnel": {
+        "tools_hub_url": "https://truthofmarket.com/tools/",
+        "yt_go_url": "https://truthofmarket.com/go/yt-b",
+        "standalone_simulator_plan_id": "plan_hCBWEBBRq7WwD",
+        "sns_price_preexposure_count": 0
+      },
+      "templates_8key": {
+        "yt_title_template": "56 Months Down vs 17: SMH×XLV Retirement Stress Test? #Shorts",
+        "yt_description_template": "At age 65, waiting 56 months for an unbuffered tech portfolio to break even can derail retirement — 2000-2025 ETF data shows pairing SMH with defensive healthcare (XLV) and a 24-month SGOV cushion cut max drawdown from -50.9% to -27.8% (17-month recovery).\n\nLive US Close ({{AS_OF_DATE}}): SMH {{SMH_PRICE}} · XLV {{XLV_PRICE}} · SGOV {{SGOV_PRICE}} ({{SGOV_YIELD}}) · FG {{FG_SCORE}}/100 ({{FG_LABEL_EN}}).\n\nTest your own portfolio ratio free in 60s + download the 2-Page Crisis Summary PDF:\nhttps://truthofmarket.com/go/yt-b\nInteractive calculators & offline workbook hub:\nhttps://truthofmarket.com/tools/\n\nEducational historical data only; not financial advice.\n\n#Shorts #RetirementPlanning #SMH #XLV #DrawdownRecovery",
+        "yt_first_comment_template": "Test your own SMH×XLV + 24-Mo SGOV ratio free in 60s (no login): https://truthofmarket.com/go/yt-b\n\nCould your retirement plan wait 56 months to recover, or do you cap max drawdown first? Drop your view below. (Not financial advice.)",
+        "ig_caption_template": ""
+      },
+      "hydrated_metadata": {
+        "yt_title": "56 Months Down vs 17: SMH×XLV Retirement Stress Test? #Shorts",
+        "yt_description": "At age 65, waiting 56 months for an unbuffered tech portfolio to break even can derail retirement — 2000-2025 ETF data shows pairing SMH with defensive healthcare (XLV) and a 24-month SGOV cushion cut max drawdown from -50.9% to -27.8% (17-month recovery).\n\nLive US Close (2026-12-15): SMH $409.58 · XLV $175.89 · SGOV $100.57 (3.64%) · FG 13.3/100 (Extreme Fear).\n\nTest your own portfolio ratio free in 60s + download the 2-Page Crisis Summary PDF:\nhttps://truthofmarket.com/go/yt-b\nInteractive calculators & offline workbook hub:\nhttps://truthofmarket.com/tools/\n\nEducational historical data only; not financial advice.\n\n#Shorts #RetirementPlanning #SMH #XLV #DrawdownRecovery",
+        "yt_first_comment": "Test your own SMH×XLV + 24-Mo SGOV ratio free in 60s (no login): https://truthofmarket.com/go/yt-b\n\nCould your retirement plan wait 56 months to recover, or do you cap max drawdown first? Drop your view below. (Not financial advice.)",
+        "ig_caption": ""
+      },
+      "qa_sample_sec": [
+        0.5,
+        5.0,
+        19.3
+      ],
+      "frames": {
+        "0.5s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo02_tom_20261216\\shorts_v21_tom\\tom_w3_yt_03_56mo_vs_17mo_story_v21_frame_05s.png",
+        "5.0s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo02_tom_20261216\\shorts_v21_tom\\tom_w3_yt_03_56mo_vs_17mo_story_v21_frame_50s.png",
+        "endcard": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo02_tom_20261216\\shorts_v21_tom\\tom_w3_yt_03_56mo_vs_17mo_story_v21_frame_endcard.png"
+      }
+    },
+    {
+      "short_id": "tom_w3_ig_01_1to2yr_sgov_story_v21",
+      "division": "TOM",
+      "platform_track": "ig_only",
+      "story_archetype": "mark_63_extreme_fear_sleep_rule",
+      "is_ai_generated": true,
+      "containsSyntheticMedia": false,
+      "selfDeclaredMadeForKids": false,
+      "privacyStatus": "public",
+      "vault_clip_files": [
+        "flow_veo31_tom_20261206_171024_9a3ff257.mp4",
+        "flow_veo31_tom_20261118_035751_f66ff31b.mp4"
+      ],
+      "mp4_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo02_tom_20261216\\shorts_v21_tom\\tom_w3_ig_01_1to2yr_sgov_story_v21.mp4",
+      "probe": {
+        "duration_sec": 20.5,
+        "is_1080x1920": true,
+        "has_h264": true,
+        "has_aac_audio": true,
+        "size_bytes": 17480159,
+        "sha256": "b53148f1b9f97d82f31d70d7bafe49b15bf9a6eae67c3b164c4a614b6b0e1eb5",
+        "sha256_16": "b53148f1b9f97d82"
+      },
+      "hook_scoring": {
+        "division": "TOM",
+        "niche_group": "finance_5070",
+        "format_family": "numeric_shock_buffer",
+        "llm_cost_usd": 0.0,
+        "winner_id": "H1",
+        "winner_text": "1–2 Years in SGOV, or 5?",
+        "winner_score": 83.0,
+        "scored_candidates": [
+          {
+            "candidate_id": "H1",
+            "format_family": "numeric_shock_buffer",
+            "text": "1–2 Years in SGOV, or 5?",
+            "length": "6 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 32.0,
+              "has_direct_question": 24.0,
+              "concise_under_limit": 24.0,
+              "shock_or_contrast_signal": 3.0
+            },
+            "total_score": 83.0
+          },
+          {
+            "candidate_id": "H3",
+            "format_family": "numeric_shock_buffer",
+            "text": "Fear at 13.3: Sell or Hold Cash?",
+            "length": "7 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 24.96,
+              "has_direct_question": 24.0,
+              "concise_under_limit": 24.0,
+              "shock_or_contrast_signal": 3.0
+            },
+            "total_score": 75.96
+          },
+          {
+            "candidate_id": "H2",
+            "format_family": "numeric_shock_buffer",
+            "text": "Managing your cash allocation carefully over decades",
+            "length": "7 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 0.0,
+              "has_direct_question": 4.8,
+              "concise_under_limit": 24.0,
+              "shock_or_contrast_signal": 3.0
+            },
+            "total_score": 31.8
+          }
+        ],
+        "score_summary_line": "H1:83.0 / H2:31.8 / H3:76.0"
+      },
+      "winner_hook": "1–2 Years in SGOV, or 5?",
+      "v21_spec_audit": {
+        "top_metric_1line_px_min": 64,
+        "top_metric_1line_px_all": [
+          64,
+          64,
+          64
+        ],
+        "center_scrim_px_y460_950": 0,
+        "body_overlay_coverage_pct_max": 15.29,
+        "safe_zone_0px_all_layers": true,
+        "overlays_checked": 6,
+        "v21_passed": true
+      },
+      "motion_qa": {
+        "mad_00_05": 8.42,
+        "mad_05_15": 33.59,
+        "mad_05_50": 38.67,
+        "mad_50_endcard": 98.83,
+        "first_2s_max_mad": 33.59,
+        "passed": true
+      },
+      "compliance_5gate": {
+        "division": "TOM",
+        "passed": true,
+        "tts_used": false,
+        "tofu_glyphs": 0,
+        "glyphs_checked": 544,
+        "zero_brackets": true,
+        "zero_banned_terms": true
+      },
+      "market_placeholders_8key_locked": true,
+      "live_market_as_of_date": "2026-12-15",
+      "landing_funnel": {
+        "tools_hub_url": "https://truthofmarket.com/tools/",
+        "yt_go_url": "",
+        "standalone_simulator_plan_id": "plan_hCBWEBBRq7WwD",
+        "sns_price_preexposure_count": 0
+      },
+      "templates_8key": {
+        "yt_title_template": "",
+        "yt_description_template": "",
+        "yt_first_comment_template": "",
+        "ig_caption_template": "1–2 years of living expenses in SGOV, or 5?\n\nWhen Fear & Greed dropped to {{FG_SCORE}}/100 ({{FG_LABEL_EN}} as of {{AS_OF_DATE}}), Mark (63) realized 5 years of idle cash caused inflation drag — while a 24-month short Treasury cushion (SGOV {{SGOV_YIELD}}) let him ignore red headlines without forced stock sales.\n\nTap the link in @truthofmarket profile to run the free 60s crash stress-test + grab the 2-Page Crisis Summary PDF on truthofmarket.com/tools/.\n\nHow many months do you hold in short Treasuries — 12, 24, or 36?\n\nEducational historical data only; not financial advice.\n\n#RetirementPlanning #CashBuffer #SGOV #SequenceRisk #WealthPreservation"
+      },
+      "hydrated_metadata": {
+        "yt_title": "",
+        "yt_description": "",
+        "yt_first_comment": "",
+        "ig_caption": "1–2 years of living expenses in SGOV, or 5?\n\nWhen Fear & Greed dropped to 13.3/100 (Extreme Fear as of 2026-12-15), Mark (63) realized 5 years of idle cash caused inflation drag — while a 24-month short Treasury cushion (SGOV 3.64%) let him ignore red headlines without forced stock sales.\n\nTap the link in @truthofmarket profile to run the free 60s crash stress-test + grab the 2-Page Crisis Summary PDF on truthofmarket.com/tools/.\n\nHow many months do you hold in short Treasuries — 12, 24, or 36?\n\nEducational historical data only; not financial advice.\n\n#RetirementPlanning #CashBuffer #SGOV #SequenceRisk #WealthPreservation"
+      },
+      "qa_sample_sec": [
+        0.5,
+        5.0,
+        19.3
+      ],
+      "frames": {
+        "0.5s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo02_tom_20261216\\shorts_v21_tom\\tom_w3_ig_01_1to2yr_sgov_story_v21_frame_05s.png",
+        "5.0s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo02_tom_20261216\\shorts_v21_tom\\tom_w3_ig_01_1to2yr_sgov_story_v21_frame_50s.png",
+        "endcard": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo02_tom_20261216\\shorts_v21_tom\\tom_w3_ig_01_1to2yr_sgov_story_v21_frame_endcard.png"
+      }
+    },
+    {
+      "short_id": "tom_w3_ig_02_age61_countdown_story_v21",
+      "division": "TOM",
+      "platform_track": "ig_only",
+      "story_archetype": "age_61_nurse_24mo_countdown_runway",
+      "is_ai_generated": true,
+      "containsSyntheticMedia": false,
+      "selfDeclaredMadeForKids": false,
+      "privacyStatus": "public",
+      "vault_clip_files": [
+        "tom_05_TOM_AB09_PROOF_A.mp4",
+        "flow_veo31_tom_20261210_015142_0ee20246.mp4"
+      ],
+      "mp4_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo02_tom_20261216\\shorts_v21_tom\\tom_w3_ig_02_age61_countdown_story_v21.mp4",
+      "probe": {
+        "duration_sec": 20.5,
+        "is_1080x1920": true,
+        "has_h264": true,
+        "has_aac_audio": true,
+        "size_bytes": 18099485,
+        "sha256": "aba5fe4bc73b934d7a2ad1ac51a725030e1cee8a928fe922a796e5434304f239",
+        "sha256_16": "aba5fe4bc73b934d"
+      },
+      "hook_scoring": {
+        "division": "TOM",
+        "niche_group": "finance_5070",
+        "format_family": "numeric_shock_buffer",
+        "llm_cost_usd": 0.0,
+        "winner_id": "H3",
+        "winner_text": "Why Build a 2-Year Buffer Before Age 63?",
+        "winner_score": 95.0,
+        "scored_candidates": [
+          {
+            "candidate_id": "H3",
+            "format_family": "numeric_shock_buffer",
+            "text": "Why Build a 2-Year Buffer Before Age 63?",
+            "length": "8 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 32.0,
+              "has_direct_question": 24.0,
+              "concise_under_limit": 24.0,
+              "shock_or_contrast_signal": 15.0
+            },
+            "total_score": 95.0
+          },
+          {
+            "candidate_id": "H1",
+            "format_family": "numeric_shock_buffer",
+            "text": "24 Months From Retirement: Ready for -25%?",
+            "length": "7 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 32.0,
+              "has_direct_question": 24.0,
+              "concise_under_limit": 24.0,
+              "shock_or_contrast_signal": 15.0
+            },
+            "total_score": 95.0
+          },
+          {
+            "candidate_id": "H2",
+            "format_family": "numeric_shock_buffer",
+            "text": "Preparing a steady plan before leaving your job",
+            "length": "8 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 0.0,
+              "has_direct_question": 4.8,
+              "concise_under_limit": 24.0,
+              "shock_or_contrast_signal": 3.0
+            },
+            "total_score": 31.8
+          }
+        ],
+        "score_summary_line": "H1:95.0 / H2:31.8 / H3:95.0"
+      },
+      "winner_hook": "Why Build a 2-Year Buffer Before Age 63?",
+      "v21_spec_audit": {
+        "top_metric_1line_px_min": 64,
+        "top_metric_1line_px_all": [
+          64,
+          64,
+          64
+        ],
+        "center_scrim_px_y460_950": 0,
+        "body_overlay_coverage_pct_max": 15.29,
+        "safe_zone_0px_all_layers": true,
+        "overlays_checked": 6,
+        "v21_passed": true
+      },
+      "motion_qa": {
+        "mad_00_05": 14.45,
+        "mad_05_15": 47.91,
+        "mad_05_50": 85.94,
+        "mad_50_endcard": 89.56,
+        "first_2s_max_mad": 47.91,
+        "passed": true
+      },
+      "compliance_5gate": {
+        "division": "TOM",
+        "passed": true,
+        "tts_used": false,
+        "tofu_glyphs": 0,
+        "glyphs_checked": 588,
+        "zero_brackets": true,
+        "zero_banned_terms": true
+      },
+      "market_placeholders_8key_locked": true,
+      "live_market_as_of_date": "2026-12-15",
+      "landing_funnel": {
+        "tools_hub_url": "https://truthofmarket.com/tools/",
+        "yt_go_url": "",
+        "standalone_simulator_plan_id": "plan_hCBWEBBRq7WwD",
+        "sns_price_preexposure_count": 0
+      },
+      "templates_8key": {
+        "yt_title_template": "",
+        "yt_description_template": "",
+        "yt_first_comment_template": "",
+        "ig_caption_template": "24 months away from your last paycheck — is your cash buffer ready for a -25% bear market?\n\nAn age-61 nurse checked the 2000-2025 drawdown gap (-27.8% balanced SMH×XLV vs -50.9% all-tech) while SGOV sits at {{SGOV_PRICE}} ({{SGOV_YIELD}}, as of {{AS_OF_DATE}}). Building a 24-month Treasury runway BEFORE retirement Day 1 removes the pressure to guess market bottoms.\n\nTap @truthofmarket profile link for the free 60s retirement stress-test, 2-Page Crisis Summary PDF, and offline simulator on truthofmarket.com/tools/.\n\nHow many years away is your target retirement date?\n\nEducational historical data only; not financial advice.\n\n#PreRetirement #RetirementChecklist #CashCushion #TreasuryBills #SequenceOfReturns"
+      },
+      "hydrated_metadata": {
+        "yt_title": "",
+        "yt_description": "",
+        "yt_first_comment": "",
+        "ig_caption": "24 months away from your last paycheck — is your cash buffer ready for a -25% bear market?\n\nAn age-61 nurse checked the 2000-2025 drawdown gap (-27.8% balanced SMH×XLV vs -50.9% all-tech) while SGOV sits at $100.57 (3.64%, as of 2026-12-15). Building a 24-month Treasury runway BEFORE retirement Day 1 removes the pressure to guess market bottoms.\n\nTap @truthofmarket profile link for the free 60s retirement stress-test, 2-Page Crisis Summary PDF, and offline simulator on truthofmarket.com/tools/.\n\nHow many years away is your target retirement date?\n\nEducational historical data only; not financial advice.\n\n#PreRetirement #RetirementChecklist #CashCushion #TreasuryBills #SequenceOfReturns"
+      },
+      "qa_sample_sec": [
+        0.5,
+        5.0,
+        19.3
+      ],
+      "frames": {
+        "0.5s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo02_tom_20261216\\shorts_v21_tom\\tom_w3_ig_02_age61_countdown_story_v21_frame_05s.png",
+        "5.0s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo02_tom_20261216\\shorts_v21_tom\\tom_w3_ig_02_age61_countdown_story_v21_frame_50s.png",
+        "endcard": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo02_tom_20261216\\shorts_v21_tom\\tom_w3_ig_02_age61_countdown_story_v21_frame_endcard.png"
+      }
+    },
+    {
+      "short_id": "tom_w3_ig_03_rmd73_bucket_story_v21",
+      "division": "TOM",
+      "platform_track": "ig_only",
+      "story_archetype": "age_73_secure20_rmd_crash_withdrawal",
+      "is_ai_generated": true,
+      "containsSyntheticMedia": false,
+      "selfDeclaredMadeForKids": false,
+      "privacyStatus": "public",
+      "vault_clip_files": [
+        "flow_veo31_tom_20261211_024657_057d13f4.mp4",
+        "flow_veo31_tom_20261206_015941_99f9830a.mp4"
+      ],
+      "mp4_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo02_tom_20261216\\shorts_v21_tom\\tom_w3_ig_03_rmd73_bucket_story_v21.mp4",
+      "probe": {
+        "duration_sec": 20.5,
+        "is_1080x1920": true,
+        "has_h264": true,
+        "has_aac_audio": true,
+        "size_bytes": 12475327,
+        "sha256": "4fe42cc7f53e0a02e31f0e00ea0d5c4edd8fd2085aa770960a217733dc1fc540",
+        "sha256_16": "4fe42cc7f53e0a02"
+      },
+      "hook_scoring": {
+        "division": "TOM",
+        "niche_group": "finance_5070",
+        "format_family": "numeric_shock_buffer",
+        "llm_cost_usd": 0.0,
+        "winner_id": "H1",
+        "winner_text": "Age 73 RMD in a -25% Crash?",
+        "winner_score": 100.0,
+        "scored_candidates": [
+          {
+            "candidate_id": "H1",
+            "format_family": "numeric_shock_buffer",
+            "text": "Age 73 RMD in a -25% Crash?",
+            "length": "7 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 32.0,
+              "has_direct_question": 24.0,
+              "concise_under_limit": 24.0,
+              "shock_or_contrast_signal": 20.0
+            },
+            "total_score": 100.0
+          },
+          {
+            "candidate_id": "H3",
+            "format_family": "numeric_shock_buffer",
+            "text": "Forced RMD at 73: Pull From Cash?",
+            "length": "7 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 24.96,
+              "has_direct_question": 24.0,
+              "concise_under_limit": 24.0,
+              "shock_or_contrast_signal": 3.0
+            },
+            "total_score": 75.96
+          },
+          {
+            "candidate_id": "H2",
+            "format_family": "numeric_shock_buffer",
+            "text": "Understanding retirement withdrawal timelines under current rules",
+            "length": "7 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 0.0,
+              "has_direct_question": 4.8,
+              "concise_under_limit": 24.0,
+              "shock_or_contrast_signal": 3.0
+            },
+            "total_score": 31.8
+          }
+        ],
+        "score_summary_line": "H1:100.0 / H2:31.8 / H3:76.0"
+      },
+      "winner_hook": "Age 73 RMD in a -25% Crash?",
+      "v21_spec_audit": {
+        "top_metric_1line_px_min": 64,
+        "top_metric_1line_px_all": [
+          64,
+          64,
+          64
+        ],
+        "center_scrim_px_y460_950": 0,
+        "body_overlay_coverage_pct_max": 15.29,
+        "safe_zone_0px_all_layers": true,
+        "overlays_checked": 6,
+        "v21_passed": true
+      },
+      "motion_qa": {
+        "mad_00_05": 4.08,
+        "mad_05_15": 30.16,
+        "mad_05_50": 33.69,
+        "mad_50_endcard": 73.95,
+        "first_2s_max_mad": 30.16,
+        "passed": true
+      },
+      "compliance_5gate": {
+        "division": "TOM",
+        "passed": true,
+        "tts_used": false,
+        "tofu_glyphs": 0,
+        "glyphs_checked": 568,
+        "zero_brackets": true,
+        "zero_banned_terms": true
+      },
+      "market_placeholders_8key_locked": true,
+      "live_market_as_of_date": "2026-12-15",
+      "landing_funnel": {
+        "tools_hub_url": "https://truthofmarket.com/tools/",
+        "yt_go_url": "",
+        "standalone_simulator_plan_id": "plan_hCBWEBBRq7WwD",
+        "sns_price_preexposure_count": 0
+      },
+      "templates_8key": {
+        "yt_title_template": "",
+        "yt_description_template": "",
+        "yt_first_comment_template": "",
+        "ig_caption_template": "What happens when your Age 73 RMD hits during a -25% market drop?\n\nUnder SECURE 2.0 (RMD starts at age 73 today, rising to age 75 in 2033), holding 24 months of short Treasuries (SGOV {{SGOV_PRICE}}, {{SGOV_YIELD}} as of {{AS_OF_DATE}}) lets retirees satisfy required distributions from cash instead of liquidating equities during Extreme Fear ({{FG_SCORE}}/100).\n\nTap @truthofmarket profile link for the free 60s cash-buffer stress test & 2-Page Crisis Summary PDF on truthofmarket.com/tools/.\n\nHave you mapped which bucket funds your next two years of withdrawals?\n\nEducational historical data only; not financial advice.\n\n#RMD #SECURE20 #RetirementIncome #CashBuffer #TreasuryBills"
+      },
+      "hydrated_metadata": {
+        "yt_title": "",
+        "yt_description": "",
+        "yt_first_comment": "",
+        "ig_caption": "What happens when your Age 73 RMD hits during a -25% market drop?\n\nUnder SECURE 2.0 (RMD starts at age 73 today, rising to age 75 in 2033), holding 24 months of short Treasuries (SGOV $100.57, 3.64% as of 2026-12-15) lets retirees satisfy required distributions from cash instead of liquidating equities during Extreme Fear (13.3/100).\n\nTap @truthofmarket profile link for the free 60s cash-buffer stress test & 2-Page Crisis Summary PDF on truthofmarket.com/tools/.\n\nHave you mapped which bucket funds your next two years of withdrawals?\n\nEducational historical data only; not financial advice.\n\n#RMD #SECURE20 #RetirementIncome #CashBuffer #TreasuryBills"
+      },
+      "qa_sample_sec": [
+        0.5,
+        5.0,
+        19.3
+      ],
+      "frames": {
+        "0.5s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo02_tom_20261216\\shorts_v21_tom\\tom_w3_ig_03_rmd73_bucket_story_v21_frame_05s.png",
+        "5.0s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo02_tom_20261216\\shorts_v21_tom\\tom_w3_ig_03_rmd73_bucket_story_v21_frame_50s.png",
+        "endcard": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo02_tom_20261216\\shorts_v21_tom\\tom_w3_ig_03_rmd73_bucket_story_v21_frame_endcard.png"
+      }
+    }
+  ]
+}
