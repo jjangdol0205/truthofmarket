@@ -2009,10 +2009,31 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-16T08:05:01.908850+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-16",
+      "topic_id": "GBA_S4_LOSS",
+      "headline": "考え方は分かっても「楽天・SBIでの具体的な指値手順と円建て配分表」がないと手が止まる理由。",
+      "first_sentence": "考え方は分かっても「楽天・SBIでの具体的な指値手順と円建て配分表」がないと手が止まる理由。",
+      "reply_text": "暴落時に狼狽売りしないための24ヶ月分安全クッション比率（-27.8% vs -50.9%の過去統計）を静かに確認したい方はこちらからご覧いただけます：",
+      "reply_delay_sec": 51.89,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n4r6yquso52g",
+      "post_cid": "bafyreiev5ixtykoqtveylpklzmwany2dwq4ajhkjlblurlw4x36yotwo5u",
+      "reply_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n4r72d4kml2f",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-16T14:07:32.056759+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-16 08:05:01 KST",
+  "updated_at_kst": "2026-12-16 14:07:32 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
