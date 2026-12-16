@@ -185,7 +185,10 @@ PRESTAGER_COPY_CLEANUP_ENFORCE_FROM_DATE = "2026-12-18"
 _IG_BLEED_LINE_RE = re.compile(
     r"(?:@(?:truthofmarket|kisfitglobal|getbreakai|paradise_hero1|kids_fit1)\b"
     r"|profile\s+link|link\s+in\s+(?:bio|profile)|프로필\s*링크|바이오\s*링크"
-    r"|プロフィール(?:の)?リンク|プロフ(?:の)?リンク|tap\s+the\s+link\s+in\s+@)",
+    r"|プロフィール(?:の)?リンク|プロフ(?:の)?リンク|tap\s+the\s+link\s+in\s+@"
+    r"|comment\s+['\"“”]?(?:check|chart)['\"“”]?\s+below"
+    r"|コメントで[『「'\" ]?診断[』」'\" ]?"
+    r"|댓글에\s*['\"“”]?링크['\"“”]?\s*남겨주시면)",
     re.I,
 )
 _PURE_HASHTAG_LINE_RE = re.compile(r"^\s*(?:#[^\s#]+(?:\s+|$))+$")
@@ -647,6 +650,7 @@ def build_manifest_with_split_mp4s(
             ig_fname = f"{igp.REELS_FILE_PREFIX[div]}_{target_date}_ig.mp4"
             ig_r2_url = f"{R2_BASE}/reels_{target_date}_ig/{ig_fname}"
             ig_cap = _sanitize_ig_caption(div, str(ig_rec.get("caption") or ""))
+            ig_cap = igp.apply_ig_dm_keyword_cta_for_date(div, ig_cap, target_date)
             ig_block: Dict[str, Any] = {
                 "mode": "reels",
                 "scheduled_kst": IG_SLOTS_KST[div],

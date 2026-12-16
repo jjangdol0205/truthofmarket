@@ -1,10 +1,22 @@
-name: Dream Company Pinterest Deliverables Publisher
+name: Dream Company Global Pinterest v5 50-Pin Publisher (TOM · KFG · GBA + 30d Token Refresh)
 
 on:
+  schedule:
+    # Global 3 divisions ONLY (#39 Master Directive: Korean HERO/KFK strictly excluded!)
+    # 2 pins/day/division with >= 8h spacing (off-peak prime minutes)
+    # Secrets 미등록 시 exit 0 (SKIP_SECRETS_NOT_CONFIGURED, dry_run_passed=true) 무소음 대기
+    - cron: "11 13 * * *"  # 22:11 KST (08:11 EST) -> TOM Slot 1
+    - cron: "11 21 * * *"  # 06:11 KST (16:11 EST) -> TOM Slot 2 (+8h)
+    - cron: "29 14 * * *"  # 23:29 KST (09:29 EST) -> KFG Slot 1
+    - cron: "29 22 * * *"  # 07:29 KST (17:29 EST) -> KFG Slot 2 (+8h)
+    - cron: "41 23 * * *"  # 08:41 KST (08:41 JST) -> GBA Slot 1
+    - cron: "41 11 * * *"  # 20:41 KST (20:41 JST) -> GBA Slot 2 (+12h)
+    # Weekly 30-Day OAuth2 Access Token Refresh Check (POST /v5/oauth/token, refreshes when >= 25d old)
+    - cron: "23 3 * * 1"   # Mon 12:23 KST -> TOM, KFG, GBA Token Refresh
   workflow_dispatch:
     inputs:
-      unit:
-        description: "Global Pinterest unit (ALL | TOM | KFG)"
+      divs:
+        description: "Global Pinterest divisions ONLY (ALL | TOM | KFG | GBA)"
         required: true
         default: "ALL"
         type: choice
@@ -12,21 +24,30 @@ on:
           - ALL
           - TOM
           - KFG
-      dry_run:
-        description: "Dry run without publishing (false | true)"
+          - GBA
+      mode:
+        description: "Execution mode (publish | dry_run | refresh_tokens | audit_queue)"
         required: true
-        default: "false"
+        default: "publish"
         type: choice
         options:
-          - "false"
-          - "true"
+          - publish
+          - dry_run
+          - refresh_tokens
+          - audit_queue
+
+permissions:
+  contents: write
+
+env:
+  TZ: Asia/Seoul
 
 concurrency:
-  group: dreamcompany-pinterest-deliverables-serial
+  group: dreamcompany-pinterest-v5-${{ github.event.inputs.divs || github.event.schedule || 'manual' }}
   cancel-in-progress: false
 
 jobs:
-  publish-pinterest:
+  publish-pinterest-v5:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -38,18 +59,93 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Publish Pinterest 2:3 Pins (Official Pinterest API v5 image_base64)
+      - name: Run Official Pinterest API v5 50-Pin Publisher / 30-Day OAuth2 Refresher
         env:
-          R2_STAGING_BASE_URL: "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev"
+          PINTEREST_FALLBACK_DIVISION: "KFG"
+          PINTEREST_APP_ID: ${{ secrets.PINTEREST_APP_ID }}
+          PINTEREST_GLOBAL_APP_ID: ${{ secrets.PINTEREST_GLOBAL_APP_ID }}
+          PINTEREST_APP_SECRET: ${{ secrets.PINTEREST_APP_SECRET }}
+          PINTEREST_GLOBAL_APP_SECRET: ${{ secrets.PINTEREST_GLOBAL_APP_SECRET }}
+          PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
+          PINTEREST_REFRESH_TOKEN: ${{ secrets.PINTEREST_REFRESH_TOKEN }}
+          PINTEREST_BOARD_ID: ${{ secrets.PINTEREST_BOARD_ID }}
+          PINTEREST_ACCESS_TOKEN_TOM: ${{ secrets.PINTEREST_ACCESS_TOKEN_TOM }}
           PINTEREST_TOM_ACCESS_TOKEN: ${{ secrets.PINTEREST_TOM_ACCESS_TOKEN }}
+          PINTEREST_REFRESH_TOKEN_TOM: ${{ secrets.PINTEREST_REFRESH_TOKEN_TOM }}
+          PINTEREST_TOM_REFRESH_TOKEN: ${{ secrets.PINTEREST_TOM_REFRESH_TOKEN }}
+          PINTEREST_BOARD_ID_TOM: ${{ secrets.PINTEREST_BOARD_ID_TOM }}
           PINTEREST_TOM_BOARD_ID: ${{ secrets.PINTEREST_TOM_BOARD_ID }}
+          PINTEREST_ACCESS_TOKEN_KFG: ${{ secrets.PINTEREST_ACCESS_TOKEN_KFG }}
           PINTEREST_KFG_ACCESS_TOKEN: ${{ secrets.PINTEREST_KFG_ACCESS_TOKEN }}
+          PINTEREST_REFRESH_TOKEN_KFG: ${{ secrets.PINTEREST_REFRESH_TOKEN_KFG }}
+          PINTEREST_KFG_REFRESH_TOKEN: ${{ secrets.PINTEREST_KFG_REFRESH_TOKEN }}
+          PINTEREST_BOARD_ID_KFG: ${{ secrets.PINTEREST_BOARD_ID_KFG }}
           PINTEREST_KFG_BOARD_ID: ${{ secrets.PINTEREST_KFG_BOARD_ID }}
+          PINTEREST_ACCESS_TOKEN_GBA: ${{ secrets.PINTEREST_ACCESS_TOKEN_GBA }}
+          PINTEREST_GBA_ACCESS_TOKEN: ${{ secrets.PINTEREST_GBA_ACCESS_TOKEN }}
+          PINTEREST_REFRESH_TOKEN_GBA: ${{ secrets.PINTEREST_REFRESH_TOKEN_GBA }}
+          PINTEREST_GBA_REFRESH_TOKEN: ${{ secrets.PINTEREST_GBA_REFRESH_TOKEN }}
+          PINTEREST_BOARD_ID_GBA: ${{ secrets.PINTEREST_BOARD_ID_GBA }}
+          PINTEREST_GBA_BOARD_ID: ${{ secrets.PINTEREST_GBA_BOARD_ID }}
+          GH_SECRETS_PAT: ${{ secrets.GH_SECRETS_PAT }}
         run: |
-          DRY_FLAG=""
-          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
-            DRY_FLAG="--dry-run"
+          SCHED="${{ github.event.schedule }}"
+          DIVS="ALL"
+          MODE="publish"
+
+          case "$SCHED" in
+            "11 13 * * *"|"11 21 * * *") DIVS="TOM"; MODE="publish" ;;
+            "29 14 * * *"|"29 22 * * *") DIVS="KFG"; MODE="publish" ;;
+            "41 23 * * *"|"41 11 * * *") DIVS="GBA"; MODE="publish" ;;
+            "23 3 * * 1")                DIVS="ALL"; MODE="refresh_tokens" ;;
+          esac
+
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            DIVS="${{ github.event.inputs.divs || 'ALL' }}"
+            MODE="${{ github.event.inputs.mode || 'publish' }}"
           fi
-          python -X utf8 cloud_automation/pinterest_deliverables_publisher.py \
-            --unit "${{ github.event.inputs.unit || 'ALL' }}" \
-            $DRY_FLAG
+
+          if [ "$MODE" = "refresh_tokens" ]; then
+            echo "Running Pinterest v5 30-day token refresh for DIVS=${DIVS}"
+            python -u -X utf8 cloud_automation/pinterest_v5_50pin_publisher.py \
+              --divs "$DIVS" \
+              --refresh-tokens \
+              --sync-github-secrets
+          elif [ "$MODE" = "audit_queue" ]; then
+            python -u -X utf8 cloud_automation/pinterest_v5_50pin_publisher.py \
+              --divs "$DIVS" \
+              --audit-queue
+          elif [ "$MODE" = "dry_run" ]; then
+            python -u -X utf8 cloud_automation/pinterest_v5_50pin_publisher.py \
+              --divs "$DIVS" \
+              --dry-run
+          else
+            echo "Running Pinterest v5 50-pin publisher for DIVS=${DIVS}"
+            python -u -X utf8 cloud_automation/pinterest_v5_50pin_publisher.py \
+              --divs "$DIVS" \
+              --check-remote-head
+          fi
+
+      - name: Persist updated pinterest_v5_50pin_ledger.json (Retry-Safe Push, Live Changes Only)
+        if: always()
+        run: |
+          if [ ! -f data/pinterest_v5_50pin_ledger.json ]; then
+            echo "No pinterest_v5_50pin_ledger.json changes to commit (standby / dry-run)."
+            exit 0
+          fi
+          git config user.name "DreamCompany Cloud Bot"
+          git config user.email "hello@truthofmarket.com"
+          git add data/pinterest_v5_50pin_ledger.json
+          if git diff --cached --quiet; then
+            echo "No ledger delta to commit."
+            exit 0
+          fi
+          git commit -m "chore(pinterest): update v5 50-pin publish ledger [skip ci]"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git pull --rebase --autostash origin main || true
+            if git push origin HEAD:main; then
+              break
+            fi
+            sleep 5
+          done

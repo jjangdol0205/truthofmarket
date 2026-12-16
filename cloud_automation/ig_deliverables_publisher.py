@@ -163,6 +163,50 @@ OWN_DOMAINS_RE = re.compile(
 SINGLE_NEWLINE_RE = re.compile(r"(?<!\n)\n(?!\n)")
 UNIT_ORDER = ["TOM", "KFG", "GBA", "HERO", "KFK"]
 
+# Directive #C Follow-up (2026-12-17): Synced with $0 official Graph API IG Comment->DM Webhook
+# (`https://api.truthofmarket.com/api/webhook/meta-ig-comments`).
+# STRICTLY effective ONLY for >= 2026-12-18 new evergreen IG Reels captions (0B untouched on 12/14~17!).
+IG_DM_KEYWORD_CTA_START_DATE = "2026-12-18"
+IG_DM_KEYWORD_CTA_BY_DIV: Dict[str, str] = {
+    "TOM": "Comment 'check' below for the free 60s retirement stress-test link (sent right away).",
+    "KFG": "Comment 'chart' below for the free 30s US CDC percentile chart link (sent right away).",
+    "GBA": "コメントで『診断』と送っていただければ、無料30秒チェックのご案内をすぐにお届けします。",
+    "HERO": "댓글에 '링크' 남겨주시면 백운호 무료 완곡·아침 꽃카드 바로가기를 바로 보내드립니다.",
+    "KFK": "댓글에 '링크' 남겨주시면 질병관리청 2017 무료 1분 예상키·백분위 참고를 바로 보내드립니다.",
+}
+_IG_DM_KEYWORD_DETECT_RE: Dict[str, re.Pattern] = {
+    "TOM": re.compile(r"comment\s+['\"“”]?check['\"“”]?", re.I),
+    "KFG": re.compile(r"comment\s+['\"“”]?chart['\"“”]?", re.I),
+    "GBA": re.compile(r"コメントで[『「'\" ]?診断[』」'\" ]?"),
+    "HERO": re.compile(r"댓글에\s*['\"“”]?링크['\"“”]?\s*남겨주시면"),
+    "KFK": re.compile(r"댓글에\s*['\"“”]?링크['\"“”]?\s*남겨주시면"),
+}
+_PURE_HASHTAG_PARA_RE = re.compile(r"^\s*(?:#[^\s#]+(?:\s+|$))+$")
+
+
+def apply_ig_dm_keyword_cta_for_date(unit: str, caption: str, target_date: str) -> str:
+    """
+    Appends the 1-line official comment->DM keyword CTA ONLY when `target_date >= 2026-12-18`.
+    Returns `caption` byte-for-byte unchanged for any date < 2026-12-18 (protects 12/14~16 A/B & 12/17 live).
+    Idempotent: never double-appends if the division keyword CTA is already present.
+    """
+    d_str = str(target_date or "").strip()
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", d_str) or d_str < IG_DM_KEYWORD_CTA_START_DATE:
+        return caption
+    u = str(unit or "").strip().upper()
+    cta_line = IG_DM_KEYWORD_CTA_BY_DIV.get(u)
+    if not cta_line:
+        return caption
+    norm = normalize_ig_caption(caption)
+    if _IG_DM_KEYWORD_DETECT_RE[u].search(norm):
+        return norm
+    paras = [p.strip() for p in norm.split("\n\n") if p.strip()]
+    if paras and _PURE_HASHTAG_PARA_RE.match(paras[-1]):
+        paras.insert(-1, cta_line)
+    else:
+        paras.append(cta_line)
+    return normalize_ig_caption("\n\n".join(paras))
+
 
 def normalize_ig_caption(raw: str) -> str:
     """Preserve paragraph breaks for Instagram feed/reel renderers by promoting single newlines to \\n\\n."""
@@ -610,6 +654,7 @@ def publish_reel_unit(
         assert st == 200 and clen > 100_000, f"[{unit}] R2 MP4 invalid: status={st} len={clen}"
 
     caption, market_source = hydrate_dynamic_market_placeholders(unit, caption, fetch_live=True)
+    caption = apply_ig_dm_keyword_cta_for_date(unit, caption, target_date)
     assert_caption_compliance(unit, caption)
 
     if dry_run:
@@ -801,6 +846,7 @@ def publish_single_image_unit(
     else:
         clen = 0
     caption, market_source = hydrate_dynamic_market_placeholders(unit, caption, fetch_live=True)
+    caption = apply_ig_dm_keyword_cta_for_date(unit, caption, target_date)
     assert_caption_compliance(unit, caption)
 
     if dry_run:
@@ -919,6 +965,7 @@ def publish_carousel_unit(
             assert st == 200 and clen > 10_000, f"[{unit}] Slide R2 HEAD failed: {su} ({st}, {clen})"
             sizes.append(clen)
     caption, market_source = hydrate_dynamic_market_placeholders(unit, caption, fetch_live=True)
+    caption = apply_ig_dm_keyword_cta_for_date(unit, caption, target_date)
     assert_caption_compliance(unit, caption)
 
     if dry_run:
