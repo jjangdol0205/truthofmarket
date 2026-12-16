@@ -2156,10 +2156,31 @@
       "link": "https://truthofmarket.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-17T06:54:40.663026+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-17",
+      "topic_id": "KFG_S4_CURIOSITY",
+      "headline": "Inside KISFIT Studio's printable PDF: the 30-day fridge tracker & checkup prep sheet parents love.",
+      "first_sentence": "Inside KISFIT Studio's printable PDF",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n4sy7kttef2n",
+      "post_cid": "bafyreihgmwbjbel4mghw7cu2opyeu5fqv2yz5j7pcglhfxwnlpf25aaayi",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-17T07:10:31.873770+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-17 06:54:40 KST",
+  "updated_at_kst": "2026-12-17 07:10:31 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
