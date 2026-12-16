@@ -1,0 +1,894 @@
+{
+  "schema_version": "promo03-gba-wave3-shorts-v21-20261216",
+  "item_id": "PROMO-03",
+  "division": "GBA",
+  "created_at_kst": "2026-12-16T15:20:37+09:00",
+  "apply_from_kst": "2026-12-18T14:00:00+09:00",
+  "flow_credits_spent": 0,
+  "paid_llm_usd": 0.0,
+  "tts_used": false,
+  "yt_count": 3,
+  "ig_count": 3,
+  "yt_ig_distinct_verified": true,
+  "ig_is_ai_generated_all_true": true,
+  "unique_vault_clips_used": 12,
+  "ai_faces_pre_audited": 0,
+  "unique_sha256_count": 6,
+  "fuyuko_sclass_3topics_included": true,
+  "ja_kinsoku_violations": 0,
+  "ja_numeric_split_violations": 0,
+  "visual_qa_fix_applied": "Upgraded Japanese line wrapper to atomic numeric/ASCII Kinsoku (`_wrap_ja_kinsoku_atomic`) after visual QA caught `-50%` (yt_03) and `600万` (ig_02) line splits; re-rendered yt_03 & ig_02 with 0 numeric splits and 0 AI faces",
+  "allowed_market_placeholder_keys_8": [
+    "AS_OF_DATE",
+    "FG_SCORE",
+    "FG_LABEL_EN",
+    "FG_LABEL_JA",
+    "SMH_PRICE",
+    "XLV_PRICE",
+    "SGOV_PRICE",
+    "SGOV_YIELD"
+  ],
+  "live_market_snapshot": {
+    "as_of_date": "2026-12-15",
+    "fg_score": 13.3,
+    "fg_label_ja": "極度の恐怖",
+    "smh_price": 409.58,
+    "xlv_price": 175.89,
+    "sgov_price": 100.57,
+    "sgov_yield_pct": 3.64
+  },
+  "landing_funnel": {
+    "tools_hub_url": "https://getbreakai.com/jp/tools/",
+    "yt_go_url": "https://getbreakai.com/go/yt-b",
+    "standalone_simulator_plan_id": "plan_qw9CNquEXFFMl",
+    "sns_price_preexposure_count": 0
+  },
+  "shorts": [
+    {
+      "short_id": "gba_w3_yt_01_fuyuko_5man_gap_v21",
+      "division": "GBA",
+      "platform_track": "yt_only",
+      "story_archetype": "fuyuko_65yo_monthly_5man_gap_fixed_vs_rate",
+      "is_ai_generated": true,
+      "containsSyntheticMedia": false,
+      "selfDeclaredMadeForKids": false,
+      "privacyStatus": "public",
+      "vault_clip_files": [
+        "flow_veo31_gba_20261205_132726_8eb7269a.mp4",
+        "flow_veo31_gba_20261205_173318_b2438a73.mp4"
+      ],
+      "mp4_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo03_gba_20261216\\shorts_v21_gba\\gba_w3_yt_01_fuyuko_5man_gap_v21.mp4",
+      "probe": {
+        "duration_sec": 20.5,
+        "is_1080x1920": true,
+        "has_h264": true,
+        "has_aac_audio": true,
+        "size_bytes": 25096280,
+        "sha256": "d3080506fff418c339b91c09ce28a2dc385401f58f74bfef6a84b1a807b9398c",
+        "sha256_16": "d3080506fff418c3"
+      },
+      "hook_scoring": {
+        "division": "GBA",
+        "niche_group": "finance_5070",
+        "format_family": "numeric_shock_buffer",
+        "llm_cost_usd": 0.0,
+        "winner_id": "H1",
+        "winner_text": "65歳で月5万円不足：定額vs定率の差は？",
+        "winner_score": 91.6,
+        "scored_candidates": [
+          {
+            "candidate_id": "H1",
+            "format_family": "numeric_shock_buffer",
+            "text": "65歳で月5万円不足：定額vs定率の差は？",
+            "length": "21 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 32.0,
+              "has_direct_question": 24.0,
+              "concise_under_limit": 15.6,
+              "shock_or_contrast_signal": 20.0
+            },
+            "total_score": 91.6
+          },
+          {
+            "candidate_id": "H3",
+            "format_family": "numeric_shock_buffer",
+            "text": "月5万円の不足、暴落で何年縮む？",
+            "length": "16 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 24.96,
+              "has_direct_question": 24.0,
+              "concise_under_limit": 24.0,
+              "shock_or_contrast_signal": 15.0
+            },
+            "total_score": 87.96
+          },
+          {
+            "candidate_id": "H2",
+            "format_family": "numeric_shock_buffer",
+            "text": "老後の資産取り崩しは計画が大切です",
+            "length": "17 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 0.0,
+              "has_direct_question": 4.8,
+              "concise_under_limit": 24.0,
+              "shock_or_contrast_signal": 3.0
+            },
+            "total_score": 31.8
+          }
+        ],
+        "score_summary_line": "H1:91.6 / H2:31.8 / H3:88.0"
+      },
+      "winner_hook": "65歳で月5万円不足：定額vs定率の差は？",
+      "v21_spec_audit": {
+        "top_metric_1line_px_min": 62,
+        "top_metric_1line_px_all": [
+          62,
+          62,
+          62
+        ],
+        "center_scrim_px_y460_950": 0,
+        "body_overlay_coverage_pct_max": 15.29,
+        "safe_zone_0px_all_layers": true,
+        "overlays_checked": 6,
+        "kinsoku_lines_checked": 12,
+        "kinsoku_violations": 0,
+        "v21_passed": true
+      },
+      "motion_qa": {
+        "mad_00_05": 8.11,
+        "mad_05_15": 35.15,
+        "mad_05_50": 46.55,
+        "mad_50_endcard": 79.54,
+        "first_2s_max_mad": 35.15,
+        "passed": true
+      },
+      "compliance_5gate": {
+        "division": "GBA",
+        "passed": true,
+        "tts_used": false,
+        "tofu_glyphs": 0,
+        "glyphs_checked": 396,
+        "zero_brackets": true,
+        "zero_banned_terms": true
+      },
+      "market_placeholders_8key_locked": true,
+      "live_market_as_of_date": "2026-12-15",
+      "landing_funnel": {
+        "tools_hub_url": "https://getbreakai.com/jp/tools/",
+        "yt_go_url": "https://getbreakai.com/go/yt-b",
+        "standalone_simulator_plan_id": "plan_qw9CNquEXFFMl",
+        "sns_price_preexposure_count": 0
+      },
+      "templates_8key": {
+        "yt_title_template": "65歳で月5万円不足：定額vs定率、資産寿命の差は？｜新NISA #Shorts",
+        "yt_description_template": "65歳以降、年金と生活費の差・月5万円を新NISAから取り崩すとき、下落相場で定額売却を続けると保有口数が一気に減ります。定率3〜3.5%と24ヶ月分の安全資金を組み合わせた25年データを整理しました。\n\n米国終値参考（{{AS_OF_DATE}}）：市場心理スコア {{FG_SCORE}}/100（{{FG_LABEL_JA}}）・SMH {{SMH_PRICE}}・XLV {{XLV_PRICE}}・SGOV {{SGOV_PRICE}}（{{SGOV_YIELD}}）。\n\n新NISAと個人向け国債の防御比率・30秒無料確認＋無料2p要約PDFはこちら（登録不要）：\nhttps://getbreakai.com/go/yt-b\n無料シミュレーター・老後設計ツール一覧：\nhttps://getbreakai.com/jp/tools/\n\n※過去の公開データに基づく教育・統計情報であり投資助言ではありません。\n\n#Shorts #新NISA #老後資金 #資産取り崩し #定率取り崩し",
+        "yt_first_comment_template": "新NISAと個人向け国債の防御比率を30秒無料で確認できます：https://getbreakai.com/go/yt-b\n\n65歳からの取り崩しは『定額』と『定率3〜3.5%』どちらを想定していますか？コメントで教えてください。※投資助言ではありません",
+        "ig_caption_template": ""
+      },
+      "hydrated_metadata": {
+        "yt_title": "65歳で月5万円不足：定額vs定率、資産寿命の差は？｜新NISA #Shorts",
+        "yt_description": "65歳以降、年金と生活費の差・月5万円を新NISAから取り崩すとき、下落相場で定額売却を続けると保有口数が一気に減ります。定率3〜3.5%と24ヶ月分の安全資金を組み合わせた25年データを整理しました。\n\n米国終値参考（2026-12-15）：市場心理スコア 13.3/100（極度の恐怖）・SMH $409.58・XLV $175.89・SGOV $100.57（3.64%）。\n\n新NISAと個人向け国債の防御比率・30秒無料確認＋無料2p要約PDFはこちら（登録不要）：\nhttps://getbreakai.com/go/yt-b\n無料シミュレーター・老後設計ツール一覧：\nhttps://getbreakai.com/jp/tools/\n\n※過去の公開データに基づく教育・統計情報であり投資助言ではありません。\n\n#Shorts #新NISA #老後資金 #資産取り崩し #定率取り崩し",
+        "yt_first_comment": "新NISAと個人向け国債の防御比率を30秒無料で確認できます：https://getbreakai.com/go/yt-b\n\n65歳からの取り崩しは『定額』と『定率3〜3.5%』どちらを想定していますか？コメントで教えてください。※投資助言ではありません",
+        "ig_caption": ""
+      },
+      "qa_sample_sec": [
+        0.5,
+        5.0,
+        19.3
+      ],
+      "frames": {
+        "0.5s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo03_gba_20261216\\shorts_v21_gba\\gba_w3_yt_01_fuyuko_5man_gap_v21_frame_05s.png",
+        "5.0s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo03_gba_20261216\\shorts_v21_gba\\gba_w3_yt_01_fuyuko_5man_gap_v21_frame_50s.png",
+        "endcard": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo03_gba_20261216\\shorts_v21_gba\\gba_w3_yt_01_fuyuko_5man_gap_v21_frame_endcard.png"
+      }
+    },
+    {
+      "short_id": "gba_w3_yt_02_fuyuko_65_40_60_switch_v21",
+      "division": "GBA",
+      "platform_track": "yt_only",
+      "story_archetype": "fuyuko_65yo_40_60_crash_risk_free_switch",
+      "is_ai_generated": true,
+      "containsSyntheticMedia": false,
+      "selfDeclaredMadeForKids": false,
+      "privacyStatus": "public",
+      "vault_clip_files": [
+        "flow_veo31_gba_20261211_023149_3e0dab78.mp4",
+        "flow_veo31_gba_20261122_040855_1729744b.mp4"
+      ],
+      "mp4_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo03_gba_20261216\\shorts_v21_gba\\gba_w3_yt_02_fuyuko_65_40_60_switch_v21.mp4",
+      "probe": {
+        "duration_sec": 20.5,
+        "is_1080x1920": true,
+        "has_h264": true,
+        "has_aac_audio": true,
+        "size_bytes": 29110814,
+        "sha256": "55313e13b087f3ff9e67c48d5814509714226a122b153bcd14adf043d39c849a",
+        "sha256_16": "55313e13b087f3ff"
+      },
+      "hook_scoring": {
+        "division": "GBA",
+        "niche_group": "finance_5070",
+        "format_family": "numeric_shock_buffer",
+        "llm_cost_usd": 0.0,
+        "winner_id": "H1",
+        "winner_text": "65歳4:6配分、暴落時はどこから崩す？",
+        "winner_score": 86.6,
+        "scored_candidates": [
+          {
+            "candidate_id": "H1",
+            "format_family": "numeric_shock_buffer",
+            "text": "65歳4:6配分、暴落時はどこから崩す？",
+            "length": "20 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 32.0,
+              "has_direct_question": 24.0,
+              "concise_under_limit": 15.6,
+              "shock_or_contrast_signal": 15.0
+            },
+            "total_score": 86.6
+          },
+          {
+            "candidate_id": "H3",
+            "format_family": "numeric_shock_buffer",
+            "text": "暴落-30%の年、株を売らずに耐える手順？",
+            "length": "21 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 24.96,
+              "has_direct_question": 24.0,
+              "concise_under_limit": 15.6,
+              "shock_or_contrast_signal": 20.0
+            },
+            "total_score": 84.56
+          },
+          {
+            "candidate_id": "H2",
+            "format_family": "numeric_shock_buffer",
+            "text": "60代からの資産配分はバランスが重要です",
+            "length": "20 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 24.96,
+              "has_direct_question": 4.8,
+              "concise_under_limit": 15.6,
+              "shock_or_contrast_signal": 3.0
+            },
+            "total_score": 48.36
+          }
+        ],
+        "score_summary_line": "H1:86.6 / H2:48.4 / H3:84.6"
+      },
+      "winner_hook": "65歳4:6配分、暴落時はどこから崩す？",
+      "v21_spec_audit": {
+        "top_metric_1line_px_min": 62,
+        "top_metric_1line_px_all": [
+          62,
+          62,
+          62
+        ],
+        "center_scrim_px_y460_950": 0,
+        "body_overlay_coverage_pct_max": 15.29,
+        "safe_zone_0px_all_layers": true,
+        "overlays_checked": 6,
+        "kinsoku_lines_checked": 12,
+        "kinsoku_violations": 0,
+        "v21_passed": true
+      },
+      "motion_qa": {
+        "mad_00_05": 4.37,
+        "mad_05_15": 21.48,
+        "mad_05_50": 65.19,
+        "mad_50_endcard": 92.69,
+        "first_2s_max_mad": 21.48,
+        "passed": true
+      },
+      "compliance_5gate": {
+        "division": "GBA",
+        "passed": true,
+        "tts_used": false,
+        "tofu_glyphs": 0,
+        "glyphs_checked": 395,
+        "zero_brackets": true,
+        "zero_banned_terms": true
+      },
+      "market_placeholders_8key_locked": true,
+      "live_market_as_of_date": "2026-12-15",
+      "landing_funnel": {
+        "tools_hub_url": "https://getbreakai.com/jp/tools/",
+        "yt_go_url": "https://getbreakai.com/go/yt-b",
+        "standalone_simulator_plan_id": "plan_qw9CNquEXFFMl",
+        "sns_price_preexposure_count": 0
+      },
+      "templates_8key": {
+        "yt_title_template": "65歳4:6・5:5配分、暴落時に無リスク資産へ切り替える手順｜新NISA #Shorts",
+        "yt_description_template": "65歳時点で株式と個人向け国債などの無リスク資産を4:6または5:5に整え、暴落年だけは株を売らずに無リスク枠から生活費を取り崩す手順を25年データで確認しましょう。\n\n米国終値参考（{{AS_OF_DATE}}）：市場心理スコア {{FG_SCORE}}/100（{{FG_LABEL_JA}}）・SMH {{SMH_PRICE}}・XLV {{XLV_PRICE}}・SGOV {{SGOV_PRICE}}（{{SGOV_YIELD}}）。\n\n30秒無料の防御比率チェック＋無料2p要約PDFはこちら（登録不要）：\nhttps://getbreakai.com/go/yt-b\nオフライン計算ツール・新NISA試算ハブ：\nhttps://getbreakai.com/jp/tools/\n\n※過去の公開データに基づく教育・統計情報であり投資助言ではありません。\n\n#Shorts #新NISA #個人向け国債 #老後資産 #暴落対策",
+        "yt_first_comment_template": "65歳時点の株式×無リスク比率を30秒無料で確認：https://getbreakai.com/go/yt-b\n\nあなたの老後ポートフォリオは株と安全資金を何対何で分けていますか？※投資助言ではありません",
+        "ig_caption_template": ""
+      },
+      "hydrated_metadata": {
+        "yt_title": "65歳4:6・5:5配分、暴落時に無リスク資産へ切り替える手順｜新NISA #Shorts",
+        "yt_description": "65歳時点で株式と個人向け国債などの無リスク資産を4:6または5:5に整え、暴落年だけは株を売らずに無リスク枠から生活費を取り崩す手順を25年データで確認しましょう。\n\n米国終値参考（2026-12-15）：市場心理スコア 13.3/100（極度の恐怖）・SMH $409.58・XLV $175.89・SGOV $100.57（3.64%）。\n\n30秒無料の防御比率チェック＋無料2p要約PDFはこちら（登録不要）：\nhttps://getbreakai.com/go/yt-b\nオフライン計算ツール・新NISA試算ハブ：\nhttps://getbreakai.com/jp/tools/\n\n※過去の公開データに基づく教育・統計情報であり投資助言ではありません。\n\n#Shorts #新NISA #個人向け国債 #老後資産 #暴落対策",
+        "yt_first_comment": "65歳時点の株式×無リスク比率を30秒無料で確認：https://getbreakai.com/go/yt-b\n\nあなたの老後ポートフォリオは株と安全資金を何対何で分けていますか？※投資助言ではありません",
+        "ig_caption": ""
+      },
+      "qa_sample_sec": [
+        0.5,
+        5.0,
+        19.3
+      ],
+      "frames": {
+        "0.5s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo03_gba_20261216\\shorts_v21_gba\\gba_w3_yt_02_fuyuko_65_40_60_switch_v21_frame_05s.png",
+        "5.0s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo03_gba_20261216\\shorts_v21_gba\\gba_w3_yt_02_fuyuko_65_40_60_switch_v21_frame_50s.png",
+        "endcard": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo03_gba_20261216\\shorts_v21_gba\\gba_w3_yt_02_fuyuko_65_40_60_switch_v21_frame_endcard.png"
+      }
+    },
+    {
+      "short_id": "gba_w3_yt_03_50s_nisa_crash_50pct_v21",
+      "division": "GBA",
+      "platform_track": "yt_only",
+      "story_archetype": "50s_tokyo_nisa_50pct_drawdown_defense",
+      "is_ai_generated": true,
+      "containsSyntheticMedia": false,
+      "selfDeclaredMadeForKids": false,
+      "privacyStatus": "public",
+      "vault_clip_files": [
+        "flow_veo31_gba_20261118_035101_22970717.mp4",
+        "flow_veo31_gba_20261211_025007_57989962.mp4"
+      ],
+      "mp4_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo03_gba_20261216\\shorts_v21_gba\\gba_w3_yt_03_50s_nisa_crash_50pct_v21.mp4",
+      "probe": {
+        "duration_sec": 20.5,
+        "is_1080x1920": true,
+        "has_h264": true,
+        "has_aac_audio": true,
+        "size_bytes": 21683504,
+        "sha256": "9971fe7c760cfa2ee6c5d3c2d7e129c899e2565b976fd4166d0377957a3755b7",
+        "sha256_16": "9971fe7c760cfa2e"
+      },
+      "hook_scoring": {
+        "division": "GBA",
+        "niche_group": "finance_5070",
+        "format_family": "numeric_shock_buffer",
+        "llm_cost_usd": 0.0,
+        "winner_id": "H1",
+        "winner_text": "50代新NISA、暴落-50%で止まる？",
+        "winner_score": 91.6,
+        "scored_candidates": [
+          {
+            "candidate_id": "H1",
+            "format_family": "numeric_shock_buffer",
+            "text": "50代新NISA、暴落-50%で止まる？",
+            "length": "20 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 32.0,
+              "has_direct_question": 24.0,
+              "concise_under_limit": 15.6,
+              "shock_or_contrast_signal": 20.0
+            },
+            "total_score": 91.6
+          },
+          {
+            "candidate_id": "H3",
+            "format_family": "numeric_shock_buffer",
+            "text": "-50%暴落から元値に戻るには+100%？",
+            "length": "21 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 32.0,
+              "has_direct_question": 24.0,
+              "concise_under_limit": 15.6,
+              "shock_or_contrast_signal": 20.0
+            },
+            "total_score": 91.6
+          },
+          {
+            "candidate_id": "H2",
+            "format_family": "numeric_shock_buffer",
+            "text": "50代からの長期投資は継続が大切です",
+            "length": "18 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 24.96,
+              "has_direct_question": 4.8,
+              "concise_under_limit": 24.0,
+              "shock_or_contrast_signal": 3.0
+            },
+            "total_score": 56.76
+          }
+        ],
+        "score_summary_line": "H1:91.6 / H2:56.8 / H3:91.6"
+      },
+      "winner_hook": "50代新NISA、暴落-50%で止まる？",
+      "v21_spec_audit": {
+        "top_metric_1line_px_min": 62,
+        "top_metric_1line_px_all": [
+          62,
+          62,
+          62
+        ],
+        "center_scrim_px_y460_950": 0,
+        "body_overlay_coverage_pct_max": 15.29,
+        "safe_zone_0px_all_layers": true,
+        "overlays_checked": 6,
+        "kinsoku_lines_checked": 12,
+        "kinsoku_violations": 0,
+        "v21_passed": true
+      },
+      "motion_qa": {
+        "mad_00_05": 7.53,
+        "mad_05_15": 44.37,
+        "mad_05_50": 58.7,
+        "mad_50_endcard": 91.77,
+        "first_2s_max_mad": 44.37,
+        "passed": true
+      },
+      "compliance_5gate": {
+        "division": "GBA",
+        "passed": true,
+        "tts_used": false,
+        "tofu_glyphs": 0,
+        "glyphs_checked": 400,
+        "zero_brackets": true,
+        "zero_banned_terms": true
+      },
+      "market_placeholders_8key_locked": true,
+      "live_market_as_of_date": "2026-12-15",
+      "landing_funnel": {
+        "tools_hub_url": "https://getbreakai.com/jp/tools/",
+        "yt_go_url": "https://getbreakai.com/go/yt-b",
+        "standalone_simulator_plan_id": "plan_qw9CNquEXFFMl",
+        "sns_price_preexposure_count": 0
+      },
+      "templates_8key": {
+        "yt_title_template": "50代新NISA、暴落-50%で底値売りしない24ヶ月安全枠｜25年データ #Shorts",
+        "yt_description_template": "55歳で株式100%のまま-50%の暴落に直面すると、元値に戻るには+100%の上昇が必要です。2000-2025年データでは成長セクターと防御セクター・安全資金の組み合わせが最大下落幅を-50.9%から-27.8%へ抑えました。\n\n米国終値参考（{{AS_OF_DATE}}）：SMH {{SMH_PRICE}}・XLV {{XLV_PRICE}}・SGOV {{SGOV_PRICE}}（{{SGOV_YIELD}}）・市場心理 {{FG_SCORE}}/100（{{FG_LABEL_JA}}）。\n\n30秒無料の暴落耐性シミュレーター＋無料2p要約PDFはこちら：\nhttps://getbreakai.com/go/yt-b\n新NISA・老後資金ツール集：\nhttps://getbreakai.com/jp/tools/\n\n※過去の公開データに基づく教育・統計情報であり投資助言ではありません。\n\n#Shorts #50代資産運用 #新NISA #暴落対策 #老後資金",
+        "yt_first_comment_template": "50代の新NISA暴落耐性を30秒無料でチェック：https://getbreakai.com/go/yt-b\n\n定年まであと何年ですか？安全資金は何ヶ月分を目安にされていますか？※投資助言ではありません",
+        "ig_caption_template": ""
+      },
+      "hydrated_metadata": {
+        "yt_title": "50代新NISA、暴落-50%で底値売りしない24ヶ月安全枠｜25年データ #Shorts",
+        "yt_description": "55歳で株式100%のまま-50%の暴落に直面すると、元値に戻るには+100%の上昇が必要です。2000-2025年データでは成長セクターと防御セクター・安全資金の組み合わせが最大下落幅を-50.9%から-27.8%へ抑えました。\n\n米国終値参考（2026-12-15）：SMH $409.58・XLV $175.89・SGOV $100.57（3.64%）・市場心理 13.3/100（極度の恐怖）。\n\n30秒無料の暴落耐性シミュレーター＋無料2p要約PDFはこちら：\nhttps://getbreakai.com/go/yt-b\n新NISA・老後資金ツール集：\nhttps://getbreakai.com/jp/tools/\n\n※過去の公開データに基づく教育・統計情報であり投資助言ではありません。\n\n#Shorts #50代資産運用 #新NISA #暴落対策 #老後資金",
+        "yt_first_comment": "50代の新NISA暴落耐性を30秒無料でチェック：https://getbreakai.com/go/yt-b\n\n定年まであと何年ですか？安全資金は何ヶ月分を目安にされていますか？※投資助言ではありません",
+        "ig_caption": ""
+      },
+      "qa_sample_sec": [
+        0.5,
+        5.0,
+        19.3
+      ],
+      "frames": {
+        "0.5s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo03_gba_20261216\\shorts_v21_gba\\gba_w3_yt_03_50s_nisa_crash_50pct_v21_frame_05s.png",
+        "5.0s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo03_gba_20261216\\shorts_v21_gba\\gba_w3_yt_03_50s_nisa_crash_50pct_v21_frame_50s.png",
+        "endcard": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo03_gba_20261216\\shorts_v21_gba\\gba_w3_yt_03_50s_nisa_crash_50pct_v21_frame_endcard.png"
+      }
+    },
+    {
+      "short_id": "gba_w3_ig_01_fuyuko_3_35pct_rule_v21",
+      "division": "GBA",
+      "platform_track": "ig_only",
+      "story_archetype": "fuyuko_3_to_35pct_withdrawal_rule",
+      "is_ai_generated": true,
+      "containsSyntheticMedia": false,
+      "selfDeclaredMadeForKids": false,
+      "privacyStatus": "public",
+      "vault_clip_files": [
+        "flow_veo31_gba_20261122_041049_5f5a568e.mp4",
+        "gba_02_GBA_AB03_CURIOSITY_A.mp4"
+      ],
+      "mp4_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo03_gba_20261216\\shorts_v21_gba\\gba_w3_ig_01_fuyuko_3_35pct_rule_v21.mp4",
+      "probe": {
+        "duration_sec": 20.5,
+        "is_1080x1920": true,
+        "has_h264": true,
+        "has_aac_audio": true,
+        "size_bytes": 12097882,
+        "sha256": "9bd27c23f9a3e1057cbac9a83ac4b2f865f59598f5a73a5b5f5bb08c3c8c60da",
+        "sha256_16": "9bd27c23f9a3e105"
+      },
+      "hook_scoring": {
+        "division": "GBA",
+        "niche_group": "finance_5070",
+        "format_family": "numeric_shock_buffer",
+        "llm_cost_usd": 0.0,
+        "winner_id": "H3",
+        "winner_text": "65歳出口：3.5% vs 4%の寿命差は？",
+        "winner_score": 91.6,
+        "scored_candidates": [
+          {
+            "candidate_id": "H3",
+            "format_family": "numeric_shock_buffer",
+            "text": "65歳出口：3.5% vs 4%の寿命差は？",
+            "length": "20 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 32.0,
+              "has_direct_question": 24.0,
+              "concise_under_limit": 15.6,
+              "shock_or_contrast_signal": 20.0
+            },
+            "total_score": 91.6
+          },
+          {
+            "candidate_id": "H1",
+            "format_family": "numeric_shock_buffer",
+            "text": "4%ルールは危険？日本は3〜3.5%？",
+            "length": "19 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 32.0,
+              "has_direct_question": 24.0,
+              "concise_under_limit": 15.6,
+              "shock_or_contrast_signal": 3.0
+            },
+            "total_score": 74.6
+          },
+          {
+            "candidate_id": "H2",
+            "format_family": "numeric_shock_buffer",
+            "text": "老後の取り崩し率を落ち着いて見直しましょう",
+            "length": "21 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 0.0,
+              "has_direct_question": 4.8,
+              "concise_under_limit": 15.6,
+              "shock_or_contrast_signal": 3.0
+            },
+            "total_score": 23.4
+          }
+        ],
+        "score_summary_line": "H1:74.6 / H2:23.4 / H3:91.6"
+      },
+      "winner_hook": "65歳出口：3.5% vs 4%の寿命差は？",
+      "v21_spec_audit": {
+        "top_metric_1line_px_min": 62,
+        "top_metric_1line_px_all": [
+          62,
+          62,
+          62
+        ],
+        "center_scrim_px_y460_950": 0,
+        "body_overlay_coverage_pct_max": 15.29,
+        "safe_zone_0px_all_layers": true,
+        "overlays_checked": 6,
+        "kinsoku_lines_checked": 12,
+        "kinsoku_violations": 0,
+        "v21_passed": true
+      },
+      "motion_qa": {
+        "mad_00_05": 6.67,
+        "mad_05_15": 32.79,
+        "mad_05_50": 45.26,
+        "mad_50_endcard": 73.98,
+        "first_2s_max_mad": 32.79,
+        "passed": true
+      },
+      "compliance_5gate": {
+        "division": "GBA",
+        "passed": true,
+        "tts_used": false,
+        "tofu_glyphs": 0,
+        "glyphs_checked": 387,
+        "zero_brackets": true,
+        "zero_banned_terms": true
+      },
+      "market_placeholders_8key_locked": true,
+      "live_market_as_of_date": "2026-12-15",
+      "landing_funnel": {
+        "tools_hub_url": "https://getbreakai.com/jp/tools/",
+        "yt_go_url": "",
+        "standalone_simulator_plan_id": "plan_qw9CNquEXFFMl",
+        "sns_price_preexposure_count": 0
+      },
+      "templates_8key": {
+        "yt_title_template": "",
+        "yt_description_template": "",
+        "yt_first_comment_template": "",
+        "ig_caption_template": "米国4%ルールをそのまま日本に当てはめて大丈夫？65歳出口の『3〜3.5%ルール』を整理しました。\n\n為替や相場急落が重なる局面（{{AS_OF_DATE}}時点：市場心理スコア {{FG_SCORE}}/100・{{FG_LABEL_JA}}・SGOV {{SGOV_YIELD}}）でも、定率3〜3.5%と24ヶ月分の安全資金を組み合わせる手順を平常時に確認しておくと狼狽売りを防げます。\n\n@getbreakai のプロフィールリンクから30秒無料試算＋無料2p要約PDF（getbreakai.com/jp/tools/）をご確認ください。\n\nあなたは老後の取り崩し率を何%で計画していますか？\n\n※過去の公開データに基づく教育・統計情報であり投資助言ではありません。\n\n#新NISA #老後資金 #3パーセントルール #資産取り崩し #セカンドライフ"
+      },
+      "hydrated_metadata": {
+        "yt_title": "",
+        "yt_description": "",
+        "yt_first_comment": "",
+        "ig_caption": "米国4%ルールをそのまま日本に当てはめて大丈夫？65歳出口の『3〜3.5%ルール』を整理しました。\n\n為替や相場急落が重なる局面（2026-12-15時点：市場心理スコア 13.3/100・極度の恐怖・SGOV 3.64%）でも、定率3〜3.5%と24ヶ月分の安全資金を組み合わせる手順を平常時に確認しておくと狼狽売りを防げます。\n\n@getbreakai のプロフィールリンクから30秒無料試算＋無料2p要約PDF（getbreakai.com/jp/tools/）をご確認ください。\n\nあなたは老後の取り崩し率を何%で計画していますか？\n\n※過去の公開データに基づく教育・統計情報であり投資助言ではありません。\n\n#新NISA #老後資金 #3パーセントルール #資産取り崩し #セカンドライフ"
+      },
+      "qa_sample_sec": [
+        0.5,
+        5.0,
+        19.3
+      ],
+      "frames": {
+        "0.5s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo03_gba_20261216\\shorts_v21_gba\\gba_w3_ig_01_fuyuko_3_35pct_rule_v21_frame_05s.png",
+        "5.0s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo03_gba_20261216\\shorts_v21_gba\\gba_w3_ig_01_fuyuko_3_35pct_rule_v21_frame_50s.png",
+        "endcard": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo03_gba_20261216\\shorts_v21_gba\\gba_w3_ig_01_fuyuko_3_35pct_rule_v21_frame_endcard.png"
+      }
+    },
+    {
+      "short_id": "gba_w3_ig_02_nisa_1800man_defense_v21",
+      "division": "GBA",
+      "platform_track": "ig_only",
+      "story_archetype": "age_58_new_nisa_1800man_bucket_split",
+      "is_ai_generated": true,
+      "containsSyntheticMedia": false,
+      "selfDeclaredMadeForKids": false,
+      "privacyStatus": "public",
+      "vault_clip_files": [
+        "flow_veo31_gba_20261120_071539_185e742f.mp4",
+        "gba_07_GBA_AB04_CURIOSITY_B.mp4"
+      ],
+      "mp4_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo03_gba_20261216\\shorts_v21_gba\\gba_w3_ig_02_nisa_1800man_defense_v21.mp4",
+      "probe": {
+        "duration_sec": 20.5,
+        "is_1080x1920": true,
+        "has_h264": true,
+        "has_aac_audio": true,
+        "size_bytes": 17165895,
+        "sha256": "1cfd386c012b6dd50b29c7730da84b931c8b80d0d5f12d78d5dd4c2460794298",
+        "sha256_16": "1cfd386c012b6dd5"
+      },
+      "hook_scoring": {
+        "division": "GBA",
+        "niche_group": "finance_5070",
+        "format_family": "numeric_shock_buffer",
+        "llm_cost_usd": 0.0,
+        "winner_id": "H3",
+        "winner_text": "58歳から年360万円、暴落時の備えは？",
+        "winner_score": 86.6,
+        "scored_candidates": [
+          {
+            "candidate_id": "H3",
+            "format_family": "numeric_shock_buffer",
+            "text": "58歳から年360万円、暴落時の備えは？",
+            "length": "20 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 32.0,
+              "has_direct_question": 24.0,
+              "concise_under_limit": 15.6,
+              "shock_or_contrast_signal": 15.0
+            },
+            "total_score": 86.6
+          },
+          {
+            "candidate_id": "H1",
+            "format_family": "numeric_shock_buffer",
+            "text": "新NISA1,800万円、守り枠は別？",
+            "length": "19 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 24.96,
+              "has_direct_question": 24.0,
+              "concise_under_limit": 15.6,
+              "shock_or_contrast_signal": 3.0
+            },
+            "total_score": 67.56
+          },
+          {
+            "candidate_id": "H2",
+            "format_family": "numeric_shock_buffer",
+            "text": "新NISAの非課税制度を上手に活用しましょう",
+            "length": "22 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 0.0,
+              "has_direct_question": 4.8,
+              "concise_under_limit": 15.6,
+              "shock_or_contrast_signal": 3.0
+            },
+            "total_score": 23.4
+          }
+        ],
+        "score_summary_line": "H1:67.6 / H2:23.4 / H3:86.6"
+      },
+      "winner_hook": "58歳から年360万円、暴落時の備えは？",
+      "v21_spec_audit": {
+        "top_metric_1line_px_min": 62,
+        "top_metric_1line_px_all": [
+          62,
+          62,
+          62
+        ],
+        "center_scrim_px_y460_950": 0,
+        "body_overlay_coverage_pct_max": 15.29,
+        "safe_zone_0px_all_layers": true,
+        "overlays_checked": 6,
+        "kinsoku_lines_checked": 12,
+        "kinsoku_violations": 0,
+        "v21_passed": true
+      },
+      "motion_qa": {
+        "mad_00_05": 2.9,
+        "mad_05_15": 23.24,
+        "mad_05_50": 35.18,
+        "mad_50_endcard": 80.45,
+        "first_2s_max_mad": 23.24,
+        "passed": true
+      },
+      "compliance_5gate": {
+        "division": "GBA",
+        "passed": true,
+        "tts_used": false,
+        "tofu_glyphs": 0,
+        "glyphs_checked": 394,
+        "zero_brackets": true,
+        "zero_banned_terms": true
+      },
+      "market_placeholders_8key_locked": true,
+      "live_market_as_of_date": "2026-12-15",
+      "landing_funnel": {
+        "tools_hub_url": "https://getbreakai.com/jp/tools/",
+        "yt_go_url": "",
+        "standalone_simulator_plan_id": "plan_qw9CNquEXFFMl",
+        "sns_price_preexposure_count": 0
+      },
+      "templates_8key": {
+        "yt_title_template": "",
+        "yt_description_template": "",
+        "yt_first_comment_template": "",
+        "ig_caption_template": "58歳から新NISAの生涯非課税枠1,800万円（成長投資枠1,200万円・つみたて投資枠600万円・年間上限360万円）を急いで埋めようとして、生活防衛資金まで市場に入れていませんか？\n\n{{AS_OF_DATE}}時点（SMH {{SMH_PRICE}}・XLV {{XLV_PRICE}}・SGOV {{SGOV_PRICE}} / {{SGOV_YIELD}}）のように値動きが大きい局面ほど、個人向け国債などの無リスク枠を別口座で分けておくことが長期継続の土台になります。\n\n@getbreakai のプロフィールリンクから30秒無料チェック＋無料2p要約PDF（getbreakai.com/jp/tools/）をお試しください。\n\n新NISAと無リスク資産、今はどの比率で管理していますか？\n\n※過去の公開データに基づく教育・統計情報であり投資助言ではありません。\n\n#新NISA #成長投資枠 #つみたて投資枠 #個人向け国債 #50代からの資産守り"
+      },
+      "hydrated_metadata": {
+        "yt_title": "",
+        "yt_description": "",
+        "yt_first_comment": "",
+        "ig_caption": "58歳から新NISAの生涯非課税枠1,800万円（成長投資枠1,200万円・つみたて投資枠600万円・年間上限360万円）を急いで埋めようとして、生活防衛資金まで市場に入れていませんか？\n\n2026-12-15時点（SMH $409.58・XLV $175.89・SGOV $100.57 / 3.64%）のように値動きが大きい局面ほど、個人向け国債などの無リスク枠を別口座で分けておくことが長期継続の土台になります。\n\n@getbreakai のプロフィールリンクから30秒無料チェック＋無料2p要約PDF（getbreakai.com/jp/tools/）をお試しください。\n\n新NISAと無リスク資産、今はどの比率で管理していますか？\n\n※過去の公開データに基づく教育・統計情報であり投資助言ではありません。\n\n#新NISA #成長投資枠 #つみたて投資枠 #個人向け国債 #50代からの資産守り"
+      },
+      "qa_sample_sec": [
+        0.5,
+        5.0,
+        19.3
+      ],
+      "frames": {
+        "0.5s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo03_gba_20261216\\shorts_v21_gba\\gba_w3_ig_02_nisa_1800man_defense_v21_frame_05s.png",
+        "5.0s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo03_gba_20261216\\shorts_v21_gba\\gba_w3_ig_02_nisa_1800man_defense_v21_frame_50s.png",
+        "endcard": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo03_gba_20261216\\shorts_v21_gba\\gba_w3_ig_02_nisa_1800man_defense_v21_frame_endcard.png"
+      }
+    },
+    {
+      "short_id": "gba_w3_ig_03_25yr_recovery_17mo_v21",
+      "division": "GBA",
+      "platform_track": "ig_only",
+      "story_archetype": "age_62_56mo_vs_17mo_recovery_gap",
+      "is_ai_generated": true,
+      "containsSyntheticMedia": false,
+      "selfDeclaredMadeForKids": false,
+      "privacyStatus": "public",
+      "vault_clip_files": [
+        "flow_veo31_gba_20261211_015512_8534cd4b.mp4",
+        "gba_05_GBA_AB09_PROOF_A.mp4"
+      ],
+      "mp4_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo03_gba_20261216\\shorts_v21_gba\\gba_w3_ig_03_25yr_recovery_17mo_v21.mp4",
+      "probe": {
+        "duration_sec": 20.5,
+        "is_1080x1920": true,
+        "has_h264": true,
+        "has_aac_audio": true,
+        "size_bytes": 22975403,
+        "sha256": "c766a0c2bba0c975df3374ee478a5d2c3194951dde9e4e77377d5f1f72838abb",
+        "sha256_16": "c766a0c2bba0c975"
+      },
+      "hook_scoring": {
+        "division": "GBA",
+        "niche_group": "finance_5070",
+        "format_family": "numeric_shock_buffer",
+        "llm_cost_usd": 0.0,
+        "winner_id": "H3",
+        "winner_text": "暴落後に5年近く戻らないリスクとは？",
+        "winner_score": 87.96,
+        "scored_candidates": [
+          {
+            "candidate_id": "H3",
+            "format_family": "numeric_shock_buffer",
+            "text": "暴落後に5年近く戻らないリスクとは？",
+            "length": "18 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 24.96,
+              "has_direct_question": 24.0,
+              "concise_under_limit": 24.0,
+              "shock_or_contrast_signal": 15.0
+            },
+            "total_score": 87.96
+          },
+          {
+            "candidate_id": "H1",
+            "format_family": "numeric_shock_buffer",
+            "text": "回復56ヶ月vs17ヶ月：62歳で待てる？",
+            "length": "21 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 32.0,
+              "has_direct_question": 24.0,
+              "concise_under_limit": 15.6,
+              "shock_or_contrast_signal": 15.0
+            },
+            "total_score": 86.6
+          },
+          {
+            "candidate_id": "H2",
+            "format_family": "numeric_shock_buffer",
+            "text": "長期データを見ると分散投資の効果がわかります",
+            "length": "22 chars",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 0.0,
+              "has_direct_question": 4.8,
+              "concise_under_limit": 15.6,
+              "shock_or_contrast_signal": 3.0
+            },
+            "total_score": 23.4
+          }
+        ],
+        "score_summary_line": "H1:86.6 / H2:23.4 / H3:88.0"
+      },
+      "winner_hook": "暴落後に5年近く戻らないリスクとは？",
+      "v21_spec_audit": {
+        "top_metric_1line_px_min": 62,
+        "top_metric_1line_px_all": [
+          62,
+          62,
+          62
+        ],
+        "center_scrim_px_y460_950": 0,
+        "body_overlay_coverage_pct_max": 15.29,
+        "safe_zone_0px_all_layers": true,
+        "overlays_checked": 6,
+        "kinsoku_lines_checked": 12,
+        "kinsoku_violations": 0,
+        "v21_passed": true
+      },
+      "motion_qa": {
+        "mad_00_05": 4.84,
+        "mad_05_15": 22.65,
+        "mad_05_50": 24.18,
+        "mad_50_endcard": 78.57,
+        "first_2s_max_mad": 22.65,
+        "passed": true
+      },
+      "compliance_5gate": {
+        "division": "GBA",
+        "passed": true,
+        "tts_used": false,
+        "tofu_glyphs": 0,
+        "glyphs_checked": 400,
+        "zero_brackets": true,
+        "zero_banned_terms": true
+      },
+      "market_placeholders_8key_locked": true,
+      "live_market_as_of_date": "2026-12-15",
+      "landing_funnel": {
+        "tools_hub_url": "https://getbreakai.com/jp/tools/",
+        "yt_go_url": "",
+        "standalone_simulator_plan_id": "plan_qw9CNquEXFFMl",
+        "sns_price_preexposure_count": 0
+      },
+      "templates_8key": {
+        "yt_title_template": "",
+        "yt_description_template": "",
+        "yt_first_comment_template": "",
+        "ig_caption_template": "62歳で暴落に遭ったとき、元値に戻るまで『56ヶ月（約4年半）』待てますか？\n\n2000-2025年の米国ETF公開データでは、ハイテク単一の最大下落-50.9%（回復56ヶ月超）に対し、防御セクターと24ヶ月安全資金を組み合わせた設計は最大下落-27.8%・回復17ヶ月へ短縮されました（{{AS_OF_DATE}}時点：市場心理 {{FG_SCORE}}/100・SMH {{SMH_PRICE}}・XLV {{XLV_PRICE}}・SGOV {{SGOV_YIELD}}）。\n\n@getbreakai のプロフィールリンクから30秒無料チェック＋無料2p要約PDF（getbreakai.com/jp/tools/）をご確認ください。\n\nご自身の資産で『最大何%の下落』まで冷静に耐えられますか？\n\n※過去の公開データに基づく教育・統計情報であり投資助言ではありません。\n\n#老後資金 #新NISA #暴落回復 #資産防衛 #60代からの資産管理"
+      },
+      "hydrated_metadata": {
+        "yt_title": "",
+        "yt_description": "",
+        "yt_first_comment": "",
+        "ig_caption": "62歳で暴落に遭ったとき、元値に戻るまで『56ヶ月（約4年半）』待てますか？\n\n2000-2025年の米国ETF公開データでは、ハイテク単一の最大下落-50.9%（回復56ヶ月超）に対し、防御セクターと24ヶ月安全資金を組み合わせた設計は最大下落-27.8%・回復17ヶ月へ短縮されました（2026-12-15時点：市場心理 13.3/100・SMH $409.58・XLV $175.89・SGOV 3.64%）。\n\n@getbreakai のプロフィールリンクから30秒無料チェック＋無料2p要約PDF（getbreakai.com/jp/tools/）をご確認ください。\n\nご自身の資産で『最大何%の下落』まで冷静に耐えられますか？\n\n※過去の公開データに基づく教育・統計情報であり投資助言ではありません。\n\n#老後資金 #新NISA #暴落回復 #資産防衛 #60代からの資産管理"
+      },
+      "qa_sample_sec": [
+        0.5,
+        5.0,
+        19.3
+      ],
+      "frames": {
+        "0.5s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo03_gba_20261216\\shorts_v21_gba\\gba_w3_ig_03_25yr_recovery_17mo_v21_frame_05s.png",
+        "5.0s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo03_gba_20261216\\shorts_v21_gba\\gba_w3_ig_03_25yr_recovery_17mo_v21_frame_50s.png",
+        "endcard": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo03_gba_20261216\\shorts_v21_gba\\gba_w3_ig_03_25yr_recovery_17mo_v21_frame_endcard.png"
+      }
+    }
+  ]
+}

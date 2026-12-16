@@ -1,0 +1,149 @@
+{
+  "schema_version": "promo03-gba-qa-report-v21-20261216",
+  "item_id": "PROMO-03",
+  "division": "GBA",
+  "created_at_kst": "2026-12-16T15:20:37+09:00",
+  "apply_from_kst": "2026-12-18T14:00:00+09:00",
+  "flow_credits_spent": 0,
+  "paid_llm_usd": 0.0,
+  "live_web_bytes_changed": 0,
+  "yt_only_count": 3,
+  "ig_only_count": 3,
+  "unique_vault_clips_used": 12,
+  "ai_faces_pre_audited": 0,
+  "unique_sha256_count": 6,
+  "ig_is_ai_generated_all_true": true,
+  "v21_top_metric_1line_min_px": 62,
+  "v21_center_scrim_px_max": 0,
+  "v21_body_overlay_coverage_pct_max": 15.29,
+  "ja_kinsoku_lines_checked_total": 72,
+  "ja_kinsoku_violations": 0,
+  "ja_numeric_split_violations": 0,
+  "visual_qa_fix_applied": "Upgraded Japanese line wrapper to atomic numeric/ASCII Kinsoku (`_wrap_ja_kinsoku_atomic`) after visual QA caught `-50%` (yt_03) and `600万` (ig_02) line splits; re-rendered yt_03 & ig_02 with 0 numeric splits and 0 AI faces",
+  "safe_zone_0px_all_passed": true,
+  "motion_qa_all_passed": true,
+  "compliance_5gate_all_passed": true,
+  "market_placeholders_8key_locked_all": true,
+  "sns_paid_price_leaks": 0,
+  "hangul_leaks": 0,
+  "tme_leaks": 0,
+  "advisory_banned_terms_leaks": 0,
+  "qa_sheet_png": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo03_gba_20261216\\qa_sheet_wave3_gba_v21.png",
+  "items": [
+    {
+      "short_id": "gba_w3_yt_01_fuyuko_5man_gap_v21",
+      "platform_track": "yt_only",
+      "story_archetype": "fuyuko_65yo_monthly_5man_gap_fixed_vs_rate",
+      "vault_clip_files": [
+        "flow_veo31_gba_20261205_132726_8eb7269a.mp4",
+        "flow_veo31_gba_20261205_173318_b2438a73.mp4"
+      ],
+      "duration_sec": 20.5,
+      "size_bytes": 25096280,
+      "sha256_16": "d3080506fff418c3",
+      "top_metric_1line_px_min": 62,
+      "center_scrim_px": 0,
+      "body_coverage_pct_max": 15.29,
+      "kinsoku_lines_checked": 12,
+      "first_2s_max_mad": 35.15,
+      "mad_05_50": 46.55,
+      "is_ai_generated": true
+    },
+    {
+      "short_id": "gba_w3_yt_02_fuyuko_65_40_60_switch_v21",
+      "platform_track": "yt_only",
+      "story_archetype": "fuyuko_65yo_40_60_crash_risk_free_switch",
+      "vault_clip_files": [
+        "flow_veo31_gba_20261211_023149_3e0dab78.mp4",
+        "flow_veo31_gba_20261122_040855_1729744b.mp4"
+      ],
+      "duration_sec": 20.5,
+      "size_bytes": 29110814,
+      "sha256_16": "55313e13b087f3ff",
+      "top_metric_1line_px_min": 62,
+      "center_scrim_px": 0,
+      "body_coverage_pct_max": 15.29,
+      "kinsoku_lines_checked": 12,
+      "first_2s_max_mad": 21.48,
+      "mad_05_50": 65.19,
+      "is_ai_generated": true
+    },
+    {
+      "short_id": "gba_w3_yt_03_50s_nisa_crash_50pct_v21",
+      "platform_track": "yt_only",
+      "story_archetype": "50s_tokyo_nisa_50pct_drawdown_defense",
+      "vault_clip_files": [
+        "flow_veo31_gba_20261118_035101_22970717.mp4",
+        "flow_veo31_gba_20261211_025007_57989962.mp4"
+      ],
+      "duration_sec": 20.5,
+      "size_bytes": 21683504,
+      "sha256_16": "9971fe7c760cfa2e",
+      "top_metric_1line_px_min": 62,
+      "center_scrim_px": 0,
+      "body_coverage_pct_max": 15.29,
+      "kinsoku_lines_checked": 12,
+      "first_2s_max_mad": 44.37,
+      "mad_05_50": 58.7,
+      "is_ai_generated": true
+    },
+    {
+      "short_id": "gba_w3_ig_01_fuyuko_3_35pct_rule_v21",
+      "platform_track": "ig_only",
+      "story_archetype": "fuyuko_3_to_35pct_withdrawal_rule",
+      "vault_clip_files": [
+        "flow_veo31_gba_20261122_041049_5f5a568e.mp4",
+        "gba_02_GBA_AB03_CURIOSITY_A.mp4"
+      ],
+      "duration_sec": 20.5,
+      "size_bytes": 12097882,
+      "sha256_16": "9bd27c23f9a3e105",
+      "top_metric_1line_px_min": 62,
+      "center_scrim_px": 0,
+      "body_coverage_pct_max": 15.29,
+      "kinsoku_lines_checked": 12,
+      "first_2s_max_mad": 32.79,
+      "mad_05_50": 45.26,
+      "is_ai_generated": true
+    },
+    {
+      "short_id": "gba_w3_ig_02_nisa_1800man_defense_v21",
+      "platform_track": "ig_only",
+      "story_archetype": "age_58_new_nisa_1800man_bucket_split",
+      "vault_clip_files": [
+        "flow_veo31_gba_20261120_071539_185e742f.mp4",
+        "gba_07_GBA_AB04_CURIOSITY_B.mp4"
+      ],
+      "duration_sec": 20.5,
+      "size_bytes": 17165895,
+      "sha256_16": "1cfd386c012b6dd5",
+      "top_metric_1line_px_min": 62,
+      "center_scrim_px": 0,
+      "body_coverage_pct_max": 15.29,
+      "kinsoku_lines_checked": 12,
+      "first_2s_max_mad": 23.24,
+      "mad_05_50": 35.18,
+      "is_ai_generated": true
+    },
+    {
+      "short_id": "gba_w3_ig_03_25yr_recovery_17mo_v21",
+      "platform_track": "ig_only",
+      "story_archetype": "age_62_56mo_vs_17mo_recovery_gap",
+      "vault_clip_files": [
+        "flow_veo31_gba_20261211_015512_8534cd4b.mp4",
+        "gba_05_GBA_AB09_PROOF_A.mp4"
+      ],
+      "duration_sec": 20.5,
+      "size_bytes": 22975403,
+      "sha256_16": "c766a0c2bba0c975",
+      "top_metric_1line_px_min": 62,
+      "center_scrim_px": 0,
+      "body_coverage_pct_max": 15.29,
+      "kinsoku_lines_checked": 12,
+      "first_2s_max_mad": 22.65,
+      "mad_05_50": 24.18,
+      "is_ai_generated": true
+    }
+  ],
+  "FINAL_VERDICT": "ALL_PASS"
+}
