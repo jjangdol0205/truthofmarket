@@ -2033,7 +2033,7 @@
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-16 14:07:32 KST",
+  "updated_at_kst": "2026-12-16 16:25:21 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
@@ -2105,6 +2105,15 @@
       "parent_uri": "at://did:plc:kobfj6rmspbkpzydlklgy7yu/app.bsky.feed.post/3n4g7btmtns2f",
       "reply_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n4pigex6un2d",
       "replied_at_utc": "2026-12-15T12:49:59Z",
+      "status": "published_live"
+    },
+    {
+      "division": "TOM",
+      "author_handle": "fullcarry.net",
+      "topic_key": "tom:1year1yearforwardinflationswapeyebal",
+      "parent_uri": "at://did:plc:pu76nca4whbkwubc5kokvil6/app.bsky.feed.post/3n4pvzcprfclt",
+      "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4rgqrwhra2v",
+      "replied_at_utc": "2026-12-16T07:25:20Z",
       "status": "published_live"
     }
   ]
