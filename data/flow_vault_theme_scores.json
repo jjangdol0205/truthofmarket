@@ -1,6 +1,6 @@
 {
   "schema_version": "flow-vault-theme-scores-v1",
-  "updated_at_kst": "2026-12-16 13:41:42 KST",
+  "updated_at_kst": "2026-12-16 18:42:14 KST",
   "scoring_formula": "0.40*views_ratio + 0.25*engagement_norm + 0.35*go_clicks_norm (48h+ matured)",
   "themes": {
     "gba_broll_curiosity": {
