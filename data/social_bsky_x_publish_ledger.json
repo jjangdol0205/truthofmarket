@@ -2135,10 +2135,31 @@
       "link": "https://getbreakai.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-17T05:03:32.275171+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#FinSky",
+      "date": "2026-12-17",
+      "topic_id": "TOM_S4_CURIOSITY",
+      "headline": "Inside the 14-page Truth of Market Workbook: the exact 3 tables retirees print and keep.",
+      "first_sentence": "Inside the 14-page Truth of Market Workbook: the exact 3 tables retirees print and keep.",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4sxd7t54e23",
+      "post_cid": "bafyreifjopqe7cjsad457i6fjr56mouh5pphbdqgsddhmmnlsd5otisc7q",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-17T06:54:40.663026+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-17 05:03:32 KST",
+  "updated_at_kst": "2026-12-17 06:54:40 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
