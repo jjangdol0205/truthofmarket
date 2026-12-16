@@ -84,7 +84,16 @@
         "KFK_Q01": 1
       },
       "last_episode_key": "KFK_2026-12-16_SLOT_B_KFK_S1_PATTERN"
+    },
+    "TOM_BROLL": {
+      "recent_queue": [
+        "TOM_AB01_LOSS_A"
+      ],
+      "use_counts": {
+        "TOM_AB01_LOSS_A": 1
+      },
+      "last_episode_key": "TOM_2026-12-16_SLOT_B_TOM_S2_CURIOSITY"
     }
   },
-  "updated_at_kst": "2026-12-16 15:32:09 KST"
+  "updated_at_kst": "2026-12-17 05:00:14 KST"
 }
