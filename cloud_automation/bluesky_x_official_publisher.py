@@ -145,6 +145,18 @@ DIV_SOCIAL_GO_LINKS: Dict[str, Dict[str, str]] = {
     },
 }
 
+# Clean non-UTM additive /tools/ links for isolated `card_direct_tools` track (KZN-20261216-01 / PSC-04, 06, 08)
+# Preserves `/go/bsky-card` denominator purity and keeps `functions/go/*` 0B frozen!
+DIV_SOCIAL_DIRECT_TOOLS_LINKS: Dict[str, str] = {
+    "TOM": "https://truthofmarket.com/tools/",
+    "KFG": "https://kisfitglobal.com/tools/",
+    "GBA": "https://getbreakai.com/jp/tools/",
+}
+
+BSKY_DIRECT_TOOLS_TRACKS: FrozenSet[str] = frozenset({"card_direct_tools", "card_direct_tools_midday"})
+BSKY_CARD_TRACKS: FrozenSet[str] = frozenset({"card", "card_midday", "card_direct_tools", "card_direct_tools_midday"})
+BSKY_REPLY_TRACKS: FrozenSet[str] = frozenset({"reply", "reply_midday"})
+
 # Official single-hashtag policy per division (STRICTLY 1 tag per Bluesky post; #MedSky HARD BLOCKED!)
 BSKY_ALLOWED_SINGLE_TAGS: Dict[str, Tuple[str, ...]] = {
     "TOM": ("#EconSky", "#FinSky"),
@@ -1591,6 +1603,16 @@ BLUESKY_EVERGREEN_TOPIC_BANK: Dict[str, List[Dict[str, str]]] = {
             "headline": "50代新NISA、暴落-50%なら?",
             "lead": "急落局面で株を底値売却しないよう生活費24ヶ月分の安全資金と取り崩し順序を平常時に点検しましょう。25年データ30秒確認＋無料2p要約PDF（投資助言ではありません）。",
         },
+        {
+            "id": "gba_eg_27_fuyuko_65_40_60_crash_switch",
+            "headline": "65歳4:6・5:5配分、暴落時の切替手順",
+            "lead": "65歳時点で新NISAの株式と個人向け国債など無リスク資産を4:6・5:5に整え、暴落年は無リスク枠から取り崩す手順を平常時に確認しましょう。25年データ30秒確認（投資助言ではありません）。",
+        },
+        {
+            "id": "gba_eg_28_fuyuko_5man_gap_fixed_vs_rate",
+            "headline": "65歳で月5万円不足：定額vs定率",
+            "lead": "年金と生活費の差・月5万円を新NISAから補うとき、定額と定率3〜3.5%で暴落後の資産寿命がどう変わるか25年データで30秒確認できます（投資助言ではありません）。",
+        },
     ],
 }
 
@@ -1628,8 +1650,10 @@ def build_social_post_spec(
     track_l = str(bsky_track or "card").lower().strip()
     if plat_l not in ("bsky", "x"):
         raise ValueError(f"Unsupported platform '{platform}' (allowed: bsky, x)")
-    if plat_l == "bsky" and track_l not in ("card", "card_midday", "reply", "reply_midday"):
-        raise ValueError(f"Unsupported bsky_track '{bsky_track}' (allowed: card, card_midday, reply, reply_midday)")
+    if plat_l == "bsky" and track_l not in (BSKY_CARD_TRACKS | BSKY_REPLY_TRACKS):
+        raise ValueError(
+            f"Unsupported bsky_track '{bsky_track}' (allowed: card, card_midday, card_direct_tools, card_direct_tools_midday, reply, reply_midday)"
+        )
     if div_u not in ALLOWED_GLOBAL_SOCIAL_DIVS:
         raise ValueError(
             f"Division '{div_u}' excluded from Bluesky/X per 2026-11-29 Intent SSOT (allowed: {ALLOWED_GLOBAL_SOCIAL_DIVS})"
@@ -1641,11 +1665,15 @@ def build_social_post_spec(
     lang = wcfg["lang"]
     active_ledger = ledger if isinstance(ledger, dict) else load_social_ledger(LEDGER_PATH)
 
-    is_card_track = (plat_l == "bsky" and track_l in ("card", "card_midday"))
-    is_reply_track = (plat_l == "bsky" and track_l in ("reply", "reply_midday"))
+    is_direct_tools_track = (plat_l == "bsky" and track_l in BSKY_DIRECT_TOOLS_TRACKS)
+    is_card_track = (plat_l == "bsky" and track_l in BSKY_CARD_TRACKS)
+    is_reply_track = (plat_l == "bsky" and track_l in BSKY_REPLY_TRACKS)
+    ledger_track_tag = "card_direct_tools" if is_direct_tools_track else track_l
     seed_offset = (
-        2 if (plat_l == "bsky" and track_l in ("card_midday", "reply_midday"))
-        else (1 if (plat_l == "bsky" and track_l == "reply") else 0)
+        4 if (plat_l == "bsky" and track_l == "card_direct_tools_midday")
+        else (3 if (plat_l == "bsky" and track_l == "card_direct_tools")
+        else (2 if (plat_l == "bsky" and track_l in ("card_midday", "reply_midday"))
+        else (1 if (plat_l == "bsky" and track_l == "reply") else 0)))
     )
     seed_eff = int(week_seed) + seed_offset
 
@@ -1669,6 +1697,16 @@ def build_social_post_spec(
             return
         seen_norm_heads.add(k)
         candidates.append((str(tid), h_s, l_s))
+
+    if div_u == "GBA" and is_direct_tools_track:
+        # Prioritize @fuyuko_money S-class retirement withdrawal topics on GBA `/jp/tools/` cards (still 14d dedupe-safe!)
+        fuyuko_pool = [
+            it for it in (BLUESKY_EVERGREEN_TOPIC_BANK.get("GBA") or [])
+            if "fuyuko" in str(it.get("id") or "").lower()
+        ]
+        for shift in range(len(fuyuko_pool)):
+            it = fuyuko_pool[(seed_eff + shift) % len(fuyuko_pool)]
+            _add_candidate(str(it["id"]), str(it["headline"]), str(it["lead"]))
 
     if is_december_seasonal_window(today) and DECEMBER_SEASONAL_TOPICS.get(div_u):
         pool = DECEMBER_SEASONAL_TOPICS[div_u]
@@ -1757,8 +1795,12 @@ def build_social_post_spec(
     )
 
     if plat_l == "bsky":
-        go_slug = "bsky-card" if is_card_track else "bsky-reply"
-        go_link = DIV_SOCIAL_GO_LINKS[div_u]["bsky_card" if is_card_track else "bsky_reply"]
+        if is_direct_tools_track:
+            go_slug = "tools-direct"
+            go_link = DIV_SOCIAL_DIRECT_TOOLS_LINKS[div_u]
+        else:
+            go_slug = "bsky-card" if is_card_track else "bsky-reply"
+            go_link = DIV_SOCIAL_GO_LINKS[div_u]["bsky_card" if is_card_track else "bsky_reply"]
         single_tag = _pick_single_bsky_tag(div_u, seed_eff)
 
         raw_q = str(pick_rotating_comment_question(div_u, seed_eff) or "").strip()
@@ -1882,7 +1924,8 @@ def build_social_post_spec(
     return {
         "division": div_u,
         "platform": plat_l,
-        "bsky_track": track_l if plat_l == "bsky" else "",
+        "bsky_track": ledger_track_tag if plat_l == "bsky" else "",
+        "bsky_slot_track": track_l if plat_l == "bsky" else "",
         "go_slug": go_slug,
         "lang": lang,
         "date": today,
@@ -2202,8 +2245,10 @@ def publish_bluesky_post(
 ) -> Dict[str, Any]:
     div_u = spec["division"]
     date_str = spec["date"]
-    track_l = str(spec.get("bsky_track") or "card").lower()
-    is_reply_track = track_l in ("reply", "reply_midday")
+    raw_track_l = str(spec.get("bsky_slot_track") or spec.get("bsky_track") or "card").lower()
+    track_l = "card_direct_tools" if raw_track_l in BSKY_DIRECT_TOOLS_TRACKS else raw_track_l
+    is_card_embed = raw_track_l in BSKY_CARD_TRACKS
+    is_reply_track = raw_track_l in BSKY_REPLY_TRACKS
     assert_bsky_clean_text_and_single_tag(div_u, spec["text"])
     assert_utf8_facets_valid(spec["text"], spec.get("facets") or [])
     if spec.get("reply_text"):
@@ -2226,7 +2271,8 @@ def publish_bluesky_post(
     if cd_until:
         return {"ok": True, "skipped": f"cooldown_active_until:{cd_until}", "division": div_u, "platform": "bsky", "bsky_track": track_l}
 
-    if count_posts_today(ledger, div_u, "bsky", date_str, bsky_track=track_l) >= 1:
+    per_track_cap = 2 if raw_track_l == "card_direct_tools_midday" else 1
+    if count_posts_today(ledger, div_u, "bsky", date_str, bsky_track=track_l) >= per_track_cap:
         return {"ok": True, "skipped": f"track_already_published_today({track_l})", "division": div_u, "platform": "bsky", "bsky_track": track_l}
     if count_posts_today(ledger, div_u, "bsky", date_str) >= MAX_BSKY_POSTS_PER_DIV_PER_DAY:
         return {"ok": True, "skipped": f"daily_cap_reached({MAX_BSKY_POSTS_PER_DIV_PER_DAY}/day)", "division": div_u, "platform": "bsky", "bsky_track": track_l}
@@ -2237,7 +2283,7 @@ def publish_bluesky_post(
                 "$type": "app.bsky.embed.external",
                 "external": {"uri": spec["link"], "title": spec["embed_title"], "description": spec["embed_description"]},
             }
-            if track_l in ("card", "card_midday")
+            if is_card_embed
             else {
                 "main_embed": {"$type": "app.bsky.embed.images", "alt": spec["embed_title"]},
                 "self_reply_embed": {
@@ -2326,7 +2372,7 @@ def publish_bluesky_post(
         # 3. createRecord (main post) — SKIPPED when recovering an existing unreplied parent!
         if not recovered_orphan_parent:
             created_iso = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
-            if track_l in ("card", "card_midday"):
+            if is_card_embed:
                 main_embed: Dict[str, Any] = {
                     "$type": "app.bsky.embed.external",
                     "external": {
@@ -3438,9 +3484,9 @@ def main() -> int:
     parser.add_argument("--platform", choices=["all", "bsky", "x"], default="all")
     parser.add_argument(
         "--bsky-track",
-        choices=["card", "card_midday", "reply", "reply_midday", "both", "all", "whitelist_reply"],
+        choices=["card", "card_midday", "card_direct_tools", "card_direct_tools_midday", "reply", "reply_midday", "both", "all", "whitelist_reply"],
         default="card",
-        help="Bluesky track (morning=card, lunch=card_midday or reply_midday, evening=reply, both=card+reply, all=3x/day, whitelist_reply=Module 1 TOM/KFG whitelist)",
+        help="Bluesky track (card, card_midday, card_direct_tools, card_direct_tools_midday, reply, reply_midday, both, all, whitelist_reply)",
     )
     args = parser.parse_args()
 

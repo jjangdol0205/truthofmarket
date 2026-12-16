@@ -36,7 +36,7 @@ on:
         required: false
         default: "bsky"
       bsky_track:
-        description: "Bluesky track (card | card_midday | reply | reply_midday | both | all | whitelist_reply | ops_all | timeline_polish)"
+        description: "Bluesky track (card | card_midday | card_direct_tools | card_direct_tools_midday | reply | reply_midday | both | all | whitelist_reply | ops_all | timeline_polish)"
         required: false
         default: "card"
       dry_run:
@@ -121,20 +121,40 @@ jobs:
           X_OAUTH2_REFRESH_TOKEN_GBA: ${{ secrets.X_OAUTH2_REFRESH_TOKEN_GBA }}
         run: |
           SCHED="${{ github.event.schedule }}"
+          DOY=$((10#$(date -u +%j)))
+          MOD5=$((DOY % 5))
+          MOD4=$((DOY % 4))
           DIVS="TOM,KFG,GBA"
           PLAT="bsky"
           TRACK="card"
           EXTRA_FLAGS=""
+          # KZN-20261216-01 (PSC-04/06/08):
+          # - TOM & GBA: 80% Card : 20% Reply (50% of Cards -> clean non-UTM /tools/ via isolated `card_direct_tools`)
+          # - KFG: 50% Card : 50% Reply (50% of Cards -> clean non-UTM /tools/ via isolated `card_direct_tools`)
           case "$SCHED" in
-            "37 13 * * *") DIVS="TOM"; PLAT="bsky"; TRACK="card"         ;;
-            "41 17 * * *") DIVS="TOM"; PLAT="bsky"; TRACK="reply_midday" ;;
-            "37 0 * * *")  DIVS="TOM"; PLAT="bsky"; TRACK="reply"        ;;
-            "7 14 * * *")  DIVS="KFG"; PLAT="bsky"; TRACK="card"         ;;
-            "11 18 * * *") DIVS="KFG"; PLAT="bsky"; TRACK="reply_midday" ;;
-            "37 1 * * *")  DIVS="KFG"; PLAT="bsky"; TRACK="reply"        ;;
-            "37 22 * * *") DIVS="GBA"; PLAT="bsky"; TRACK="card"        ;;
-            "17 3 * * *")  DIVS="GBA"; PLAT="bsky"; TRACK="card_midday" ;;
-            "37 11 * * *") DIVS="GBA"; PLAT="bsky"; TRACK="reply"       ;;
+            "37 13 * * *") DIVS="TOM"; PLAT="bsky"; TRACK="card" ;;
+            "41 17 * * *") DIVS="TOM"; PLAT="bsky"; TRACK="card_direct_tools" ;;
+            "37 0 * * *")
+              DIVS="TOM"; PLAT="bsky"
+              if [ "$MOD5" -eq 1 ]; then TRACK="card_midday"
+              elif [ "$MOD5" -eq 3 ]; then TRACK="card_direct_tools_midday"
+              else TRACK="reply"; fi ;;
+            "7 14 * * *")
+              DIVS="KFG"; PLAT="bsky"
+              if [ "$MOD4" -eq 1 ]; then TRACK="card_direct_tools"
+              else TRACK="card"; fi ;;
+            "11 18 * * *")
+              DIVS="KFG"; PLAT="bsky"
+              if [ "$((DOY % 2))" -eq 0 ]; then TRACK="card_direct_tools"
+              else TRACK="reply_midday"; fi ;;
+            "37 1 * * *")  DIVS="KFG"; PLAT="bsky"; TRACK="reply" ;;
+            "37 22 * * *") DIVS="GBA"; PLAT="bsky"; TRACK="card" ;;
+            "17 3 * * *")  DIVS="GBA"; PLAT="bsky"; TRACK="card_direct_tools" ;;
+            "37 11 * * *")
+              DIVS="GBA"; PLAT="bsky"
+              if [ "$MOD5" -eq 1 ]; then TRACK="card_midday"
+              elif [ "$MOD5" -eq 3 ]; then TRACK="card_direct_tools_midday"
+              else TRACK="reply"; fi ;;
             "23 15 * * *") DIVS="TOM"; PLAT="bsky"; TRACK="whitelist_reply" ;;
             "23 16 * * *") DIVS="KFG"; PLAT="bsky"; TRACK="whitelist_reply" ;;
           esac

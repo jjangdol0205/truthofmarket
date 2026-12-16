@@ -181,6 +181,42 @@ def _collect_prior_yt_titles(div: str, exclude_date: str) -> set:
     return seen
 
 
+PRESTAGER_COPY_CLEANUP_ENFORCE_FROM_DATE = "2026-12-18"
+_IG_BLEED_LINE_RE = re.compile(
+    r"(?:@(?:truthofmarket|kisfitglobal|getbreakai|paradise_hero1|kids_fit1)\b"
+    r"|profile\s+link|link\s+in\s+(?:bio|profile)|프로필\s*링크|바이오\s*링크"
+    r"|プロフィール(?:の)?リンク|プロフ(?:の)?リンク|tap\s+the\s+link\s+in\s+@)",
+    re.I,
+)
+_PURE_HASHTAG_LINE_RE = re.compile(r"^\s*(?:#[^\s#]+(?:\s+|$))+$")
+
+
+def _strip_ig_bleed_for_yt_desc(ig_caption: str) -> str:
+    """
+    Removes IG-specific `@handle` / `profile link` CTAs and trailing hashtag-only lines
+    from `ig_caption` before embedding body prose into YouTube Shorts `description`
+    (effective 2026-12-18+ per KZN-20261216-01 / PSC-20261216-03, 05, 08).
+    """
+    kept_paras: List[str] = []
+    for para in str(ig_caption or "").split("\n\n"):
+        kept_lines: List[str] = []
+        for raw_line in para.splitlines():
+            line = raw_line.strip()
+            if not line:
+                continue
+            if _PURE_HASHTAG_LINE_RE.match(line):
+                continue
+            if _IG_BLEED_LINE_RE.search(line):
+                continue
+            # Also strip any trailing inline hashtags at the end of a body line
+            line = re.sub(r"(?:\s+#[^\s#]+)+\s*$", "", line).strip()
+            if line:
+                kept_lines.append(line)
+        if kept_lines:
+            kept_paras.append("\n".join(kept_lines))
+    return "\n\n".join(kept_paras).strip()
+
+
 def _build_yt_metadata(
     div: str,
     target_date: str,
@@ -192,6 +228,8 @@ def _build_yt_metadata(
     base = dict(YT_META_BASE[div])
     h = re.sub(r"\s+", " ", (hook_2s or "").strip()).rstrip(".")
     hero_song = (song_title or "").strip() or "어머니의 봄날"
+    clean_1218 = bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(target_date or "")) and str(target_date) >= PRESTAGER_COPY_CLEANUP_ENFORCE_FROM_DATE)
+    yt_body_intro = _strip_ig_bleed_for_yt_desc(ig_caption) if clean_1218 else ig_caption
     # Ensure distinct, concise, compliant YT title <= 95 chars with #Shorts
     if div == "HERO":
         title = f"{h}｜백운호의 사랑방 #백운호 #Shorts" if hero_song in h else f"{h}｜백운호 〈{hero_song}〉 #백운호 #Shorts"
@@ -212,31 +250,44 @@ def _build_yt_metadata(
         title = title.replace(" #Shorts", f"{suffix} #Shorts")
 
     go_url = base["go_url"]
+    intro_prefix = f"{yt_body_intro}\n\n" if yt_body_intro else ""
     if div == "TOM":
         desc = (
-            f"{ig_caption}\n\n"
+            f"{intro_prefix}"
             f"Free 60s retirement cash-buffer stress test (no login):\n{go_url}\n\n"
-            "#Shorts #RetirementPlanning #CashBuffer #SequenceRisk #TreasuryBills"
+            + ("Educational historical data only; not financial advice.\n\n" if (clean_1218 and "not financial advice" not in intro_prefix.lower()) else "")
+            + "#Shorts #RetirementPlanning #CashBuffer #SequenceRisk #TreasuryBills"
         )
         first_comment = (
             f"Free 60s retirement cash-buffer stress test (no login, educational only): {go_url} ❤️\n\n"
             "How many months of cash buffer do you hold — 12, 24, or 60? Drop your number below! (Not financial advice.)"
         )
     elif div == "KFG":
+        kfg_desc_cta = (
+            f"Free 30s 3-field (Sex, Age, Height) US CDC 2000 percentile check (zero supplement ads):\n{go_url}\n\n"
+            if clean_1218
+            else f"Free 30s exact-month US CDC 2000 percentile check (zero supplement ads):\n{go_url}\n\n"
+        )
         desc = (
-            f"{ig_caption}\n\n"
-            f"Free 30s exact-month US CDC 2000 percentile check (zero supplement ads):\n{go_url}\n\n"
-            "#Shorts #ChildGrowth #USCDC #GrowthChart #ParentingTips"
+            f"{intro_prefix}"
+            f"{kfg_desc_cta}"
+            + ("Educational guide based on public US CDC 2000 charts; not medical advice.\n\n" if (clean_1218 and "not medical advice" not in intro_prefix.lower()) else "")
+            + "#Shorts #ChildGrowth #USCDC #GrowthChart #ParentingTips"
         )
         first_comment = (
-            f"Check your child's exact age-in-months US CDC 2000 percentile free in 30s (zero supplement ads): {go_url} ❤️\n\n"
-            "Drop Age + Height (ft/in) below — Bone Age optional. (Educational guide based on public US CDC 2000 charts. Not medical advice.)"
+            (
+                f"Check your child's 3-field (Sex, Age, Height) US CDC 2000 percentile free in 30s (zero supplement ads): {go_url} ❤️\n\n"
+                if clean_1218
+                else f"Check your child's exact age-in-months US CDC 2000 percentile free in 30s (zero supplement ads): {go_url} ❤️\n\n"
+            )
+            + "Drop Age + Height (ft/in) below — Bone Age optional. (Educational guide based on public US CDC 2000 charts. Not medical advice.)"
         )
     elif div == "GBA":
         desc = (
-            f"{ig_caption}\n\n"
+            f"{intro_prefix}"
             f"新NISAと安全資金の比率・30秒無料確認はこちら（登録不要）：\n{go_url}\n\n"
-            "#Shorts #新NISA #老後資金 #資産取り崩し"
+            + ("※公開データに基づく教育・統計情報であり投資助言ではありません。\n\n" if (clean_1218 and "投資助言ではありません" not in intro_prefix) else "")
+            + "#Shorts #新NISA #老後資金 #資産取り崩し"
         )
         first_comment = (
             f"新NISAと個人向け国債の防御比率を30秒無料で確認できます：{go_url} ❤️\n\n"
@@ -245,9 +296,10 @@ def _build_yt_metadata(
     elif div == "HERO":
         song_tag = re.sub(r"\s+", "", hero_song)
         desc = (
-            f"{ig_caption}\n\n"
+            f"{intro_prefix}"
             f"▶ 백운호의 사랑방 · 〈{hero_song}〉 무료 완곡 & 아침 꽃카드: {go_url}\n\n"
-            f"#Shorts #백운호 #백운호의사랑방 #{song_tag} #사연라디오 #트로트"
+            + ("※ 매주 금요일 저녁 6시(18:00), AI 가상 트로트 가수 백운호가 사연에 노래로 답해드립니다.\n\n" if (clean_1218 and "AI 가상 트로트 가수 백운호" not in intro_prefix) else "")
+            + f"#Shorts #백운호 #백운호의사랑방 #{song_tag} #사연라디오 #트로트"
         )
         first_comment = (
             f"매주 금요일 저녁 6시(18:00), AI 가상 트로트 가수 백운호가 사연에 노래로 답해드립니다 — 무료 완곡·아침 꽃카드: {go_url} ❤️\n\n"
@@ -255,9 +307,10 @@ def _build_yt_metadata(
         )
     else:  # KFK
         desc = (
-            f"{ig_caption}\n\n"
+            f"{intro_prefix}"
             f"상업성 영양제 광고 없이 질병관리청 2017 공식 백분위·예상키 1분 무료 확인:\n{go_url}\n\n"
-            "#Shorts #아이키성장 #질병관리청성장도표 #예상키확인 #초등키성장"
+            + ("(질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.)\n\n" if (clean_1218 and "비의료" not in intro_prefix) else "")
+            + "#Shorts #아이키성장 #질병관리청성장도표 #예상키확인 #초등키성장"
         )
         first_comment = (
             f"상업성 영양제 광고 0건 · 질병관리청 2017 공식 백분위·예상키 1분 무료 확인: {go_url} ❤️\n\n"

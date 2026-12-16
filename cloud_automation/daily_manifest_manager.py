@@ -85,6 +85,47 @@ EXPECTED_YT_HANDLES: Dict[str, str] = {
 HANGUL_RE = re.compile(r"[가-힣ㄱ-ㅎㅏ-ㅣ]")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
+ALLOWED_MARKET_PLACEHOLDER_KEYS: Tuple[str, ...] = (
+    "AS_OF_DATE",
+    "FG_SCORE",
+    "FG_LABEL_EN",
+    "FG_LABEL_JA",
+    "SMH_PRICE",
+    "XLV_PRICE",
+    "SGOV_PRICE",
+    "SGOV_YIELD",
+)
+_ALLOWED_MARKET_KEY_SET = frozenset(ALLOWED_MARKET_PLACEHOLDER_KEYS)
+_DOUBLE_BRACE_PLACEHOLDER_RE = re.compile(r"\{\{([^}]*)\}\}")
+_SINGLE_BRACE_TOKEN_RE = re.compile(r"\{([A-Z][A-Z0-9_]{2,})\}")
+
+
+def assert_allowed_market_placeholders(unit: str, text: str, *, surface: str = "metadata") -> None:
+    """
+    Fail-Closed 8-Key Market Placeholder Lock (KZN-20261216-01 / PSC-20261216-03, 04):
+      - ONLY exact 8 double-brace keys are allowed:
+        {{AS_OF_DATE}}, {{FG_SCORE}}, {{FG_LABEL_EN}}, {{FG_LABEL_JA}},
+        {{SMH_PRICE}}, {{XLV_PRICE}}, {{SGOV_PRICE}}, {{SGOV_YIELD}}.
+      - Rejects typos/aliases like {{SMH_FG_SCORE}} AND single-brace tokens like {SMH_FG}, {GAP_100K}.
+    """
+    u = str(unit or "").upper()
+    raw = str(text or "")
+    if not raw or ("{" not in raw and "}" not in raw):
+        return
+    for raw_key in _DOUBLE_BRACE_PLACEHOLDER_RE.findall(raw):
+        key = raw_key.strip()
+        if key not in _ALLOWED_MARKET_KEY_SET:
+            raise ManifestValidationError(
+                f"[{u}] Forbidden market placeholder '{{{{{raw_key}}}}}' in {surface} "
+                f"(allowed exact 8-key set: {', '.join(ALLOWED_MARKET_PLACEHOLDER_KEYS)})"
+            )
+    stripped_valid = _DOUBLE_BRACE_PLACEHOLDER_RE.sub("", raw)
+    for bad_single in _SINGLE_BRACE_TOKEN_RE.findall(stripped_valid):
+        raise ManifestValidationError(
+            f"[{u}] Forbidden single-brace template placeholder '{{{bad_single}}}' in {surface} "
+            f"(use exact 8-key double-brace syntax only)"
+        )
+
 META_CROSS_ACCOUNT_MIN_SPACING_MIN = 45.0
 MAX_IG_RECOVERIES_PER_PARITY_RUN = 1
 
@@ -201,6 +242,8 @@ def hydrate_yt_market_placeholders(
     u = unit.upper()
     out = dict(yt_meta)
     fields = ("title", "description", "first_comment")
+    for f in fields:
+        assert_allowed_market_placeholders(u, str(out.get(f) or ""), surface=f"yt.{f}")
     has_placeholder = any("{{" in str(out.get(f) or "") for f in fields)
     if not has_placeholder:
         return out, "static_no_placeholders"
@@ -745,6 +788,7 @@ def validate_manifest_fail_closed(
                         raise ManifestValidationError(f"[{u}] R2 carousel slide HEAD failed: {su} (status={st} bytes={clen})")
                     slides_verified += 1
 
+        assert_allowed_market_placeholders(u, raw_cap, surface="ig.caption")
         hydrated_cap, hydrate_src = igp.hydrate_dynamic_market_placeholders(
             u, raw_cap, snapshot=market_snapshot_override, fetch_live=fetch_live_market
         )
@@ -774,6 +818,7 @@ def validate_manifest_fail_closed(
                         raise ManifestValidationError(f"[{u}] R2 ig_carousel slide HEAD failed: {su} (status={st} bytes={clen})")
                     slides_verified += 1
             c_raw_cap = str(ig_carousel_block.get("caption") or "")
+            assert_allowed_market_placeholders(u, c_raw_cap, surface="ig_carousel.caption")
             c_hydrated, ig_carousel_hydration = igp.hydrate_dynamic_market_placeholders(
                 u, c_raw_cap, snapshot=market_snapshot_override, fetch_live=fetch_live_market
             )
