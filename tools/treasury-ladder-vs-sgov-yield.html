@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Treasury Bill Ladder vs SGOV Yield & State-Tax Comparison Calculator | TruthOfMarket</title>
+  <meta name="description" content="Compare a direct 3-to-12-month US Treasury Bill ladder against iShares 0-3 Month Treasury Bond ETF (SGOV) and taxable bank savings after federal and state income taxes." />
+  <link rel="canonical" href="https://truthofmarket.com/tools/treasury-ladder-vs-sgov-yield" />
+  <link rel="stylesheet" href="/assets/dc-post1218-tools.css?v=20261215a" />
+  <link rel="stylesheet" href="/assets/dc-web03-tom-extra.css?v=20261216a" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Treasury Bill Ladder vs SGOV Yield & State-Tax Comparison Calculator", "url": "https://truthofmarket.com/tools/treasury-ladder-vs-sgov-yield", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is SGOV completely exempt from state income tax?", "acceptedAnswer": {"@type": "Answer", "text": "The percentage of SGOV dividends derived from direct US Treasury obligations (historically ~96-97% per issuer year-end tax supplements) is generally exempt from state income tax. Always check the annual iShares US Government Source Income PDF when filing."}}, {"@type": "Question", "name": "When is a direct T-bill ladder better than SGOV?", "acceptedAnswer": {"@type": "Answer", "text": "If you hold $500,000+ in static cash with predictable maturity dates and enjoy managing TreasuryDirect or brokerage auto-roll rungs, a direct ladder saves the 0.09% ETF expense ratio."}}]}]}</script>
+</head>
+<body data-theme="tom">
+  <header>
+    <div class="hd-in">
+      <a class="brand" href="/">TruthOfMarket</a>
+      <nav class="nav" aria-label="Primary">
+        <a class="hide-sm" href="/tools/">All Calculators</a>
+        <a class="nav-cta" href="/#tom-retirement-architect">Free 60s Stress-Test</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>T-Bill Ladder vs SGOV ETF: Compare Net After-Tax Cash Yield in 30 Seconds</h1>
+    <p class="lead">Enter your cash reserve, current Treasury yield, and state income tax rate to compare a direct T-bill ladder, daily-liquid SGOV (0.09% ER), and taxable bank savings.</p>
+
+    <section class="panel" id="dcCalcRoot" data-calc-id="treasury-ladder-vs-sgov-yield" aria-label="Interactive Calculator">
+      <h2>Interactive Browser-Local Calculator</h2>
+      <div class="input-grid"><div><label for="inA">Cash cushion / short-term reserve ($)</label><input id="inA" type="number" value="150000" min="10000" max="5000000" step="10000" /></div><div><label for="inB">Current short-term US Treasury yield (%)</label><input id="inB" type="number" value="3.85" min="0.50" max="8.00" step="0.05" /></div><div><label for="inC">Your state income tax rate (%)</label><input id="inC" type="number" value="6.5" min="0.0" max="14.0" step="0.5" /></div></div>
+      <div class="kpi-grid"><div class="kpi primary"><div class="kpi-l">SGOV Net After-Tax Income</div><div class="kpi-v" id="k1">-</div><div class="kpi-s">0.09% ER, ~96% state-tax exempt</div></div><div class="kpi"><div class="kpi-l">Direct T-Bill Ladder Net</div><div class="kpi-v" id="k2">-</div><div class="kpi-s">0% ER, 100% state-tax exempt</div></div><div class="kpi warm"><div class="kpi-l">SGOV Tax Edge vs Bank HYSA</div><div class="kpi-v" id="k3">-</div><div class="kpi-s">Savings from state-tax exemption</div></div></div>
+      <div class="chart-box">
+        <svg id="dcCalcSvg" viewBox="0 0 720 240" width="720" height="240" role="img" aria-label="Treasury Bill Ladder vs SGOV Yield & State-Tax Comparison Calculator chart"></svg>
+        <p class="chart-cap">Calculated 100% inside your browser. Zero financial inputs ever leave your device.</p>
+      </div>
+      <div class="note-line" id="dcNote" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-label="Reference Comparison Table">
+      <h2>Public Reference Benchmarks at a Glance</h2>
+      <div class="tbl-wrap">
+        <table class="data-table">
+          <thead><tr><th>Feature</th><th>Direct T-Bill Ladder</th><th>SGOV ETF (0-3 Mo Treasury)</th><th>Bank HYSA / Broker Sweep</th></tr></thead>
+          <tbody><tr><td>Expense Ratio</td><td>0.00%</td><td>0.09% (approx. $90 per $100k)</td><td>0.00% (spread kept by bank)</td></tr><tr><td>State Income Tax</td><td>100% Exempt</td><td>~96%+ Exempt (confirm annual 1099)</td><td>100% Taxable at state rate</td></tr><tr><td>Liquidity</td><td>Maturity dates or secondary sale</td><td>T+1 market hours any day</td><td>Same-day / ACH transfer</td></tr><tr><td>Maintenance</td><td>Manual or auto-roll ladder rungs</td><td>Zero maintenance, monthly payout</td><td>Zero maintenance</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Key Takeaways">
+      <h2>3 Decisions That Protect Retirement Cash Flow</h2>
+      <ul class="prose-list"><li>Interest from direct US Treasury bills and the Treasury portion of SGOV (~96%+ in recent annual tax supplements) is exempt from state and local income taxes — a major advantage in CA, NY, NJ, OR, and MN.</li><li>On a $150,000 cash buffer, SGOV's 0.09% annual expense ratio costs roughly $135/year ($11/month) in exchange for T+1 brokerage liquidity and zero manual auction rollovers.</li><li>A direct Treasury ladder works well for large fixed-date obligations (property tax, tuition, known purchases), whereas SGOV shines as a liquid retirement spending bucket ready on any business day.</li></ul>
+    </section>
+
+    <section class="crm-box" aria-label="Morning Bell Email Signup">
+      <h2>Get the Morning Bell SMH x XLV Note + Free 2-Page Crisis Summary PDF</h2>
+      <p class="crm-lead">One calm weekday summary on market stress temperatures and Treasury cushion rules. 1-field passwordless signup, 1-click unsubscribe.</p>
+      <form class="signup-form" data-dc-pseo-signup="1" data-div="TOM" data-segment="web03_treasury-ladder-vs-sgov-yield" data-lang="en" data-slug="treasury-ladder-vs-sgov-yield" data-msg-err="Please enter a valid email address." data-msg-ok="Confirmed! Your free 2-page Crisis Summary PDF is ready:" data-reward-url="/assets/downloads/tom_sample_2p.pdf" data-reward-label="Open 2-Page Sample PDF &rarr;">
+        <input class="hp-trap" type="text" name="website_hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <div class="crm-row">
+          <input type="email" required autocomplete="email" placeholder="you@example.com" aria-label="Email address" />
+          <button type="submit" class="btn-main">Send Free 2-Page Sample</button>
+        </div>
+        <p class="consent-fine">18+ independent educational research emails only. Unsubscribe in 1 click anytime.</p>
+      </form>
+      <div class="crm-status" id="dcCrmStatus" data-dc-pseo-status="1" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-label="Paid Research Options">
+      <h2>Go Deeper With the Offline Simulator &amp; 3-Bucket Crash Playbook</h2>
+      <div class="spotlight-card">
+        <div>
+          <span class="spotlight-badge">New &middot; Standalone Offline Tool</span>
+          <div class="offer-name">Offline Retirement Withdrawal Simulator (HTML App) &mdash; <strong>$12 one-time</strong></div>
+          <p class="offer-desc">Download a private, 100% browser-local HTML simulator to stress-test 30-year withdrawals, SMH x XLV + SGOV crash buffers, and Social Security timing offline. Zero login, zero recurring fee.</p>
+        </div>
+        <a class="spotlight-cta" href="https://whop.com/checkout/plan_hCBWEBBRq7WwD?utm_source=pseo_tool&utm_medium=organic&utm_campaign=web03_treasury-ladder-vs-sgov-yield" target="_blank" rel="noopener">Get $12 Offline Simulator &rarr;</a>
+      </div>
+      <div class="offer-grid">
+        <div class="offer-item">
+          <div>
+            <div class="offer-name">Starter Workbook</div>
+            <div class="offer-price">$9 one-time</div>
+            <p class="offer-desc">14-page 2000-2025 historical crash workbook and SGOV reserve worksheet.</p>
+          </div>
+          <a class="offer-link" href="https://whop.com/checkout/plan_xIpLzFNR8SlMz?utm_source=pseo_tool&utm_medium=organic&utm_campaign=web03_treasury-ladder-vs-sgov-yield" target="_blank" rel="noopener">Get $9 Workbook</a>
+        </div>
+        <div class="offer-item featured">
+          <div>
+            <div class="offer-name">Monthly VIP Briefing</div>
+            <div class="offer-price">$29 / month</div>
+            <p class="offer-desc">Daily SMH x XLV temperature and weight note plus full retirement calculator bundle.</p>
+          </div>
+          <a class="offer-link" href="https://whop.com/checkout/plan_xVJeNwyrDef8T?utm_source=pseo_tool&utm_medium=organic&utm_campaign=web03_treasury-ladder-vs-sgov-yield" target="_blank" rel="noopener">Start Monthly VIP</a>
+        </div>
+        <div class="offer-item">
+          <div>
+            <div class="offer-name">Annual VIP Suite</div>
+            <div class="offer-price">$199 / year</div>
+            <p class="offer-desc">Full 3-Bucket execution manual PDF, annual cash-flow sheets, and priority updates.</p>
+          </div>
+          <a class="offer-link" href="https://whop.com/checkout/plan_9sdgFI753ucXQ?utm_source=pseo_tool&utm_medium=organic&utm_campaign=web03_treasury-ladder-vs-sgov-yield" target="_blank" rel="noopener">Get Annual VIP</a>
+        </div>
+      </div>
+      <p class="refund-note">7-day unopened digital download refund policy &middot; Independent educational and historical statistics only; no personalized investment, tax, or legal advice.</p>
+    </section>
+
+    <section class="panel" aria-label="Frequently Asked Questions">
+      <h2>Common Questions</h2>
+      <div class="faq-list"><div class="faq-item"><p class="faq-q">Is SGOV completely exempt from state income tax?</p><p class="faq-a">The percentage of SGOV dividends derived from direct US Treasury obligations (historically ~96-97% per issuer year-end tax supplements) is generally exempt from state income tax. Always check the annual iShares US Government Source Income PDF when filing.</p></div><div class="faq-item"><p class="faq-q">When is a direct T-bill ladder better than SGOV?</p><p class="faq-a">If you hold $500,000+ in static cash with predictable maturity dates and enjoy managing TreasuryDirect or brokerage auto-roll rungs, a direct ladder saves the 0.09% ETF expense ratio.</p></div></div>
+    </section>
+
+    <section class="panel" aria-label="Related Calculators">
+      <h2>Related Retirement Calculators</h2>
+      <div class="related-grid"><a href="/tools/sgov-cash-sweep-drag-calculator">Idle Broker Sweep vs Short-Term Treasury (SGOV) Calculator</a><a href="/tools/4-percent-rule-bear-market-start">4% Rule in a Year-1 Bear Market Stress Tester</a><a href="/tools/rmd-sgov-buffer">RMD & 24-Month SGOV Buffer Calculator</a><a href="/tools/dividend-trap-vs-total-return-buffer">High-Yield Dividend Trap vs Total-Return Buffer Calculator</a></div>
+    </section>
+
+    <footer>
+      <strong>Educational Math Disclaimer:</strong> TruthOfMarket is an independent educational research publisher and does not provide personalized investment, tax, or legal advice. Historical figures never guarantee future performance. Sources: US Department of the Treasury (TreasuryDirect); IRS Publication 550 (US Government Obligations State Tax Exemption); Public ETF Prospectus Disclosures. &middot; <a href="/tools/">All Tools</a> &middot; <a href="/about">About</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a>
+    </footer>
+  </main>
+  <script defer src="/hq_member_crm_client.js?v=20261215a"></script>
+  <script defer src="/assets/dc-pseo-signup.js?v=20261215a"></script>
+  <script defer src="/assets/dc-web03-tom-calculators.js?v=20261216a"></script>
+</body>
+</html>

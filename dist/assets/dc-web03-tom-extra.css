@@ -1,0 +1,24 @@
+/* WEB-03 Additive Styles for Structured Comparison Tables & GEO FAQ (Zero Inline Styles) */
+.tbl-wrap { width: 100%; overflow-x: auto; margin-top: 10px; }
+.data-table {
+  width: 100%; border-collapse: collapse; font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.data-table th, .data-table td {
+  padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top;
+}
+.data-table th {
+  background: var(--tint); color: var(--ink); font-weight: 700;
+}
+.data-table tr:last-child td { border-bottom: none; }
+@media (max-width: 560px) {
+  .data-table { font-size: 0.76rem; }
+  .data-table th, .data-table td { padding: 7px 6px; }
+}
+.faq-list { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+.faq-item {
+  border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+  background: var(--bg);
+}
+.faq-q { margin: 0 0 6px; font-weight: 700; font-size: var(--text-body); color: var(--ink); }
+.faq-a { margin: 0; font-size: var(--text-sm); color: var(--muted); max-width: 68ch; }
