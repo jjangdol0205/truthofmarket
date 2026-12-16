@@ -2030,10 +2030,31 @@
       "link": "https://getbreakai.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-16T14:07:32.056759+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "card_direct_tools",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "tools-direct",
+      "single_hashtag": "#FinSky",
+      "date": "2026-12-16",
+      "topic_id": "TOM_S3_PROOF",
+      "headline": "2000–2025 data: how pairing growth + healthcare + Treasury cash cut crisis recovery near 17 months.",
+      "first_sentence": "2000–2025 data: how pairing growth + healthcare + Treasury cash cut crisis recovery near 17",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4rjaypgll2v",
+      "post_cid": "bafyreie34lasklnv4he3w6vilrbjjeylj2kwodmdsajzkqtj3y25xnnqxe",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/tools/",
+      "status": "published_live",
+      "published_at_kst": "2026-12-16T17:10:13.814716+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-16 16:25:21 KST",
+  "updated_at_kst": "2026-12-16 17:10:13 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
