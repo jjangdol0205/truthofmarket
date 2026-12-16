@@ -1,5 +1,5 @@
 {
-  "updated_at_kst": "2026-12-14T19:13:08+09:00",
+  "updated_at_kst": "2026-12-16T18:58:12+09:00",
   "urls": {
     "https://baymard.com/blog/cart-abandonment-rate": {
       "id": "INS-20261203-01",
@@ -161,6 +161,33 @@
       "bottleneck_mode": "MODE_TRAFFIC",
       "title": "The secret to going viral in any niche",
       "original_url": "https://www.youtube.com/shorts/QW-r_A0oss4",
+      "status": "PENDING"
+    },
+    "https://baymard.com/blog/checkout-page-design-examples": {
+      "id": "INS-20261216-01",
+      "first_seen_kst": "2026-12-16T18:58:12+09:00",
+      "source": "source_b_baymard",
+      "bottleneck_mode": "MODE_CHECKOUT",
+      "title": "5 Best-in-Class Checkout Page Design Examples",
+      "original_url": "https://baymard.com/blog/checkout-page-design-examples",
+      "status": "PENDING"
+    },
+    "https://marketingexamples.com/landing-page/labels": {
+      "id": "INS-20261216-02",
+      "first_seen_kst": "2026-12-16T18:58:12+09:00",
+      "source": "source_a_marketingexamples",
+      "bottleneck_mode": "MODE_SIGNUP",
+      "title": "Don't write “labels”...",
+      "original_url": "https://marketingexamples.com/landing-page/labels",
+      "status": "PENDING"
+    },
+    "https://baymard.com/blog/success-stories": {
+      "id": "INS-20261216-03",
+      "first_seen_kst": "2026-12-16T18:58:12+09:00",
+      "source": "source_b_baymard",
+      "bottleneck_mode": "MODE_CHECKOUT",
+      "title": "UX and CRO Success Stories",
+      "original_url": "https://baymard.com/blog/success-stories",
       "status": "PENDING"
     }
   }

@@ -1,13 +1,13 @@
 {
   "ok": true,
   "ran": true,
-  "run_date_kst": "2026-12-14",
+  "run_date_kst": "2026-12-16",
   "quota_units_used": 18,
   "quota_hard_cap": 25,
-  "total_comments_scanned": 139,
-  "s_grade_total": 8,
-  "a_grade_total": 37,
-  "c_grade_discarded": 94,
+  "total_comments_scanned": 105,
+  "s_grade_total": 5,
+  "a_grade_total": 26,
+  "c_grade_discarded": 74,
   "by_div": {
     "TOM": [
       {
@@ -15,36 +15,45 @@
         "grade": "S",
         "video_id": "YlR9qkZ_AXk",
         "source_handle": "@JosephCarlsonShow",
-        "like_count": 117,
+        "like_count": 119,
         "text": "CostCo will be the only stock left on the planet.",
         "published_at": "2026-12-01T00:08:23Z"
       },
       {
         "div": "TOM",
-        "grade": "S",
+        "grade": "A",
         "video_id": "YlR9qkZ_AXk",
         "source_handle": "@JosephCarlsonShow",
-        "like_count": 11,
-        "text": "mike judge has a better record that leopold at predicting the future, as he saw the long-term success of both costco and crocs!",
-        "published_at": "2026-12-01T00:22:21Z"
+        "like_count": 122,
+        "text": "Leopold invested in AI without asking AI about risk management? 😂",
+        "published_at": "2026-11-30T21:19:28Z"
       },
       {
         "div": "TOM",
-        "grade": "S",
-        "video_id": "ocjwZ3HijUw",
-        "source_handle": "@AzulWells",
-        "like_count": 1,
-        "text": "One important factor does not address at what age you retire. If you retired when you are 78 with a nominal life expectancy of 12 years (90) it does not male sense for 30 years whe",
-        "published_at": "2026-12-13T20:58:24Z"
+        "grade": "A",
+        "video_id": "YlR9qkZ_AXk",
+        "source_handle": "@JosephCarlsonShow",
+        "like_count": 37,
+        "text": "The vision makes sense but ignores that these companies are not sitting and waiting, but evolving as technology evolves. Sure, if NVDIA or Apple stop making investments in innovati",
+        "published_at": "2026-12-01T05:05:53Z"
       }
     ],
     "KFG": [
       {
         "div": "KFG",
+        "grade": "S",
+        "video_id": "lSiWNl5VHOw",
+        "source_handle": "@DoctorMike",
+        "like_count": 470,
+        "text": "A coworker left You Are Built To Heal by Dr. Laura Mitchell on my desk 2 months ago and I read it out of boredom. Did not think a book would change how I see any of this.",
+        "published_at": "2026-12-15T10:06:09Z"
+      },
+      {
+        "div": "KFG",
         "grade": "A",
         "video_id": "lSiWNl5VHOw",
         "source_handle": "@DoctorMike",
-        "like_count": 512,
+        "like_count": 1070,
         "text": "You should absolutely cover Jules Biachi, formula 1 driver, he dies in Japan, they retired his number 17, and he’s the reason the safety halo, which later went on to save his god s",
         "published_at": "2026-12-13T17:05:22Z"
       },
@@ -53,30 +62,12 @@
         "grade": "A",
         "video_id": "lSiWNl5VHOw",
         "source_handle": "@DoctorMike",
-        "like_count": 250,
+        "like_count": 384,
         "text": "One of the sad things about Pat Tillman is that he was coming out against the Iraq War, which he believed was illegal and wrong, but the Army didn't want this to come out so they b",
         "published_at": "2026-12-13T15:36:06Z"
-      },
-      {
-        "div": "KFG",
-        "grade": "A",
-        "video_id": "lSiWNl5VHOw",
-        "source_handle": "@DoctorMike",
-        "like_count": 119,
-        "text": "What really gets me is “that’s just who I am.” How often do we say that about something we’ve heard from other people for years? Oren Avel’s book What Silence Keeps raises that ver",
-        "published_at": "2026-12-14T02:39:41Z"
       }
     ],
     "GBA": [
-      {
-        "div": "GBA",
-        "grade": "S",
-        "video_id": "MWnDCymLA08",
-        "source_handle": "@bankacademy",
-        "like_count": 21,
-        "text": "コロナショックからもうすぐ10年...？",
-        "published_at": "2026-12-12T11:09:45Z"
-      },
       {
         "div": "GBA",
         "grade": "S",
@@ -94,6 +85,15 @@
         "like_count": 1,
         "text": "あくまで今段階の想定ですが、65歳退職時点で、リスク資産と無リスク資産の比率を4:6または5:5くらいで持っておき、株価暴落時は取り崩しをリスク資産から無リスク資産に切り替えようと考えています。あと、年金生活になる前には株式インデックスから少しずつ4資産分散型に切り替えてボラティリティを抑えていきたいと考えています。出口戦略も大事ですよね。",
         "published_at": "2026-11-21T04:15:42Z"
+      },
+      {
+        "div": "GBA",
+        "grade": "S",
+        "video_id": "1hvRTlSIhpc",
+        "source_handle": "@fuyuko_money",
+        "like_count": 1,
+        "text": "いつから取り崩すかで変わりますね。考えてるのは、年金に対して1月にいくら足りないかが、人によって違うでしょうから。私は今と同じ生活をしようとすれば、月5万不足するので、年間60万必要になります。４％ルールなら、1500万ですかね。新Nisa満額なら大丈夫か？でも物価上昇も考えないとですね。😅",
+        "published_at": "2026-11-21T07:09:27Z"
       }
     ],
     "HERO": [],
