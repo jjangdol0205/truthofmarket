@@ -1,22 +1,47 @@
-name: Dream Company Threads Deliverables Publisher
+name: Dream Company Official Threads Publisher (KFK 1st Launch + Multi-Account & 60d Token Refresh)
 
 on:
+  schedule:
+    # KFK (@kids_fit1) 1st Launch — 2x/day off-peak prime minutes, 11h gap (>= 8h Meta safety)
+    # Secrets 미등록 시 exit 0 (SKIP_SECRETS_NOT_CONFIGURED, dry-run PASS)로 무소음 대기
+    - cron: "19 23 * * *"  # 08:19 KST -> KFK Morning Slot
+    - cron: "19 10 * * *"  # 19:19 KST -> KFK Evening Slot (+11h gap)
+    # Weekly 60-Day Long-Lived Token Refresh Check (refreshes only when token age >= 40d)
+    - cron: "17 2 * * 1"   # Mon 11:17 KST -> 60d th_refresh_token check (ALL divisions)
   workflow_dispatch:
     inputs:
-      unit:
-        description: "Division unit (ALL | TOM | KFG | GBA | HERO | KFK)"
+      divisions:
+        description: "Divisions (KFK | TOM | KFG | GBA | HERO | ALL)"
         required: true
-        default: "ALL"
+        default: "KFK"
         type: choice
         options:
-          - ALL
+          - KFK
           - TOM
           - KFG
           - GBA
           - HERO
-          - KFK
-      dry_run:
-        description: "Dry run without publishing (false | true)"
+          - ALL
+      mode:
+        description: "Execution mode (publish | dry_run | refresh_tokens)"
+        required: true
+        default: "publish"
+        type: choice
+        options:
+          - publish
+          - dry_run
+          - refresh_tokens
+      link_mode:
+        description: "Link placement (attachment | first_reply | none)"
+        required: true
+        default: "attachment"
+        type: choice
+        options:
+          - attachment
+          - first_reply
+          - none
+      enable_first_reply_link:
+        description: "Enable own-post first reply link (false | true)"
         required: true
         default: "false"
         type: choice
@@ -24,12 +49,18 @@ on:
           - "false"
           - "true"
 
+permissions:
+  contents: write
+
+env:
+  TZ: Asia/Seoul
+
 concurrency:
-  group: dreamcompany-threads-deliverables-serial
+  group: dreamcompany-threads-official-${{ github.event.inputs.divisions || github.event.schedule || 'manual' }}
   cancel-in-progress: false
 
 jobs:
-  publish-threads:
+  threads-official:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -41,26 +72,99 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Publish Threads Short Posts (Official Meta Threads API v1.0)
+      - name: Run Official Threads Publisher / 60-Day Token Refresher
         env:
-          R2_STAGING_BASE_URL: "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev"
+          THREADS_FALLBACK_DIVISION: "KFK"
+          THREADS_ENABLE_FIRST_REPLY_LINK: ${{ github.event.inputs.enable_first_reply_link || vars.THREADS_ENABLE_FIRST_REPLY_LINK || 'false' }}
           THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
           THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
-          THREADS_TOM_ACCESS_TOKEN: ${{ secrets.THREADS_TOM_ACCESS_TOKEN }}
-          THREADS_TOM_USER_ID: ${{ secrets.THREADS_TOM_USER_ID }}
-          THREADS_KFG_ACCESS_TOKEN: ${{ secrets.THREADS_KFG_ACCESS_TOKEN }}
-          THREADS_KFG_USER_ID: ${{ secrets.THREADS_KFG_USER_ID }}
-          THREADS_GBA_ACCESS_TOKEN: ${{ secrets.THREADS_GBA_ACCESS_TOKEN }}
-          THREADS_GBA_USER_ID: ${{ secrets.THREADS_GBA_USER_ID }}
-          THREADS_HERO_ACCESS_TOKEN: ${{ secrets.THREADS_HERO_ACCESS_TOKEN }}
-          THREADS_HERO_USER_ID: ${{ secrets.THREADS_HERO_USER_ID }}
+          THREADS_ACCESS_TOKEN_KFK: ${{ secrets.THREADS_ACCESS_TOKEN_KFK }}
+          THREADS_USER_ID_KFK: ${{ secrets.THREADS_USER_ID_KFK }}
           THREADS_KFK_ACCESS_TOKEN: ${{ secrets.THREADS_KFK_ACCESS_TOKEN }}
           THREADS_KFK_USER_ID: ${{ secrets.THREADS_KFK_USER_ID }}
+          THREADS_ACCESS_TOKEN_TOM: ${{ secrets.THREADS_ACCESS_TOKEN_TOM }}
+          THREADS_USER_ID_TOM: ${{ secrets.THREADS_USER_ID_TOM }}
+          THREADS_TOM_ACCESS_TOKEN: ${{ secrets.THREADS_TOM_ACCESS_TOKEN }}
+          THREADS_TOM_USER_ID: ${{ secrets.THREADS_TOM_USER_ID }}
+          THREADS_ACCESS_TOKEN_KFG: ${{ secrets.THREADS_ACCESS_TOKEN_KFG }}
+          THREADS_USER_ID_KFG: ${{ secrets.THREADS_USER_ID_KFG }}
+          THREADS_KFG_ACCESS_TOKEN: ${{ secrets.THREADS_KFG_ACCESS_TOKEN }}
+          THREADS_KFG_USER_ID: ${{ secrets.THREADS_KFG_USER_ID }}
+          THREADS_ACCESS_TOKEN_GBA: ${{ secrets.THREADS_ACCESS_TOKEN_GBA }}
+          THREADS_USER_ID_GBA: ${{ secrets.THREADS_USER_ID_GBA }}
+          THREADS_GBA_ACCESS_TOKEN: ${{ secrets.THREADS_GBA_ACCESS_TOKEN }}
+          THREADS_GBA_USER_ID: ${{ secrets.THREADS_GBA_USER_ID }}
+          THREADS_ACCESS_TOKEN_HERO: ${{ secrets.THREADS_ACCESS_TOKEN_HERO }}
+          THREADS_USER_ID_HERO: ${{ secrets.THREADS_USER_ID_HERO }}
+          THREADS_HERO_ACCESS_TOKEN: ${{ secrets.THREADS_HERO_ACCESS_TOKEN }}
+          THREADS_HERO_USER_ID: ${{ secrets.THREADS_HERO_USER_ID }}
+          GH_SECRETS_PAT: ${{ secrets.GH_SECRETS_PAT }}
         run: |
-          DRY_FLAG=""
-          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
-            DRY_FLAG="--dry-run"
+          SCHED="${{ github.event.schedule }}"
+          DIVS="KFK"
+          MODE="publish"
+          SLOT="auto"
+          LINK_MODE="attachment"
+          EXTRA_FLAGS=""
+
+          case "$SCHED" in
+            "19 23 * * *") DIVS="KFK"; MODE="publish"; SLOT="morning" ;;
+            "19 10 * * *") DIVS="KFK"; MODE="publish"; SLOT="evening" ;;
+            "17 2 * * 1")  DIVS="ALL"; MODE="refresh_tokens" ;;
+          esac
+
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            DIVS="${{ github.event.inputs.divisions || 'KFK' }}"
+            MODE="${{ github.event.inputs.mode || 'publish' }}"
+            LINK_MODE="${{ github.event.inputs.link_mode || 'attachment' }}"
+            if [ "${{ github.event.inputs.enable_first_reply_link }}" = "true" ]; then
+              EXTRA_FLAGS="--enable-first-reply-link"
+            fi
           fi
-          python -X utf8 cloud_automation/threads_deliverables_publisher.py \
-            --unit "${{ github.event.inputs.unit || 'ALL' }}" \
-            $DRY_FLAG
+
+          if [ "$MODE" = "refresh_tokens" ]; then
+            echo "Running Threads 60d token refresh check for DIVS=${DIVS}"
+            python -u -X utf8 cloud_automation/threads_official_publisher.py \
+              --divisions "$DIVS" \
+              --refresh-tokens \
+              --sync-github-secrets
+          elif [ "$MODE" = "dry_run" ]; then
+            echo "Running Threads dry-run check for DIVS=${DIVS} LINK_MODE=${LINK_MODE}"
+            python -u -X utf8 cloud_automation/threads_official_publisher.py \
+              --divisions "$DIVS" \
+              --slot "$SLOT" \
+              --link-mode "$LINK_MODE" \
+              $EXTRA_FLAGS \
+              --dry-run
+          else
+            echo "Running Threads official publish for DIVS=${DIVS} SLOT=${SLOT} LINK_MODE=${LINK_MODE}"
+            python -u -X utf8 cloud_automation/threads_official_publisher.py \
+              --divisions "$DIVS" \
+              --slot "$SLOT" \
+              --link-mode "$LINK_MODE" \
+              $EXTRA_FLAGS
+          fi
+
+      - name: Persist updated threads_publish_ledger.json (Retry-Safe Push, Live Changes Only)
+        if: always()
+        run: |
+          if [ ! -f data/threads_publish_ledger.json ]; then
+            echo "No threads_publish_ledger.json changes to commit (standby / dry-run)."
+            exit 0
+          fi
+          git config user.name "DreamCompany Cloud Bot"
+          git config user.email "hello@truthofmarket.com"
+          git add data/threads_publish_ledger.json
+          if git diff --cached --quiet; then
+            echo "No ledger delta to commit."
+            exit 0
+          fi
+          git commit -m "chore(threads): update official threads publish ledger [skip ci]"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git pull --rebase --autostash origin main || true
+            if git push origin HEAD:main; then
+              break
+            fi
+            sleep 5
+          done
