@@ -2198,10 +2198,31 @@
       "link": "https://truthofmarket.com/tools/",
       "status": "published_live",
       "published_at_kst": "2026-12-17T08:33:18.973313+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "card_direct_tools",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "tools-direct",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-17",
+      "topic_id": "KFG_S4_SELF",
+      "headline": "Designed for busy parents who want zero affiliate ads and crystal-clear US CDC reference math.",
+      "first_sentence": "Designed for busy parents who want zero affiliate ads and crystal-clear US CDC reference math.",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n4t6bew3is2i",
+      "post_cid": "bafyreih5josg4wf7cku4f6et3sugezlrgg24oktmwiqhya36r4fylsgqui",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/tools/",
+      "status": "published_live",
+      "published_at_kst": "2026-12-17T08:58:55.423648+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-17 08:33:18 KST",
+  "updated_at_kst": "2026-12-17 08:58:55 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
