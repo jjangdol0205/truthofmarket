@@ -1,7 +1,7 @@
 {
   "schema_version": "daily-publish-ledger-v1",
   "date": "2026-12-16",
-  "updated_at_kst": "2026-12-16 09:16:05 KST",
+  "updated_at_kst": "2026-12-16 09:22:45 KST",
   "last_ig_publish_utc": "2026-12-15T23:42:29Z",
   "last_ig_publish_unit": "KFK",
   "units": {
@@ -91,5 +91,20 @@
       "yt_published_at_utc": "2026-12-15T16:54:09Z"
     }
   },
-  "parity_runs": []
+  "parity_runs": [
+    {
+      "ran_at_kst": "2026-12-16 09:22:39 KST",
+      "status": "PARITY_5_OF_5_OK",
+      "ig_in_flight": false,
+      "yt_in_flight": false,
+      "recovered_yt_units": [],
+      "recovered_ig_units": [],
+      "remaining_zero_yt": [],
+      "remaining_zero_ig": [],
+      "recovery_errors": [],
+      "email_alert_sent": false,
+      "post_ig_done": 5,
+      "post_yt_done": 5
+    }
+  ]
 }
