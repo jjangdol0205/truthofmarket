@@ -279,7 +279,85 @@
           }
         }
       ]
+    },
+    {
+      "date": "2026-12-16",
+      "ran_at_kst": "2026-12-16T18:17:20.906590+09:00",
+      "results": [
+        {
+          "division": "GBA",
+          "matrix_id": "GBA_S1_SELF",
+          "publish": {
+            "ok": true,
+            "status": "published_carousel_live",
+            "media_id": "18099360464259754",
+            "children": 5,
+            "is_ai_generated": true,
+            "graph_readback": {
+              "ok": true,
+              "division": "GBA",
+              "media_id": "18099360464259754",
+              "media_type": "CAROUSEL_ALBUM",
+              "permalink": "https://www.instagram.com/p/DhAQwMil0ep/",
+              "timestamp": "2026-12-16T09:17:14+0000",
+              "is_ai_generated": true,
+              "children_count": 5,
+              "expected_slide_count": 5,
+              "children_ok": true,
+              "caption_gate": {
+                "ok": true,
+                "division": "GBA",
+                "own_handle": "@getbreakai",
+                "line_count": 5,
+                "line1_len": 40,
+                "line5": "👉 @getbreakai をタップ → プロフィール欄のリンクから30秒無料確認",
+                "errors": []
+              }
+            }
+          }
+        },
+        {
+          "division": "KFK",
+          "matrix_id": "KFK_S2_PATTERN",
+          "publish": {
+            "ok": true,
+            "skipped": "meta_45m_cross_account_gap_guard(other=GBA,elapsed=0m)",
+            "status": "deferred_by_meta_4rule_guard:meta_45m_cross_account_gap_guard(other=GBA,elapsed=0m)",
+            "slide_count": 5
+          }
+        },
+        {
+          "division": "HERO",
+          "matrix_id": "HERO_S2_CURIOSITY",
+          "publish": {
+            "ok": true,
+            "skipped": "meta_45m_cross_account_gap_guard(other=GBA,elapsed=0m)",
+            "status": "deferred_by_meta_4rule_guard:meta_45m_cross_account_gap_guard(other=GBA,elapsed=0m)",
+            "slide_count": 5
+          }
+        },
+        {
+          "division": "KFG",
+          "matrix_id": "KFG_S2_PATTERN",
+          "publish": {
+            "ok": true,
+            "skipped": "meta_45m_cross_account_gap_guard(other=GBA,elapsed=0m)",
+            "status": "deferred_by_meta_4rule_guard:meta_45m_cross_account_gap_guard(other=GBA,elapsed=0m)",
+            "slide_count": 5
+          }
+        },
+        {
+          "division": "TOM",
+          "matrix_id": "TOM_S2_CURIOSITY",
+          "publish": {
+            "ok": true,
+            "skipped": "meta_45m_cross_account_gap_guard(other=GBA,elapsed=0m)",
+            "status": "deferred_by_meta_4rule_guard:meta_45m_cross_account_gap_guard(other=GBA,elapsed=0m)",
+            "slide_count": 5
+          }
+        }
+      ]
     }
   ],
-  "updated_at_kst": "2026-12-14T18:01:37.738419+09:00"
+  "updated_at_kst": "2026-12-16T18:17:20.906603+09:00"
 }
