@@ -2387,10 +2387,31 @@
       "link": "https://truthofmarket.com/tools/",
       "status": "published_live",
       "published_at_kst": "2026-12-18T06:29:06.425323+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "reply_midday",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-18",
+      "topic_id": "KFG_S5_LOSS",
+      "headline": "Before opening your child's personalized PDF, inspect our free 2-page sample at $0.",
+      "first_sentence": "Before opening your child's personalized PDF, inspect our free 2-page sample at $0.",
+      "reply_text": "If you want to plot exact age-in-days US CDC 2000 percentiles and your family mid-parental range in ft/in (no email wall), the free tool is here:",
+      "reply_delay_sec": 86.72,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n4vi2ydeyo2i",
+      "post_cid": "bafyreihoq5qv4zslq2vzimukmlux3gswgfuyiy5rcbct2ge3edvjh6ncnq",
+      "reply_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n4vi5m2lek2b",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-18T07:01:04.734528+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-18 06:29:06 KST",
+  "updated_at_kst": "2026-12-18 07:01:04 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
