@@ -2240,10 +2240,31 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-17T11:23:37.885105+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card_midday",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-17",
+      "topic_id": "GBA_S4_PATTERN",
+      "headline": "短期売買の煽りはゼロ、 - 25年統計と制度ルールだけに徹する独立教育ワークブック。",
+      "first_sentence": "短期売買の煽りはゼロ、 - 25年統計と制度ルールだけに徹する独立教育ワークブック。",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n4tjl2rzhf2g",
+      "post_cid": "bafyreihd3vu2e6qu2g7bnbqoxkljlo2oapwbwahkvrdvqmwifxdjmqrmwi",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-17T12:21:11.115358+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-17 11:23:37 KST",
+  "updated_at_kst": "2026-12-17 12:21:11 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
