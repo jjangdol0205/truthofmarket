@@ -1,0 +1,72 @@
+{
+  "schema_version": "promo06-ig-carousel-qa-report-v1-20261217",
+  "item_id": "PROMO-06",
+  "target_window_kst": "2026-12-26 ~ 2027-01-02",
+  "scheduled_saturday_kst": "2027-01-02",
+  "created_at_kst": "2026-12-17T14:54:28+09:00",
+  "flow_credits_spent": 0,
+  "paid_llm_usd": 0.0,
+  "live_web_bytes_changed": 0,
+  "total_slides": 25,
+  "unique_sha256_count": 25,
+  "all_1080x1350": true,
+  "is_ai_generated_parent_all_true": true,
+  "is_ai_generated_children_all_false": true,
+  "zero_hangul_global_3_verified": true,
+  "kfk_medical_affiliate_price_leaks": 0,
+  "hero_real_singer_mfds_leaks": 0,
+  "hero_wcag_aaa": {
+    "min_body_px": 36,
+    "min_contrast_ratio": 12.58,
+    "passed": true
+  },
+  "qa_sheet_png": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo06_ig_carousel_20270102\\qa_sheet_promo06_ig_carousel_25.png",
+  "summary_by_div": {
+    "TOM": {
+      "handle": "@truthofmarket",
+      "slot_kst": "17:23",
+      "giant_cover_number": "24 mo",
+      "giant_cover_px": 178,
+      "dm_keyword": "check",
+      "slides_count": 5,
+      "total_kb": 485.1
+    },
+    "KFG": {
+      "handle": "@kisfitglobal",
+      "slot_kst": "18:13",
+      "giant_cover_number": "±3.3 in",
+      "giant_cover_px": 178,
+      "dm_keyword": "chart",
+      "slides_count": 5,
+      "total_kb": 512.2
+    },
+    "GBA": {
+      "handle": "@getbreakai",
+      "slot_kst": "19:07",
+      "giant_cover_number": "56ヶ月",
+      "giant_cover_px": 178,
+      "dm_keyword": "診断",
+      "slides_count": 5,
+      "total_kb": 835.6
+    },
+    "HERO": {
+      "handle": "@paradise_hero1",
+      "slot_kst": "19:59",
+      "giant_cover_number": "18:00",
+      "giant_cover_px": 178,
+      "dm_keyword": "링크",
+      "slides_count": 5,
+      "total_kb": 500.8
+    },
+    "KFK": {
+      "handle": "@kids_fit1",
+      "slot_kst": "20:47",
+      "giant_cover_number": "±8.5cm",
+      "giant_cover_px": 178,
+      "dm_keyword": "링크",
+      "slides_count": 5,
+      "total_kb": 428.3
+    }
+  },
+  "FINAL_VERDICT": "ALL_PASS"
+}

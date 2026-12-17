@@ -1,0 +1,695 @@
+{
+  "schema_version": "promo06-ig-carousel-25pack-v1-20261217",
+  "item_id": "PROMO-06",
+  "target_window_kst": "2026-12-26 ~ 2027-01-02",
+  "scheduled_saturday_kst": "2027-01-02",
+  "created_at_kst": "2026-12-17T14:54:28+09:00",
+  "apply_from_kst": "2026-12-26T17:23:00+09:00",
+  "flow_credits_spent": 0,
+  "paid_llm_usd": 0.0,
+  "live_web_bytes_changed": 0,
+  "total_divisions": 5,
+  "total_slides": 25,
+  "unique_sha256_count": 25,
+  "dimensions": "1080x1350",
+  "openshorts_giant_numeric_cover_all_5": true,
+  "hero_5070_giant_font_wcag_aaa_verified": true,
+  "is_ai_generated_parent_all_true": true,
+  "is_ai_generated_children_all_false": true,
+  "dm_keyword_cta_all_5_present": true,
+  "compliance_3gates_all_5_passed": true,
+  "qa_sheet_png": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo06_ig_carousel_20270102\\qa_sheet_promo06_ig_carousel_25.png",
+  "divisions": {
+    "TOM": {
+      "division": "TOM",
+      "handle": "@truthofmarket",
+      "theme": "2027 Retirement Sequence-Risk Playbook: 24-Month T-Bill Buffer + Social Security 62 vs 67",
+      "scheduled_date_kst": "2027-01-02",
+      "scheduled_slot_kst": "17:23",
+      "ig_carousel": {
+        "enabled": true,
+        "mode": "carousel",
+        "scheduled_kst": "17:23",
+        "is_ai_generated": true,
+        "is_ai_generated_parent": true,
+        "is_ai_generated_children": false,
+        "ig_auto_first_comment": false,
+        "dm_webhook_keyword": "check",
+        "slide_urls": [
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/tom_carousel_2027-01-02/slide_01_openshorts_numeric_cover.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/tom_carousel_2027-01-02/slide_02_comparison_table.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/tom_carousel_2027-01-02/slide_03_visual_bars.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/tom_carousel_2027-01-02/slide_04_action_checklist.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/tom_carousel_2027-01-02/slide_05_cta_card.png"
+        ],
+        "caption": "Your 2027 retirement crash rule should fit on one calm page. Swipe all 5 cards and save before volatility tests your withdrawal plan.\n\nLive US market snapshot ({{AS_OF_DATE}}): SMH Fear & Greed {{FG_SCORE}}/100 ({{FG_LABEL_EN}} · SMH {{SMH_PRICE}} · XLV {{XLV_PRICE}} · SGOV {{SGOV_PRICE}} at {{SGOV_YIELD}}).\n\nHow many months of essential living expenses do you keep outside stocks — 12 months or 24 months? Drop 12 or 24 below.\n\nFree 60s SMH x XLV Stress Test & 2027 Calculators -> @truthofmarket bio (truthofmarket.com/tools/)\n\nComment 'check' below for the free 60s retirement stress-test link (sent right away).\n\nEducational historical data only, not financial advice.\n\n#RetirementPlanning #SequenceRisk #TreasuryBills #SocialSecurity #WealthPreservation"
+      },
+      "funnel_meta": {
+        "tools_hub_url": "https://truthofmarket.com/tools/",
+        "whop_standalone_plan": "plan_hCBWEBBRq7WwD",
+        "whop_tiers": [
+          "plan_xIpLzFNR8SlMz",
+          "plan_xVJeNwyrDef8T",
+          "plan_9sdgFI753ucXQ"
+        ],
+        "sns_price_preexposure_count": 0
+      },
+      "slides": [
+        {
+          "slide": 1,
+          "filename": "slide_01_openshorts_numeric_cover.png",
+          "local_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo06_ig_carousel_20270102\\slides_25\\tom_carousel_2027-01-02\\slide_01_openshorts_numeric_cover.png",
+          "r2_staging_rel": "carousels_2027-01-02/tom_carousel_2027-01-02/slide_01_openshorts_numeric_cover.png",
+          "r2_staging_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/tom_carousel_2027-01-02/slide_01_openshorts_numeric_cover.png",
+          "width": 1080,
+          "height": 1350,
+          "size_bytes": 87955,
+          "sha256_16": "ca0298b71bcee652",
+          "metrics": {
+            "slide": 1,
+            "template": "openshorts_giant_numeric_cover",
+            "giant_number": "24 mo",
+            "giant_number_px": 178,
+            "headline_px": 58,
+            "body_min_px": 30,
+            "wcag_ink_bg_contrast": 16.31,
+            "wcag_hero_num_contrast": 10.23
+          }
+        },
+        {
+          "slide": 2,
+          "filename": "slide_02_comparison_table.png",
+          "local_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo06_ig_carousel_20270102\\slides_25\\tom_carousel_2027-01-02\\slide_02_comparison_table.png",
+          "r2_staging_rel": "carousels_2027-01-02/tom_carousel_2027-01-02/slide_02_comparison_table.png",
+          "r2_staging_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/tom_carousel_2027-01-02/slide_02_comparison_table.png",
+          "width": 1080,
+          "height": 1350,
+          "size_bytes": 107417,
+          "sha256_16": "f0286470976ca36f",
+          "metrics": {
+            "slide": 2,
+            "template": "comparison_table",
+            "headline_px": 50,
+            "body_min_px": 26,
+            "wcag_ink_bg_contrast": 16.31
+          }
+        },
+        {
+          "slide": 3,
+          "filename": "slide_03_visual_bars.png",
+          "local_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo06_ig_carousel_20270102\\slides_25\\tom_carousel_2027-01-02\\slide_03_visual_bars.png",
+          "r2_staging_rel": "carousels_2027-01-02/tom_carousel_2027-01-02/slide_03_visual_bars.png",
+          "r2_staging_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/tom_carousel_2027-01-02/slide_03_visual_bars.png",
+          "width": 1080,
+          "height": 1350,
+          "size_bytes": 92419,
+          "sha256_16": "8a09e4c965a5c987",
+          "metrics": {
+            "slide": 3,
+            "template": "proportional_bar_chart",
+            "headline_px": 50,
+            "body_min_px": 24,
+            "wcag_ink_bg_contrast": 16.31
+          }
+        },
+        {
+          "slide": 4,
+          "filename": "slide_04_action_checklist.png",
+          "local_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo06_ig_carousel_20270102\\slides_25\\tom_carousel_2027-01-02\\slide_04_action_checklist.png",
+          "r2_staging_rel": "carousels_2027-01-02/tom_carousel_2027-01-02/slide_04_action_checklist.png",
+          "r2_staging_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/tom_carousel_2027-01-02/slide_04_action_checklist.png",
+          "width": 1080,
+          "height": 1350,
+          "size_bytes": 103864,
+          "sha256_16": "68bb98fa1a9ccba1",
+          "metrics": {
+            "slide": 4,
+            "template": "action_checklist_3step",
+            "headline_px": 50,
+            "body_min_px": 26,
+            "wcag_ink_bg_contrast": 16.31
+          }
+        },
+        {
+          "slide": 5,
+          "filename": "slide_05_cta_card.png",
+          "local_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo06_ig_carousel_20270102\\slides_25\\tom_carousel_2027-01-02\\slide_05_cta_card.png",
+          "r2_staging_rel": "carousels_2027-01-02/tom_carousel_2027-01-02/slide_05_cta_card.png",
+          "r2_staging_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/tom_carousel_2027-01-02/slide_05_cta_card.png",
+          "width": 1080,
+          "height": 1350,
+          "size_bytes": 105085,
+          "sha256_16": "f99591949f616001",
+          "metrics": {
+            "slide": 5,
+            "template": "dark_luxe_cta_dm_keyword",
+            "headline_px": 54,
+            "body_min_px": 25,
+            "wcag_dark_card_contrast": 17.06,
+            "wcag_cta_btn_contrast": 10.23
+          }
+        }
+      ],
+      "compliance_all_3_gates_passed": true,
+      "hero_senior_wcag_aaa": null
+    },
+    "KFG": {
+      "division": "KFG",
+      "handle": "@kisfitglobal",
+      "theme": "2027 Parent Height Blueprint: Why Mid-Parental Formulas Swing ±3.3 Inches",
+      "scheduled_date_kst": "2027-01-02",
+      "scheduled_slot_kst": "18:13",
+      "ig_carousel": {
+        "enabled": true,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "is_ai_generated": true,
+        "is_ai_generated_parent": true,
+        "is_ai_generated_children": false,
+        "ig_auto_first_comment": false,
+        "dm_webhook_keyword": "chart",
+        "slide_urls": [
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/kfg_carousel_2027-01-02/slide_01_openshorts_numeric_cover.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/kfg_carousel_2027-01-02/slide_02_comparison_table.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/kfg_carousel_2027-01-02/slide_03_visual_bars.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/kfg_carousel_2027-01-02/slide_04_action_checklist.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/kfg_carousel_2027-01-02/slide_05_cta_card.png"
+        ],
+        "caption": "The classic (Dad + Mom +/- 5 in) / 2 height formula swings +/-3.3 inches (+/-8.5 cm). Swipe all 5 cards and save before your child's next pediatric checkup.\n\nPlotting exact age-in-months on public US CDC 2000 charts plus tracking 2.0-2.5 in/yr annual velocity gives parents far calmer answers than flashy supplement ads.\n\nWhat are Mom and Dad's heights in your family? Share below.\n\nFree 30s 3-field US CDC Percentile Check & Printable Tracker -> @kisfitglobal bio (kisfitglobal.com/tools/)\n\nComment 'chart' below for the free 30s US CDC percentile chart link (sent right away).\n\nEducational guide based on public US CDC 2000 growth charts. Not medical advice.\n\n#ChildGrowth #USCDC #GrowthChart #BoneAge #ParentingTips"
+      },
+      "funnel_meta": {
+        "tools_hub_url": "https://kisfitglobal.com/tools/",
+        "polar_offline_tracker": "https://buy.polar.sh/polar_cl_jARBNDr6BfRb5ZjkdkZL1xy3N9GWOi7UQ3Fzc3gIhI1?locale=en",
+        "polar_tiers": [
+          "polar_cl_v2pLSQbvj13RJxb57w8fqVjZ4h2C7YopmPUDr3vxfG6",
+          "polar_cl_p8DAvlbz7wPj6SOPKhHjT5aaNyA2F3I528A3c15nBND",
+          "polar_cl_iCvFT7ApBXaG7fRlOqjqbrRwXx0caCgnuITrW3TKk0e"
+        ],
+        "affiliate_links_count": 0,
+        "sns_price_preexposure_count": 0
+      },
+      "slides": [
+        {
+          "slide": 1,
+          "filename": "slide_01_openshorts_numeric_cover.png",
+          "local_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo06_ig_carousel_20270102\\slides_25\\kfg_carousel_2027-01-02\\slide_01_openshorts_numeric_cover.png",
+          "r2_staging_rel": "carousels_2027-01-02/kfg_carousel_2027-01-02/slide_01_openshorts_numeric_cover.png",
+          "r2_staging_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/kfg_carousel_2027-01-02/slide_01_openshorts_numeric_cover.png",
+          "width": 1080,
+          "height": 1350,
+          "size_bytes": 85596,
+          "sha256_16": "8baa9b4988397474",
+          "metrics": {
+            "slide": 1,
+            "template": "openshorts_giant_numeric_cover",
+            "giant_number": "±3.3 in",
+            "giant_number_px": 178,
+            "headline_px": 58,
+            "body_min_px": 30,
+            "wcag_ink_bg_contrast": 16.02,
+            "wcag_hero_num_contrast": 10.02
+          }
+        },
+        {
+          "slide": 2,
+          "filename": "slide_02_comparison_table.png",
+          "local_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo06_ig_carousel_20270102\\slides_25\\kfg_carousel_2027-01-02\\slide_02_comparison_table.png",
+          "r2_staging_rel": "carousels_2027-01-02/kfg_carousel_2027-01-02/slide_02_comparison_table.png",
+          "r2_staging_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/kfg_carousel_2027-01-02/slide_02_comparison_table.png",
+          "width": 1080,
+          "height": 1350,
+          "size_bytes": 110036,
+          "sha256_16": "e19da812b2f56cf2",
+          "metrics": {
+            "slide": 2,
+            "template": "comparison_table",
+            "headline_px": 50,
+            "body_min_px": 26,
+            "wcag_ink_bg_contrast": 16.02
+          }
+        },
+        {
+          "slide": 3,
+          "filename": "slide_03_visual_bars.png",
+          "local_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo06_ig_carousel_20270102\\slides_25\\kfg_carousel_2027-01-02\\slide_03_visual_bars.png",
+          "r2_staging_rel": "carousels_2027-01-02/kfg_carousel_2027-01-02/slide_03_visual_bars.png",
+          "r2_staging_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/kfg_carousel_2027-01-02/slide_03_visual_bars.png",
+          "width": 1080,
+          "height": 1350,
+          "size_bytes": 113446,
+          "sha256_16": "1b286fb7fc696efa",
+          "metrics": {
+            "slide": 3,
+            "template": "proportional_bar_chart",
+            "headline_px": 50,
+            "body_min_px": 24,
+            "wcag_ink_bg_contrast": 16.02
+          }
+        },
+        {
+          "slide": 4,
+          "filename": "slide_04_action_checklist.png",
+          "local_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo06_ig_carousel_20270102\\slides_25\\kfg_carousel_2027-01-02\\slide_04_action_checklist.png",
+          "r2_staging_rel": "carousels_2027-01-02/kfg_carousel_2027-01-02/slide_04_action_checklist.png",
+          "r2_staging_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/kfg_carousel_2027-01-02/slide_04_action_checklist.png",
+          "width": 1080,
+          "height": 1350,
+          "size_bytes": 107364,
+          "sha256_16": "8e7f97cfe20e9e00",
+          "metrics": {
+            "slide": 4,
+            "template": "action_checklist_3step",
+            "headline_px": 50,
+            "body_min_px": 26,
+            "wcag_ink_bg_contrast": 16.02
+          }
+        },
+        {
+          "slide": 5,
+          "filename": "slide_05_cta_card.png",
+          "local_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo06_ig_carousel_20270102\\slides_25\\kfg_carousel_2027-01-02\\slide_05_cta_card.png",
+          "r2_staging_rel": "carousels_2027-01-02/kfg_carousel_2027-01-02/slide_05_cta_card.png",
+          "r2_staging_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/kfg_carousel_2027-01-02/slide_05_cta_card.png",
+          "width": 1080,
+          "height": 1350,
+          "size_bytes": 108079,
+          "sha256_16": "d874ca4301377a31",
+          "metrics": {
+            "slide": 5,
+            "template": "dark_luxe_cta_dm_keyword",
+            "headline_px": 54,
+            "body_min_px": 25,
+            "wcag_dark_card_contrast": 15.02,
+            "wcag_cta_btn_contrast": 10.02
+          }
+        }
+      ],
+      "compliance_all_3_gates_passed": true,
+      "hero_senior_wcag_aaa": null
+    },
+    "GBA": {
+      "division": "GBA",
+      "handle": "@getbreakai",
+      "theme": "2027年 新NISA 2,000万円 暴落時の取り崩し順番＆個人向け国債クッション",
+      "scheduled_date_kst": "2027-01-02",
+      "scheduled_slot_kst": "19:07",
+      "ig_carousel": {
+        "enabled": true,
+        "mode": "carousel",
+        "scheduled_kst": "19:07",
+        "is_ai_generated": true,
+        "is_ai_generated_parent": true,
+        "is_ai_generated_children": false,
+        "ig_auto_first_comment": false,
+        "dm_webhook_keyword": "診断",
+        "slide_urls": [
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/gba_carousel_2027-01-02/slide_01_openshorts_numeric_cover.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/gba_carousel_2027-01-02/slide_02_comparison_table.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/gba_carousel_2027-01-02/slide_03_visual_bars.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/gba_carousel_2027-01-02/slide_04_action_checklist.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/gba_carousel_2027-01-02/slide_05_cta_card.png"
+        ],
+        "caption": "新NISA 2,000万円、本当に差がつくのは暴落した年の取り崩し順番です。2027年の見直し用に5枚を保存してお使いください。\n\n米国市場の最新数値（{{AS_OF_DATE}}終値時点）：半導体SMH 恐怖と強欲指数 {{FG_SCORE}}/100（{{FG_LABEL_JA}} · SMH {{SMH_PRICE}} / XLV {{XLV_PRICE}} / SGOV {{SGOV_PRICE}} · 利回り {{SGOV_YIELD}}参考）。\n\n老後の安全クッションは、①12ヶ月派 ですか？ ②24ヶ月派 ですか？コメントで教えてください。\n\n無料30秒・新NISA安全クッション試算 -> @getbreakai プロフィール (getbreakai.com/jp/tools/)\n\nコメントで『診断』と送っていただければ、無料30秒チェックのご案内をすぐにお届けします。\n\n※2000-2025年公開データに基づく教育用統計であり、投資助言ではありません。\n\n#新NISA #老後資金 #資産取り崩し #個人向け国債 #資産防衛"
+      },
+      "funnel_meta": {
+        "tools_hub_url": "https://getbreakai.com/jp/tools/",
+        "whop_standalone_plan": "plan_qw9CNquEXFFMl",
+        "whop_tiers": [
+          "plan_j2eaOW4jizw2M",
+          "plan_UtG9mA9L5pZIS",
+          "plan_ahYIXbLDE0CsQ"
+        ],
+        "t_me_links_count": 0,
+        "sns_price_preexposure_count": 0
+      },
+      "slides": [
+        {
+          "slide": 1,
+          "filename": "slide_01_openshorts_numeric_cover.png",
+          "local_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo06_ig_carousel_20270102\\slides_25\\gba_carousel_2027-01-02\\slide_01_openshorts_numeric_cover.png",
+          "r2_staging_rel": "carousels_2027-01-02/gba_carousel_2027-01-02/slide_01_openshorts_numeric_cover.png",
+          "r2_staging_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/gba_carousel_2027-01-02/slide_01_openshorts_numeric_cover.png",
+          "width": 1080,
+          "height": 1350,
+          "size_bytes": 138112,
+          "sha256_16": "daa40c5510c21f0c",
+          "metrics": {
+            "slide": 1,
+            "template": "openshorts_giant_numeric_cover",
+            "giant_number": "56ヶ月",
+            "giant_number_px": 178,
+            "headline_px": 58,
+            "body_min_px": 30,
+            "wcag_ink_bg_contrast": 16.22,
+            "wcag_hero_num_contrast": 10.32
+          }
+        },
+        {
+          "slide": 2,
+          "filename": "slide_02_comparison_table.png",
+          "local_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo06_ig_carousel_20270102\\slides_25\\gba_carousel_2027-01-02\\slide_02_comparison_table.png",
+          "r2_staging_rel": "carousels_2027-01-02/gba_carousel_2027-01-02/slide_02_comparison_table.png",
+          "r2_staging_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/gba_carousel_2027-01-02/slide_02_comparison_table.png",
+          "width": 1080,
+          "height": 1350,
+          "size_bytes": 188630,
+          "sha256_16": "eaa4c7813956da56",
+          "metrics": {
+            "slide": 2,
+            "template": "comparison_table",
+            "headline_px": 50,
+            "body_min_px": 26,
+            "wcag_ink_bg_contrast": 16.22
+          }
+        },
+        {
+          "slide": 3,
+          "filename": "slide_03_visual_bars.png",
+          "local_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo06_ig_carousel_20270102\\slides_25\\gba_carousel_2027-01-02\\slide_03_visual_bars.png",
+          "r2_staging_rel": "carousels_2027-01-02/gba_carousel_2027-01-02/slide_03_visual_bars.png",
+          "r2_staging_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/gba_carousel_2027-01-02/slide_03_visual_bars.png",
+          "width": 1080,
+          "height": 1350,
+          "size_bytes": 155617,
+          "sha256_16": "566a6b3df58f3e7b",
+          "metrics": {
+            "slide": 3,
+            "template": "proportional_bar_chart",
+            "headline_px": 50,
+            "body_min_px": 24,
+            "wcag_ink_bg_contrast": 16.22
+          }
+        },
+        {
+          "slide": 4,
+          "filename": "slide_04_action_checklist.png",
+          "local_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo06_ig_carousel_20270102\\slides_25\\gba_carousel_2027-01-02\\slide_04_action_checklist.png",
+          "r2_staging_rel": "carousels_2027-01-02/gba_carousel_2027-01-02/slide_04_action_checklist.png",
+          "r2_staging_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/gba_carousel_2027-01-02/slide_04_action_checklist.png",
+          "width": 1080,
+          "height": 1350,
+          "size_bytes": 175465,
+          "sha256_16": "43c5cd57cc02c20a",
+          "metrics": {
+            "slide": 4,
+            "template": "action_checklist_3step",
+            "headline_px": 50,
+            "body_min_px": 26,
+            "wcag_ink_bg_contrast": 16.22
+          }
+        },
+        {
+          "slide": 5,
+          "filename": "slide_05_cta_card.png",
+          "local_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo06_ig_carousel_20270102\\slides_25\\gba_carousel_2027-01-02\\slide_05_cta_card.png",
+          "r2_staging_rel": "carousels_2027-01-02/gba_carousel_2027-01-02/slide_05_cta_card.png",
+          "r2_staging_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/gba_carousel_2027-01-02/slide_05_cta_card.png",
+          "width": 1080,
+          "height": 1350,
+          "size_bytes": 197829,
+          "sha256_16": "b49fc2d2f747e367",
+          "metrics": {
+            "slide": 5,
+            "template": "dark_luxe_cta_dm_keyword",
+            "headline_px": 54,
+            "body_min_px": 25,
+            "wcag_dark_card_contrast": 16.56,
+            "wcag_cta_btn_contrast": 10.32
+          }
+        }
+      ],
+      "compliance_all_3_gates_passed": true,
+      "hero_senior_wcag_aaa": null
+    },
+    "HERO": {
+      "division": "HERO",
+      "handle": "@paradise_hero1",
+      "theme": "2027 새해 첫 백운호의 사랑방 — 5070 큰글씨 무료 완곡·새해 꽃카드·안심 외출 안내",
+      "scheduled_date_kst": "2027-01-02",
+      "scheduled_slot_kst": "19:59",
+      "ig_carousel": {
+        "enabled": true,
+        "mode": "carousel",
+        "scheduled_kst": "19:59",
+        "is_ai_generated": true,
+        "is_ai_generated_parent": true,
+        "is_ai_generated_children": false,
+        "ig_auto_first_comment": false,
+        "dm_webhook_keyword": "링크",
+        "slide_urls": [
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/hero_carousel_2027-01-02/slide_01_openshorts_numeric_cover.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/hero_carousel_2027-01-02/slide_02_comparison_table.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/hero_carousel_2027-01-02/slide_03_visual_bars.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/hero_carousel_2027-01-02/slide_04_action_checklist.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/hero_carousel_2027-01-02/slide_05_cta_card.png"
+        ],
+        "caption": "2027 새해 복 많이 받으세요! 매주 금요일 저녁 6시(18:00) 열리는 백운호의 사랑방 새해 첫 안내를 큰글씨 5장에 담았습니다. 잊지 않게 저장해 두세요.\n\n회원가입 없이, 중간 광고 없이 백운호의 사랑방에서 〈어머니의 봄날〉 무료 완곡과 새해 아침 큰글씨 카톡 안부 꽃카드를 바로 즐기실 수 있습니다.\n\n새해에 가족분께 가장 먼저 전하고 싶은 덕담 한 마디를 댓글로 남겨주세요.\n\n무료 완곡·사연·새해 꽃카드 단일 링크 -> @paradise_hero1 프로필 (paradise-hero.com/tools/)\n\n댓글에 '링크' 남겨주시면 백운호 무료 완곡·아침 꽃카드 바로가기를 바로 보내드립니다.\n\nAI 가상 트로트 가수 백운호 창작 라디오\n\n※ 네이버 크리에이터샵·쿠팡 파트너스 활동의 일환으로 이에 따른 일정액의 수수료를 제공받습니다.\n\n#백운호 #백운호의사랑방 #어머니의봄날 #새해인사꽃카드 #사연라디오"
+      },
+      "funnel_meta": {
+        "tools_hub_url": "https://paradise-hero.com/tools/",
+        "naver_creator_shop": "https://cshop.naver.com/paradiseshop",
+        "coupang_partner_shop": "https://influencers.coupang.com/s/paradisehero",
+        "real_singer_mentions": 0,
+        "mfds_efficacy_claims": 0
+      },
+      "slides": [
+        {
+          "slide": 1,
+          "filename": "slide_01_openshorts_numeric_cover.png",
+          "local_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo06_ig_carousel_20270102\\slides_25\\hero_carousel_2027-01-02\\slide_01_openshorts_numeric_cover.png",
+          "r2_staging_rel": "carousels_2027-01-02/hero_carousel_2027-01-02/slide_01_openshorts_numeric_cover.png",
+          "r2_staging_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/hero_carousel_2027-01-02/slide_01_openshorts_numeric_cover.png",
+          "width": 1080,
+          "height": 1350,
+          "size_bytes": 87061,
+          "sha256_16": "ec24a8e2f6642f4e",
+          "metrics": {
+            "slide": 1,
+            "template": "openshorts_giant_numeric_cover",
+            "giant_number": "18:00",
+            "giant_number_px": 178,
+            "headline_px": 66,
+            "body_min_px": 38,
+            "wcag_ink_bg_contrast": 18.67,
+            "wcag_hero_num_contrast": 12.58
+          }
+        },
+        {
+          "slide": 2,
+          "filename": "slide_02_comparison_table.png",
+          "local_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo06_ig_carousel_20270102\\slides_25\\hero_carousel_2027-01-02\\slide_02_comparison_table.png",
+          "r2_staging_rel": "carousels_2027-01-02/hero_carousel_2027-01-02/slide_02_comparison_table.png",
+          "r2_staging_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/hero_carousel_2027-01-02/slide_02_comparison_table.png",
+          "width": 1080,
+          "height": 1350,
+          "size_bytes": 96298,
+          "sha256_16": "41bb568b8ee38907",
+          "metrics": {
+            "slide": 2,
+            "template": "comparison_table",
+            "headline_px": 58,
+            "body_min_px": 36,
+            "wcag_ink_bg_contrast": 18.67
+          }
+        },
+        {
+          "slide": 3,
+          "filename": "slide_03_visual_bars.png",
+          "local_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo06_ig_carousel_20270102\\slides_25\\hero_carousel_2027-01-02\\slide_03_visual_bars.png",
+          "r2_staging_rel": "carousels_2027-01-02/hero_carousel_2027-01-02/slide_03_visual_bars.png",
+          "r2_staging_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/hero_carousel_2027-01-02/slide_03_visual_bars.png",
+          "width": 1080,
+          "height": 1350,
+          "size_bytes": 102061,
+          "sha256_16": "bc365157ef2374c3",
+          "metrics": {
+            "slide": 3,
+            "template": "senior_cards",
+            "headline_px": 58,
+            "body_min_px": 36,
+            "wcag_ink_bg_contrast": 18.67
+          }
+        },
+        {
+          "slide": 4,
+          "filename": "slide_04_action_checklist.png",
+          "local_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo06_ig_carousel_20270102\\slides_25\\hero_carousel_2027-01-02\\slide_04_action_checklist.png",
+          "r2_staging_rel": "carousels_2027-01-02/hero_carousel_2027-01-02/slide_04_action_checklist.png",
+          "r2_staging_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/hero_carousel_2027-01-02/slide_04_action_checklist.png",
+          "width": 1080,
+          "height": 1350,
+          "size_bytes": 112216,
+          "sha256_16": "b723ff346428c539",
+          "metrics": {
+            "slide": 4,
+            "template": "action_checklist_3step",
+            "headline_px": 58,
+            "body_min_px": 36,
+            "wcag_ink_bg_contrast": 18.67
+          }
+        },
+        {
+          "slide": 5,
+          "filename": "slide_05_cta_card.png",
+          "local_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo06_ig_carousel_20270102\\slides_25\\hero_carousel_2027-01-02\\slide_05_cta_card.png",
+          "r2_staging_rel": "carousels_2027-01-02/hero_carousel_2027-01-02/slide_05_cta_card.png",
+          "r2_staging_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/hero_carousel_2027-01-02/slide_05_cta_card.png",
+          "width": 1080,
+          "height": 1350,
+          "size_bytes": 115168,
+          "sha256_16": "100fec4ae61a1734",
+          "metrics": {
+            "slide": 5,
+            "template": "dark_luxe_cta_dm_keyword",
+            "headline_px": 62,
+            "body_min_px": 36,
+            "wcag_dark_card_contrast": 17.94,
+            "wcag_cta_btn_contrast": 12.58
+          }
+        }
+      ],
+      "compliance_all_3_gates_passed": true,
+      "hero_senior_wcag_aaa": {
+        "min_body_px": 36,
+        "min_contrast_ratio": 12.58,
+        "passed": true
+      }
+    },
+    "KFK": {
+      "division": "KFK",
+      "handle": "@kids_fit1",
+      "theme": "2027 새 학년 준비: 부모 키 공식 ±8.5cm 오차와 초등 개월 수 백분위 정리",
+      "scheduled_date_kst": "2027-01-02",
+      "scheduled_slot_kst": "20:47",
+      "ig_carousel": {
+        "enabled": true,
+        "mode": "carousel",
+        "scheduled_kst": "20:47",
+        "is_ai_generated": true,
+        "is_ai_generated_parent": true,
+        "is_ai_generated_children": false,
+        "ig_auto_first_comment": false,
+        "dm_webhook_keyword": "링크",
+        "slide_urls": [
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/kfk_carousel_2027-01-02/slide_01_openshorts_numeric_cover.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/kfk_carousel_2027-01-02/slide_02_comparison_table.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/kfk_carousel_2027-01-02/slide_03_visual_bars.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/kfk_carousel_2027-01-02/slide_04_action_checklist.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/kfk_carousel_2027-01-02/slide_05_cta_card.png"
+        ],
+        "caption": "부모 키 평균 공식(아빠+엄마÷2)은 원래 ±8.5cm, 총 17cm 폭을 갖습니다. 새 학기 전 저장해 두고 5장을 넘겨 질병관리청 2017 기준 핵심 포인트를 확인해 보세요.\n\n같은 학년이라도 1월생과 12월생은 11개월 차이입니다. 개월 수 백분위와 최근 1년 성장속도(cm/년), 뼈나이 시차를 함께 적어두면 불필요한 비교 걱정이 확 줄어듭니다.\n\n우리 아이는 몇 월생이고 지난 1년 몇 cm 자랐나요? 댓글로 나눠주세요.\n\n상업성 영양제·제휴 광고 0건 · 1분 무료 백분위·예상키 확인 -> @kids_fit1 프로필 상단 링크 (kidsfit.co.kr/tools/)\n\n댓글에 '링크' 남겨주시면 질병관리청 2017 무료 1분 예상키·백분위 참고를 바로 보내드립니다.\n\n※ 질병관리청 2017 공식 성장도표 기준 비의료 교육 정보이며 소아청소년과 전문의의 의학적 상담을 대신하지 않습니다.\n\n#아이키성장 #초등키성장 #질병관리청성장도표 #예상키확인 #개월수백분위"
+      },
+      "funnel_meta": {
+        "tools_hub_url": "https://kidsfit.co.kr/tools/",
+        "growth_chart_hub": "https://kidsfit.co.kr/growth-chart/",
+        "kmong_gig_id": "889000",
+        "latpeed_tier_ids": [
+          "daMaP",
+          "_5Nq4",
+          "88DyN"
+        ],
+        "affiliate_links_count": 0,
+        "medical_banned_terms_count": 0,
+        "sns_price_preexposure_count": 0
+      },
+      "slides": [
+        {
+          "slide": 1,
+          "filename": "slide_01_openshorts_numeric_cover.png",
+          "local_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo06_ig_carousel_20270102\\slides_25\\kfk_carousel_2027-01-02\\slide_01_openshorts_numeric_cover.png",
+          "r2_staging_rel": "carousels_2027-01-02/kfk_carousel_2027-01-02/slide_01_openshorts_numeric_cover.png",
+          "r2_staging_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/kfk_carousel_2027-01-02/slide_01_openshorts_numeric_cover.png",
+          "width": 1080,
+          "height": 1350,
+          "size_bytes": 76385,
+          "sha256_16": "6705e58899be2850",
+          "metrics": {
+            "slide": 1,
+            "template": "openshorts_giant_numeric_cover",
+            "giant_number": "±8.5cm",
+            "giant_number_px": 178,
+            "headline_px": 58,
+            "body_min_px": 30,
+            "wcag_ink_bg_contrast": 16.42,
+            "wcag_hero_num_contrast": 9.81
+          }
+        },
+        {
+          "slide": 2,
+          "filename": "slide_02_comparison_table.png",
+          "local_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo06_ig_carousel_20270102\\slides_25\\kfk_carousel_2027-01-02\\slide_02_comparison_table.png",
+          "r2_staging_rel": "carousels_2027-01-02/kfk_carousel_2027-01-02/slide_02_comparison_table.png",
+          "r2_staging_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/kfk_carousel_2027-01-02/slide_02_comparison_table.png",
+          "width": 1080,
+          "height": 1350,
+          "size_bytes": 86013,
+          "sha256_16": "ddcb2efd3689810e",
+          "metrics": {
+            "slide": 2,
+            "template": "comparison_table",
+            "headline_px": 50,
+            "body_min_px": 26,
+            "wcag_ink_bg_contrast": 16.42
+          }
+        },
+        {
+          "slide": 3,
+          "filename": "slide_03_visual_bars.png",
+          "local_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo06_ig_carousel_20270102\\slides_25\\kfk_carousel_2027-01-02\\slide_03_visual_bars.png",
+          "r2_staging_rel": "carousels_2027-01-02/kfk_carousel_2027-01-02/slide_03_visual_bars.png",
+          "r2_staging_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/kfk_carousel_2027-01-02/slide_03_visual_bars.png",
+          "width": 1080,
+          "height": 1350,
+          "size_bytes": 100239,
+          "sha256_16": "ddedc16df521cf8e",
+          "metrics": {
+            "slide": 3,
+            "template": "proportional_bar_chart",
+            "headline_px": 50,
+            "body_min_px": 24,
+            "wcag_ink_bg_contrast": 16.42
+          }
+        },
+        {
+          "slide": 4,
+          "filename": "slide_04_action_checklist.png",
+          "local_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo06_ig_carousel_20270102\\slides_25\\kfk_carousel_2027-01-02\\slide_04_action_checklist.png",
+          "r2_staging_rel": "carousels_2027-01-02/kfk_carousel_2027-01-02/slide_04_action_checklist.png",
+          "r2_staging_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/kfk_carousel_2027-01-02/slide_04_action_checklist.png",
+          "width": 1080,
+          "height": 1350,
+          "size_bytes": 84473,
+          "sha256_16": "45a243289b9129fb",
+          "metrics": {
+            "slide": 4,
+            "template": "action_checklist_3step",
+            "headline_px": 50,
+            "body_min_px": 26,
+            "wcag_ink_bg_contrast": 16.42
+          }
+        },
+        {
+          "slide": 5,
+          "filename": "slide_05_cta_card.png",
+          "local_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo06_ig_carousel_20270102\\slides_25\\kfk_carousel_2027-01-02\\slide_05_cta_card.png",
+          "r2_staging_rel": "carousels_2027-01-02/kfk_carousel_2027-01-02/slide_05_cta_card.png",
+          "r2_staging_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2027-01-02/kfk_carousel_2027-01-02/slide_05_cta_card.png",
+          "width": 1080,
+          "height": 1350,
+          "size_bytes": 91436,
+          "sha256_16": "a8665a070dcb3fcb",
+          "metrics": {
+            "slide": 5,
+            "template": "dark_luxe_cta_dm_keyword",
+            "headline_px": 54,
+            "body_min_px": 25,
+            "wcag_dark_card_contrast": 14.71,
+            "wcag_cta_btn_contrast": 9.81
+          }
+        }
+      ],
+      "compliance_all_3_gates_passed": true,
+      "hero_senior_wcag_aaa": null
+    }
+  }
+}
