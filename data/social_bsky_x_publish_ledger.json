@@ -2366,10 +2366,31 @@
       "link": "https://kisfitglobal.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-18T03:58:32.790384+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "card_direct_tools",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "tools-direct",
+      "single_hashtag": "#FinSky",
+      "date": "2026-12-18",
+      "topic_id": "TOM_S5_LOSS",
+      "headline": "Don't decide in the dark, preview our free 2-page sample PDF before opening the full workbook.",
+      "first_sentence": "Don't decide in the dark, preview our free 2-page sample PDF before opening the full workbook.",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4vgeg47fw2y",
+      "post_cid": "bafyreifh4bsdv2sigy25mkvmg2wmxmbf3yksyob3w2rg5pt7yhnp2gm2by",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/tools/",
+      "status": "published_live",
+      "published_at_kst": "2026-12-18T06:29:06.425323+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-18 04:49:11 KST",
+  "updated_at_kst": "2026-12-18 06:29:06 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
