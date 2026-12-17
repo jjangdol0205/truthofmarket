@@ -2219,10 +2219,31 @@
       "link": "https://kisfitglobal.com/tools/",
       "status": "published_live",
       "published_at_kst": "2026-12-17T08:58:55.423648+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-17",
+      "topic_id": "GBA_S4_SELF",
+      "headline": "証券窓口の勧誘を受けず、自分のペースで静かに老後資金を整えたい50〜60代の方へ。",
+      "first_sentence": "証券窓口の勧誘を受けず、自分のペースで静かに老後資金を整えたい50〜60代の方へ。",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n4tge5xtl32r",
+      "post_cid": "bafyreielrh7bjmcfbx4sw5ezzcyclejyis5ezazkngdwouaqc6x4bl4t2q",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-17T11:23:37.885105+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-17 08:58:55 KST",
+  "updated_at_kst": "2026-12-17 11:23:37 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
