@@ -2345,10 +2345,31 @@
       "link": "https://truthofmarket.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-18T03:37:10.205902+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-18",
+      "topic_id": "KFG_S4_PROOF",
+      "headline": "Track up to 4 siblings across 6 monthly wall-height check-ins using official US CDC velocity tables.",
+      "first_sentence": "Track up to 4 siblings across 6 monthly wall-height check-ins using official US CDC velocity",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n4v5x6xn2l2y",
+      "post_cid": "bafyreihf2ghphtcs5jjqldizwquddarvklbsogpzrcb5svnhzt4c4f5smi",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-18T03:58:32.790384+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-18 03:37:10 KST",
+  "updated_at_kst": "2026-12-18 03:58:32 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
