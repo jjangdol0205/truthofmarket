@@ -1,0 +1,30 @@
+{
+  "schema_version": "promo07-qa-v1",
+  "item_id": "PROMO-07",
+  "created_at_kst": "2026-12-17 20:05:25 KST",
+  "total_pins": 30,
+  "counts_by_div": {
+    "TOM": 10,
+    "GBA": 10,
+    "KFG": 10
+  },
+  "blocked_kr_pins": 0,
+  "unique_sha256_count": 30,
+  "unique_direct_tool_urls_count": 30,
+  "all_1000x1500": true,
+  "safe_zone_all_30_passed": true,
+  "min_bottom_clearance_px": 174,
+  "zero_hangul_all_30_verified": true,
+  "zero_paid_price_leaks": true,
+  "k1_lecture_openers": 0,
+  "k2_empty_adjectives": 0,
+  "kfg_medical_affiliate_leaks": 0,
+  "gba_banned_term_leaks": 0,
+  "pv5_validator_30_of_30_passed": true,
+  "promo_hard_gate_30_of_30_passed": true,
+  "omnichannel_ledger_engine_30_of_30_passed": true,
+  "flow_credits_spent": 0,
+  "paid_llm_usd": 0,
+  "live_web_bytes_changed": 0,
+  "FINAL_VERDICT": "ALL_PASS"
+}
