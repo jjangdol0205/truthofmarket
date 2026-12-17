@@ -96,6 +96,17 @@ export async function onRequest(context) {
   }
 
   // Permanent 301 redirect from legacy /semi-fear-greed path to canonical /smh-fear-greed
+    // GSC-FIX-02: Redirect retired 2026-12-07 RMD note and legacy /article/* & /preset/* 404s cleanly (301)
+  if (p === '/insights/tom-dec-rmd-sgov-2026-12-07' || p === '/insights/tom-dec-rmd-sgov-2026-12-07.html') {
+    return Response.redirect('https://truthofmarket.com/tools/rmd-sgov-buffer', 301);
+  }
+  if (p.startsWith('/article/')) {
+    return Response.redirect('https://truthofmarket.com/insights/', 301);
+  }
+  if (p.startsWith('/preset/')) {
+    return Response.redirect('https://truthofmarket.com/', 301);
+  }
+
   if (p === '/semi-fear-greed' || p === '/semi-fear-greed.html' || p === '/semi-fear-greed/') {
     return Response.redirect('https://truthofmarket.com/smh-fear-greed', 301);
   }

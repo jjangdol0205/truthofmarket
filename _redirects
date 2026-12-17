@@ -13,3 +13,7 @@ https://www.truthofmarket.com/* https://truthofmarket.com/:splat 301
 /api/semi/overview /static_api/semi_overview.json 200
 /api/semi/history /static_api/semi_history_1Y.json 200
 /data/semi_overview.json /static_api/semi_overview.json 200
+/insights/tom-dec-rmd-sgov-2026-12-07 /tools/rmd-sgov-buffer 301
+/insights/tom-dec-rmd-sgov-2026-12-07.html /tools/rmd-sgov-buffer 301
+/article/* /insights/ 301
+/preset/* / 301
