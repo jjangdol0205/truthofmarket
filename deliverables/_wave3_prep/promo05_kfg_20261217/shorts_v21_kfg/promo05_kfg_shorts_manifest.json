@@ -1,0 +1,598 @@
+{
+  "schema_version": "promo05-kfg-wave3-shorts-v21-20261217",
+  "item_id": "PROMO-05",
+  "division": "KFG",
+  "created_at_kst": "2026-12-17T09:48:29+09:00",
+  "apply_from_kst": "2026-12-18T14:00:00+09:00",
+  "flow_credits_spent": 0,
+  "paid_llm_usd": 0.0,
+  "tts_used": false,
+  "yt_count": 2,
+  "ig_count": 2,
+  "yt_ig_distinct_verified": true,
+  "ig_is_ai_generated_all_true": true,
+  "ig_emerald_endcard_all_true": true,
+  "ig_dm_keyword_cta_all_present": true,
+  "unique_vault_clips_used": 8,
+  "ai_faces_pre_audited": 0,
+  "zero_hangul_verified": true,
+  "unique_sha256_count": 4,
+  "affiliate_links_count": 0,
+  "medical_banned_terms_count": 0,
+  "sns_paid_price_leaks": 0,
+  "landing_funnel": {
+    "tools_hub_url": "https://kisfitglobal.com/tools/",
+    "yt_go_url": "https://kisfitglobal.com/go/yt-b",
+    "polar_offline_tracker_key": "KFG_OFFLINE_TRACKER_KIT",
+    "polar_offline_tracker_checkout_url": "https://buy.polar.sh/polar_cl_jARBNDr6BfRb5ZjkdkZL1xy3N9GWOi7UQ3Fzc3gIhI1?locale=en",
+    "polar_tier_slugs": [
+      "polar_cl_v2pLSQbvj13RJxb57w8fqVjZ4h2C7YopmPUDr3vxfG6",
+      "polar_cl_p8DAvlbz7wPj6SOPKhHjT5aaNyA2F3I528A3c15nBND",
+      "polar_cl_iCvFT7ApBXaG7fRlOqjqbrRwXx0caCgnuITrW3TKk0e"
+    ],
+    "affiliate_links_count": 0,
+    "sns_price_preexposure_count": 0
+  },
+  "shorts": [
+    {
+      "short_id": "kfg_w3_yt_01_bone_age_2yr_tracker_v21",
+      "division": "KFG",
+      "platform_track": "yt_only",
+      "story_archetype": "bone_age_2yr_gap_offline_pediatric_tracker",
+      "is_ai_generated": true,
+      "containsSyntheticMedia": false,
+      "selfDeclaredMadeForKids": false,
+      "privacyStatus": "public",
+      "vault_clip_files": [
+        "flow_veo31_kfg_20261217_015840_40e97aae.mp4",
+        "seed_kfg_a1037ecd_Pencil_writing_on_notebook_paper_9.mp4"
+      ],
+      "mp4_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo05_kfg_20261217\\shorts_v21_kfg\\kfg_w3_yt_01_bone_age_2yr_tracker_v21.mp4",
+      "probe": {
+        "duration_sec": 14.5,
+        "is_1080x1920": true,
+        "has_h264": true,
+        "has_aac_audio": true,
+        "size_bytes": 7754278,
+        "sha256": "d86f641cd428a51f096e94c2f0e3cae9d01ae6d0f656e45fed4e7afec59aa6ef",
+        "sha256_16": "d86f641cd428a51f"
+      },
+      "hook_scoring": {
+        "division": "KFG",
+        "niche_group": "child_growth_3040",
+        "format_family": "numeric_parent_question",
+        "llm_cost_usd": 0.0,
+        "winner_id": "H1",
+        "winner_text": "Bone age +2 yrs: your child's %?",
+        "winner_score": 88.4,
+        "scored_candidates": [
+          {
+            "candidate_id": "H1",
+            "format_family": "numeric_parent_question",
+            "text": "Bone age +2 yrs: your child's %?",
+            "length": "7 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 23.4,
+              "has_direct_question": 28.0,
+              "concise_under_limit": 22.0,
+              "parent_self_substitution": 15.0
+            },
+            "total_score": 88.4
+          },
+          {
+            "candidate_id": "H3",
+            "format_family": "numeric_parent_question",
+            "text": "Same 4 ft 6 in, 3-inch gap: why?",
+            "length": "8 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 30.0,
+              "has_direct_question": 28.0,
+              "concise_under_limit": 22.0,
+              "parent_self_substitution": 3.0
+            },
+            "total_score": 83.0
+          },
+          {
+            "candidate_id": "H2",
+            "format_family": "numeric_parent_question",
+            "text": "Children grow at different skeletal paces",
+            "length": "6 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 0.0,
+              "has_direct_question": 5.6,
+              "concise_under_limit": 22.0,
+              "parent_self_substitution": 3.0
+            },
+            "total_score": 30.6
+          }
+        ],
+        "score_summary_line": "H1:88.4 / H2:30.6 / H3:83.0"
+      },
+      "winner_hook": "Bone age +2 yrs: your child's %?",
+      "v21_spec_audit": {
+        "top_metric_1line_px_min": 62,
+        "top_metric_1line_px_all": [
+          62,
+          62,
+          62
+        ],
+        "center_scrim_px_y460_950": 0,
+        "body_overlay_coverage_pct_max": 15.29,
+        "safe_zone_0px_all_layers": true,
+        "ig_emerald_non_yellow_verified": false,
+        "overlays_checked": 6,
+        "v21_passed": true
+      },
+      "motion_qa": {
+        "mad_00_05": 0.71,
+        "mad_05_15": 17.06,
+        "mad_05_50": 19.75,
+        "mad_50_endcard": 74.2,
+        "first_2s_max_mad": 17.06,
+        "passed": true
+      },
+      "compliance_5gate": {
+        "division": "KFG",
+        "passed": true,
+        "tts_used": false,
+        "tofu_glyphs": 0,
+        "glyphs_checked": 675,
+        "zero_brackets": true,
+        "zero_banned_terms": true
+      },
+      "landing_funnel": {
+        "tools_hub_url": "https://kisfitglobal.com/tools/",
+        "yt_go_url": "https://kisfitglobal.com/go/yt-b",
+        "polar_offline_tracker_key": "KFG_OFFLINE_TRACKER_KIT",
+        "polar_offline_tracker_checkout_url": "https://buy.polar.sh/polar_cl_jARBNDr6BfRb5ZjkdkZL1xy3N9GWOi7UQ3Fzc3gIhI1?locale=en",
+        "polar_tier_slugs": [
+          "polar_cl_v2pLSQbvj13RJxb57w8fqVjZ4h2C7YopmPUDr3vxfG6",
+          "polar_cl_p8DAvlbz7wPj6SOPKhHjT5aaNyA2F3I528A3c15nBND",
+          "polar_cl_iCvFT7ApBXaG7fRlOqjqbrRwXx0caCgnuITrW3TKk0e"
+        ],
+        "ig_dm_webhook_keyword": "",
+        "affiliate_links_count": 0,
+        "sns_price_preexposure_count": 0
+      },
+      "metadata": {
+        "yt_title": "Bone Age +2 Yrs: Why Same-Height Kids Finish 3 Inches Apart | US CDC #Shorts",
+        "yt_description": "Two 10-year-olds stand at the exact same 4 ft 6 in height, yet a 2-year bone-age gap can shift final adult height by nearly 3 inches.\n\nRun our free 30-second 3-field (Sex, Age, Height in ft/in) US CDC 2000 percentile check and grab the printable offline growth tracker kit (zero supplement ads):\nhttps://kisfitglobal.com/go/yt-b\nAll US CDC 2000 growth calculators & printable visit prep tools:\nhttps://kisfitglobal.com/tools/\n\nEducational reference based on public US CDC 2000 growth charts; not medical advice.\n\n#Shorts #ChildGrowth #USCDC #BoneAge #ParentingTips",
+        "yt_first_comment": "Free 30s 3-field (Sex, Age, Height) US CDC 2000 percentile check & printable offline tracker (zero supplement ads): https://kisfitglobal.com/go/yt-b\n\nDrop your child's age and height (ft/in) below — Bone Age optional! (Educational reference based on public US CDC 2000 charts; not medical advice.)",
+        "ig_caption": ""
+      },
+      "qa_sample_sec": [
+        0.5,
+        5.0,
+        13.3
+      ],
+      "frames": {
+        "0.5s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo05_kfg_20261217\\shorts_v21_kfg\\kfg_w3_yt_01_bone_age_2yr_tracker_v21_frame_05s.png",
+        "5.0s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo05_kfg_20261217\\shorts_v21_kfg\\kfg_w3_yt_01_bone_age_2yr_tracker_v21_frame_50s.png",
+        "endcard": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo05_kfg_20261217\\shorts_v21_kfg\\kfg_w3_yt_01_bone_age_2yr_tracker_v21_frame_endcard.png"
+      }
+    },
+    {
+      "short_id": "kfg_w3_yt_02_annual_2in_velocity_v21",
+      "division": "KFG",
+      "platform_track": "yt_only",
+      "story_archetype": "annual_under_2in_growth_velocity_wall_log",
+      "is_ai_generated": true,
+      "containsSyntheticMedia": false,
+      "selfDeclaredMadeForKids": false,
+      "privacyStatus": "public",
+      "vault_clip_files": [
+        "flow_veo31_kfg_20261211_014745_904d05e2.mp4",
+        "flow_veo31_kfg_20261217_023511_e85fbf17.mp4"
+      ],
+      "mp4_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo05_kfg_20261217\\shorts_v21_kfg\\kfg_w3_yt_02_annual_2in_velocity_v21.mp4",
+      "probe": {
+        "duration_sec": 14.5,
+        "is_1080x1920": true,
+        "has_h264": true,
+        "has_aac_audio": true,
+        "size_bytes": 6782750,
+        "sha256": "0e9e86cf203f7b9051eb73a0d9eb3d7dd416ee6d1b289dd97c4bfff3982db574",
+        "sha256_16": "0e9e86cf203f7b90"
+      },
+      "hook_scoring": {
+        "division": "KFG",
+        "niche_group": "child_growth_3040",
+        "format_family": "numeric_parent_question",
+        "llm_cost_usd": 0.0,
+        "winner_id": "H1",
+        "winner_text": "Under 2 in/yr: your child's pace?",
+        "winner_score": 88.4,
+        "scored_candidates": [
+          {
+            "candidate_id": "H1",
+            "format_family": "numeric_parent_question",
+            "text": "Under 2 in/yr: your child's pace?",
+            "length": "6 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 23.4,
+              "has_direct_question": 28.0,
+              "concise_under_limit": 22.0,
+              "parent_self_substitution": 15.0
+            },
+            "total_score": 88.4
+          },
+          {
+            "candidate_id": "H3",
+            "format_family": "numeric_parent_question",
+            "text": "Same sneakers 1 year: what's their %?",
+            "length": "7 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 23.4,
+              "has_direct_question": 28.0,
+              "concise_under_limit": 22.0,
+              "parent_self_substitution": 3.0
+            },
+            "total_score": 76.4
+          },
+          {
+            "candidate_id": "H2",
+            "format_family": "numeric_parent_question",
+            "text": "Tracking annual height growth helps parents",
+            "length": "6 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 0.0,
+              "has_direct_question": 5.6,
+              "concise_under_limit": 22.0,
+              "parent_self_substitution": 15.0
+            },
+            "total_score": 42.6
+          }
+        ],
+        "score_summary_line": "H1:88.4 / H2:42.6 / H3:76.4"
+      },
+      "winner_hook": "Under 2 in/yr: your child's pace?",
+      "v21_spec_audit": {
+        "top_metric_1line_px_min": 60,
+        "top_metric_1line_px_all": [
+          62,
+          62,
+          60
+        ],
+        "center_scrim_px_y460_950": 0,
+        "body_overlay_coverage_pct_max": 15.29,
+        "safe_zone_0px_all_layers": true,
+        "ig_emerald_non_yellow_verified": false,
+        "overlays_checked": 6,
+        "v21_passed": true
+      },
+      "motion_qa": {
+        "mad_00_05": 0.82,
+        "mad_05_15": 23.28,
+        "mad_05_50": 28.47,
+        "mad_50_endcard": 86.47,
+        "first_2s_max_mad": 23.28,
+        "passed": true
+      },
+      "compliance_5gate": {
+        "division": "KFG",
+        "passed": true,
+        "tts_used": false,
+        "tofu_glyphs": 0,
+        "glyphs_checked": 674,
+        "zero_brackets": true,
+        "zero_banned_terms": true
+      },
+      "landing_funnel": {
+        "tools_hub_url": "https://kisfitglobal.com/tools/",
+        "yt_go_url": "https://kisfitglobal.com/go/yt-b",
+        "polar_offline_tracker_key": "KFG_OFFLINE_TRACKER_KIT",
+        "polar_offline_tracker_checkout_url": "https://buy.polar.sh/polar_cl_jARBNDr6BfRb5ZjkdkZL1xy3N9GWOi7UQ3Fzc3gIhI1?locale=en",
+        "polar_tier_slugs": [
+          "polar_cl_v2pLSQbvj13RJxb57w8fqVjZ4h2C7YopmPUDr3vxfG6",
+          "polar_cl_p8DAvlbz7wPj6SOPKhHjT5aaNyA2F3I528A3c15nBND",
+          "polar_cl_iCvFT7ApBXaG7fRlOqjqbrRwXx0caCgnuITrW3TKk0e"
+        ],
+        "ig_dm_webhook_keyword": "",
+        "affiliate_links_count": 0,
+        "sns_price_preexposure_count": 0
+      },
+      "metadata": {
+        "yt_title": "Under 2 Inches a Year? Check Your Child's US CDC Growth Pace in 30s #Shorts",
+        "yt_description": "Same sneakers for 12 straight months? Pre-puberty kids typically grow 2.0 to 2.5 inches per year — tracking exact annual velocity beats guessing from school photos.\n\nCheck your child's 3-field (Sex, Age, Height in ft/in) US CDC 2000 percentile and download our printable offline growth tracker kit (zero supplement ads):\nhttps://kisfitglobal.com/go/yt-b\nFree US CDC 2000 velocity & height calculators:\nhttps://kisfitglobal.com/tools/\n\nEducational reference based on public US CDC 2000 charts; not medical advice.\n\n#Shorts #GrowthVelocity #USCDC #ChildHeight #ParentingGuide",
+        "yt_first_comment": "Check your child's annual growth pace (in/yr) on official US CDC 2000 charts free in 30s: https://kisfitglobal.com/go/yt-b\n\nHow many inches did your child grow in the last 12 months? (Educational reference based on US CDC 2000 tables; not medical advice.)",
+        "ig_caption": ""
+      },
+      "qa_sample_sec": [
+        0.5,
+        5.0,
+        13.3
+      ],
+      "frames": {
+        "0.5s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo05_kfg_20261217\\shorts_v21_kfg\\kfg_w3_yt_02_annual_2in_velocity_v21_frame_05s.png",
+        "5.0s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo05_kfg_20261217\\shorts_v21_kfg\\kfg_w3_yt_02_annual_2in_velocity_v21_frame_50s.png",
+        "endcard": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo05_kfg_20261217\\shorts_v21_kfg\\kfg_w3_yt_02_annual_2in_velocity_v21_frame_endcard.png"
+      }
+    },
+    {
+      "short_id": "kfg_w3_ig_01_10pm_door_sleep_v21",
+      "division": "KFG",
+      "platform_track": "ig_only",
+      "story_archetype": "10pm_door_crack_sleep_routine_offline_tracker",
+      "is_ai_generated": true,
+      "containsSyntheticMedia": false,
+      "selfDeclaredMadeForKids": false,
+      "privacyStatus": "public",
+      "vault_clip_files": [
+        "flow_veo31_kfg_20261206_131917_a55056c5.mp4",
+        "flow_veo31_kfg_20261207_130252_2affdd37.mp4"
+      ],
+      "mp4_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo05_kfg_20261217\\shorts_v21_kfg\\kfg_w3_ig_01_10pm_door_sleep_v21.mp4",
+      "probe": {
+        "duration_sec": 14.5,
+        "is_1080x1920": true,
+        "has_h264": true,
+        "has_aac_audio": true,
+        "size_bytes": 6834181,
+        "sha256": "8419b42796062ef47366ad3b4a7ed85599425d79bd8e02819f9055362dea194d",
+        "sha256_16": "8419b42796062ef4"
+      },
+      "hook_scoring": {
+        "division": "KFG",
+        "niche_group": "child_growth_3040",
+        "format_family": "numeric_parent_question",
+        "llm_cost_usd": 0.0,
+        "winner_id": "H1",
+        "winner_text": "10 PM tablet glow: your child's %?",
+        "winner_score": 88.4,
+        "scored_candidates": [
+          {
+            "candidate_id": "H1",
+            "format_family": "numeric_parent_question",
+            "text": "10 PM tablet glow: your child's %?",
+            "length": "7 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 23.4,
+              "has_direct_question": 28.0,
+              "concise_under_limit": 22.0,
+              "parent_self_substitution": 15.0
+            },
+            "total_score": 88.4
+          },
+          {
+            "candidate_id": "H3",
+            "format_family": "numeric_parent_question",
+            "text": "9:30 PM lights out: what's their pace?",
+            "length": "7 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 30.0,
+              "has_direct_question": 28.0,
+              "concise_under_limit": 22.0,
+              "parent_self_substitution": 3.0
+            },
+            "total_score": 83.0
+          },
+          {
+            "candidate_id": "H2",
+            "format_family": "numeric_parent_question",
+            "text": "Early lights-out routines support steady rest",
+            "length": "6 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 0.0,
+              "has_direct_question": 5.6,
+              "concise_under_limit": 22.0,
+              "parent_self_substitution": 3.0
+            },
+            "total_score": 30.6
+          }
+        ],
+        "score_summary_line": "H1:88.4 / H2:30.6 / H3:83.0"
+      },
+      "winner_hook": "10 PM tablet glow: your child's %?",
+      "v21_spec_audit": {
+        "top_metric_1line_px_min": 62,
+        "top_metric_1line_px_all": [
+          62,
+          62,
+          62
+        ],
+        "center_scrim_px_y460_950": 0,
+        "body_overlay_coverage_pct_max": 15.29,
+        "safe_zone_0px_all_layers": true,
+        "ig_emerald_non_yellow_verified": true,
+        "overlays_checked": 6,
+        "v21_passed": true
+      },
+      "motion_qa": {
+        "mad_00_05": 1.87,
+        "mad_05_15": 19.3,
+        "mad_05_50": 37.42,
+        "mad_50_endcard": 59.77,
+        "first_2s_max_mad": 19.3,
+        "passed": true
+      },
+      "compliance_5gate": {
+        "division": "KFG",
+        "passed": true,
+        "tts_used": false,
+        "tofu_glyphs": 0,
+        "glyphs_checked": 668,
+        "zero_brackets": true,
+        "zero_banned_terms": true
+      },
+      "landing_funnel": {
+        "tools_hub_url": "https://kisfitglobal.com/tools/",
+        "yt_go_url": "",
+        "polar_offline_tracker_key": "KFG_OFFLINE_TRACKER_KIT",
+        "polar_offline_tracker_checkout_url": "https://buy.polar.sh/polar_cl_jARBNDr6BfRb5ZjkdkZL1xy3N9GWOi7UQ3Fzc3gIhI1?locale=en",
+        "polar_tier_slugs": [
+          "polar_cl_v2pLSQbvj13RJxb57w8fqVjZ4h2C7YopmPUDr3vxfG6",
+          "polar_cl_p8DAvlbz7wPj6SOPKhHjT5aaNyA2F3I528A3c15nBND",
+          "polar_cl_iCvFT7ApBXaG7fRlOqjqbrRwXx0caCgnuITrW3TKk0e"
+        ],
+        "ig_dm_webhook_keyword": "chart",
+        "affiliate_links_count": 0,
+        "sns_price_preexposure_count": 0
+      },
+      "metadata": {
+        "yt_title": "",
+        "yt_description": "",
+        "yt_first_comment": "",
+        "ig_caption": "That blue light under the bedroom door at 10 PM adds up fast. Moving screens out of the bedroom by 9:30 PM and logging barefoot morning height once a month replaced nightly guesswork with calm US CDC 2000 data.\n\nCheck your child's exact 3-field (Sex, Age, Height in ft/in) US CDC 2000 percentile free in 30 seconds at @kisfitglobal profile link (kisfitglobal.com/tools/) — zero supplement ads, plus an optional printable offline growth tracker for pediatric visits.\n\nComment 'chart' below for the free 30s US CDC percentile chart link (sent right away).\n\nWhat time are lights out on school nights in your house?\n\nEducational parenting guide based on public US CDC 2000 growth charts. Not medical advice.\n\n#ChildGrowth #USCDC #KidsSleepRoutine #GrowthChart #ParentingTips"
+      },
+      "qa_sample_sec": [
+        0.5,
+        5.0,
+        13.3
+      ],
+      "frames": {
+        "0.5s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo05_kfg_20261217\\shorts_v21_kfg\\kfg_w3_ig_01_10pm_door_sleep_v21_frame_05s.png",
+        "5.0s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo05_kfg_20261217\\shorts_v21_kfg\\kfg_w3_ig_01_10pm_door_sleep_v21_frame_50s.png",
+        "endcard": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo05_kfg_20261217\\shorts_v21_kfg\\kfg_w3_ig_01_10pm_door_sleep_v21_frame_endcard.png"
+      }
+    },
+    {
+      "short_id": "kfg_w3_ig_02_morning_protein_cdc_v21",
+      "division": "KFG",
+      "platform_track": "ig_only",
+      "story_archetype": "home_protein_breakfast_zero_gummies_cdc_tracker",
+      "is_ai_generated": true,
+      "containsSyntheticMedia": false,
+      "selfDeclaredMadeForKids": false,
+      "privacyStatus": "public",
+      "vault_clip_files": [
+        "seed_kfg_c678926c_Breakfast_egg_on_plate_202b4b7b.mp4",
+        "flow_veo31_kfg_20261206_170610_f36186c7.mp4"
+      ],
+      "mp4_path": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo05_kfg_20261217\\shorts_v21_kfg\\kfg_w3_ig_02_morning_protein_cdc_v21.mp4",
+      "probe": {
+        "duration_sec": 14.5,
+        "is_1080x1920": true,
+        "has_h264": true,
+        "has_aac_audio": true,
+        "size_bytes": 7301197,
+        "sha256": "efbf13ebdcfefc2992e8023e56f8c460b6894f98ea3f9c9a7ca380d1da61a4d8",
+        "sha256_16": "efbf13ebdcfefc29"
+      },
+      "hook_scoring": {
+        "division": "KFG",
+        "niche_group": "child_growth_3040",
+        "format_family": "numeric_parent_question",
+        "llm_cost_usd": 0.0,
+        "winner_id": "H3",
+        "winner_text": "Real breakfast + 30s check: what %?",
+        "winner_score": 76.4,
+        "scored_candidates": [
+          {
+            "candidate_id": "H3",
+            "format_family": "numeric_parent_question",
+            "text": "Real breakfast + 30s check: what %?",
+            "length": "7 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 23.4,
+              "has_direct_question": 28.0,
+              "concise_under_limit": 22.0,
+              "parent_self_substitution": 3.0
+            },
+            "total_score": 76.4
+          },
+          {
+            "candidate_id": "H1",
+            "format_family": "numeric_parent_question",
+            "text": "Skip height gummies: your child's %?",
+            "length": "6 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 0.0,
+              "has_direct_question": 28.0,
+              "concise_under_limit": 22.0,
+              "parent_self_substitution": 15.0
+            },
+            "total_score": 65.0
+          },
+          {
+            "candidate_id": "H2",
+            "format_family": "numeric_parent_question",
+            "text": "Whole-food morning protein supports daily habits",
+            "length": "6 words",
+            "penalty": 0.0,
+            "breakdown": {
+              "has_concrete_number": 0.0,
+              "has_direct_question": 5.6,
+              "concise_under_limit": 22.0,
+              "parent_self_substitution": 3.0
+            },
+            "total_score": 30.6
+          }
+        ],
+        "score_summary_line": "H1:65.0 / H2:30.6 / H3:76.4"
+      },
+      "winner_hook": "Real breakfast + 30s check: what %?",
+      "v21_spec_audit": {
+        "top_metric_1line_px_min": 62,
+        "top_metric_1line_px_all": [
+          62,
+          62,
+          62
+        ],
+        "center_scrim_px_y460_950": 0,
+        "body_overlay_coverage_pct_max": 15.29,
+        "safe_zone_0px_all_layers": true,
+        "ig_emerald_non_yellow_verified": true,
+        "overlays_checked": 6,
+        "v21_passed": true
+      },
+      "motion_qa": {
+        "mad_00_05": 5.53,
+        "mad_05_15": 24.79,
+        "mad_05_50": 47.37,
+        "mad_50_endcard": 83.9,
+        "first_2s_max_mad": 24.79,
+        "passed": true
+      },
+      "compliance_5gate": {
+        "division": "KFG",
+        "passed": true,
+        "tts_used": false,
+        "tofu_glyphs": 0,
+        "glyphs_checked": 663,
+        "zero_brackets": true,
+        "zero_banned_terms": true
+      },
+      "landing_funnel": {
+        "tools_hub_url": "https://kisfitglobal.com/tools/",
+        "yt_go_url": "",
+        "polar_offline_tracker_key": "KFG_OFFLINE_TRACKER_KIT",
+        "polar_offline_tracker_checkout_url": "https://buy.polar.sh/polar_cl_jARBNDr6BfRb5ZjkdkZL1xy3N9GWOi7UQ3Fzc3gIhI1?locale=en",
+        "polar_tier_slugs": [
+          "polar_cl_v2pLSQbvj13RJxb57w8fqVjZ4h2C7YopmPUDr3vxfG6",
+          "polar_cl_p8DAvlbz7wPj6SOPKhHjT5aaNyA2F3I528A3c15nBND",
+          "polar_cl_iCvFT7ApBXaG7fRlOqjqbrRwXx0caCgnuITrW3TKk0e"
+        ],
+        "ig_dm_webhook_keyword": "chart",
+        "affiliate_links_count": 0,
+        "sns_price_preexposure_count": 0
+      },
+      "metadata": {
+        "yt_title": "",
+        "yt_description": "",
+        "yt_first_comment": "",
+        "ig_caption": "Before buying pricey height gummies, look at two basics: real protein on the breakfast plate and your child's exact age-in-months US CDC 2000 curve (remembering January vs December classmates are 11 months apart).\n\nRun the free 30-second 3-field (Sex, Age, Height in ft/in) US CDC 2000 percentile check via @kisfitglobal profile link (kisfitglobal.com/tools/) — zero supplement ads, plus a printable offline growth tracker ready for your pediatrician.\n\nComment 'chart' below for the free 30s US CDC percentile chart link (sent right away).\n\nWhat's your go-to protein breakfast on busy school mornings?\n\nEducational parenting guide based on public US CDC 2000 growth charts. Not medical advice.\n\n#ChildGrowth #USCDC #KidsNutrition #GrowthChart #ParentingHacks"
+      },
+      "qa_sample_sec": [
+        0.5,
+        5.0,
+        13.3
+      ],
+      "frames": {
+        "0.5s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo05_kfg_20261217\\shorts_v21_kfg\\kfg_w3_ig_02_morning_protein_cdc_v21_frame_05s.png",
+        "5.0s": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo05_kfg_20261217\\shorts_v21_kfg\\kfg_w3_ig_02_morning_protein_cdc_v21_frame_50s.png",
+        "endcard": "D:\\드림컴퍼니\\deliverables\\_wave3_prep\\promo05_kfg_20261217\\shorts_v21_kfg\\kfg_w3_ig_02_morning_protein_cdc_v21_frame_endcard.png"
+      }
+    }
+  ]
+}
