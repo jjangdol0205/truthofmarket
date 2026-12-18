@@ -2555,10 +2555,31 @@
       "link": "https://kisfitglobal.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-19T03:47:41.073898+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "card_direct_tools",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "tools-direct",
+      "single_hashtag": "#EconSky",
+      "date": "2026-12-19",
+      "topic_id": "tom_eg_19_roth_conversion_quiet_years",
+      "headline": "The low-income window between retirement and age 73 RMDs is prime Roth timing",
+      "first_sentence": "The low-income window between retirement and age 73 RMDs is prime Roth timing",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4xw7qrf2u2y",
+      "post_cid": "bafyreiakiex7nlm77vwrgc7t5wmcuyecst3ej4rd2bejsgpw5kerklvrlu",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/tools/",
+      "status": "published_live",
+      "published_at_kst": "2026-12-19T06:18:09.152309+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-19 04:51:43 KST",
+  "updated_at_kst": "2026-12-19 06:18:09 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
