@@ -2597,10 +2597,31 @@
       "link": "https://kisfitglobal.com/tools/",
       "status": "published_live",
       "published_at_kst": "2026-12-19T06:53:36.369783+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-19",
+      "topic_id": "gba_eg_18_25yr_data_calm_check",
+      "headline": "25年分の過去データで見ると「暴落を耐えた後の回復期」が成果の大半を作ります",
+      "first_sentence": "25年分の過去データで見ると「暴落を耐えた後の回復期」が成果の大半を作ります",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n4y2uhanub2v",
+      "post_cid": "bafyreianqvmk33tgbihmwzmj6butugp2bbjyttqyx6qgnic2j477tkwv7m",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-19T07:41:18.959198+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-19 06:53:36 KST",
+  "updated_at_kst": "2026-12-19 07:41:18 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
