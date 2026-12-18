@@ -1,5 +1,5 @@
 {
-  "updated_at_kst": "2026-12-16T18:58:12+09:00",
+  "updated_at_kst": "2026-12-18T10:44:25+09:00",
   "urls": {
     "https://baymard.com/blog/cart-abandonment-rate": {
       "id": "INS-20261203-01",
@@ -188,6 +188,33 @@
       "bottleneck_mode": "MODE_CHECKOUT",
       "title": "UX and CRO Success Stories",
       "original_url": "https://baymard.com/blog/success-stories",
+      "status": "PENDING"
+    },
+    "https://baymard.com/blog/ebooks-downloadables": {
+      "id": "INS-20261218-01",
+      "first_seen_kst": "2026-12-18T10:44:25+09:00",
+      "source": "source_b_baymard",
+      "bottleneck_mode": "MODE_CHECKOUT",
+      "title": "Ebooks, Reports, & Resources",
+      "original_url": "https://baymard.com/blog/ebooks-downloadables",
+      "status": "PENDING"
+    },
+    "https://youtube.com/shorts/J5f6LL-drc0": {
+      "id": "INS-20261218-02",
+      "first_seen_kst": "2026-12-18T10:44:25+09:00",
+      "source": "source_d_greg_isenberg_yt",
+      "bottleneck_mode": "MODE_SIGNUP",
+      "title": "My Grok Bot finds me Business Ideas 24/7",
+      "original_url": "https://www.youtube.com/shorts/J5f6LL-drc0",
+      "status": "PENDING"
+    },
+    "https://youtube.com/shorts/sQtye43eyTs": {
+      "id": "INS-20261218-03",
+      "first_seen_kst": "2026-12-18T10:44:25+09:00",
+      "source": "source_d_greg_isenberg_yt",
+      "bottleneck_mode": "MODE_SIGNUP",
+      "title": "Here's how Grok Bot runs my business",
+      "original_url": "https://www.youtube.com/shorts/sQtye43eyTs",
       "status": "PENDING"
     }
   }

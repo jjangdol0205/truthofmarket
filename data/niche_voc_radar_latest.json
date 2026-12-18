@@ -1,13 +1,13 @@
 {
   "ok": true,
   "ran": true,
-  "run_date_kst": "2026-12-16",
+  "run_date_kst": "2026-12-18",
   "quota_units_used": 18,
   "quota_hard_cap": 25,
-  "total_comments_scanned": 105,
-  "s_grade_total": 5,
-  "a_grade_total": 26,
-  "c_grade_discarded": 74,
+  "total_comments_scanned": 138,
+  "s_grade_total": 13,
+  "a_grade_total": 38,
+  "c_grade_discarded": 87,
   "by_div": {
     "TOM": [
       {
@@ -21,79 +21,79 @@
       },
       {
         "div": "TOM",
-        "grade": "A",
-        "video_id": "YlR9qkZ_AXk",
-        "source_handle": "@JosephCarlsonShow",
-        "like_count": 122,
-        "text": "Leopold invested in AI without asking AI about risk management? 😂",
-        "published_at": "2026-11-30T21:19:28Z"
+        "grade": "S",
+        "video_id": "4sHuaMFwp3c",
+        "source_handle": "@AzulWells",
+        "like_count": 7,
+        "text": "Did you record this 9 months ago?",
+        "published_at": "2026-12-17T13:46:33Z"
       },
       {
         "div": "TOM",
-        "grade": "A",
-        "video_id": "YlR9qkZ_AXk",
-        "source_handle": "@JosephCarlsonShow",
-        "like_count": 37,
-        "text": "The vision makes sense but ignores that these companies are not sitting and waiting, but evolving as technology evolves. Sure, if NVDIA or Apple stop making investments in innovati",
-        "published_at": "2026-12-01T05:05:53Z"
+        "grade": "S",
+        "video_id": "4sHuaMFwp3c",
+        "source_handle": "@AzulWells",
+        "like_count": 4,
+        "text": "a better question is: *will they keep printing money in the future?* (because US equities are priced in dollars)",
+        "published_at": "2026-12-17T13:18:40Z"
       }
     ],
     "KFG": [
       {
         "div": "KFG",
         "grade": "S",
-        "video_id": "lSiWNl5VHOw",
+        "video_id": "2NXNdewLntk",
         "source_handle": "@DoctorMike",
-        "like_count": 470,
-        "text": "A coworker left You Are Built To Heal by Dr. Laura Mitchell on my desk 2 months ago and I read it out of boredom. Did not think a book would change how I see any of this.",
-        "published_at": "2026-12-15T10:06:09Z"
+        "like_count": 201,
+        "text": "14:58 The reason it’s impressive is because Odysseus did not have a traditional bow- it was from a foreign land (can’t remember where exactly) that had a different way of stringing",
+        "published_at": "2026-12-16T16:28:45Z"
       },
       {
         "div": "KFG",
         "grade": "A",
-        "video_id": "lSiWNl5VHOw",
+        "video_id": "2NXNdewLntk",
         "source_handle": "@DoctorMike",
-        "like_count": 1070,
-        "text": "You should absolutely cover Jules Biachi, formula 1 driver, he dies in Japan, they retired his number 17, and he’s the reason the safety halo, which later went on to save his god s",
-        "published_at": "2026-12-13T17:05:22Z"
+        "like_count": 621,
+        "text": "How's Mike so oblivious to anything in the Odyssey?",
+        "published_at": "2026-12-16T16:11:00Z"
       },
       {
         "div": "KFG",
         "grade": "A",
-        "video_id": "lSiWNl5VHOw",
+        "video_id": "2NXNdewLntk",
         "source_handle": "@DoctorMike",
-        "like_count": 384,
-        "text": "One of the sad things about Pat Tillman is that he was coming out against the Iraq War, which he believed was illegal and wrong, but the Army didn't want this to come out so they b",
-        "published_at": "2026-12-13T15:36:06Z"
+        "like_count": 266,
+        "text": "15:05 It wasn't that Odysseus could only string the bow because of his strength, the bow was made in such a way that there was a special technique to string it that Odysseus only k",
+        "published_at": "2026-12-16T16:33:22Z"
       }
     ],
     "GBA": [
       {
         "div": "GBA",
         "grade": "S",
-        "video_id": "1hvRTlSIhpc",
-        "source_handle": "@fuyuko_money",
+        "video_id": "_kqCEj1Uzko",
+        "source_handle": "@bankacademy",
+        "like_count": 5,
+        "text": "いつも拝見させてもらってます。 子供の大学費用(県外１人暮らし想定)を見据えたゴールライン版も知りたいです！",
+        "published_at": "2026-12-16T22:42:07Z"
+      },
+      {
+        "div": "GBA",
+        "grade": "S",
+        "video_id": "_kqCEj1Uzko",
+        "source_handle": "@bankacademy",
+        "like_count": 4,
+        "text": "私の目標は「60歳で」3000万ですね なぜなら年金の繰り上げ受給をしたいから 年金繰上げ受給+資産取り崩しで働かなくても生活できる状態を作った上で、ゆる～く働くのが理想の老後ですw",
+        "published_at": "2026-12-16T22:49:58Z"
+      },
+      {
+        "div": "GBA",
+        "grade": "S",
+        "video_id": "_kqCEj1Uzko",
+        "source_handle": "@bankacademy",
         "like_count": 2,
-        "text": "4%ではなく3〜3.5%ルールにすると、高配当株でもできそうな範囲になりますね。ただインデックスの場合は取り崩し中にも大きく増える場合もあるので、ふゆこさんの様にインデックスと高配当を混ぜた形がいいなと感じました。",
-        "published_at": "2026-11-21T00:05:34Z"
-      },
-      {
-        "div": "GBA",
-        "grade": "S",
-        "video_id": "1hvRTlSIhpc",
-        "source_handle": "@fuyuko_money",
-        "like_count": 1,
-        "text": "あくまで今段階の想定ですが、65歳退職時点で、リスク資産と無リスク資産の比率を4:6または5:5くらいで持っておき、株価暴落時は取り崩しをリスク資産から無リスク資産に切り替えようと考えています。あと、年金生活になる前には株式インデックスから少しずつ4資産分散型に切り替えてボラティリティを抑えていきたいと考えています。出口戦略も大事ですよね。",
-        "published_at": "2026-11-21T04:15:42Z"
-      },
-      {
-        "div": "GBA",
-        "grade": "S",
-        "video_id": "1hvRTlSIhpc",
-        "source_handle": "@fuyuko_money",
-        "like_count": 1,
-        "text": "いつから取り崩すかで変わりますね。考えてるのは、年金に対して1月にいくら足りないかが、人によって違うでしょうから。私は今と同じ生活をしようとすれば、月5万不足するので、年間60万必要になります。４％ルールなら、1500万ですかね。新Nisa満額なら大丈夫か？でも物価上昇も考えないとですね。😅",
-        "published_at": "2026-11-21T07:09:27Z"
+        "text": "あくまで老後資金として、ということでいいですよね。 私の場合はiDeCoで準備をしているので、まだまだ到達しなさそうです。 子供がいて、進学費用等での用途を考えて積み立てしている場合は別に考えた方がいいということですよね？",
+        "published_at": "2026-12-16T12:54:55Z"
       }
     ],
     "HERO": [],

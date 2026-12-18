@@ -26,21 +26,24 @@
 | INS-20261216-01 | 2026-12-16 | `MODE_CHECKOUT` | https://baymard.com/blog/checkout-page-design-examples | 결제 직전 이탈 원인의 다수는 '예상치 못한 추가 조건·복잡한 절차·신뢰 미확보'. 가격·결제창·약관/환불 성역은 그대로 두고 버튼 직상에 ① 결제 즉시 열람 가능 안내, ② 결제 전 2페이지 무료 샘플 PDF 선확인 동선으로만 안심 문구를 제한 배치해 결제 망설임을 제거 (근거: voice_of_8_ledger #KFK-1(뼈나이·피검사 15~25만 원 부담 전 사전 판별) · #KFK-6(과잉진료 경계·객관 수치 선확인)) | 5사업부(KFK) 웹 퍼널 결제 CTA 직상단 안심 문구('결제 즉시 열람 가능 + 결제 전 2페이지 무료 샘플 PDF 선확인' 한정 · 약관/환불 문구 변경 0건) | `PENDING` |
 | INS-20261216-02 | 2026-12-16 | `MODE_SIGNUP` | https://marketingexamples.com/landing-page/labels | 'Don't write “labels”...' 핵심 원리(Don) -> 첫 방문자가 이메일을 남길 즉각적 효익(내 결과 저장·2p 요약)을 3초 가입창 상단 1문장으로 압축 제시 (근거: voice_of_8_ledger #KFK-2(뼈나이 2살 빠름 충격) · #KFK-5(1년 성장속도 정상 여부 판별)) | 5사업부(KFK) 결과 화면 3초 정회원 웹 퍼널 & 가치제안 카피 (WIP=1 단일 사업부) | `PENDING` |
 | INS-20261216-03 | 2026-12-16 | `MODE_CHECKOUT` | https://baymard.com/blog/success-stories | 'UX and CRO Success Stories' 핵심 원리(See use cases, implementations, and results from brands, ecommerce retailers, and websites that have used Baymard's insights.) -> 가격·결제벽 무변경 상태에서 결제 직전 불안·모호성을 1줄 구체 구성표와 무료 2p 선확인 동선으로 제거 (근거: voice_of_8_ledger #KFK-1(뼈나이·피검사 15~25만 원 부담 전 사전 판별) · #KFK-6(과잉진료 경계·객관 수치 선확인)) | 5사업부(KFK) 결제 전환 웹 퍼널 & 가치제안 카피 | `PENDING` |
+| INS-20261218-01 | 2026-12-18 | `MODE_CHECKOUT` | https://baymard.com/blog/ebooks-downloadables | 'Ebooks, Reports, & Resources' 핵심 원리(Download Baymard's UX industry reports, ebooks, and other resources to help support your website user experience.) -> 가격·결제벽 무변경 상태에서 결제 직전 불안·모호성을 1줄 구체 구성표와 무료 2p 선확인 동선으로 제거 (근거: voice_of_8_ledger #KFK-1(뼈나이·피검사 15~25만 원 부담 전 사전 판별) · #KFK-6(과잉진료 경계·객관 수치 선확인)) | 5사업부(KFK) 결제 전환 웹 퍼널 & 가치제안 카피 | `PENDING` |
+| INS-20261218-02 | 2026-12-18 | `MODE_SIGNUP` | https://www.youtube.com/shorts/J5f6LL-drc0 | 'My Grok Bot finds me Business Ideas 24/7' 핵심 원리(Alex Finn joins me to show agentusecases.ai, a directory of AI agent use cases that his GrokBot agent builds, markets, and improve) -> 첫 방문자가 이메일을 남길 즉각적 효익(내 결과 저장·2p 요약)을 3초 가입창 상단 1문장으로 압축 제시 (근거: voice_of_8_ledger #KFK-2(뼈나이 2살 빠름 충격) · #KFK-5(1년 성장속도 정상 여부 판별)) | 5사업부(KFK) 결과 화면 3초 정회원 웹 퍼널 & 가치제안 카피 (WIP=1 단일 사업부) | `PENDING` |
+| INS-20261218-03 | 2026-12-18 | `MODE_SIGNUP` | https://www.youtube.com/shorts/sQtye43eyTs | 'Here's how Grok Bot runs my business' 핵심 원리(Alex Finn joins me to show agentusecases.ai, a directory of AI agent use cases that his GrokBot agent builds, markets, and improve) -> 첫 방문자가 이메일을 남길 즉각적 효익(내 결과 저장·2p 요약)을 3초 가입창 상단 1문장으로 압축 제시 (근거: voice_of_8_ledger #KFK-2(뼈나이 2살 빠름 충격) · #KFK-5(1년 성장속도 정상 여부 판별)) | 5사업부(KFK) 결과 화면 3초 정회원 웹 퍼널 & 가치제안 카피 (WIP=1 단일 사업부) | `PENDING` |
 
 <!-- DIRECTIVE64_VOC_RADAR_START -->
-## [Directive #64] 동종 니치 유튜브 S/A급 시청자 질문 VoC 레이더 (2026-12-16 · Read-Only · Quota `18/25` units)
+## [Directive #64] 동종 니치 유튜브 S/A급 시청자 질문 VoC 레이더 (2026-12-18 · Read-Only · Quota `18/25` units)
 
 > 수집 원칙: `commentThreads.list` 전용(1유닛/호출 · `search.list` `0건` · 상한 `<=30`유닛 · C급 단순칭찬/이모지/스팸 폐기 · **08:00 텔레그램 알람 0건**). 다음 쇼츠 대본·홍보 소위원회 소재 원장.
 
 | 사업부 | 등급 | 출처 니치 영상 | 정제된 S/A급 질문·고민 원문 | 반응 |
 | :---: | :---: | :--- | :--- | :---: |
 | **TOM** | `S` | `@JosephCarlsonShow` (`YlR9qkZ_AXk`) | CostCo will be the only stock left on the planet. | 👍 `119` |
-| **TOM** | `A` | `@JosephCarlsonShow` (`YlR9qkZ_AXk`) | Leopold invested in AI without asking AI about risk management? 😂 | 👍 `122` |
-| **TOM** | `A` | `@JosephCarlsonShow` (`YlR9qkZ_AXk`) | The vision makes sense but ignores that these companies are not sitting and waiting, but evolving as technology evolves. Sure, if NVDIA or Apple stop making investments in innovati | 👍 `37` |
-| **KFG** | `S` | `@DoctorMike` (`lSiWNl5VHOw`) | A coworker left You Are Built To Heal by Dr. Laura Mitchell on my desk 2 months ago and I read it out of boredom. Did not think a book would change how I see any of this. | 👍 `470` |
-| **KFG** | `A` | `@DoctorMike` (`lSiWNl5VHOw`) | You should absolutely cover Jules Biachi, formula 1 driver, he dies in Japan, they retired his number 17, and he’s the reason the safety halo, which later went on to save his god s | 👍 `1070` |
-| **KFG** | `A` | `@DoctorMike` (`lSiWNl5VHOw`) | One of the sad things about Pat Tillman is that he was coming out against the Iraq War, which he believed was illegal and wrong, but the Army didn't want this to come out so they b | 👍 `384` |
-| **GBA** | `S` | `@fuyuko_money` (`1hvRTlSIhpc`) | 4%ではなく3〜3.5%ルールにすると、高配当株でもできそうな範囲になりますね。ただインデックスの場合は取り崩し中にも大きく増える場合もあるので、ふゆこさんの様にインデックスと高配当を混ぜた形がいいなと感じました。 | 👍 `2` |
-| **GBA** | `S` | `@fuyuko_money` (`1hvRTlSIhpc`) | あくまで今段階の想定ですが、65歳退職時点で、リスク資産と無リスク資産の比率を4:6または5:5くらいで持っておき、株価暴落時は取り崩しをリスク資産から無リスク資産に切り替えようと考えています。あと、年金生活になる前には株式インデックスから少しずつ4資産分散型に切り替えてボラティリティを抑えていきたいと考えています。出口戦略も大事ですよね。 | 👍 `1` |
-| **GBA** | `S` | `@fuyuko_money` (`1hvRTlSIhpc`) | いつから取り崩すかで変わりますね。考えてるのは、年金に対して1月にいくら足りないかが、人によって違うでしょうから。私は今と同じ生活をしようとすれば、月5万不足するので、年間60万必要になります。４％ルールなら、1500万ですかね。新Nisa満額なら大丈夫か？でも物価上昇も考えないとですね。😅 | 👍 `1` |
+| **TOM** | `S` | `@AzulWells` (`4sHuaMFwp3c`) | Did you record this 9 months ago? | 👍 `7` |
+| **TOM** | `S` | `@AzulWells` (`4sHuaMFwp3c`) | a better question is: *will they keep printing money in the future?* (because US equities are priced in dollars) | 👍 `4` |
+| **KFG** | `S` | `@DoctorMike` (`2NXNdewLntk`) | 14:58 The reason it’s impressive is because Odysseus did not have a traditional bow- it was from a foreign land (can’t remember where exactly) that had a different way of stringing | 👍 `201` |
+| **KFG** | `A` | `@DoctorMike` (`2NXNdewLntk`) | How's Mike so oblivious to anything in the Odyssey? | 👍 `621` |
+| **KFG** | `A` | `@DoctorMike` (`2NXNdewLntk`) | 15:05 It wasn't that Odysseus could only string the bow because of his strength, the bow was made in such a way that there was a special technique to string it that Odysseus only k | 👍 `266` |
+| **GBA** | `S` | `@bankacademy` (`_kqCEj1Uzko`) | いつも拝見させてもらってます。 子供の大学費用(県外１人暮らし想定)を見据えたゴールライン版も知りたいです！ | 👍 `5` |
+| **GBA** | `S` | `@bankacademy` (`_kqCEj1Uzko`) | 私の目標は「60歳で」3000万ですね なぜなら年金の繰り上げ受給をしたいから 年金繰上げ受給+資産取り崩しで働かなくても生活できる状態を作った上で、ゆる～く働くのが理想の老後ですw | 👍 `4` |
+| **GBA** | `S` | `@bankacademy` (`_kqCEj1Uzko`) | あくまで老後資金として、ということでいいですよね。 私の場合はiDeCoで準備をしているので、まだまだ到達しなさそうです。 子供がいて、進学費用等での用途を考えて積み立てしている場合は別に考えた方がいいということですよね？ | 👍 `2` |
 <!-- DIRECTIVE64_VOC_RADAR_END -->
