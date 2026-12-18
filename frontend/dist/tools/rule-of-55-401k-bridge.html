@@ -7,7 +7,7 @@
   <meta name="description" content="Calculate 10% early-withdrawal penalty savings under the IRS Rule of 55, bridge years to age 59.5, and 24-month SGOV cash cushion sizing." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://truthofmarket.com/tools/rule-of-55-401k-bridge" />
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "IRS Rule of 55: 401(k) Penalty-Free Bridge Calculator", "url": "https://truthofmarket.com/tools/rule-of-55-401k-bridge", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "inLanguage": "en", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does rolling my 401(k) into an IRA break the Rule of 55?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The IRS Rule of 55 applies strictly to the qualified 401(k)/403(b) plan of the employer you leave in or after the calendar year you turn 55 — not to IRAs."}}, {"@type": "Question", "name": "Are Rule of 55 withdrawals still subject to ordinary income tax?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Traditional pre-tax 401(k) distributions are taxed as ordinary income, though they avoid the additional 10% early distribution penalty."}}]}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "IRS Rule of 55: 401(k) Penalty-Free Bridge Calculator", "url": "https://truthofmarket.com/tools/rule-of-55-401k-bridge", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "inLanguage": "en", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does rolling my 401(k) into an IRA break the Rule of 55?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The IRS Rule of 55 applies strictly to the qualified 401(k)/403(b) plan of the employer you leave in or after the calendar year you turn 55, not to IRAs."}}, {"@type": "Question", "name": "Are Rule of 55 withdrawals still subject to ordinary income tax?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Traditional pre-tax 401(k) distributions are taxed as ordinary income, though they avoid the additional 10% early distribution penalty."}}]}]}</script>
   <style>
     :root { --bg:#FAF7F2; --card:#FFFFFF; --ink:#111827; --muted:#4B5563; --brand:#0F2C22; --line:#E5E0D5; --soft:#F3F7F5; }
     * { box-sizing:border-box; }
@@ -62,11 +62,11 @@
   <main id="dcTypeAToolApp" data-div="TOM" data-tool="tom-rule-55">
     <span class="eyebrow">IRS RULE OF 55 · PENALTY-FREE AGE 55 TO 59.5 BRIDGE</span>
     <h1>IRS Rule of 55: 401(k) Penalty-Free Bridge Calculator</h1>
-    <p class="lead">Estimate how much 10% early-withdrawal penalty you avoid between age 55 and 59.5 — and avoid the costly IRA rollover trap.</p>
+    <p class="lead">Estimate how much 10% early-withdrawal penalty you skip between age 55 and 59.5 without falling into the costly IRA rollover trap.</p>
     <section class="card" aria-label="Interactive Calculator">
       <div class="preset-row"><button type="button" class="preset-btn" data-preset="inBal=500000,inAge=55,inDraw=45000">Leave at 55 ($500k)</button><button type="button" class="preset-btn" data-preset="inBal=800000,inAge=56,inDraw=55000">Leave at 56 ($800k)</button><button type="button" class="preset-btn" data-preset="inBal=1200000,inAge=57,inDraw=65000">Leave at 57 ($1.2M)</button></div>
       <div class="grid"><div><label for="inBal">Current Employer 401(k) ($)</label><input id="inBal" type="number" min="50000" max="10000000" step="10000" value="620000" /></div><div><label for="inAge">Separation Age (55-59)</label><input id="inAge" type="number" min="55" max="59" step="1" value="55" /></div><div><label for="inDraw">Annual Bridge Draw ($)</label><input id="inDraw" type="number" min="10000" max="300000" step="1000" value="48000" /></div></div>
-      <div class="kpi-grid"><div class="kpi kpi-hi"><div class="kpi-l">Bridge to 59.5</div><div class="kpi-v" id="outKpi1">--</div></div><div class="kpi"><div class="kpi-l">Total Bridge Withdrawals</div><div class="kpi-v" id="outKpi2">--</div></div><div class="kpi"><div class="kpi-l">10% Penalty Avoided</div><div class="kpi-v" id="outKpi3">--</div></div><div class="kpi"><div class="kpi-l">24-Mo SGOV Reserve</div><div class="kpi-v" id="outKpi4">--</div></div></div>
+      <div class="kpi-grid"><div class="kpi kpi-hi"><div class="kpi-l">Bridge to 59.5</div><div class="kpi-v" id="outKpi1">-</div></div><div class="kpi"><div class="kpi-l">Total Bridge Withdrawals</div><div class="kpi-v" id="outKpi2">-</div></div><div class="kpi"><div class="kpi-l">10% Penalty Avoided</div><div class="kpi-v" id="outKpi3">-</div></div><div class="kpi"><div class="kpi-l">24-Mo SGOV Reserve</div><div class="kpi-v" id="outKpi4">-</div></div></div>
       
       <div class="summary-box" id="outSummary">Adjust your separation age and annual draw to calculate 10% penalty savings.</div>
     </section>
@@ -74,7 +74,7 @@
       <h2>Protect Your Rule-of-55 Bridge Against a Severe Market Drop</h2>
       <p>Compare SMH x XLV + SGOV 25-year drawdown resilience before retiring early.</p>
       <div class="cta-actions">
-        <a class="cta-light" href="/?utm_source=tool_rule55&utm_medium=cta&amp;utm_content=tool_rule-of-55-401k-bridge">Run Free 4-Step Stress Test -></a>
+        <a class="cta-light" href="/?utm_source=tool_rule55&utm_medium=cta&amp;utm_content=tool_rule-of-55-401k-bridge">Run Free 4-Step Stress Test &rarr;</a>
         <a class="cta-light" style="background:#F59E0B;color:#111827;" href="https://whop.com/checkout/plan_xIpLzFNR8SlMz?utm_source=truthofmarket_tool&amp;utm_medium=tool_cta&amp;utm_content=tool_rule-of-55-401k-bridge" target="_blank" rel="noopener" data-tool-paid-cta="tool_rule-of-55-401k-bridge">Get 14p Workbook + Excel ($9) &rarr;</a>
         <a class="cta-ghost" href="/assets/downloads/tom_sample_2p.pdf" target="_blank" rel="noopener">Free 2p Sample PDF</a>
         <button type="button" class="cta-ghost" id="btnTypeAShare" data-copied-msg="Calculator link copied.">Copy Calculator Link</button>
@@ -92,12 +92,12 @@
       <div class="toast" data-dc-pseo-status="1" role="status" aria-live="polite"></div>
       <div style="margin-top:14px;padding-top:12px;border-top:1px solid #CBD5E1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
         <div style="flex:1 1 240px;font-size:0.86rem;color:#1E293B;">
-          <strong>Prefer a 100% Offline HTML Tool?</strong> Save our private Retirement Withdrawal Simulator to your PC or tablet &mdash; <strong>$12 one-time</strong> (zero subscription).
+          <strong>Prefer a 100% Offline HTML Tool?</strong> Save our private Retirement Withdrawal Simulator to your PC or tablet for <strong>$12 one-time</strong> (no subscription).
         </div>
         <a href="https://whop.com/checkout/plan_hCBWEBBRq7WwD?utm_source=pseo_tool&amp;utm_medium=organic&amp;utm_campaign=tom_rule-of-55-401k-bridge" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:9px 16px;border-radius:9px;background:#0F2C22;color:#FFFFFF;font-weight:800;font-size:0.88rem;text-decoration:none;white-space:nowrap;">Get $12 Offline Simulator &rarr;</a>
       </div>
     </section>
-    <section class="card" aria-label="FAQ"><details class="faq-item"><summary>Does rolling my 401(k) into an IRA break the Rule of 55?</summary><p>Yes. The IRS Rule of 55 applies strictly to the qualified 401(k)/403(b) plan of the employer you leave in or after the calendar year you turn 55 — not to IRAs.</p></details><details class="faq-item"><summary>Are Rule of 55 withdrawals still subject to ordinary income tax?</summary><p>Yes. Traditional pre-tax 401(k) distributions are taxed as ordinary income, though they avoid the additional 10% early distribution penalty.</p></details></section>
+    <section class="card" aria-label="FAQ"><details class="faq-item"><summary>Does rolling my 401(k) into an IRA break the Rule of 55?</summary><p>Yes. The IRS Rule of 55 applies strictly to the qualified 401(k)/403(b) plan of the employer you leave in or after the calendar year you turn 55, not to IRAs.</p></details><details class="faq-item"><summary>Are Rule of 55 withdrawals still subject to ordinary income tax?</summary><p>Yes. Traditional pre-tax 401(k) distributions are taxed as ordinary income, though they avoid the additional 10% early distribution penalty.</p></details></section>
     <footer class="disc">Educational tax-rule illustration only; verify plan-level partial distribution rules with your 401(k) administrator and CPA. Truth of Market (hello@truthofmarket.com).</footer>
   </main>
   <script defer src="/assets/tools-type-a.js?v=20261213"></script>
