@@ -187,6 +187,17 @@
         '</p>';
     }
 
+    // 2b. Dynamically sync #pwPricingHeadline and #pwMonthlySavingLine to selected portfolio scale (zero hardcoded $300k mismatch)
+    var pHeadEl = document.getElementById('pwPricingHeadline');
+    if (pHeadEl) {
+      var fee1Pct = fmtUsd(Math.round(m.scale * 0.01));
+      pHeadEl.textContent = 'Check 25 Years of Crash Data Before Paying a 1% (' + fee1Pct + '/yr) Advisor Fee on a ' + fmtUsd(m.scale) + ' Portfolio.';
+    }
+    var mSaveEl = document.getElementById('pwMonthlySavingLine');
+    if (mSaveEl) {
+      mSaveEl.textContent = '~$0.97/day \u00b7 1-click cancel anytime';
+    }
+
     // 3. De-cannibalize old free dollar-leak box (#pwScreen2DollarAhaBox) -> keep calm .ics habit utility only
     var ahaEl = document.getElementById('pwScreen2DollarAhaBox');
     if (ahaEl) {

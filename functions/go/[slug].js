@@ -25,6 +25,8 @@ const SLUG_MAP = {
   "bsky": "https://truthofmarket.com/?utm_source=bluesky&utm_medium=social&utm_campaign=go_bsky",
   "bsky-card": "https://truthofmarket.com/?utm_source=bluesky&utm_medium=social&utm_campaign=go_bsky_card&utm_content=bsky_card",
   "bsky-reply": "https://truthofmarket.com/?utm_source=bluesky&utm_medium=social&utm_campaign=go_bsky_reply&utm_content=bsky_reply",
+  "threads": "https://truthofmarket.com/?utm_source=threads&utm_medium=social&utm_campaign=go_threads",
+  "threads-tools": "https://truthofmarket.com/tools/?utm_source=threads&utm_medium=social&utm_campaign=go_threads_tools",
   "x": "https://truthofmarket.com/?utm_source=x&utm_medium=social&utm_campaign=go_x",
   "pdf": "https://truthofmarket.com/?utm_source=sample_pdf&utm_medium=pdf&utm_campaign=go_pdf#tom-retirement-architect",
   "pdf-pass": "https://truthofmarket.com/?utm_source=sample_pdf&utm_medium=pdf&utm_campaign=go_pdf_pass#pricing",
@@ -32,8 +34,8 @@ const SLUG_MAP = {
 };
 const DEFAULT_PREFIX = "https://truthofmarket.com/?utm_source=go_link&utm_medium=referral&utm_campaign=";
 
-export async function onRequestGet(context) {
-  const raw = String((context.params && context.params.slug) || 'yt').toLowerCase().trim();
+function resolveDest(rawSlug) {
+  const raw = String(rawSlug || 'yt').toLowerCase().trim();
   const slug = /^[a-z0-9_-]{1,32}$/.test(raw) ? raw : 'yt';
   let dest = Object.prototype.hasOwnProperty.call(SLUG_MAP, slug)
     ? SLUG_MAP[slug]
@@ -44,6 +46,24 @@ export async function onRequestGet(context) {
   if (!dest) {
     dest = DEFAULT_PREFIX + encodeURIComponent(slug);
   }
+  return { slug, dest };
+}
+
+export async function onRequestHead(context) {
+  const { dest } = resolveDest(context.params && context.params.slug);
+  return new Response(null, {
+    status: 302,
+    headers: {
+      'Location': dest,
+      'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+      'X-Robots-Tag': 'noindex, nofollow',
+      'X-Content-Type-Options': 'nosniff'
+    }
+  });
+}
+
+export async function onRequestGet(context) {
+  const { slug, dest } = resolveDest(context.params && context.params.slug);
 
   const reqUrl = new URL(context.request.url);
   const ic = reqUrl.searchParams.get('internal_check');

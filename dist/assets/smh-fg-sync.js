@@ -24,7 +24,7 @@
     var smhP = d.prices && typeof d.prices.SMH === 'number' ? '$' + d.prices.SMH.toFixed(2) : '';
     var xlvP = d.prices && typeof d.prices.XLV === 'number' ? '$' + d.prices.XLV.toFixed(2) : '';
     var sgovP = d.prices && typeof d.prices.SGOV === 'number' ? '$' + d.prices.SGOV.toFixed(2) : '';
-    var sgovY = typeof d.sgov_yield_12m_pct === 'number' ? Number(d.sgov_yield_12m_pct).toFixed(2) + '%' : '';
+    var sgovY = typeof d.sgov_yield_12m_pct === 'number' ? ' (' + d.sgov_yield_12m_pct.toFixed(2) + '%)' : '';
 
     var elScore = document.getElementById('tomMiniFgScore');
     var elLabel = document.getElementById('tomMiniFgLabel');
@@ -35,7 +35,7 @@
     if (elLabel) elLabel.textContent = lbl;
     if (elDate && dt) elDate.textContent = 'US Close ' + dt;
     if (elPrice && smhP && xlvP) {
-      elPrice.textContent = 'SMH ' + smhP + ' \u00b7 XLV ' + xlvP + (sgovP ? (' \u00b7 SGOV ' + sgovP + (sgovY ? ' (' + sgovY + ')' : '')) : '');
+      elPrice.textContent = 'SMH ' + smhP + ' \u00b7 XLV ' + xlvP + (sgovP ? (' \u00b7 SGOV ' + sgovP + sgovY) : '');
     }
     if (elMarker) elMarker.style.left = scNum.toFixed(1) + '%';
   }

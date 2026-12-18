@@ -396,7 +396,7 @@
       '</div>';
 
     var policyHtml =
-      '<div class="dc-policy-box">' +
+      '<div class="dc-policy-box" style="display:none;">' +
       '<strong>' + esc(c.policyTitle) + '</strong><br>' +
       c.policyLines.map(esc).join('<br>') +
       '<div class="dc-verified-reviews-mount" style="display:none;margin-top:10px;"></div>' +
@@ -422,9 +422,16 @@
     var mounts = document.querySelectorAll('.dc-verified-reviews-mount');
     for (var i = 0; i < mounts.length; i++) {
       var mount = mounts[i];
+      var policyBox = mount.closest ? mount.closest('.dc-policy-box') : mount.parentNode;
       if (!res || !res.visible || !Array.isArray(res.reviews) || res.reviews.length < 3) {
         mount.style.display = 'none';
+        if (policyBox && policyBox.classList && policyBox.classList.contains('dc-policy-box')) {
+          policyBox.style.display = 'none';
+        }
         continue;
+      }
+      if (policyBox && policyBox.classList && policyBox.classList.contains('dc-policy-box')) {
+        policyBox.style.display = 'block';
       }
       mount.style.display = 'block';
       mount.innerHTML =

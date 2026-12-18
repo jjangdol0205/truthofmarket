@@ -103,6 +103,7 @@
         <nav class="pw-masthead-nav" aria-label="Primary quick navigation">
           <a href="/smh-fear-greed" id="tomHeaderFgLink" class="pw-nav-pill pw-nav-pill-fg" aria-label="Live SMH Fear and Greed Index"><span class="pw-nav-label">Live SMH <span class="pw-mob-hide">Fear &amp; Greed</span><span class="pw-desk-hide">F&amp;G</span></span></a>
           <button type="button" id="tomHeaderStressTab" class="pw-nav-pill pw-nav-pill-stress" data-pw-start-stepup="1" aria-label="4-Step Crash Stress-Test"><span class="pw-nav-label">4-Step <span class="pw-mob-hide">Crash Stress-</span>Test</span></button>
+          <a href="/tools/" id="tomHeaderToolsLink" class="pw-signin-link pw-mob-hide" style="text-decoration:none;color:#1E293B;font-weight:700;">Tools</a>
           <a href="/guides/" id="tomHeaderGuidesLink" class="pw-signin-link pw-mob-hide" style="text-decoration:none;color:#1E293B;font-weight:700;">Guides</a>
           <button type="button" class="pw-signin-link pw-nav-signin" id="btnOpenPwRestoreModal"><span class="pw-nav-label"><span class="pw-mob-hide">Member </span>Sign In</span></button>
         </nav>
@@ -115,11 +116,11 @@
 
         <a href="/smh-fear-greed" class="pw-live-temp-pill" id="tomLiveTempBadge" role="status" aria-live="polite" style="text-decoration:none;cursor:pointer;">
           <span class="pw-live-dot" aria-hidden="true"></span>
-          <span id="tomLiveTempText">Data As Of: 2026-12-11 &middot; SMH Fear &amp; Greed: 9.1 / 100 (Extreme Fear) &rarr;</span>
+          <span id="tomLiveTempText">Data As Of: 2026-12-17 &middot; SMH Fear &amp; Greed: 29.6 / 100 (Fear) &rarr;</span>
         </a>
 
         <div class="pw-primary-cta-wrap pw-above-fold-cta">
-          <p style="margin:0 0 10px;font-size:0.95rem;line-height:1.5;color:#334155;">25-year SMH &times; XLV backtest (2000&ndash;2025): <strong>-27.8% worst crash</strong> vs <strong>-50.9% S&amp;P 500</strong>, paired with a <strong>2&ndash;3 year SGOV cash cushion</strong> for 401(k)/IRA withdrawals.</p>
+          <p style="margin:0 0 10px;font-size:0.95rem;line-height:1.5;color:#334155;"><strong>Market recovers faster than withdrawn cash:</strong> selling stocks during a -20% drop locks in permanent loss. Test a <strong>24-Month T-Bill (SGOV) Buffer</strong> on 2000&ndash;2025 data (-27.8% vs -50.9% S&amp;P 500).</p>
           <button type="button" class="pw-btn-primary pw-btn-emerald" id="btnStartPwStepUp" data-pw-start-stepup="1">
             Run 4-Step Crash Stress-Test (Free &middot; 60s) &rarr;
           </button>
@@ -129,17 +130,17 @@
         <a href="/smh-fear-greed" id="tomMiniFgGaugeCard" aria-label="Live SMH Fear and Greed Index Details" style="display:block;margin:18px 0 22px;padding:16px 18px;background:#FFFFFF;border:1.5px solid #0F2C22;border-radius:12px;text-decoration:none;color:#0F172A;box-shadow:0 6px 20px rgba(15,44,34,0.06);">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
             <span style="font-size:0.75rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#0F2C22;">LIVE SMH FEAR &amp; GREED MINI-GAUGE</span>
-            <span id="tomMiniFgDate" style="font-size:0.8rem;font-weight:600;color:#475569;font-variant-numeric:tabular-nums;">US Close 2026-12-11</span>
+            <span id="tomMiniFgDate" style="font-size:0.8rem;font-weight:600;color:#475569;font-variant-numeric:tabular-nums;">US Close 2026-12-17</span>
           </div>
           <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px;">
             <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;">
-              <strong id="tomMiniFgScore" style="font-size:1.55rem;font-weight:800;color:#991B1B;font-variant-numeric:tabular-nums;">9.1 / 100</strong>
-              <span id="tomMiniFgLabel" style="display:inline-block;padding:3px 10px;border-radius:999px;background:#FEE2E2;color:#991B1B;font-size:0.82rem;font-weight:800;">Extreme Fear</span>
+              <strong id="tomMiniFgScore" style="font-size:1.55rem;font-weight:800;color:#B45309;font-variant-numeric:tabular-nums;">29.6 / 100</strong>
+              <span id="tomMiniFgLabel" style="display:inline-block;padding:3px 10px;border-radius:999px;background:#FEF3C7;color:#92400E;font-size:0.82rem;font-weight:800;">Fear</span>
             </div>
-            <span id="tomMiniFgPrice" style="font-size:0.85rem;font-weight:700;color:#334155;font-variant-numeric:tabular-nums;">SMH $427.03 &middot; XLV $179.46 · SGOV $100.55 (3.64%)</span>
+            <span id="tomMiniFgPrice" style="font-size:0.85rem;font-weight:700;color:#334155;font-variant-numeric:tabular-nums;">SMH $468.28 &middot; XLV $177.80 &middot; SGOV $100.58 (3.64%)</span>
           </div>
           <div style="position:relative;height:10px;border-radius:999px;background:linear-gradient(90deg,#DC2626 0%,#F59E0B 35%,#94A3B8 50%,#10B981 75%,#047857 100%);margin:6px 0 8px;">
-            <span id="tomMiniFgMarker" style="position:absolute;top:50%;left:9.1%;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;background:#0F172A;border:2.5px solid #FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,0.35);"></span>
+            <span id="tomMiniFgMarker" style="position:absolute;top:50%;left:29.6%;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;background:#0F172A;border:2.5px solid #FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,0.35);"></span>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.82rem;color:#475569;">
             <span>0 Fear &mdash; 100 Greed (7 Public ETF Factors)</span>
@@ -239,6 +240,17 @@
             Check My Calm Retirement Mix (Free &middot; 4 Quick Steps) &rarr;
           </button>
           <span class="pw-cta-caption">Four brief study parameters &middot; Instant free baseline summary &middot; No brokerage login required</span>
+        </div>
+
+        <div id="tomScreen0ToolsStrip" style="margin:18px 0 4px;padding:15px 18px;background:#FFFFFF;border:1.5px solid #CBD5E1;border-radius:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+          <div style="flex:1 1 260px;">
+            <div style="font-size:0.74rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#0F2C22;margin-bottom:3px;">20 FREE RETIREMENT CALCULATORS &middot; $12 OFFLINE SIMULATOR</div>
+            <div style="font-size:0.95rem;font-weight:700;color:#0F172A;line-height:1.45;">Explore RMD, Social Security 62/67/70, Roth Ladder &amp; SGOV Cash-Buffer Tools</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <a href="/tools/" style="display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;border-radius:8px;border:1.5px solid #0F2C22;color:#0F2C22;background:#FFFFFF;font-size:0.86rem;font-weight:800;text-decoration:none;">Browse Free Tools &rarr;</a>
+            <a href="https://whop.com/checkout/plan_hCBWEBBRq7WwD?utm_source=tom_main&amp;utm_medium=screen0_strip&amp;utm_campaign=tom_offline_sim_12" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;border-radius:8px;background:#0F2C22;color:#FFFFFF;font-size:0.86rem;font-weight:800;text-decoration:none;">Offline Simulator ($12) &rarr;</a>
+          </div>
         </div>
       </section>
 
@@ -417,9 +429,9 @@
       <!-- Screen 3: 2-Tier Whop Research Passes (#pricing) -->
       <section id="pricing" class="pw-tiers-section" data-pw-screen="3" style="display:none;">
         <div class="pw-kicker">RESEARCH ACCESS OPTIONS &middot; START FREE OR GO DEEPER AT YOUR OWN PACE</div>
-        <h2 class="pw-serif-h2" id="pwPricingHeadline">0.01% of a $300k Portfolio &mdash; Check 25 Years of Crash Data Before Paying a 1% ($3,000/yr) Advisor Fee.</h2>
+        <h2 class="pw-serif-h2" id="pwPricingHeadline">Check 25 Years of Crash Data Before Paying a 1% Annual Advisor Fee on Your Portfolio.</h2>
         <p style="margin:0 0 12px;color:#475569;font-size:0.93rem;" id="pwPricingSubcopy">
-          Start with a one-time $9 14-page playbook + editable Excel with zero subscription, or add daily pre-market 0&ndash;100 temperature briefings (~$0.97/day).
+          Start with a one-time $9 14-page playbook + editable Excel or the $12 Offline HTML Withdrawal Simulator with zero subscription, or add daily pre-market 0&ndash;100 temperature briefings (~$0.97/day).
         </p>
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:0 0 14px;padding:12px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;font-size:0.82rem;">
@@ -457,7 +469,7 @@
               <div class="pw-tier-kicker" style="color:#065F46;">MONTHLY RESEARCH PASS <span style="display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#065F46;color:#FFFFFF;font-size:0.72rem;font-weight:800;letter-spacing:0.03em;vertical-align:middle;">Most Popular</span></div>
               <h3 class="pw-tier-name">Monthly Research Pass</h3>
               <div class="pw-tier-price">$29 <span>/ month</span></div>
-              <div class="pw-tier-saving">~$0.97/day (~0.01%/mo of a $300k portfolio) &middot; 1-click cancel anytime</div>
+              <div class="pw-tier-saving" id="pwMonthlySavingLine">~$0.97/day &middot; 1-click cancel anytime</div>
               <ul class="pw-tier-list">
                 <li><strong>Everything in the $9 Playbook + Excel</strong> unlocked immediately</li>
                 <li><strong>Daily Pre-Market Educational Data Newsletter</strong> (0&ndash;100 sector temperature &amp; historical regime readings)</li>
@@ -487,7 +499,18 @@
           </div>
         </div>
 
-        <p style="margin:12px 0 6px;text-align:center;"><a href="/archive" style="color:#0F2C22;font-weight:700;text-decoration:underline;">Research Archive</a></p>
+        <div id="tomStandaloneSim12Card" style="margin:14px 0 6px;padding:15px 18px;background:#F3F7F5;border:1.5px solid #0F2C22;border-radius:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+          <div style="flex:1 1 280px;">
+            <div style="font-size:0.74rem;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;color:#065F46;margin-bottom:3px;">STANDALONE OFFLINE HTML TOOL &middot; ZERO SUBSCRIPTION</div>
+            <div style="font-size:1rem;font-weight:800;color:#0F172A;line-height:1.4;">Offline Retirement Withdrawal Simulator (HTML App) &mdash; $12 one-time</div>
+            <p style="margin:4px 0 0;font-size:0.86rem;color:#334155;line-height:1.5;">Save a 100% private, browser-local HTML simulator to your PC or tablet. Stress-test 30-year withdrawals, RMD divisors, and 24-month SGOV buffers offline anytime.</p>
+          </div>
+          <a href="https://whop.com/checkout/plan_hCBWEBBRq7WwD?utm_source=tom_main&amp;utm_medium=pricing_card&amp;utm_campaign=tom_offline_sim_12" target="_blank" rel="noopener" id="btnTomOfflineSim12" class="pw-btn-primary pw-btn-emerald" style="min-height:46px;padding:10px 18px;font-size:0.9rem;font-weight:800;text-decoration:none;white-space:nowrap;">
+            Get Offline Simulator &mdash; $12 &rarr;
+          </a>
+        </div>
+
+        <p style="margin:12px 0 6px;text-align:center;"><a href="/tools/" style="color:#0F2C22;font-weight:700;text-decoration:underline;">Free Retirement Calculators (/tools/)</a> &middot; <a href="/archive" style="color:#0F2C22;font-weight:700;text-decoration:underline;">Research Archive</a></p>
         <p class="pw-mor-note">
           Secure Checkout via Whop.com (Card / Apple Pay / Google Pay) &middot; Standard Digital Refund Policy (7-Day Unopened / 1-Click Cancel) &middot; Support: hello@truthofmarket.com &middot; Strictly Non-Advisory Educational Publisher.
         </p>
@@ -546,6 +569,10 @@
     <footer class="pw-legal-footer">
       <div class="pw-legal-links">
         <span>TruthOfMarket Research</span>
+        <span>&middot;</span>
+        <a href="/tools/">Calculators</a>
+        <span>&middot;</span>
+        <a href="/guides/">Guides</a>
         <span>&middot;</span>
         <a href="/terms">Terms</a>
         <span>&middot;</span>
@@ -614,8 +641,9 @@
       </div>
     </div>
   </div>
-  <script defer src="/assets/smh-fg-sync.js?v=20261208p0"></script>
-  <script defer src="/assets/dc-ux-addons.js?v=20261208p0"></script>
+  <script defer src="/assets/smh-fg-sync.js?v=20261218f1"></script>
+  <script defer src="/assets/dc-ux-addons.js?v=20261218f1"></script>
+  <script defer src="/assets/dc-prescription-funnel.js?v=20261218f1"></script>
   <script defer src="/assets/dc-vault-ui-wrapper.js?v=20261204hq46"></script>
   <script defer src="/assets/dc-share-card.js?v=20261125"></script>
 </body>
