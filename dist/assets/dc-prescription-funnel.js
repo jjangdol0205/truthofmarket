@@ -183,7 +183,7 @@
       var focusedWithdraw = document.activeElement && document.activeElement.id === 'tomMonthlyWithdrawInput';
       if (!focusedWithdraw) {
         warnEl.innerHTML =
-          '<div><strong>[RISK CHECK] Sequence-of-Returns Longevity Risk:</strong> At your <strong>' + fmtUsd(m.monthlyW) + '/mo</strong> withdrawal pace on <strong>' + fmtUsd(m.scale) + '</strong>, selling equity principal during the first 24 months of a bear market historically shortens portfolio longevity by <strong>~' + m.longevityYearsLost + ' years</strong>.</div>' +
+          '<div><strong>So you do not open your brokerage app in a panic during a -20% drop:</strong> at your <strong>' + fmtUsd(m.monthlyW) + '/mo</strong> withdrawal pace on <strong>' + fmtUsd(m.scale) + '</strong>, holding 24 months of bills in SGOV avoids forced equity sales that shorten portfolio longevity by <strong>~' + m.longevityYearsLost + ' years</strong>.</div>' +
           '<div class="dc-withdraw-row">' +
             '<label for="tomMonthlyWithdrawInput"><strong>Your Monthly Withdrawal ($/mo):</strong></label>' +
             '<input type="number" id="tomMonthlyWithdrawInput" class="dc-withdraw-input" min="100" max="50000" step="100" value="' + m.monthlyW + '" aria-label="Monthly retirement withdrawal in USD" />' +
@@ -209,8 +209,8 @@
       bridgeEl.style.marginTop = '14px';
       bridgeEl.setAttribute('data-tom-rx-ratio', m.smh + '/' + m.xlv + '/' + m.sgov);
       bridgeEl.innerHTML =
-        '<h3 class="dc-rx-title">Your Personalized ' + fmtUsd(m.scale) + ' Crash-Defense Prescription Sheet</h3>' +
-        '<p class="dc-rx-sub">Calculated locally from your exact <strong id="tomRxRatioText">' + m.smh + '/' + m.xlv + '/' + m.sgov + '</strong> inputs (' + m.smh + '% SMH / ' + m.xlv + '% XLV / ' + m.sgov + '% SGOV). Unlock exact share bands, limit-order steps, and the 185-formula Excel workbook for $9 one-time.</p>' +
+        '<h3 class="dc-rx-title">Your Personalized ' + fmtUsd(m.scale) + ' Cash Cushion &amp; Playbook</h3>' +
+        '<p class="dc-rx-sub">Calculated locally from your exact <strong id="tomRxRatioText">' + m.smh + '/' + m.xlv + '/' + m.sgov + '</strong> inputs (' + m.smh + '% SMH / ' + m.xlv + '% XLV / ' + m.sgov + '% SGOV). Get exact share bands, limit-order steps, and the 185-formula Excel workbook for $9 one-time.</p>' +
         '<ul class="dc-rx-list">' +
           '<li class="dc-rx-row is-open">' +
             '<div class="dc-rx-label">1. Your 24-Month SGOV Buffer Target<small>24 months &times; ' + fmtUsd(m.monthlyW) + '/mo isolated outside equities &middot; Free Preview</small></div>' +
@@ -231,7 +231,7 @@
         '</ul>' +
         '<div class="dc-rx-cta-stack">' +
           '<a href="' + WHOP_STARTER + '" id="btnTomBridgeUnlock9" class="pw-btn-primary pw-btn-emerald whop-checkout-button" data-whop-checkout data-whop-plan="starter" data-tom-paid-plan="starter" style="width:100%;font-size:0.97rem;font-weight:800;min-height:52px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;">' +
-            'Unlock 14p Playbook + 185-Formula Excel ($9 One-Time) &rarr;' +
+            'Get 14p Playbook + 185-Formula Excel ($9 One-Time) &rarr;' +
           '</a>' +
         '</div>' +
         '<p class="dc-rx-disclaimer">' +

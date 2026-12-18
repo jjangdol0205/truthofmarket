@@ -494,6 +494,7 @@
 
     // B) Opening Screen 0 Deliverables + FAQ + Review Policy so fresh visitors immediately verify concrete value
     function tryAttachOpeningTrust() {
+      if (DIV === 'TOM') return true;
       if (document.getElementById('dcOpeningTrustAddons')) return true;
       var openingSelectors = {
         TOM: '#pwScreen0',
@@ -715,9 +716,10 @@
 
     var sc = SHARE_CFG[DIV];
     if (!sc) return;
-    // Avoid injecting a duplicate share banner on KFK/KFG when native share bars already exist
+    // Avoid injecting a duplicate share banner on KFK/KFG/TOM when native share bars already exist
     if (DIV === 'KFK' && document.getElementById('kfk-top-share-bar')) return;
     if (DIV === 'KFG' && document.getElementById('kfg-top-share-bar')) return;
+    if (DIV === 'TOM' && document.getElementById('tomScreen2ShareBtn')) return;
     var host = null;
     for (var i = 0; i < sc.anchors.length; i++) {
       var cand = document.querySelector(sc.anchors[i]);
@@ -1130,6 +1132,7 @@
 
   function mountVocTrackB() {
     if (!IS_MAIN) return;
+    if (DIV === 'TOM') return; // Eliminated duplicate email box on TOM Screen 2 (2026-12-18 CRO Overhaul)
     if (document.getElementById('dc-voc-track-b-box')) return;
     var cfg = VOC_CFG_MAP[DIV];
     if (!cfg || !cfg.bPrompt) return;

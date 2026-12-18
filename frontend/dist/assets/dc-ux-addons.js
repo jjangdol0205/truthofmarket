@@ -494,6 +494,7 @@
 
     // B) Opening Screen 0 Deliverables + FAQ + Review Policy so fresh visitors immediately verify concrete value
     function tryAttachOpeningTrust() {
+      if (DIV === 'TOM') return true;
       if (document.getElementById('dcOpeningTrustAddons')) return true;
       var openingSelectors = {
         TOM: '#pwScreen0',

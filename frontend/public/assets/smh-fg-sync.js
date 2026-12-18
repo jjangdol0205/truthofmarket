@@ -142,7 +142,7 @@
 
       Promise.resolve(regPromise).then(function () {
         if (crm && typeof crm.trackFunnelEvent === 'function') {
-          try { crm.trackFunnelEvent('TOM', 'email_signup', 'tom_landing_quick_2p_pdf'); } catch (_) {}
+          try { crm.trackFunnelEvent('TOM', 'email_signup', { event_meta: 'tom_landing_quick_2p_pdf' }); } catch (_) {}
         }
         if (statusEl) {
           statusEl.style.display = 'block';
