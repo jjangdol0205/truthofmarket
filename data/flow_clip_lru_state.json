@@ -25,7 +25,8 @@
         "KFG_AB03_CURIOSITY_A",
         "KFG_AB04_CURIOSITY_B",
         "KFG_AB05_SELF_A",
-        "KFG_AB06_SELF_B"
+        "KFG_AB06_SELF_B",
+        "KFG_AB07_PATTERN_A"
       ],
       "use_counts": {
         "KFG_AB01_LOSS_A": 1,
@@ -33,9 +34,10 @@
         "KFG_AB03_CURIOSITY_A": 1,
         "KFG_AB04_CURIOSITY_B": 1,
         "KFG_AB05_SELF_A": 1,
-        "KFG_AB06_SELF_B": 1
+        "KFG_AB06_SELF_B": 1,
+        "KFG_AB07_PATTERN_A": 1
       },
-      "last_episode_key": "KFG_2026-12-10_SLOT_B_KFG_S1_LOSS"
+      "last_episode_key": "KFG_2026-12-18_SLOT_B_KFG_S1_CURIOSITY"
     },
     "GBA_BROLL": {
       "recent_queue": [
@@ -107,5 +109,5 @@
       "last_episode_key": "TOM_2026-12-18_SLOT_B_TOM_S2_CURIOSITY"
     }
   },
-  "updated_at_kst": "2026-12-19 01:26:04 KST"
+  "updated_at_kst": "2026-12-19 01:51:40 KST"
 }
