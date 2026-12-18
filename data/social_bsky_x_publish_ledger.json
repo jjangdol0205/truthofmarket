@@ -2429,10 +2429,31 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-18T07:41:39.139991+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card_midday",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-18",
+      "topic_id": "GBA_S5_SELF",
+      "headline": "今週末、ご夫婦で老後資金の設計図をA4用紙1枚にすっきり整理したい方へ。",
+      "first_sentence": "今週末、ご夫婦で老後資金の設計図をA4用紙1枚にすっきり整理したい方へ。",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n4w223mafl27",
+      "post_cid": "bafyreidmkmli3hlkyoualvvrm4e3tlgoh77jj5hd2bxd6rozwdih5nsjbe",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-18T12:21:14.686896+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-18 07:41:39 KST",
+  "updated_at_kst": "2026-12-18 12:21:14 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
