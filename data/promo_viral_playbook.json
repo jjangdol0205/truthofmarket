@@ -52,8 +52,8 @@
       "format_tag": "yt-list",
       "experiment_tag": "hamster_v4_kfg_yt_list",
       "views": 59,
-      "channel_median_14d": 13.0,
-      "ratio_vs_median": 4.54,
+      "channel_median_14d": 8.5,
+      "ratio_vs_median": 6.94,
       "reason": "views>=1.5x_median_48h"
     },
     {
@@ -63,8 +63,8 @@
       "format_tag": "yt-a",
       "experiment_tag": "chl_gba_number_loss_contrast_20261207",
       "views": 230,
-      "channel_median_14d": 26.5,
-      "ratio_vs_median": 8.68,
+      "channel_median_14d": 28.0,
+      "ratio_vs_median": 8.21,
       "reason": "views>=1.5x_median_48h"
     },
     {
@@ -74,8 +74,8 @@
       "format_tag": "yt-list",
       "experiment_tag": "hamster_v4_gba_yt_list",
       "views": 114,
-      "channel_median_14d": 26.5,
-      "ratio_vs_median": 4.3,
+      "channel_median_14d": 28.0,
+      "ratio_vs_median": 4.07,
       "reason": "views>=1.5x_median_48h"
     },
     {
@@ -134,7 +134,7 @@
         3,
         7
       ],
-      "channel_median_14d": 26.5,
+      "channel_median_14d": 28.0,
       "reason": "3_consecutive_below_50pct_median"
     },
     {
@@ -143,9 +143,9 @@
       "experiment_tag": "",
       "weight_multiplier": 0.35,
       "last3_views": [
+        13,
         12,
-        5,
-        4
+        5
       ],
       "channel_median_14d": 41.0,
       "reason": "3_consecutive_below_50pct_median"
@@ -174,7 +174,7 @@
       ],
       "format_tag": "yt-list",
       "experiment_tag": "hamster_v4_kfg_yt_list",
-      "ratio_vs_median": 4.54
+      "ratio_vs_median": 6.94
     },
     {
       "source_div": "GBA",
@@ -186,7 +186,7 @@
       ],
       "format_tag": "yt-a",
       "experiment_tag": "chl_gba_number_loss_contrast_20261207",
-      "ratio_vs_median": 8.68
+      "ratio_vs_median": 8.21
     },
     {
       "source_div": "GBA",
@@ -198,7 +198,7 @@
       ],
       "format_tag": "yt-list",
       "experiment_tag": "hamster_v4_gba_yt_list",
-      "ratio_vs_median": 4.3
+      "ratio_vs_median": 4.07
     },
     {
       "source_div": "HERO",
@@ -1124,5 +1124,6 @@
         "plagiarism_hits": 0
       }
     }
-  }
+  },
+  "verdicts_updated_at_kst": "2026-12-18 10:12:00 KST"
 }
