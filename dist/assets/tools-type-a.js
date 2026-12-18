@@ -106,7 +106,7 @@
           if (inp) inp.value = kv[1].trim();
         }
       }
-      recalc();
+      recalc(true);
     });
   }
 
@@ -127,7 +127,7 @@
     });
   }
 
-  function recalc() {
+  function recalc(userTriggered) {
     if (toolId === 'tom-retire-62') {
       var bal = clamp(num('inBal', 850000), 50000, 10000000);
       var spend = clamp(num('inSpend', 58000), 12000, 400000);
@@ -157,7 +157,7 @@
       setText('outKpi2', usd(totalDraw));
       setText('outKpi3', usd(penSaved));
       setText('outKpi4', usd(sgovBuf));
-      setText('outSummary', 'Leaving your current employer in or after the year you turn 55 avoids the 10% early-withdrawal penalty (' + usd(penSaved) + ' saved across ' + bridgeY.toFixed(1) + ' bridge years) ONLY if funds stay inside the current employer 401(k) — rolling to an IRA before 59.5 forfeits Rule of 55. Pair a ' + usd(sgovBuf) + ' 24-month Treasury reserve with ' + usd(eqRemain) + ' in balanced growth/defensive sleeves.');
+      setText('outSummary', 'Leaving your current employer in or after the year you turn 55 avoids the 10% early-withdrawal penalty (' + usd(penSaved) + ' saved across ' + bridgeY.toFixed(1) + ' bridge years) ONLY if funds stay inside the current employer 401(k); rolling to an IRA before 59.5 forfeits Rule of 55. Pair a ' + usd(sgovBuf) + ' 24-month Treasury reserve with ' + usd(eqRemain) + ' in balanced growth/defensive sleeves.');
     } else if (toolId === 'tom-irmaa-63') {
       var filing = val('inFiling', 'mfj');
       var baseMagi = clamp(num('inMagi', 165000), 0, 2000000);
@@ -415,12 +415,19 @@
       setText('outKpi3', recLump + '\u30f6\u6708 -> ' + recSplit + '\u30f6\u6708');
       setText('outKpi4', man(cap / splitY) + '/\u5e74');
     }
+    try {
+      if (typeof window !== 'undefined' && typeof CustomEvent === 'function') {
+        window.dispatchEvent(new CustomEvent('dc:tom-tool-calculated', {
+          detail: { group: 'C', toolId: toolId, userTriggered: Boolean(userTriggered) }
+        }));
+      }
+    } catch (_ev) {}
   }
 
   var inputs = app.querySelectorAll('input, select');
   for (var k = 0; k < inputs.length; k++) {
-    inputs[k].addEventListener('input', recalc);
-    inputs[k].addEventListener('change', recalc);
+    inputs[k].addEventListener('input', function () { recalc(true); });
+    inputs[k].addEventListener('change', function () { recalc(true); });
   }
-  recalc();
+  recalc(false);
 })();

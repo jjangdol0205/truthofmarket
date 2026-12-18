@@ -296,6 +296,16 @@
   function classifyCheckoutStepFromHref(href, el) {
     var h = String(href || '').toLowerCase();
     var pAttr = el ? String(el.getAttribute('data-whop-plan') || el.getAttribute('data-kfg-paid-plan') || el.getAttribute('data-csp-arg') || el.getAttribute('data-tom-paid-plan') || el.getAttribute('data-gba-paid-plan') || '').toLowerCase() : '';
+    if (pAttr === 'tool_sim12' || pAttr === 'sim12' || pAttr === 'offline_sim' || h.indexOf('plan_hcbwebbrq7wwd') >= 0) {
+      var toolSlug = '';
+      try {
+        var pn = String((global.location && global.location.pathname) || '').toLowerCase();
+        var mSlug = pn.match(/^\/tools\/([a-z0-9-]{2,64})\/?$/);
+        if (mSlug) toolSlug = mSlug[1];
+        else if (pn === '/tools' || pn === '/tools/') toolSlug = 'hub';
+      } catch (_ts) {}
+      return toolSlug ? ('tool_sim12:' + toolSlug) : 'tool_sim12';
+    }
     if (pAttr === 'starter' || pAttr === 'single' || pAttr === 'tier1' || h.indexOf('plan_xiplzfnr8slmz') >= 0 || h.indexOf('plan_j2eaow4jizw2m') >= 0 || h.indexOf('polar_cl_v2pl') >= 0 || h.indexOf('/products/damap') >= 0) {
       return 'step2_low';
     }
@@ -543,6 +553,7 @@
     var d = String(div || 'TOM').trim().toUpperCase();
     var s = String(rawSeg || '').trim().toLowerCase();
     if (d === 'TOM') {
+      if (s.indexOf('fg_alert') >= 0 || s.indexOf('fg10') >= 0) return 'TOM_fg_alert_10';
       if (s.indexOf('defen') >= 0 || s.indexOf('income') >= 0 || s.indexOf('retire') >= 0) return 'TOM_defensive';
       if (s.indexOf('growth') >= 0 || s.indexOf('aggr') >= 0) return 'TOM_growth';
       return 'TOM_balanced';
@@ -558,6 +569,7 @@
       return 'KFK_elementary';
     }
     if (d === 'GBA') {
+      if (s.indexOf('fg_alert') >= 0 || s.indexOf('fg10') >= 0) return 'GBA_fg_alert_10';
       if (s.indexOf('60') >= 0 || s.indexOf('70') >= 0 || s.indexOf('retire') >= 0) return 'GBA_nisa_60s';
       return 'GBA_nisa_50s';
     }

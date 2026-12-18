@@ -68,7 +68,7 @@
 
         Promise.resolve(p).then(function () {
           if (crm && typeof crm.trackFunnelEvent === 'function') {
-            try { crm.trackFunnelEvent(divCode, 'email_signup', seg + ':' + slug); } catch (_) {}
+            try { crm.trackFunnelEvent(divCode, 'email_signup', { event_meta: seg + ':' + slug }); } catch (_) {}
           }
           if (statusEl) {
             statusEl.style.display = 'block';

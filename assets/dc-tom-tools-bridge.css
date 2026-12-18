@@ -1,0 +1,95 @@
+/* TruthOfMarket /tools/* Local Personalized Bridge (Strict CSP, WCAG AA/AAA, Senior 18px+, 390px Zero-Overflow) */
+.dc-tool-bridge {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  flex: 1 0 100%;
+  box-sizing: border-box;
+  margin: 0 0 14px 0;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1.5px solid #0F2C22;
+  border-left: 5px solid #0F2C22;
+  background: #FFFFFF;
+  color: #111827;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.dc-tool-bridge[data-bridge-state="risk"] {
+  background: #FFFBEB;
+  border-color: #B45309;
+  border-left-color: #B45309;
+}
+
+.dc-tool-bridge[data-bridge-state="calm"] {
+  background: #ECFDF5;
+  border-color: #0F2C22;
+  border-left-color: #0F2C22;
+}
+
+.dc-tool-bridge-badge {
+  display: inline-block;
+  margin: 0 0 8px 0;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #0F2C22;
+  color: #FFFFFF;
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.35;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.dc-tool-bridge[data-bridge-state="risk"] .dc-tool-bridge-badge {
+  background: #92400E;
+  color: #FFFFFF;
+}
+
+.dc-tool-bridge-copy {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.55;
+  color: #111827;
+  max-width: 68ch;
+  overflow-wrap: anywhere;
+}
+
+.dc-tool-bridge-privacy {
+  margin: 7px 0 0 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #374151;
+}
+
+.dc-bridge-highlighted {
+  box-shadow: 0 0 0 2px rgba(15, 44, 34, 0.24), 0 8px 22px -12px rgba(15, 44, 34, 0.22);
+  transition: box-shadow 180ms ease-out;
+}
+
+.dc-bridge-highlighted[data-bridge-highlight="risk"] {
+  box-shadow: 0 0 0 2px rgba(180, 83, 9, 0.34), 0 8px 22px -12px rgba(180, 83, 9, 0.24);
+}
+
+@media (max-width: 480px) {
+  .dc-tool-bridge {
+    padding: 13px 13px;
+    font-size: 1.125rem;
+  }
+  .dc-tool-bridge-copy {
+    font-size: 1.125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dc-bridge-highlighted {
+    transition: none;
+  }
+}

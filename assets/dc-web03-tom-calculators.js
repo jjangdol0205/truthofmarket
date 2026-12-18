@@ -79,7 +79,7 @@
     svg.innerHTML = out.join('');
   }
 
-  function runCalc(slug) {
+  function runCalc(slug, userTriggered) {
     var svg = document.getElementById('dcCalcSvg');
 
     if (slug === 'roth-conversion-ladder-62') {
@@ -98,7 +98,7 @@
       set('k1', fmtUsd(totalConv));
       set('k2', fmtUsd(estTaxNow));
       set('k3', fmtUsd(rmdDrop) + '/yr lower');
-      set('dcNote', 'Converting ' + fmtUsd(annConv) + '/yr from age 62 through 72 shifts ' + fmtUsd(totalConv) + ' out of Traditional IRA taxation before age-73 RMDs begin. Each rung unlocks tax-free principal after its 5-year holding rule (first rung ready at age 67), trimming projected Year-1 RMD from ' + fmtUsd(rmdNo) + ' to ' + fmtUsd(rmdWith) + '.');
+      set('dcNote', 'Converting ' + fmtUsd(annConv) + '/yr from age 62 through 72 shifts ' + fmtUsd(totalConv) + ' out of Traditional IRA taxation before age-73 RMDs begin. Each rung makes converted principal available tax-free after its 5-year holding rule (first rung ready at age 67), trimming projected Year-1 RMD from ' + fmtUsd(rmdNo) + ' to ' + fmtUsd(rmdWith) + '.');
       drawBars(svg, [
         { label: 'Age-73 RMD (No Ladder)', val: rmdNo, text: fmtUsd(rmdNo) + '/yr', color: '#9B2C2C' },
         { label: 'Age-73 RMD (With Ladder)', val: Math.max(500, rmdWith), text: fmtUsd(rmdWith) + '/yr', color: '#184C3B' },
@@ -129,7 +129,7 @@
       set('k1', fmtUsd(mo62) + ' vs ' + fmtUsd(pia67));
       set('k2', breakAge ? ('Age ' + breakAge) : ('After ' + lifeAge));
       set('k3', (diffAtLife >= 0 ? '+' : '') + fmtUsd(diffAtLife));
-      set('dcNote', 'Claiming at 62 locks in a 30% permanent reduction (' + fmtUsd(mo62) + '/mo vs ' + fmtUsd(pia67) + '/mo at FRA 67, born 1960+). With a ' + (cola * 100).toFixed(1) + '% COLA assumption, waiting until 67 catches up around age ' + (breakAge || (lifeAge + '+')) + ' and adds ' + fmtUsd(diffAtLife) + ' by age ' + lifeAge + ' — plus a 42.9% higher survivor base.');
+      set('dcNote', 'Claiming at 62 locks in a 30% permanent reduction (' + fmtUsd(mo62) + '/mo vs ' + fmtUsd(pia67) + '/mo at FRA 67, born 1960+). With a ' + (cola * 100).toFixed(1) + '% COLA assumption, waiting until 67 catches up around age ' + (breakAge || (lifeAge + '+')) + ' and adds ' + fmtUsd(diffAtLife) + ' by age ' + lifeAge + ', plus a 42.9% higher survivor base.');
       drawDualLine(svg, ages, cum67, cum62, {
         minZero: true,
         colorA: '#184C3B',
@@ -263,6 +263,13 @@
         { label: 'Taxable Bank HYSA', val: afterBank, text: fmtUsd(afterBank) + '/yr net', color: '#8F6828' }
       ]);
     }
+    try {
+      if (typeof window !== 'undefined' && typeof CustomEvent === 'function') {
+        window.dispatchEvent(new CustomEvent('dc:tom-tool-calculated', {
+          detail: { group: 'A', slug: slug, userTriggered: Boolean(userTriggered) }
+        }));
+      }
+    } catch (_ev) {}
   }
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -272,10 +279,10 @@
     ['inA', 'inB', 'inC'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) {
-        el.addEventListener('input', function () { runCalc(slug); });
-        el.addEventListener('change', function () { runCalc(slug); });
+        el.addEventListener('input', function () { runCalc(slug, true); });
+        el.addEventListener('change', function () { runCalc(slug, true); });
       }
     });
-    runCalc(slug);
+    runCalc(slug, false);
   });
 })();

@@ -296,6 +296,16 @@
   function classifyCheckoutStepFromHref(href, el) {
     var h = String(href || '').toLowerCase();
     var pAttr = el ? String(el.getAttribute('data-whop-plan') || el.getAttribute('data-kfg-paid-plan') || el.getAttribute('data-csp-arg') || el.getAttribute('data-tom-paid-plan') || el.getAttribute('data-gba-paid-plan') || '').toLowerCase() : '';
+    if (pAttr === 'tool_sim12' || pAttr === 'sim12' || pAttr === 'offline_sim' || h.indexOf('plan_hcbwebbrq7wwd') >= 0) {
+      var toolSlug = '';
+      try {
+        var pn = String((global.location && global.location.pathname) || '').toLowerCase();
+        var mSlug = pn.match(/^\/tools\/([a-z0-9-]{2,64})\/?$/);
+        if (mSlug) toolSlug = mSlug[1];
+        else if (pn === '/tools' || pn === '/tools/') toolSlug = 'hub';
+      } catch (_ts) {}
+      return toolSlug ? ('tool_sim12:' + toolSlug) : 'tool_sim12';
+    }
     if (pAttr === 'starter' || pAttr === 'single' || pAttr === 'tier1' || h.indexOf('plan_xiplzfnr8slmz') >= 0 || h.indexOf('plan_j2eaow4jizw2m') >= 0 || h.indexOf('polar_cl_v2pl') >= 0 || h.indexOf('/products/damap') >= 0) {
       return 'step2_low';
     }

@@ -129,7 +129,7 @@
     }
   }
 
-  function calc() {
+  function calc(userTriggered) {
     var ageEl = document.getElementById('rmdAge');
     var balEl = document.getElementById('rmdBalance');
     var spendEl = document.getElementById('rmdMonthlySpend');
@@ -217,14 +217,22 @@
 
     // Dynamic 13-Row Age 73-85 Schedule
     renderScheduleTable(age, bal, 5.0);
+
+    try {
+      if (typeof window !== 'undefined' && typeof CustomEvent === 'function') {
+        window.dispatchEvent(new CustomEvent('dc:tom-tool-calculated', {
+          detail: { group: 'D', slug: 'rmd-sgov-buffer', userTriggered: Boolean(userTriggered) }
+        }));
+      }
+    } catch (_ev) {}
   }
 
   document.addEventListener('DOMContentLoaded', function () {
     ['rmdAge', 'rmdBalance', 'rmdMonthlySpend', 'rmdCurrentCash', 'rmdSgovYield', 'rmdHorizonMonths', 'rmdEquitySplit'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) {
-        el.addEventListener('input', calc);
-        el.addEventListener('change', calc);
+        el.addEventListener('input', function () { calc(true); });
+        el.addEventListener('change', function () { calc(true); });
       }
     });
 
@@ -240,7 +248,7 @@
         if (balEl && bVal) balEl.value = bVal;
         if (spendEl && sVal) spendEl.value = sVal;
         if (cashEl && cVal) cashEl.value = cVal;
-        calc();
+        calc(true);
       });
     });
 
@@ -258,6 +266,6 @@
         );
       });
     }
-    calc();
+    calc(false);
   });
 })();

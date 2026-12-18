@@ -109,7 +109,7 @@
   function val(id, d) { var el = document.getElementById(id); return el ? (Number(el.value) || d) : d; }
   function set(id, t) { var el = document.getElementById(id); if (el) el.textContent = t; }
 
-  function runCalc(slug) {
+  function runCalc(slug, userTriggered) {
     var svg = document.getElementById('dcCalcSvg');
     if (slug === 'social-security-62-vs-67-vs-70-breakeven') {
       var fra = val('inA', 2800), gapMo = val('inB', 2000), yld = val('inC', 3.6) / 100;
@@ -266,6 +266,13 @@
         { label: 'Monthly Income Drop', val: dropMo, text: '-' + usd(dropMo) + '/mo', color: '#9B2C2C' }
       ]);
     }
+    try {
+      if (typeof window !== 'undefined' && typeof CustomEvent === 'function') {
+        window.dispatchEvent(new CustomEvent('dc:tom-tool-calculated', {
+          detail: { group: 'B', slug: slug, userTriggered: Boolean(userTriggered) }
+        }));
+      }
+    } catch (_ev) {}
   }
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -275,8 +282,11 @@
     var slug = root.getAttribute('data-calc-id');
     ['inA', 'inB', 'inC'].forEach(function (id) {
       var el = document.getElementById(id);
-      if (el) el.addEventListener('input', function () { runCalc(slug); });
+      if (el) {
+        el.addEventListener('input', function () { runCalc(slug, true); });
+        el.addEventListener('change', function () { runCalc(slug, true); });
+      }
     });
-    runCalc(slug);
+    runCalc(slug, false);
   });
 })();
