@@ -2513,10 +2513,31 @@
       "link": "https://getbreakai.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-19T01:32:18.821027+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#FinSky",
+      "date": "2026-12-19",
+      "topic_id": "tom_eg_16_fixed_vs_flexible_withdrawal",
+      "headline": "Trimming discretionary spending by 10% in down years extends portfolio life",
+      "first_sentence": "Trimming discretionary spending by 10% in down years extends portfolio life",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n4xmcbh3qk2e",
+      "post_cid": "bafyreidocvuwkvcgdwuvofx3rl66xzoz5cx7kwiomze2dk2qpxd42dedky",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-19T03:20:36.230462+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-19 01:32:18 KST",
+  "updated_at_kst": "2026-12-19 03:20:36 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
