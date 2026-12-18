@@ -183,11 +183,11 @@
       var focusedWithdraw = document.activeElement && document.activeElement.id === 'tomMonthlyWithdrawInput';
       if (!focusedWithdraw) {
         warnEl.innerHTML =
-          '<div><strong>&#9888;&#65039; Sequence-of-Returns Longevity Risk:</strong> At your <strong>' + fmtUsd(m.monthlyW) + '/mo</strong> withdrawal pace on <strong>' + fmtUsd(m.scale) + '</strong>, selling equity principal during the first 24 months of a bear market historically shortens portfolio longevity by <strong>~' + m.longevityYearsLost + ' years</strong>.</div>' +
+          '<div><strong>[RISK CHECK] Sequence-of-Returns Longevity Risk:</strong> At your <strong>' + fmtUsd(m.monthlyW) + '/mo</strong> withdrawal pace on <strong>' + fmtUsd(m.scale) + '</strong>, selling equity principal during the first 24 months of a bear market historically shortens portfolio longevity by <strong>~' + m.longevityYearsLost + ' years</strong>.</div>' +
           '<div class="dc-withdraw-row">' +
             '<label for="tomMonthlyWithdrawInput"><strong>Your Monthly Withdrawal ($/mo):</strong></label>' +
             '<input type="number" id="tomMonthlyWithdrawInput" class="dc-withdraw-input" min="100" max="50000" step="100" value="' + m.monthlyW + '" aria-label="Monthly retirement withdrawal in USD" />' +
-            '<span>Updates Item 1 below locally (0 bytes sent to server)</span>' +
+            '<span>Updates your 24-month buffer locally (0 bytes sent to server)</span>' +
           '</div>';
         var wInp = document.getElementById('tomMonthlyWithdrawInput');
         if (wInp) {
@@ -210,41 +210,48 @@
       bridgeEl.setAttribute('data-tom-rx-ratio', m.smh + '/' + m.xlv + '/' + m.sgov);
       bridgeEl.innerHTML =
         '<h3 class="dc-rx-title">Your Personalized ' + fmtUsd(m.scale) + ' Crash-Defense Prescription Sheet</h3>' +
-        '<p class="dc-rx-sub">Calculated locally in your browser from your exact <strong id="tomRxRatioText">' + m.smh + '/' + m.xlv + '/' + m.sgov + '</strong> inputs (' + m.smh + '% SMH / ' + m.xlv + '% XLV / ' + m.sgov + '% SGOV). Item 1 is open free below; exact order amounts and execution steps stay locked until checkout.</p>' +
+        '<p class="dc-rx-sub">Calculated locally from your exact <strong id="tomRxRatioText">' + m.smh + '/' + m.xlv + '/' + m.sgov + '</strong> inputs (' + m.smh + '% SMH / ' + m.xlv + '% XLV / ' + m.sgov + '% SGOV). Unlock exact share bands, limit-order steps, and the 185-formula Excel workbook for $9 one-time.</p>' +
         '<ul class="dc-rx-list">' +
           '<li class="dc-rx-row is-open">' +
             '<div class="dc-rx-label">1. Your 24-Month SGOV Buffer Target<small>24 months &times; ' + fmtUsd(m.monthlyW) + '/mo isolated outside equities &middot; Free Preview</small></div>' +
             '<span class="dc-rx-val-open" id="tomRxItem1Val">' + fmtUsd(m.buffer24m) + '</span>' +
           '</li>' +
           '<li class="dc-rx-row">' +
-            '<div class="dc-rx-label">2. Exact 3-Bucket Dollar Allocation on ' + fmtUsd(m.scale) + '<small>' + m.smh + '% SMH / ' + m.xlv + '% XLV / ' + m.sgov + '% SGOV exact USD splits + 401(k)/IRA/Roth tax placement</small></div>' +
-            '<span class="dc-frost-cell" aria-label="Locked dollar allocation">&#128274; $&#9608;&#9608;&#9608;,&#9608;&#9608;&#9608;</span>' +
+            '<div class="dc-rx-label">2. Exact 3-Bucket Dollar Allocation on ' + fmtUsd(m.scale) + '<small>' + m.smh + '% SMH / ' + m.xlv + '% XLV / ' + m.sgov + '% SGOV USD splits + 401(k)/IRA/Roth tax placement</small></div>' +
+            '<span class="dc-frost-cell" aria-label="Locked dollar allocation">[LOCKED] $&#9608;&#9608;&#9608;,&#9608;&#9608;&#9608;</span>' +
           '</li>' +
           '<li class="dc-rx-row">' +
-            '<div class="dc-rx-label">3. SMH Fear &amp; Greed Zone Limit-Order Rebalancing Quantities<small>Exact share bands at &le;10 Extreme Fear, Neutral &amp; &ge;80 Extreme Greed</small></div>' +
-            '<span class="dc-frost-cell" aria-label="Locked share quantities">&#128274; &#9608;&#9608;&#9608; sh &middot; &plusmn;5%</span>' +
+            '<div class="dc-rx-label">3. SMH Fear &amp; Greed Rebalancing Share Quantities<small>Exact share bands at &le;10 Extreme Fear, Neutral &amp; &ge;80 Extreme Greed</small></div>' +
+            '<span class="dc-frost-cell" aria-label="Locked share quantities">[LOCKED] &#9608;&#9608;&#9608; sh &middot; &plusmn;5%</span>' +
           '</li>' +
           '<li class="dc-rx-row">' +
-            '<div class="dc-rx-label">4. Fidelity, Schwab &amp; Vanguard 5-Minute Limit-Order Manual<small>Large-print step-by-step limit order checklists to avoid spread slippage</small></div>' +
-            '<span class="dc-frost-cell" aria-label="Locked broker manual">&#128274; Broker Guide</span>' +
-          '</li>' +
-          '<li class="dc-rx-row">' +
-            '<div class="dc-rx-label">5. 185-Formula Editable Auto-Rebalance Excel (.xlsx) + 14p Playbook<small>Instant offline workbook synced to your ' + fmtUsd(m.scale) + ' household scale</small></div>' +
-            '<span class="dc-frost-cell" aria-label="Locked excel sheet">&#128274; 185-Formula .xlsx</span>' +
+            '<div class="dc-rx-label">4. Fidelity, Schwab &amp; Vanguard 5-Min Limit-Order Manual + 185-Formula .xlsx<small>Large-print execution checklist + 14-page 2000&ndash;2025 playbook PDF</small></div>' +
+            '<span class="dc-frost-cell" aria-label="Locked workbook">[LOCKED] PDF + .xlsx</span>' +
           '</li>' +
         '</ul>' +
         '<div class="dc-rx-cta-stack">' +
-          '<a href="' + WHOP_STARTER + '" id="btnTomBridgeUnlock9" class="pw-btn-primary pw-btn-emerald whop-checkout-button" data-whop-checkout data-whop-plan="starter" data-tom-paid-plan="starter" style="width:100%;font-size:0.97rem;font-weight:800;min-height:52px;">' +
-            'Unlock My Custom Prescription Sheet &amp; Playbook ($9 &middot; Instant Access) &rarr;' +
-          '</a>' +
-          '<a href="' + SAMPLE_PDF + '" target="_blank" rel="noopener" id="btnTomBridgeSamplePdf" class="dc-rx-sample-link">' +
-            'Preview Free 2-Page Sample PDF Before Buying &rarr;' +
+          '<a href="' + WHOP_STARTER + '" id="btnTomBridgeUnlock9" class="pw-btn-primary pw-btn-emerald whop-checkout-button" data-whop-checkout data-whop-plan="starter" data-tom-paid-plan="starter" style="width:100%;font-size:0.97rem;font-weight:800;min-height:52px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;">' +
+            'Unlock 14p Playbook + 185-Formula Excel ($9 One-Time) &rarr;' +
           '</a>' +
         '</div>' +
         '<p class="dc-rx-disclaimer">' +
-          '<strong>Educational Statistical Simulation Notice:</strong> Computed strictly from 2000&ndash;2025 public 1x ETF historical series for self-directed educational study. TruthOfMarket Research is an independent publisher, not an SEC-registered investment advisor, broker-dealer, or fiduciary. No individualized investment advice or stock picks are provided. Your inputs remain 100% inside your browser localStorage.' +
+          '<strong>One-Time Payment ($9) &middot; 7-Day Unopened Refund:</strong> Computed strictly from 2000&ndash;2025 public 1x ETF historical series for self-directed educational study. Independent publisher, not an SEC-registered investment advisor.' +
         '</p>';
+      var unlockBtn = document.getElementById('btnTomBridgeUnlock9');
+      if (unlockBtn && !unlockBtn.__tomCkTracked) {
+        unlockBtn.__tomCkTracked = true;
+        unlockBtn.addEventListener('click', function () {
+          try {
+            if (window.DreamCompanyCRM && typeof window.DreamCompanyCRM.trackFunnelEvent === 'function') {
+              window.DreamCompanyCRM.trackFunnelEvent('TOM', 'checkout_click', { event_meta: 'step2_low' });
+            }
+          } catch (_) {}
+        });
+      }
     }
+
+    // 2c. Keep Email Instant-Unlock preview synchronized if user already unlocked email
+    renderEmailInstantUnlockIfReady(m);
 
     // 2b. Dynamically sync #pwPricingHeadline and #pwMonthlySavingLine to selected portfolio scale (zero hardcoded $300k mismatch)
     var pHeadEl = document.getElementById('pwPricingHeadline');
@@ -292,72 +299,66 @@
     }
   }
 
-  function mountFg10AlertBox() {
-    var pricing = document.getElementById('pricing');
-    if (!pricing || document.getElementById('tom-fg10-alert-box')) return;
-    var box = document.createElement('div');
-    box.id = 'tom-fg10-alert-box';
-    box.className = 'dc-fg10-box';
-    box.setAttribute('role', 'region');
-    box.setAttribute('aria-label', 'Free SMH Fear and Greed Below 10 Rebalancing Alert');
+  function renderEmailInstantUnlockIfReady(m) {
+    var box = document.getElementById('tom-email-instant-unlock');
+    if (!box) return;
+    var savedEmail = '';
+    try { savedEmail = String(localStorage.getItem('tom_free_member_email') || '').trim(); } catch (_) {}
+    if (!savedEmail) return;
+    var smhUsd = Math.round(m.scale * m.smh / 100);
+    var xlvUsd = Math.round(m.scale * m.xlv / 100);
+    var sgovUsd = Math.max(0, m.scale - smhUsd - xlvUsd);
+    box.style.display = 'block';
     box.innerHTML =
-      '<h3 class="dc-fg10-title">Not ready for the workbook today? Get a free alert when SMH Fear &amp; Greed drops below 10.</h3>' +
-      '<p class="dc-fg10-desc">Zero daily noise. Receive one calm email only when SMH Fear &amp; Greed enters below 10 (Extreme Fear) or exits back above 10 for rule-based rebalancing. Adult readers (18+), 1-click unsubscribe.</p>' +
-      '<form id="tomFg10AlertForm" class="dc-fg10-form" novalidate>' +
-        '<input type="text" id="tomFg10Hp" name="website_hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none;" />' +
-        '<input type="email" id="tomFg10EmailInput" class="dc-fg10-input" required autocomplete="email" placeholder="Enter your email for free FG < 10 alerts" aria-label="Email for SMH Fear and Greed below 10 alert" />' +
-        '<button type="submit" id="btnTomFg10Submit" class="dc-fg10-btn">Get Free FG &lt; 10 Alert &rarr;</button>' +
-      '</form>' +
-      '<div id="tomFg10Status" class="dc-fg10-status" role="status" aria-live="polite"></div>';
+      '<div style="padding:12px 14px;background:#FFFFFF;border:1.5px solid #065F46;border-radius:10px;">' +
+        '<div style="font-size:0.82rem;font-weight:800;color:#065F46;margin-bottom:8px;">[UNLOCKED] ' + esc(savedEmail) + ' &mdash; Your ' + fmtUsd(m.scale) + ' Study Split (' + m.smh + '/' + m.xlv + '/' + m.sgov + ')</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-bottom:10px;">' +
+          '<div style="padding:8px 4px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:7px;"><div style="font-size:0.72rem;color:#475569;">SMH (' + m.smh + '%)</div><strong style="font-size:0.9rem;color:#0F172A;font-variant-numeric:tabular-nums;white-space:nowrap;">' + fmtUsd(smhUsd) + '</strong></div>' +
+          '<div style="padding:8px 4px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:7px;"><div style="font-size:0.72rem;color:#475569;">XLV (' + m.xlv + '%)</div><strong style="font-size:0.9rem;color:#065F46;font-variant-numeric:tabular-nums;white-space:nowrap;">' + fmtUsd(xlvUsd) + '</strong></div>' +
+          '<div style="padding:8px 4px;background:#ECFDF5;border:1px solid #065F46;border-radius:7px;"><div style="font-size:0.72rem;color:#065F46;font-weight:700;">SGOV (' + m.sgov + '%)</div><strong style="font-size:0.9rem;color:#065F46;font-variant-numeric:tabular-nums;white-space:nowrap;">' + fmtUsd(sgovUsd) + '</strong></div>' +
+        '</div>' +
+        '<div style="font-size:0.8rem;color:#334155;margin-bottom:10px;">24-Month SGOV Cash Cushion Target (' + fmtUsd(m.monthlyW) + '/mo): <strong>' + fmtUsd(m.buffer24m) + '</strong></div>' +
+        '<a href="' + SAMPLE_PDF + '" target="_blank" rel="noopener" id="btnTomUnlockedSamplePdf" class="dc-rx-sample-link" style="background:#FFFFFF;">Open Your Free 2-Page Crisis Summary PDF &rarr;</a>' +
+      '</div>';
+  }
 
-    var morNote = pricing.querySelector('.pw-mor-note');
-    if (morNote && morNote.parentNode) {
-      morNote.parentNode.insertBefore(box, morNote);
-    } else {
-      pricing.appendChild(box);
-    }
-
-    var form = document.getElementById('tomFg10AlertForm');
-    if (form) {
-      form.addEventListener('submit', function (ev) {
-        ev.preventDefault();
-        var emEl = document.getElementById('tomFg10EmailInput');
-        var hpEl = document.getElementById('tomFg10Hp');
-        var stEl = document.getElementById('tomFg10Status');
-        var btn = document.getElementById('btnTomFg10Submit');
-        var em = String((emEl && emEl.value) || '').trim().toLowerCase();
-        if (hpEl && hpEl.value) return;
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) {
-          if (stEl) { stEl.style.display = 'block'; stEl.style.background = '#7F1D1D'; stEl.textContent = 'Please enter a valid email address.'; }
-          return;
+  function wireScreen0QuickChips() {
+    var wrap = document.getElementById('tom-screen0-quick-chips');
+    if (!wrap || wrap.__tomQuickChipsBound) return;
+    wrap.__tomQuickChipsBound = true;
+    wrap.addEventListener('click', function (ev) {
+      var chip = ev.target && ev.target.closest ? ev.target.closest('button[data-tom-quick-chip]') : null;
+      if (!chip) return;
+      var objVal = chip.getAttribute('data-tom-quick-chip') || 'balanced';
+      try {
+        if (window.DreamCompanyCRM && typeof window.DreamCompanyCRM.trackFunnelEvent === 'function' && sessionStorage.getItem('dc_quiz_start_TOM') !== '1') {
+          sessionStorage.setItem('dc_quiz_start_TOM', '1');
+          window.DreamCompanyCRM.trackFunnelEvent('TOM', 'quiz_start', { event_meta: chip.id || ('chip_' + objVal) });
         }
-        if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
-        var p = (window.DreamCompanyCRM && typeof window.DreamCompanyCRM.registerMember === 'function')
-          ? window.DreamCompanyCRM.registerMember({
-              div: 'TOM',
-              email: em,
-              nickname: '',
-              segment: 'TOM_fg_alert_10',
-              consent_at: new Date().toISOString(),
-              lang: 'en-US',
-              notes: 'smh_fg_under_10_entry_exit_alert'
-            })
-          : Promise.resolve({ ok: true });
-        try {
-          if (window.DreamCompanyCRM && typeof window.DreamCompanyCRM.trackFunnelEvent === 'function') {
-            window.DreamCompanyCRM.trackFunnelEvent('TOM', 'fg_alert_signup', { event_meta: 'TOM_fg_alert_10' });
-          }
-        } catch (_) {}
-        Promise.resolve(p).finally(function () {
-          if (btn) { btn.disabled = false; btn.textContent = 'Alert Active ✓'; }
-          if (stEl) {
-            stEl.style.display = 'block';
-            stEl.style.background = '#064E3B';
-            stEl.textContent = 'Saved for ' + em + ' (tag: TOM_fg_alert_10). You will only hear from us when SMH Fear & Greed crosses below 10 or exits back above 10.';
-          }
-        });
-      });
-    }
+      } catch (_) {}
+      var startBtn = document.getElementById('btnStartPwStepUp');
+      if (startBtn) startBtn.click();
+      setTimeout(function () {
+        var opt = document.querySelector('#pwScreen1 [data-pw-field="objective"][data-pw-val="' + objVal + '"]');
+        if (opt) opt.click();
+      }, 60);
+    });
+  }
+
+  function wireEmailInstantUnlockHook() {
+    var gateForm = document.getElementById('pwFreeGateForm');
+    if (!gateForm || gateForm.__tomUnlockBound) return;
+    gateForm.__tomUnlockBound = true;
+    gateForm.addEventListener('submit', function () {
+      setTimeout(function () {
+        renderEmailInstantUnlockIfReady(computeMix(loadAnswers()));
+      }, 120);
+    });
+  }
+
+  function mountFg10AlertBox() {
+    // Removed 3rd redundant email form on Screen 2/3 (2026-12-18 CRO Overhaul: single email-first box)
+    return;
   }
 
   function mountReturnShortcutIfPaidQuery() {
@@ -429,6 +430,8 @@
 
   function boot() {
     injectStyles();
+    wireScreen0QuickChips();
+    wireEmailInstantUnlockHook();
     renderTomWarningAndPrescription();
     mountFg10AlertBox();
     mountReturnShortcutIfPaidQuery();

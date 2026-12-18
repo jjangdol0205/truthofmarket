@@ -85,11 +85,13 @@ export async function onRequestGet(context) {
 
   const ref = String(context.request.headers.get('referer') || '').slice(0, 240);
   const ua = String(context.request.headers.get('user-agent') || '').slice(0, 140);
+  const isBotUa = /bluesky|cardyb|atproto|twitterbot|facebookexternalhit|meta-externalagent|slackbot|discordbot|whatsapp|telegrambot|linkedinbot|pinterest|googlebot|bingbot|yandex|duckduckbot|applebot|bot|crawl|spider|preview|unfurl|curl|wget|python-requests|headlesschrome|lighthouse/i.test(ua);
+  const isTestOrBot = isTest || isBotUa;
   const clientIp = String(context.request.headers.get('cf-connecting-ip') || '').trim();
 
   if (typeof context.waitUntil === 'function') {
     const trackHeaders = { 'Content-Type': 'application/json' };
-    if (isTest) trackHeaders['X-Internal-Test'] = '1';
+    if (isTestOrBot) trackHeaders['X-Internal-Test'] = '1';
     if (clientIp) trackHeaders['X-Original-Visitor-IP'] = clientIp;
     context.waitUntil(
       fetch('https://api.truthofmarket.com/api/track-go', {
@@ -99,7 +101,7 @@ export async function onRequestGet(context) {
           site: SITE_KEY,
           slug: slug,
           utm_content: utmContent,
-          is_test: isTest,
+          is_test: isTestOrBot,
           owner_device: isOwnerDevice,
           client_ip: clientIp,
           ref: ref,
