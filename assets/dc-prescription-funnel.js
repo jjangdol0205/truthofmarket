@@ -49,15 +49,73 @@
     } catch (_) {}
   }
 
+  function parsePctEl(id) {
+    var el = document.getElementById(id);
+    if (!el) return NaN;
+    var m = String(el.textContent || '').match(/(\d+(?:\.\d+)?)/);
+    return m ? Math.round(Number(m[1])) : NaN;
+  }
+
+  function readDomRatio() {
+    var smh = parsePctEl('pwPctSmh');
+    var xlv = parsePctEl('pwPctXlv');
+    var sgov = parsePctEl('pwPctSgov');
+    if (
+      !isNaN(smh) && !isNaN(xlv) && !isNaN(sgov) &&
+      smh >= 0 && xlv >= 0 && sgov >= 0 &&
+      smh <= 100 && xlv <= 100 && sgov <= 100 &&
+      (smh + xlv + sgov) === 100
+    ) {
+      return { smh: smh, xlv: xlv, sgov: sgov, source: 'dom' };
+    }
+    var hlEl = document.getElementById('pwUnlockedRatioHeadline');
+    if (hlEl) {
+      var hm = String(hlEl.textContent || '').match(/(\d+)%\s*SMH[^\d]+(\d+)%\s*XLV[^\d]+(\d+)%\s*SGOV/i);
+      if (hm) {
+        var hs = parseInt(hm[1], 10), hx = parseInt(hm[2], 10), hg = parseInt(hm[3], 10);
+        if (hs + hx + hg === 100) {
+          return { smh: hs, xlv: hx, sgov: hg, source: 'headline' };
+        }
+      }
+    }
+    return null;
+  }
+
+  function readDomScale(fallbackScale) {
+    var sumEl = document.getElementById('pwProfileSummaryLine');
+    if (sumEl) {
+      var sm = String(sumEl.textContent || '').match(/\$([\d,]+)/);
+      if (sm) {
+        var parsed = parseInt(sm[1].replace(/,/g, ''), 10);
+        if (!isNaN(parsed) && parsed >= 10000) return parsed;
+      }
+    }
+    var activeBtn = document.querySelector('#pwScreen1 .pw-scale-btn.is-selected[data-pw-val]');
+    if (activeBtn) {
+      var bv = parseInt(activeBtn.getAttribute('data-pw-val'), 10);
+      if (!isNaN(bv) && bv >= 10000) return bv;
+    }
+    return Math.max(10000, Number(fallbackScale) || 300000);
+  }
+
   function computeMix(ans) {
-    var obj = ans.objective || 'balanced';
-    var comfort = ans.comfort || 'dd18';
-    var smh = 55, xlv = 35, sgov = 10;
-    if (obj === 'growth') { smh = 68; xlv = 27; sgov = 5; }
-    else if (obj === 'preservation') { smh = 35; xlv = 45; sgov = 20; }
-    if (comfort === 'dd10') { smh = Math.max(25, smh - 12); xlv += 5; sgov = 100 - smh - xlv; }
-    else if (comfort === 'dd25') { sgov = Math.max(0, sgov - 5); smh += 8; xlv = 100 - smh - sgov; }
-    var scale = Math.max(10000, Number(ans.scale) || 300000);
+    // Single Source of Truth: read exact SMH/XLV/SGOV ratios rendered by Screen 2 top calculator DOM
+    var domRatio = readDomRatio();
+    var smh, xlv, sgov;
+    if (domRatio) {
+      smh = domRatio.smh;
+      xlv = domRatio.xlv;
+      sgov = domRatio.sgov;
+    } else {
+      var obj = ans.objective || 'balanced';
+      var comfort = ans.comfort || 'dd18';
+      smh = 50; xlv = 40; sgov = 10;
+      if (obj === 'growth') { smh = 65; xlv = 30; sgov = 5; }
+      else if (obj === 'preservation') { smh = 35; xlv = 45; sgov = 20; }
+      if (comfort === 'dd10') { smh = Math.max(25, smh - 10); xlv += 5; sgov = 100 - smh - xlv; }
+      else if (comfort === 'dd25') { sgov = Math.max(0, sgov - 5); smh += 5; xlv = 100 - smh - sgov; }
+    }
+    var scale = readDomScale(ans.scale);
     var monthlyW = Math.max(100, Number(ans.monthlyWithdrawal) || Math.max(250, Math.round((scale * 0.04 / 12) / 50) * 50));
     var buffer24m = monthlyW * 24;
     var longevityYearsLost = monthlyW * 12 / scale >= 0.045 ? '6 to 8' : '5+';
@@ -149,16 +207,17 @@
     if (bridgeEl) {
       bridgeEl.className = 'dc-rx-card';
       bridgeEl.style.marginTop = '14px';
+      bridgeEl.setAttribute('data-tom-rx-ratio', m.smh + '/' + m.xlv + '/' + m.sgov);
       bridgeEl.innerHTML =
         '<h3 class="dc-rx-title">Your Personalized ' + fmtUsd(m.scale) + ' Crash-Defense Prescription Sheet</h3>' +
-        '<p class="dc-rx-sub">Calculated locally in your browser from your exact ' + m.smh + '/' + m.xlv + '/' + m.sgov + ' inputs. Item 1 is open free below; exact order amounts and execution steps stay locked until checkout.</p>' +
+        '<p class="dc-rx-sub">Calculated locally in your browser from your exact <strong id="tomRxRatioText">' + m.smh + '/' + m.xlv + '/' + m.sgov + '</strong> inputs (' + m.smh + '% SMH / ' + m.xlv + '% XLV / ' + m.sgov + '% SGOV). Item 1 is open free below; exact order amounts and execution steps stay locked until checkout.</p>' +
         '<ul class="dc-rx-list">' +
           '<li class="dc-rx-row is-open">' +
             '<div class="dc-rx-label">1. Your 24-Month SGOV Buffer Target<small>24 months &times; ' + fmtUsd(m.monthlyW) + '/mo isolated outside equities &middot; Free Preview</small></div>' +
             '<span class="dc-rx-val-open" id="tomRxItem1Val">' + fmtUsd(m.buffer24m) + '</span>' +
           '</li>' +
           '<li class="dc-rx-row">' +
-            '<div class="dc-rx-label">2. Exact 3-Bucket Dollar Allocation on ' + fmtUsd(m.scale) + '<small>SMH / XLV / SGOV exact USD splits + 401(k)/IRA/Roth tax placement</small></div>' +
+            '<div class="dc-rx-label">2. Exact 3-Bucket Dollar Allocation on ' + fmtUsd(m.scale) + '<small>' + m.smh + '% SMH / ' + m.xlv + '% XLV / ' + m.sgov + '% SGOV exact USD splits + 401(k)/IRA/Roth tax placement</small></div>' +
             '<span class="dc-frost-cell" aria-label="Locked dollar allocation">&#128274; $&#9608;&#9608;&#9608;,&#9608;&#9608;&#9608;</span>' +
           '</li>' +
           '<li class="dc-rx-row">' +
@@ -319,9 +378,18 @@
   function wireReRenderHooks() {
     var root = document.getElementById('tom-retirement-architect');
     if (!root) return;
+    var syncTimer = null;
+    function scheduleSync(delayMs) {
+      if (syncTimer) clearTimeout(syncTimer);
+      syncTimer = setTimeout(function () {
+        syncTimer = null;
+        renderTomWarningAndPrescription();
+      }, typeof delayMs === 'number' ? delayMs : 25);
+    }
+
     // Re-sync whenever step options or submit are clicked
     root.addEventListener('click', function (ev) {
-      var t = ev.target && ev.target.closest ? ev.target.closest('[data-pw-field], #btnSubmitPwAssessment, .pw-scale-btn, .pw-opt-btn') : null;
+      var t = ev.target && ev.target.closest ? ev.target.closest('[data-pw-field], #btnSubmitPwAssessment, .pw-scale-btn, .pw-opt-btn, #btnEditPwInputs') : null;
       if (!t) return;
       if (t.getAttribute('data-pw-field') === 'scale') {
         var newScale = Number(t.getAttribute('data-pw-val')) || 300000;
@@ -330,18 +398,32 @@
         cur.monthlyWithdrawal = Math.max(250, Math.round((newScale * 0.04 / 12) / 50) * 50);
         saveAnswers(cur);
       }
-      setTimeout(renderTomWarningAndPrescription, 60);
-      setTimeout(renderTomWarningAndPrescription, 240);
+      scheduleSync(40);
+      setTimeout(renderTomWarningAndPrescription, 220);
     });
-    // Also observe pwScreen2 display toggle (e.g. direct #pricing or query restore)
-    var s2 = document.getElementById('tomMorningBellClub');
-    if (s2 && typeof MutationObserver !== 'undefined') {
-      var obs = new MutationObserver(function () {
-        if (s2.style.display !== 'none') {
-          setTimeout(renderTomWarningAndPrescription, 40);
-        }
+
+    // Observe Screen 2 top calculator DOM cells directly (Single Source of Truth)
+    if (typeof MutationObserver !== 'undefined') {
+      var ssotIds = ['pwPctSmh', 'pwPctXlv', 'pwPctSgov', 'pwUnlockedRatioHeadline', 'pwProfileSummaryLine'];
+      var ssotObs = new MutationObserver(function () {
+        scheduleSync(20);
       });
-      obs.observe(s2, { attributes: true, attributeFilter: ['style'] });
+      for (var i = 0; i < ssotIds.length; i++) {
+        var node = document.getElementById(ssotIds[i]);
+        if (node) {
+          ssotObs.observe(node, { childList: true, characterData: true, subtree: true });
+        }
+      }
+      // Also observe pwScreen2 display toggle (e.g. direct #pricing or query restore)
+      var s2 = document.getElementById('tomMorningBellClub');
+      if (s2) {
+        var obs = new MutationObserver(function () {
+          if (s2.style.display !== 'none') {
+            scheduleSync(25);
+          }
+        });
+        obs.observe(s2, { attributes: true, attributeFilter: ['style'] });
+      }
     }
   }
 
