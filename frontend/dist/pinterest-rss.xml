@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>TruthOfMarket — Retirement Cash Buffer &amp; Withdrawal Math</title>
+    <link>https://truthofmarket.com/tools/</link>
+    <atom:link href="https://truthofmarket.com/pinterest-rss.xml" rel="self" type="application/rss+xml" />
+    <description>Interactive US retirement stress-test calculators, 24-month short Treasury cash cushions, Social Security breakeven math, and 2000-2025 historical drawdown recovery studies. Educational statistics only, not financial advice.</description>
+    <language>en-us</language>
+    <lastBuildDate>Fri, 18 Dec 2026 10:00:00 GMT</lastBuildDate>
+    <item>
+      <title>4% Rule Bear Market Start: Year-1 Crash Math ($1M to $937.5K)</title>
+      <link>https://truthofmarket.com/tools/4-percent-rule-bear-market-start</link>
+      <description>A 20% drop plus a $50K withdrawal leaves $750K, so even a full +25% rebound only recovers to $937.5K. Test your own bear-market start scenario and 24-month T-Bill buffer free in 60 seconds with zero login. Educational historical study only, not financial advice.</description>
+      <guid isPermaLink="false">tom-w3-20261228-01-4-percent-rule-bear-market-start-v1</guid>
+      <pubDate>Fri, 18 Dec 2026 10:00:00 GMT</pubDate>
+      <enclosure url="https://truthofmarket.com/assets/pins/tom_w3_p01_4-percent-rule-bear-market-start.png" length="106492" type="image/png" />
+      <media:content url="https://truthofmarket.com/assets/pins/tom_w3_p01_4-percent-rule-bear-market-start.png" medium="image" type="image/png" width="1000" height="1500" />
+    </item>
+    <item>
+      <title>0.01% Broker Sweep vs Short T-Bill Buffer: Idle Cash Calculator</title>
+      <link>https://truthofmarket.com/tools/sgov-cash-sweep-drag-calculator</link>
+      <description>Leaving $100,000 in a 0.01% brokerage cash sweep pays just $10 per year. Compare idle sweep drag against a 24-month short-term Treasury cash cushion free in 60 seconds with no login. Educational modeling only, not financial advice.</description>
+      <guid isPermaLink="false">tom-w3-20261228-02-sgov-cash-sweep-drag-calculator-v1</guid>
+      <pubDate>Fri, 18 Dec 2026 09:00:00 GMT</pubDate>
+      <enclosure url="https://truthofmarket.com/assets/pins/tom_w3_p02_sgov-cash-sweep-drag-calculator.png" length="100741" type="image/png" />
+      <media:content url="https://truthofmarket.com/assets/pins/tom_w3_p02_sgov-cash-sweep-drag-calculator.png" medium="image" type="image/png" width="1000" height="1500" />
+    </item>
+    <item>
+      <title>Social Security 62 vs 67 Breakeven Calculator (Crash Sequence View)</title>
+      <link>https://truthofmarket.com/tools/social-security-62-vs-67-breakeven</link>
+      <description>Compare Social Security monthly payouts at age 62 (70%), age 67 (100%), and age 70 (124%) alongside early-retirement portfolio crash protection. Find your personal breakeven age free in 60 seconds. Educational modeling only, not financial advice.</description>
+      <guid isPermaLink="false">tom-w3-20261228-03-social-security-62-vs-67-breakeven-v1</guid>
+      <pubDate>Fri, 18 Dec 2026 08:00:00 GMT</pubDate>
+      <enclosure url="https://truthofmarket.com/assets/pins/tom_w3_p03_social-security-62-vs-67-breakeven.png" length="100340" type="image/png" />
+      <media:content url="https://truthofmarket.com/assets/pins/tom_w3_p03_social-security-62-vs-67-breakeven.png" medium="image" type="image/png" width="1000" height="1500" />
+    </item>
+    <item>
+      <title>Medicare IRMAA 2026 Bracket Cliff: $1 Over Triggers Full-Year Cost</title>
+      <link>https://truthofmarket.com/tools/irmaa-2026-bracket-cliff</link>
+      <description>Medicare IRMAA uses hard dollar cliffs with a 2-year MAGI lookback—crossing a bracket by just $1 triggers higher Part B and Part D surcharges for 12 months. Check your CMS 2026 threshold headroom free in 60 seconds. Educational only, not financial advice or tax advice.</description>
+      <guid isPermaLink="false">tom-w3-20261228-04-irmaa-2026-bracket-cliff-v1</guid>
+      <pubDate>Fri, 18 Dec 2026 07:00:00 GMT</pubDate>
+      <enclosure url="https://truthofmarket.com/assets/pins/tom_w3_p04_irmaa-2026-bracket-cliff.png" length="106177" type="image/png" />
+      <media:content url="https://truthofmarket.com/assets/pins/tom_w3_p04_irmaa-2026-bracket-cliff.png" medium="image" type="image/png" width="1000" height="1500" />
+    </item>
+    <item>
+      <title>Age-62 Roth Conversion Ladder Planner Before Age-73 RMDs</title>
+      <link>https://truthofmarket.com/tools/roth-conversion-ladder-62</link>
+      <description>Ages 62 to 72 often offer a 10-year lower tax window before Required Minimum Distributions begin at 73. Map conversion rungs, 5-year seasoning dates, and IRMAA headroom free in 60 seconds. Educational modeling only, not financial advice or tax advice.</description>
+      <guid isPermaLink="false">tom-w3-20261228-05-roth-conversion-ladder-62-v1</guid>
+      <pubDate>Fri, 18 Dec 2026 06:00:00 GMT</pubDate>
+      <enclosure url="https://truthofmarket.com/assets/pins/tom_w3_p05_roth-conversion-ladder-62.png" length="102486" type="image/png" />
+      <media:content url="https://truthofmarket.com/assets/pins/tom_w3_p05_roth-conversion-ladder-62.png" medium="image" type="image/png" width="1000" height="1500" />
+    </item>
+    <item>
+      <title>Treasury Ladder vs Short T-Bill ETF: 24-Month Cash Bucket Comparison</title>
+      <link>https://truthofmarket.com/tools/treasury-ladder-vs-sgov-yield</link>
+      <description>Compare building an individual US Treasury bill ladder against holding a 0-3 month T-Bill ETF for your 24-month retirement safety cushion—covering rate lock, rollover effort, and liquidity. Free 60s tool, educational only, not financial advice.</description>
+      <guid isPermaLink="false">tom-w3-20261228-06-treasury-ladder-vs-sgov-yield-v1</guid>
+      <pubDate>Fri, 18 Dec 2026 05:00:00 GMT</pubDate>
+      <enclosure url="https://truthofmarket.com/assets/pins/tom_w3_p06_treasury-ladder-vs-sgov-yield.png" length="95411" type="image/png" />
+      <media:content url="https://truthofmarket.com/assets/pins/tom_w3_p06_treasury-ladder-vs-sgov-yield.png" medium="image" type="image/png" width="1000" height="1500" />
+    </item>
+    <item>
+      <title>56 Months vs 17 Months: 2000-2025 Drawdown Recovery Calculator</title>
+      <link>https://truthofmarket.com/tools/smh-xlv-drawdown-recovery-calculator</link>
+      <description>Compare 2000-2025 historical worst drawdown recovery periods: 89 months for unbuffered growth, 56 months for S&amp;P 500, and 17 months for a balanced growth-plus-healthcare mix. Explore the interactive calculator free. Educational historical data only, not financial advice.</description>
+      <guid isPermaLink="false">tom-w3-20261228-07-smh-xlv-drawdown-recovery-calculator-v1</guid>
+      <pubDate>Fri, 18 Dec 2026 04:00:00 GMT</pubDate>
+      <enclosure url="https://truthofmarket.com/assets/pins/tom_w3_p07_smh-xlv-drawdown-recovery-calculator.png" length="96170" type="image/png" />
+      <media:content url="https://truthofmarket.com/assets/pins/tom_w3_p07_smh-xlv-drawdown-recovery-calculator.png" medium="image" type="image/png" width="1000" height="1500" />
+    </item>
+    <item>
+      <title>Safe Withdrawal Rate Crash Tester: 3 Guardrail Rules for Retirees</title>
+      <link>https://truthofmarket.com/tools/safe-withdrawal-rate-crash-tester</link>
+      <description>Stress-test your retirement withdrawal rate against a 30% downturn using three calm guardrail rules: a 24-month Treasury cushion, zero forced equity sales in bear markets, and rebound refills. Free 60s tool. Educational only, not financial advice.</description>
+      <guid isPermaLink="false">tom-w3-20261228-08-safe-withdrawal-rate-crash-tester-v1</guid>
+      <pubDate>Fri, 18 Dec 2026 03:00:00 GMT</pubDate>
+      <enclosure url="https://truthofmarket.com/assets/pins/tom_w3_p08_safe-withdrawal-rate-crash-tester.png" length="103511" type="image/png" />
+      <media:content url="https://truthofmarket.com/assets/pins/tom_w3_p08_safe-withdrawal-rate-crash-tester.png" medium="image" type="image/png" width="1000" height="1500" />
+    </item>
+    <item>
+      <title>Dividend Yield Trap vs Total-Return Cash Buffer Calculator</title>
+      <link>https://truthofmarket.com/tools/dividend-trap-vs-total-return-buffer</link>
+      <description>A 9% payout yield still shrinks retirement wealth if net asset value drops 15% over time. Compare high-yield dividend erosion against a total-return portfolio paired with a 24-month cash cushion free in 60 seconds. Educational only, not financial advice.</description>
+      <guid isPermaLink="false">tom-w3-20261228-09-dividend-trap-vs-total-return-buffer-v1</guid>
+      <pubDate>Fri, 18 Dec 2026 02:00:00 GMT</pubDate>
+      <enclosure url="https://truthofmarket.com/assets/pins/tom_w3_p09_dividend-trap-vs-total-return-buffer.png" length="103717" type="image/png" />
+      <media:content url="https://truthofmarket.com/assets/pins/tom_w3_p09_dividend-trap-vs-total-return-buffer.png" medium="image" type="image/png" width="1000" height="1500" />
+    </item>
+    <item>
+      <title>Pension Lump Sum vs Monthly Annuity Calculator (Implied Rate Check)</title>
+      <link>https://truthofmarket.com/tools/pension-lump-sum-vs-annuity-calculator</link>
+      <description>Before signing an irreversible pension election, compare lifetime monthly annuity certainty against lump-sum IRA rollover flexibility, survivor protection, and inflation exposure free in 60 seconds. Educational modeling only, not financial advice.</description>
+      <guid isPermaLink="false">tom-w3-20261228-10-pension-lump-sum-vs-annuity-calculator-v1</guid>
+      <pubDate>Fri, 18 Dec 2026 01:00:00 GMT</pubDate>
+      <enclosure url="https://truthofmarket.com/assets/pins/tom_w3_p10_pension-lump-sum-vs-annuity-calculator.png" length="91330" type="image/png" />
+      <media:content url="https://truthofmarket.com/assets/pins/tom_w3_p10_pension-lump-sum-vs-annuity-calculator.png" medium="image" type="image/png" width="1000" height="1500" />
+    </item>
+  </channel>
+</rss>

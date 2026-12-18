@@ -275,9 +275,9 @@ jobs:
             python -u -X utf8 cloud_automation/ig_carousel_publisher.py || FAIL_CNT=$((FAIL_CNT+1))
           fi
 
-          # 3. HQ Directive #46 (P0-4): Global 1/2/3 Pinterest RSS Daily Hook (`--div ALL`: TOM + KFG + GBA) + Trial-Locked v5
-          #    Fixed cron parity (`23 10 * * 1,3,5` matching schedule line 14!).
-          if [ "$SCHED" = "17 22 * * *" ] || [ "$SCHED" = "12 23 * * *" ] || [ "$SCHED" = "23 10 * * 1,3,5" ] || [ "$MODE" = "written_promo" ] || [ "$MODE" = "daily" ]; then
+          # 3. LOCKED (#82 FOCUS-2-BIZ-01 + PIN-TOM-RSS-01): Disabled legacy daily Pinterest RSS overwrite & Trial-Locked v5
+          #    Prevents legacy `Limit Orders` daily append from clobbering curated PROMO-07 `pinterest-rss.xml` (10 TOM pins).
+          if false; then
             python -u -X utf8 cloud_automation/build_pinterest_rss_feeds.py --append-daily --repo-root . --div ALL --count 1 || FAIL_CNT=$((FAIL_CNT+1))
             python -u -X utf8 cloud_automation/pinterest_global_v5_publisher.py --divs KFG,TOM,GBA || FAIL_CNT=$((FAIL_CNT+1))
           fi
