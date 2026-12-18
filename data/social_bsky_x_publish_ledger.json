@@ -2534,10 +2534,31 @@
       "link": "https://truthofmarket.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-19T03:20:36.230462+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-19",
+      "topic_id": "kfg_eg_16_screen_blue_light_bedtime",
+      "headline": "Turning off bright tablets 60 minutes before bed protects deep sleep timing",
+      "first_sentence": "Turning off bright tablets 60 minutes before bed protects deep sleep timing",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n4xnsowy6d23",
+      "post_cid": "bafyreignod3m4sep7hby7m5sqo3k64c5nngkyim6kzpeqzlxek6vsjj4ta",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-19T03:47:41.073898+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-19 03:20:36 KST",
+  "updated_at_kst": "2026-12-19 03:47:41 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
