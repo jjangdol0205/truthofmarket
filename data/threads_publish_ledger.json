@@ -1,14 +1,7 @@
 {
   "schema_version": "threads-official-ledger-v1",
   "published": [],
-  "oauth_errors": {
-    "KFK": {
-      "timestamp_kst": "2026-12-19T01:22:28.770245+09:00",
-      "stage": "threads_publish",
-      "http_code": 400,
-      "error_detail": "{\"error\": {\"message\": \"The requested resource does not exist\", \"code\": 24, \"type\": \"OAuthException\", \"error_subcode\": 4279009, \"is_transient\": false, \"error_user_msg\": \"The media with id 17908407204655574 cannot be found.\", \"error_user_title\": \"Media Not Found\", \"fbtrace_id\": \"AlQkE5qv135bm1n9s32lqrl\"}}"
-    }
-  },
+  "oauth_errors": {},
   "token_refreshes": {
     "KFK": {
       "last_refreshed_at_kst": "2026-12-18T17:50:17.874773+09:00",
@@ -17,5 +10,5 @@
       "token_masked": "THAA...ZDZD(len=188)"
     }
   },
-  "updated_at_kst": "2026-12-19T01:22:31.403377+09:00"
+  "updated_at_kst": "2026-12-19T06:36:00+09:00"
 }

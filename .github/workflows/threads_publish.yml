@@ -1,13 +1,15 @@
 name: Dream Company Official Threads Publisher (KFK 1st Launch + Multi-Account & 60d Token Refresh)
 
 on:
-  schedule:
-    # KFK (@kids_fit1) 1st Launch — 2x/day off-peak prime minutes, 11h gap (>= 8h Meta safety)
-    # Secrets 미등록 시 exit 0 (SKIP_SECRETS_NOT_CONFIGURED, dry-run PASS)로 무소음 대기
-    - cron: "19 23 * * *"  # 08:19 KST -> KFK Morning Slot
-    - cron: "19 10 * * *"  # 19:19 KST -> KFK Evening Slot (+11h gap)
-    # Weekly 60-Day Long-Lived Token Refresh Check (refreshes only when token age >= 40d)
-    - cron: "17 2 * * 1"   # Mon 11:17 KST -> 60d th_refresh_token check (ALL divisions)
+  # [THREADS-GHA-FIX-01] Automatic schedule crons intentionally disabled (2026-12-19).
+  # Single source of truth for KFK (@kids_fit1) auto-publish & token refresh is local Windows Task Scheduler:
+  #   - \DreamCompany_Threads_KFK_AutoPublish (08:30 / 20:30 KST, de_ai_score=0, 60-post queue, RSI v1.1, first_reply)
+  #   - \DreamCompany_Threads_KFK_TokenRefresh (Sun 06:20 KST)
+  # Disabling GHA crons eliminates dual-publish <8h Meta collision and legacy attachment failures (code 24/4279009).
+  # schedule:
+  #   - cron: "19 23 * * *"  # 08:19 KST -> KFK Morning Slot (disabled)
+  #   - cron: "19 10 * * *"  # 19:19 KST -> KFK Evening Slot (disabled)
+  #   - cron: "17 2 * * 1"   # Mon 11:17 KST -> 60d th_refresh_token check (disabled)
   workflow_dispatch:
     inputs:
       divisions:
@@ -32,22 +34,22 @@ on:
           - dry_run
           - refresh_tokens
       link_mode:
-        description: "Link placement (attachment | first_reply | none)"
+        description: "Link placement (first_reply | attachment | none)"
         required: true
-        default: "attachment"
+        default: "first_reply"
         type: choice
         options:
-          - attachment
           - first_reply
+          - attachment
           - none
       enable_first_reply_link:
-        description: "Enable own-post first reply link (false | true)"
+        description: "Enable own-post first reply link (true | false)"
         required: true
-        default: "false"
+        default: "true"
         type: choice
         options:
-          - "false"
           - "true"
+          - "false"
 
 permissions:
   contents: write
@@ -75,7 +77,7 @@ jobs:
       - name: Run Official Threads Publisher / 60-Day Token Refresher
         env:
           THREADS_FALLBACK_DIVISION: "KFK"
-          THREADS_ENABLE_FIRST_REPLY_LINK: ${{ github.event.inputs.enable_first_reply_link || vars.THREADS_ENABLE_FIRST_REPLY_LINK || 'false' }}
+          THREADS_ENABLE_FIRST_REPLY_LINK: ${{ github.event.inputs.enable_first_reply_link || vars.THREADS_ENABLE_FIRST_REPLY_LINK || 'true' }}
           THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
           THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
           THREADS_ACCESS_TOKEN_KFK: ${{ secrets.THREADS_ACCESS_TOKEN_KFK }}
@@ -104,20 +106,14 @@ jobs:
           DIVS="KFK"
           MODE="publish"
           SLOT="auto"
-          LINK_MODE="attachment"
+          LINK_MODE="first_reply"
           EXTRA_FLAGS=""
-
-          case "$SCHED" in
-            "19 23 * * *") DIVS="KFK"; MODE="publish"; SLOT="morning" ;;
-            "19 10 * * *") DIVS="KFK"; MODE="publish"; SLOT="evening" ;;
-            "17 2 * * 1")  DIVS="ALL"; MODE="refresh_tokens" ;;
-          esac
 
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             DIVS="${{ github.event.inputs.divisions || 'KFK' }}"
             MODE="${{ github.event.inputs.mode || 'publish' }}"
-            LINK_MODE="${{ github.event.inputs.link_mode || 'attachment' }}"
-            if [ "${{ github.event.inputs.enable_first_reply_link }}" = "true" ]; then
+            LINK_MODE="${{ github.event.inputs.link_mode || 'first_reply' }}"
+            if [ "${{ github.event.inputs.enable_first_reply_link || 'true' }}" = "true" ]; then
               EXTRA_FLAGS="--enable-first-reply-link"
             fi
           fi

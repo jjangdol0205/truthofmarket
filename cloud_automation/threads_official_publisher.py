@@ -73,6 +73,7 @@ OAUTH_COOLDOWN_HOURS = 12.0
 TOKEN_REFRESH_INTERVAL_DAYS = 40
 CONTAINER_POLL_ATTEMPTS = 12
 CONTAINER_POLL_INTERVAL_SEC = 3.0
+PUBLISH_MEDIA_NOT_FOUND_RETRY_DELAYS_SEC: Tuple[float, ...] = (5.0, 10.0, 15.0)
 SELF_REPLY_DELAY_SEC = 3.0
 
 DIV_ORDER: Tuple[str, ...] = ("KFK", "TOM", "KFG", "GBA", "HERO")
@@ -1029,6 +1030,42 @@ def default_threads_http(
         return 599, {"error": {"message": redact_secrets_in_text(str(e), [tok])[:360]}}
 
 
+OAUTH_OR_RATE_ERROR_CODES: Tuple[int, ...] = (190, 4, 17, 32, 613)
+MEDIA_NOT_FOUND_CODE = 24
+MEDIA_NOT_FOUND_SUBCODE = 4279009
+
+
+def _is_media_not_found_error(status_code: int, body: Dict[str, Any]) -> bool:
+    """
+    Detects Meta Threads transient container-propagation 400 error:
+      code=24, error_subcode=4279009 ('Media Not Found' / 'cannot be found').
+    Strictly distinct from account OAuth/rate errors (HTTP 401/403/429 or code 190/4/17/32/613).
+    """
+    if status_code in (401, 403, 429) or status_code < 400 or status_code >= 500:
+        return False
+    err = body.get("error") if isinstance(body, dict) else None
+    if not isinstance(err, dict):
+        return False
+    code = err.get("code")
+    subcode = err.get("error_subcode")
+    if code in OAUTH_OR_RATE_ERROR_CODES:
+        return False
+    if subcode == MEDIA_NOT_FOUND_SUBCODE:
+        return True
+    user_msg = str(err.get("error_user_msg") or "").lower()
+    user_title = str(err.get("error_user_title") or "").lower()
+    msg = str(err.get("message") or "").lower()
+    if code == MEDIA_NOT_FOUND_CODE and (
+        "cannot be found" in user_msg
+        or "media not found" in user_title
+        or "does not exist" in msg
+    ):
+        return True
+    if "cannot be found" in user_msg and "media" in user_msg:
+        return True
+    return False
+
+
 def _is_oauth_or_rate_error(status_code: int, body: Dict[str, Any]) -> bool:
     if status_code in (401, 403, 429):
         return True
@@ -1036,7 +1073,11 @@ def _is_oauth_or_rate_error(status_code: int, body: Dict[str, Any]) -> bool:
     if isinstance(err, dict):
         etype = str(err.get("type") or "")
         code = err.get("code")
-        if "OAuthException" in etype or code in (190, 4, 17, 32, 613):
+        if code in OAUTH_OR_RATE_ERROR_CODES:
+            return True
+        if _is_media_not_found_error(status_code, body):
+            return False
+        if "OAuthException" in etype:
             return True
     return False
 
@@ -1053,7 +1094,8 @@ def _create_and_publish_container(
     Official Threads 2-step publish:
       Step 1: POST /{user_id}/threads
       Step 1.5: Poll GET /{creation_id}?fields=status,error_message until FINISHED
-      Step 2: POST /{user_id}/threads_publish
+      Step 2: POST /{user_id}/threads_publish (retries up to 3x on transient
+              code 24 / subcode 4279009 Media Not Found propagation lag: 5s -> 10s -> 15s)
     """
     req_payload = dict(payload)
     req_payload["access_token"] = token
@@ -1064,6 +1106,7 @@ def _create_and_publish_container(
             "stage": "create_container",
             "http_code": c_code,
             "is_oauth_error": _is_oauth_or_rate_error(c_code, c_body),
+            "is_media_not_found": _is_media_not_found_error(c_code, c_body),
             "error_detail": redact_secrets_in_text(json.dumps(c_body, ensure_ascii=False)[:320], [token]),
         }
 
@@ -1079,14 +1122,21 @@ def _create_and_publish_container(
             20,
         )
         if s_code >= 400:
+            if _is_media_not_found_error(s_code, s_body):
+                if attempt < 2:
+                    sleep_fn(CONTAINER_POLL_INTERVAL_SEC)
+                    continue
+                if req_payload.get("media_type") == "TEXT":
+                    break
             # Some TEXT containers publish immediately without status endpoint latency
-            if attempt == 0 and req_payload.get("media_type") == "TEXT":
+            if attempt == 0 and req_payload.get("media_type") == "TEXT" and not _is_oauth_or_rate_error(s_code, s_body):
                 break
             return False, {
                 "stage": "poll_container",
                 "creation_id": creation_id,
                 "http_code": s_code,
                 "is_oauth_error": _is_oauth_or_rate_error(s_code, s_body),
+                "is_media_not_found": _is_media_not_found_error(s_code, s_body),
                 "error_detail": redact_secrets_in_text(json.dumps(s_body, ensure_ascii=False)[:320], [token]),
             }
         last_status = str(s_body.get("status") or "FINISHED").upper()
@@ -1099,22 +1149,41 @@ def _create_and_publish_container(
                 "http_code": s_code,
                 "container_status": last_status,
                 "is_oauth_error": False,
+                "is_media_not_found": False,
                 "error_detail": redact_secrets_in_text(json.dumps(s_body, ensure_ascii=False)[:320], [token]),
             }
         sleep_fn(CONTAINER_POLL_INTERVAL_SEC)
 
-    p_code, p_body = http_fn(
-        "POST",
-        f"{THREADS_API_BASE}/{user_id}/threads_publish",
-        {"creation_id": creation_id, "access_token": token},
-        30,
-    )
+    p_code = 0
+    p_body: Dict[str, Any] = {}
+    publish_attempts = 0
+    max_publish_attempts = 1 + len(PUBLISH_MEDIA_NOT_FOUND_RETRY_DELAYS_SEC)
+    for retry_idx in range(max_publish_attempts):
+        publish_attempts = retry_idx + 1
+        p_code, p_body = http_fn(
+            "POST",
+            f"{THREADS_API_BASE}/{user_id}/threads_publish",
+            {"creation_id": creation_id, "access_token": token},
+            30,
+        )
+        if p_code < 400 and p_body.get("id"):
+            break
+        if (
+            _is_media_not_found_error(p_code, p_body)
+            and retry_idx < len(PUBLISH_MEDIA_NOT_FOUND_RETRY_DELAYS_SEC)
+        ):
+            sleep_fn(PUBLISH_MEDIA_NOT_FOUND_RETRY_DELAYS_SEC[retry_idx])
+            continue
+        break
+
     if p_code >= 400 or not p_body.get("id"):
         return False, {
             "stage": "threads_publish",
             "creation_id": creation_id,
             "http_code": p_code,
+            "publish_attempts": publish_attempts,
             "is_oauth_error": _is_oauth_or_rate_error(p_code, p_body),
+            "is_media_not_found": _is_media_not_found_error(p_code, p_body),
             "error_detail": redact_secrets_in_text(json.dumps(p_body, ensure_ascii=False)[:320], [token]),
         }
 
@@ -1122,6 +1191,7 @@ def _create_and_publish_container(
         "creation_id": creation_id,
         "threads_post_id": str(p_body["id"]),
         "container_status": last_status,
+        "publish_attempts": publish_attempts,
     }
 
 

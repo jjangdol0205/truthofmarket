@@ -412,6 +412,166 @@ def test_workflow_yaml_contract_when_present() -> None:
         parsed = yaml.safe_load(raw)
         assert isinstance(parsed, dict)
         assert "jobs" in parsed and "threads-official" in parsed["jobs"]
+        on_cfg = parsed.get("on") if "on" in parsed else parsed.get(True)
+        assert isinstance(on_cfg, dict)
+        assert "schedule" not in on_cfg, "GHA schedule crons must stay disabled (local Task Scheduler is SSOT)"
+        assert "workflow_dispatch" in on_cfg
+        inputs = on_cfg["workflow_dispatch"]["inputs"]
+        assert inputs["link_mode"]["default"] == "first_reply"
+        assert inputs["enable_first_reply_link"]["default"] == "true"
     except ImportError:
         pass
+
+
+def test_threads_publish_retries_on_code24_4279009_and_succeeds() -> None:
+    media_not_found_body = {
+        "error": {
+            "message": "The requested resource does not exist",
+            "code": 24,
+            "type": "OAuthException",
+            "error_subcode": 4279009,
+            "is_transient": False,
+            "error_user_msg": "The media with id 17908407204655574 cannot be found.",
+            "error_user_title": "Media Not Found",
+        }
+    }
+    publish_calls = 0
+    sleeps: List[float] = []
+
+    def fake_http(method: str, url: str, params: Dict[str, Any], timeout: int) -> Tuple[int, Dict[str, Any]]:
+        nonlocal publish_calls
+        if method == "POST" and url.endswith("/threads"):
+            return 200, {"id": "17908407204655574"}
+        if method == "GET":
+            return 200, {"status": "FINISHED"}
+        if method == "POST" and url.endswith("/threads_publish"):
+            publish_calls += 1
+            if publish_calls <= 2:
+                return 400, media_not_found_body
+            return 200, {"id": "17990000000000777"}
+        raise AssertionError(f"Unexpected call: {method} {url}")
+
+    env = {
+        "THREADS_ACCESS_TOKEN_KFK": "THAA_VALID_PRODUCTION_LIKE_SECRET_9876543210",
+        "THREADS_USER_ID_KFK": "30012694631649472",
+        "THREADS_ENABLE_FIRST_REPLY_LINK": "false",
+    }
+    ledger = top.load_ledger(Path("nonexistent"))
+    now = dt.datetime(2026, 12, 19, 8, 30, tzinfo=KST)
+
+    res = top.run_publish_for_division(
+        "KFK",
+        ledger,
+        now_kst=now,
+        env=env,
+        http_fn=fake_http,
+        sleep_fn=lambda sec: sleeps.append(sec),
+    )
+    assert res["ok"] is True
+    assert res["status"] == "PUBLISHED_LIVE"
+    assert res["threads_post_id"] == "17990000000000777"
+    assert publish_calls == 3
+    assert sleeps == [5.0, 10.0]
+    assert ledger.get("oauth_errors", {}) == {}
+
+
+def test_threads_publish_code24_4279009_exhausted_does_not_trigger_12h_oauth_cooldown() -> None:
+    media_not_found_body = {
+        "error": {
+            "message": "The requested resource does not exist",
+            "code": 24,
+            "type": "OAuthException",
+            "error_subcode": 4279009,
+            "error_user_msg": "The media with id 17908407204655574 cannot be found.",
+            "error_user_title": "Media Not Found",
+        }
+    }
+    publish_calls = 0
+    sleeps: List[float] = []
+
+    def fake_http(method: str, url: str, params: Dict[str, Any], timeout: int) -> Tuple[int, Dict[str, Any]]:
+        nonlocal publish_calls
+        if method == "POST" and url.endswith("/threads"):
+            return 200, {"id": "17908407204655574"}
+        if method == "GET":
+            return 200, {"status": "FINISHED"}
+        if method == "POST" and url.endswith("/threads_publish"):
+            publish_calls += 1
+            return 400, media_not_found_body
+        raise AssertionError(f"Unexpected call: {method} {url}")
+
+    env = {
+        "THREADS_ACCESS_TOKEN_KFK": "THAA_VALID_PRODUCTION_LIKE_SECRET_9876543210",
+        "THREADS_USER_ID_KFK": "30012694631649472",
+        "THREADS_ENABLE_FIRST_REPLY_LINK": "false",
+    }
+    ledger = top.load_ledger(Path("nonexistent"))
+    now = dt.datetime(2026, 12, 19, 8, 30, tzinfo=KST)
+
+    res = top.run_publish_for_division(
+        "KFK",
+        ledger,
+        now_kst=now,
+        env=env,
+        http_fn=fake_http,
+        sleep_fn=lambda sec: sleeps.append(sec),
+    )
+    assert res["ok"] is False
+    assert res["status"] == "PUBLISH_FAILED"
+    assert publish_calls == 4
+    assert sleeps == [5.0, 10.0, 15.0]
+    assert res["error"]["is_media_not_found"] is True
+    assert res["error"]["is_oauth_error"] is False
+    assert res["ledger_mutated"] is False
+    assert "KFK" not in (ledger.get("oauth_errors") or {})
+
+
+def test_threads_publish_real_oauth_code190_fails_fast_and_sets_12h_cooldown() -> None:
+    auth_err_body = {
+        "error": {
+            "message": "Error validating access token: Session has expired.",
+            "type": "OAuthException",
+            "code": 190,
+            "error_subcode": 463,
+        }
+    }
+    publish_calls = 0
+    sleeps: List[float] = []
+
+    def fake_http(method: str, url: str, params: Dict[str, Any], timeout: int) -> Tuple[int, Dict[str, Any]]:
+        nonlocal publish_calls
+        if method == "POST" and url.endswith("/threads"):
+            return 200, {"id": "17908407204655579"}
+        if method == "GET":
+            return 200, {"status": "FINISHED"}
+        if method == "POST" and url.endswith("/threads_publish"):
+            publish_calls += 1
+            return 400, auth_err_body
+        raise AssertionError(f"Unexpected call: {method} {url}")
+
+    env = {
+        "THREADS_ACCESS_TOKEN_KFK": "THAA_VALID_PRODUCTION_LIKE_SECRET_9876543210",
+        "THREADS_USER_ID_KFK": "30012694631649472",
+        "THREADS_ENABLE_FIRST_REPLY_LINK": "false",
+    }
+    ledger = top.load_ledger(Path("nonexistent"))
+    now = dt.datetime(2026, 12, 19, 8, 30, tzinfo=KST)
+
+    res = top.run_publish_for_division(
+        "KFK",
+        ledger,
+        now_kst=now,
+        env=env,
+        http_fn=fake_http,
+        sleep_fn=lambda sec: sleeps.append(sec),
+    )
+    assert res["ok"] is False
+    assert res["status"] == "PUBLISH_FAILED"
+    assert publish_calls == 1
+    assert sleeps == []
+    assert res["error"]["is_oauth_error"] is True
+    assert res["error"]["is_media_not_found"] is False
+    assert res["ledger_mutated"] is True
+    assert "KFK" in ledger["oauth_errors"]
+
 
