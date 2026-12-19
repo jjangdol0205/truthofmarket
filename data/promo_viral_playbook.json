@@ -52,8 +52,8 @@
       "format_tag": "yt-list",
       "experiment_tag": "hamster_v4_kfg_yt_list",
       "views": 59,
-      "channel_median_14d": 8.5,
-      "ratio_vs_median": 6.94,
+      "channel_median_14d": 6.0,
+      "ratio_vs_median": 9.83,
       "reason": "views>=1.5x_median_48h"
     },
     {
@@ -85,8 +85,8 @@
       "format_tag": "yt-a",
       "experiment_tag": "chl_hero_warning_before_action_20261205",
       "views": 88,
-      "channel_median_14d": 38.0,
-      "ratio_vs_median": 2.32,
+      "channel_median_14d": 30.0,
+      "ratio_vs_median": 2.93,
       "reason": "views>=1.5x_median_48h"
     },
     {
@@ -96,8 +96,8 @@
       "format_tag": "yt-b",
       "experiment_tag": "chl_kfk_warning_before_action_20261207",
       "views": 209,
-      "channel_median_14d": 34.5,
-      "ratio_vs_median": 6.06,
+      "channel_median_14d": 32.0,
+      "ratio_vs_median": 6.53,
       "reason": "views>=1.5x_median_48h"
     },
     {
@@ -107,8 +107,8 @@
       "format_tag": "yt-a",
       "experiment_tag": "chl_kfk_warning_before_action_20261206",
       "views": 70,
-      "channel_median_14d": 34.5,
-      "ratio_vs_median": 2.03,
+      "channel_median_14d": 32.0,
+      "ratio_vs_median": 2.19,
       "reason": "views>=1.5x_median_48h"
     },
     {
@@ -118,8 +118,8 @@
       "format_tag": "yt-a",
       "experiment_tag": "chl_kfk_warning_before_action_20261205",
       "views": 128,
-      "channel_median_14d": 34.5,
-      "ratio_vs_median": 3.71,
+      "channel_median_14d": 32.0,
+      "ratio_vs_median": 4.0,
       "reason": "views>=1.5x_median_48h"
     }
   ],
@@ -143,11 +143,11 @@
       "experiment_tag": "",
       "weight_multiplier": 0.35,
       "last3_views": [
+        6,
         13,
-        12,
-        5
+        12
       ],
-      "channel_median_14d": 34.5,
+      "channel_median_14d": 32.0,
       "reason": "3_consecutive_below_50pct_median"
     }
   ],
@@ -174,7 +174,7 @@
       ],
       "format_tag": "yt-list",
       "experiment_tag": "hamster_v4_kfg_yt_list",
-      "ratio_vs_median": 6.94
+      "ratio_vs_median": 9.83
     },
     {
       "source_div": "GBA",
@@ -210,7 +210,7 @@
       ],
       "format_tag": "yt-a",
       "experiment_tag": "chl_hero_warning_before_action_20261205",
-      "ratio_vs_median": 2.32
+      "ratio_vs_median": 2.93
     },
     {
       "source_div": "KFK",
@@ -222,7 +222,7 @@
       ],
       "format_tag": "yt-b",
       "experiment_tag": "chl_kfk_warning_before_action_20261207",
-      "ratio_vs_median": 6.06
+      "ratio_vs_median": 6.53
     },
     {
       "source_div": "KFK",
@@ -234,7 +234,7 @@
       ],
       "format_tag": "yt-a",
       "experiment_tag": "chl_kfk_warning_before_action_20261206",
-      "ratio_vs_median": 2.03
+      "ratio_vs_median": 2.19
     },
     {
       "source_div": "KFK",
@@ -246,7 +246,7 @@
       ],
       "format_tag": "yt-a",
       "experiment_tag": "chl_kfk_warning_before_action_20261205",
-      "ratio_vs_median": 3.71
+      "ratio_vs_median": 4.0
     }
   ],
   "divisions": {
@@ -1014,5 +1014,6 @@
         "plagiarism_hits": 0
       }
     }
-  }
+  },
+  "verdicts_updated_at_kst": "2026-12-19 10:00:05 KST"
 }
