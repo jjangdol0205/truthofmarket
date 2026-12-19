@@ -84,7 +84,8 @@
         "KFK_Q04",
         "KFK_Q05",
         "KFK_Q06",
-        "KFK_Q07"
+        "KFK_Q07",
+        "KFK_Q08"
       ],
       "use_counts": {
         "KFK_AB01_LOSS_A": 1,
@@ -103,9 +104,10 @@
         "KFK_Q04": 1,
         "KFK_Q05": 1,
         "KFK_Q06": 1,
-        "KFK_Q07": 1
+        "KFK_Q07": 1,
+        "KFK_Q08": 1
       },
-      "last_episode_key": "KFK_2026-12-19_SLOT_A_KFK_S1_PATTERN"
+      "last_episode_key": "KFK_2026-12-19_SLOT_B_KFK_S2_PATTERN"
     },
     "TOM_BROLL": {
       "recent_queue": [
@@ -119,5 +121,5 @@
       "last_episode_key": "TOM_2026-12-18_SLOT_B_TOM_S2_CURIOSITY"
     }
   },
-  "updated_at_kst": "2026-12-20 02:04:40 KST"
+  "updated_at_kst": "2026-12-20 02:37:16 KST"
 }
