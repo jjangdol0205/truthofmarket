@@ -85,7 +85,7 @@
   }
   </script>
   <script src="/hq_member_crm_client.js?v=20261204hq46" defer></script>
-  <script src="/tom_payment_waitlist.js?v=20261204hq46" defer></script>
+  <script src="/tom_payment_waitlist.js?v=20261218cro2" defer></script>
   <script type="module" crossorigin src="./assets/index-BIziPp23.js?v=20261208p1"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-CaOpdap3.css?v=20261208p1" />
   <script src="/assets/csp/inline_e1d20875daf5.js?v=20261121vl2"></script>
@@ -101,7 +101,7 @@
           <span class="pw-submark">Independent Market Data &amp; Educational Research</span>
         </button>
         <nav class="pw-masthead-nav" aria-label="Primary quick navigation">
-          <a href="/smh-fear-greed" id="tomHeaderFgLink" class="pw-nav-pill pw-nav-pill-fg" aria-label="Live SMH Fear and Greed Index"><span class="pw-nav-label">Live SMH <span class="pw-mob-hide">Fear &amp; Greed</span><span class="pw-desk-hide">F&amp;G</span></span></a>
+          <a href="/smh-fear-greed" id="tomHeaderFgLink" class="pw-signin-link" style="text-decoration:none;color:#334155;font-weight:700;" aria-label="Live SMH Fear and Greed Index"><span class="pw-nav-label">SMH <span class="pw-mob-hide">Fear &amp; Greed</span><span class="pw-desk-hide">F&amp;G</span></span></a>
           <button type="button" id="tomHeaderStressTab" class="pw-nav-pill pw-nav-pill-stress" data-pw-start-stepup="1" aria-label="4-Step Crash Stress-Test"><span class="pw-nav-label">4-Step <span class="pw-mob-hide">Crash Stress-</span>Test</span></button>
           <a href="/tools/" id="tomHeaderToolsLink" class="pw-signin-link pw-mob-hide" style="text-decoration:none;color:#1E293B;font-weight:700;">Tools</a>
           <a href="/guides/" id="tomHeaderGuidesLink" class="pw-signin-link pw-mob-hide" style="text-decoration:none;color:#1E293B;font-weight:700;">Guides</a>
@@ -109,46 +109,31 @@
         </nav>
       </header>
 
-      <!-- Screen 0: Above-the-Fold Instant Start CTA + Live Market Temperature + Founding Note & 2000-2025 Simulation Table -->
+      <!-- Screen 0: Above-the-Fold 1-Tap Quick Chips + Instant Start CTA -->
       <section id="pwScreen0" data-pw-screen="0">
         <div class="pw-kicker">25-YEAR EMPIRICAL BACKTEST (2000&ndash;2025) &middot; NON-ADVISORY RESEARCH</div>
-        <h1 class="pw-serif-h1">Don&rsquo;t Let a 5-Year Crash Wreck Retirement &mdash; Test Your SGOV Cushion.</h1>
+        <h1 class="pw-serif-h1">Don&rsquo;t Let a 5-Year Crash Wreck Retirement &mdash; Test Your Cash Cushion.</h1>
 
-        <a href="/smh-fear-greed" class="pw-live-temp-pill" id="tomLiveTempBadge" role="status" aria-live="polite" style="text-decoration:none;cursor:pointer;">
+        <div class="pw-live-temp-pill" id="tomLiveTempBadge" role="status" aria-live="polite">
           <span class="pw-live-dot" aria-hidden="true"></span>
-          <span id="tomLiveTempText">Data As Of: 2026-12-17 &middot; SMH Fear &amp; Greed: 29.6 / 100 (Fear) &rarr;</span>
-        </a>
-
-        <div class="pw-primary-cta-wrap pw-above-fold-cta">
-          <p style="margin:0 0 10px;font-size:0.95rem;line-height:1.5;color:#334155;"><strong>Market recovers faster than withdrawn cash:</strong> selling stocks during a -20% drop locks in permanent loss. Test a <strong>24-Month T-Bill (SGOV) Buffer</strong> on 2000&ndash;2025 data (-27.8% vs -50.9% S&amp;P 500).</p>
-          <button type="button" class="pw-btn-primary pw-btn-emerald" id="btnStartPwStepUp" data-pw-start-stepup="1">
-            Run 4-Step Crash Stress-Test (Free &middot; 60s) &rarr;
-          </button>
-          <span class="pw-cta-caption">Free 60-second check &middot; 4 quick taps &middot; Instant study ratio &middot; No password or email required</span>
+          <span id="tomLiveTempText">Data As Of: 2026-12-18 &middot; SMH Fear &amp; Greed: 29.9 / 100 (Fear) &rarr;</span>
         </div>
 
-        <a href="/smh-fear-greed" id="tomMiniFgGaugeCard" aria-label="Live SMH Fear and Greed Index Details" style="display:block;margin:18px 0 22px;padding:16px 18px;background:#FFFFFF;border:1.5px solid #0F2C22;border-radius:12px;text-decoration:none;color:#0F172A;box-shadow:0 6px 20px rgba(15,44,34,0.06);">
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-            <span style="font-size:0.75rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#0F2C22;">LIVE SMH FEAR &amp; GREED MINI-GAUGE</span>
-            <span id="tomMiniFgDate" style="font-size:0.8rem;font-weight:600;color:#475569;font-variant-numeric:tabular-nums;">US Close 2026-12-17</span>
+        <div class="pw-primary-cta-wrap pw-above-fold-cta">
+          <p style="margin:0 0 12px;font-size:0.95rem;line-height:1.5;color:#334155;">Selling stocks during a -20% drop locks in permanent loss. Pick your situation below to test your <strong>24-month cash cushion</strong> in 45 seconds.</p>
+          <div id="tom-screen0-quick-chips" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px;" role="group" aria-label="One-tap retirement stress-test start">
+            <button type="button" id="btnTomChip50s" data-tom-quick-chip="balanced" style="min-height:56px;padding:10px 12px;border-radius:10px;border:1.5px solid #0F2C22;background:#FFFFFF;color:#0F2C22;font-weight:800;font-size:0.89rem;line-height:1.3;text-align:left;cursor:pointer;">50s &middot; Pre-Retirement<span style="display:block;font-size:0.74rem;font-weight:600;color:#475569;margin-top:2px;">Balanced cash-flow check</span></button>
+            <button type="button" id="btnTomChip60s" data-tom-quick-chip="preservation" style="min-height:56px;padding:10px 12px;border-radius:10px;border:1.5px solid #0F2C22;background:#FFFFFF;color:#0F2C22;font-weight:800;font-size:0.89rem;line-height:1.3;text-align:left;cursor:pointer;">60s+ &middot; Drawing Income<span style="display:block;font-size:0.74rem;font-weight:600;color:#475569;margin-top:2px;">Protect monthly withdrawals</span></button>
+            <button type="button" id="btnTomChipTech" data-tom-quick-chip="growth" style="min-height:56px;padding:10px 12px;border-radius:10px;border:1.5px solid #0F2C22;background:#FFFFFF;color:#0F2C22;font-weight:800;font-size:0.89rem;line-height:1.3;text-align:left;cursor:pointer;">Heavy Tech / AI<span style="display:block;font-size:0.74rem;font-weight:600;color:#475569;margin-top:2px;">Stress-test concentration</span></button>
+            <button type="button" id="btnTomChipCash" data-tom-quick-chip="balanced" style="min-height:56px;padding:10px 12px;border-radius:10px;border:1.5px solid #0F2C22;background:#FFFFFF;color:#0F2C22;font-weight:800;font-size:0.89rem;line-height:1.3;text-align:left;cursor:pointer;">401(k) / Cash Reserve<span style="display:block;font-size:0.74rem;font-weight:600;color:#475569;margin-top:2px;">Check 24-mo T-Bill buffer</span></button>
           </div>
-          <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px;">
-            <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;">
-              <strong id="tomMiniFgScore" style="font-size:1.55rem;font-weight:800;color:#B45309;font-variant-numeric:tabular-nums;">29.6 / 100</strong>
-              <span id="tomMiniFgLabel" style="display:inline-block;padding:3px 10px;border-radius:999px;background:#FEF3C7;color:#92400E;font-size:0.82rem;font-weight:800;">Fear</span>
-            </div>
-            <span id="tomMiniFgPrice" style="font-size:0.85rem;font-weight:700;color:#334155;font-variant-numeric:tabular-nums;">SMH $468.28 &middot; XLV $177.80 &middot; SGOV $100.58 (3.64%)</span>
-          </div>
-          <div style="position:relative;height:10px;border-radius:999px;background:linear-gradient(90deg,#DC2626 0%,#F59E0B 35%,#94A3B8 50%,#10B981 75%,#047857 100%);margin:6px 0 8px;">
-            <span id="tomMiniFgMarker" style="position:absolute;top:50%;left:29.6%;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;background:#0F172A;border:2.5px solid #FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,0.35);"></span>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.82rem;color:#475569;">
-            <span>0 Fear &mdash; 100 Greed (7 Public ETF Factors)</span>
-            <strong style="color:#0F2C22;">Open Full Live Gauge &rarr;</strong>
-          </div>
-        </a>
+          <button type="button" class="pw-btn-primary pw-btn-emerald" id="btnStartPwStepUp" data-pw-start-stepup="1">
+            Run 45-Second Crash Stress-Test (Free) &rarr;
+          </button>
+          <span class="pw-cta-caption">3 quick taps &middot; Instant 2000&ndash;2025 crisis comparison &middot; No password or login</span>
+        </div>
 
-        <section id="tom-landing-quick-signup" aria-label="Free 2-Page Crisis Sample PDF and Morning Signal" style="margin:0 0 22px;padding:18px 18px 16px;background:#F3F7F5;border:1.5px solid #0F2C22;border-radius:12px;">
+        <section id="tom-landing-quick-signup" aria-label="Free 2-Page Crisis Sample PDF and Morning Signal" style="margin:18px 0 20px;padding:18px 18px 16px;background:#F3F7F5;border:1.5px solid #0F2C22;border-radius:12px;">
           <div style="font-size:0.74rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#065F46;margin-bottom:6px;">FREE 2-PAGE CRISIS WORKBOOK SAMPLE &middot; DAILY SMH FEAR &amp; GREED NOTE</div>
           <h2 style="margin:0 0 6px;font-family:Georgia,'Times New Roman',serif;font-size:1.18rem;line-height:1.35;color:#0F172A;">Get Today&rsquo;s SMH &times; XLV + SGOV 2-Page Crisis Summary PDF (Free &middot; 3s)</h2>
           <p style="margin:0 0 12px;font-size:0.88rem;line-height:1.55;color:#334155;">No 4-step quiz required. Enter your email to open the 2000&ndash;2025 drawdown &amp; Fidelity/Schwab/Vanguard limit-order summary PDF now and receive our 1-minute pre-market SMH score.</p>
@@ -162,6 +147,27 @@
           <div id="tomLandingQuickStatus" role="status" aria-live="polite" style="display:none;margin-top:10px;font-size:0.88rem;color:#065F46;font-weight:700;"></div>
           <div style="margin-top:8px;font-size:0.78rem;color:#475569;">No password &middot; No ads &middot; Instant 2p PDF link &middot; 1-click unsubscribe anytime</div>
         </section>
+
+        <a href="/smh-fear-greed" id="tomMiniFgGaugeCard" aria-label="Live SMH Fear and Greed Index Details" style="display:block;margin:0 0 22px;padding:16px 18px;background:#FFFFFF;border:1.5px solid #CBD5E1;border-radius:12px;text-decoration:none;color:#0F172A;box-shadow:0 4px 14px rgba(15,44,34,0.04);">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <span style="font-size:0.75rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#0F2C22;">LIVE SMH FEAR &amp; GREED MINI-GAUGE</span>
+            <span id="tomMiniFgDate" style="font-size:0.8rem;font-weight:600;color:#475569;font-variant-numeric:tabular-nums;">US Close 2026-12-18</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px;">
+            <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;">
+              <strong id="tomMiniFgScore" style="font-size:1.55rem;font-weight:800;color:#B45309;font-variant-numeric:tabular-nums;">29.9 / 100</strong>
+              <span id="tomMiniFgLabel" style="display:inline-block;padding:3px 10px;border-radius:999px;background:#FEF3C7;color:#92400E;font-size:0.82rem;font-weight:800;">Fear</span>
+            </div>
+            <span id="tomMiniFgPrice" style="font-size:0.85rem;font-weight:700;color:#334155;font-variant-numeric:tabular-nums;">SMH $470.61 &middot; XLV $178.04 &middot; SGOV $100.29 (3.65%)</span>
+          </div>
+          <div style="position:relative;height:10px;border-radius:999px;background:linear-gradient(90deg,#DC2626 0%,#F59E0B 35%,#94A3B8 50%,#10B981 75%,#047857 100%);margin:6px 0 8px;">
+            <span id="tomMiniFgMarker" style="position:absolute;top:50%;left:29.9%;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;background:#0F172A;border:2.5px solid #FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,0.35);"></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.82rem;color:#475569;">
+            <span>0 Fear &mdash; 100 Greed (7 Public ETF Factors)</span>
+            <strong style="color:#0F2C22;">Open Full Live Gauge &rarr;</strong>
+          </div>
+        </a>
 
         <figure class="pw-editorial-figure">
           <div class="pw-editorial-plate">
@@ -352,8 +358,8 @@
           <div id="pwFreeBaselineSummaryView">
             <div class="pw-kicker">HISTORICAL SECTOR BACKTEST EXPLORER &middot; FREE STUDY SUMMARY</div>
             <h2 class="pw-serif-h2" id="pwUnlockedRatioHeadline">55% SMH &middot; 35% XLV &middot; 10% SGOV Historical Study Ratio</h2>
-            <p style="margin:0;color:#475569;font-size:0.94rem;" id="pwUnlockedRationaleText">
-              Computed from 2000&ndash;2025 non-leveraged 1x ETF historical series for self-directed educational study. Need basic brokerage order terminology? <button type="button" class="pw-inline-link" id="tomFreeStarterManual">Open the complimentary $0 US Brokerage Limit-Order Reference</button>.
+            <p style="margin:0 0 10px;color:#475569;font-size:0.9rem;" id="pwUnlockedRationaleText">
+              Computed from 2000&ndash;2025 non-leveraged 1x ETF historical series for self-directed educational study.
             </p>
 
             <div class="pw-ratio-bar" id="pwRatioVisualBar" aria-hidden="true">
@@ -398,119 +404,117 @@
               </div>
             </div>
 
-            <div id="tom-paid-bridge-card" class="pw-paid-bridge-card" role="region" aria-label="Full 14-Page Playbook and Editable Excel Unlock"></div>
-
-            <div id="pwScreen2DollarAhaBox" role="region" aria-label="Personalized Dollar Cushion and Crisis Protection Summary" style="margin-top:14px;padding:14px 16px;background:#ECFDF5;border:1.5px solid #065F46;border-radius:10px;color:#0F172A;"></div>
-
-            <div id="tom-passwordless-club-signup" class="pw-save-summary-box" style="margin-top:16px;">
-              <div style="display:inline-block;margin-bottom:8px;padding:4px 10px;border-radius:999px;background:#ECFDF5;border:1px solid #6EE7B7;color:#065F46;font-size:0.78rem;font-weight:700;">Optional Free 3-Second Save &middot; No Login &middot; No Ads &middot; 25-Year SMH &times; XLV Data (2000&ndash;2025)</div>
-              <h3 class="pw-save-summary-title">Save Your Calculated Mix + Free 2-Page Broker Order Summary PDF</h3>
-              <p style="margin:0;color:#475569;font-size:0.92rem;">
-                Enter your email to keep your SMH &times; XLV + 2&ndash;3 yr SGOV cushion ratio and receive our 2-page Fidelity/Schwab/Vanguard safety-order summary PDF in 3 seconds. No password, no ads, 1-click unsubscribe.
+            <!-- PRIORITY 1 CONVERSION: Email-First Instant Dollar Cushion & 2p PDF Unlock (Above Paid Card) -->
+            <div id="tom-passwordless-club-signup" class="pw-save-summary-box" style="margin-top:14px;padding:16px 14px;border:2px solid #0F2C22;background:#F3F7F5;">
+              <div style="display:inline-block;margin-bottom:8px;padding:4px 10px;border-radius:999px;background:#0F2C22;color:#FFFFFF;font-size:0.76rem;font-weight:800;">FREE INSTANT UNLOCK &middot; 3 SECONDS &middot; NO PASSWORD</div>
+              <h3 class="pw-save-summary-title">Unlock Your 3-Bucket Dollar Split + Free 2-Page Crisis PDF Right Here</h3>
+              <p style="margin:0 0 10px;color:#334155;font-size:0.9rem;">
+                Enter your email to reveal your <strong>exact 3-bucket USD breakdown on this screen</strong>, open the <strong>2-page 2000&ndash;2025 Crisis Summary PDF</strong>, and get our daily Morning SMH Fear &amp; Greed note (1-click unsubscribe).
               </p>
               <form class="pw-email-form" id="pwFreeGateForm" novalidate>
                 <input type="text" name="website_hp" id="pwGateHp" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none;" />
-                <input type="email" id="pwGateEmailInput" class="pw-email-input" required autocomplete="email" placeholder="Enter your email address (no password needed)" aria-label="Email address" />
+                <input type="email" id="pwGateEmailInput" class="pw-email-input" required autocomplete="email" placeholder="Enter your email (no password needed)" aria-label="Email address" />
                 <button type="submit" class="pw-btn-primary pw-btn-emerald" id="btnPwGateSubmit">
-                  Send My Ratio + Free 2p Summary PDF (No Password) &rarr;
+                  Unlock My Dollar Split + 2p Crisis PDF Free &rarr;
                 </button>
               </form>
               <div id="pwGateStatusMsg" role="status" aria-live="polite" style="display:none;margin-top:10px;font-size:0.88rem;color:#065F46;font-weight:600;"></div>
+              <div id="tom-email-instant-unlock" style="display:none;margin-top:12px;"></div>
             </div>
+
+            <!-- PRIORITY 2 CONVERSION: Single Personalized Low-Ticket Prescription Sheet ($9) -->
+            <div id="tom-paid-bridge-card" class="pw-paid-bridge-card" role="region" aria-label="Full 14-Page Playbook and Editable Excel Unlock"></div>
+
+            <div id="pwScreen2DollarAhaBox" role="region" aria-label="Personalized Dollar Cushion and Crisis Protection Summary" style="margin-top:12px;padding:12px 14px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:10px;color:#0F172A;"></div>
           </div>
 
-          <div style="margin:14px 0 18px;padding:12px 14px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
-            <span style="font-size:0.88rem;color:#334155;"><strong>Reviewing retirement numbers with a spouse or friend?</strong> Share your calculated 4-step historical study link:</span>
+          <div style="margin:12px 0 6px;padding:11px 14px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+            <span style="font-size:0.86rem;color:#334155;"><strong>Reviewing with a spouse or friend?</strong> <button type="button" class="pw-inline-link" id="tomFreeStarterManual" style="margin-left:4px;">$0 Limit-Order Glossary</button></span>
             <button type="button" id="tomScreen2ShareBtn" style="background:#FFFFFF;color:#0F2C22;border:1.5px solid #0F2C22;border-radius:8px;padding:8px 14px;min-height:42px;font-size:0.85rem;font-weight:700;cursor:pointer;" data-csp-act="dc-share-site" data-share-div="TOM" data-share-url="https://truthofmarket.com/" data-share-title="TruthOfMarket — Free 2000-2025 SMH x XLV + SGOV Historical Study">Share My Study Link &rarr;</button>
           </div>
         </div>
       </section>
 
-      <!-- Screen 3: 2-Tier Whop Research Passes (#pricing) -->
-      <section id="pricing" class="pw-tiers-section" data-pw-screen="3" style="display:none;">
-        <div class="pw-kicker">RESEARCH ACCESS OPTIONS &middot; START FREE OR GO DEEPER AT YOUR OWN PACE</div>
-        <h2 class="pw-serif-h2" id="pwPricingHeadline">Check 25 Years of Crash Data Before Paying a 1% Annual Advisor Fee on Your Portfolio.</h2>
-        <p style="margin:0 0 12px;color:#475569;font-size:0.93rem;" id="pwPricingSubcopy">
-          Start with a one-time $9 14-page playbook + editable Excel or the $12 Offline HTML Withdrawal Simulator with zero subscription, or add daily pre-market 0&ndash;100 temperature briefings (~$0.97/day).
-        </p>
+      <!-- Screen 3: Collapsible All-Tiers Comparison (Zero 4,700px Wall Bloat) -->
+      <section id="pricing" class="pw-tiers-section" data-pw-screen="3" style="display:none;margin-top:14px;">
+        <details id="tom-more-plans-details" style="background:#FFFFFF;border:1.5px solid #CBD5E1;border-radius:12px;padding:14px 16px;">
+          <summary style="cursor:pointer;font-size:0.95rem;font-weight:800;color:#0F2C22;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span>Compare All Research Plans: $9 Playbook &middot; $12 Offline Simulator &middot; $29/mo VIP &middot; $199/yr Suite</span>
+            <span aria-hidden="true">&#9662;</span>
+          </summary>
+          <div style="margin-top:14px;">
+            <h2 class="pw-serif-h2" id="pwPricingHeadline" style="font-size:1.45rem;margin-bottom:8px;">Check 25 Years of Crash Data Before Paying a 1% Annual Advisor Fee on Your Portfolio.</h2>
+            <p style="margin:0 0 12px;color:#475569;font-size:0.9rem;" id="pwPricingSubcopy">
+              Start with a one-time $9 14-page playbook + editable Excel or the $12 Offline HTML Withdrawal Simulator with zero subscription, or add daily pre-market 0&ndash;100 temperature briefings (~$0.97/day).
+            </p>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:0 0 14px;padding:12px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;font-size:0.82rem;">
-          <div style="padding:6px 8px;border-radius:6px;background:#ECFDF5;border:1px solid #6EE7B7;color:#065F46;"><strong>Free Study ($0)</strong><br/>Backtest &amp; 2p Sample ✓</div>
-          <div style="padding:6px 8px;border-radius:6px;background:#FFFFFF;border:1px solid #CBD5E1;color:#0F172A;"><strong>One-Time Playbook ($9)</strong><br/>14p PDF + Editable Excel</div>
-          <div style="padding:6px 8px;border-radius:6px;background:#ECFDF5;border:1px solid #065F46;color:#065F46;"><strong>Monthly Pass ($29/mo)</strong><br/>Most Popular &middot; ~$0.97/day</div>
-          <div style="padding:6px 8px;border-radius:6px;background:#FEFCE8;border:1px solid #FCD34D;color:#92400E;"><strong>Annual Suite ($199/yr)</strong><br/>12-Mo Suite &middot; Save 43%</div>
-        </div>
+            <div class="pw-tier-grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));">
+              <div class="pw-tier-card is-annual" style="border:2px solid #0F2C22;background:#F8FDF9;">
+                <div>
+                  <div class="pw-tier-kicker" style="color:#065F46;">ONE-TIME PLAYBOOK + EXCEL &middot; ZERO SUBSCRIPTION</div>
+                  <h3 class="pw-tier-name">14-Page Playbook + Editable Excel</h3>
+                  <div class="pw-tier-price">$9 <span>one-time</span></div>
+                  <div class="pw-tier-saving">Zero recurring billing &middot; Instant PDF + .xlsx download</div>
+                  <ul class="pw-tier-list">
+                    <li><strong>Complete 14-Page 2000&ndash;2025 Crash &amp; Tax Allocation Playbook PDF</strong></li>
+                    <li><strong>Editable .xlsx Rebalancing Sheet</strong> (&plusmn;5% band auto-calculator) &amp; 401(k)/IRA/Roth matrix</li>
+                    <li><strong>Fidelity, Charles Schwab &amp; Vanguard Limit-Order Execution Guide</strong></li>
+                  </ul>
+                </div>
+                <a href="https://whop.com/checkout/plan_xIpLzFNR8SlMz" class="pw-btn-primary pw-btn-emerald whop-checkout-button" data-whop-checkout data-whop-plan="starter" data-tom-paid-plan="starter" style="width:100%;">
+                  Unlock 14-Page Playbook + Excel &mdash; $9 One-Time &rarr;
+                </a>
+              </div>
 
-        <div style="margin:0 0 16px;padding:12px 14px;background:#FFFFFF;border:1px solid #CBD5E1;border-radius:8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
-          <span style="font-size:0.88rem;color:#334155;"><strong>Inspect before deciding:</strong> Review our free 2-page 2000&ndash;2025 workbook sample PDF first.</span>
-          <a href="/assets/downloads/tom_sample_2p.pdf" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;padding:8px 14px;border:1.5px solid #0F2C22;border-radius:6px;color:#0F2C22;font-weight:700;font-size:0.86rem;text-decoration:none;">Preview Free 2-Page Sample PDF &rarr;</a>
-        </div>
+              <div class="pw-tier-card" style="border:2px solid #065F46;background:#F8FDF9;">
+                <div>
+                  <div class="pw-tier-kicker" style="color:#065F46;">MONTHLY RESEARCH PASS</div>
+                  <h3 class="pw-tier-name">Monthly Research Pass</h3>
+                  <div class="pw-tier-price">$29 <span>/ month</span></div>
+                  <div class="pw-tier-saving" id="pwMonthlySavingLine">~$0.97/day &middot; 1-click cancel anytime</div>
+                  <ul class="pw-tier-list">
+                    <li><strong>Everything in the $9 Playbook + Excel</strong> unlocked immediately</li>
+                    <li><strong>Daily Pre-Market Educational Data Newsletter</strong> (0&ndash;100 sector temperature readings)</li>
+                    <li><strong>Monthly Reassurance Report Card</strong> &amp; ongoing 2000&ndash;2025 cohort updates</li>
+                  </ul>
+                </div>
+                <a href="https://whop.com/checkout/plan_xVJeNwyrDef8T" class="pw-btn-primary whop-checkout-button" data-whop-checkout data-whop-plan="monthly" data-tom-paid-plan="monthly" style="width:100%;">
+                  Start Monthly Pass &mdash; $29/mo &rarr;
+                </a>
+              </div>
 
-        <div class="pw-tier-grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));">
-          <div class="pw-tier-card is-annual" style="border:2px solid #0F2C22;background:#F8FDF9;">
-            <div>
-              <div class="pw-tier-kicker" style="color:#065F46;">ONE-TIME PLAYBOOK + EXCEL &middot; ZERO SUBSCRIPTION</div>
-              <h3 class="pw-tier-name">14-Page Playbook + Editable Excel</h3>
-              <div class="pw-tier-price">$9 <span>one-time</span></div>
-              <div class="pw-tier-saving">Zero recurring billing &middot; Instant PDF + .xlsx download</div>
-              <ul class="pw-tier-list">
-                <li><strong>Complete 14-Page 2000&ndash;2025 Crash &amp; Tax Allocation Playbook PDF</strong> (Dot-Com, 2008 &amp; 2022 SMH &times; XLV + SGOV case studies)</li>
-                <li><strong>Editable .xlsx Rebalancing Sheet</strong> (&plusmn;5% band auto-calculator) &amp; 401(k)/IRA/Roth tax-location matrix</li>
-                <li><strong>Fidelity, Charles Schwab &amp; Vanguard Limit-Order Execution Guide</strong></li>
-              </ul>
+              <div class="pw-tier-card is-annual">
+                <div>
+                  <div class="pw-tier-kicker">ANNUAL RESEARCH SUITE &middot; SAVE 43%</div>
+                  <h3 class="pw-tier-name">Annual Private Research Suite</h3>
+                  <div class="pw-tier-price">$199 <span>/ year</span></div>
+                  <div class="pw-tier-saving">Equivalent to $16.58/mo (Save 43% vs. monthly)</div>
+                  <ul class="pw-tier-list">
+                    <li><strong>Full 12 Months of Daily Market Data Newsletters</strong></li>
+                    <li><strong>Complete 2000&ndash;2025 Reference Masterbook PDF</strong> + -35% Crash Stress-Test Suite</li>
+                    <li><strong>Annual Household Cash-Flow Workbook</strong> + Cross-Device Magic Restore</li>
+                  </ul>
+                </div>
+                <a href="https://whop.com/checkout/plan_9sdgFI753ucXQ" class="pw-btn-primary pw-btn-emerald whop-checkout-button" data-whop-checkout data-whop-plan="annual" data-tom-paid-plan="annual" style="width:100%;">
+                  Unlock Annual Suite &mdash; $199/yr &rarr;
+                </a>
+              </div>
             </div>
-            <a href="https://whop.com/checkout/plan_xIpLzFNR8SlMz" class="pw-btn-primary pw-btn-emerald whop-checkout-button" data-whop-checkout data-whop-plan="starter" data-tom-paid-plan="starter" style="width:100%;">
-              &#9654; Unlock 14-Page Playbook + Excel &mdash; $9 One-Time
-            </a>
-          </div>
 
-          <div class="pw-tier-card" style="border:2px solid #065F46;background:#F8FDF9;">
-            <div>
-              <div class="pw-tier-kicker" style="color:#065F46;">MONTHLY RESEARCH PASS <span style="display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#065F46;color:#FFFFFF;font-size:0.72rem;font-weight:800;letter-spacing:0.03em;vertical-align:middle;">Most Popular</span></div>
-              <h3 class="pw-tier-name">Monthly Research Pass</h3>
-              <div class="pw-tier-price">$29 <span>/ month</span></div>
-              <div class="pw-tier-saving" id="pwMonthlySavingLine">~$0.97/day &middot; 1-click cancel anytime</div>
-              <ul class="pw-tier-list">
-                <li><strong>Everything in the $9 Playbook + Excel</strong> unlocked immediately</li>
-                <li><strong>Daily Pre-Market Educational Data Newsletter</strong> (0&ndash;100 sector temperature &amp; historical regime readings)</li>
-                <li><strong>Monthly Reassurance Report Card</strong> &amp; ongoing 2000&ndash;2025 cohort updates</li>
-              </ul>
+            <div id="tomStandaloneSim12Card" style="margin:14px 0 6px;padding:15px 18px;background:#F3F7F5;border:1.5px solid #0F2C22;border-radius:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+              <div style="flex:1 1 280px;">
+                <div style="font-size:0.74rem;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;color:#065F46;margin-bottom:3px;">STANDALONE OFFLINE HTML TOOL &middot; ZERO SUBSCRIPTION</div>
+                <div style="font-size:1rem;font-weight:800;color:#0F172A;line-height:1.4;">Offline Retirement Withdrawal Simulator (HTML App) &mdash; $12 one-time</div>
+                <p style="margin:4px 0 0;font-size:0.86rem;color:#334155;line-height:1.5;">Save a 100% private, browser-local HTML simulator to your PC or tablet. Stress-test 30-year withdrawals, RMD divisors, and 24-month SGOV buffers offline anytime.</p>
+              </div>
+              <a href="https://whop.com/checkout/plan_hCBWEBBRq7WwD?utm_source=tom_main&amp;utm_medium=pricing_card&amp;utm_campaign=tom_offline_sim_12" target="_blank" rel="noopener" id="btnTomOfflineSim12" class="pw-btn-primary pw-btn-emerald" style="min-height:46px;padding:10px 18px;font-size:0.9rem;font-weight:800;text-decoration:none;white-space:nowrap;">
+                Get Offline Simulator &mdash; $12 &rarr;
+              </a>
             </div>
-            <a href="https://whop.com/checkout/plan_xVJeNwyrDef8T" class="pw-btn-primary whop-checkout-button" data-whop-checkout data-whop-plan="monthly" data-tom-paid-plan="monthly" style="width:100%;">
-              Start Monthly Pass &mdash; $29/mo &rarr;
-            </a>
           </div>
+        </details>
 
-          <div class="pw-tier-card is-annual">
-            <div>
-              <div class="pw-tier-kicker">ANNUAL RESEARCH SUITE &middot; SAVE 43%</div>
-              <h3 class="pw-tier-name">Annual Private Research Suite</h3>
-              <div class="pw-tier-price">$199 <span>/ year</span></div>
-              <div class="pw-tier-saving">Equivalent to $16.58/mo (Save 43% vs. monthly)</div>
-              <ul class="pw-tier-list">
-                <li><strong>Full 12 Months of Daily Market Data Newsletters</strong> (SMH &times; XLV + SGOV regime tracking)</li>
-                <li><strong>Complete 2000&ndash;2025 Reference Masterbook PDF</strong> + Quarterly Rebalancing &amp; -35% Crash Stress-Test Suite</li>
-                <li><strong>Annual Household Cash-Flow Workbook</strong> + Lifetime Cross-Device Magic Restore</li>
-              </ul>
-            </div>
-            <a href="https://whop.com/checkout/plan_9sdgFI753ucXQ" class="pw-btn-primary pw-btn-emerald whop-checkout-button" data-whop-checkout data-whop-plan="annual" data-tom-paid-plan="annual" style="width:100%;">
-              Unlock Annual Suite &mdash; $199/yr &rarr;
-            </a>
-          </div>
-        </div>
-
-        <div id="tomStandaloneSim12Card" style="margin:14px 0 6px;padding:15px 18px;background:#F3F7F5;border:1.5px solid #0F2C22;border-radius:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
-          <div style="flex:1 1 280px;">
-            <div style="font-size:0.74rem;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;color:#065F46;margin-bottom:3px;">STANDALONE OFFLINE HTML TOOL &middot; ZERO SUBSCRIPTION</div>
-            <div style="font-size:1rem;font-weight:800;color:#0F172A;line-height:1.4;">Offline Retirement Withdrawal Simulator (HTML App) &mdash; $12 one-time</div>
-            <p style="margin:4px 0 0;font-size:0.86rem;color:#334155;line-height:1.5;">Save a 100% private, browser-local HTML simulator to your PC or tablet. Stress-test 30-year withdrawals, RMD divisors, and 24-month SGOV buffers offline anytime.</p>
-          </div>
-          <a href="https://whop.com/checkout/plan_hCBWEBBRq7WwD?utm_source=tom_main&amp;utm_medium=pricing_card&amp;utm_campaign=tom_offline_sim_12" target="_blank" rel="noopener" id="btnTomOfflineSim12" class="pw-btn-primary pw-btn-emerald" style="min-height:46px;padding:10px 18px;font-size:0.9rem;font-weight:800;text-decoration:none;white-space:nowrap;">
-            Get Offline Simulator &mdash; $12 &rarr;
-          </a>
-        </div>
-
-        <p style="margin:12px 0 6px;text-align:center;"><a href="/tools/" style="color:#0F2C22;font-weight:700;text-decoration:underline;">Free Retirement Calculators (/tools/)</a> &middot; <a href="/archive" style="color:#0F2C22;font-weight:700;text-decoration:underline;">Research Archive</a></p>
+        <p style="margin:10px 0 4px;text-align:center;font-size:0.86rem;"><a href="/tools/" style="color:#0F2C22;font-weight:700;text-decoration:underline;">Free Retirement Calculators (/tools/)</a> &middot; <a href="/archive" style="color:#0F2C22;font-weight:700;text-decoration:underline;">Research Archive</a></p>
         <p class="pw-mor-note">
           Secure Checkout via Whop.com (Card / Apple Pay / Google Pay) &middot; Standard Digital Refund Policy (7-Day Unopened / 1-Click Cancel) &middot; Support: hello@truthofmarket.com &middot; Strictly Non-Advisory Educational Publisher.
         </p>
@@ -642,8 +646,8 @@
     </div>
   </div>
   <script defer src="/assets/smh-fg-sync.js?v=20261218f1"></script>
-  <script defer src="/assets/dc-ux-addons.js?v=20261218f1"></script>
-  <script defer src="/assets/dc-prescription-funnel.js?v=20261218f2"></script>
+  <script defer src="/assets/dc-ux-addons.js?v=20261218cro1"></script>
+  <script defer src="/assets/dc-prescription-funnel.js?v=20261218cro1"></script>
   <script defer src="/assets/dc-vault-ui-wrapper.js?v=20261204hq46"></script>
   <script defer src="/assets/dc-share-card.js?v=20261125"></script>
 </body>

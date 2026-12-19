@@ -1079,7 +1079,7 @@ def _normalize_canonical_sitemap_loc(raw_loc: str) -> str:
         loc = loc[: -len("index.html")]
     elif loc.endswith(".html"):
         loc = loc[:-5]
-    if loc in ("https://truthofmarket.com", "https://truthofmarket.com/insights", "https://truthofmarket.com/guides", "https://truthofmarket.com/stocks", "https://truthofmarket.com/compare"):
+    if loc in ("https://truthofmarket.com", "https://truthofmarket.com/insights", "https://truthofmarket.com/guides", "https://truthofmarket.com/tools", "https://truthofmarket.com/stocks", "https://truthofmarket.com/compare"):
         loc = loc + "/"
     return loc
 
@@ -1134,6 +1134,19 @@ def generate_all_seo_pages(js_name: str = "index-BIziPp23.js", css_name: str = "
         sitemap_urls.append(("https://truthofmarket.com/guides/", "0.90", "weekly", default_lastmod))
         for stem in sorted(guide_stems):
             sitemap_urls.append((f"https://truthofmarket.com/guides/{stem}", "0.85", "weekly", default_lastmod))
+
+    # Interactive Retirement & Sequence-Risk Calculators (/tools/ & /tools/*)
+    tools_candidates = [PUB / "tools", ROOT / "dist" / "tools", ROOT / "tools"]
+    tool_stems: set[str] = set()
+    for td in tools_candidates:
+        if td.exists():
+            for tp in sorted(td.glob("*.html")):
+                if tp.name != "index.html":
+                    tool_stems.add(tp.stem)
+    if tool_stems:
+        sitemap_urls.append(("https://truthofmarket.com/tools/", "0.90", "weekly", default_lastmod))
+        for stem in sorted(tool_stems):
+            sitemap_urls.append((f"https://truthofmarket.com/tools/{stem}", "0.85", "weekly", default_lastmod))
 
     # Insights (/insights/ & /insights/*)
     for entry in insight_smap_entries:

@@ -827,6 +827,7 @@ def main() -> None:
             index_html = re.sub(r'(id="tomMiniFgMarker"[^>]*left:)[0-9.]+(%)', rf'\g<1>{_fg_sc_str}\g<2>', index_html, count=1)
 
     (PUB / "index.html").write_text(index_html, encoding="utf-8")
+    (FE / "index.html").write_text(index_html, encoding="utf-8")
     (PUB / "rss.xml").write_text(rss_xml, encoding="utf-8")
     (PUB / "feed.xml").write_text(feed_xml, encoding="utf-8")
     (PUB / "static_api").mkdir(parents=True, exist_ok=True)

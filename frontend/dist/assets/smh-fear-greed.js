@@ -267,7 +267,7 @@
         window.DreamCompanyCRM.registerMember({
           div: divCode,
           email: email,
-          segment: 'smh_fg_extreme_alert',
+          segment: 'TOM_fg_alert_10',
           lang: lang === 'ja' ? 'ja-JP' : 'en-US',
           notes: 'smh_fear_greed_extreme_alert'
         }).then(done).catch(done);

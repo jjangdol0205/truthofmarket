@@ -320,7 +320,17 @@
       toastEl.textContent = msg;
       setTimeout(function () { if (toastEl.textContent === msg) toastEl.textContent = ''; }, 3200);
     }
-    var doneLabel = DIV === 'KFK' ? '\uc694\uc57d \uce74\ub4dc PNG \uc800\uc7a5 \uc644\ub8cc ✓' : (DIV === 'GBA' ? '要約カードPNGを保存しました ✓' : 'Summary Card PNG Saved ✓');
+    var doneLabel = DIV === 'KFK' ? '\uc694\uc57d \uc774\ubbf8\uc9c0 \uc800\uc7a5 \uc644\ub8cc \u2713' : (DIV === 'GBA' ? '\u8981\u7d04\u753b\u50cf\u3092\u4fdd\u5b58\u3057\u307e\u3057\u305f \u2713' : 'Summary Image Saved \u2713');
+    var shareCaption = DIV === 'KFK'
+      ? '\ubc29\uae08 \ud655\uc778\ud55c \uc6b0\ub9ac \uc544\uc774 \ud0a4 \uc694\uc57d \uc774\ubbf8\uc9c0\uc57c (kidsfit.co.kr)'
+      : (DIV === 'GBA'
+        ? '\u65b0NISA\u306e\u904e\u53bb\u30c7\u30fc\u30bf\u8981\u7d04\u3092\u4fdd\u5b58\u3057\u305f\u3088\uff08getbreakai.com\uff09'
+        : (DIV === 'KFG'
+          ? 'Saved our quick height summary from kisfitglobal.com'
+          : 'Saved a quick retirement crash check from truthofmarket.com'));
+    var shareCardTitle = DIV === 'KFK'
+      ? '\ud0a4\uc988\ud54f \ud0a4 \uc131\uc7a5 \uc694\uc57d'
+      : (DIV === 'GBA' ? 'GetBreakAI \u8981\u7d04\u30e1\u30e2' : (DIV === 'KFG' ? 'KISFIT Growth Summary' : 'Truth of Market Summary'));
 
     if (canvas.toBlob) {
       canvas.toBlob(function (blob) {
@@ -328,7 +338,7 @@
         try {
           var file = new File([blob], data.filename, { type: 'image/png' });
           if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
-            navigator.share({ files: [file], title: data.brand, text: data.domain }).then(function () {
+            navigator.share({ files: [file], title: shareCardTitle, text: shareCaption }).then(function () {
               setToast(doneLabel);
             }).catch(function () {
               var u = URL.createObjectURL(blob);

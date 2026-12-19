@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Idle Broker Sweep vs Short-Term Treasury (SGOV) Calculator | TruthOfMarket</title>
+  <meta name="description" content="Enter your idle cash balance to compare default brokerage sweep interest against short-term 0 to 3 month US Treasury bills (SGOV)." />
+  <link rel="canonical" href="https://truthofmarket.com/tools/sgov-cash-sweep-drag-calculator" />
+  <link rel="stylesheet" href="/assets/dc-post1218-tools.css?v=20261215a" />
+  <link rel="stylesheet" href="/assets/dc-tom-tools-bridge.css?v=20261219bridge" />
+</head>
+<body data-theme="tom">
+  <header>
+    <div class="hd-in">
+      <a class="brand" href="/">TruthOfMarket</a>
+      <nav class="nav" aria-label="Primary">
+        <a class="hide-sm" href="/tools/">All Calculators</a>
+        <a class="nav-cta" href="/#tom-retirement-architect">Free 60s Stress-Test</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>Measure What a 0.01% Broker Cash Sweep Costs Over 10 Years</h1>
+    <p class="lead">Enter your idle cash balance to compare default brokerage sweep interest against short-term 0 to 3 month US Treasury bills (SGOV).</p>
+
+    <section class="panel" id="dcCalcRoot" data-calc-id="sgov-cash-sweep-drag-calculator" aria-label="Interactive Calculator">
+      <h2>Interactive Calculator</h2>
+      <div class="input-grid"><div><label for="inA">Idle cash or emergency reserve balance ($)</label><input id="inA" type="number" value="120000" min="5000" max="5000000" step="5000" /></div><div><label for="inB">Current bank or broker sweep yield (%)</label><input id="inB" type="number" value="0.01" min="0" max="5" step="0.01" /></div><div><label for="inC">Short-term US Treasury (SGOV) yield (%)</label><input id="inC" type="number" value="3.64" min="0" max="8" step="0.05" /></div></div>
+      <div class="kpi-grid"><div class="kpi primary"><div class="kpi-l">First-Year Yield Gap</div><div class="kpi-v" id="k1">-</div><div class="kpi-s">Annual income left on the table</div></div><div class="kpi"><div class="kpi-l">5-Year Compounded Gap</div><div class="kpi-v" id="k2">-</div><div class="kpi-s">Missed reserve growth</div></div><div class="kpi warm"><div class="kpi-l">10-Year Compounded Gap</div><div class="kpi-v" id="k3">-</div><div class="kpi-s">Long-term cash drag</div></div></div>
+      <div class="chart-box">
+        <svg id="dcCalcSvg" viewBox="0 0 720 240" width="720" height="240" role="img" aria-label="Idle Broker Sweep vs Short-Term Treasury (SGOV) Calculator chart"></svg>
+        <p class="chart-cap">Calculated live in your browser. Zero financial inputs are transmitted to any server.</p>
+      </div>
+      <div class="note-line" id="dcNote" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-label="Key Takeaways">
+      <h2>Why These Numbers Matter Before Retirement</h2>
+      <ul class="prose-list"><li>Many default brokerage cash sweeps pay 0.01% to 0.45% while short-term US Treasury ETFs track 0 to 3 month T-bill yields.</li><li>US Treasury interest is generally exempt from state and local income taxes in most US states (consult a CPA for personal filing).</li><li>Parking 24 months of planned retirement withdrawals in T-bills turns idle cash into an active sequence-risk shield.</li></ul>
+    </section>
+
+    <section class="crm-box" aria-label="Morning Bell Email Signup">
+      <h2>Get the Morning Bell SMH x XLV Note + Free 2-Page Sample PDF</h2>
+      <p class="crm-lead">One calm weekday summary on market stress temperatures and Treasury cushion rules. 1-field passwordless signup, 1-click unsubscribe.</p>
+      <form class="signup-form" data-dc-pseo-signup="1" data-div="TOM" data-segment="post1218_sgov-cash-sweep-drag-calculator" data-lang="en" data-slug="sgov-cash-sweep-drag-calculator" data-msg-err="Please enter a valid email address." data-msg-ok="Confirmed! Your free 2-page Sample PDF is ready:" data-reward-url="/assets/downloads/tom_sample_2p.pdf" data-reward-label="Open 2-Page Sample PDF &rarr;">
+        <input class="hp-trap" type="text" name="website_hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <div class="crm-row">
+          <input type="email" required autocomplete="email" placeholder="you@example.com" aria-label="Email address" />
+          <button type="submit" class="btn-main">Send Free 2-Page Sample</button>
+        </div>
+        <p class="consent-fine">18+ independent educational research emails only. Unsubscribe in 1 click anytime.</p>
+      </form>
+      <div class="crm-status" id="dcCrmStatus" data-dc-pseo-status="1" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-label="Paid Research Options">
+      <h2>Go Deeper With the Full 3-Bucket Crash Playbook</h2>
+      <div class="spotlight-card">
+        <div>
+          <span class="spotlight-badge">New &middot; Standalone Offline Tool</span>
+          <div class="offer-name">Offline Retirement Withdrawal Simulator (HTML App): <strong>$12 one-time</strong></div>
+          <p class="offer-desc">Download a private, 100% browser-local HTML simulator to stress-test 30-year withdrawals, SMH x XLV + SGOV crash buffers, and Social Security timing offline. Zero login, zero recurring fee.</p>
+        </div>
+        <a class="spotlight-cta" href="https://whop.com/checkout/plan_hCBWEBBRq7WwD?utm_source=pseo_tool&utm_medium=organic&utm_campaign=post1218_sgov-cash-sweep-drag-calculator" target="_blank" rel="noopener">Get $12 Offline Simulator &rarr;</a>
+      </div>
+      <div class="offer-grid">
+        <div class="offer-item">
+          <div>
+            <div class="offer-name">Starter Workbook</div>
+            <div class="offer-price">$9 one-time</div>
+            <p class="offer-desc">14-page 2000-2025 historical crash workbook and SGOV reserve worksheet.</p>
+          </div>
+          <a class="offer-link" href="https://whop.com/checkout/plan_xIpLzFNR8SlMz?utm_source=pseo_tool&utm_medium=organic&utm_campaign=post1218_sgov-cash-sweep-drag-calculator" target="_blank" rel="noopener">Get $9 Workbook</a>
+        </div>
+        <div class="offer-item featured">
+          <div>
+            <div class="offer-name">Monthly VIP Briefing</div>
+            <div class="offer-price">$29 / month</div>
+            <p class="offer-desc">Daily SMH x XLV temperature and weight note plus full retirement calculator bundle.</p>
+          </div>
+          <a class="offer-link" href="https://whop.com/checkout/plan_xVJeNwyrDef8T?utm_source=pseo_tool&utm_medium=organic&utm_campaign=post1218_sgov-cash-sweep-drag-calculator" target="_blank" rel="noopener">Start Monthly VIP</a>
+        </div>
+        <div class="offer-item">
+          <div>
+            <div class="offer-name">Annual VIP Suite</div>
+            <div class="offer-price">$199 / year</div>
+            <p class="offer-desc">Full 3-Bucket execution manual PDF, annual cash-flow sheets, and priority updates.</p>
+          </div>
+          <a class="offer-link" href="https://whop.com/checkout/plan_9sdgFI753ucXQ?utm_source=pseo_tool&utm_medium=organic&utm_campaign=post1218_sgov-cash-sweep-drag-calculator" target="_blank" rel="noopener">Get Annual VIP</a>
+        </div>
+      </div>
+      <p class="refund-note">7-day unopened digital download refund policy &middot; Independent educational and historical statistics only; no personalized investment, tax, or legal advice.</p>
+    </section>
+
+    <section class="panel" aria-label="Related Calculators">
+      <h2>Related Retirement Calculators</h2>
+      <div class="related-grid"><a href="/tools/social-security-62-vs-67-vs-70-breakeven">Social Security 62 vs 67 vs 70 Breakeven Calculator</a><a href="/tools/retirement-healthcare-inflation-after-60">Post-60 Healthcare &amp; Home Expense Inflation Planner</a><a href="/tools/safe-withdrawal-rate-crash-tester">Safe Withdrawal Rate First-5-Year Crash Stress Tester</a><a href="/tools/roth-conversion-ladder-bracket-estimator">Pre-RMD Roth Conversion Bracket &amp; IRMAA Headroom Estimator</a></div>
+    </section>
+
+    <footer>
+      <strong>Educational Math Disclaimer:</strong> TruthOfMarket is an independent educational research publisher and does not provide personalized investment, tax, or legal advice. Historical figures never guarantee future performance. Sources: US Department of the Treasury Daily Bill Rates; Federal Reserve Economic Data (FRED DGS3MO). &middot; <a href="/about">About</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a>
+    </footer>
+  </main>
+  <script defer src="/hq_member_crm_client.js?v=20261219bridge"></script>
+  <script defer src="/assets/dc-pseo-signup.js?v=20261219bridge"></script>
+  <script defer src="/assets/dc-post1218-tom-tools.js?v=20261219bridge"></script>
+  <script defer src="/assets/dc-tom-tools-bridge.js?v=20261219bridge"></script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>2026 Medicare IRMAA Bracket Cliff & Surcharge Calculator (Part B & D) | TruthOfMarket</title>
+  <meta name="description" content="Check official CMS 2026 Medicare Part B and Part D IRMAA income cliffs (2024 MAGI lookback) for Single and Married Filing Jointly before executing Roth conversions or sales." />
+  <link rel="canonical" href="https://truthofmarket.com/tools/irmaa-2026-bracket-cliff" />
+  <link rel="stylesheet" href="/assets/dc-post1218-tools.css?v=20261215a" />
+  <link rel="stylesheet" href="/assets/dc-web03-tom-extra.css?v=20261216a" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "2026 Medicare IRMAA Bracket Cliff & Surcharge Calculator (Part B & D)", "url": "https://truthofmarket.com/tools/irmaa-2026-bracket-cliff", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Which tax year determines my 2026 Medicare IRMAA bracket?", "acceptedAnswer": {"@type": "Answer", "text": "CMS and the Social Security Administration use your 2024 federal tax return (MAGI = Adjusted Gross Income plus tax-exempt municipal bond interest) to set 2026 IRMAA surcharges."}}, {"@type": "Question", "name": "Do municipal bond interest and Roth conversions count toward IRMAA MAGI?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Tax-exempt municipal bond interest and taxable Traditional-to-Roth conversions both increase MAGI for IRMAA purposes, whereas qualified Roth IRA distributions do not."}}]}]}</script>
+  <link rel="stylesheet" href="/assets/dc-tom-tools-bridge.css?v=20261219bridge" />
+</head>
+<body data-theme="tom">
+  <header>
+    <div class="hd-in">
+      <a class="brand" href="/">TruthOfMarket</a>
+      <nav class="nav" aria-label="Primary">
+        <a class="hide-sm" href="/tools/">All Calculators</a>
+        <a class="nav-cta" href="/#tom-retirement-architect">Free 60s Stress-Test</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>2026 Medicare IRMAA Bracket Cliff Checker: Avoid the $1 Surcharge Trap</h1>
+    <p class="lead">Enter your baseline MAGI and any planned Roth conversion or capital gain to test official CMS 2026 Part B ($202.90 base) and Part D IRMAA cliffs before triggering a full-year surcharge.</p>
+
+    <section class="panel" id="dcCalcRoot" data-calc-id="irmaa-2026-bracket-cliff" aria-label="Interactive Calculator">
+      <h2>Interactive Browser-Local Calculator</h2>
+      <div class="input-grid"><div><label for="inA">Baseline annual MAGI (2-year lookback, $)</label><input id="inA" type="number" value="210000" min="0" max="900000" step="2000" /></div><div><label for="inB">Planned Roth conversion or capital gain ($)</label><input id="inB" type="number" value="15000" min="0" max="400000" step="1000" /></div><div><label for="inC">Tax filing status</label><select id="inC"><option value="mfj" selected>Married Filing Jointly (2 Medicare spouses)</option><option value="single">Single Filer (1 Medicare enrollee)</option></select></div></div>
+      <div class="kpi-grid"><div class="kpi primary"><div class="kpi-l">2026 IRMAA Tier</div><div class="kpi-v" id="k1">-</div><div class="kpi-s">CMS 2024 MAGI lookback</div></div><div class="kpi"><div class="kpi-l">Annual Extra IRMAA Cost</div><div class="kpi-v" id="k2">-</div><div class="kpi-s">Part B + Part D surcharges combined</div></div><div class="kpi warm"><div class="kpi-l">Room to Next $1 Cliff</div><div class="kpi-v" id="k3">-</div><div class="kpi-s">Safe cushion below next tier</div></div></div>
+      <div class="chart-box">
+        <svg id="dcCalcSvg" viewBox="0 0 720 240" width="720" height="240" role="img" aria-label="2026 Medicare IRMAA Bracket Cliff & Surcharge Calculator (Part B & D) chart"></svg>
+        <p class="chart-cap">Calculated 100% inside your browser. Zero financial inputs ever leave your device.</p>
+      </div>
+      <div class="note-line" id="dcNote" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-label="Reference Comparison Table">
+      <h2>Public Reference Benchmarks at a Glance</h2>
+      <div class="tbl-wrap">
+        <table class="data-table">
+          <thead><tr><th>2026 Single MAGI</th><th>2026 Married Joint MAGI</th><th>Part B Total / Mo</th><th>Part D IRMAA / Mo</th></tr></thead>
+          <tbody><tr><td>$109,000 or less</td><td>$218,000 or less</td><td>$202.90 (Standard)</td><td>$0.00</td></tr><tr><td>>$109,000 - $137,000</td><td>>$218,000 - $274,000</td><td>$284.10 (+$81.20)</td><td>+$14.50</td></tr><tr><td>>$137,000 - $171,000</td><td>>$274,000 - $342,000</td><td>$405.80 (+$202.90)</td><td>+$37.50</td></tr><tr><td>>$171,000 - $205,000</td><td>>$342,000 - $410,000</td><td>$527.50 (+$324.60)</td><td>+$60.40</td></tr><tr><td>>$205,000 - <$500,000</td><td>>$410,000 - <$750,000</td><td>$649.20 (+$446.30)</td><td>+$83.30</td></tr><tr><td>$500,000 or above</td><td>$750,000 or above</td><td>$689.90 (+$487.00)</td><td>+$91.00</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Key Takeaways">
+      <h2>3 Decisions That Protect Retirement Cash Flow</h2>
+      <ul class="prose-list"><li>Unlike federal income tax brackets that only tax dollars above the line, Medicare IRMAA is a hard cliff: exceeding $109,000 (Single) or $218,000 (Married Filing Jointly) by just $1 triggers the full Tier-1 surcharge for all 12 months.</li><li>For a Married Filing Jointly couple both enrolled in Medicare, crossing Tier 1 ($218,001) adds $2,296.80/year ($95.70/month each across Part B + Part D) on top of standard $202.90/month Part B premiums.</li><li>If you recently retired or had a qualifying life-changing event (work stoppage, marriage, divorce, loss of pension), you can request a reconsideration using SSA Form SSA-44 instead of relying on 2-year-old working income.</li></ul>
+    </section>
+
+    <section class="crm-box" aria-label="Morning Bell Email Signup">
+      <h2>Get the Morning Bell SMH x XLV Note + Free 2-Page Crisis Summary PDF</h2>
+      <p class="crm-lead">One calm weekday summary on market stress temperatures and Treasury cushion rules. 1-field passwordless signup, 1-click unsubscribe.</p>
+      <form class="signup-form" data-dc-pseo-signup="1" data-div="TOM" data-segment="web03_irmaa-2026-bracket-cliff" data-lang="en" data-slug="irmaa-2026-bracket-cliff" data-msg-err="Please enter a valid email address." data-msg-ok="Confirmed! Your free 2-page Crisis Summary PDF is ready:" data-reward-url="/assets/downloads/tom_sample_2p.pdf" data-reward-label="Open 2-Page Sample PDF &rarr;">
+        <input class="hp-trap" type="text" name="website_hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <div class="crm-row">
+          <input type="email" required autocomplete="email" placeholder="you@example.com" aria-label="Email address" />
+          <button type="submit" class="btn-main">Send Free 2-Page Sample</button>
+        </div>
+        <p class="consent-fine">18+ independent educational research emails only. Unsubscribe in 1 click anytime.</p>
+      </form>
+      <div class="crm-status" id="dcCrmStatus" data-dc-pseo-status="1" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-label="Paid Research Options">
+      <h2>Go Deeper With the Offline Simulator &amp; 3-Bucket Crash Playbook</h2>
+      <div class="spotlight-card">
+        <div>
+          <span class="spotlight-badge">New &middot; Standalone Offline Tool</span>
+          <div class="offer-name">Offline Retirement Withdrawal Simulator (HTML App): <strong>$12 one-time</strong></div>
+          <p class="offer-desc">Download a private, 100% browser-local HTML simulator to stress-test 30-year withdrawals, SMH x XLV + SGOV crash buffers, and Social Security timing offline. Zero login, zero recurring fee.</p>
+        </div>
+        <a class="spotlight-cta" href="https://whop.com/checkout/plan_hCBWEBBRq7WwD?utm_source=pseo_tool&utm_medium=organic&utm_campaign=web03_irmaa-2026-bracket-cliff" target="_blank" rel="noopener">Get $12 Offline Simulator &rarr;</a>
+      </div>
+      <div class="offer-grid">
+        <div class="offer-item">
+          <div>
+            <div class="offer-name">Starter Workbook</div>
+            <div class="offer-price">$9 one-time</div>
+            <p class="offer-desc">14-page 2000-2025 historical crash workbook and SGOV reserve worksheet.</p>
+          </div>
+          <a class="offer-link" href="https://whop.com/checkout/plan_xIpLzFNR8SlMz?utm_source=pseo_tool&utm_medium=organic&utm_campaign=web03_irmaa-2026-bracket-cliff" target="_blank" rel="noopener">Get $9 Workbook</a>
+        </div>
+        <div class="offer-item featured">
+          <div>
+            <div class="offer-name">Monthly VIP Briefing</div>
+            <div class="offer-price">$29 / month</div>
+            <p class="offer-desc">Daily SMH x XLV temperature and weight note plus full retirement calculator bundle.</p>
+          </div>
+          <a class="offer-link" href="https://whop.com/checkout/plan_xVJeNwyrDef8T?utm_source=pseo_tool&utm_medium=organic&utm_campaign=web03_irmaa-2026-bracket-cliff" target="_blank" rel="noopener">Start Monthly VIP</a>
+        </div>
+        <div class="offer-item">
+          <div>
+            <div class="offer-name">Annual VIP Suite</div>
+            <div class="offer-price">$199 / year</div>
+            <p class="offer-desc">Full 3-Bucket execution manual PDF, annual cash-flow sheets, and priority updates.</p>
+          </div>
+          <a class="offer-link" href="https://whop.com/checkout/plan_9sdgFI753ucXQ?utm_source=pseo_tool&utm_medium=organic&utm_campaign=web03_irmaa-2026-bracket-cliff" target="_blank" rel="noopener">Get Annual VIP</a>
+        </div>
+      </div>
+      <p class="refund-note">7-day unopened digital download refund policy &middot; Independent educational and historical statistics only; no personalized investment, tax, or legal advice.</p>
+    </section>
+
+    <section class="panel" aria-label="Frequently Asked Questions">
+      <h2>Common Questions</h2>
+      <div class="faq-list"><div class="faq-item"><p class="faq-q">Which tax year determines my 2026 Medicare IRMAA bracket?</p><p class="faq-a">CMS and the Social Security Administration use your 2024 federal tax return (MAGI = Adjusted Gross Income plus tax-exempt municipal bond interest) to set 2026 IRMAA surcharges.</p></div><div class="faq-item"><p class="faq-q">Do municipal bond interest and Roth conversions count toward IRMAA MAGI?</p><p class="faq-a">Yes. Tax-exempt municipal bond interest and taxable Traditional-to-Roth conversions both increase MAGI for IRMAA purposes, whereas qualified Roth IRA distributions do not.</p></div></div>
+    </section>
+
+    <section class="panel" aria-label="Related Calculators">
+      <h2>Related Retirement Calculators</h2>
+      <div class="related-grid"><a href="/tools/roth-conversion-ladder-62">Age 62 Roth Conversion Ladder & 5-Year Rule Planner</a><a href="/tools/medicare-irmaa-property-sale-63">Age 63 Property Sale & Medicare IRMAA Estimator</a><a href="/tools/retirement-healthcare-inflation-after-60">Post-60 Healthcare & Home Expense Inflation Planner</a><a href="/tools/rmd-sgov-buffer">RMD & 24-Month SGOV Buffer Calculator</a></div>
+    </section>
+
+    <footer>
+      <strong>Educational Math Disclaimer:</strong> TruthOfMarket is an independent educational research publisher and does not provide personalized investment, tax, or legal advice. Historical figures never guarantee future performance. Sources: Centers for Medicare & Medicaid Services (CMS) 2026 Medicare Parts A & B Premiums and Part D IRMAA Official Fact Sheet; SSA Form SSA-44. &middot; <a href="/tools/">All Tools</a> &middot; <a href="/about">About</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a>
+    </footer>
+  </main>
+  <script defer src="/hq_member_crm_client.js?v=20261219bridge"></script>
+  <script defer src="/assets/dc-pseo-signup.js?v=20261219bridge"></script>
+  <script defer src="/assets/dc-web03-tom-calculators.js?v=20261219bridge"></script>
+  <script defer src="/assets/dc-tom-tools-bridge.js?v=20261219bridge"></script>
+</body>
+</html>

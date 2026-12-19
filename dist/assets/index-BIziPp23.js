@@ -10,14 +10,17 @@
   window.__TOM_WHOP_WAITLIST_V3_LOADED__ = true;
 
   var WHOP_TOM_STARTER_PLAN_ID = "plan_xIpLzFNR8SlMz";
+  var WHOP_TOM_SIM12_PLAN_ID = "plan_hCBWEBBRq7WwD";
   var WHOP_TOM_MONTHLY_PLAN_ID = "plan_xVJeNwyrDef8T";
   var WHOP_TOM_ANNUAL_PLAN_ID = "plan_9sdgFI753ucXQ";
   var WHOP_TOM_MONTHLY_CH_ID = "ch_uFPUZl9jaGdNTvH";
   var WHOP_TOM_ANNUAL_CH_ID = "ch_G3EyPgGXTTahfv7";
   var WHOP_TOM_STARTER_URL = "https://whop.com/checkout/plan_xIpLzFNR8SlMz";
+  var WHOP_TOM_SIM12_URL = "https://whop.com/checkout/plan_hCBWEBBRq7WwD";
   var WHOP_TOM_MONTHLY_URL = "https://whop.com/checkout/plan_xVJeNwyrDef8T";
   var WHOP_TOM_ANNUAL_URL = "https://whop.com/checkout/plan_9sdgFI753ucXQ";
   var WHOP_TOM_STARTER_REDIRECT = "https://truthofmarket.com/?payment=success&provider=whop&plan=starter";
+  var WHOP_TOM_SIM12_REDIRECT = "https://truthofmarket.com/?payment=success&provider=whop&plan=sim12";
   var WHOP_TOM_MONTHLY_REDIRECT = "https://truthofmarket.com/?payment=success&provider=whop&plan=monthly";
   var WHOP_TOM_ANNUAL_REDIRECT = "https://truthofmarket.com/?payment=success&provider=whop&plan=annual";
 
@@ -134,6 +137,17 @@
 
   function resolveTomWhopPlanSpec(planKey) {
     var norm = String(planKey || "").toLowerCase();
+    if (norm === "sim12" || norm === "offline" || norm === "plan_hcbwebbrq7wwd") {
+      return {
+        key: "sim12",
+        planId: WHOP_TOM_SIM12_PLAN_ID,
+        checkoutConfigId: "",
+        purchaseUrl: WHOP_TOM_SIM12_URL,
+        redirectUrl: WHOP_TOM_SIM12_REDIRECT,
+        title: "Offline Retirement Withdrawal Simulator ($12 One-Time)",
+        priceLabel: "$12 one-time",
+      };
+    }
     if (norm === "starter" || norm === "low" || norm === "workbook" || norm === "plan_xiplzfnr8slmz") {
       return {
         key: "starter",
@@ -281,7 +295,7 @@
 
   window.openTomWhopCheckoutModal = function (planKey) {
     var norm = String(planKey || "monthly").toLowerCase();
-    if (norm !== "starter" && norm !== "annual") norm = "monthly";
+    if (norm !== "starter" && norm !== "sim12" && norm !== "annual") norm = "monthly";
     var targetUrl = buildDirectTomWhopUrl(norm);
     try {
       var win = window.open(targetUrl, "_blank", "noopener,noreferrer");
@@ -327,14 +341,20 @@
       if (!isPaidCta) return;
 
       var txt = String(el.innerText || el.textContent || "").toLowerCase();
+      var isSim12 =
+        planAttr === "sim12" ||
+        href.indexOf(WHOP_TOM_SIM12_PLAN_ID) !== -1 ||
+        /(?:^|[^0-9])\$12(?:\.00)?(?:[^0-9]|$)/.test(txt);
       var isStarter =
-        planAttr === "starter" ||
-        planAttr === "low" ||
-        planAttr === "workbook" ||
-        href.indexOf(WHOP_TOM_STARTER_PLAN_ID) !== -1 ||
-        href.indexOf("starter") !== -1 ||
-        /(?:^|[^0-9])\$9(?:\.00)?(?:[^0-9]|$)/.test(txt);
+        !isSim12 &&
+        (planAttr === "starter" ||
+          planAttr === "low" ||
+          planAttr === "workbook" ||
+          href.indexOf(WHOP_TOM_STARTER_PLAN_ID) !== -1 ||
+          href.indexOf("starter") !== -1 ||
+          /(?:^|[^0-9])\$9(?:\.00)?(?:[^0-9]|$)/.test(txt));
       var isAnnual =
+        !isSim12 &&
         !isStarter &&
         (planAttr === "annual" ||
           planAttr === "premium" ||
@@ -342,16 +362,21 @@
           href.indexOf("annual") !== -1 ||
           txt.indexOf("199") !== -1 ||
           txt.indexOf("annual") !== -1);
-      var planKey = isStarter ? "starter" : isAnnual ? "annual" : "monthly";
+      var planKey = isSim12 ? "sim12" : isStarter ? "starter" : isAnnual ? "annual" : "monthly";
+      var stepTag = planKey === "sim12" ? "step2_sim12" : planKey === "starter" ? "step2_low" : planKey === "annual" ? "step4_premium" : "step3_core";
 
       if (!e.__tomPaidClickTracked) {
         e.__tomPaidClickTracked = true;
         try {
-          if (window.DreamCompanyCRM && typeof window.DreamCompanyCRM.trackEvent === "function") {
+          if (window.DreamCompanyCRM && typeof window.DreamCompanyCRM.trackFunnelEvent === "function") {
+            window.DreamCompanyCRM.trackFunnelEvent("TOM", "checkout_click", {
+              event_meta: stepTag,
+            });
+          } else if (window.DreamCompanyCRM && typeof window.DreamCompanyCRM.trackEvent === "function") {
             window.DreamCompanyCRM.trackEvent({
               div: "TOM",
               event_type: "checkout_click",
-              funnel_step: planKey === "starter" ? "step2_low" : planKey === "annual" ? "step4_premium" : "step3_core",
+              funnel_step: stepTag,
               plan_tier: planKey,
             });
           }
