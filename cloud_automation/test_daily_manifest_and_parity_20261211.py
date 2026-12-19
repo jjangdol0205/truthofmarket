@@ -144,10 +144,11 @@ def test_unified_ledger_records_ig_yt_and_enforces_meta_45min_and_max1_ig_parity
     assert rep_wait["ok"] is True
     assert [r["unit"] for r in rep_wait["recovered_yt"]] == ["KFG", "KFK"]
     assert rep_wait["recovered_ig"] == []
-    assert [d["unit"] for d in rep_wait["deferred_ig"]] == ["GBA", "HERO", "KFK"]
+    # [IG-GHA-FIX-01 / #82] Active focus unit (KFK) prioritized ahead of frozen units (GBA, HERO)
+    assert [d["unit"] for d in rep_wait["deferred_ig"]] == ["KFK", "GBA", "HERO"]
     assert all(d["reason"] == "META_45MIN_SPACING_DEFERRED" for d in rep_wait["deferred_ig"])
 
-    # Case B: 50 min elapsed since KFG IG publish (>= 45m) -> IG recovers AT MOST 1 (GBA), defers HERO & KFK!
+    # Case B: 50 min elapsed since KFG IG publish (>= 45m) -> IG recovers AT MOST 1 (KFK first per #82), defers GBA & HERO!
     now_safe = dt.datetime(2026, 12, 11, 4, 30, 0, tzinfo=dt.timezone.utc)  # 13:30 KST (50m after 03:40Z)
     rep_one = dpc.run_daily_parity_check(
         target_date,
@@ -158,8 +159,8 @@ def test_unified_ledger_records_ig_yt_and_enforces_meta_45min_and_max1_ig_parity
         check_gha_in_flight=False,
         now_utc=now_safe,
     )
-    assert [r["unit"] for r in rep_one["recovered_ig"]] == ["GBA"]
-    assert [d["unit"] for d in rep_one["deferred_ig"]] == ["HERO", "KFK"]
+    assert [r["unit"] for r in rep_one["recovered_ig"]] == ["KFK"]
+    assert [d["unit"] for d in rep_one["deferred_ig"]] == ["GBA", "HERO"]
     assert all(d["reason"] == "META_MAX_1_IG_PER_PARITY_RUN_GUARD" for d in rep_one["deferred_ig"])
 
     # Case C: Missing date manifest -> exits cleanly without error

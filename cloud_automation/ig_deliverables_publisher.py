@@ -162,6 +162,11 @@ OWN_DOMAINS_RE = re.compile(
 )
 SINGLE_NEWLINE_RE = re.compile(r"(?<!\n)\n(?!\n)")
 UNIT_ORDER = ["TOM", "KFG", "GBA", "HERO", "KFK"]
+# Standing Directive #82 ([FOCUS-2-BIZ-01]): KFK & TOM are active focus divisions; KFG/GBA/HERO are frozen maintenance.
+ACTIVE_FOCUS_UNITS = frozenset({"KFK", "TOM"})
+FROZEN_MAINTENANCE_UNITS = frozenset({"KFG", "GBA", "HERO"})
+OAUTH_OR_RATE_ERROR_CODES = frozenset({190, 4, 17, 32, 613})
+_TEMP_TUNNEL_HOST_SUFFIXES = (".trycloudflare.com", ".ngrok.io", ".ngrok-free.app", ".loca.lt")
 
 # Directive #C Follow-up (2026-12-17): Synced with $0 official Graph API IG Comment->DM Webhook
 # (`https://api.truthofmarket.com/api/webhook/meta-ig-comments`).
@@ -262,6 +267,56 @@ def graph_request(method: str, url: str, form_data: Optional[Dict[str, Any]] = N
         except Exception:
             body = {"raw_error": raw[:400]}
         return int(e.code), body
+
+
+def _is_oauth_or_rate_limit_error(status_code: int, body: Any) -> bool:
+    """
+    Fail-Closed detector for Meta OAuth/permission/rate-limit errors (Meta 4-Rule Safety #4).
+    Must NEVER be retried or fallen back.
+    """
+    if status_code in (401, 403, 429):
+        return True
+    if isinstance(body, dict):
+        err = body.get("error")
+        if isinstance(err, dict):
+            etype = str(err.get("type") or "")
+            ecode = err.get("code")
+            if "OAuthException" in etype or ecode in OAUTH_OR_RATE_ERROR_CODES:
+                return True
+        dbg = body.get("debug_info")
+        if isinstance(dbg, dict):
+            dtype = str(dbg.get("type") or "")
+            dmsg = str(dbg.get("message") or "")
+            dcode = dbg.get("code")
+            if "OAuthException" in dtype or dcode in OAUTH_OR_RATE_ERROR_CODES or "oauthexception" in dmsg.lower():
+                return True
+        raw_err = str(body.get("raw_error") or "")
+        if "OAuthException" in raw_err:
+            return True
+    return False
+
+
+def _is_permanent_public_r2_https_url(url: str) -> bool:
+    """
+    Returns True ONLY for permanent public HTTPS media URLs (e.g., https://pub-*.r2.dev/...).
+    Strictly rejects *.trycloudflare.com temporary tunnels, non-HTTPS schemes, and localhost/private hosts.
+    """
+    s = str(url or "").strip()
+    if not s:
+        return False
+    parsed = urllib.parse.urlparse(s)
+    if parsed.scheme.lower() != "https":
+        return False
+    host = (parsed.hostname or "").strip().lower()
+    if not host or "." not in host:
+        return False
+    if host in ("localhost", "127.0.0.1", "0.0.0.0", "trycloudflare.com"):
+        return False
+    if any(host.endswith(sfx) for sfx in _TEMP_TUNNEL_HOST_SUFFIXES):
+        return False
+    if not (parsed.path or "").strip("/"):
+        return False
+    return True
 
 
 def rupload_mp4_bytes(upload_uri: str, access_token: str, mp4_bytes: bytes, timeout: int = 180) -> Tuple[int, Dict[str, Any]]:
@@ -769,8 +824,45 @@ def publish_reel_unit(
         print(f"[{unit}] Uploading {len(mp4_bytes)} bytes to rupload ({upload_uri.split('?')[0]})...", flush=True)
         u_code, u_body = rupload_mp4_bytes(upload_uri, token, mp4_bytes)
         if u_code >= 400 or not u_body.get("success", True):
-            raise RuntimeError(f"[{unit}] rupload failed HTTP {u_code}: {u_body}")
-        print(f"[{unit}] rupload HTTP {u_code} OK: {u_body}", flush=True)
+            if _is_oauth_or_rate_limit_error(u_code, u_body):
+                raise RuntimeError(
+                    f"[{unit}] rupload OAuth/rate error (no retry storm): HTTP {u_code}: {u_body}"
+                )
+            if (not local_dir) and _is_permanent_public_r2_https_url(mp4_url):
+                print(
+                    f"[{unit}] rupload failed HTTP {u_code} ({u_body}); "
+                    f"falling back ONCE to verified permanent R2 video_url...",
+                    flush=True,
+                )
+                r2_after_params: Dict[str, str] = {
+                    "media_type": "REELS",
+                    "video_url": mp4_url,
+                    "caption": caption,
+                    "share_to_feed": "true",
+                    "access_token": token,
+                }
+                if is_ai_generated:
+                    r2_after_params["is_ai_generated"] = "true"
+                fb_code, fb_body, ai_param_applied = _create_ig_media_container_with_ai_failsafe(
+                    ig_user_id,
+                    r2_after_params,
+                    unit=unit,
+                    label_context="reels_r2_after_rupload_error",
+                )
+                if fb_code >= 400 or not str(fb_body.get("id") or ""):
+                    raise RuntimeError(
+                        f"[{unit}] rupload failed HTTP {u_code} ({u_body}) and single R2 video_url fallback failed HTTP {fb_code}: {fb_body}"
+                    )
+                creation_id = str(fb_body["id"])
+                upload_mode_used = "r2_video_url_after_rupload_error"
+                print(
+                    f"[{unit}] Single R2 video_url fallback container created: creation_id={creation_id}",
+                    flush=True,
+                )
+            else:
+                raise RuntimeError(f"[{unit}] rupload failed HTTP {u_code}: {u_body}")
+        else:
+            print(f"[{unit}] rupload HTTP {u_code} OK: {u_body}", flush=True)
 
     # 2. Poll container until FINISHED
     poll_container_finished(creation_id, token, timeout_sec=210, poll_sec=6)
@@ -1135,7 +1227,7 @@ def resolve_ig_reel_mp4_url(unit_entry: Dict[str, Any]) -> Optional[str]:
     return None
 
 
-def main() -> None:
+def main(argv: Optional[List[str]] = None) -> None:
     ap = argparse.ArgumentParser(description="Dream Company Instagram Reels & Carousel Deliverables Publisher")
     ap.add_argument("--mode", choices=["reels", "carousel"], default="reels")
     ap.add_argument("--unit", choices=["TOM", "KFG", "GBA", "HERO", "KFK", "ALL"], default="TOM")
@@ -1143,8 +1235,9 @@ def main() -> None:
     ap.add_argument("--local-dir", default=None, help="Optional local reels_<date> directory for dry-run verification before R2 upload")
     ap.add_argument("--skip-if-no-manifest", action="store_true", help="Exit 0 cleanly when data/daily_manifests/manifest_<date>.json does not exist")
     ap.add_argument("--skip-go-check", action="store_true", help="Skip live GET /go/ link validation during offline dry-run")
+    ap.add_argument("--strict-frozen", action="store_true", help="Exit 1 even when a #82 frozen maintenance unit (KFG/GBA/HERO) fails")
     ap.add_argument("--dry-run", action="store_true")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
 
     target_date = args.date.strip()
     if not target_date:
@@ -1224,35 +1317,82 @@ def main() -> None:
             return
 
     results = []
+    active_failures: List[Dict[str, Any]] = []
+    frozen_nonblocking_failures: List[Dict[str, Any]] = []
     for u in units:
-        if args.mode == "reels":
-            results.append(
-                publish_reel_unit(
-                    u,
-                    reels_caps[u],
-                    dry_run=args.dry_run,
-                    target_date=target_date,
-                    local_dir=args.local_dir,
-                    mp4_url_override=reels_mp4_overrides.get(u),
+        try:
+            if args.mode == "reels":
+                results.append(
+                    publish_reel_unit(
+                        u,
+                        reels_caps[u],
+                        dry_run=args.dry_run,
+                        target_date=target_date,
+                        local_dir=args.local_dir,
+                        mp4_url_override=reels_mp4_overrides.get(u),
+                    )
                 )
-            )
-        else:
-            if manifest is not None and u not in carousel_enabled_units:
-                defer_reason = str(((manifest["units"][u].get("ig_carousel") or {}).get("defer_reason")) or "ig_carousel_disabled_in_manifest")
-                print(f"[{u}] [SKIP_CAROUSEL_DISABLED_OR_DEFERRED] {defer_reason}", flush=True)
-                results.append({"unit": u, "date": target_date, "mode": "carousel", "status": "SKIPPED_CAROUSEL_DEFERRED", "reason": defer_reason})
-                continue
-            results.append(
-                publish_carousel_unit(
-                    u,
-                    carousel_caps[u],
-                    dry_run=args.dry_run,
-                    target_date=target_date,
-                    slide_urls_override=carousel_slides_overrides.get(u),
+            else:
+                if manifest is not None and u not in carousel_enabled_units:
+                    defer_reason = str(((manifest["units"][u].get("ig_carousel") or {}).get("defer_reason")) or "ig_carousel_disabled_in_manifest")
+                    print(f"[{u}] [SKIP_CAROUSEL_DISABLED_OR_DEFERRED] {defer_reason}", flush=True)
+                    results.append({"unit": u, "date": target_date, "mode": "carousel", "status": "SKIPPED_CAROUSEL_DEFERRED", "reason": defer_reason})
+                    continue
+                results.append(
+                    publish_carousel_unit(
+                        u,
+                        carousel_caps[u],
+                        dry_run=args.dry_run,
+                        target_date=target_date,
+                        slide_urls_override=carousel_slides_overrides.get(u),
+                    )
                 )
-            )
+        except Exception as exc:
+            err_text = str(exc)[:500]
+            if u in FROZEN_MAINTENANCE_UNITS and not args.strict_frozen:
+                print(f"[FROZEN_MAINTENANCE_NONBLOCKING] [{u}] {err_text}", flush=True)
+                rec = {
+                    "unit": u,
+                    "date": target_date,
+                    "mode": args.mode,
+                    "status": "FROZEN_UNIT_FAILED_NONBLOCKING",
+                    "focus_tier": "frozen_maintenance",
+                    "error": err_text,
+                }
+                results.append(rec)
+                frozen_nonblocking_failures.append(rec)
+            else:
+                print(f"[ACTIVE_FOCUS_FAILURE] [{u}] {err_text}", flush=True)
+                rec = {
+                    "unit": u,
+                    "date": target_date,
+                    "mode": args.mode,
+                    "status": "FAILED",
+                    "focus_tier": "active_focus" if u in ACTIVE_FOCUS_UNITS else "frozen_strict",
+                    "error": err_text,
+                }
+                results.append(rec)
+                active_failures.append(rec)
 
-    print(json.dumps({"ok": True, "date": target_date, "manifest_used": bool(manifest), "results": results}, ensure_ascii=False, indent=2))
+    overall_ok = len(active_failures) == 0
+    print(
+        json.dumps(
+            {
+                "ok": overall_ok,
+                "date": target_date,
+                "manifest_used": bool(manifest),
+                "active_focus_units": sorted(ACTIVE_FOCUS_UNITS),
+                "frozen_maintenance_units": sorted(FROZEN_MAINTENANCE_UNITS),
+                "active_failures": len(active_failures),
+                "frozen_nonblocking_failures": len(frozen_nonblocking_failures),
+                "results": results,
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
+    if not overall_ok:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

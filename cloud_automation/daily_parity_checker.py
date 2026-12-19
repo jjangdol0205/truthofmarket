@@ -41,6 +41,17 @@ YT_WORKFLOW_FILE = "yt_shorts_deliverables_publish.yml"
 DEFAULT_ALERT_EMAIL = "beable9489@gmail.com"
 BREVO_SMTP_API_URL = "https://api.brevo.com/v3/smtp/email"
 
+# Standing Directive #82 ([FOCUS-2-BIZ-01]): recover KFK & TOM first before frozen maintenance units (KFG/GBA/HERO)
+ACTIVE_FOCUS_UNITS = frozenset({"KFK", "TOM"})
+FROZEN_MAINTENANCE_UNITS = frozenset({"KFG", "GBA", "HERO"})
+PARITY_RECOVERY_PRIORITY_ORDER: List[str] = ["KFK", "TOM", "KFG", "GBA", "HERO"]
+
+
+def prioritize_units_focus_first(units: List[str]) -> List[str]:
+    """Sorts missing/recovery candidates so #82 active focus units (KFK, TOM) always precede frozen units."""
+    rank = {u: idx for idx, u in enumerate(PARITY_RECOVERY_PRIORITY_ORDER)}
+    return sorted(units, key=lambda u: (0 if u in ACTIVE_FOCUS_UNITS else 1, rank.get(u, 99), u))
+
 
 def check_gha_workflow_in_flight(
     workflow_file: str,
@@ -344,12 +355,19 @@ def send_parity_failure_alert_email(
     rem_ig = list(report.get("remaining_zero_ig") or [])
     rem_ig_c = list(report.get("remaining_zero_ig_carousel") or [])
     errs = list(report.get("recovery_errors") or [])
+    active_focus_ok = report.get("active_focus_ok")
+    if active_focus_ok is None:
+        active_focus_ok = not any(u in ACTIVE_FOCUS_UNITS for u in rem_yt + rem_ig + rem_ig_c) and not any(
+            str(e.get("unit") or "").upper() in ACTIVE_FOCUS_UNITS for e in errs
+        )
 
-    subject = f"[DreamCompany P1 Alert] {t_date} IG/YT Parity Gap (YT missing={len(rem_yt)}, IG missing={len(rem_ig)}, Carousel missing={len(rem_ig_c)}, errors={len(errs)})"
+    alert_prefix = "[DreamCompany Frozen Maintenance Info]" if active_focus_ok else "[DreamCompany P1 Alert]"
+    subject = f"{alert_prefix} {t_date} IG/YT Parity Gap (YT missing={len(rem_yt)}, IG missing={len(rem_ig)}, Carousel missing={len(rem_ig_c)}, errors={len(errs)})"
     body_lines = [
         f"Dream Company Self-Healing Parity Alert ({t_date})",
         "",
         f"- Status: {report.get('status')}",
+        f"- Active Focus (KFK/TOM) OK: {bool(active_focus_ok)}",
         f"- Remaining 0-count YT channels: {rem_yt}",
         f"- Remaining 0-count IG accounts: {rem_ig}",
         f"- Remaining 0-count IG Carousels (due): {rem_ig_c}",
@@ -531,16 +549,25 @@ def run_daily_parity_check(
             else:
                 missing_ig_carousel_due.append(u)
 
+    # [IG-GHA-FIX-01 / #82] Prioritize active focus units (KFK, TOM) before frozen units
+    # on Meta-rate-limited IG recovery queues (max 1 IG per parity run).
+    missing_ig_due = prioritize_units_focus_first(missing_ig_due)
+    missing_ig_carousel_due = prioritize_units_focus_first(missing_ig_carousel_due)
+
     if not dry_run:
         if missing_yt and not yt_in_flight["in_flight"]:
             missing_yt = _backfill_live_yt_if_present(target_date, manifest, missing_yt, manifests_dir, recovery_errors)
         if missing_ig_due and not ig_in_flight["in_flight"]:
-            missing_ig_due = _backfill_live_ig_if_present(
-                target_date, manifest, missing_ig_due, manifests_dir, now_u, same_account_ages, recovery_errors
+            missing_ig_due = prioritize_units_focus_first(
+                _backfill_live_ig_if_present(
+                    target_date, manifest, missing_ig_due, manifests_dir, now_u, same_account_ages, recovery_errors
+                )
             )
         if missing_ig_carousel_due and not ig_in_flight["in_flight"]:
-            missing_ig_carousel_due = _backfill_live_ig_carousel_if_present(
-                target_date, missing_ig_carousel_due, manifests_dir, recovery_errors
+            missing_ig_carousel_due = prioritize_units_focus_first(
+                _backfill_live_ig_carousel_if_present(
+                    target_date, missing_ig_carousel_due, manifests_dir, recovery_errors
+                )
             )
         ledger = dmm.load_publish_ledger(target_date, manifests_dir=manifests_dir)
         pre_state = dmm.compute_parity_state(ledger, now_utc=now_u)
@@ -654,14 +681,33 @@ def run_daily_parity_check(
         and u not in not_due_carousel_units
     ]
 
+    remaining_active_yt = [u for u in remaining_zero_yt if u in ACTIVE_FOCUS_UNITS]
+    remaining_active_ig = [u for u in remaining_zero_ig if u in ACTIVE_FOCUS_UNITS]
+    remaining_active_ig_carousel = [u for u in remaining_zero_ig_carousel if u in ACTIVE_FOCUS_UNITS]
+    active_recovery_errors = [
+        e for e in recovery_errors if str(e.get("unit") or "").upper() in ACTIVE_FOCUS_UNITS
+    ]
+    active_focus_ok = (
+        not remaining_active_yt
+        and not remaining_active_ig
+        and not remaining_active_ig_carousel
+        and not active_recovery_errors
+    )
+
     parity_ok = (not remaining_zero_yt and not remaining_zero_ig and not remaining_zero_ig_carousel and not recovery_errors)
     parity_status = "PARITY_5_OF_5_OK" if parity_ok else "PARITY_PARTIAL_OR_DEFERRED"
 
     report: Dict[str, Any] = {
-        "ok": (not recovery_errors),
+        "ok": (not recovery_errors) if not active_focus_ok else True,
         "date": target_date,
         "dry_run": dry_run,
         "status": "DRY_RUN_PARITY_PASS" if dry_run else parity_status,
+        "active_focus_ok": active_focus_ok,
+        "active_focus_units": ["KFK", "TOM"],
+        "frozen_maintenance_units": ["KFG", "GBA", "HERO"],
+        "remaining_active_yt": remaining_active_yt,
+        "remaining_active_ig": remaining_active_ig,
+        "remaining_active_ig_carousel": remaining_active_ig_carousel,
         "manifest_validated_units": validation["validated_units"],
         "in_flight_guard": {"ig": ig_in_flight, "yt": yt_in_flight},
         "pre_parity": pre_state,
