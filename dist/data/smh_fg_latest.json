@@ -1,7 +1,7 @@
 {
   "schema_v": "1.0",
   "as_of_date": "2026-12-18",
-  "generated_utc": "2026-12-19T01:16:43Z",
+  "generated_utc": "2026-12-19T21:30:07Z",
   "score": 29.9,
   "zone_key": "fear",
   "label_en": "Fear",
@@ -23,7 +23,7 @@
     "QQQ": 1.57,
     "SGOV": -0.29
   },
-  "sgov_yield_12m_pct": 3.65,
+  "sgov_yield_12m_pct": 3.98,
   "factors": [
     {
       "key": "momentum",
