@@ -2639,10 +2639,31 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-19T12:22:03.183249+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card_direct_tools",
+      "active_handle": "getbreakai.com",
+      "go_slug": "tools-direct",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-20",
+      "topic_id": "gba_eg_27_fuyuko_65_40_60_crash_switch",
+      "headline": "65歳4:6・5:5配分、暴落時の切替手順",
+      "first_sentence": "65歳4:6・5:5配分、暴落時の切替手順",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n4zuyijx6l2w",
+      "post_cid": "bafyreihdcvgyeqeqg2www5c25neost4sozzpz4ofn66m222p6b4s2f54ji",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/jp/tools/",
+      "status": "published_live",
+      "published_at_kst": "2026-12-20T01:01:31.321454+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-19 12:22:03 KST",
+  "updated_at_kst": "2026-12-20 01:01:31 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
