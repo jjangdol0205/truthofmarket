@@ -6520,23 +6520,35 @@
     }
   ],
   "external_voc_alerts": {
-    "updated_at_kst": "2026-12-19 09:51:45 KST",
+    "updated_at_kst": "2026-12-20 08:58:41 KST",
     "offline_mode": false,
     "yt_quota_units_used": 20,
     "yt_quota_hard_cap": 25,
-    "total_external_comments": 0,
-    "s_grade_count": 0,
+    "total_external_comments": 1,
+    "s_grade_count": 1,
     "a_grade_count": 0,
     "poll_votes_count": 0,
-    "filtered_out_count": 31,
+    "filtered_out_count": 33,
     "by_div": {
-      "TOM": 0,
+      "TOM": 1,
       "KFG": 0,
       "GBA": 0,
       "HERO": 0,
       "KFK": 0
     },
-    "alerts": [],
-    "briefing_line": ""
+    "alerts": [
+      {
+        "div": "TOM",
+        "platform": "bluesky",
+        "grade": "S",
+        "post_id": "3n4zutmmwpz2y",
+        "author": "minmaxdoc.bsky.social",
+        "likes": 0,
+        "published_at": "2026-12-19T16:40:14.985411+00:00",
+        "summary": "[TOM/BLUESKY/S] That behavioral insight is the whole game, panic kills the spreadsheet every time. Worth adding one more layer though: t",
+        "text": "That behavioral insight is the whole game, panic kills the spreadsheet every time. Worth adding one more layer though: the rule has to be emotionally defensible too. If your rule i"
+      }
+    ],
+    "briefing_line": "💬 순수 외부 시청자 댓글 1건 (S 1·A 0): [TOM/BLUESKY/S] That behavioral insight is the whole game, panic kills the spreadsheet every time. Worth adding one more layer though: t"
   }
 }
