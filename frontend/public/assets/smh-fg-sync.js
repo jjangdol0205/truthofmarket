@@ -141,6 +141,9 @@
         : Promise.resolve({ ok: true, local_fallback: true });
 
       Promise.resolve(regPromise).then(function () {
+        try {
+          localStorage.setItem('tom_free_member_email', email);
+        } catch (_) {}
         if (crm && typeof crm.trackFunnelEvent === 'function') {
           try { crm.trackFunnelEvent('TOM', 'email_signup', { event_meta: 'tom_landing_quick_2p_pdf' }); } catch (_) {}
         }
