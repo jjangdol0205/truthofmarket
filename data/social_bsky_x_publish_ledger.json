@@ -2618,10 +2618,31 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-19T07:41:18.959198+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card_midday",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-19",
+      "topic_id": "gba_eg_20_annual_lumpy_tax_buffer",
+      "headline": "固定資産税や車検など年1回の大型出費は投資口座と分けて確保しておく",
+      "first_sentence": "固定資産税や車検など年1回の大型出費は投資口座と分けて確保しておく",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n4ykkhbpy72c",
+      "post_cid": "bafyreih4b2c3of4q6ziu77qmm4xemoip527ujo4txcfdfnpz5mak6qyqza",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-19T12:22:03.183249+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-19 07:41:18 KST",
+  "updated_at_kst": "2026-12-19 12:22:03 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
