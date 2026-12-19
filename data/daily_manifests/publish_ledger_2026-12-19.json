@@ -1,7 +1,7 @@
 {
   "schema_version": "daily-publish-ledger-v1",
   "date": "2026-12-19",
-  "updated_at_kst": "2026-12-19 19:02:12 KST",
+  "updated_at_kst": "2026-12-19 19:11:15 KST",
   "last_ig_publish_utc": "2026-12-19T04:35:34Z",
   "last_ig_publish_unit": "GBA",
   "units": {
@@ -112,6 +112,20 @@
       "ran_at_kst": "2026-12-19 19:02:05 KST",
       "status": "PARITY_5_OF_5_OK",
       "ig_in_flight": false,
+      "yt_in_flight": false,
+      "recovered_yt_units": [],
+      "recovered_ig_units": [],
+      "remaining_zero_yt": [],
+      "remaining_zero_ig": [],
+      "recovery_errors": [],
+      "email_alert_sent": false,
+      "post_ig_done": 5,
+      "post_yt_done": 5
+    },
+    {
+      "ran_at_kst": "2026-12-19 19:11:07 KST",
+      "status": "PARITY_5_OF_5_OK",
+      "ig_in_flight": true,
       "yt_in_flight": false,
       "recovered_yt_units": [],
       "recovered_ig_units": [],
