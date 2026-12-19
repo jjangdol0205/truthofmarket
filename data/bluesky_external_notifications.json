@@ -1,18 +1,29 @@
 {
-  "updated_at_kst": "2026-12-20 01:01:33 KST",
+  "updated_at_kst": "2026-12-20 02:50:15 KST",
   "sources_used": {
     "TOM": "listNotifications_auth",
     "KFG": "listNotifications_auth",
     "GBA": "listNotifications_auth"
   },
-  "total_external_events": 2,
-  "new_external_events": 0,
+  "total_external_events": 3,
+  "new_external_events": 1,
   "seen_uris": [
     "at://did:plc:dovsaze42sf4m5tyc43kefmi/app.bsky.feed.post/3n3pypl2bc32o",
+    "at://did:plc:gk5z43uirziigxsf3m5u2c3m/app.bsky.feed.post/3n4zx5ratu72r",
     "at://did:plc:le4l5d5l7b2ugtqbbcmkpod3/app.bsky.feed.post/3n3xtppp2wl2c",
     "at://did:plc:tszztsv6iwa2pjmtmlfbw7kd/app.bsky.feed.post/3n4go4v3rl52d"
   ],
   "events": [
+    {
+      "division": "TOM",
+      "reason": "reply",
+      "author_handle": "minmaxdoc.bsky.social",
+      "author_did": "did:plc:gk5z43uirziigxsf3m5u2c3m",
+      "uri": "at://did:plc:gk5z43uirziigxsf3m5u2c3m/app.bsky.feed.post/3n4zx5ratu72r",
+      "text": "That behavioral insight is the whole game, panic kills the spreadsheet every time. Worth adding one more layer though: the rule has to be emotionally defensible too. If your rule is \"stay the course,\" you need to actually believe it when you're down 30%, not just believe it on a calm Tuesday. Tha...",
+      "created_at": "2026-12-19T16:40:14.985411+00:00",
+      "is_new": true
+    },
     {
       "division": "GBA",
       "reason": "reply",
