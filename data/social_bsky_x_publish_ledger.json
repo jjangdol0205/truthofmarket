@@ -2786,10 +2786,31 @@
       "link": "https://truthofmarket.com/tools/",
       "status": "published_live",
       "published_at_kst": "2026-12-20T05:29:36.014720+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "reply_midday",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-20",
+      "topic_id": "kfg_eg_21_desk_chair_foot_support",
+      "headline": "Feet dangling off a tall homework chair pull a child's spine into a slump",
+      "first_sentence": "Feet dangling off a tall homework chair pull a child's spine into a slump",
+      "reply_text": "Before booking an extra wrist X-ray, you can check elapsed-time bone-age adjustment and download our 2-page pediatrician question sheet here:",
+      "reply_delay_sec": 84.44,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n52gceteeo22",
+      "post_cid": "bafyreib7wdzdwomi5csdezmibtjxntdlzltt53gkcdyqaditdusjdor2ye",
+      "reply_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n52gew7ld22y",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-20T06:12:41.471451+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-20 05:29:36 KST",
+  "updated_at_kst": "2026-12-20 06:12:41 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
