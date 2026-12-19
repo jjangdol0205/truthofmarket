@@ -5851,7 +5851,7 @@
       "rendered_duration_sec": 21.5,
       "yt_video_id": "7ZxEOBnKHNQ",
       "yt_srt_ok": false,
-      "yt_comment_ok": false,
+      "yt_comment_ok": true,
       "yt_status": "ok",
       "ig_media_id": null,
       "ig_live_recent_media_id": null,
@@ -6173,7 +6173,13 @@
     "mkOjI7SzxMM": "existing_owner_comment",
     "JKEMSIy9Ho8": "existing_owner_comment",
     "qIUSUmEQ59E": "existing_owner_comment",
-    "Zy4uo5nIH2c": "2026-12-19T01:26:03.106468+09:00"
+    "Zy4uo5nIH2c": "2026-12-19T01:26:03.106468+09:00",
+    "7ZxEOBnKHNQ": "2026-12-19T10:16:09.724025+09:00",
+    "7E03TY0udnU": "existing_owner_comment",
+    "Rvh7rVGhImo": "existing_owner_comment",
+    "KhhnpmXiLYc": "existing_owner_comment",
+    "1WY2xAI1Bxs": "existing_owner_comment",
+    "WsCE32gU1Ow": "existing_owner_comment"
   },
   "ig_cooldown_until": {
     "TOM": 1796551200.0,
