@@ -2807,10 +2807,31 @@
       "link": "https://kisfitglobal.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-20T06:12:41.471451+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-20",
+      "topic_id": "gba_eg_22_tsumitate_600_steady_core",
+      "headline": "新NISAつみたて投資枠600万円と成長投資枠1,200万円は役割を分けると迷いません",
+      "first_sentence": "新NISAつみたて投資枠600万円と成長投資枠1,200万円は役割を分けると迷いません",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n52ldfls7f2j",
+      "post_cid": "bafyreidpf3pbsm67elxreyca4jclkxcsyuffnwlwhamo7ifglo46hn63z4",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-20T07:41:19.701268+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-20 06:12:41 KST",
+  "updated_at_kst": "2026-12-20 07:41:19 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
