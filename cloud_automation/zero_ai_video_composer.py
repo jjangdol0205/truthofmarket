@@ -2081,12 +2081,81 @@ D73_AGE_PRESETS: Dict[str, Dict[str, Any]] = {
 }
 
 D73_CTA_2STEP_BY_DIV: Dict[str, Tuple[str, str]] = {
-    "KFK": ("① 1분 무료 예상키 확인 → ② 2p 성장 체크리스트 샘플", "설명란 1번 링크 · 고정댓글 1번"),
+    "KFK": ("우리 아이 나이랑 키로 바로 확인해 보세요", "설명란 첫 줄 링크와 고정댓글"),
     "KFG": ("1) 30s Free CDC Check → 2) View Action Guide Sample", "Link #1 in Description · Pinned Comment #1"),
-    "TOM": ("1) 60s Free Stress-Test → 2) Check 2p Buffer Sample", "Link #1 in Description · Pinned Comment #1"),
+    "TOM": ("Test your own balance and monthly draw in 60s", "First link in description and pinned comment"),
     "GBA": ("① 30秒無料確認 → ② 自分専用クッション見本を確認", "概要欄1番リンク・固定コメント1番"),
     "HERO": ("① 광고 0초 무료 완곡 → ② 백운호의 사랑방", "설명란 1번 링크 · 고정댓글 1번"),
 }
+
+# [PROMO-ALL-CHANNELS-CRAFT-01] New-Render Default Human-Craft Spec (KFK & TOM ONLY)
+# Applies strictly to NEW renders (existing banked MP4s are NEVER re-rendered; KFG/GBA/HERO untouched).
+HUMAN_CRAFT_NEW_RENDER_DEFAULTS: Dict[str, Dict[str, Any]] = {
+    "KFK": {
+        "spec_version": "human-craft-video-v1.0",
+        "tts_enabled": False,
+        "bgm_target_lufs": -24.0,
+        "bgm_style": "warm_everyday_acoustic_guitar",
+        "cut_cadence_sec_min": 1.2,
+        "cut_cadence_sec_max": 2.8,
+        "default_cut_durations_sec": [1.65, 2.35, 1.45, 2.60, 1.55, 2.45, 2.72],
+        "card_style": "minimalist_paper_memo",
+        "card_bg_rgb": (251, 249, 245),
+        "card_ink_rgb": (29, 36, 48),
+        "neon_box_forbidden": True,
+    },
+    "TOM": {
+        "spec_version": "human-craft-video-v1.0",
+        "tts_enabled": False,
+        "bgm_target_lufs": -24.0,
+        "bgm_style": "calm_everyday_acoustic_piano",
+        "cut_cadence_sec_min": 1.2,
+        "cut_cadence_sec_max": 2.8,
+        "default_cut_durations_sec": [1.70, 2.40, 1.40, 2.65, 1.50, 2.50, 2.75],
+        "card_style": "minimalist_paper_memo",
+        "card_bg_rgb": (255, 255, 255),
+        "card_ink_rgb": (24, 30, 40),
+        "neon_box_forbidden": True,
+    },
+}
+
+
+def build_human_craft_timeline_plan(
+    div: str,
+    cut_durations_sec: Optional[Sequence[float]] = None,
+) -> List[Dict[str, Any]]:
+    """
+    [PROMO-ALL-CHANNELS-CRAFT-01] Builds a natural sentence-breathing 1.2~2.8s cut plan
+    for NEW KFK & TOM zero-TTS renders (rejects uniform mechanical 2.0s cuts, zero neon boxes, -24 LUFS BGM).
+    """
+    div_u = str(div or "KFK").upper().strip()
+    if div_u not in HUMAN_CRAFT_NEW_RENDER_DEFAULTS:
+        raise ValueError(f"[PROMO-ALL-CHANNELS-CRAFT-01] Human-craft timeline applies to KFK/TOM only (got {div_u!r})")
+    cfg = HUMAN_CRAFT_NEW_RENDER_DEFAULTS[div_u]
+    durs = [round(float(x), 2) for x in (cut_durations_sec or cfg["default_cut_durations_sec"])]
+    from promo_precision_engine import validate_human_craft_video_spec
+    ok, errs, _ = validate_human_craft_video_spec(
+        durs, tts_enabled=False, bgm_lufs=float(cfg["bgm_target_lufs"]), has_neon_box=False
+    )
+    if not ok:
+        raise ValueError(f"[PROMO-ALL-CHANNELS-CRAFT-01] Invalid human-craft video spec for {div_u}: {errs}")
+    plan: List[Dict[str, Any]] = []
+    cur_t = 0.0
+    for idx, d in enumerate(durs):
+        stage = "hook" if idx == 0 else ("cta" if idx == len(durs) - 1 else "body")
+        plan.append({
+            "cut_index": idx + 1,
+            "stage": stage,
+            "start_sec": round(cur_t, 2),
+            "end_sec": round(cur_t + d, 2),
+            "dur_sec": d,
+            "tts_enabled": False,
+            "bgm_target_lufs": float(cfg["bgm_target_lufs"]),
+            "card_style": cfg["card_style"],
+            "neon_box_forbidden": True,
+        })
+        cur_t += d
+    return plan
 
 _D73_CORE_NUM_RE = re.compile(
     r"(?:[+-]?\d[\d,.]*(?:万円|億円|千円|ヶ月|か月|カ月|개월|시간|만원|cm/yr|in/yr|cm|mm|kg|ft|in|mo|yr|[万円億千兆%％歳代年回倍秒分日週세원명초])"

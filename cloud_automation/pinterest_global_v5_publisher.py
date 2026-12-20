@@ -324,48 +324,49 @@ def build_global_pin_spec(div: str, date_str: str = "", variant_idx: int = 0) ->
             {
                 "topic_id": "tom_smh_fg_recovery_25yr",
                 "title": "Why a Crash in Your First 5 Years of 401(k) Withdrawals Costs 9 Years of Retirement",
-                "subtitle": "2000-2025 public ETF drawdown recovery: 100% Tech vs 60/40 vs SMH x XLV + 24m SGOV.",
+                "subtitle": "2000-2025 public ETF drawdown recovery: 100% Tech vs 60/40 vs SMH and XLV with 24m SGOV.",
                 "description": (
-                    f"With the 7-factor SMH Fear & Greed Index at {fg_score_str}/100 ({fg_date}), retirees ages 55-75 face sequence-of-returns risk if forced to sell during a drawdown. "
-                    "Compare 25 years of public ETF & short-term US Treasury (SGOV) recovery months in 30 seconds with no login required.\n\n"
-                    f"Free Daily 0-100 SMH Fear & Greed Gauge & 2-Page Sample PDF: {link}\n\n"
-                    "Independent historical market statistics only (2000-2025 public ETF data). Not personalized investment advice."
+                    f"Right now the SMH Fear & Greed reading sits near {fg_score_str} out of 100 as of {fg_date}. "
+                    "When a -25% drop hits in your first five years of retirement, selling shares to pay monthly bills leaves a hole that takes years to repair. "
+                    "I put 25 years of public ETF and short T-Bill recovery numbers onto one clean page so you can check your own balance in a minute.\n\n"
+                    f"Test your own numbers here: {link}\n\n"
+                    "(Educational study only, not financial advice.)"
                 ),
                 "alt_text": f"Truth of Market SMH Fear and Greed 0 to 100 gauge showing {fg_score_str} Extreme Fear and 2000 to 2025 ETF drawdown recovery bar chart.",
             },
             {
                 "topic_id": "tom_56mo_vs_17mo_sgov_buffer",
-                "title": "Why 100% Tech Took 56 Months to Recover vs 17 Months With XLV + 24m Treasury Cash",
-                "subtitle": "Empirical 2000, 2008 & 2022 retirement withdrawal stress-test from public ETF history.",
+                "title": "Why 100% Tech Took 56 Months to Recover vs 17 Months With XLV and 24m Treasury Cash",
+                "subtitle": "2000, 2008, and 2022 retirement withdrawal stress test from public ETF history.",
                 "description": (
-                    "At age 45, waiting 56 months for a market recovery feels manageable. At age 62, taking monthly withdrawals from falling shares shrinks a nest egg permanently. "
-                    "Explore our free 2000-2025 SMH x XLV + SGOV historical comparison table.\n\n"
-                    f"Free 30-Second Retirement Drawdown Check: {link}\n\n"
-                    "Independent educational historical statistics only. Not fiduciary or personalized advice."
+                    "At 45, waiting 56 months for a market bounce feels fine. At 62, pulling monthly grocery money from falling shares shrinks a nest egg fast. "
+                    "Pairing growth with healthcare and two years of short T-Bills cut that historical recovery window down to 17 months.\n\n"
+                    f"Compare your own mix here: {link}\n\n"
+                    "(Educational study only, not financial advice.)"
                 ),
                 "alt_text": "2000 to 2025 historical crash recovery bar chart comparing 100 percent tech, classic 60/40, and SMH plus XLV with 24-month SGOV cash cushion.",
             },
             {
                 "topic_id": "tom_001_sweep_cash_drag",
-                "title": "Idle 0.01% Broker Sweep Cash Pays $10/Yr on $100,000 While Inflation Erodes Retirement",
-                "subtitle": "7 quiet 401(k) & IRA leaks retirees age 55-70 overlook before rebalancing.",
+                "title": "Idle 0.01% Broker Sweep Cash Pays $10 a Year on $100,000 While Living Costs Climb",
+                "subtitle": "Seven common 401(k) and IRA leaks retirees age 55-70 spot before year-end rebalancing.",
                 "description": (
-                    "Leaving $100,000 in a default 0.01% broker sweep earns $10 a year while living costs climb. "
-                    "Compare short-term US Treasury (SGOV) cash cushions alongside 2000-2025 SMH x XLV historical balance data in 30 seconds.\n\n"
-                    f"Free Live 0-100 SMH Gauge & 25-Year Stress-Test: {link}\n\n"
-                    "Independent historical market data only (2000-2025). Not personalized investment advice."
+                    "Leaving $100,000 parked in a 0.01% default broker sweep earns $10 a year while everyday prices keep rising. "
+                    "Checking what your idle cash earns versus short-term US Treasury bills takes one minute and shows the gap in plain dollars.\n\n"
+                    f"Run the cash-sweep check here: {link}\n\n"
+                    "(Educational study only, not financial advice.)"
                 ),
                 "alt_text": "Retirement cash drag and 24-month Treasury liquidity comparison chart for age 55 to 75 households.",
             },
             {
                 "topic_id": "tom_930am_spread_limit_orders",
-                "title": "Why Rushed 9:30 AM Opening-Bell Market Orders Quietly Drain Retirement Rebalances",
-                "subtitle": "Waiting 30 minutes and using plain limit orders reduces opening volatility slippage.",
+                "title": "Why Rushed 9:30 AM Opening-Bell Market Orders Cost Retirees Extra Spread",
+                "subtitle": "Waiting 30 minutes and using plain limit orders keeps quarterly rebalancing calm.",
                 "description": (
-                    "Bid-ask spreads peak in the first 5 minutes after the 9:30 AM bell. Waiting 30 minutes and checking the daily 0-100 SMH Fear & Greed gauge "
-                    "helps retirees rebalance calmly using 2000-2025 historical context.\n\n"
-                    f"Free Live 0-100 SMH Gauge & 2-Page Sample PDF: {link}\n\n"
-                    "Educational public ETF statistics only. Not investment advice."
+                    "Bid-ask spreads jump widest in the first five minutes after the 9:30 AM bell. "
+                    "Waiting half an hour and placing plain limit orders alongside a written rebalance band keeps retirement moves boring in the best way.\n\n"
+                    f"Open the SMH gauge and rebalance checklist here: {link}\n\n"
+                    "(Educational study only, not financial advice.)"
                 ),
                 "alt_text": "Calm retirement rebalancing checklist with 9:30 AM limit-order discipline and SMH Fear and Greed gauge.",
             },

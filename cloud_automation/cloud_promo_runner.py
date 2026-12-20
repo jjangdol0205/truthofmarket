@@ -442,81 +442,81 @@ DIV_CONFIGS: Dict[str, Dict[str, Any]] = {
 # Eliminates 1-sentence body evaporation, duplicate YT descriptions, KFG missing first-2s hook/CTA,
 # TOM >30s/>2-number bloat, and title-script topic mismatches (`dC9vmMYsqUU`, `D3sz-Edk55U`, `2Lpaq3EriVI`, `eyYuVshS-0Y`).
 TOPIC_BODY_EXPLAINERS: Dict[str, str] = {
-    # --- TOM (Compact 25-30s, <= 2 core numbers, complete direct CTA; Directive #74 Meta winners on top) ---
+    # --- TOM (Compact 25-30s, <= 2 core numbers, human voice; [PROMO-ALL-CHANNELS-CRAFT-01]) ---
     "tom_market_recovered_money_didnt": (
         "The market recovered, yet their money didn't. "
-        "Withdrawing living expenses during a -20% drop leaves permanent capital loss even after a +25% rebound because fewer shares stay invested. "
-        "Holding a calm T-Bill reserve avoids forced selling. The only number missing from this table is your own portfolio. Enter yours at the link below for a scenario-matched stress-test summary. Run it now."
+        "Pulling living expenses during a -20% drop leaves a permanent hole even after a +25% rebound because fewer shares stay invested. "
+        "Holding a short T-Bill reserve avoids forced selling. You can plug your own balance and monthly draw into the calculator at the link below."
     ),
     "tom_cash_buffer_12_24_60mo": (
-        "Should your retirement cash buffer outside stocks cover 12 months, 24 months, or five years? "
-        "Too little cushion forces share sales in a downturn, while parking five idle years drags long-term compounding. "
-        "Holding 24 months in a T-Bill buffer bridges most historical bear markets calmly. The only number missing from this table is your own portfolio. Enter yours at the link below for a scenario-matched stress-test summary. Run it now."
+        "Should your retirement cash outside stocks cover 12 months, 24 months, or five years? "
+        "Too little cushion forces share sales in a downturn, while parking five idle years lets inflation chip away at it. "
+        "Two years in short T-Bills bridges most bear markets cleanly. You can test your own balance and monthly draw in a minute at the link below."
     ),
     "tom_social_security_62_67_70": (
-        "Claiming Social Security at 62 locks in smaller checks for life, while waiting until sixty-seven or 70 lifts inflation-adjusted lifetime income. "
-        "The bridge math depends on funding those gap years without selling equities during a slump. "
-        "Stress-test your Treasury bridge plan calmly. The only number missing from this table is your own portfolio. Enter yours at the link below for a scenario-matched stress-test summary. Run it now."
+        "Claiming Social Security at 62 locks in smaller checks for life, while waiting until 67 or 70 lifts inflation-adjusted income. "
+        "The bridge math comes down to funding those gap years without selling stocks in a dip. "
+        "You can plug your own benefit estimate into the bridge calculator at the link below."
     ),
     "tom_401k_5yr_crash_math": (
-        "A crash in your first 5 years of 401(k) withdrawals can cut retirement income by 9 years. "
-        "Selling falling shares to pay monthly bills permanently shrinks what can recover when markets rebound. "
-        "Keeping a calm Treasury cash cushion helps avoid forced selling. The only number missing from this table is your own portfolio. Enter yours at the link below for a scenario-matched stress-test summary. Run it now."
+        "A crash in your first five years of 401(k) withdrawals can shave nine years off retirement income. "
+        "Selling falling shares to cover monthly bills permanently shrinks what rebounds later. "
+        "Keeping a short Treasury cushion stops forced selling. You can test your own numbers in a minute at the link below."
     ),
     "tom_medicare_irmaa_2400": (
-        "Crossing a Medicare income bracket by even a tiny margin can trigger over $2,400 a year in surprise surcharges 2 years later. "
-        "Many retirees only spot the lookback cliff after taking a large lump-sum distribution. "
-        "Mapping withdrawals early keeps more retirement cash in your pocket. The only number missing from this table is your own portfolio. Enter yours at the link below for a scenario-matched stress-test summary. Run it now."
+        "Crossing a Medicare income cutoff by even one dollar can add over $2,400 a year in surprise premiums two years later. "
+        "Plenty of retirees only catch that two-year lookback cliff after a big withdrawal. "
+        "Checking your age-63 MAGI early protects household cash flow. You can run your own numbers at the link below."
     ),
     "tom_idle_cash_001_sweep": (
-        "Leaving $100,000 sitting in a 0.01% broker sweep pays ten dollars a year while short Treasuries offer a much wider illustrative gap. "
-        "Yields fluctuate and this is educational public data, not investment advice. "
-        "Reviewing where your emergency cash rests takes one quiet evening. The only number missing from this table is your own portfolio. Enter yours at the link below for a scenario-matched stress-test summary. Run it now."
+        "Leaving $100,000 sitting in a 0.01% broker sweep pays ten dollars a year while short Treasuries pay far more. "
+        "Yields move over time, yet checking where your emergency cash rests takes one minute. "
+        "You can see what your own idle sweep balance gives up at the link below."
     ),
     "tom_1pct_fee_eats_28pct": (
-        "A quiet 1% annual advisory fee compounds away roughly 28% of a long retirement nest egg. "
-        "It feels invisible on a quarterly statement, yet quietly drains years of retirement income. "
-        "Knowing your core sleeve costs puts control back in your hands. The only number missing from this table is your own portfolio. Enter yours at the link below for a scenario-matched stress-test summary. Run it now."
+        "A 1% annual advisory fee compounds away roughly 28% of a long retirement nest egg. "
+        "It looks tiny on a quarterly statement, yet drains years of retirement spending over time. "
+        "You can check your own fee drag and withdrawal runway in a minute at the link below."
     ),
     "tom_lost_decade_2000_2010": (
-        "For 10 straight years after 2000, broad US stocks delivered near-flat returns while bills kept arriving. "
-        "Retirees with dedicated short Treasury reserves paid living expenses calmly without selling depressed shares. "
-        "History rewards a written buffer rule before storms arrive. The only number missing from this table is your own portfolio. Enter yours at the link below for a scenario-matched stress-test summary. Run it now."
+        "For ten straight years after 2000, broad US stocks went nowhere while monthly bills kept arriving. "
+        "Retirees with short Treasury reserves covered expenses without selling shares at the bottom. "
+        "You can test how your own cash buffer holds up at the link below."
     ),
     "tom_tdf_2030_hidden_bonds": (
         "In 2022, traditional long-bond funds inside many target-date portfolios dropped right alongside stocks. "
-        "Retirees who expected classic bonds to absorb the shock suddenly faced double declines. "
-        "Separating short Treasury reserves from balanced equities changes how drawdowns feel. The only number missing from this table is your own portfolio. Enter yours at the link below for a scenario-matched stress-test summary. Run it now."
+        "Retirees who expected classic bonds to absorb the shock suddenly saw both sides fall together. "
+        "Separating short Treasury reserves from equities changes how drops feel. You can test your own mix at the link below."
     ),
     "tom_56mo_vs_17mo_balance": (
         "Waiting 56 months for an all-tech portfolio to break even feels endless after retiring. "
-        "Across public ETF history, a balanced growth, defensive healthcare, and Treasury mix recovered in 17 months. "
-        "Shorter recovery windows protect your monthly paycheck. The only number missing from this table is your own portfolio. Enter yours at the link below for a scenario-matched stress-test summary. Run it now."
+        "Across public ETF history, pairing growth with defensive healthcare and short Treasuries cut that recovery to 17 months. "
+        "You can test your own mix in a minute at the link below."
     ),
     "tom_rmd_age73_bracket_jump": (
-        "Waiting until age 73 to touch a large pre-tax retirement account can force withdrawals that push you into a higher tax bracket. "
-        "Those required distributions can also lift Medicare premiums unexpectedly. "
-        "Stress-testing your withdrawal sequence early prevents silent tax cliffs. The only number missing from this table is your own portfolio. Enter yours at the link below for a scenario-matched stress-test summary. Run it now."
+        "Waiting until age 73 to look at a large pre-tax IRA can force withdrawals that push you into a higher tax bracket all at once. "
+        "Those required payouts can also bump Medicare premiums two years later. "
+        "You can test your own age-73 RMD and cash buffer in a minute at the link below."
     ),
     "tom_10pct_yield_trap": (
-        "Chasing 10% income funds often looks comforting until principal quietly erodes during a market slump. "
-        "Many high-payout funds simply return your own capital while total balance shrinks. "
-        "Comparing total-return crash recovery protects long-term retirement stability. The only number missing from this table is your own portfolio. Enter yours at the link below for a scenario-matched stress-test summary. Run it now."
+        "Chasing 10% income funds feels comforting on payday until principal erodes during a slump. "
+        "Plenty of high-payout funds simply hand back your own money while total balance shrinks. "
+        "You can compare dividend yield against a short T-Bill buffer on your own balance at the link below."
     ),
     "tom_24mo_treasury_shield": (
-        "Never sell stocks during a downturn when 24 months of Treasury bills can cover your household bills. "
-        "That calm cash runway lets your core equities wait out market storms without panic. "
-        "Write your simple two-year buffer plan before the next drop. The only number missing from this table is your own portfolio. Enter yours at the link below for a scenario-matched stress-test summary. Run it now."
+        "You never have to sell stocks during a downturn when 24 months of Treasury bills cover household bills. "
+        "That cash runway lets your core equities wait out rough years without panic. "
+        "You can plug your own balance and spending into the calculator at the link below."
     ),
     "tom_dec31_rmd_rebalance_3checks": (
-        "Before Dec 31 RMD and Year-End 401(k)/IRA Rebalancing, save 3 numbers on one page: age-73 RMD gap, age-63 Medicare IRMAA headroom, and months of short T-Bill cash. "
-        "Missing one year-end line can trigger a 25% RMD shortfall penalty or surprise Medicare surcharges two years later. "
-        "The only number missing from this table is your own portfolio. Enter yours at the link below for a scenario-matched stress-test summary. Run it now."
+        "Before Dec 31 rolls around, check three numbers on your own accounts: your age-73 RMD gap, your age-63 Medicare IRMAA headroom, and how many months of bills sit in short T-Bills. "
+        "Missing one year-end line can mean a 25% IRS penalty or surprise Medicare surcharges later. "
+        "You can run all three checks on your own balance in a minute at the link below."
     ),
     "tom_sgov_cushion_by_portfolio_table": (
-        "Save this 24-month SGOV cash cushion table at a 4% draw: $40,000 on $500K, $80,000 on $1M, and $120,000 on $1.5M. "
-        "Keeping two calm years in short T-Bills stops forced stock sales during bear markets. "
-        "The only number missing from this table is your own portfolio. Enter yours at the link below for a scenario-matched stress-test summary. Run it now."
+        "At a 4% draw, a two-year SGOV cash cushion comes out to $40,000 on $500K, $80,000 on $1M, or $120,000 on $1.5M. "
+        "Keeping two years in short T-Bills stops forced stock sales during bear markets. "
+        "You can plug your own balance and monthly draw into the calculator at the link below."
     ),
     # --- KFG (First-2s immediate loss hook + concrete US CDC explanation + direct spoken CTA; #74 Meta winners) ---
     "kfg_meta_mid_parental_33in": (
@@ -630,101 +630,101 @@ TOPIC_BODY_EXPLAINERS: Dict[str, str] = {
         "暴落の年に生活費を株から売ると、老後資金は想定より5年早く尽きることがあります。下落相場で取り崩す順序リスクは、退職直後の数年ほど大きなダメージを残すからです。"
         "生活費24ヶ月分の安全資金と2本柱バランスを組み合わせた25年データを確かめてください。下のリンクから30秒で新NISAの25年統計と無料2ページ見本を確認できます。"
     ),
-    # --- KFK (Full Korean 3-sentence Hook + Concrete Body + Direct CTA; #74 Meta winners + #83 pure 해요체) ---
+    # --- KFK (Human parent spoken voice, pure 해요체, zero conjunctive commas; [PROMO-ALL-CHANNELS-CRAFT-01]) ---
     "kfk_meta_parent_170_158_reversal": (
-        "아빠 170에 엄마 158인데 아이 예상키가 180 가까이 나오는 이유는 부모 키 평균 공식 자체가 ±8.5cm 오차 폭을 갖기 때문이에요. "
-        "유전 공식만으로 단정 짓지 말고 현재 질병관리청 백분위와 연간 성장속도를 함께 살피는 가정용 교육 참고가 중요해요. "
-        "영상 속 기준표에서 우리 아이 수치만 비어 있어요. 아래 링크에서 1분 입력하고 우리 아이 전용 맞춤 성장 요약을 받아 보세요."
+        "아빠 170에 엄마 158인데 아이 예상키가 180 가까이 나오는 이유는 부모 키 평균 공식 자체가 ±8.5cm 폭을 가지고 있기 때문이에요. "
+        "유전 공식 하나로 미리 단정 짓기보다 개월 수 백분위랑 최근 1년 성장폭을 같이 살피는 편이 훨씬 현실적이에요. "
+        "아래 링크에서 우리 아이 나이랑 키만 넣어 편하게 확인해 보실 수 있어요."
     ),
     "kfk_meta_kdca_percentile_check": (
-        "반에서 키 순서만 보고 걱정하기 전에 우리 아이가 질병관리청 표준 성장도표에서 몇 백분위인지 정확히 확인해 보세요. "
-        "단 한 번의 수치보다 6개월 간격 연간 성장속도 추이를 함께 보는 가정용 교육 참고 기준이 훨씬 객관적이에요. "
-        "영상 속 기준표에서 우리 아이 수치만 비어 있어요. 아래 링크에서 1분 입력하고 우리 아이 전용 맞춤 성장 요약을 받아 보세요."
+        "반에서 키 순서만 보고 걱정하기 전에 우리 아이가 정확한 개월 수 성장도표에서 몇 백분위인지 먼저 확인해 보세요. "
+        "단 한 번의 키 숫자보다 6개월 간격 연간 성장속도 추이를 함께 보는 편이 훨씬 마음 편해요. "
+        "아래 링크에서 우리 아이 나이랑 키만 넣어 편하게 확인해 보실 수 있어요."
     ),
     "kfk_meta_bone_age_2yr_gap": (
-        "같은 초등 3학년이라도 뼈나이 시차가 ±2년 벌어지면 앞으로 자랄 수 있는 남은 성장 기간이 크게 달라져요. "
-        "가정에서 교육 참고용으로 현재 질병관리청 백분위와 최근 1년 키 변화 속도를 미리 정리해 두면 훨씬 차분해져요. "
-        "영상 속 기준표에서 우리 아이 수치만 비어 있어요. 아래 링크에서 1분 입력하고 우리 아이 전용 맞춤 성장 요약을 받아 보세요."
+        "같은 초등 3학년이라도 뼈나이 시차가 ±2년 벌어지면 앞으로 자랄 수 있는 남은 성장 기간이 크게 달라지더라고요. "
+        "지금 키 하나만 보기보다 개월 수 백분위랑 최근 1년 키 변화 속도를 미리 정리해 두면 훨씬 차분해져요. "
+        "아래 링크에서 우리 아이 나이랑 키만 넣어 편하게 확인해 보실 수 있어요."
     ),
     "kfk_rev_desk_elbow_angle": (
-        "초등학생 책상 높이 3cm만 낮춰도 아이 어깨가 내려가고 척추 정렬이 훨씬 편안해져요. "
-        "책상이 너무 높으면 팔꿈치가 들리고 등이 굽어 오래 앉아 있기 힘들어지므로, 팔꿈치가 90도에 맞도록 높이를 점검해 보세요. "
-        "영상 속 기준표에서 우리 아이 수치만 비어 있어요. 아래 링크에서 1분 입력하고 우리 아이 전용 맞춤 성장 요약을 받아 보세요."
+        "초등학생 책상 높이 3cm만 낮춰줘도 아이 어깨가 내려가고 척추 정렬이 훨씬 편안해지더라고요. "
+        "책상이 너무 높으면 팔꿈치가 들리고 등이 굽어 오래 앉아 있기 힘들어지니 팔꿈치가 90도에 맞도록 높이를 점검해 보세요. "
+        "아래 링크에서 우리 아이 나이랑 키만 넣어 편하게 확인해 보실 수 있어요."
     ),
     "kfk_rev_bedroom_temp_20c": (
-        "새벽마다 이불 차는 아이, 침실 온도를 20도 안팎으로만 맞춰도 깊은 잠 유지 시간이 확연히 안정돼요. "
-        "방이 덥고 건조하면 잠든 뒤 땀이 차서 자주 뒤척이게 되므로 잠들기 30분 전 환기와 온도 조절부터 시작해 보세요. "
-        "영상 속 기준표에서 우리 아이 수치만 비어 있어요. 아래 링크에서 1분 입력하고 우리 아이 전용 맞춤 성장 요약을 받아 보세요."
+        "새벽마다 이불 차는 아이, 침실 온도를 20도 안팎으로만 맞춰줘도 깊은 잠 유지 시간이 훨씬 안정되더라고요. "
+        "방이 덥고 건조하면 잠든 뒤 땀이 차서 자주 뒤척이게 되니 잠들기 30분 전 환기랑 온도 조절부터 시작해 보세요. "
+        "아래 링크에서 우리 아이 나이랑 키만 넣어 편하게 확인해 보실 수 있어요."
     ),
     "kfk_rev_pillow_neck_4cm": (
-        "어른 베개 베고 자는 아이, 밤사이 목 각도가 꺾이면 깊은 잠 리듬이 자주 끊기게 돼요. "
-        "높은 베개는 턱을 가슴 쪽으로 밀어 호흡을 답답하게 만들기 쉬우므로, 아이 어깨높이에 맞는 낮은 베개로 바꿔 주시는 편이 좋아요. "
-        "영상 속 기준표에서 우리 아이 수치만 비어 있어요. 아래 링크에서 1분 입력하고 우리 아이 전용 맞춤 성장 요약을 받아 보세요."
+        "어른 베개 베고 자는 아이, 밤사이 목 각도가 꺾이면 깊은 잠 리듬이 자주 끊기게 되더라고요. "
+        "높은 베개는 턱을 가슴 쪽으로 밀어 호흡을 답답하게 만들기 쉬우니 아이 어깨높이에 맞는 낮은 베개로 바꿔 주시는 편이 좋아요. "
+        "아래 링크에서 우리 아이 나이랑 키만 넣어 편하게 확인해 보실 수 있어요."
     ),
     "kfk_rev_shoe_size_6mo": (
-        "신발 사이즈가 반년 만에 두 치수 커졌다면 지금이 아이 키 급성장 시기를 점검할 중요한 신호예요. "
-        "발이 먼저 자란 뒤 키 성장 속도가 빨라지는 경우가 많아, 이 시기에 매달 키 기록과 밤 9시 30분 취침 습관을 함께 챙겨 보세요. "
-        "영상 속 기준표에서 우리 아이 수치만 비어 있어요. 아래 링크에서 1분 입력하고 우리 아이 전용 맞춤 성장 요약을 받아 보세요."
+        "신발 사이즈가 반년 만에 두 치수 커졌다면 아이 키 흐름을 한 번 점검해 볼 좋은 신호예요. "
+        "발이 먼저 자란 뒤 키 성장 속도가 빨라지는 경우가 많으니 이 시기에 매달 키 기록이랑 밤 9시 30분 취침 습관을 같이 챙겨 보세요. "
+        "아래 링크에서 우리 아이 나이랑 키만 넣어 편하게 확인해 보실 수 있어요."
     ),
     "kfk_rev_late_fruit_insulin": (
-        "잠들기 1시간 전 달콤한 과일 한 접시는 밤사이 깊은 수면 리듬을 방해할 수 있어요. "
-        "취침 직전 당분 섭취는 잠든 초반 숙면 진입을 늦추기 쉬우므로, 간식은 잠들기 최소 2시간 전에 마무리하는 습관이 좋아요. "
-        "영상 속 기준표에서 우리 아이 수치만 비어 있어요. 아래 링크에서 1분 입력하고 우리 아이 전용 맞춤 성장 요약을 받아 보세요."
+        "잠들기 1시간 전 달콤한 과일 한 접시는 밤사이 깊은 수면 리듬을 방해할 수 있더라고요. "
+        "취침 직전 당분 섭취는 잠든 초반 숙면 진입을 늦추기 쉬우니 간식은 잠들기 최소 2시간 전에 마무리하는 습관이 좋아요. "
+        "아래 링크에서 우리 아이 나이랑 키만 넣어 편하게 확인해 보실 수 있어요."
     ),
     "kfk_rev_fluorescent_9pm": (
-        "밤 9시 거실 하얀 형광등 하나가 아이 뇌의 수면 시계를 1시간 가까이 늦출 수 있어요. "
-        "밝고 차가운 백색 불빛은 아직 낮이라는 신호를 보내므로, 잠들기 1시간 전에는 따뜻한 간접등으로 방 조도를 낮춰 주세요. "
-        "영상 속 기준표에서 우리 아이 수치만 비어 있어요. 아래 링크에서 1분 입력하고 우리 아이 전용 맞춤 성장 요약을 받아 보세요."
+        "밤 9시 거실 하얀 형광등 하나가 아이 뇌의 수면 시계를 1시간 가까이 늦출 수 있더라고요. "
+        "밝고 차가운 백색 불빛은 아직 낮이라는 신호를 보내니 잠들기 1시간 전엔 따뜻한 간접등으로 방 조도를 낮춰 주세요. "
+        "아래 링크에서 우리 아이 나이랑 키만 넣어 편하게 확인해 보실 수 있어요."
     ),
     "kfk_rev_backpack_weight_10pct": (
-        "초등학생 책가방 무게가 몸무게 10%를 넘으면 등하굣길 내내 어깨와 허리에 부담이 쌓여요. "
-        "가방이 무거우면 자연스레 목이 앞으로 빠지는 자세가 굳어지므로, 오늘 저녁 불필요한 책과 준비물부터 함께 비워 보세요. "
-        "영상 속 기준표에서 우리 아이 수치만 비어 있어요. 아래 링크에서 1분 입력하고 우리 아이 전용 맞춤 성장 요약을 받아 보세요."
+        "초등학생 책가방 무게가 몸무게 10%를 넘으면 등하굣길 내내 어깨랑 허리에 부담이 쌓이더라고요. "
+        "가방이 무거우면 자연스레 목이 앞으로 빠지는 자세가 굳어지니 오늘 저녁 안 쓰는 책이랑 준비물부터 함께 비워 보세요. "
+        "아래 링크에서 우리 아이 나이랑 키만 넣어 편하게 확인해 보실 수 있어요."
     ),
     "kfk_rev_weekend_sleepin_jetlag": (
-        "주말에 2시간씩 늦잠을 재우면 월요일 밤 아이 수면 리듬이 시차처럼 어긋나게 돼요. "
-        "일요일 밤 늦게 잠드는 패턴이 반복되면 평일 내내 피로가 쌓이므로, 주말 기상 시간도 평일과 1시간 이내로 맞춰 주세요. "
-        "영상 속 기준표에서 우리 아이 수치만 비어 있어요. 아래 링크에서 1분 입력하고 우리 아이 전용 맞춤 성장 요약을 받아 보세요."
+        "주말에 2시간씩 늦잠을 재우면 월요일 밤 아이 수면 리듬이 시차처럼 어긋나게 되더라고요. "
+        "일요일 밤 늦게 잠드는 패턴이 반복되면 평일 내내 피로가 쌓이니 주말 기상 시각도 평일과 1시간 이내로 맞춰 주세요. "
+        "아래 링크에서 우리 아이 나이랑 키만 넣어 편하게 확인해 보실 수 있어요."
     ),
     "kfk_rev_morning_sunlight_10m": (
-        "등교 전 창가 햇빛 10분이 그날 밤 9시 30분 통잠을 부르는 가장 쉬운 생활 습관이에요. "
-        "아침에 자연광을 쬐면 생체 시계가 제시간에 맞춰져 저녁에 자연스럽게 졸음이 찾아오게 돼요. "
-        "영상 속 기준표에서 우리 아이 수치만 비어 있어요. 아래 링크에서 1분 입력하고 우리 아이 전용 맞춤 성장 요약을 받아 보세요."
+        "등교 전 창가 햇빛 10분이 그날 밤 9시 30분 통잠을 부르는 제일 쉬운 생활 습관이더라고요. "
+        "아침에 자연광을 쬐면 생체 시계가 제시간에 맞춰져서 저녁에 자연스럽게 졸음이 찾아와요. "
+        "아래 링크에서 우리 아이 나이랑 키만 넣어 편하게 확인해 보실 수 있어요."
     ),
     "kfk_rev_chair_footrest_posture": (
-        "식탁 의자에 발이 붕 떠 있는 아이, 발받침 하나만 놓아 주어도 앉는 자세가 눈에 띄게 안정돼요. "
-        "발이 바닥에 닿지 않으면 허리가 앞으로 구부러지고 집중 시간도 짧아지므로, 발바닥이 편히 닿도록 받침대를 챙겨 보세요. "
-        "영상 속 기준표에서 우리 아이 수치만 비어 있어요. 아래 링크에서 1분 입력하고 우리 아이 전용 맞춤 성장 요약을 받아 보세요."
+        "식탁 의자에 발이 붕 떠 있는 아이, 발받침 하나만 놓아 주어도 앉는 자세가 눈에 띄게 안정되더라고요. "
+        "발이 바닥에 닿지 않으면 허리가 앞으로 구부러지고 집중 시간도 짧아지니 발바닥이 편히 닿도록 받침대를 챙겨 보세요. "
+        "아래 링크에서 우리 아이 나이랑 키만 넣어 편하게 확인해 보실 수 있어요."
     ),
     "kfk_rev_dinner_protein_order": (
-        "저녁밥 국물부터 먹는 아이와 달걀, 두부 같은 단백질 반찬부터 먹는 아이는 식사 균형이 크게 달라져요. "
-        "국물로 배를 먼저 채우면 정작 필요한 단백질 섭취량이 줄어들기 쉬우므로, 첫 숟가락에 단백질 반찬을 먼저 권해 보세요. "
-        "영상 속 기준표에서 우리 아이 수치만 비어 있어요. 아래 링크에서 1분 입력하고 우리 아이 전용 맞춤 성장 요약을 받아 보세요."
+        "저녁밥 국물부터 먹는 아이랑 달걀이나 두부 같은 단백질 반찬부터 먹는 아이는 식사 균형이 크게 달라지더라고요. "
+        "국물로 배를 먼저 채우면 정작 필요한 단백질 섭취량이 줄어들기 쉬우니 첫 숟가락에 단백질 반찬을 먼저 권해 보세요. "
+        "아래 링크에서 우리 아이 나이랑 키만 넣어 편하게 확인해 보실 수 있어요."
     ),
     "kfk_rev_calf_stretch_3min": (
-        "무리한 야간 운동보다 자기 전 종아리와 허벅지 3분 스트레칭이 아이 숙면 준비에 훨씬 유리해요. "
-        "하루 종일 뭉친 다리 근육을 부드럽게 풀어 주면 다리 불편감이 줄고 밤에 더 편안하게 잠들 수 있어요. "
-        "영상 속 기준표에서 우리 아이 수치만 비어 있어요. 아래 링크에서 1분 입력하고 우리 아이 전용 맞춤 성장 요약을 받아 보세요."
+        "무리한 야간 운동보다 자기 전 종아리랑 허벅지 3분 스트레칭이 아이 숙면 준비에 훨씬 좋더라고요. "
+        "하루 종일 뭉친 다리 근육을 부드럽게 풀어 주면 다리 불편감이 줄고 밤에 더 편안하게 잠들어요. "
+        "아래 링크에서 우리 아이 나이랑 키만 넣어 편하게 확인해 보실 수 있어요."
     ),
     "kfk_rev_bone_age_6mo_lag": (
-        "6개월 전 소아과에서 받은 뼈나이 수치를 오늘 그대로 입력하면 예상키가 4cm 가까이 틀어질 수 있어요. "
-        "촬영 시점과 오늘 사이의 경과 기간을 반영해야 현재 기준에 맞는 질병관리청 성장 속도를 정확히 살필 수 있어요. "
-        "영상 속 기준표에서 우리 아이 수치만 비어 있어요. 아래 링크에서 1분 입력하고 우리 아이 전용 맞춤 성장 요약을 받아 보세요."
+        "6개월 전 소아과에서 받은 뼈나이 수치를 오늘 그대로 입력하면 예상키가 4cm 가까이 틀어질 수 있더라고요. "
+        "촬영 시점이랑 오늘 사이의 경과 기간을 반영해야 지금 기준에 맞는 성장 속도를 정확히 살필 수 있어요. "
+        "아래 링크에서 우리 아이 나이랑 키만 넣어 편하게 확인해 보실 수 있어요."
     ),
     "kfk_rev_morning_vs_night_2cm": (
-        "아침에 잰 키와 저녁에 잰 키가 1.5cm 가까이 차이 나는 이유는 하루 동안 척추 간격이 눌리기 때문이에요. "
-        "매달 정확한 연간 성장 속도를 비교하려면, 기상 후 30분 안에 맨발로 같은 벽면에서 측정해 기록해 보세요. "
-        "영상 속 기준표에서 우리 아이 수치만 비어 있어요. 아래 링크에서 1분 입력하고 우리 아이 전용 맞춤 성장 요약을 받아 보세요."
+        "아침에 잰 키랑 저녁에 잰 키가 1.5cm 가까이 차이 나는 이유는 하루 동안 척추 간격이 눌리기 때문이에요. "
+        "매달 정확한 연간 성장 속도를 비교하려면 기상 후 30분 안에 맨발로 같은 벽면에서 재서 기록해 보세요. "
+        "아래 링크에서 우리 아이 나이랑 키만 넣어 편하게 확인해 보실 수 있어요."
     ),
     "kfk_winter_break_3_loss_habits": (
-        "겨울방학 끝나기 전 꼭 막아야 할 키 성장 손해 습관 3가지는 밤 10시 이후 화면 노출, 주말 2시간 늦잠, 오후 4시 단 간식이에요. "
-        "방학 두 달 동안 생활 리듬이 무너지면 새 학기 연간 성장속도 흐름까지 흔들리기 쉬워요. "
-        "영상 속 기준표에서 우리 아이 수치만 비어 있어요. 아래 링크에서 1분 입력하고 우리 아이 전용 맞춤 성장 요약을 받아 보세요."
+        "겨울방학 끝나기 전에 제일 먼저 잡고 싶은 습관은 밤 10시 이후 화면 노출이랑 주말 2시간 늦잠, 오후 4시 단 간식이에요. "
+        "방학 두 달 동안 생활 리듬이 무너지면 새 학기 연간 성장속도 흐름까지 흔들리기 쉽더라고요. "
+        "아래 링크에서 우리 아이 나이랑 키만 넣어 편하게 확인해 보실 수 있어요."
     ),
     "kfk_age_height_cutline_table": (
-        "새 학기 키 재기 전 질병관리청 2017 중앙값 커트라인은 만 7세 남아 122cm, 만 9세 133cm, 만 11세 145cm 수준이에요. "
-        "한 번의 반 키 순서보다 6개월 간격 연간 5~6cm 성장속도 추세를 보는 쪽이 훨씬 객관적이에요. "
-        "영상 속 기준표에서 우리 아이 수치만 비어 있어요. 아래 링크에서 1분 입력하고 우리 아이 전용 맞춤 성장 요약을 받아 보세요."
+        "새 학기 키 재기 전에 참고해 둘 또래 중앙값은 만 7세 남아 122cm, 만 9세 133cm, 만 11세 145cm 정도더라고요. "
+        "한 번의 반 키 순서보다 6개월 간격 연간 5~6cm 성장속도 추세를 보는 쪽이 훨씬 마음 편해요. "
+        "아래 링크에서 우리 아이 나이랑 키만 넣어 편하게 확인해 보실 수 있어요."
     ),
 }
 
@@ -3717,18 +3717,18 @@ def fetch_live_smh_fg_snapshot(force_refresh: bool = False) -> Optional[Dict[str
 #   Line 1 = Main Web Calculator / Gauge / Lounge (`/go/yt-a` or `/go/yt-b`)
 #   Line 2 = 2p Free Sample PDF (`/go/yt-sample`) OR Friday 15-min Radio (`HERO`)
 D72_DESC_LINE1_LABEL: Dict[str, str] = {
-    "TOM": "The only number missing from this table is your own portfolio. Enter yours in 60s for a scenario-matched summary",
+    "TOM": "Test your own balance and monthly draw in 60s",
     "KFG": "Free 30-Sec US CDC Height Check (3 Fields, ft/in, No Email)",
     "GBA": "新NISA 25年暴落統計＆口座外の個人向け国債・円キャッシュ比率確認（無料30秒）",
     "HERO": "백운호 무료 완곡 라디오 & 사연 사랑방 (광고 0초)",
-    "KFK": "영상 속 기준표에서 우리 아이 수치만 비어 있어요. 1분 입력하고 우리 아이 전용 맞춤 성장 요약 받기 (질병관리청 2017 비의료)",
+    "KFK": "우리 아이 나이랑 키로 1분 만에 확인해 보기",
 }
 D72_DESC_LINE2_LABEL: Dict[str, str] = {
-    "TOM": "Preview the 2-page 2000-2025 report layout (educational data, no login)",
+    "TOM": "Preview the 2-page report layout first",
     "KFG": "Free 2-Page US CDC Sample Report PDF (No Login)",
     "GBA": "無料2ページ要約PDF（登録不要・投資助言ではありません）",
     "HERO": "매주 금요일 15분 정규 사연 라디오 (광고 0초)",
-    "KFK": "입력 전 미리 보는 2페이지 맞춤 성장 요약 구성 예시",
+    "KFK": "입력 전 미리 보는 2페이지 요약 구성 예시",
 }
 D72_DOMAIN_BY_DIV: Dict[str, str] = {
     "TOM": "https://truthofmarket.com",
@@ -3778,13 +3778,20 @@ def build_directive72_youtube_description(
         # HERO strict 2-link cap: strip any extra URLs from comment so top 2 links remain the ONLY 2 URLs!
         cmt_clean = re.sub(r"\s*\(?https?://\S+\)?", "", cmt_clean).strip()
 
+    eff_footer = str(disclosure_footer or "")
+    if not eff_footer.strip():
+        if div_u == "KFK" and "질병관리청" not in body_clean and "비의료" not in body_clean:
+            eff_footer = "\n\n(질병관리청 2017 기준 참고용, 비의료)"
+        elif div_u == "TOM" and "not financial advice" not in body_clean.lower():
+            eff_footer = "\n\n(Educational study only, not financial advice.)"
+
     raw_desc = (
         f"{line1_lbl}: {line1_url}\n"
         f"{line2_lbl}: {line2_url}\n\n"
         f"{title}\n\n"
         f"{body_clean}"
         + (f"\n\n{cmt_clean}" if cmt_clean else "")
-        + f"{disclosure_footer}"
+        + f"{eff_footer}"
     )
     return dedupe_youtube_description_title(title, raw_desc)
 
@@ -3819,61 +3826,61 @@ def build_tom_daily_smh_fg_briefing_package(
     story_pairs_a = [
         (
             "Before Dec 31 RMD & Year-End 401(k)/IRA Rebalancing: 3 Numbers to Save #Shorts",
-            "Before Dec 31 RMD and Year-End 401(k)/IRA Rebalancing, check 3 numbers: age-73 RMD gap, age-63 Medicare IRMAA headroom, and months of cash in short T-Bills. Missing one deadline can trigger a 25% IRS shortfall penalty or surprise Medicare surcharges. The only number missing from this table is your own portfolio. Enter yours at the link below for a scenario-matched stress-test summary. Run it now.",
+            "Before Dec 31 hits, check three numbers on your own accounts: your age-73 RMD gap, your age-63 Medicare IRMAA headroom, and how many months of bills sit in short T-Bills. Missing one deadline can trigger a 25% IRS shortfall penalty or surprise Medicare surcharges. You can plug your own numbers into the calculator at the link below.",
         ),
         (
             "Why a Crash in Your First 5 Years of 401(k) Withdrawals Costs 9 Years #Shorts",
-            "A crash in your first 5 years of 401(k) withdrawals can cut retirement income by 9 years. Selling falling shares to pay monthly bills permanently shrinks what can bounce back later. Keeping a short Treasury reserve lets retirees wait out storms calmly. The only number missing from this table is your own portfolio. Enter yours at the link below for a scenario-matched stress-test summary. Run it now.",
+            "A crash in your first five years of 401(k) withdrawals can shave nine years off retirement income. Selling falling shares to cover monthly bills permanently shrinks what rebounds later. Keeping a short Treasury reserve lets you wait out rough markets without forced sales. You can test your own balance at the link below.",
         ),
         (
             "The $2,400 Medicare IRMAA Tax Cliff That Hits Retirees Two Years Late #Shorts",
-            "Crossing a Medicare income bracket by a tiny margin can add over $2,400 a year in surprise surcharges 2 years later. Most retirees only spot the lookback cliff after taking a lump-sum distribution. Mapping withdrawal order early protects household cash flow. The only number missing from this table is your own portfolio. Enter yours at the link below for a scenario-matched stress-test summary. Run it now.",
+            "Crossing a Medicare income cutoff by even one dollar can add over $2,400 a year in surprise premiums two years later. Plenty of retirees only catch that lookback cliff after taking a big withdrawal. Mapping withdrawal order early keeps more cash in your pocket. You can run your own numbers at the link below.",
         ),
         (
             "0.01% Bank Sweep vs Short Treasuries: Illustrative ~$3,800-$4,000/yr Gap per $100K #Shorts",
-            "Leaving $100,000 idle in a 0.01% broker sweep earns almost nothing while short-term Treasuries have historically offered a wider illustrative yield gap. Yields fluctuate and this is educational public data, not investment advice. Reviewing where your cash buffer sits takes one calm minute. The only number missing from this table is your own portfolio. Enter yours at the link below for a scenario-matched stress-test summary. Run it now.",
+            "Leaving $100,000 parked in a 0.01% broker sweep pays ten dollars a year while short Treasuries pay far more. Yields shift over time, yet checking where your emergency cash rests takes one minute. You can check what your own idle sweep balance gives up at the link below.",
         ),
         (
-            "How a Quiet 1% Advisory Fee Eats 28% of a 25-Year Nest Egg #Shorts",
-            "A quiet 1% annual advisory fee compounds away roughly 28% of a long retirement nest egg. It looks tiny on a statement, yet drains years of future household income. Knowing what your simple core sleeves cost keeps more retirement money working for you. The only number missing from this table is your own portfolio. Enter yours at the link below for a scenario-matched stress-test summary. Run it now.",
+            "How a Hidden 1% Advisory Fee Eats 28% of a 25-Year Nest Egg #Shorts",
+            "A 1% annual advisory fee compounds away roughly 28% of a long retirement nest egg. It looks tiny on a statement, yet drains years of future household income. Checking what your simple core holdings cost puts control back in your hands. You can test your own balance at the link below.",
         ),
         (
             "When US Stocks Paid 0% for 10 Years, Cash Buffers Saved Retirees #Shorts",
-            "For 10 straight years after 2000, broad US stocks delivered flat returns while monthly bills kept arriving. Retirees holding short Treasury reserves paid living expenses calmly without selling shares at the bottom. History favors a written cash cushion before downturns hit. The only number missing from this table is your own portfolio. Enter yours at the link below for a scenario-matched stress-test summary. Run it now.",
+            "For ten straight years after 2000, broad US stocks went flat while monthly bills kept arriving. Retirees holding short Treasury reserves paid everyday expenses without selling shares at the bottom. You can test how your own cash buffer holds up at the link below.",
         ),
         (
             "Why Target-Date 2030 Bond Funds Dropped Right Beside Stocks in 2022 #Shorts",
-            "In 2022, traditional long-bond funds inside many target-date retirement portfolios fell right beside stocks. Retirees expecting classic bonds to cushion the drop suddenly saw both sides decline together. Pairing balanced equities with short Treasury reserves changes how storms feel. The only number missing from this table is your own portfolio. Enter yours at the link below for a scenario-matched stress-test summary. Run it now.",
+            "In 2022, traditional long-bond funds inside many target-date retirement portfolios fell right beside stocks. Retirees expecting classic bonds to cushion the drop suddenly saw both sides fall together. Pairing balanced equities with short Treasury reserves changes how rough years feel. You can test your own mix at the link below.",
         ),
         (
             "Why 100% Tech Took 56 Months to Recover vs 17 Months Balanced #Shorts",
-            "Waiting 56 months for concentrated tech stocks to break even feels endless during retirement. Across public ETF history, a balanced growth, defensive healthcare, and Treasury mix recovered in 17 months. Shorter recovery windows protect your monthly paycheck. The only number missing from this table is your own portfolio. Enter yours at the link below for a scenario-matched stress-test summary. Run it now.",
+            "Waiting 56 months for concentrated tech stocks to break even feels endless during retirement. Across public ETF history, pairing growth with defensive healthcare and short Treasuries cut that recovery to 17 months. You can test your own mix in a minute at the link below.",
         ),
     ]
     story_pairs_b = [
         (
-            "24-Month SGOV Cash Cushion Table: $500K vs $1M vs $1.5M Retirees #Shorts",
-            "At a 4% draw, a 24-month SGOV cash cushion scales from $40,000 on $500K to $80,000 on $1M and $120,000 on $1.5M. Keeping two calm years in short T-Bills prevents forced stock sales during bear markets. The only number missing from this table is your own portfolio. Enter yours at the link below for a scenario-matched stress-test summary. Run it now.",
+            "24-Month SGOV Cash Cushion Math: $500K vs $1M vs $1.5M Retirees #Shorts",
+            "At a 4% draw, a two-year SGOV cash cushion scales from $40,000 on $500K to $80,000 on $1M and $120,000 on $1.5M. Keeping two years in short T-Bills stops forced stock sales during bear markets. You can test your own balance and monthly draw in a minute at the link below.",
         ),
         (
             "Why Retirees Lose 5 Years of Income Selling Stocks During a Crash #Shorts",
-            "Selling stocks during a deep bear market can cost retirees 5 years of future income. Staging 24 months of living expenses in short Treasuries lets your core investments wait out storms without forced sales. Calm math beats daily headlines. The only number missing from this table is your own portfolio. Enter yours at the link below for a scenario-matched stress-test summary. Run it now.",
+            "Selling stocks during a deep bear market can cost retirees five years of future income. Parking 24 months of core bills in short Treasuries lets your equities wait out rough years without forced sales. You can plug your own balance into the calculator at the link below.",
         ),
         (
             "How Age 73 Required Withdrawals Push Calm Retirees Into a Higher Bracket #Shorts",
-            "Waiting until age 73 to touch a large pre-tax retirement account can force withdrawals into a higher tax bracket all at once. Those required payouts can also lift Medicare premiums unexpectedly. Stress-testing your withdrawal plan early prevents quiet tax cliffs. The only number missing from this table is your own portfolio. Enter yours at the link below for a scenario-matched stress-test summary. Run it now.",
+            "Waiting until age 73 to touch a large pre-tax IRA can force withdrawals into a higher tax bracket all at once. Those required payouts can also bump Medicare premiums two years later. You can check your own RMD numbers in a minute at the link below.",
         ),
         (
             "Leaving $100K Idle at 0.01% Pays $10 a Year While Inflation Eats Cash #Shorts",
-            "Leaving $100,000 idle in a default 0.01% brokerage sweep leaves cash losing ground to everyday living costs. Moving emergency reserves into liquid short-term Treasuries keeps safety accessible without giving up flexibility. Review your cash buffer calmly today. The only number missing from this table is your own portfolio. Enter yours at the link below for a scenario-matched stress-test summary. Run it now.",
+            "Leaving $100,000 parked in a default 0.01% brokerage sweep leaves cash losing ground to everyday living costs. Moving emergency reserves into short-term Treasuries keeps cash handy without giving up yield. You can test your own cash balance at the link below.",
         ),
         (
             "One -50% Crash Turns $1M Into $510K Unless 24 Months of Cash Sit Ready #Shorts",
-            "One -50% bear market can shrink a retiree's account sharply right while monthly bills keep arriving. Holding 24 months of baseline living expenses in short Treasuries prevents selling shares at the bottom. Compare the calm historical cushion today. The only number missing from this table is your own portfolio. Enter yours at the link below for a scenario-matched stress-test summary. Run it now.",
+            "One -50% bear market can shrink a nest egg sharply right while monthly bills keep arriving. Holding 24 months of core living expenses in short Treasuries stops you from selling shares at the bottom. You can run your own balance through the stress test at the link below.",
         ),
         (
             "Why Chasing 10% Yield Funds Often Leaves Retirees With Less Principal #Shorts",
-            "Chasing 10% high-yield income funds often looks comforting until principal quietly erodes during a slump. Many payouts simply hand back your own capital while total balance shrinks. Reviewing total-return crash history protects retirement longevity. The only number missing from this table is your own portfolio. Enter yours at the link below for a scenario-matched stress-test summary. Run it now.",
+            "Chasing 10% high-yield income funds feels comforting on payday until principal erodes during a slump. Plenty of payouts simply hand back your own money while total balance shrinks. You can compare dividend yield against a T-Bill buffer at the link below.",
         ),
     ]
     yt_title, compact_spoken = (
@@ -3883,8 +3890,8 @@ def build_tom_daily_smh_fg_briefing_package(
     )
 
     history_sentence = (
-        "Public 2000-2025 ETF data shows why pairing a balanced SMH x XLV core with 24 months of short Treasury SGOV reserves "
-        "helps retirees avoid forced bear-market selling (17 months vs 56 months historical recovery)."
+        f"Public 2000-2025 ETF history through {as_of} shows why pairing a balanced SMH and XLV core with 24 months of short Treasury SGOV reserves "
+        "cut historical recovery from 56 months down to 17 months without forced bear-market selling."
     )
     spoken_script = build_seamless_loop_script("TOM", compact_spoken, lang="en")
     track_key = "slot_b_flow_broll" if is_b else "slot_a_realui"
@@ -3907,19 +3914,18 @@ def build_tom_daily_smh_fg_briefing_package(
         div="TOM",
         slot_id=slot_id,
         title=yt_title,
-        slide_body=(
-            f"{history_sentence}\n"
-            f"Independent historical market statistics only (2000-2025 public ETF data, As of {as_of}) - not personalized investment advice."
-        ),
+        slide_body=history_sentence,
         pinned_comment=q_line,
+        disclosure_footer="\n\n(Educational study only, not financial advice.)",
         topic_id=yt_title,
     )
     pinned_comment = (
-        f"1) The only number missing from this table is your own portfolio. Enter yours in 60 seconds for a scenario-matched summary (not financial advice): {tom_deep_yt}\n"
-        f"2) Run 2000-2025 retirement crash math on your own numbers: {yt_url}\n"
-        f"Preview the 2-page report layout: {sample_url}\n"
-        f"Full 16:9 Guide: {guide_url}\n\n"
-        f"{q_line}"
+        f"I put the exact math from this video into a quick calculator so you can test your own balance and monthly draw in a minute: {tom_deep_yt}\n"
+        f"Check the broader 2000-2025 crash survival sheet here: {yt_url}\n"
+        f"Preview the 2-page report layout first: {sample_url}\n"
+        f"Full 16:9 walkthrough: {guide_url}\n\n"
+        f"{q_line}\n"
+        f"(Educational study only, not financial advice.)"
     )
     ig_caption = build_ig_caption_with_line1_cta(
         div="TOM",
@@ -3944,11 +3950,11 @@ def build_tom_daily_smh_fg_briefing_package(
 
 
 IG_REELS_SAVE_BIO_NUDGE: Dict[str, str] = {
-    "TOM": "Save this table & tap @truthofmarket profile link. The only number missing is your own portfolio, enter yours in 60 seconds for a scenario-matched summary.",
+    "TOM": "Save this note for later and tap @truthofmarket profile link whenever you want to test your own balance and monthly draw in a minute.",
     "KFG": "Save for your next pediatric visit & tap @kisfitglobal profile link for the free 30-second US CDC check.",
     "GBA": "見直し用に保存し、@getbreakai プロフィール欄のリンクから無料60秒・新NISA診断をお試しください。",
     "HERO": "저장해 두시고 @paradise_hero1 상단 프로필 링크에서 자식·친구에게 보낼 큰글씨 카톡 안부카드를 무료로 받아보세요.",
-    "KFK": "겨울방학 끝나기 전 저장해 두세요. @kids_fit1 프로필 링크에서 기준표 속 우리 아이 수치 빈칸을 채우고 1분 만에 우리 아이 전용 맞춤 성장 요약을 받아 보세요.",
+    "KFK": "겨울방학 끝나기 전에 저장해 두셨다가 @kids_fit1 프로필 링크에서 우리 아이 나이랑 키만 넣어 편하게 확인해 보세요.",
 }
 
 

@@ -132,10 +132,10 @@ ENDING_CTA_SINGLE_PATH_BY_LANG: Dict[str, str] = {
     "ja": "下の丸いチャンネルアイコンをタップ → 一番上の青いリンクをタップ！",
 }
 
-# 2026-12-07 Chairman Mandate + 2026-12-20 [PROMO-PRECISION-ENGINE-01] (Gap-Fill CTA, zero 1:1 / 1대1):
-KFK_ENDCARD_CTA_YT = "영상 속 기준표에서 우리 아이 수치만 비어 있어요. 설명란 첫 줄 링크에서 맞춤 성장 요약 받기 (kidsfit.co.kr)"
-KFK_ENDCARD_CTA_IG = "@kids_fit1 프로필 링크 터치 → 기준표 빈칸 채우고 우리 아이 전용 맞춤 성장 요약 받기"
-KFK_IG_LINE1_CTA = "@kids_fit1 프로필 링크에서 기준표 속 우리 아이 수치 채우고 맞춤 성장 요약 받기"
+# 2026-12-07 Chairman Mandate + 2026-12-20 [PROMO-ALL-CHANNELS-CRAFT-01] (Human voice, zero 1:1 / 1대1, zero ·):
+KFK_ENDCARD_CTA_YT = "방금 보신 기준에 우리 아이 나이랑 키만 넣어 보세요. 설명란 첫 줄 링크에서 바로 확인하실 수 있어요 (kidsfit.co.kr)"
+KFK_ENDCARD_CTA_IG = "@kids_fit1 프로필 링크 터치하시면 우리 아이 나이랑 키로 바로 확인해 보실 수 있어요"
+KFK_IG_LINE1_CTA = "@kids_fit1 프로필 링크에서 우리 아이 나이랑 키만 넣어 바로 확인해 보세요"
 
 # Fail-Closed Regex blocking vague "search Kidsfit on Naver" prompts (competitors own generic '키즈핏' SERP!)
 KFK_VAGUE_BRAND_SEARCH_RE = re.compile(
@@ -1682,7 +1682,7 @@ IG_VO8_DEFAULT_HOOK_BY_DIV: Dict[str, str] = {
     "KFG": "Before a $300 bone-age X-ray, save this 30s US CDC height percentile check (3 fields, ft/in).",
     "GBA": "暴落時に狼狽売りしない新NISAと個人向け国債の比率（-27.8% vs -50.9%）、25年データで保存。",
     "HERO": "광고 0초·로그인 없음 — 새벽 부엌 어머니 사연과 백운호 2분 45초 무료 완곡 라디오 먼저 저장하세요.",
-    "KFK": "겨울방학 끝나기 전 저장해 두세요. 기준표에서 우리 아이 수치만 비어 있어요.",
+    "KFK": "겨울방학 끝나기 전 우리 아이 키 흐름 한 번 확인해 두세요.",
 }
 
 
@@ -1734,16 +1734,23 @@ def build_ig_caption_with_line1_cta(
         line1 = raw_hook
 
     if div_u == "KFK":
-        # 2026-12-07 Chairman Mandate + 2026-12-20 [PROMO-PRECISION-ENGINE-01]:
-        # Gap-Fill CTA + topic deep link (/go/ig-sleep..bone), zero URLs on Line 1, zero '1:1 / 1대1'
+        # 2026-12-20 [PROMO-ALL-CHANNELS-CRAFT-01]: Human voice + topic deep link (/go/ig-sleep..bone),
+        # zero URLs on Line 1, zero '1:1 / 1대1', zero '·', short disclaimer strictly on final line.
         line1 = KFK_IG_LINE1_CTA
-        final_cta = f"@kids_fit1 프로필 링크 → 영상 속 기준표에서 '우리 아이 수치'만 비어 있어요. 1분 입력하고 우리 아이 전용 맞춤 성장 요약 받아 보세요 ({short_link})"
+        final_cta = (
+            f"@kids_fit1 프로필 링크에 방금 적은 기준을 그대로 정리해 뒀어요. "
+            f"필요하실 때 우리 아이 나이랑 키만 넣어 편하게 확인해 보세요 ({short_link})\n"
+            f"(질병관리청 2017 기준 참고용, 비의료)"
+        )
     elif div_u == "HERO":
         final_cta = f"@paradise_hero1 프로필 링크 → 광고 0초·백운호 2분 45초 무료 완곡 & 큰글씨 꽃카드 ({short_link})"
     elif div_u == "GBA":
         final_cta = f"@getbreakai プロフィールリンク → 25年データ(-27.8% vs -50.9%)で新NISA×国債比率を30秒無料確認＋2p見本PDF（{short_link}）"
     elif div_u == "TOM":
-        final_cta = f"@truthofmarket profile link → The only number missing from this table is your own portfolio. Enter yours in 60 seconds for a scenario-matched summary ({short_link})"
+        final_cta = (
+            f"I put this exact math on one page via @truthofmarket profile link so you can test your own balance and monthly draw in a minute ({short_link})\n"
+            f"(educational study only, not financial advice)"
+        )
     else:  # KFG
         final_cta = f"@kisfitglobal profile link → Show my child's US CDC percentile (Free · 30s, ft/in, no email) + 2p PDF ({short_link})"
 
@@ -2227,21 +2234,21 @@ COMMENT_QUESTION_BANK_20: Dict[str, List[str]] = {
         "가족 단톡방에 먼저 나누고 싶은 선물은? 1번 오늘 백운호 노래 vs 2번 아침 꽃 안부카드 (숫자만 남겨주세요)",
     ],
     "KFK": [
-        "우리 아이 질병관리청 키 백분위: 1번 50백분위 이상 vs 2번 뼈나이 ±2년 먼저 확인 (1번/2번으로 남겨주세요)",
-        "부모 키 공식(±8.5cm 오차): 1번 유전 공식만 참고 vs 2번 질병관리청 백분위 확인 (1번/2번으로 남겨주세요)",
+        "우리 아이 키 백분위: 1번 50백분위 이상 vs 2번 뼈나이 ±2년 먼저 확인 (1번/2번으로 남겨주세요)",
+        "부모 키 공식(±8.5cm 오차): 1번 유전 공식만 참고 vs 2번 개월 수 백분위 확인 (1번/2번으로 남겨주세요)",
         "집에서 더 챙기기 어려운 습관은? 1번 일찍 재우기 vs 2번 저녁 단백질 반찬 (1번/2번으로 남겨주세요)",
-        "아이 키는 주로 어떻게 확인하세요? 1번 매달 집에서 기록 vs 2번 영유아·학교 검진만 (1번/2번으로 남겨주세요)",
-        "아이 잘 때 호흡 모습은? 1번 입 닫고 편안히 vs 2번 입 벌림·코골이 있음 (1번/2번으로 남겨주세요)",
+        "아이 키는 주로 어떻게 확인하세요? 1번 매달 집에서 기록 vs 2번 영유아나 학교 검진만 (1번/2번으로 남겨주세요)",
+        "아이 잘 때 호흡 모습은? 1번 입 닫고 편안히 vs 2번 입 벌림이나 코골이 있음 (1번/2번으로 남겨주세요)",
         "소아과 뼈나이 검사 경험은? 1번 받아본 적 있음 vs 2번 아직 받아본 적 없음 (1번/2번으로 남겨주세요)",
         "주말 취침 시간이 평일보다? 1번 30분 이내 비슷 vs 2번 1시간 이상 늦어짐 (1번/2번으로 남겨주세요)",
-        "최근 1년 아이 키 자란 폭은? 1번 5cm 이상 기록 vs 2번 아직 안 재봄·5cm 미만 (1번/2번으로 남겨주세요)",
-        "잠들기 전 스마트폰·영상 끄는 시간은? 1번 1시간 전 끔 vs 2번 잠들기 직전까지 (1번/2번으로 남겨주세요)",
+        "최근 1년 아이 키 자란 폭은? 1번 5cm 이상 기록 vs 2번 아직 안 재봄 (1번/2번으로 남겨주세요)",
+        "잠들기 전 스마트폰이나 영상 끄는 시간은? 1번 1시간 전 끔 vs 2번 잠들기 직전까지 (1번/2번으로 남겨주세요)",
         "집에서 아이 키를 주로 재는 시간은? 1번 아침 기상 직후 vs 2번 저녁 씻기 전 (1번/2번으로 남겨주세요)",
         "성장클리닉 15~25만 원 검사 전 먼저 하고 싶은 건? 1번 집에서 속도 체크 vs 2번 바로 예약 (1번/2번으로 남겨주세요)",
-        "우리 아이 저녁 단백질로 더 잘 먹는 건? 1번 계란·고기류 vs 2번 두부·생선·유제품 (1번/2번으로 남겨주세요)",
+        "우리 아이 저녁 단백질로 더 잘 먹는 건? 1번 계란이나 고기 vs 2번 두부나 생선 (1번/2번으로 남겨주세요)",
         "밤 9시 넘어 거실 조명은? 1번 은은하게 낮춤 vs 2번 환한 형광등 유지 (1번/2번으로 남겨주세요)",
-        "방과 후 아이 바깥 신체 활동은? 1번 30분 이상 뛰어놀기 vs 2번 학원·실내 위주 (1번/2번으로 남겨주세요)",
-        "형제·자매 성장 속도를 보면? 1번 비슷하게 자람 vs 2번 둘 차이가 크게 남 (1번/2번으로 남겨주세요)",
+        "방과 후 아이 바깥 신체 활동은? 1번 30분 이상 뛰어놀기 vs 2번 학원이나 실내 위주 (1번/2번으로 남겨주세요)",
+        "형제나 자매 성장 속도를 보면? 1번 비슷하게 자람 vs 2번 둘 차이가 크게 남 (1번/2번으로 남겨주세요)",
         "아이 키 검색할 때 더 피곤한 쪽은? 1번 영양제 광고글 vs 2번 어려운 성장표 해석 (1번/2번으로 남겨주세요)",
         "올해 아이 성장 신호로 먼저 느낀 건? 1번 신발 사이즈 급증 vs 2번 바지 기장 짧아짐 (1번/2번으로 남겨주세요)",
         "매달 1일 아침 맨발 키 기록, 어떻게 생각하세요? 1번 이번 달 시작 vs 2번 가끔만 확인 (1번/2번으로 남겨주세요)",
@@ -2455,10 +2462,11 @@ def build_clean_social_comment(
     if div_u == "TOM":
         sample_go = build_clean_go_link("TOM", "yt_sample")
         lead = (
-            f"The only number missing from this table is your own portfolio. Enter yours in 60 seconds for a scenario-matched stress-test summary (not financial advice): {go_url}\n"
-            f"Preview the 2-page sample report layout before entering your numbers: {sample_go}\n"
-            f"Full 16:9 guide: {guide_url}\n\n"
-            f"{q}"
+            f"I put the exact math from this video into a quick calculator so you can test your own balance and monthly draw in a minute: {go_url}\n"
+            f"Preview the 2-page report layout first if you like: {sample_go}\n"
+            f"Full 16:9 walkthrough: {guide_url}\n\n"
+            f"{q}\n"
+            f"(Educational study only, not financial advice.)"
         )
     elif div_u == "KFG":
         sample_go = build_clean_go_link("KFG", "yt_sample")
@@ -2487,10 +2495,11 @@ def build_clean_social_comment(
     else:  # KFK
         sample_go = build_clean_go_link("KFK", "yt_sample")
         lead = (
-            f"영상 속 기준표에서 '우리 아이 수치'만 비어 있어요. 1분 입력하고 우리 아이 전용 맞춤 성장 요약 받아 보세요 (질병관리청 2017 비의료): {go_url}\n"
-            f"입력 전 미리 보는 2페이지 맞춤 성장 요약 구성 예시: {sample_go}\n"
+            f"방금 영상에 나온 기준에 우리 아이 나이랑 키만 넣으면 바로 계산되게 정리해 뒀어요. 필요하실 때 편하게 확인해 보세요: {go_url}\n"
+            f"입력 전 미리 보는 2페이지 요약 구성 예시: {sample_go}\n"
             f"16:9 전체 가이드: {guide_url}\n\n"
-            f"{q}"
+            f"{q}\n"
+            f"(질병관리청 2017 기준 참고용, 비의료)"
         )
     ok, errs = check_promo_hard_gate(div_u, lead, surface="youtube_comment")
     if not ok:

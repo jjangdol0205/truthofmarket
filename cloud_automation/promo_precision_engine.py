@@ -297,7 +297,7 @@ TOM_FILLER_OPENERS_RE = re.compile(
     r"^(?:hi\s+everyone|hello\s+everyone|hey\s+guys|welcome\s+back|in\s+this\s+video|today\s+we(?:'re|\s+are)\s+going\s+to)",
     re.I,
 )
-ONE_TO_ONE_FORBIDDEN_RE = re.compile(r"\b1:1\b|1대1", re.I)
+ONE_TO_ONE_FORBIDDEN_RE = re.compile(r"\b1:1\b|1대1|\b1-to-1\b", re.I)
 TOM_KOREAN_ISA_FORBIDDEN_RE = re.compile(r"(?<![A-Za-z])ISA(?![A-Za-z])")
 HANGUL_RE = re.compile(r"[가-힣ㄱ-ㅎㅏ-ㅣ]")
 
@@ -383,6 +383,275 @@ def validate_precision_hook_rules(
     return (len(errs) == 0), errs, meta
 
 
+# ---------------------------------------------------------------------------
+# [THREADS-HUMAN-VOICE-01] Fail-Closed Human-Voice Gate (KFK & TOM Threads)
+# ---------------------------------------------------------------------------
+THREADS_NUM_LIST_RE = re.compile(r"(?:^|\n)\s*(?:\d+\s*\)|\d+\.\s+)|[①②③④⑤⑥⑦⑧⑨⑩]")
+THREADS_MIDDLE_DOT_RE = re.compile(r"\u00b7")
+THREADS_STIFF_REPORT_HEADER_RE = re.compile(
+    r"(?:기준표예요|체크리스트예요|체크표\s*\d*가지예요|비교표예요|점검표예요|"
+    r"save\s+this\s+[^.!?\n]{0,45}(?:benchmark\s+table|checklist)|skip\s+generic\s+checklists)",
+    re.I,
+)
+THREADS_BODY_PAREN_DISCLAIMER_RE = re.compile(
+    r"\([^)]*(?:질병관리청|비의료|리틀포즈|not\s+financial\s+advice|educational|historical|not\s+medical\s+advice)[^)]*\)",
+    re.I,
+)
+THREADS_BODY_RAW_DISCLAIMER_RE = re.compile(
+    r"(?:질병관리청\s*2017\s*(?:기준|공개\s*성장도표\s*기준?)\s*비의료|비의료\s*(?:참고|교육\s*메모)|not\s+financial\s+advice)",
+    re.I,
+)
+THREADS_ROBOTIC_REPLY_RE = re.compile(
+    r"(?:기준표에서\s*['\"]?우리\s*아이\s*수치['\"]?만\s*비어\s*있어요|독서표에서\s*['\"]?우리\s*아이|"
+    r"missing\s+from\s+this\s+table|scenario-matched)",
+    re.I,
+)
+THREADS_URL_RE = re.compile(r"https?://\S+", re.I)
+
+
+def validate_threads_human_voice(
+    div: str,
+    body: str,
+    first_reply: str = "",
+    *,
+    require_first_reply: bool = True,
+) -> Tuple[bool, List[str], Dict[str, Any]]:
+    """
+    Fail-Closed [THREADS-HUMAN-VOICE-01] 4-Law Gate for KFK & TOM Threads:
+      Law 1: Zero AI-formatted body (0 numbered/circled lists, 0 middle-dot '·',
+             0 stiff report headers, 0 parenthetical/raw legal disclaimers in body).
+      Law 2: Lived-scene opener + natural 1-2 sentence paragraph breaks (`\\n\\n`).
+      Law 3: Natural spoken voice (zero '1:1/1대1/1-to-1', zero em-dash '—', zero URL in body).
+      Law 4: Conversational closing question (`?`) on the final non-empty line of body,
+             with short natural disclaimer moved EXCLUSIVELY to the end of `first_reply`.
+    """
+    div_u = str(div or "").strip().upper()
+    if div_u not in ("KFK", "TOM"):
+        return False, [f"unsupported_division:{div_u}"], {}
+
+    clean_body = str(body or "").strip()
+    clean_reply = str(first_reply or "").strip()
+    combined = f"{clean_body}\n{clean_reply}".strip()
+    lines = [ln.strip() for ln in clean_body.splitlines() if ln.strip()]
+    first_line = lines[0] if lines else ""
+    last_line = lines[-1] if lines else ""
+    errs: List[str] = []
+
+    if not clean_body:
+        errs.append("empty_body")
+    if "\u2014" in combined:
+        errs.append("em_dash_forbidden")
+    if ONE_TO_ONE_FORBIDDEN_RE.search(combined):
+        errs.append("one_to_one_forbidden")
+    if THREADS_URL_RE.search(clean_body):
+        errs.append("url_in_main_body_forbidden")
+    if THREADS_NUM_LIST_RE.search(clean_body):
+        errs.append("body_numbered_or_circled_list_forbidden")
+    if THREADS_MIDDLE_DOT_RE.search(clean_body):
+        errs.append("body_middle_dot_forbidden")
+    if THREADS_STIFF_REPORT_HEADER_RE.search(clean_body):
+        errs.append("body_stiff_report_header_forbidden")
+    if THREADS_BODY_PAREN_DISCLAIMER_RE.search(clean_body) or THREADS_BODY_RAW_DISCLAIMER_RE.search(clean_body):
+        errs.append("body_disclaimer_must_move_to_first_reply")
+    if "\n\n" not in clean_body:
+        errs.append("body_missing_paragraph_breathing")
+    if not last_line.endswith("?"):
+        errs.append("body_final_line_must_end_with_question_mark")
+
+    if div_u == "KFK":
+        if KFK_FILLER_OPENERS_RE.search(first_line):
+            errs.append("kfk_filler_greeting_opener")
+        if require_first_reply:
+            if not clean_reply:
+                errs.append("kfk_missing_first_reply")
+            else:
+                if "질병관리청" not in clean_reply or "비의료" not in clean_reply:
+                    errs.append("kfk_first_reply_missing_short_disclaimer")
+                if "https://kidsfit.co.kr/go/" not in clean_reply:
+                    errs.append("kfk_first_reply_missing_go_link")
+                if THREADS_ROBOTIC_REPLY_RE.search(clean_reply):
+                    errs.append("kfk_first_reply_robotic_template")
+    else:
+        if HANGUL_RE.search(combined):
+            errs.append("tom_hangul_forbidden")
+        if TOM_KOREAN_ISA_FORBIDDEN_RE.search(combined):
+            errs.append("tom_korean_isa_forbidden")
+        if TOM_FILLER_OPENERS_RE.search(first_line):
+            errs.append("tom_filler_greeting_opener")
+        if require_first_reply:
+            if not clean_reply:
+                errs.append("tom_missing_first_reply")
+            else:
+                if "not financial advice" not in clean_reply.lower():
+                    errs.append("tom_first_reply_missing_short_disclaimer")
+                if "https://truthofmarket.com/go/" not in clean_reply:
+                    errs.append("tom_first_reply_missing_go_link")
+                if THREADS_ROBOTIC_REPLY_RE.search(clean_reply):
+                    errs.append("tom_first_reply_robotic_template")
+
+    meta = {
+        "division": div_u,
+        "paragraph_count": len([p for p in clean_body.split("\n\n") if p.strip()]),
+        "ends_with_question": last_line.endswith("?"),
+        "body_chars": len(clean_body),
+        "first_reply_chars": len(clean_reply),
+    }
+    return (len(errs) == 0), errs, meta
+
+
+# ---------------------------------------------------------------------------
+# [PROMO-ALL-CHANNELS-CRAFT-01] Unified Human-Craft Channel Copy & Video Specs
+# Scope: KFK & TOM ONLY (Flow 0 cr, 0 banked MP4 re-renders, KFG/GBA/HERO 0B)
+# ---------------------------------------------------------------------------
+HUMAN_CRAFT_VIDEO_SPEC_V1: Dict[str, Any] = {
+    "spec_version": "human-craft-video-v1.0",
+    "mission_id": "PROMO-ALL-CHANNELS-CRAFT-01",
+    "applies_to_divisions": ["KFK", "TOM"],
+    "applies_to_new_renders_only": True,
+    "rerender_banked_mp4_forbidden": True,
+    "tts_enabled": False,
+    "bgm_target_lufs": -24.0,
+    "bgm_lufs_range": [-26.0, -22.5],
+    "bgm_style_by_div": {
+        "KFK": "warm_everyday_acoustic_guitar",
+        "TOM": "calm_everyday_acoustic_piano",
+    },
+    "cut_cadence_sec_min": 1.2,
+    "cut_cadence_sec_max": 2.8,
+    "forbid_uniform_mechanical_2s_cuts": True,
+    "min_cut_spread_sec": 0.45,
+    "card_style": "minimalist_paper_memo",
+    "card_palette": {
+        "bg_ivory_hex": "#FBF9F5",
+        "bg_white_hex": "#FFFFFF",
+        "text_ink_hex": "#1D2430",
+        "text_muted_hex": "#5A6577",
+        "neon_box_forbidden": True,
+        "glow_border_forbidden": True,
+        "emoji_forbidden": True,
+    },
+    "default_cut_durations_sec_by_div": {
+        "KFK": [1.65, 2.35, 1.45, 2.60, 1.55, 2.45, 2.72],
+        "TOM": [1.70, 2.40, 1.40, 2.65, 1.50, 2.50, 2.75],
+    },
+}
+
+CHANNEL_MID_BODY_PAREN_DISC_RE = re.compile(
+    r"\([^)]*(?:질병관리청|비의료|not\s+financial\s+advice|not\s+investment\s+advice|educational\s+(?:data|study|research)|historical\s+(?:study|data))[^)]*\)",
+    re.I,
+)
+
+
+def validate_human_craft_channel_copy(
+    div: str,
+    text: str,
+    *,
+    surface: str = "youtube_desc",
+) -> Tuple[bool, List[str], Dict[str, Any]]:
+    """
+    Fail-Closed [PROMO-ALL-CHANNELS-CRAFT-01] Copy Gate across KFK & TOM channels
+    (YouTube descriptions, pinned comments, IG captions, Pinterest pins, reply drafts):
+      - 0 line-start numbered lists (`1) 2) 3)` / `1. 2. 3.`) & 0 circled numbers (`① ② ③`)
+      - 0 middle dots (`·`) anywhere in KFK/TOM copy
+      - 0 mid-body parenthetical legal disclaimers (short 1-line disclaimer lives ONLY on the final line / end)
+      - 0 robotic ad templates (`기준표에서 '우리 아이 수치'만 비어 있어요`, `missing from this table`, `scenario-matched`)
+      - 0 em-dash (`—`), 0 `1:1 / 1대1 / 1-to-1`, 0 Hangul & Korean `ISA` on TOM.
+    """
+    div_u = str(div or "").strip().upper()
+    if div_u not in ("KFK", "TOM"):
+        return False, [f"unsupported_division:{div_u}"], {}
+
+    raw = str(text or "").strip()
+    lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
+    body_lines = lines[:-1] if len(lines) >= 2 else []
+    body_only = "\n".join(body_lines)
+    last_line = lines[-1] if lines else ""
+    errs: List[str] = []
+
+    if not raw:
+        errs.append("empty_copy")
+    if "\u2014" in raw:
+        errs.append("em_dash_forbidden")
+    if ONE_TO_ONE_FORBIDDEN_RE.search(raw):
+        errs.append("one_to_one_forbidden")
+    if THREADS_NUM_LIST_RE.search(raw):
+        errs.append("numbered_or_circled_list_forbidden")
+    if THREADS_MIDDLE_DOT_RE.search(raw):
+        errs.append("middle_dot_forbidden")
+    if THREADS_ROBOTIC_REPLY_RE.search(raw):
+        errs.append("robotic_ad_template_forbidden")
+
+    # Mid-body parenthetical legal disclaimer check (final line / trailing end is allowed)
+    if body_only and CHANNEL_MID_BODY_PAREN_DISC_RE.search(body_only):
+        errs.append("mid_body_parenthetical_disclaimer_move_to_final_line")
+    elif len(lines) == 1 and last_line:
+        # On a single-line comment/reply, parenthetical disclaimer may appear ONLY at the very end
+        for m in CHANNEL_MID_BODY_PAREN_DISC_RE.finditer(last_line):
+            tail = last_line[m.end():].strip()
+            if tail and not tail.startswith("->") and not tail.startswith("http"):
+                errs.append("inline_mid_sentence_disclaimer_move_to_end")
+                break
+            if tail.startswith("->") or tail.startswith("http"):
+                errs.append("disclaimer_must_be_after_link_at_end")
+                break
+
+    if div_u == "TOM":
+        if HANGUL_RE.search(raw):
+            errs.append("tom_hangul_forbidden")
+        if TOM_KOREAN_ISA_FORBIDDEN_RE.search(raw):
+            errs.append("tom_korean_isa_forbidden")
+
+    return (len(errs) == 0), errs, {
+        "division": div_u,
+        "surface": surface,
+        "line_count": len(lines),
+        "char_count": len(raw),
+    }
+
+
+def validate_human_craft_video_spec(
+    cut_durations_sec: Sequence[float],
+    *,
+    tts_enabled: bool = False,
+    bgm_lufs: float = -24.0,
+    has_neon_box: bool = False,
+) -> Tuple[bool, List[str], Dict[str, Any]]:
+    """
+    Fail-Closed [PROMO-ALL-CHANNELS-CRAFT-01] New-Render Video Spec Validator:
+      - Zero TTS (`tts_enabled=False`)
+      - Zero neon boxes (`has_neon_box=False`, minimalist ivory/white paper card)
+      - Calm acoustic/piano BGM near `-24.0 LUFS` (`[-26.0, -22.5]`)
+      - Natural sentence-breathing cut cadence in `1.2s..2.8s` (forbids uniform mechanical 2.0s cuts!).
+    """
+    errs: List[str] = []
+    durs = [round(float(x), 3) for x in cut_durations_sec]
+    if len(durs) < 3:
+        errs.append("too_few_cuts_min_3")
+    if tts_enabled:
+        errs.append("tts_must_be_off_for_human_craft")
+    if has_neon_box:
+        errs.append("neon_box_forbidden_use_minimalist_paper_card")
+    lo_lufs, hi_lufs = HUMAN_CRAFT_VIDEO_SPEC_V1["bgm_lufs_range"]
+    if not (lo_lufs <= float(bgm_lufs) <= hi_lufs):
+        errs.append(f"bgm_lufs_out_of_range:{bgm_lufs}")
+    if durs:
+        lo_c = float(HUMAN_CRAFT_VIDEO_SPEC_V1["cut_cadence_sec_min"])
+        hi_c = float(HUMAN_CRAFT_VIDEO_SPEC_V1["cut_cadence_sec_max"])
+        if any(d < lo_c or d > hi_c for d in durs):
+            errs.append(f"cut_duration_out_of_1_2_to_2_8s:{durs}")
+        spread = round(max(durs) - min(durs), 3)
+        if spread < float(HUMAN_CRAFT_VIDEO_SPEC_V1["min_cut_spread_sec"]):
+            errs.append(f"uniform_mechanical_cuts_forbidden:spread={spread}s")
+    return (len(errs) == 0), errs, {
+        "spec_version": HUMAN_CRAFT_VIDEO_SPEC_V1["spec_version"],
+        "cut_count": len(durs),
+        "total_dur_sec": round(sum(durs), 2) if durs else 0.0,
+        "cut_spread_sec": round(max(durs) - min(durs), 3) if durs else 0.0,
+        "bgm_lufs": round(float(bgm_lufs), 2),
+        "tts_enabled": bool(tts_enabled),
+    }
+
+
 def build_gap_fill_cta(
     div: str,
     *,
@@ -392,9 +661,9 @@ def build_gap_fill_cta(
     custom_url: str = "",
 ) -> str:
     """
-    Generates the canonical [PROMO-PRECISION-ENGINE-01] 'Gap-Fill' CTA
+    Generates the canonical [PROMO-ALL-CHANNELS-CRAFT-01] Human-Voice CTA
     paired with the exact topic-matched `/go/*` deep link.
-    Honors promo_hard_gate (ZERO '1:1 / 1대1', ZERO 'ISA', de_ai score=0).
+    Short disclaimer sits strictly at the very end; zero '1:1 / 1대1', zero '·', de_ai score=0.
     """
     div_u = str(div or "").strip().upper()
     ch_l = str(channel or "threads").strip().lower()
@@ -405,33 +674,34 @@ def build_gap_fill_cta(
     if div_u == "KFK":
         if dl["topic_key"] == "reading_club" and ch_l == "threads":
             return (
-                "위 잠자리 독서표에서 '우리 아이 연령'만 비어 있어요. "
-                f"연령을 고르고 모모와 빨간 모자 Book 1 그림책, 원어민 MP3, 우리 아이 전용 맞춤 취침 요약을 받아 보세요 -> {url}"
+                "잠자리 전에 아이랑 펼쳐보기 좋게 수달 모모 첫 권이랑 원어민 음성, 활동지를 한곳에 모아뒀어요. "
+                f"편하실 때 받아서 같이 읽어보세요 -> {url} (질병관리청 2017 기준 참고용, 비의료)"
             )
         if ch_l in ("instagram", "ig", "reels"):
             return (
-                "@kids_fit1 프로필 링크에서 기준표 속 '우리 아이 수치'만 채우고 "
-                f"1분 만에 우리 아이 전용 맞춤 성장 요약을 받아 보세요 ({short_url})"
+                "@kids_fit1 프로필 링크에 방금 적은 기준을 그대로 넣어 뒀어요. "
+                f"우리 아이 나이랑 키만 넣어 편하게 확인해 보세요 ({short_url})\n"
+                "(질병관리청 2017 기준 참고용, 비의료)"
             )
         if ch_l in ("youtube", "yt", "shorts"):
             return (
-                "영상 속 기준표에서 '우리 아이 수치'만 비어 있어요. "
-                f"1분 입력하고 우리 아이 전용 맞춤 성장 요약 받아 보세요 (질병관리청 2017 비의료) -> {url}"
+                "방금 영상에 나온 기준에 우리 아이 나이랑 키만 넣으면 바로 계산되게 정리해 뒀어요. "
+                f"필요하실 때 편하게 확인해 보세요 -> {url} (질병관리청 2017 기준 참고용, 비의료)"
             )
         return (
-            "위 기준표에서 '우리 아이 수치'만 비어 있어요. "
-            f"1분 입력하고 우리 아이 전용 맞춤 성장 요약 받아 보세요 (질병관리청 2017 비의료) -> {url}"
+            "방금 글에 적은 기준에 우리 아이 나이랑 키만 넣으면 바로 계산되게 정리해 뒀어요. "
+            f"필요하실 때 편하게 확인해 보세요 -> {url} (질병관리청 2017 기준 참고용, 비의료)"
         )
 
     if div_u == "TOM":
         if ch_l in ("instagram", "ig", "reels"):
             return (
-                "@truthofmarket profile link -> The only number missing from this table is your own portfolio. "
-                f"Enter yours in 60 seconds for a scenario-matched stress-test summary ({short_url})"
+                "I put this exact math on one page via @truthofmarket profile link so you can test your own balance and monthly draw in a minute "
+                f"({short_url})\n(educational study only, not financial advice)"
             )
         return (
-            "The only number missing from this table is your own portfolio. "
-            f"Enter yours in 60 seconds for a scenario-matched stress-test summary (not financial advice) -> {url}"
+            "I put the exact math from this note into a quick calculator so you can test your own balance and monthly draw in a minute "
+            f"-> {url} (educational study only, not financial advice)"
         )
 
     raise ValueError(f"[FOCUS-2-BIZ-01] Unsupported division: {div_u}")
@@ -661,28 +931,28 @@ QUESTION_HINT_RE = re.compile(r"(\?|？|어떻게|궁금|몇|언제|어디|인�
 
 KFK_FOCUS_REPLY_TEMPLATES: Dict[str, Tuple[str, str]] = {
     "sleep": (
-        "수면 리듬 궁금증 남겨 주셔서 고마워요. 위 기준표에서 우리 아이 수치만 비어 있으니, 아래 링크에서 아이 나이, 키, 취침 습관을 넣고 1분 만에 우리 아이 전용 맞춤 성장 요약을 받아 보세요 (질병관리청 2017 비의료) -> {url}",
-        "공감해 주셔서 고마워요. 취침 시각과 기상 리듬을 넣으면 1분 만에 우리 아이 전용 맞춤 성장 요약이 정리돼요. 아래 링크에서 참고해 보시고, 의학적 판단은 소아과 전문의와 상의해 주세요 -> {url}",
+        "밤 재우는 시간 잡는 게 집마다 제일 고민이죠. 우리 아이 나이랑 키, 평소 취침 습관만 넣어 보면 흐름을 편하게 정리해 보실 수 있게 만들어 뒀어요 -> {url} (질병관리청 2017 기준 참고용, 비의료)",
+        "따뜻하게 공감해 주셔서 고마워요. 우리 아이 취침 리듬이랑 최근 키 변화를 가볍게 정리해 보고 싶으실 때 여기 열어보시면 도움이 될 거예요 -> {url} (질병관리청 2017 기준 참고용, 비의료)",
     ),
     "nutri": (
-        "식습관 질문 남겨 주셔서 고마워요. 아래 링크에서 아이 나이, 현재 키, 식사 습관을 입력하면 1분 만에 우리 아이 전용 맞춤 성장 요약을 바로 받아 볼 수 있어요 (질병관리청 2017 비의료) -> {url}",
-        "좋은 의견 고마워요. 하루 단백질과 간식 리듬까지 함께 넣으면 우리 아이 전용 맞춤 성장 요약이 깔끔하게 정리돼요. 아래 링크에서 확인해 보세요 -> {url}",
+        "매일 식탁 챙기는 게 진짜 쉽지 않죠. 우리 아이 나이랑 키, 식사 습관만 넣어 보시면 요즘 흐름을 한눈에 보실 수 있게 정리해 뒀어요 -> {url} (질병관리청 2017 기준 참고용, 비의료)",
+        "좋은 이야기 나눠 주셔서 고마워요. 식습관이랑 우리 아이 키 흐름을 한 번 가볍게 확인해 보고 싶으실 때 편하게 열어보세요 -> {url} (질병관리청 2017 기준 참고용, 비의료)",
     ),
     "posture": (
-        "자세와 측정 기준 물어봐 주셔서 고마워요. 아래 링크에서 우리 아이 나이, 키, 생활습관을 입력하고 1분 만에 우리 아이 전용 맞춤 성장 요약을 받아 보세요 (질병관리청 2017 비의료) -> {url}",
-        "공감 댓글 고마워요. 책상과 가방 습관까지 반영해 정리되는 우리 아이 전용 맞춤 성장 요약을 아래 링크에서 1분 만에 확인해 보세요 -> {url}",
+        "집에서 키 잴 때 자세랑 시간대 때문에 헷갈릴 때가 참 많죠. 우리 아이 개월 수 백분위랑 측정 기준을 같이 보실 수 있게 정리해 뒀어요 -> {url} (질병관리청 2017 기준 참고용, 비의료)",
+        "공감 남겨 주셔서 고마워요. 책상 높이나 가방 습관이랑 함께 우리 아이 키 위치를 편하게 확인해 보실 수 있어요 -> {url} (질병관리청 2017 기준 참고용, 비의료)",
     ),
     "act": (
-        "운동과 활동량 질문 남겨 주셔서 고마워요. 아래 링크에서 아이 나이, 키, 활동 습관을 넣으면 1분 만에 우리 아이 전용 맞춤 성장 요약을 받아 볼 수 있어요 (질병관리청 2017 비의료) -> {url}",
-        "함께 봐주셔서 고마워요. 아이 평소 활동량과 키 기록을 넣으면 우리 아이 전용 맞춤 성장 요약이 1분 만에 정리돼요. 아래 링크에서 참고해 보세요 -> {url}",
+        "방과 후에 잠깐이라도 같이 몸 움직이는 시간이 참 소중하더라고요. 우리 아이 활동 리듬이랑 나이별 키 위치를 가볍게 확인해 보실 수 있게 정리해 뒀어요 -> {url} (질병관리청 2017 기준 참고용, 비의료)",
+        "같이 봐주셔서 고마워요. 아이 평소 활동량이랑 최근 키 흐름을 한 번 비교해 보고 싶으실 때 편하게 열어보세요 -> {url} (질병관리청 2017 기준 참고용, 비의료)",
     ),
     "bone": (
-        "예상키와 백분위 궁금증 남겨 주셔서 고마워요. 기준표에서 우리 아이 수치만 비어 있으니 아래 링크에서 개월 수와 현재 키를 넣고 1분 만에 우리 아이 전용 맞춤 성장 요약을 받아 보세요 (질병관리청 2017 비의료, 의학적 판단은 소아과 전문의 상담 권장) -> {url}",
-        "질문 남겨 주셔서 고마워요. 부모 키와 아이 개월 수, 최근 키를 넣으면 1분 만에 우리 아이 전용 맞춤 성장 요약과 백분위가 정리돼요 (비의료 참고) -> {url}",
+        "우리 아이 키가 또래 중 어느쯤인지 궁금할 때가 제일 많죠. 개월 수랑 현재 키, 부모 키만 넣으면 바로 계산되게 정리해 뒀어요. 의학적 판단은 소아과 전문의와 상의해 주세요 -> {url} (질병관리청 2017 기준 참고용, 비의료)",
+        "소중한 댓글 고마워요. 부모 키랑 아이 개월 수, 최근 키 변화만 넣으면 흐름을 편하게 확인해 보실 수 있게 만들어 뒀어요 -> {url} (질병관리청 2017 기준 참고용, 비의료)",
     ),
     "reading_club": (
-        "모모와 빨간 모자 Book 1 관심 가져 주셔서 고마워요. 아래 링크에서 아이 연령을 고르고 수채화 그림책, 원어민 MP3, 우리 아이 전용 맞춤 취침 요약을 받아 보세요 -> {url}",
-        "반가운 댓글 고마워요. 아이 연령별 잠자리 영어 그림책과 오디오 구성을 아래 링크에서 바로 확인해 보세요 -> {url}",
+        "모모와 빨간 모자 이야기 좋아해 주셔서 고마워요. 아이 나이에 맞춰 첫 권 그림책이랑 원어민 오디오를 바로 보실 수 있게 모아뒀어요 -> {url} (질병관리청 2017 기준 참고용, 비의료)",
+        "반가운 댓글 고마워요. 저녁에 화면 끄고 아이랑 같이 펼쳐보기 좋은 모모 그림책이랑 음성을 여기서 편하게 받아보실 수 있어요 -> {url} (질병관리청 2017 기준 참고용, 비의료)",
     ),
 }
 
@@ -786,13 +1056,13 @@ def generate_topic_reply_draft(
         lbl = TOM_SLUG_REPLY_LABEL.get(dl["topic_key"], "retirement stress-test")
         if det_intent == "question":
             opts = (
-                f"Thanks for asking! The only number missing from our table is your own portfolio. Enter your numbers in 60 seconds for a scenario-matched {lbl} summary (educational data only, not financial advice) -> {dl['url']}",
-                f"Appreciate the question! You can enter your balances and monthly draw in 60 seconds to see a scenario-matched {lbl} summary (educational research only, not financial advice) -> {dl['url']}",
+                f"Thanks for asking! I put this {lbl} math into a quick calculator so you can plug in your own balance and monthly draw whenever you want -> {dl['url']} (educational study only, not financial advice)",
+                f"Glad you brought that up! You can plug your own numbers into the {lbl} calculator here and see how it plays out in a minute -> {dl['url']} (educational study only, not financial advice)",
             )
         else:
             opts = (
-                f"Thank you for watching and sharing your note! If you want to test your own numbers on the {lbl} table, enter yours in 60 seconds here (not financial advice) -> {dl['url']}",
-                f"Appreciate the comment! Whenever you want to compare your own figures against the {lbl} benchmark, you can run a scenario-matched summary in 60 seconds here (not financial advice) -> {dl['url']}",
+                f"Appreciate you watching and sharing your thoughts! If you ever want to test your own numbers on the {lbl} math, here is the quick calculator I use -> {dl['url']} (educational study only, not financial advice)",
+                f"Thanks for stopping by! Whenever you want to run your own figures through the {lbl} check, you can open it right here -> {dl['url']} (educational study only, not financial advice)",
             )
         draft = opts[h % len(opts)]
 
