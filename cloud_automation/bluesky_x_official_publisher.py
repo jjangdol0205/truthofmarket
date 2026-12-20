@@ -1866,6 +1866,243 @@ def _clean_bsky_source_text(raw: str, lang: str) -> str:
     return txt
 
 
+# [PROMO-SAMPLE-PILOT-03-REV] Exact 1:1 TOM Topic -> Wave 2 Editorial Paper Chart Mapping
+# Eliminates generic copy-paste 3-row card ("100% Brokerage Sweep Cash / Classic 60/40 / Tech")
+# across mismatched TOM posts (e.g., ages 62-72 Roth/tax). Only topics with an exact matched
+# Wave 2 paper chart (`pins_20/tom_w2_*.png`) attach a 1200x675 editorial card; all other TOM
+# Bluesky posts publish cleanly as text-only (no image attached, zero uploadBlob).
+TOM_WAVE2_PIN_CARD_SPECS: Dict[str, Dict[str, Any]] = {
+    "tom_w2_p01_couple-retirement-longevity-gap-planner.png": {
+        "eyebrow": "COUPLE LONGEVITY MATH  |  AGE 65+",
+        "headline": "One Spouse Often Lives Eight to Twelve Years Alone",
+        "rows": [
+            ("Solo Survivor Horizon", "8 to 12 years", "Typical surviving spouse span"),
+            ("Standard Deduction", "Cut by 50%", "Filing shifts from joint to single"),
+            ("Social Security", "One check stops", "Only the higher benefit continues"),
+        ],
+    },
+    "tom_w2_p02_first-year-crash-survival.png": {
+        "eyebrow": "SEQUENCE RISK  |  SAME 7% AVERAGE",
+        "headline": "Same 7% Return. Two Very Different Outcomes.",
+        "rows": [
+            ("Late Crash (Yr 20)", "Starts positive", "Surplus intact across 25 years"),
+            ("Early Crash (No Cash)", "-25% in Year 1", "Monthly draws deplete early"),
+            ("Early + 24m T-Bills", "-25% in Year 1", "Zero forced equity sales"),
+        ],
+    },
+    "tom_w2_p03_medicare-irmaa-property-sale-63.png": {
+        "eyebrow": "AGE 63 DOWNSIZING  |  TWO-YEAR LOOKBACK",
+        "headline": "Selling a Home at 63 Can Spike Medicare at 65",
+        "rows": [
+            ("Married Primary Home", "$500K exempt", "Excess gain enters IRMAA MAGI"),
+            ("Single Primary Home", "$250K exempt", "Billed two years later at age 65"),
+            ("Rental Property Sale", "$0 exclusion", "Check gain year before age 63"),
+        ],
+    },
+    "tom_w2_p04_retire-at-58-aca-subsidy-bridge.png": {
+        "eyebrow": "EARLY RETIREMENT  |  84-MONTH BRIDGE",
+        "headline": "Retiring at 58 Means 84 Months Before Medicare",
+        "rows": [
+            ("01 Taxable Cash Basis", "0% MAGI added", "Spend short T-Bill principal first"),
+            ("02 Pre-Tax IRA Cap", "Protects subsidies", "Extra draws lift ACA premiums"),
+            ("03 December Check", "Before Dec 31", "Verify fund dividends early"),
+        ],
+    },
+    "tom_w2_p05_retire-at-62-401k-withdrawal.png": {
+        "eyebrow": "AGE 62 EXIT  |  BRIDGE CASH MATH",
+        "headline": "Spending $60K a Year at 62 Needs a Clear 401(k) Order",
+        "rows": [
+            ("Age 62 to 67 Bridge", "60 months", "Covers bills while SS climbs ~30%"),
+            ("5-Year Bridge Floor", "$300K planned", "Blends taxable + 401(k) brackets"),
+            ("Cash Sleeve Rule", "24m T-Bills", "Pays bills without selling stocks"),
+        ],
+    },
+    "tom_w2_p06_retirement-healthcare-inflation-after-60.png": {
+        "eyebrow": "POST-60 MEDICAL COSTS  |  20-YEAR MATH",
+        "headline": "Healthcare Compounds Faster Than Groceries",
+        "rows": [
+            ("At 2.5% General CPI", "$16,386 / yr", "20-yr trend from $10K base"),
+            ("At 4.5% Blended Care", "$24,117 / yr", "Part B + Medigap mid-trend"),
+            ("At 6.0% Medical Trend", "$32,071 / yr", "More than triples in 20 years"),
+        ],
+    },
+    "tom_w2_p07_rmd-sgov-buffer.png": {
+        "eyebrow": "AGE 73 RMD SAFETY  |  SHORT T-BILL SLEEVE",
+        "headline": "Never Sell Equities in a Crash to Pay an RMD",
+        "rows": [
+            ("100% Equities IRA", "Forced sale at -25%", "Locks in bear-market losses"),
+            ("0.01% Cash Sweep", "Idle cash drag", "Quietly trails inflation"),
+            ("24m T-Bill Sleeve", "Draws cash only", "Equities stay intact to recover"),
+        ],
+    },
+    "tom_w2_p08_roth-conversion-ladder-bracket-estimator.png": {
+        "eyebrow": "NOVEMBER TAX MATH  |  BRACKET HEADROOM",
+        "headline": "Convert Too Much in December, Pay Twice",
+        "rows": [
+            ("12% vs 22% Step", "10-point jump", "Measure exact remaining room"),
+            ("IRMAA Lookback", "$2,000+ cushion", "Buffer for year-end dividends"),
+            ("Outside Cash Tax", "100% into Roth", "Avoid withholding from conversion"),
+        ],
+    },
+    "tom_w2_p09_rule-of-55-401k-bridge.png": {
+        "eyebrow": "AGE 55 TO 59.5  |  401(K) ACCESS RULE",
+        "headline": "One IRA Rollover at 55 Can Lock Up Your 401(k)",
+        "rows": [
+            ("Keep in Current 401(k)", "0% penalty", "Penalty-free draws start at 55"),
+            ("Roll to IRA Early", "10% penalty", "Rule of 55 vanishes until 59.5"),
+            ("Pre-Exit Step", "Ask HR in writing", "Confirm partial monthly draws"),
+        ],
+    },
+    "tom_w2_p10_social-security-62-vs-67-vs-70-breakeven.png": {
+        "eyebrow": "SOCIAL SECURITY  |  THREE-AGE MATH",
+        "headline": "Age 62 vs 67 vs 70: The +76% Check Math",
+        "rows": [
+            ("Age 62 (Early)", "70% of FRA", "Permanent -30% reduction"),
+            ("Age 67 (FRA)", "100% baseline", "Balanced middle start"),
+            ("Age 70 (Max)", "124% (+76% vs 62)", "Highest lifetime survivor check"),
+        ],
+    },
+    "tom_w2_p11_tools-hub-20-calculators.png": {
+        "eyebrow": "TRUTH OF MARKET  |  FREE WORKSHEET SUITE",
+        "headline": "20 Retirement Stress Tests. Zero Login Walls.",
+        "rows": [
+            ("01 Crash and Cash Math", "24m T-Bills", "4% bear starts and sweep drag"),
+            ("02 Taxes and RMDs", "Ages 55 to 73+", "Roth ladders and Rule of 55"),
+            ("03 Medicare and SS", "2026 cliffs", "IRMAA, ACA bridge, 62/67/70"),
+        ],
+    },
+    "tom_w2_p12_smh-fear-greed-discipline-map.png": {
+        "eyebrow": "MARKET TEMPERATURE  |  0 TO 100 SCALE",
+        "headline": "Replace Headline Panic With a 0 to 100 Rule",
+        "rows": [
+            ("Above 75 Greed", "Trim drift calmly", "Top up 24m T-Bill bucket"),
+            ("25 to 75 Neutral", "Hold written split", "Skip daily cable-news noise"),
+            ("Below 25 Fear", "Zero forced sales", "Spend T-Bills while stocks heal"),
+        ],
+    },
+    "tom_w2_p13_rmd-divisor-73-vs-85-jump.png": {
+        "eyebrow": "IRS UNIFORM LIFETIME TABLE  |  RMD RATE",
+        "headline": "Forced RMD Rates Nearly Double by Age 85",
+        "rows": [
+            ("Age 73 (Divisor 26.5)", "3.77% / yr", "SECURE 2.0 RMD starting rate"),
+            ("Age 80 (Divisor 20.2)", "4.95% / yr", "Compresses pre-tax IRA draws"),
+            ("Age 85 (Divisor 16.0)", "6.25% / yr", "Nearly double age-73 rate"),
+        ],
+    },
+    "tom_w2_p14_tbills-24mo-vs-selling-minus25.png": {
+        "eyebrow": "BEAR-MARKET BUFFER  |  ZERO FORCED SALES",
+        "headline": "24 Months of T-Bills vs Selling Shares at -25%",
+        "rows": [
+            ("Sell Shares at -25%", "+33% gain needed", "Sold shares never rebound"),
+            ("Sell Shares at -40%", "+67% gain needed", "Early draws widen the hole"),
+            ("Spend 24m T-Bills", "0 shares sold", "Full equity base stays intact"),
+        ],
+    },
+    "tom_w2_p15_rule-55-partial-withdrawal-checklist.png": {
+        "eyebrow": "PRE-EXIT VERIFICATION  |  AGES 55 TO 58",
+        "headline": "Three Calls to Make Before Leaving Work at 55",
+        "rows": [
+            ("01 Partial Draws", "Ask HR in writing", "Some plans force lump-sum only"),
+            ("02 Skip IRA Rollover", "Keep in plan", "Rollover cancels Rule of 55"),
+            ("03 Separate Old Plans", "Current job only", "Applies to plan left at 55+"),
+        ],
+    },
+    "tom_w2_p16_aca-bridge-taxable-vs-ira-order.png": {
+        "eyebrow": "PRE-MEDICARE MAGI  |  ACCOUNT ORDER",
+        "headline": "Same $65K Spending. Totally Different MAGI.",
+        "rows": [
+            ("100% Pre-Tax IRA", "$65,000 MAGI", "Higher annual ACA premiums"),
+            ("50% IRA / 50% Cash", "$32,500 MAGI", "Mid marketplace subsidy tier"),
+            ("Taxable + Roth Basis", "Low MAGI band", "Lower pre-65 yearly cost"),
+        ],
+    },
+    "tom_w2_p17_widow-tax-penalty-bracket-squeeze.png": {
+        "eyebrow": "SURVIVOR TAX SHIFT  |  MARRIED VS SINGLE",
+        "headline": "The Silent Widow Tax Bracket Squeeze",
+        "rows": [
+            ("Married Joint 22% Top", "~$206K ceiling", "Joint bracket headroom in 60s"),
+            ("Single Filer 22% Top", "~$103K ceiling", "Brackets shrink ~50% solo"),
+            ("Single Filer 12% Top", "~$48K ceiling", "Same IRA RMD taxed higher"),
+        ],
+    },
+    "tom_w2_p18_medicare-not-zero-10k-annual-couple.png": {
+        "eyebrow": "AGE 65 REALITY CHECK  |  COUPLE BUDGET",
+        "headline": "Medicare Starts at 65, Not at $0",
+        "rows": [
+            ("Part B, D & Medigap", "$10K/yr floor", "Typical age-65 couple baseline"),
+            ("Dental & Vision", "Not in Original", "Needs a dedicated reserve"),
+            ("20-Year Inflation", "Faster than CPI", "Budget separate from groceries"),
+        ],
+    },
+    "tom_w2_p19_downsizing-capital-gain-exclusion-table.png": {
+        "eyebrow": "DOWNSIZING TIMING  |  SEC. 121 AND IRMAA",
+        "headline": "Time a Home Sale Before Single-Filer Cuts In",
+        "rows": [
+            ("Married (Both Living)", "$500,000 exempt", "Check 2-yr IRMAA lookback"),
+            ("Within 2 Yrs of Loss", "$500,000 window", "Surviving spouse clock"),
+            ("Single Filer Later", "$250,000 cap", "Excess gain spikes MAGI"),
+        ],
+    },
+    "tom_w2_p20_sunday-10min-3bucket-retirement-map.png": {
+        "eyebrow": "THREE-BUCKET ARCHITECTURE  |  CALM RETIREMENT",
+        "headline": "One Page. Three Buckets. Zero Daily Panic.",
+        "rows": [
+            ("Bucket 1: 24m T-Bills", "2 yrs spending", "Pays bills in red weeks"),
+            ("Bucket 2: Defensive XLV", "Drawdown cushion", "Ballast in growth slumps"),
+            ("Bucket 3: Growth SMH", "Inflation engine", "Compounds untouched long-term"),
+        ],
+    },
+}
+
+# Strict topic_id -> exact Wave 2 pin filename (unmapped TOM topics publish clean text-only!)
+TOM_TOPIC_ID_TO_WAVE2_PIN: Dict[str, str] = {
+    "tom_eg_01_sequence_first_5yrs": "tom_w2_p02_first-year-crash-survival.png",
+    "tom_eg_02_breakeven_drawdown_math": "tom_w2_p14_tbills-24mo-vs-selling-minus25.png",
+    "tom_eg_03_three_bucket_cash_rule": "tom_w2_p20_sunday-10min-3bucket-retirement-map.png",
+    "tom_eg_04_rmd_age_73_tax_drag": "tom_w2_p07_rmd-sgov-buffer.png",
+    "tom_eg_06_healthcare_inflation_gap": "tom_w2_p06_retirement-healthcare-inflation-after-60.png",
+    "tom_eg_07_rebalance_band_discipline": "tom_w2_p12_smh-fear-greed-discipline-map.png",
+    "tom_eg_09_spousal_survivor_income_drop": "tom_w2_p01_couple-retirement-longevity-gap-planner.png",
+    "tom_eg_11_tax_bracket_withdrawal_order": "tom_w2_p05_retire-at-62-401k-withdrawal.png",
+    "tom_eg_13_early_retirement_bridge": "tom_w2_p04_retire-at-58-aca-subsidy-bridge.png",
+    "tom_eg_14_reinvestment_dry_powder": "tom_w2_p14_tbills-24mo-vs-selling-minus25.png",
+    "tom_eg_15_lump_sum_vs_phased_entry": "tom_w2_p09_rule-of-55-401k-bridge.png",
+    "tom_eg_18_one_page_crash_checklist": "tom_w2_p11_tools-hub-20-calculators.png",
+    "tom_eg_22_inflation_adjusted_bucket_refill": "tom_w2_p02_first-year-crash-survival.png",
+    "tom_eg_28_property_sale_age_63_irmaa": "tom_w2_p03_medicare-irmaa-property-sale-63.png",
+    "tom_eg_30_ss_62_vs_67_vs_70_survivor": "tom_w2_p10_social-security-62-vs-67-vs-70-breakeven.png",
+    "tom_eg_31_roth_12_vs_22_headroom": "tom_w2_p08_roth-conversion-ladder-bracket-estimator.png",
+    "tom_eg_32_retire_62_bridge_300k": "tom_w2_p05_retire-at-62-401k-withdrawal.png",
+    "tom_eg_34_medicare_not_zero_10k": "tom_w2_p18_medicare-not-zero-10k-annual-couple.png",
+    "tom_eg_35_rmd_divisor_73_to_85": "tom_w2_p13_rmd-divisor-73-vs-85-jump.png",
+    "tom_eg_36_aca_same_65k_different_magi": "tom_w2_p16_aca-bridge-taxable-vs-ira-order.png",
+    "tom_eg_37_rule55_partial_check": "tom_w2_p15_rule-55-partial-withdrawal-checklist.png",
+    "tom_eg_40_downsizing_two_year_widow_window": "tom_w2_p19_downsizing-capital-gain-exclusion-table.png",
+    "tom_eg_42_widow_rmd_same_ira_half_bracket": "tom_w2_p17_widow-tax-penalty-bracket-squeeze.png",
+    "tom_eg_48_couple_ten_year_solo_horizon": "tom_w2_p01_couple-retirement-longevity-gap-planner.png",
+}
+
+
+def resolve_tom_bsky_topic_card_spec(topic_id: str) -> Optional[Dict[str, Any]]:
+    """
+    Returns the exact Wave 2 paper chart spec ONLY when `topic_id` has a dedicated,
+    semantically matched Wave 2 chart. Returns `None` for non-matching topics so TOM
+    Bluesky publishes cleanly as text-only instead of slapping on a generic copy-paste card.
+    """
+    pin_name = TOM_TOPIC_ID_TO_WAVE2_PIN.get(str(topic_id or "").strip())
+    if not pin_name:
+        return None
+    spec = TOM_WAVE2_PIN_CARD_SPECS.get(pin_name)
+    if not spec:
+        return None
+    return {
+        "wave2_pin": pin_name,
+        "eyebrow": str(spec["eyebrow"]),
+        "headline": str(spec["headline"]),
+        "rows": list(spec["rows"]),
+    }
+
+
 MAX_BSKY_DUP_FALLBACK_ATTEMPTS: int = 3
 
 
@@ -2025,7 +2262,10 @@ def build_social_post_spec(
     head = _clean_bsky_source_text(raw_head, lang)
     lead = _clean_bsky_source_text(raw_lead, lang)
 
-    # Render 1200x675 high-contrast numeric chart card PNG (< 900KB guaranteed, dynamic KFG theme!)
+    # Render 1200x675 high-contrast numeric chart card PNG (< 900KB guaranteed):
+    # - TOM on Bluesky: attach card ONLY when an exact topic-matched Wave 2 paper chart exists;
+    #   otherwise publish clean text-only (`card_attached=False`, ZERO generic sweep/60-40/tech copy-paste!).
+    # - Frozen KFG/GBA & X: preserve existing behavior 0B untouched.
     footer_by_div = {
         "TOM": "TruthOfMarket.com  |  Educational historical data only; not investment advice.",
         "KFG": "KISFIT Global  |  Educational US CDC reference only; not medical advice.",
@@ -2033,18 +2273,39 @@ def build_social_post_spec(
     }[div_u]
     card_eyebrow = ""
     card_rows = deep["table_rows"]
-    if div_u == "KFG":
+    card_headline = head
+    card_attached = True
+    card_mode = "legacy_div_card"
+    card_wave2_pin = ""
+    card_path: Optional[Path] = None
+    card_bytes = 0
+
+    if div_u == "TOM" and plat_l == "bsky":
+        matched_w2 = resolve_tom_bsky_topic_card_spec(topic_id)
+        if matched_w2 is not None:
+            card_attached = True
+            card_mode = "wave2_topic_matched_1200x675"
+            card_wave2_pin = matched_w2["wave2_pin"]
+            card_eyebrow = matched_w2["eyebrow"]
+            card_headline = matched_w2["headline"]
+            card_rows = matched_w2["rows"]
+        else:
+            card_attached = False
+            card_mode = "text_only_no_matched_card"
+            card_wave2_pin = ""
+    elif div_u == "KFG":
         card_eyebrow, card_rows = _resolve_dynamic_kfg_card_eyebrow_and_rows(head, lead, deep["table_rows"])
 
-    card_fname = f"{today}_{div_u}_{plat_l}_{track_l if plat_l == 'bsky' else 'nolink'}.png"
-    card_path, card_bytes = render_social_summary_card_1200x675(
-        div=div_u,
-        headline=head,
-        rows=card_rows,
-        footer_label=footer_by_div,
-        out_path=card_out_dir / card_fname,
-        eyebrow_override=card_eyebrow,
-    )
+    if card_attached:
+        card_fname = f"{today}_{div_u}_{plat_l}_{track_l if plat_l == 'bsky' else 'nolink'}.png"
+        card_path, card_bytes = render_social_summary_card_1200x675(
+            div=div_u,
+            headline=card_headline,
+            rows=card_rows,
+            footer_label=footer_by_div,
+            out_path=card_out_dir / card_fname,
+            eyebrow_override=card_eyebrow,
+        )
 
     if plat_l == "bsky":
         tom_meta = tom_human_meta_by_id.get(topic_id, {}) if div_u == "TOM" else {}
@@ -2217,8 +2478,11 @@ def build_social_post_spec(
         "embed_description": card_desc,
         "reply_text": reply_text,
         "reply_facets": reply_facets,
-        "card_png_path": str(card_path),
-        "card_png_bytes": card_bytes,
+        "card_attached": card_attached,
+        "card_mode": card_mode,
+        "card_wave2_pin": card_wave2_pin,
+        "card_png_path": str(card_path) if (card_attached and card_path is not None) else "",
+        "card_png_bytes": card_bytes if card_attached else 0,
         "facets": facets,
         "char_len": len(text),
         "utf8_bytes": len(text.encode("utf-8")),
@@ -2557,32 +2821,48 @@ def publish_bluesky_post(
     if count_posts_today(ledger, div_u, "bsky", date_str) >= MAX_BSKY_POSTS_PER_DIV_PER_DAY:
         return {"ok": True, "skipped": f"daily_cap_reached({MAX_BSKY_POSTS_PER_DIV_PER_DAY}/day)", "division": div_u, "platform": "bsky", "bsky_track": track_l}
 
+    has_card_media = bool(spec.get("card_attached", True) and str(spec.get("card_png_path") or "").strip())
+
     if dry_run:
-        embed_preview = (
-            {
-                "$type": "app.bsky.embed.external",
-                "external": {"uri": spec["link"], "title": spec["embed_title"], "description": spec["embed_description"]},
-            }
-            if is_card_embed
-            else {
-                "main_embed": {"$type": "app.bsky.embed.images", "alt": spec["embed_title"]},
-                "self_reply_embed": {
+        if has_card_media:
+            embed_preview: Any = (
+                {
                     "$type": "app.bsky.embed.external",
                     "external": {"uri": spec["link"], "title": spec["embed_title"], "description": spec["embed_description"]},
-                },
-            }
-        )
+                }
+                if is_card_embed
+                else {
+                    "main_embed": {"$type": "app.bsky.embed.images", "alt": spec["embed_title"]},
+                    "self_reply_embed": {
+                        "$type": "app.bsky.embed.external",
+                        "external": {"uri": spec["link"], "title": spec["embed_title"], "description": spec["embed_description"]},
+                    },
+                }
+            )
+        else:
+            embed_preview = (
+                None
+                if is_card_embed
+                else {
+                    "main_embed": None,
+                    "self_reply_embed": None,
+                }
+            )
         return {
             "ok": True,
             "status": f"dry_run_bsky_{track_l}_ready",
             "division": div_u,
             "platform": "bsky",
             "bsky_track": track_l,
+            "topic_id": spec.get("topic_id", ""),
             "go_slug": spec["go_slug"],
             "single_hashtag": spec["single_hashtag"],
             "char_len": spec["char_len"],
             "utf8_bytes": spec["utf8_bytes"],
-            "card_png_bytes": spec["card_png_bytes"],
+            "card_attached": has_card_media,
+            "card_mode": spec.get("card_mode", ""),
+            "card_wave2_pin": spec.get("card_wave2_pin", ""),
+            "card_png_bytes": spec["card_png_bytes"] if has_card_media else 0,
             "facets": spec["facets"],
             "embed_preview": embed_preview,
             "link": spec["link"],
@@ -2612,10 +2892,12 @@ def publish_bluesky_post(
         handle_sync = _bsky_ensure_custom_domain_handle(div_u, jwt, sess_handle)
         active_handle = str(handle_sync.get("handle") or sess_handle)
 
-        # 2. uploadBlob (1200x675 high-contrast PNG < 900KB, with 5xx retry)
-        blob = _bsky_upload_blob(jwt, Path(spec["card_png_path"]), backoffs=retry_backoffs)
-        if not blob:
-            return {"ok": False, "error": "bsky_upload_blob_failed", "division": div_u, "platform": "bsky", "bsky_track": track_l}
+        # 2. uploadBlob ONLY when a topic-matched card is attached (0 blob calls on TOM text-only posts!)
+        blob: Optional[Dict[str, Any]] = None
+        if has_card_media:
+            blob = _bsky_upload_blob(jwt, Path(spec["card_png_path"]), backoffs=retry_backoffs)
+            if not blob:
+                return {"ok": False, "error": "bsky_upload_blob_failed", "division": div_u, "platform": "bsky", "bsky_track": track_l}
 
         # 2b. Duplicate-parent shield & orphan self-reply auto-recovery for `reply`/`reply_midday` track
         uri = ""
@@ -2656,30 +2938,30 @@ def publish_bluesky_post(
         # 3. createRecord (main post) — SKIPPED when recovering an existing unreplied parent!
         if not recovered_orphan_parent:
             created_iso = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
-            if is_card_embed:
-                main_embed: Dict[str, Any] = {
-                    "$type": "app.bsky.embed.external",
-                    "external": {
-                        "uri": spec["link"],
-                        "title": spec["embed_title"][:120],
-                        "description": spec["embed_description"][:240],
-                        "thumb": blob,
-                    },
-                }
-            else:
-                main_embed = {
-                    "$type": "app.bsky.embed.images",
-                    "images": [{"image": blob, "alt": spec["embed_title"][:240]}],
-                }
-
             record_payload: Dict[str, Any] = {
                 "$type": "app.bsky.feed.post",
                 "text": spec["text"],
                 "langs": [spec["lang"]],
                 "facets": spec["facets"],
-                "embed": main_embed,
                 "createdAt": created_iso,
             }
+            if has_card_media and blob is not None:
+                if is_card_embed:
+                    main_embed: Dict[str, Any] = {
+                        "$type": "app.bsky.embed.external",
+                        "external": {
+                            "uri": spec["link"],
+                            "title": spec["embed_title"][:120],
+                            "description": spec["embed_description"][:240],
+                            "thumb": blob,
+                        },
+                    }
+                else:
+                    main_embed = {
+                        "$type": "app.bsky.embed.images",
+                        "images": [{"image": blob, "alt": spec["embed_title"][:240]}],
+                    }
+                record_payload["embed"] = main_embed
             parent_req_bytes = json.dumps(
                 {"repo": did, "collection": "app.bsky.feed.post", "record": record_payload},
                 ensure_ascii=False,
@@ -2715,7 +2997,7 @@ def publish_bluesky_post(
             reply_facets = spec.get("reply_facets") or compute_utf8_link_facets(spec["reply_text"])
             if reply_facets:
                 assert_utf8_facets_valid(spec["reply_text"], reply_facets)
-            reply_record = {
+            reply_record: Dict[str, Any] = {
                 "$type": "app.bsky.feed.post",
                 "text": spec["reply_text"],
                 "langs": [spec["lang"]],
@@ -2723,7 +3005,10 @@ def publish_bluesky_post(
                     "root": {"uri": uri, "cid": cid},
                     "parent": {"uri": uri, "cid": cid},
                 },
-                "embed": {
+                "createdAt": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+            }
+            if has_card_media and blob is not None:
+                reply_record["embed"] = {
                     "$type": "app.bsky.embed.external",
                     "external": {
                         "uri": spec["link"],
@@ -2731,9 +3016,7 @@ def publish_bluesky_post(
                         "description": spec["embed_description"][:240],
                         "thumb": blob,
                     },
-                },
-                "createdAt": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"),
-            }
+                }
             if reply_facets:
                 reply_record["facets"] = reply_facets
             reply_req_bytes = json.dumps(
@@ -2821,6 +3104,9 @@ def publish_bluesky_post(
             "active_handle": active_handle,
             "handle_sync": handle_sync,
             "go_slug": spec["go_slug"],
+            "card_attached": has_card_media,
+            "card_mode": spec.get("card_mode", ""),
+            "card_wave2_pin": spec.get("card_wave2_pin", ""),
             "uri": uri,
             "reply_uri": reply_uri,
             "link": spec["link"],
