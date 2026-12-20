@@ -277,20 +277,20 @@
       if (scaleStr) parts.push(scaleStr);
       if (wdStr) parts.push(wdStr);
       if (ratioStr) parts.push(ratioStr);
-      var tag = parts.join(' \u00b7 ');
+      var tag = parts.join(' | ');
 
       if (titleEl) {
         titleEl.textContent = tag
-          ? ('Get Your ' + tag + ' Stress-Test Summary')
-          : 'Get Your Stress-Test Summary + Free 2-Page Crisis PDF';
+          ? ('Email yourself a 2000/2008/2022 crash-buffer note for your ' + tag + ' scenario')
+          : 'Email yourself a 2000/2008/2022 crash-buffer note for your scenario';
       }
-      if (leadEl && leadEl.innerHTML.indexOf('stress-test summary matched') < 0) {
-        leadEl.innerHTML = 'Enter your email for a <strong>stress-test summary matched to your portfolio and monthly draw</strong>, reveal your exact 3-bucket USD breakdown on this screen, and open the 2-page 2000\u20132025 Crisis Summary PDF (educational research only, 1-click unsubscribe).';
+      if (leadEl && leadEl.textContent.indexOf('3-crash survival note') < 0) {
+        leadEl.textContent = 'Get your scenario-matched 3-crash survival note, 24-month cash buffer checklist, and 2-page crisis PDF by email (free, no card).';
       }
       if (btnEl && !btnEl.disabled && String(btnEl.textContent || '').indexOf('Saved') < 0) {
-        btnEl.textContent = tag
-          ? ('Email My ' + tag + ' Summary Free \u2192')
-          : 'Email My Stress-Test Summary Free \u2192';
+        btnEl.textContent = scaleStr
+          ? ('Email My ' + scaleStr + ' Crash-Buffer Note \u2192')
+          : 'Email My Crash-Buffer Note \u2192';
       }
     } catch (_) {}
   }

@@ -479,7 +479,32 @@
     } else if (typeof summary.cash_buffer_months === 'number' && summary.cash_buffer_months > 0 && parts.length < 2) {
       parts.push(summary.cash_buffer_months + '-mo buffer');
     }
-    return parts.slice(0, 2).join(' \u00b7 ');
+    return parts.slice(0, 2).join(' | ');
+  }
+
+  function syncEditorMemoHeading() {
+    try {
+      if (!isToolsPath()) return;
+      var slug = getToolSlug();
+      if (!slug) return;
+      var emailTarget = findEmailTarget();
+      if (!emailTarget || !emailTarget.mountParent) return;
+      var crmSummary = buildCrmSummary();
+      var scenarioTag = formatScenarioTag(crmSummary);
+      var boxEl = emailTarget.mountParent;
+      var formHeading = boxEl.querySelector('h2, h3');
+      if (formHeading) {
+        formHeading.textContent = scenarioTag
+          ? ('Email yourself a 2000/2008/2022 crash-buffer note for your ' + scenarioTag + ' scenario')
+          : 'Email yourself a 2000/2008/2022 crash-buffer note for your scenario';
+      }
+      var submitBtn = boxEl.querySelector('form button[type="submit"]');
+      if (submitBtn && !submitBtn.disabled) {
+        submitBtn.textContent = scenarioTag
+          ? ('Email My ' + scenarioTag + ' Note \u2192')
+          : 'Email My Crash-Buffer Note \u2192';
+      }
+    } catch (_u) {}
   }
 
   function applyLocalBridge() {
@@ -501,17 +526,7 @@
         emailCopyWithPers = emailCopyWithPers + ' Request a free stress-test summary personalized to your scenario inputs' + (scenarioTag ? (' (' + scenarioTag + ')') : '') + '.';
       }
       renderBridgeNode(emailTarget, 'email', copy.state, copy.emailBadge, emailCopyWithPers);
-      try {
-        var boxEl = emailTarget.mountParent;
-        var formHeading = boxEl.querySelector('h2, h3');
-        if (formHeading && scenarioTag) {
-          formHeading.textContent = 'Email Your ' + scenarioTag + ' Stress-Test Summary';
-        }
-        var submitBtn = boxEl.querySelector('form button[type="submit"]');
-        if (submitBtn && !submitBtn.disabled && scenarioTag) {
-          submitBtn.textContent = 'Email My ' + scenarioTag + ' Summary \u2192';
-        }
-      } catch (_u) {}
+      syncEditorMemoHeading();
     }
     if (simTarget) {
       renderBridgeNode(simTarget, 'sim12', copy.state, copy.simBadge, copy.simCopy);
@@ -522,6 +537,8 @@
     if (!isToolsPath()) return;
     var slug = getToolSlug();
     if (!slug) return;
+
+    setTimeout(syncEditorMemoHeading, 60);
 
     var userHasInteracted = false;
 

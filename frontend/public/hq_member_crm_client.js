@@ -628,20 +628,39 @@
     }
   }
 
+  function getNormalizedPagePath() {
+    try {
+      var pn = String((global.location && global.location.pathname) || '/').trim() || '/';
+      pn = pn.replace(/\/index\.html$/i, '/').replace(/\.html$/i, '');
+      if (pn.length > 1 && pn.indexOf('/tools/') === 0 && pn !== '/tools/') {
+        pn = pn.replace(/\/+$/, '');
+      }
+      return pn.slice(0, 120) || '/';
+    } catch (_) {
+      return '/';
+    }
+  }
+
+  function getTomToolSlugFromPath() {
+    try {
+      var pn = getNormalizedPagePath().toLowerCase();
+      var m = pn.match(/^\/tools\/([a-z0-9-]{2,64})$/);
+      return m ? m[1] : '';
+    } catch (_) {
+      return '';
+    }
+  }
+
   function classifyCheckoutStepFromHref(href, el) {
     var h = String(href || '').toLowerCase();
     var pAttr = el ? String(el.getAttribute('data-whop-plan') || el.getAttribute('data-kfg-paid-plan') || el.getAttribute('data-csp-arg') || el.getAttribute('data-tom-paid-plan') || el.getAttribute('data-gba-paid-plan') || '').toLowerCase() : '';
     if (pAttr === 'tool_sim12' || pAttr === 'sim12' || pAttr === 'offline_sim' || h.indexOf('plan_hcbwebbrq7wwd') >= 0) {
-      var toolSlug = '';
-      try {
-        var pn = String((global.location && global.location.pathname) || '').toLowerCase();
-        var mSlug = pn.match(/^\/tools\/([a-z0-9-]{2,64})\/?$/);
-        if (mSlug) toolSlug = mSlug[1];
-        else if (pn === '/tools' || pn === '/tools/') toolSlug = 'hub';
-      } catch (_ts) {}
-      return toolSlug ? ('tool_sim12:' + toolSlug) : 'tool_sim12';
+      return 'sim12';
     }
-    if (pAttr === 'starter' || pAttr === 'single' || pAttr === 'tier1' || h.indexOf('plan_xiplzfnr8slmz') >= 0 || h.indexOf('plan_j2eaow4jizw2m') >= 0 || h.indexOf('polar_cl_v2pl') >= 0 || h.indexOf('/products/damap') >= 0) {
+    if (h.indexOf('plan_xiplzfnr8slmz') >= 0 || (detectDivFromHost() === 'TOM' && pAttr === 'starter')) {
+      return 'starter9';
+    }
+    if (pAttr === 'starter' || pAttr === 'single' || pAttr === 'tier1' || h.indexOf('plan_j2eaow4jizw2m') >= 0 || h.indexOf('polar_cl_v2pl') >= 0 || h.indexOf('/products/damap') >= 0) {
       return 'step2_low';
     }
     if (pAttr === 'annual' || pAttr === 'premium' || pAttr === 'tier3' || h.indexOf('plan_9sdgfi753ucxq') >= 0 || h.indexOf('plan_ahyixblde0csq') >= 0 || h.indexOf('polar_cl_icvf') >= 0 || h.indexOf('/products/88dyn') >= 0) {
@@ -713,10 +732,16 @@
         _lastCheckoutClickByDiv[d] = nowMs;
       }
 
+      var normPath = (extra && extra.page_path) ? String(extra.page_path).slice(0, 120) : getNormalizedPagePath();
+      if (evName === 'quiz_complete') {
+        try { sessionStorage.setItem('dc_quiz_complete_' + d, '1'); } catch (_) {}
+      }
+
       if (isInternal) {
         _recordFunnelDebug({
           div_code: d,
           event_name: evName,
+          page_path: normPath,
           event_meta: String((extra && extra.event_meta) || ''),
           debounced: false,
           skipped_internal: true,
@@ -735,7 +760,7 @@
         utm_medium: utm.utm_medium || (extra && extra.utm_medium) || '',
         utm_campaign: utm.utm_campaign || (extra && extra.utm_campaign) || '',
         utm_content: utm.utm_content || (extra && extra.utm_content) || '',
-        page_path: (global.location && global.location.pathname) ? global.location.pathname : '/',
+        page_path: normPath,
         visitor_id: prof.visitor_id,
         ref_code: (extra && extra.ref_code) || prof.referred_by || '',
         referrer_host: getReferrerHost(),
@@ -755,6 +780,7 @@
       _recordFunnelDebug({
         div_code: d,
         event_name: evName,
+        page_path: normPath,
         event_meta: payload.event_meta,
         debounced: false,
         skipped_internal: false,
@@ -1128,6 +1154,7 @@
     var consentAt = String((opts && opts.consent_at) || nowIso).trim();
     var _vp = getOrCreateVisitorProfile();
     var _qa = Boolean(isInternalOrBotTraffic() || detectIsQaOrBot() || (opts && opts.is_qa));
+    var normPath = getNormalizedPagePath();
     var payload = {
       div_code: div,
       div: div,
@@ -1135,6 +1162,7 @@
       nickname: nickname,
       segment: segment,
       consent_at: consentAt,
+      page_path: normPath,
       visitor_id: _vp.visitor_id,
       ref_code: _vp.referred_by,
       is_qa: _qa,
@@ -1143,6 +1171,7 @@
         lang: lang,
         segment: segment,
         consent_at: consentAt,
+        page_path: normPath,
         utm: captureUtmParams(),
         visitor_id: _vp.visitor_id,
         referred_by: _vp.referred_by,
@@ -1156,6 +1185,18 @@
       var tomSummary = (opts && opts.tom_summary && typeof opts.tom_summary === 'object')
         ? sanitizeTomSummary(opts.tom_summary)
         : buildAutoTomSummary(opts, rawSegInput, message);
+      var curToolSlug = getTomToolSlugFromPath();
+      if (!tomSummary && curToolSlug) {
+        if (global.__dcTomToolsBridge && typeof global.__dcTomToolsBridge.buildCrmSummary === 'function') {
+          try { tomSummary = sanitizeTomSummary(global.__dcTomToolsBridge.buildCrmSummary()); } catch (_) {}
+        }
+        if (!tomSummary) {
+          tomSummary = sanitizeTomSummary({ source: 'tools_calculator', tool_slug: curToolSlug });
+        }
+      }
+      if (tomSummary && curToolSlug && !tomSummary.tool_slug) {
+        tomSummary.tool_slug = curToolSlug;
+      }
       if (tomSummary) {
         payload.tom_summary = tomSummary;
         payload.metadata.tom_summary = tomSummary;
@@ -2101,6 +2142,113 @@
 
       // Track 3: Non-subscribed exit-intent slim save bar (max 1x/session)
       initExitIntentSaveBar(div);
+
+      // TOM 5-Step D1 Funnel Tracking: tool_use, quiz_complete fallback, and email_form_view (IntersectionObserver)
+      if (div === 'TOM' && global.document) {
+        (function initTomFiveStepFunnel() {
+          try {
+            var normPath = getNormalizedPagePath();
+            var toolSlug = getTomToolSlugFromPath();
+
+            function isVisibleBox(el) {
+              if (!el || el.hidden) return false;
+              try {
+                var cs = global.getComputedStyle ? global.getComputedStyle(el) : null;
+                if (cs && (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0')) return false;
+                var r = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+                return Boolean(r && r.height > 20 && r.width > 20);
+              } catch (_) {
+                return false;
+              }
+            }
+
+            // Step 2a: tool_use on /tools/<slug> (1x/session per slug)
+            if (toolSlug) {
+              var fireToolUse = function () {
+                try {
+                  var k = 'dc_tool_use_' + toolSlug;
+                  if (sessionStorage.getItem(k) === '1') return;
+                  sessionStorage.setItem(k, '1');
+                  trackFunnelEvent('TOM', 'tool_use', { page_path: normPath, event_meta: toolSlug });
+                } catch (_) {}
+              };
+              global.addEventListener('dc:tom-tool-calculated', function (ev) {
+                if (ev && ev.detail && ev.detail.userTriggered === true) {
+                  fireToolUse();
+                }
+              });
+              var calcRoot = global.document.getElementById('dcCalcRoot')
+                || global.document.getElementById('dcTypeAToolApp')
+                || global.document.getElementById('dcSeasonalToolApp')
+                || global.document.querySelector('main section:first-of-type');
+              if (calcRoot) {
+                var calcCtrls = calcRoot.querySelectorAll('input:not([type="email"]):not([name="website_hp"]), select');
+                for (var ci = 0; ci < calcCtrls.length; ci++) {
+                  if (calcCtrls[ci].closest && calcCtrls[ci].closest('form[data-dc-pseo-signup], [data-dc-editor-memo-form]')) continue;
+                  calcCtrls[ci].addEventListener('input', fireToolUse);
+                  calcCtrls[ci].addEventListener('change', fireToolUse);
+                }
+                var presetBtns = calcRoot.querySelectorAll('[data-preset], [data-rmd-preset], button[data-calc-run]');
+                for (var pi = 0; pi < presetBtns.length; pi++) {
+                  presetBtns[pi].addEventListener('click', fireToolUse);
+                }
+              }
+            } else if (normPath === '/') {
+              // Step 2b: quiz_complete belt-and-suspenders check on main Screen 2
+              var checkMainQuizComplete = function () {
+                try {
+                  if (sessionStorage.getItem('dc_quiz_complete_TOM') === '1') return;
+                  var s2 = global.document.getElementById('tomMorningBellClub') || global.document.getElementById('pwScreen2');
+                  if (s2 && isVisibleBox(s2)) {
+                    sessionStorage.setItem('dc_quiz_complete_TOM', '1');
+                    trackFunnelEvent('TOM', 'quiz_complete', { page_path: '/', event_meta: 'main_stepup_complete' });
+                  }
+                } catch (_) {}
+              };
+              if (typeof MutationObserver === 'function' && global.document.body) {
+                var qMo = new MutationObserver(checkMainQuizComplete);
+                qMo.observe(global.document.body, { subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+              }
+            }
+
+            // Step 3: email_form_view via IntersectionObserver (1x/session per page_path)
+            var efKey = 'dc_email_form_view_' + normPath;
+            var efMeta = toolSlug ? toolSlug : (normPath.indexOf('/tools') === 0 ? 'tools-hub' : 'main');
+            var targetFormBox = normPath === '/'
+              ? global.document.getElementById('tom-passwordless-club-signup')
+              : (global.document.querySelector('[data-dc-editor-memo-form="1"]')
+                || global.document.querySelector('section.crm-box, section.signup-box')
+                || global.document.querySelector('form[data-dc-pseo-signup]'));
+
+            if (targetFormBox && sessionStorage.getItem(efKey) !== '1') {
+              var fireFormView = function () {
+                try {
+                  if (sessionStorage.getItem(efKey) === '1') return false;
+                  if (!isVisibleBox(targetFormBox)) return false;
+                  sessionStorage.setItem(efKey, '1');
+                  trackFunnelEvent('TOM', 'email_form_view', { page_path: normPath, event_meta: efMeta });
+                  return true;
+                } catch (_) {
+                  return false;
+                }
+              };
+              if (typeof global.IntersectionObserver === 'function') {
+                var io = new global.IntersectionObserver(function (entries) {
+                  for (var ei = 0; ei < entries.length; ei++) {
+                    if (entries[ei].isIntersecting && entries[ei].intersectionRatio >= 0.2) {
+                      if (fireFormView()) {
+                        try { io.disconnect(); } catch (_) {}
+                        break;
+                      }
+                    }
+                  }
+                }, { threshold: [0.2, 0.5] });
+                io.observe(targetFormBox);
+              }
+            }
+          } catch (_) {}
+        })();
+      }
     });
   }
 

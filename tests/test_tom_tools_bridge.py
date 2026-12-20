@@ -245,10 +245,12 @@ process.stdout.write(JSON.stringify({
 """
     proc = subprocess.run(["node", "-e", runner, crm_path], capture_output=True, text=True, encoding="utf-8", check=True)
     res = json.loads(proc.stdout)
-    assert res["sim12Tool"][0]["body"]["event_meta"] == "tool_sim12:4-percent-rule-bear-market-start"
+    assert res["sim12Tool"][0]["body"]["event_meta"] == "sim12"
     assert res["sim12Tool"][0]["body"]["div_code"] == "TOM"
-    assert res["sim12Hub"][0]["body"]["event_meta"] == "tool_sim12:hub"
-    assert res["starter9"][0]["body"]["event_meta"] == "step2_low"
+    assert res["sim12Tool"][0]["body"]["page_path"] == "/tools/4-percent-rule-bear-market-start"
+    assert res["sim12Hub"][0]["body"]["event_meta"] == "sim12"
+    assert res["sim12Hub"][0]["body"]["page_path"] == "/tools/"
+    assert res["starter9"][0]["body"]["event_meta"] == "starter9"
     assert res["monthly29"][0]["body"]["event_meta"] == "step3_core"
     assert res["annual199"][0]["body"]["event_meta"] == "step4_premium"
 
@@ -265,7 +267,8 @@ def test_tools_type_a_and_web03_zero_em_dash_and_21_page_parity():
     for p in tool_htmls:
         raw = p.read_text(encoding="utf-8")
         assert "/assets/dc-tom-tools-bridge.css?v=20261219bridge" in raw
-        assert "/assets/dc-tom-tools-bridge.js?v=20261220copy1" in raw
+        assert "/assets/dc-tom-tools-bridge.js?v=20261220care1" in raw
+        assert "data-dc-editor-memo-form=\"1\"" in raw
         assert "plan_hCBWEBBRq7WwD" in raw
         assert not re.search(r"[가-힣]", raw)
         dist_p = REPO_ROOT / "dist" / "tools" / p.name
