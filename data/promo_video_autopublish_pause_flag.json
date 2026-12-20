@@ -1,0 +1,46 @@
+{
+  "schema_version": "promo-video-autopublish-pause-v1",
+  "directive_id": "PROMO-QUALITY-GATE-01",
+  "paused": true,
+  "paused_at_kst": "2026-12-20T16:48:00+09:00",
+  "reason": "Quality-over-quantity transition: pause all legacy-spec banked YT Shorts & IG Reels/Carousel auto-publishing across all 5 divisions (KFK/TOM/KFG/GBA/HERO) until Chairman & Pickle approve v2 human-craft live-action pilots (PROMO-SAMPLE-PILOT-02).",
+  "paused_channels": [
+    "youtube_shorts_all_5div",
+    "instagram_reels_all_5div",
+    "instagram_carousel_legacy_all_5div",
+    "daily_ig_yt_parity_selfheal"
+  ],
+  "kept_active_channels": [
+    "threads_kfk_human_voice",
+    "threads_tom_human_voice",
+    "flow_vault_dawn_clip_capture",
+    "bluesky_tom_human_voice",
+    "ig_token_refresh_only"
+  ],
+  "paused_gha_workflows_div1": [
+    ".github/workflows/ig_publish.yml",
+    ".github/workflows/yt_shorts_deliverables_publish.yml",
+    ".github/workflows/daily_ig_yt_parity_1315_selfheal.yml",
+    ".github/workflows/daily-auto-promo.yml (Slot A/B/Carousel video crons only; token refresh & sweeps kept)"
+  ],
+  "paused_windows_tasks": [
+    "DC_Daily_Manifest_Prestage_0715",
+    "DC_IG_AutoRecover_20261213_GBA_1247",
+    "DC_IG_AutoRecover_20261213_GBA_1337",
+    "DC_IG_AutoRecover_20261213_TOM_1015",
+    "DC_IG_AutoRecover_20261214_KFK_1335",
+    "DC_IG_AutoRecover_20261219_GBA_1155",
+    "DC_IG_AutoRecover_20261219_GBA_1245",
+    "DC_IG_AutoRecover_20261219_GBA_1335",
+    "DC_IG_Carousel_20261213_GBA",
+    "DC_IG_Carousel_20261213_TOM",
+    "DC_IG_Recover_20261213_GBA_1155",
+    "DC_IG_PostVerify_10m",
+    "DC_IG_Preflight_30m_0840",
+    "DC_IG_Proactive_Watchdog_1307",
+    "DC_IG_Proactive_Watchdog_2117",
+    "DC_Omni_Guard_Ticker_10m",
+    "DreamCompany_Dawn_0200_YT_Bridge_And_Community",
+    "DC_AB_Winner_Reorder_20261218_1400"
+  ]
+}

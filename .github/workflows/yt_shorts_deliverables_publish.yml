@@ -1,10 +1,11 @@
 name: Dream Company YouTube Shorts Deliverables Publisher (Official Data API v3)
 
 on:
-  schedule:
-    # Daily repeating 7 days/week on non-congested prime minutes (08:23 KST primary + 08:41 KST idempotent backup!)
-    - cron: "23 23 * * *"
-    - cron: "41 23 * * *"
+  # [PAUSED 2026-12-20 PROMO-QUALITY-GATE-01] Legacy YT/IG video auto-publish paused until v2 pilot approval
+  # schedule:
+  #     # Daily repeating 7 days/week on non-congested prime minutes (08:23 KST primary + 08:41 KST idempotent backup!)
+  #     - cron: "23 23 * * *"
+  #     - cron: "41 23 * * *"
   workflow_dispatch:
     inputs:
       unit:

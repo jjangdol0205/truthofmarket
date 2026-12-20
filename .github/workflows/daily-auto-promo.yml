@@ -5,22 +5,31 @@ on:
     # Meta 4-Rule Safety: 55-min staggered Morning Slot A crons (HQ Directive #45: TOM UI-reel retired; 17 22 keeps Mon/Thu SEO & Pinterest!)
     # 07:17 KST (SEO/Pin wave) -> 08:12 KST (KFG) -> 09:07 KST (GBA) -> 10:02 KST (HERO) -> 10:57 KST (KFK)
     - cron: "17 22 * * *"
-    - cron: "12 23 * * *"
-    - cron: "7 0 * * *"
-    - cron: "2 1 * * *"
-    - cron: "57 1 * * *"
+    # [PAUSED 2026-12-20 PROMO-QUALITY-GATE-01] Legacy YT/IG video auto-publish paused until v2 pilot approval
+    # - cron: "12 23 * * *"
+    # [PAUSED 2026-12-20 PROMO-QUALITY-GATE-01] Legacy YT/IG video auto-publish paused until v2 pilot approval
+    # - cron: "7 0 * * *"
+    # [PAUSED 2026-12-20 PROMO-QUALITY-GATE-01] Legacy YT/IG video auto-publish paused until v2 pilot approval
+    # - cron: "2 1 * * *"
+    # [PAUSED 2026-12-20 PROMO-QUALITY-GATE-01] Legacy YT/IG video auto-publish paused until v2 pilot approval
+    # - cron: "57 1 * * *"
     # Evening Slot B (HQ Directive #45 + [PROMO-PRECISION-ENGINE-01] TOM US Morning Golden Time 08:55 ET = 22:55 KST, +47m >= 45m after KFK 22:08 KST!)
     # 20:18 KST (KFG B-roll) -> 21:13 KST (GBA B-roll) -> 22:08 KST (KFK Drama) -> 22:55 KST Mon/Wed/Fri (TOM Flow · US 08:55 ET)
-    - cron: "55 13 * * 1,3,5"
-    - cron: "18 11 * * *"
-    - cron: "13 12 * * *"
-    - cron: "8 13 * * *"
+    # [PAUSED 2026-12-20 PROMO-QUALITY-GATE-01] Legacy YT/IG video auto-publish paused until v2 pilot approval
+    # - cron: "55 13 * * 1,3,5"
+    # [PAUSED 2026-12-20 PROMO-QUALITY-GATE-01] Legacy YT/IG video auto-publish paused until v2 pilot approval
+    # - cron: "18 11 * * *"
+    # [PAUSED 2026-12-20 PROMO-QUALITY-GATE-01] Legacy YT/IG video auto-publish paused until v2 pilot approval
+    # - cron: "13 12 * * *"
+    # [PAUSED 2026-12-20 PROMO-QUALITY-GATE-01] Legacy YT/IG video auto-publish paused until v2 pilot approval
+    # - cron: "8 13 * * *"
     # Dedicated Nighttime Post-Publish Comment Sweep (21:41 KST & 22:41 KST — catches 21:27 KFK & late evening publishes within ~14m!)
     - cron: "41 12 * * *"
     - cron: "41 13 * * *"
     # HQ Directive #46 (P0-1): Mon/Wed/Fri IG 5-Slide Carousel isolated Dawn slot: 05:27 KST (20:27 UTC Sun/Tue/Thu)
     # 7h+ after KFK Slot B (22:08 KST), 2h45m before KFG Slot A (08:12 KST), ZERO midnight KST DOW rollover bug!
-    - cron: "27 20 * * 0,2,4"
+    # [PAUSED 2026-12-20 PROMO-QUALITY-GATE-01] Legacy YT/IG video auto-publish paused until v2 pilot approval
+    # - cron: "27 20 * * 0,2,4"
     # Weekly Sunday 23:10 KST (Sunday 14:10 UTC) — Anti-Goodhart Hill-Climbing Weight Evolution (48h+ matured, 70/30 ACTIVE)
     - cron: "10 14 * * 0"
     # Twice-weekly Mon & Thu 06:11 KST (Sun/Wed 21:11 UTC) — ACTIVE 3-Tier Self-Learning Evolution (#45 unlocked!) + IG token refresh
