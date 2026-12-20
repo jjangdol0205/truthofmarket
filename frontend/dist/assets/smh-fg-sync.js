@@ -236,6 +236,10 @@
 
       var box = document.getElementById('tom-passwordless-club-signup');
       if (!box) return;
+      var gateEmailInp = document.getElementById('pwGateEmailInput');
+      if (gateEmailInp && gateEmailInp.placeholder !== 'you@example.com') {
+        gateEmailInp.placeholder = 'you@example.com';
+      }
       var titleEl = box.querySelector('.pw-save-summary-title');
       var leadEl = box.querySelector('p');
       var btnEl = document.getElementById('btnPwGateSubmit');

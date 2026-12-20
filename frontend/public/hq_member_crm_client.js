@@ -210,6 +210,281 @@
   }
 
   /* ==========================================================================
+   * Track 1: Checkout Click Abandonment Tracking (TOM Whop / KFK Latpeed)
+   * 100% ASCII / Zero-Hangul for TOM production hygiene
+   * ========================================================================== */
+  var KFK_LATPEED_PRODUCT_MAP = {
+    '12srj': '12srJ',
+    'damap': 'daMaP',
+    'ogiyl': 'OgiyL',
+    'iyyu9': 'IYyU9',
+    '_5nq4': '_5Nq4',
+    '88dyn': '88DyN'
+  };
+  var TOM_WHOP_PRODUCT_MAP = {
+    'plan_hcbwebbrq7wwd': 'sim12',
+    'plan_xiplzfnr8slmz': 'starter9',
+    'plan_xvjenwyrdef8t': 'monthly29',
+    'plan_9sdgfi753ucxq': 'annual199'
+  };
+
+  function extractCheckoutProductCode(div, href) {
+    var h = String(href || '');
+    var low = h.toLowerCase();
+    var mTom = low.match(/whop\.com\/checkout\/(plan_[a-z0-9]+)/);
+    if (mTom && Object.prototype.hasOwnProperty.call(TOM_WHOP_PRODUCT_MAP, mTom[1])) {
+      return TOM_WHOP_PRODUCT_MAP[mTom[1]];
+    }
+    var mKfk = low.match(/latpeed\.com\/products\/([a-z0-9_-]+)/);
+    if (mKfk && Object.prototype.hasOwnProperty.call(KFK_LATPEED_PRODUCT_MAP, mKfk[1])) {
+      return KFK_LATPEED_PRODUCT_MAP[mKfk[1]];
+    }
+    return '';
+  }
+
+  function getPendingCheckoutKey(div) {
+    return 'dc_pending_checkout_click_' + String(div || detectDivFromHost()).toUpperCase();
+  }
+
+  function savePendingCheckoutClick(div, productCode, clickedAt) {
+    if (!productCode) return null;
+    var rec = {
+      product_code: String(productCode),
+      clicked_at: String(clickedAt || new Date().toISOString())
+    };
+    try {
+      localStorage.setItem(getPendingCheckoutKey(div), JSON.stringify(rec));
+    } catch (_) {}
+    return rec;
+  }
+
+  function readPendingCheckoutClick(div) {
+    try {
+      var raw = localStorage.getItem(getPendingCheckoutKey(div));
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.product_code === 'string' && parsed.product_code) {
+        return {
+          product_code: parsed.product_code.slice(0, 48),
+          clicked_at: String(parsed.clicked_at || new Date().toISOString()).slice(0, 40)
+        };
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function clearPendingCheckoutClick(div) {
+    try {
+      localStorage.removeItem(getPendingCheckoutKey(div));
+    } catch (_) {}
+  }
+
+  function getSavedMemberEmail(div) {
+    var d = String(div || detectDivFromHost()).toUpperCase();
+    var em = '';
+    try {
+      var m = getLocalMember(d);
+      if (m && m.email) em = String(m.email).trim().toLowerCase();
+      if (!em && d === 'TOM') {
+        em = String(localStorage.getItem('tom_free_member_email') || '').trim().toLowerCase();
+      }
+      if (!em && d === 'KFK') {
+        var rawP = localStorage.getItem('kfk_atelier_profile_v1');
+        if (rawP) {
+          var pObj = JSON.parse(rawP);
+          if (pObj && pObj.parentEmail) em = String(pObj.parentEmail).trim().toLowerCase();
+        }
+      }
+    } catch (_) {}
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em) ? em : '';
+  }
+
+  function sendCheckoutAbandonTrack(div, productCode, clickedAt) {
+    var d = String(div || detectDivFromHost()).toUpperCase();
+    if (!productCode) return;
+    var ts = String(clickedAt || new Date().toISOString());
+    savePendingCheckoutClick(d, productCode, ts);
+    var email = getSavedMemberEmail(d);
+    if (!email || typeof fetch !== 'function') return;
+    var vp = getOrCreateVisitorProfile();
+    var qa = Boolean(isInternalOrBotTraffic() || detectIsQaOrBot());
+    try {
+      fetch(CLOUD_API_BASE + '/api/checkout/abandon-track', {
+        method: 'POST',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          div_code: d,
+          email: email,
+          visitor_id: vp.visitor_id,
+          product_code: String(productCode),
+          clicked_at: ts,
+          is_qa: qa
+        })
+      }).catch(function () {});
+    } catch (_) {}
+  }
+
+  function dismissExitSaveBar(div, markShown) {
+    try {
+      var d = String(div || detectDivFromHost()).toUpperCase();
+      if (markShown) {
+        sessionStorage.setItem('dc_exit_save_shown_' + d, '1');
+      }
+      var bar = global.document && global.document.getElementById('dc-exit-save-bar');
+      if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+    } catch (_) {}
+  }
+
+  function initExitIntentSaveBar(div) {
+    var d = String(div || detectDivFromHost()).toUpperCase();
+    if (d !== 'TOM') return;
+    if (!global.document || !global.document.body || global.__dcExitSaveInitTom) return;
+    global.__dcExitSaveInitTom = true;
+    var shownKey = 'dc_exit_save_shown_' + d;
+
+    function isShownNode(el) {
+      if (!el || el.hidden) return false;
+      try {
+        var cs = global.getComputedStyle ? global.getComputedStyle(el) : null;
+        if (cs && (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0')) return false;
+        var r = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+        return Boolean(r && r.width > 10 && r.height > 10);
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function isToolsCalcPage() {
+      try {
+        var p = String((global.location && global.location.pathname) || '/').replace(/\/+$/, '');
+        return p.indexOf('/tools/') === 0 && p !== '/tools' && p !== '/tools/index.html';
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function findTomTargetEmailInput() {
+      var doc = global.document;
+      if (isToolsCalcPage()) {
+        return doc.querySelector('section.crm-box input[type="email"], section.signup-box input[type="email"], form[data-dc-pseo-signup] input[type="email"], #tomRmdEmail, input[type="email"]');
+      }
+      return doc.getElementById('pwGateEmailInput');
+    }
+
+    function isEligible() {
+      try {
+        if (sessionStorage.getItem(shownKey) === '1') return false;
+        if (global.document.getElementById('dc-exit-save-bar')) return false;
+        if (getSavedMemberEmail(d)) return false;
+        if (isToolsCalcPage()) {
+          var hasBridge = Boolean(global.document.querySelector('[data-dc-bridge="email"]'));
+          if (!hasBridge) return false;
+          var toolInp = findTomTargetEmailInput();
+          return Boolean(toolInp && !toolInp.disabled && isShownNode(toolInp));
+        }
+        var s2 = global.document.getElementById('pwScreen2');
+        var club = global.document.getElementById('tomMorningBellClub');
+        var screenActive = Boolean((s2 && isShownNode(s2)) || (club && isShownNode(club)));
+        if (!screenActive) return false;
+        var unlockBox = global.document.getElementById('tom-email-instant-unlock');
+        if (unlockBox && isShownNode(unlockBox)) return false;
+        var gateForm = global.document.getElementById('pwFreeGateForm');
+        var gateInp = global.document.getElementById('pwGateEmailInput');
+        return Boolean(gateForm && isShownNode(gateForm) && gateInp && isShownNode(gateInp));
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function showBar() {
+      if (!isEligible()) return;
+      try { sessionStorage.setItem(shownKey, '1'); } catch (_) {}
+      var bar = global.document.createElement('div');
+      bar.id = 'dc-exit-save-bar';
+      bar.setAttribute('role', 'region');
+      bar.setAttribute('aria-label', 'Save stress-test results to email');
+      bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;width:100%;max-width:100vw;box-sizing:border-box;height:56px;max-height:64px;z-index:9999;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:#0F2C22;color:#FFFFFF;box-shadow:0 -4px 16px rgba(15,23,42,0.22);border-top:1px solid rgba(255,255,255,0.16);overflow:hidden;';
+
+      var msg = global.document.createElement('span');
+      msg.textContent = 'Your stress-test numbers reset when you close this tab.';
+      msg.style.cssText = 'flex:1 1 auto;min-width:0;font-size:12px;line-height:1.28;font-weight:600;color:#FFFFFF;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;';
+
+      var cta = global.document.createElement('button');
+      cta.type = 'button';
+      cta.id = 'dc-exit-save-cta';
+      cta.textContent = 'Save to Email';
+      cta.style.cssText = 'flex:0 0 auto;white-space:nowrap;height:36px;padding:0 11px;border-radius:7px;border:0;background:#FFFFFF;color:#0F2C22;font-size:12.5px;font-weight:800;cursor:pointer;';
+      cta.addEventListener('click', function () {
+        dismissExitSaveBar(d, true);
+        var inp = findTomTargetEmailInput();
+        if (inp) {
+          try { inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+          try { inp.focus(); } catch (_) {}
+          setTimeout(function () { try { inp.focus(); } catch (_) {} }, 260);
+        }
+      });
+
+      var closeBtn = global.document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.id = 'dc-exit-save-close';
+      closeBtn.setAttribute('aria-label', 'Close');
+      closeBtn.textContent = '\u00d7';
+      closeBtn.style.cssText = 'flex:0 0 auto;width:32px;height:32px;border-radius:6px;border:1px solid rgba(255,255,255,0.28);background:transparent;color:#FFFFFF;font-size:18px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;';
+      closeBtn.addEventListener('click', function () {
+        dismissExitSaveBar(d, true);
+      });
+
+      bar.appendChild(msg);
+      bar.appendChild(cta);
+      bar.appendChild(closeBtn);
+      global.document.body.appendChild(bar);
+    }
+
+    var maxScrollY = 0;
+    var wasHidden = false;
+    global.addEventListener('scroll', function () {
+      if (!isEligible()) {
+        maxScrollY = 0;
+        return;
+      }
+      var curY = global.scrollY || global.pageYOffset || (global.document.documentElement ? global.document.documentElement.scrollTop : 0) || 0;
+      if (curY > maxScrollY) {
+        maxScrollY = curY;
+      } else if (maxScrollY >= 180 && (maxScrollY - curY) >= 100) {
+        showBar();
+      }
+    }, { passive: true });
+
+    global.document.addEventListener('visibilitychange', function () {
+      if (global.document.visibilityState === 'hidden') {
+        if (isEligible()) wasHidden = true;
+      } else if (global.document.visibilityState === 'visible' && wasHidden) {
+        wasHidden = false;
+        showBar();
+      }
+    });
+
+    if (global.document.documentElement) {
+      global.document.documentElement.addEventListener('mouseleave', function (ev) {
+        if (ev && typeof ev.clientY === 'number' && ev.clientY <= 12) {
+          showBar();
+        }
+      });
+    }
+
+    global.document.addEventListener('submit', function (ev) {
+      try {
+        var f = ev.target;
+        var inp = f && f.querySelector ? f.querySelector('input[type="email"]') : null;
+        if (inp && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(inp.value || '').trim())) {
+          dismissExitSaveBar(d, true);
+        }
+      } catch (_) {}
+    }, true);
+  }
+
+  /* ==========================================================================
    * AARRR Growth Engine v6: Anonymous Cohort Visitor ID, D1/D7/D30 Retention,
    * Closed-Loop ?ref= Referral Attribution & Micro-Funnel Tracking (100% ASCII)
    * ========================================================================== */
@@ -826,6 +1101,12 @@
         payload.metadata.tom_summary = tomSummary;
       }
     }
+    var pendingCheckout = readPendingCheckoutClick(div);
+    if (pendingCheckout) {
+      payload.checkout_click = pendingCheckout;
+      payload.metadata.checkout_click = pendingCheckout;
+    }
+    dismissExitSaveBar(div, true);
 
     saveLocalMember(div, {
       div: div,
@@ -838,6 +1119,9 @@
 
     return postCloudJson('/api/crm/register', payload).then(function (res) {
       if (res && res.ok) {
+        if (pendingCheckout) {
+          clearPendingCheckoutClick(div);
+        }
         res.div = div;
         res.email = email;
         res.segment = segment;
@@ -1752,9 +2036,16 @@
           if (/whop\.com|buy\.polar\.sh|latpeed\.com/i.test(href)) {
             var stepTag = classifyCheckoutStepFromHref(href, a);
             trackFunnelEvent(div, 'checkout_click', { event_meta: stepTag || 'pg_click' });
+            var prodCode = extractCheckoutProductCode(div, href);
+            if (prodCode) {
+              sendCheckoutAbandonTrack(div, prodCode, new Date().toISOString());
+            }
           }
         }, true);
       }
+
+      // Track 3: Non-subscribed exit-intent slim save bar (max 1x/session)
+      initExitIntentSaveBar(div);
     });
   }
 
@@ -1793,6 +2084,7 @@
     readCheckinHistory: readCheckinHistory,
     appendCheckinHistory: appendCheckinHistory,
     getLocalMember: getLocalMember,
+    trackCheckoutAbandon: sendCheckoutAbandonTrack,
     flushPendingQueue: flushPendingQueue
   };
 })(typeof window !== 'undefined' ? window : this);
