@@ -53,17 +53,27 @@
         if (btn) btn.disabled = true;
 
         var crm = window.DreamCompanyCRM;
+        var regOpts = {
+          action: 'register_member',
+          div: divCode,
+          email: email,
+          nickname: '',
+          segment: seg,
+          lang: lang,
+          notes: 'pseo:' + slug,
+          message: 'pseo:' + slug
+        };
+        if (String(divCode).toUpperCase() === 'TOM') {
+          try { localStorage.setItem('tom_free_member_email', email); } catch (_) {}
+          try {
+            if (window.__dcTomToolsBridge && typeof window.__dcTomToolsBridge.buildCrmSummary === 'function') {
+              var tomSum = window.__dcTomToolsBridge.buildCrmSummary();
+              if (tomSum) regOpts.tom_summary = tomSum;
+            }
+          } catch (_) {}
+        }
         var p = (crm && typeof crm.registerMember === 'function')
-          ? crm.registerMember({
-              action: 'register_member',
-              div: divCode,
-              email: email,
-              nickname: '',
-              segment: seg,
-              lang: lang,
-              notes: 'pseo:' + slug,
-              message: 'pseo:' + slug
-            })
+          ? crm.registerMember(regOpts)
           : Promise.resolve({ ok: true, local_fallback: true });
 
         Promise.resolve(p).then(function () {

@@ -591,12 +591,197 @@
     return m;
   }
 
+  function sanitizeTomSummary(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    function clampNumOrNull(val, minV, maxV, dec) {
+      if (val === null || val === undefined || val === '') return null;
+      var n = Number(val);
+      if (!isFinite(n) || n < minV || n > maxV) return null;
+      return dec === 1 ? (Math.round(n * 10) / 10) : Math.round(n);
+    }
+    var srcAllowed = { main_simulator: 1, tools_calculator: 1, fg_gauge: 1 };
+    var rawSrc = String(raw.source || '').trim();
+    var source = srcAllowed[rawSrc] ? rawSrc : 'main_simulator';
+
+    var rawSlug = String(raw.tool_slug || '').trim().toLowerCase();
+    var toolSlug = /^[a-z0-9-]{2,64}$/.test(rawSlug) ? rawSlug : '';
+
+    var portfolioUsd = clampNumOrNull(raw.portfolio_usd, 10000, 50000000, 0);
+    var monthlyDraw = clampNumOrNull(raw.monthly_withdrawal_usd, 100, 250000, 0);
+    var wRatePct = clampNumOrNull(raw.withdrawal_rate_pct, 0.5, 25.0, 1);
+    var horizonYrs = clampNumOrNull(raw.horizon_years, 1, 60, 0);
+    var cashBufMo = clampNumOrNull(raw.cash_buffer_months, 0, 120, 0);
+    var smhPct = clampNumOrNull(raw.smh_pct, 0, 100, 0);
+    var xlvPct = clampNumOrNull(raw.xlv_pct, 0, 100, 0);
+    var sgovPct = clampNumOrNull(raw.sgov_pct, 0, 100, 0);
+
+    var hasRatio = (smhPct !== null && xlvPct !== null && sgovPct !== null && (smhPct + xlvPct + sgovPct) > 0);
+    if (portfolioUsd === null && monthlyDraw === null && !toolSlug && !hasRatio) {
+      return null;
+    }
+
+    var objMap = { balanced: 1, growth: 1, preservation: 1 };
+    var rawObj = String(raw.objective || '').trim().toLowerCase();
+    var objective = objMap[rawObj] ? rawObj : '';
+
+    var comfMap = { dd10: 1, dd18: 1, dd25: 1 };
+    var rawComf = String(raw.comfort || '').trim().toLowerCase();
+    var comfort = comfMap[rawComf] ? rawComf : '';
+
+    var techMap = { tech_high: 1, tech_mid: 1, tech_low: 1 };
+    var rawTech = String(raw.tech_mix || '').trim().toLowerCase();
+    var techMix = techMap[rawTech] ? rawTech : '';
+
+    var rsMap = { risk: 1, calm: 1 };
+    var rawRs = String(raw.risk_state || '').trim().toLowerCase();
+    var riskState = rsMap[rawRs] ? rawRs : '';
+
+    var wpMap = {
+      sequence_crash: 1,
+      thin_cash_buffer: 1,
+      high_draw_rate: 1,
+      tech_concentration: 1,
+      sweep_cash_drag: 1,
+      irmaa_tax_cliff: 1,
+      rmd_forced_sale: 1,
+      ss_timing_gap: 1,
+      healthcare_inflation: 1,
+      steady_baseline: 1
+    };
+    var rawWp = String(raw.weak_point_key || '').trim().toLowerCase();
+    var weakPointKey = wpMap[rawWp] ? rawWp : 'steady_baseline';
+
+    var fgScore = clampNumOrNull(raw.fg_score, 0, 100, 1);
+    var fgLabel = String(raw.fg_label || '').replace(/[^A-Za-z0-9 \-]/g, '').trim().slice(0, 32);
+    var rawAsOf = String(raw.fg_as_of || '').trim();
+    var fgAsOf = /^\d{4}-\d{2}-\d{2}$/.test(rawAsOf) ? rawAsOf : '';
+
+    return {
+      source: source,
+      tool_slug: toolSlug,
+      portfolio_usd: portfolioUsd,
+      monthly_withdrawal_usd: monthlyDraw,
+      withdrawal_rate_pct: wRatePct,
+      horizon_years: horizonYrs,
+      cash_buffer_months: cashBufMo,
+      smh_pct: smhPct,
+      xlv_pct: xlvPct,
+      sgov_pct: sgovPct,
+      objective: objective,
+      comfort: comfort,
+      tech_mix: techMix,
+      risk_state: riskState,
+      weak_point_key: weakPointKey,
+      fg_score: fgScore,
+      fg_label: fgLabel,
+      fg_as_of: fgAsOf
+    };
+  }
+
+  function buildAutoTomSummary(opts, rawSeg, message) {
+    try {
+      var pn = String((global.location && global.location.pathname) || '').toLowerCase();
+      if ((pn === '/tools' || pn.indexOf('/tools/') === 0) && global.__dcTomToolsBridge && typeof global.__dcTomToolsBridge.buildCrmSummary === 'function') {
+        var toolSum = sanitizeTomSummary(global.__dcTomToolsBridge.buildCrmSummary());
+        if (toolSum) return toolSum;
+      }
+
+      var s2El = global.document ? global.document.getElementById('pwScreen2') : null;
+      var s2Active = false;
+      if (s2El) {
+        var cs2 = global.getComputedStyle ? global.getComputedStyle(s2El) : null;
+        s2Active = Boolean(
+          (s2El.classList && s2El.classList.contains('is-active')) ||
+          (cs2 ? (cs2.display !== 'none' && cs2.visibility !== 'hidden') : (s2El.style && s2El.style.display !== 'none'))
+        );
+      }
+      var segLower = String(rawSeg || '').trim().toLowerCase();
+      var msgStr = String(message || '');
+      var isMainSim = Boolean(segLower === 'retirement_401k_ira' || msgStr.indexOf('study_ratio=') >= 0 || s2Active);
+      if (!isMainSim) return null;
+
+      var ans = {};
+      try {
+        var savedStr = localStorage.getItem('tom_pw_stepup_answers_v1');
+        if (savedStr) {
+          var parsedAns = JSON.parse(savedStr);
+          if (parsedAns && typeof parsedAns === 'object') ans = parsedAns;
+        }
+      } catch (_) {}
+
+      function parsePctEl(id) {
+        var el = global.document ? global.document.getElementById(id) : null;
+        if (!el) return null;
+        var m = String(el.textContent || '').match(/(\d+(?:\.\d+)?)/);
+        return m ? Number(m[1]) : null;
+      }
+
+      var smhPct = parsePctEl('pwPctSmh');
+      var xlvPct = parsePctEl('pwPctXlv');
+      var sgovPct = parsePctEl('pwPctSgov');
+      if (smhPct === null || xlvPct === null || sgovPct === null) {
+        var rm = msgStr.match(/(\d+)%\s*SMH[^0-9]+(\d+)%\s*XLV[^0-9]+(\d+)%\s*SGOV/i);
+        if (rm) {
+          smhPct = Number(rm[1]);
+          xlvPct = Number(rm[2]);
+          sgovPct = Number(rm[3]);
+        }
+      }
+
+      var portUsd = Number(ans.scale) >= 10000 ? Math.round(Number(ans.scale)) : null;
+      var wdEl = global.document ? global.document.getElementById('pwWithdrawInput') : null;
+      var wdVal = wdEl ? Number(String(wdEl.value || '').replace(/[^0-9.]/g, '')) : NaN;
+      var monthlyDraw = (isFinite(wdVal) && wdVal >= 100) ? Math.round(wdVal) : null;
+      var wRate = (portUsd && monthlyDraw) ? (Math.round(((monthlyDraw * 12) / portUsd) * 1000) / 10) : null;
+
+      var obj = String(ans.objective || '').toLowerCase();
+      var comf = String(ans.comfort || '').toLowerCase();
+      var tMix = String(ans.techMix || ans.tech_mix || '').toLowerCase();
+
+      var wp = 'steady_baseline';
+      if (tMix === 'tech_high' || (smhPct !== null && smhPct >= 55)) {
+        wp = 'tech_concentration';
+      } else if (sgovPct !== null && sgovPct < 15) {
+        wp = 'thin_cash_buffer';
+      } else if (comf === 'dd10' || obj === 'preservation') {
+        wp = 'sequence_crash';
+      } else if (wRate !== null && wRate >= 4.5) {
+        wp = 'high_draw_rate';
+      }
+
+      var fg = (global && global.__dcTomLatestFg) ? global.__dcTomLatestFg : {};
+      return sanitizeTomSummary({
+        source: 'main_simulator',
+        tool_slug: '',
+        portfolio_usd: portUsd,
+        monthly_withdrawal_usd: monthlyDraw,
+        withdrawal_rate_pct: wRate,
+        horizon_years: null,
+        cash_buffer_months: null,
+        smh_pct: smhPct,
+        xlv_pct: xlvPct,
+        sgov_pct: sgovPct,
+        objective: obj,
+        comfort: comf,
+        tech_mix: tMix,
+        risk_state: wp !== 'steady_baseline' ? 'risk' : 'calm',
+        weak_point_key: wp,
+        fg_score: typeof fg.score === 'number' ? fg.score : null,
+        fg_label: String(fg.label_en || ''),
+        fg_as_of: String(fg.as_of_date || '')
+      });
+    } catch (_) {
+      return null;
+    }
+  }
+
   function registerMember(opts) {
     var div = String((opts && (opts.div || opts.div_code)) || detectDivFromHost()).trim().toUpperCase();
     var email = String((opts && opts.email) || '').trim().toLowerCase();
     var rawNickname = String((opts && opts.nickname) || '').trim();
     var nickname = (div === 'KFG' || div === 'KFK') ? '' : rawNickname;
-    var segment = normalizeCanonicalSegment(div, (opts && opts.segment) || 'general');
+    var rawSegInput = String((opts && opts.segment) || 'general');
+    var segment = normalizeCanonicalSegment(div, rawSegInput);
     var message = scrubChildBiometrics(div, (opts && (opts.message || opts.notes)) || '');
     var lang = String((opts && opts.lang) || '').trim();
 
@@ -632,6 +817,15 @@
         client_ts: nowIso
       }
     };
+    if (div === 'TOM') {
+      var tomSummary = (opts && opts.tom_summary && typeof opts.tom_summary === 'object')
+        ? sanitizeTomSummary(opts.tom_summary)
+        : buildAutoTomSummary(opts, rawSegInput, message);
+      if (tomSummary) {
+        payload.tom_summary = tomSummary;
+        payload.metadata.tom_summary = tomSummary;
+      }
+    }
 
     saveLocalMember(div, {
       div: div,

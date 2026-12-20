@@ -443,7 +443,9 @@
 
       var privEl = doc.createElement('p');
       privEl.className = 'dc-tool-bridge-privacy';
-      privEl.textContent = 'Calculated locally in your browser. Zero financial figures leave your device.';
+      privEl.textContent = kind === 'email'
+        ? 'Calculated locally. If you request your email summary, only your rounded scenario inputs are saved to send it.'
+        : 'Calculated locally in your browser. No account or brokerage login required.';
       existing.appendChild(privEl);
 
       parent.insertBefore(existing, parent.firstChild);
@@ -524,9 +526,154 @@
     }
   }
 
+  function numOrNull(v, minV, maxV, decimals) {
+    var n = Number(v);
+    if (!isFinite(n) || n < minV || n > maxV) return null;
+    if (decimals === 1) return Math.round(n * 10) / 10;
+    return Math.round(n);
+  }
+
+  function buildCrmSummary() {
+    if (!isToolsPath()) return null;
+    var slug = getToolSlug();
+    if (!slug || !/^[a-z0-9-]{2,64}$/.test(slug)) return null;
+    var snap = readLocalSnapshot(slug);
+    var copy = buildBridgeCopy(slug, snap);
+    var fg = (global && global.__dcTomLatestFg) ? global.__dcTomLatestFg : {};
+    var riskState = (copy && (copy.state === 'risk' || copy.state === 'calm')) ? copy.state : '';
+
+    var port = null;
+    var moDraw = null;
+    var wRate = null;
+    var horYrs = null;
+    var bufMo = null;
+    var smhPct = null;
+    var xlvPct = null;
+    var sgovPct = null;
+    var weakKey = 'steady_baseline';
+
+    if (slug === '4-percent-rule-bear-market-start') {
+      port = numOrNull(snap.inA, 10000, 50000000, 0);
+      wRate = numOrNull(snap.inB, 0.5, 25.0, 1);
+      if (port !== null && wRate !== null) moDraw = numOrNull((port * (wRate / 100)) / 12, 100, 250000, 0);
+      bufMo = 24;
+      horYrs = 10;
+      weakKey = (wRate !== null && wRate >= 4.5) ? 'high_draw_rate' : (riskState === 'risk' ? 'sequence_crash' : 'steady_baseline');
+    } else if (slug === 'safe-withdrawal-rate-crash-tester') {
+      port = numOrNull(snap.inA, 10000, 50000000, 0);
+      wRate = numOrNull(snap.inB, 0.5, 25.0, 1);
+      if (port !== null && wRate !== null) moDraw = numOrNull((port * (wRate / 100)) / 12, 100, 250000, 0);
+      bufMo = numOrNull(snap.inC, 0, 120, 0);
+      horYrs = 10;
+      weakKey = (bufMo !== null && bufMo < 24)
+        ? 'thin_cash_buffer'
+        : ((wRate !== null && wRate >= 4.5) ? 'high_draw_rate' : (riskState === 'risk' ? 'sequence_crash' : 'steady_baseline'));
+    } else if (slug === 'first-year-crash-survival') {
+      port = numOrNull(snap.inBal, 10000, 50000000, 0);
+      moDraw = numOrNull(Number(snap.inDraw || 0) / 12, 100, 250000, 0);
+      if (port && snap.inDraw > 0) wRate = numOrNull((Number(snap.inDraw) / port) * 100, 0.5, 25.0, 1);
+      bufMo = numOrNull(snap.inBuf, 0, 120, 0);
+      horYrs = 10;
+      weakKey = (bufMo !== null && bufMo < 24) ? 'thin_cash_buffer' : 'sequence_crash';
+    } else if (slug === 'smh-xlv-drawdown-recovery-calculator') {
+      smhPct = numOrNull(snap.inA, 0, 100, 0);
+      xlvPct = numOrNull(snap.inB, 0, 100, 0);
+      if (smhPct !== null && xlvPct !== null) {
+        sgovPct = numOrNull(Math.max(0, 100 - smhPct - xlvPct), 0, 100, 0);
+      }
+      weakKey = (smhPct !== null && smhPct >= 55)
+        ? 'tech_concentration'
+        : ((sgovPct !== null && sgovPct < 15) ? 'thin_cash_buffer' : 'steady_baseline');
+    } else if (slug === 'sgov-cash-sweep-drag-calculator' || slug === 'treasury-ladder-vs-sgov-yield') {
+      port = numOrNull(snap.inA, 10000, 50000000, 0);
+      weakKey = riskState === 'risk' ? 'sweep_cash_drag' : 'steady_baseline';
+    } else if (slug === 'irmaa-2026-bracket-cliff' || slug === 'medicare-irmaa-property-sale-63' || slug === 'roth-conversion-ladder-bracket-estimator') {
+      weakKey = riskState === 'risk' ? 'irmaa_tax_cliff' : 'steady_baseline';
+    } else if (slug === 'roth-conversion-ladder-62') {
+      port = numOrNull(snap.inA, 10000, 50000000, 0);
+      horYrs = 11;
+      weakKey = riskState === 'risk' ? 'irmaa_tax_cliff' : 'rmd_forced_sale';
+    } else if (slug === 'rmd-sgov-buffer') {
+      port = numOrNull(getNum('rmdBalance', 0), 10000, 50000000, 0);
+      var rmdAnn = parseDollarAmount(snap.rmdAnnual);
+      var spendMo = getNum('rmdMonthlySpend', 0);
+      moDraw = numOrNull(spendMo > 0 ? spendMo : (rmdAnn / 12), 100, 250000, 0);
+      if (port && rmdAnn > 0) wRate = numOrNull((rmdAnn / port) * 100, 0.5, 25.0, 1);
+      bufMo = numOrNull(getNum('rmdHorizonMonths', 24), 0, 120, 0);
+      weakKey = riskState === 'risk' ? 'rmd_forced_sale' : 'steady_baseline';
+    } else if (slug === 'social-security-62-vs-67-breakeven') {
+      horYrs = numOrNull(Math.max(1, Number(snap.inC || 85) - 62), 1, 60, 0);
+      weakKey = 'ss_timing_gap';
+    } else if (slug === 'social-security-62-vs-67-vs-70-breakeven') {
+      moDraw = numOrNull(snap.inB, 100, 250000, 0);
+      bufMo = 36;
+      horYrs = 8;
+      weakKey = 'ss_timing_gap';
+    } else if (slug === 'retire-at-62-401k-withdrawal') {
+      port = numOrNull(snap.inBal, 10000, 50000000, 0);
+      moDraw = numOrNull(Number(snap.inSpend || 0) / 12, 100, 250000, 0);
+      if (port && snap.inSpend > 0) wRate = numOrNull((Number(snap.inSpend) / port) * 100, 0.5, 25.0, 1);
+      horYrs = numOrNull(Math.max(1, Number(snap.inSsAge || 67) - 62), 1, 60, 0);
+      weakKey = riskState === 'risk' ? 'ss_timing_gap' : 'steady_baseline';
+    } else if (slug === 'rule-of-55-401k-bridge') {
+      port = numOrNull(snap.inBal, 10000, 50000000, 0);
+      moDraw = numOrNull(Number(snap.inDraw || 0) / 12, 100, 250000, 0);
+      if (port && snap.inDraw > 0) wRate = numOrNull((Number(snap.inDraw) / port) * 100, 0.5, 25.0, 1);
+      horYrs = numOrNull(Math.max(1, Math.round(59.5 - Number(snap.inAge || 55))), 1, 60, 0);
+      weakKey = riskState === 'risk' ? 'sequence_crash' : 'steady_baseline';
+    } else if (slug === 'retire-at-58-aca-subsidy-bridge') {
+      port = numOrNull(snap.inB, 10000, 50000000, 0);
+      moDraw = numOrNull(Number(snap.inA || 0) / 12, 100, 250000, 0);
+      horYrs = numOrNull(Math.max(1, 65 - Number(snap.inC || 58)), 1, 60, 0);
+      weakKey = riskState === 'risk' ? 'healthcare_inflation' : 'steady_baseline';
+    } else if (slug === 'retirement-healthcare-inflation-after-60') {
+      moDraw = numOrNull((Number(snap.inA || 0) + Number(snap.inB || 0)) / 12, 100, 250000, 0);
+      horYrs = 15;
+      weakKey = 'healthcare_inflation';
+    } else if (slug === 'pension-lump-sum-vs-annuity-calculator') {
+      port = numOrNull(snap.inA, 10000, 50000000, 0);
+      moDraw = numOrNull(snap.inB, 100, 250000, 0);
+      if (port && moDraw) wRate = numOrNull(((moDraw * 12) / port) * 100, 0.5, 25.0, 1);
+      horYrs = 24;
+      weakKey = riskState === 'risk' ? 'high_draw_rate' : 'steady_baseline';
+    } else if (slug === 'dividend-trap-vs-total-return-buffer') {
+      port = numOrNull(snap.inA, 10000, 50000000, 0);
+      wRate = 4.0;
+      if (port) moDraw = numOrNull((port * 0.04) / 12, 100, 250000, 0);
+      horYrs = 10;
+      weakKey = riskState === 'risk' ? 'high_draw_rate' : 'steady_baseline';
+    } else if (slug === 'couple-retirement-longevity-gap-planner') {
+      moDraw = numOrNull(snap.inC, 100, 250000, 0);
+      bufMo = 36;
+      weakKey = riskState === 'risk' ? 'ss_timing_gap' : 'steady_baseline';
+    }
+
+    return {
+      source: 'tools_calculator',
+      tool_slug: slug,
+      portfolio_usd: port,
+      monthly_withdrawal_usd: moDraw,
+      withdrawal_rate_pct: wRate,
+      horizon_years: horYrs,
+      cash_buffer_months: bufMo,
+      smh_pct: smhPct,
+      xlv_pct: xlvPct,
+      sgov_pct: sgovPct,
+      objective: '',
+      comfort: '',
+      tech_mix: '',
+      risk_state: riskState,
+      weak_point_key: weakKey,
+      fg_score: typeof fg.score === 'number' ? numOrNull(fg.score, 0, 100, 1) : null,
+      fg_label: String(fg.label_en || ''),
+      fg_as_of: String(fg.as_of_date || '')
+    };
+  }
+
   global.__dcTomToolsBridge = {
     getToolSlug: getToolSlug,
     buildBridgeCopy: buildBridgeCopy,
+    buildCrmSummary: buildCrmSummary,
     isToolsPath: isToolsPath
   };
 })(typeof window !== 'undefined' ? window : this);

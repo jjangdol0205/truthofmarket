@@ -49,6 +49,12 @@
       .then(function (r) { return r && r.ok ? r.json() : null; })
       .then(function (d) {
         if (!d || typeof d.score !== 'number' || !d.as_of_date) return;
+        window.__dcTomLatestFg = {
+          score: Math.round(Number(d.score) * 10) / 10,
+          label_en: String(d.label_en || ''),
+          as_of_date: String(d.as_of_date || ''),
+          sgov_yield_12m_pct: typeof d.sgov_yield_12m_pct === 'number' ? d.sgov_yield_12m_pct : null
+        };
         var sc = Number(d.score).toFixed(1);
         canonicalTom = 'Data As Of: ' + d.as_of_date + ' \u00b7 SMH Fear & Greed: ' + sc + ' / 100 (' + String(d.label_en || 'Extreme Fear') + ') \u2192';
         canonicalGba = '\u6700\u65b0\u30c7\u30fc\u30bf\u57fa\u6e96\u65e5\uff1a' + d.as_of_date + ' \u30fb SMH\u6050\u6016\u3068\u5f37\u6b32\u6307\u6570\uff1a' + sc + ' / 100\uff08' + String(d.label_ja || '\u6975\u5ea6\u306e\u6050\u6016') + '\u570f\uff09 \u2192';
@@ -127,17 +133,53 @@
         btn.textContent = 'Saving...';
       }
       var crm = window.DreamCompanyCRM;
+      var quickRegOpts = {
+        action: 'register_member',
+        div: 'TOM',
+        email: email,
+        nickname: '',
+        segment: 'tom_landing_quick_2p_pdf',
+        lang: 'en-US',
+        notes: 'landing_below_fg_gauge',
+        message: 'landing_below_fg_gauge'
+      };
+      try {
+        var rawAns = localStorage.getItem('tom_pw_stepup_answers_v1');
+        if (rawAns) {
+          var ansObj = JSON.parse(rawAns);
+          if (ansObj && typeof ansObj === 'object' && Number(ansObj.scale) >= 10000) {
+            var fg = window.__dcTomLatestFg || {};
+            var techMixVal = String(ansObj.techMix || ansObj.tech_mix || '');
+            var comfortVal = String(ansObj.comfort || '');
+            var objVal = String(ansObj.objective || '');
+            var wpKey = techMixVal === 'tech_high'
+              ? 'tech_concentration'
+              : ((comfortVal === 'dd10' || objVal === 'preservation') ? 'sequence_crash' : 'steady_baseline');
+            quickRegOpts.tom_summary = {
+              source: 'main_simulator',
+              tool_slug: '',
+              portfolio_usd: Math.round(Number(ansObj.scale)),
+              monthly_withdrawal_usd: null,
+              withdrawal_rate_pct: null,
+              horizon_years: null,
+              cash_buffer_months: null,
+              smh_pct: null,
+              xlv_pct: null,
+              sgov_pct: null,
+              objective: objVal,
+              comfort: comfortVal,
+              tech_mix: techMixVal,
+              risk_state: wpKey !== 'steady_baseline' ? 'risk' : 'calm',
+              weak_point_key: wpKey,
+              fg_score: typeof fg.score === 'number' ? fg.score : null,
+              fg_label: String(fg.label_en || ''),
+              fg_as_of: String(fg.as_of_date || '')
+            };
+          }
+        }
+      } catch (_) {}
       var regPromise = (crm && typeof crm.registerMember === 'function')
-        ? crm.registerMember({
-            action: 'register_member',
-            div: 'TOM',
-            email: email,
-            nickname: '',
-            segment: 'tom_landing_quick_2p_pdf',
-            lang: 'en-US',
-            notes: 'landing_below_fg_gauge',
-            message: 'landing_below_fg_gauge'
-          })
+        ? crm.registerMember(quickRegOpts)
         : Promise.resolve({ ok: true, local_fallback: true });
 
       Promise.resolve(regPromise).then(function () {

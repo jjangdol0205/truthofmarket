@@ -82,16 +82,26 @@
       var lang = form.getAttribute('data-lang') || 'en';
       var okMsg = form.getAttribute('data-ok-msg') || 'Registered.';
       var nowIso = new Date().toISOString();
+      var regOpts = {
+        div: div,
+        email: email,
+        segment: seg,
+        lang: lang,
+        consent_at: nowIso,
+        message: 'post1218_tool:' + seg
+      };
+      if (String(div).toUpperCase() === 'TOM') {
+        try { localStorage.setItem('tom_free_member_email', email.toLowerCase()); } catch (_) {}
+        try {
+          if (window.__dcTomToolsBridge && typeof window.__dcTomToolsBridge.buildCrmSummary === 'function') {
+            var tomSum = window.__dcTomToolsBridge.buildCrmSummary();
+            if (tomSum) regOpts.tom_summary = tomSum;
+          }
+        } catch (_) {}
+      }
       if (window.DreamCompanyCRM && typeof window.DreamCompanyCRM.registerMember === 'function') {
         if (status) status.textContent = form.getAttribute('data-wait-msg') || 'Saving...';
-        window.DreamCompanyCRM.registerMember({
-          div: div,
-          email: email,
-          segment: seg,
-          lang: lang,
-          consent_at: nowIso,
-          message: 'post1218_tool:' + seg
-        }).then(function () {
+        window.DreamCompanyCRM.registerMember(regOpts).then(function () {
           if (status) status.textContent = okMsg;
           form.setAttribute('data-submitted', '1');
         }).catch(function () {
