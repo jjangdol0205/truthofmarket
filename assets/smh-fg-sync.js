@@ -223,10 +223,103 @@
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { hydrate(); bindTomInlineStepAndStartParam(); bindTomLandingQuickSignup(); });
-  } else {
-    hydrate(); bindTomInlineStepAndStartParam(); bindTomLandingQuickSignup();
+  function syncTomPersonalizedCopy() {
+    try {
+      var s0Lead = document.getElementById('tomScreen0ValueLead') || document.querySelector('#pwScreen0 .pw-above-fold-cta p');
+      if (s0Lead && s0Lead.innerHTML.indexOf('stress-test summary matched') < 0) {
+        s0Lead.innerHTML = 'Selling stocks during a -20% drop locks in permanent loss. Pick your stage below for a free <strong>stress-test summary matched to your portfolio and monthly draw</strong> in 45 seconds.';
+      }
+      var h1 = document.querySelector('#pwScreen0 h1.pw-serif-h1');
+      if (h1 && h1.textContent.indexOf('\u2014') >= 0) {
+        h1.textContent = "Don\u2019t Let a 5-Year Crash Wreck Retirement. Test Your Cash Cushion.";
+      }
+
+      var box = document.getElementById('tom-passwordless-club-signup');
+      if (!box) return;
+      var titleEl = box.querySelector('.pw-save-summary-title');
+      var leadEl = box.querySelector('p');
+      var btnEl = document.getElementById('btnPwGateSubmit');
+
+      var scaleVal = 0;
+      try {
+        var rawAns = localStorage.getItem('tom_pw_stepup_answers_v1');
+        if (rawAns) {
+          var parsed = JSON.parse(rawAns);
+          if (parsed && Number(parsed.scale) >= 10000) scaleVal = Math.round(Number(parsed.scale));
+        }
+      } catch (_) {}
+      var selScaleBtn = document.querySelector('#pwScreen1 [data-pw-field="scale"].is-selected');
+      if (!scaleVal && selScaleBtn) {
+        var scAttr = Number(selScaleBtn.getAttribute('data-pw-val') || 0);
+        if (scAttr >= 10000) scaleVal = Math.round(scAttr);
+      }
+
+      function readPct(id) {
+        var el = document.getElementById(id);
+        if (!el) return null;
+        var m = String(el.textContent || '').match(/(\d+)/);
+        return m ? Number(m[1]) : null;
+      }
+      var smh = readPct('pwPctSmh');
+      var xlv = readPct('pwPctXlv');
+      var sgov = readPct('pwPctSgov');
+      var ratioStr = (smh !== null && xlv !== null && sgov !== null) ? (smh + '/' + xlv + '/' + sgov) : '';
+      var scaleStr = scaleVal >= 10000 ? ('$' + scaleVal.toLocaleString('en-US')) : '';
+      var wdEl = document.getElementById('pwWithdrawInput');
+      var wdNum = wdEl ? Math.round(Number(String(wdEl.value || '').replace(/[^0-9.]/g, ''))) : 0;
+      var wdStr = (isFinite(wdNum) && wdNum >= 100) ? ('$' + wdNum.toLocaleString('en-US') + '/mo') : '';
+
+      var parts = [];
+      if (scaleStr) parts.push(scaleStr);
+      if (wdStr) parts.push(wdStr);
+      if (ratioStr) parts.push(ratioStr);
+      var tag = parts.join(' \u00b7 ');
+
+      if (titleEl) {
+        titleEl.textContent = tag
+          ? ('Get Your ' + tag + ' Stress-Test Summary')
+          : 'Get Your Stress-Test Summary + Free 2-Page Crisis PDF';
+      }
+      if (leadEl && leadEl.innerHTML.indexOf('stress-test summary matched') < 0) {
+        leadEl.innerHTML = 'Enter your email for a <strong>stress-test summary matched to your portfolio and monthly draw</strong>, reveal your exact 3-bucket USD breakdown on this screen, and open the 2-page 2000\u20132025 Crisis Summary PDF (educational research only, 1-click unsubscribe).';
+      }
+      if (btnEl && !btnEl.disabled && String(btnEl.textContent || '').indexOf('Saved') < 0) {
+        btnEl.textContent = tag
+          ? ('Email My ' + tag + ' Summary Free \u2192')
+          : 'Email My Stress-Test Summary Free \u2192';
+      }
+    } catch (_) {}
   }
-  window.addEventListener('load', enforceText);
+
+  function bindTomPersonalizedCopyObserver() {
+    syncTomPersonalizedCopy();
+    setTimeout(syncTomPersonalizedCopy, 250);
+    setTimeout(syncTomPersonalizedCopy, 900);
+    document.addEventListener('click', function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target.closest('[data-pw-field], #btnSubmitPwAssessment, #btnStartPwStepUp, [data-tom-quick-chip], [data-tom-inline-obj]') : null;
+      if (t) {
+        setTimeout(syncTomPersonalizedCopy, 60);
+        setTimeout(syncTomPersonalizedCopy, 320);
+      }
+    }, true);
+    var s2 = document.getElementById('pwScreen2');
+    if (s2 && !s2.__dcCopyObs && typeof MutationObserver === 'function') {
+      s2.__dcCopyObs = true;
+      var mo2 = new MutationObserver(function () { setTimeout(syncTomPersonalizedCopy, 30); });
+      mo2.observe(s2, { attributes: true, attributeFilter: ['style', 'class'] });
+    }
+    var ratioEl = document.getElementById('pwPctSmh');
+    if (ratioEl && !ratioEl.__dcCopyObs && typeof MutationObserver === 'function') {
+      ratioEl.__dcCopyObs = true;
+      var moR = new MutationObserver(function () { setTimeout(syncTomPersonalizedCopy, 30); });
+      moR.observe(ratioEl, { childList: true, characterData: true, subtree: true });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { hydrate(); bindTomInlineStepAndStartParam(); bindTomLandingQuickSignup(); bindTomPersonalizedCopyObserver(); });
+  } else {
+    hydrate(); bindTomInlineStepAndStartParam(); bindTomLandingQuickSignup(); bindTomPersonalizedCopyObserver();
+  }
+  window.addEventListener('load', function () { enforceText(); syncTomPersonalizedCopy(); });
 })();

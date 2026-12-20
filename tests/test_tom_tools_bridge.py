@@ -265,7 +265,7 @@ def test_tools_type_a_and_web03_zero_em_dash_and_21_page_parity():
     for p in tool_htmls:
         raw = p.read_text(encoding="utf-8")
         assert "/assets/dc-tom-tools-bridge.css?v=20261219bridge" in raw
-        assert "/assets/dc-tom-tools-bridge.js?v=20261220pers1" in raw
+        assert "/assets/dc-tom-tools-bridge.js?v=20261220copy1" in raw
         assert "plan_hCBWEBBRq7WwD" in raw
         assert not re.search(r"[가-힣]", raw)
         dist_p = REPO_ROOT / "dist" / "tools" / p.name

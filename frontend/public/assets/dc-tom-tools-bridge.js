@@ -463,6 +463,25 @@
     }
   }
 
+  function formatScenarioTag(summary) {
+    if (!summary || typeof summary !== 'object') return '';
+    var parts = [];
+    if (typeof summary.portfolio_usd === 'number' && summary.portfolio_usd >= 10000) {
+      parts.push('$' + Math.round(summary.portfolio_usd).toLocaleString('en-US'));
+    }
+    if (typeof summary.withdrawal_rate_pct === 'number' && summary.withdrawal_rate_pct > 0) {
+      parts.push(summary.withdrawal_rate_pct.toFixed(1) + '% draw');
+    } else if (typeof summary.monthly_withdrawal_usd === 'number' && summary.monthly_withdrawal_usd >= 100) {
+      parts.push('$' + Math.round(summary.monthly_withdrawal_usd).toLocaleString('en-US') + '/mo');
+    }
+    if (typeof summary.smh_pct === 'number' && typeof summary.xlv_pct === 'number' && typeof summary.sgov_pct === 'number') {
+      parts.push(summary.smh_pct + '/' + summary.xlv_pct + '/' + summary.sgov_pct + ' mix');
+    } else if (typeof summary.cash_buffer_months === 'number' && summary.cash_buffer_months > 0 && parts.length < 2) {
+      parts.push(summary.cash_buffer_months + '-mo buffer');
+    }
+    return parts.slice(0, 2).join(' \u00b7 ');
+  }
+
   function applyLocalBridge() {
     if (!isToolsPath()) return;
     var slug = getToolSlug();
@@ -471,10 +490,28 @@
     var copy = buildBridgeCopy(slug, snap);
     if (!copy) return;
 
+    var crmSummary = buildCrmSummary();
+    var scenarioTag = formatScenarioTag(crmSummary);
+
     var emailTarget = findEmailTarget();
     var simTarget = findSim12Target();
     if (emailTarget) {
-      renderBridgeNode(emailTarget, 'email', copy.state, copy.emailBadge, copy.emailCopy);
+      var emailCopyWithPers = copy.emailCopy;
+      if (emailCopyWithPers.indexOf('personalized to your scenario inputs') < 0) {
+        emailCopyWithPers = emailCopyWithPers + ' Request a free stress-test summary personalized to your scenario inputs' + (scenarioTag ? (' (' + scenarioTag + ')') : '') + '.';
+      }
+      renderBridgeNode(emailTarget, 'email', copy.state, copy.emailBadge, emailCopyWithPers);
+      try {
+        var boxEl = emailTarget.mountParent;
+        var formHeading = boxEl.querySelector('h2, h3');
+        if (formHeading && scenarioTag) {
+          formHeading.textContent = 'Email Your ' + scenarioTag + ' Stress-Test Summary';
+        }
+        var submitBtn = boxEl.querySelector('form button[type="submit"]');
+        if (submitBtn && !submitBtn.disabled && scenarioTag) {
+          submitBtn.textContent = 'Email My ' + scenarioTag + ' Summary \u2192';
+        }
+      } catch (_u) {}
     }
     if (simTarget) {
       renderBridgeNode(simTarget, 'sim12', copy.state, copy.simBadge, copy.simCopy);
