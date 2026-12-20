@@ -248,7 +248,7 @@ SMH_FG_LIVE_JSON_URLS: Dict[str, str] = {
 }
 
 BSKY_IMAGE_REPLY_POINTER_BY_DIV: Dict[str, str] = {
-    "TOM": "↓ Free 60s stress-test link in reply",
+    "TOM": "Note & link in reply.",
     "KFG": "↓ Free 30s US CDC check link in reply",
     "GBA": "↓ 無料30秒・新NISA統計リンクは返信欄へ",
 }
@@ -579,19 +579,22 @@ def build_contextual_bsky_reply_text(
     lead: str,
     seed_eff: int,
     ledger: Optional[Dict[str, Any]] = None,
+    topic_reply_note: str = "",
 ) -> str:
     """
     Guard 3 (2026-12-07 Chairman Mandate): Generates a natural, topic-matched 1-sentence follow-up
     add-on for delayed self-replies (ZERO repeated boilerplate copy-paste!).
     """
+    if div_u == "TOM" and str(topic_reply_note or "").strip():
+        return str(topic_reply_note).strip()
     blob = f"{headline} {lead}".lower()
     if div_u == "TOM":
         pool = [
-            "If you want to test how a 24-month SGOV cash sleeve changes first-5-year drawdown math using 2000-2025 public ETF data, the free calculator is here:",
-            "For anyone mapping SECURE 2.0 age-73 RMD timing alongside short-term Treasury liquidity, you can inspect the 25-year historical comparison here:",
-            "We put the 2000-2025 SMH x XLV + SGOV recovery periods and a 2-page printable summary table together here (no login required):",
-            "If you prefer checking sequence-of-returns math on one calm page before year-end rebalancing, the free 60-second stress-test is linked below:",
-            "To compare 60/40, all-tech, and a balanced growth-plus-healthcare sleeve across past downturns, here is the public historical workbook:",
+            "If you want to run your own Year-1 drop math with a 24-month T-Bill cushion, I left the free page here: https://truthofmarket.com/go/t-crash Educational study only, not financial advice.",
+            "I mapped our age-73 RMD Treasury sleeve using this short calculator: https://truthofmarket.com/go/t-rmd Educational historical math only, not financial advice.",
+            "We logged the 2000 to 2025 growth, healthcare, and T-Bill recovery table here: https://truthofmarket.com/go/t-smhxlv Educational historical study only, not financial advice.",
+            "Here is the 0.01% broker sweep vs short T-Bill drag worksheet I checked: https://truthofmarket.com/go/t-sweep Educational historical study only, not financial advice.",
+            "All 20 free retirement worksheets we keep on one quiet page are here: https://truthofmarket.com/go/t-tools Educational historical study only, not financial advice.",
         ]
         if "rmd" in blob or "73" in blob:
             pool.insert(0, pool.pop(1))
@@ -636,6 +639,31 @@ def build_contextual_bsky_reply_text(
         if cand not in recent_replies:
             return cand
     return pool[abs(int(seed_eff)) % len(pool)]
+
+
+_TOM_BSKY_HUMAN_VOICE_FORBIDDEN_RE = re.compile(
+    r"(?:(?:^|\s)[1-9]\)|[①②③④⑤]|·|\u2014|\s--\s|\bISA\b|1:1|1-to-1|1대1|"
+    r"\b(?:delve|leverage|unlock|game[- ]changing|revolutionary|guaranteed\s+return)\b)",
+    re.IGNORECASE,
+)
+
+
+def assert_tom_bsky_human_voice(text: str, reply_text: str = "") -> None:
+    """
+    Fail-Closed [BSKY-PIN-HUMAN-CRAFT-01] guard for TOM Bluesky:
+      - Zero 1)/2)/3) numbered lists, zero middle dots (·), zero em-dashes (—)
+      - Zero Hangul, zero Korean ISA, zero 1:1 / 1-to-1, zero AI hype clichés
+    """
+    for label, blob in (("post", str(text or "")), ("reply", str(reply_text or ""))):
+        if not blob.strip():
+            continue
+        if HANGUL_RE.search(blob):
+            raise BlueskyPolicyBlockedError(f"[TOM_BSKY_ZERO_HANGUL] Hangul detected in {label}")
+        m = _TOM_BSKY_HUMAN_VOICE_FORBIDDEN_RE.search(blob)
+        if m:
+            raise BlueskyPolicyBlockedError(
+                f"[TOM_BSKY_HUMAN_VOICE_BLOCKED] Forbidden pattern {m.group(0)!r} detected in {label}"
+            )
 
 
 def assert_bsky_clean_text_and_single_tag(div: str, text: str) -> str:
@@ -1141,7 +1169,7 @@ def render_social_summary_card_1200x675(
     div_u = div.upper()
     lang = "ja" if div_u == "GBA" else "en"
     palettes = {
-        "TOM": {"bg": (12, 26, 22), "panel": (22, 44, 37), "accent": (218, 179, 98), "ink": (248, 250, 252), "muted": (182, 204, 195)},
+        "TOM": {"bg": (250, 248, 244), "panel": (255, 255, 255), "accent": (15, 44, 34), "ink": (15, 44, 34), "muted": (74, 86, 80), "border": (216, 210, 198), "eyebrow": (152, 114, 46)},
         "KFG": {"bg": (250, 247, 242), "panel": (255, 255, 255), "accent": (27, 94, 67), "ink": (24, 34, 30), "muted": (82, 102, 94)},
         "GBA": {"bg": (14, 24, 34), "panel": (24, 40, 56), "accent": (235, 192, 92), "ink": (248, 250, 252), "muted": (184, 200, 218)},
     }
@@ -1150,8 +1178,8 @@ def render_social_summary_card_1200x675(
     img = Image.new("RGB", (w, h), pal["bg"])
     draw = ImageDraw.Draw(img)
 
-    # Top accent bar + eyebrow
-    draw.rectangle([0, 0, w, 12], fill=pal["accent"])
+    # Top accent bar + eyebrow (editorial 4px forest rule on TOM; legacy 12px on frozen KFG/GBA)
+    draw.rectangle([0, 0, w, 4 if div_u == "TOM" else 12], fill=pal["accent"])
     f_eye = _load_card_font(lang, 22, bold=True)
     f_title = _load_card_font(lang, 40, bold=True)
     f_row_k = _load_card_font(lang, 24, bold=True)
@@ -1163,7 +1191,7 @@ def render_social_summary_card_1200x675(
         "KFG": "KISFIT GLOBAL  |  US CDC PEDIATRIC GROWTH DATA SNAPSHOT",
         "GBA": "GETBREAKAI  |  新NISA・老後資産 過去データ比較",
     }[div_u]
-    draw.text((64, 40), eyebrow, fill=pal["accent"], font=f_eye)
+    draw.text((64, 40), eyebrow, fill=pal.get("eyebrow", pal["accent"]), font=f_eye)
 
     y = 86
     for ln in _wrap_card_lines(draw, headline, f_title, w - 128, 2):
@@ -1175,15 +1203,22 @@ def render_social_summary_card_1200x675(
     for idx, row in enumerate((rows or [])[:3]):
         k_txt = str(row[0])[:36]
         v_txt = str(row[1])[:36]
-        n_txt = str(row[2])[:34] if len(row) > 2 else ""
+        n_raw = str(row[2]) if len(row) > 2 else ""
+        n_txt = n_raw[:44].rsplit(" ", 1)[0] if (div_u == "TOM" and len(n_raw) > 44 and " " in n_raw[:44]) else (n_raw[:44] if div_u == "TOM" else n_raw[:34])
         box_y1 = y + idx * 116
         box_y2 = box_y1 + 98
-        draw.rounded_rectangle([64, box_y1, w - 64, box_y2], radius=14, fill=pal["panel"], outline=pal["accent"], width=2)
-        draw.rectangle([64, box_y1, 78, box_y2], fill=pal["accent"])
-        draw.text((100, box_y1 + 16), k_txt, fill=pal["accent"], font=f_row_k)
-        draw.text((100, box_y1 + 54), f"{v_txt}" + (f"  |  {n_txt}" if n_txt else ""), fill=pal["ink"], font=f_row_v)
+        if div_u == "TOM":
+            draw.rectangle([64, box_y1, w - 64, box_y2], fill=pal["panel"], outline=pal["border"], width=1)
+            draw.rectangle([64, box_y1, 70, box_y2], fill=pal["accent"])
+            draw.text((92, box_y1 + 16), k_txt, fill=pal["eyebrow"], font=f_row_k)
+            draw.text((92, box_y1 + 54), f"{v_txt}" + (f"  |  {n_txt}" if n_txt else ""), fill=pal["ink"], font=f_row_v)
+        else:
+            draw.rounded_rectangle([64, box_y1, w - 64, box_y2], radius=14, fill=pal["panel"], outline=pal["accent"], width=2)
+            draw.rectangle([64, box_y1, 78, box_y2], fill=pal["accent"])
+            draw.text((100, box_y1 + 16), k_txt, fill=pal["accent"], font=f_row_k)
+            draw.text((100, box_y1 + 54), f"{v_txt}" + (f"  |  {n_txt}" if n_txt else ""), fill=pal["ink"], font=f_row_v)
 
-    draw.line([(64, h - 76), (w - 64, h - 76)], fill=pal["accent"], width=1)
+    draw.line([(64, h - 76), (w - 64, h - 76)], fill=pal.get("border", pal["accent"]), width=1)
     draw.text((64, h - 58), footer_label[:92], fill=pal["muted"], font=f_foot)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1211,133 +1246,339 @@ BLUESKY_EVERGREEN_TOPIC_BANK: Dict[str, List[Dict[str, str]]] = {
     "TOM": [
         {
             "id": "tom_eg_01_sequence_first_5yrs",
-            "headline": "Why the first 5 years of retirement decide whether a portfolio lasts 30 years",
-            "lead": "Two retirees can earn the exact same average return, yet early withdrawals during a drawdown permanently shrink remaining shares. Test a 24-month Treasury buffer in 60 seconds and save the 2-page Crisis Summary PDF.",
+            "headline": "I ran our numbers with a crash in Year 1 instead of Year 20.",
+            "lead": "Same 7% average return. Very different math once bills pull cash while shares sit down 25%. Holding 24 months of T-Bills calmed me down. Checked your first five years?",
+            "go_t_slug": "/go/t-crash",
+            "reply_note": "If you want to run your own Year-1 drop math with a 24-month T-Bill cushion, I left the free page here: https://truthofmarket.com/go/t-crash Educational study only, not financial advice.",
         },
         {
             "id": "tom_eg_02_breakeven_drawdown_math",
-            "headline": "A 40% stock drop requires a 67% gain just to get back to even",
-            "lead": "When monthly bills force sales at the bottom, recovery math gets even steeper. Separating short-term T-Bills from growth shares helps avoid panic selling.",
+            "headline": "A 40% stock drop needs a 67% gain just to get back to flat.",
+            "lead": "That math stung once I pictured paying groceries out of the same account. I parked two years of bills in short Treasuries so red weeks stay quiet. How much runway lets you sleep?",
+            "go_t_slug": "/go/t-4pct",
+            "reply_note": "Here is the 4% rule bear-market calculator I used to check how early withdrawals widen the hole: https://truthofmarket.com/go/t-4pct Educational study only, not financial advice.",
         },
         {
             "id": "tom_eg_03_three_bucket_cash_rule",
-            "headline": "How a 3-bucket retirement layout keeps monthly bills calm during market drops",
-            "lead": "Bucket 1 holds 12 to 24 months of spending in short-term Treasury bills while growth assets recover untouched. Run a free 60-second stress check before the next market swing.",
+            "headline": "My Sunday check now takes ten minutes on one sheet of paper.",
+            "lead": "Two years of bills sit in T-Bills. Defensive healthcare anchors the middle, and long-term growth handles inflation. Simple beats clever every time. How do you group yours?",
+            "go_t_slug": "/go/t-tools",
+            "reply_note": "All 20 free retirement worksheets we keep on one quiet page are here: https://truthofmarket.com/go/t-tools Educational historical study only, not financial advice.",
         },
         {
             "id": "tom_eg_04_rmd_age_73_tax_drag",
-            "headline": "Turning 73 soon? Forced RMDs during a down market can lock in losses",
-            "lead": "Under current SECURE 2.0 law, US Required Minimum Distributions begin at age 73 and move to 75 in 2033. Holding cash inside your IRA lets you satisfy distributions without selling battered equities.",
+            "headline": "An age 73 RMD can land right in the middle of a bear market.",
+            "lead": "Under SECURE 2.0, required distributions start at 73 and shift to 75 in 2033. I keep two years of expected payouts in short Treasuries inside the IRA. Funding yours from cash?",
+            "go_t_slug": "/go/t-rmd",
+            "reply_note": "I mapped our age-73 RMD Treasury sleeve using this short calculator: https://truthofmarket.com/go/t-rmd Educational historical math only, not financial advice.",
         },
         {
             "id": "tom_eg_05_dividend_cut_buffer",
-            "headline": "Why dividend stocks alone do not replace a 24-month cash cushion",
-            "lead": "Companies can trim payouts right when stock prices fall 30%. Keeping two years of core expenses in short-duration Treasuries separates income stability from stock volatility.",
+            "headline": "I used to think dividend stocks alone could pay every bill.",
+            "lead": "Then I revisited 2008 and 2020 when payout cuts hit right as shares fell 30%. Groceries still come due on the first of the month. Do you pair dividends with T-Bills?",
+            "go_t_slug": "/go/t-div",
+            "reply_note": "You can compare dividend yield traps against a total-return T-Bill buffer here: https://truthofmarket.com/go/t-div Educational historical data only, not financial advice.",
         },
         {
             "id": "tom_eg_06_healthcare_inflation_gap",
-            "headline": "Retirement healthcare costs often rise faster than headline inflation",
-            "lead": "Building a dedicated medical reserve alongside a 24-month spending buffer protects long-term growth shares from surprise withdrawals. Check your cash cushion in 60 seconds.",
+            "headline": "We budgeted medical costs at 2.5% until we saw real quotes.",
+            "lead": "At 6% medical inflation, $10,000 a year climbs past $32,000 in twenty years. Groceries do not compound like Part B and Medigap. What rate are you using after 60?",
+            "go_t_slug": "/go/t-health",
+            "reply_note": "Here is the post-60 healthcare inflation projection sheet we checked: https://truthofmarket.com/go/t-health Educational planning study only, not financial advice.",
         },
         {
             "id": "tom_eg_07_rebalance_band_discipline",
-            "headline": "Rebalancing by a written 5% band beats guessing market tops and bottoms",
-            "lead": "Rules written during calm weeks stop emotional trades during fear spikes. Pairing cyclical growth with defensive healthcare and T-Bills keeps drawdowns manageable.",
+            "headline": "I stopped guessing tops the day I wrote a 5% rebalance rule.",
+            "lead": "Good decisions happen on quiet weekends, never during red TV banners. When growth runs hot, I trim back into healthcare and short T-Bills. Do you keep written bands?",
+            "go_t_slug": "/go/t-smhxlv",
+            "reply_note": "We logged the 2000 to 2025 growth, healthcare, and T-Bill recovery table here: https://truthofmarket.com/go/t-smhxlv Educational historical study only, not financial advice.",
         },
         {
             "id": "tom_eg_08_cash_drag_vs_forced_sale",
-            "headline": "Too much cash loses buying power; too little cash forces bottom-tick sales",
-            "lead": "At 3% annual inflation, idle zero-yield cash loses roughly a quarter of real purchasing power over 10 years. Sizing your T-Bill runway to 18 to 24 months balances both risks.",
+            "headline": "I found $100K sitting in my brokerage's 0.01% default sweep.",
+            "lead": "That pays ten dollars a year. Ten dollars! Moving our 24-month reserve into short T-Bills fixed the leak without adding stock risk. Checked your sweep rate lately?",
+            "go_t_slug": "/go/t-sweep",
+            "reply_note": "Here is the 0.01% broker sweep vs short T-Bill drag worksheet: https://truthofmarket.com/go/t-sweep Educational historical study only, not financial advice.",
         },
         {
             "id": "tom_eg_09_spousal_survivor_income_drop",
-            "headline": "What happens to household cash flow when one Social Security check stops?",
-            "lead": "The surviving spouse keeps the higher benefit, not both checks, while tax brackets narrow to single-filer rates. Stress-testing survivor cash flow early prevents sudden portfolio strain.",
+            "headline": "My wife and I ran the single-filer tax table this week.",
+            "lead": "When one spouse passes, the smaller Social Security check stops while tax brackets shrink in half. Most couples plan for two checks forever. Have you tested solo cash flow?",
+            "go_t_slug": "/go/t-couple",
+            "reply_note": "We built this couple longevity and survivor tax-shift worksheet to test that exact gap: https://truthofmarket.com/go/t-couple Educational study only, not financial advice.",
         },
         {
             "id": "tom_eg_10_bond_duration_trap",
-            "headline": "Why long-term bonds can fall alongside stocks when rates jump",
-            "lead": "A 20-year bond fund carries heavy interest-rate sensitivity right when retirees expect safety. Short-term 0 to 3 month Treasury bills keep principal volatility near zero.",
+            "headline": "2022 taught me the hard way that long bonds are not safe cash.",
+            "lead": "When rates jumped fast, 20-year bond funds fell right beside stocks. Short 0 to 3 month T-Bills barely budged. I keep bill cash ultra-short now. How long is your bond duration?",
+            "go_t_slug": "/go/t-tladder",
+            "reply_note": "Here is our short T-Bill ladder vs SGOV comparison worksheet: https://truthofmarket.com/go/t-tladder Educational historical study only, not financial advice.",
         },
         {
             "id": "tom_eg_11_tax_bracket_withdrawal_order",
-            "headline": "Drawing taxable, tax-deferred, and Roth accounts in the wrong order costs years",
-            "lead": "Blending withdrawals across account types before age 73 RMDs begin can smooth lifetime tax bills. Map your cash cushion and withdrawal sequence in 60 seconds.",
+            "headline": "Drawing taxable, 401(k), and Roth in the wrong order stings.",
+            "lead": "Before age 73 RMDs begin, blending accounts calmly can cut lifetime taxes. I used to assume tapping taxable first was always automatic. Which bucket are you drawing first?",
+            "go_t_slug": "/go/t-r62",
+            "reply_note": "You can test age-62 taxable vs 401(k) withdrawal order on this free sheet: https://truthofmarket.com/go/t-r62 Educational study only, not financial advice.",
         },
         {
             "id": "tom_eg_12_single_sector_concentration",
-            "headline": "Holding 60% in one high-beta sector feels great until a 50% drawdown hits",
-            "lead": "Pairing semiconductor growth exposure with defensive healthcare and a T-Bill cash cushion reduces peak-to-trough pain without abandoning long-term compounding.",
+            "headline": "Riding one hot chip sector felt easy until I saw its 50% drops.",
+            "lead": "In 2000 to 2025 data, unbuffered semis once took 89 months to break even. Pairing growth with healthcare and two years of T-Bills cut that wait way down. What balances your growth?",
+            "go_t_slug": "/go/t-smhxlv",
+            "reply_note": "Here is the 25-year SMH, XLV, and short Treasury drawdown recovery tool: https://truthofmarket.com/go/t-smhxlv Educational historical data only, not financial advice.",
         },
         {
             "id": "tom_eg_13_early_retirement_bridge",
-            "headline": "Retiring at 60 means funding 5 to 10 bridge years before full benefits start",
-            "lead": "Bridge years magnify sequence risk because every dollar of living expense comes straight from savings. Sizing a dedicated 24-month T-Bill sleeve protects the remaining runway.",
+            "headline": "Retiring at 58 means 84 months of healthcare before Medicare.",
+            "lead": "That bridge surprised me more than the mortgage did. One extra pre-tax IRA draw can push ACA premiums up thousands for the year. How are you funding pre-65 care?",
+            "go_t_slug": "/go/t-aca58",
+            "reply_note": "We put the age-58 to 65 ACA subsidy bridge worksheet here: https://truthofmarket.com/go/t-aca58 Educational retirement study only, not financial advice.",
         },
         {
             "id": "tom_eg_14_reinvestment_dry_powder",
-            "headline": "How a pre-sized Treasury sleeve turns fear spikes into calm rebalancing",
-            "lead": "When semiconductor sentiment falls into extreme fear, retirees with written cash rules never scramble for liquidity. Review your 2-page Crisis Summary PDF before volatility arrives.",
+            "headline": "Red market headlines used to make me hover over sell.",
+            "lead": "Now I check our 24-month Treasury sleeve first. Knowing two full years of bills are already parked in cash takes the panic out of bad Mondays. What keeps your hands steady?",
+            "go_t_slug": "/go/t-crash",
+            "reply_note": "Here is the 24-month cash cushion crash survival worksheet I keep bookmarked: https://truthofmarket.com/go/t-crash Educational study only, not financial advice.",
         },
         {
             "id": "tom_eg_15_lump_sum_vs_phased_entry",
-            "headline": "Moving a 401(k) rollover into the market? Pace risk with a Treasury landing pad",
-            "lead": "Parking 24 months of planned withdrawals in short-term Treasuries first keeps day-one market swings from shaking your plan.",
+            "headline": "A friend rolled his 401(k) to an IRA at 56 and lost Rule of 55.",
+            "lead": "One form locked up penalty-free access until 59.5. If you leave work at 55 or older, keeping money in that employer plan matters. Did your HR confirm partial draws?",
+            "go_t_slug": "/go/t-rule55",
+            "reply_note": "You can check the Rule of 55 bridge math before rolling anything over here: https://truthofmarket.com/go/t-rule55 Educational study only, not financial advice.",
         },
         {
             "id": "tom_eg_16_fixed_vs_flexible_withdrawal",
-            "headline": "Trimming discretionary spending by 10% in down years extends portfolio life",
-            "lead": "Flexible guardrails paired with a 24-month cash reserve dramatically raise 30-year survival odds compared with rigid inflation-adjusted withdrawals.",
+            "headline": "Trimming travel 10% in down years beats chasing risky yield.",
+            "lead": "Rigid annual raises assume markets climb in straight lines. They never do. Pairing flexible guardrails with short Treasuries stretches savings fast. Do you flex spending in red years?",
+            "go_t_slug": "/go/t-swr",
+            "reply_note": "Here is our safe withdrawal rate crash stress tester: https://truthofmarket.com/go/t-swr Educational historical study only, not financial advice.",
         },
         {
             "id": "tom_eg_17_property_tax_annual_lumpy_bills",
-            "headline": "Annual property taxes and insurance bills can ambush monthly retirement budgets",
-            "lead": "Setting aside 12 months of lumpy non-monthly bills inside a T-Bill bucket stops forced equity sales every spring and fall.",
+            "headline": "Property tax and insurance bills ambushed my spring budget.",
+            "lead": "Monthly sheets look neat until two $4,000 bills hit in April and October. I hold one year of lumpy bills in short T-Bills outside equities. How do you park annual bills?",
+            "go_t_slug": "/go/t-tladder",
+            "reply_note": "You can map a staggered short T-Bill cash ladder on this free worksheet: https://truthofmarket.com/go/t-tladder Educational study only, not financial advice.",
         },
         {
             "id": "tom_eg_18_one_page_crash_checklist",
-            "headline": "Does your retirement crash rule fit on one page you can read in 60 seconds?",
-            "lead": "Complex spreadsheets get ignored when headlines turn red. A simple target split between growth, defensive healthcare, and 24-month T-Bills keeps decisions steady.",
+            "headline": "Nobody opens a six-tab spreadsheet during a 25% crash.",
+            "lead": "I trimmed our plan down to one printed sheet inside our desk binder. Target split, T-Bill floor, and green-quarter refills. Could your spouse run your setup in five minutes?",
+            "go_t_slug": "/go/t-tools",
+            "reply_note": "All 20 one-page retirement math tools live here with no login wall: https://truthofmarket.com/go/t-tools Educational study only, not financial advice.",
         },
         {
             "id": "tom_eg_19_roth_conversion_quiet_years",
-            "headline": "The low-income window between retirement and age 73 RMDs is prime Roth timing",
-            "lead": "Converting modest slices before Required Minimum Distributions start at age 73 can reduce future bracket spikes. Keep cash ready outside stocks so taxes never force equity sales.",
+            "headline": "Ages 62 to 72 are the quietest tax years most retirees get.",
+            "lead": "Once age 73 RMDs start, the IRS sets the pace instead of you. Small November Roth conversions calm later brackets if paid from outside cash. Using your gap years?",
+            "go_t_slug": "/go/t-roth62",
+            "reply_note": "Here is our age-62 Roth conversion ladder planner before age-73 RMDs: https://truthofmarket.com/go/t-roth62 Educational tax math only, not financial advice.",
         },
         {
             "id": "tom_eg_20_cash_ladder_maturity_spacing",
-            "headline": "Staggering 3-month, 6-month, and 12-month Treasury maturities simplifies cash flow",
-            "lead": "A rolling short-term Treasury ladder replaces checking-account guesswork with predictable quarterly liquidity while equities compound undisturbed.",
+            "headline": "Staggering 3-month and 6-month T-Bills made cash feel routine.",
+            "lead": "Every quarter another rung lands in checking with zero stock sales. No guessing rates, no brokerage sweep pennies. Do you prefer a direct T-Bill ladder or SGOV?",
+            "go_t_slug": "/go/t-tladder",
+            "reply_note": "We put the direct T-Bill ladder vs SGOV ETF comparison right here: https://truthofmarket.com/go/t-tladder Educational study only, not financial advice.",
         },
         {
             "id": "tom_eg_21_volatility_drag_math",
-            "headline": "Two funds averaging 8% can finish decades apart if one swings twice as wide",
-            "lead": "Large drawdowns quietly erode compound annual growth rate through volatility drag. Balancing growth chips with defensive healthcare and T-Bills narrows the swing.",
+            "headline": "Two funds averaging 8% can still finish decades apart.",
+            "lead": "Wild drops hurt compounding once monthly withdrawals start. True story. Adding healthcare ballast and two years of T-Bills narrows the troughs fast. What drop feels ok?",
+            "go_t_slug": "/go/t-smhxlv",
+            "reply_note": "You can check 25-year drawdown depth and recovery months side by side here: https://truthofmarket.com/go/t-smhxlv Educational historical study only, not financial advice.",
         },
         {
             "id": "tom_eg_22_inflation_adjusted_bucket_refill",
-            "headline": "Refill your 24-month Treasury bucket only after green market quarters, never red ones",
-            "lead": "A written refill trigger removes guesswork and keeps you from selling quality shares during extreme fear weeks. Check your stress buffer in 60 seconds.",
+            "headline": "My rule for refilling cash is simple: green quarters only.",
+            "lead": "While stocks sit below prior highs, I spend down our T-Bill sleeve and leave shares alone. Refilling only after rebounds stops bottom-tick sales. When do you top up cash?",
+            "go_t_slug": "/go/t-crash",
+            "reply_note": "Test how a green-quarter refill buffer behaves in early bear markets here: https://truthofmarket.com/go/t-crash Educational study only, not financial advice.",
         },
         {
             "id": "tom_eg_23_emergency_home_repair_sleeve",
-            "headline": "A roof replacement during a 30% market dip is sequence risk in disguise",
-            "lead": "Separating irregular home and auto reserves from your retirement equity sleeve keeps one surprise bill from disrupting a 25-year withdrawal plan.",
+            "headline": "Replacing an $18,000 roof in a 25% slump hurts twice.",
+            "lead": "Selling battered shares to pay a roofer locks in losses for good. I carved out a separate home-repair T-Bill reserve outside our income pool. Do you separate house cash?",
+            "go_t_slug": "/go/t-swr",
+            "reply_note": "Check how surprise lump sums affect 30-year withdrawal survival here: https://truthofmarket.com/go/t-swr Educational study only, not financial advice.",
         },
         {
             "id": "tom_eg_24_semi_annual_calm_review",
-            "headline": "Checking retirement weights twice a year beats reacting to daily market headlines",
-            "lead": "Daily price noise triggers panic trades while scheduled reviews enforce your target growth, healthcare, and Treasury cushion weights calmly.",
+            "headline": "Deleting the ticker app off my phone saved me two bad trades.",
+            "lead": "Checking balances twice a year keeps my head clear. Daily red arrows feel urgent even when a 25-year plan has not budged. How often do you actually log in?",
+            "go_t_slug": "/go/t-tools",
+            "reply_note": "If you prefer calm quarterly math over daily ticker noise, our 20 worksheets are here: https://truthofmarket.com/go/t-tools Educational study only, not financial advice.",
         },
         {
             "id": "tom_eg_25_azulwells_40k_cash_buffer",
-            "headline": "$40k/Yr Retired: 2-Yr Cash Buffer or 5?",
-            "lead": "Too little cash forces bottom-tick stock sales, while 5 years idle loses ground to inflation. Run a Free 60s cash-buffer check and save the 2-Page Crisis Summary PDF. Educational only, not financial advice.",
+            "headline": "On $40K/yr retired: is two years of cash enough, or five?",
+            "lead": "Too little forces bottom-tick sales. Five years idle in low-yield cash quietly loses ground to inflation. I landed right near 24 months in T-Bills. Where did you settle?",
+            "go_t_slug": "/go/t-sweep",
+            "reply_note": "Here is the cash-buffer sizing and sweep-drag worksheet I used: https://truthofmarket.com/go/t-sweep Educational study only, not financial advice.",
         },
         {
             "id": "tom_eg_26_sweep_vs_sgov_cash_drag",
-            "headline": "Why idle brokerage sweep cash quietly trails short-term Treasury bills every year",
-            "lead": "Holding 24 months of living expenses in short-duration T-Bills bridges bear markets without letting cash sit stagnant. Try our Free 60s check + 2-Page Crisis Summary PDF. Not financial advice.",
+            "headline": "Most retirees miss the default cash sweep on page three.",
+            "lead": "Leaving $100K at 0.01% earns ten bucks while short T-Bills track current yields. Five minutes of cleanup fixes a quiet leak every year. When did you last check yours?",
+            "go_t_slug": "/go/t-sweep",
+            "reply_note": "You can calculate your exact annual sweep drag in 60 seconds here: https://truthofmarket.com/go/t-sweep Educational study only, not financial advice.",
+        },
+        {
+            "id": "tom_eg_27_irmaa_one_dollar_cliff",
+            "headline": "Crossing a Medicare IRMAA line by $1 costs you all year.",
+            "lead": "Unlike tax brackets, IRMAA works like a hard cliff with a two-year lookback. Your 2024 return sets what you pay in 2026. Checked your MAGI room before December 31?",
+            "go_t_slug": "/go/t-irmaa",
+            "reply_note": "Check the CMS 2026 Medicare IRMAA bracket cliffs with zero login here: https://truthofmarket.com/go/t-irmaa Educational tax math only, not financial advice.",
+        },
+        {
+            "id": "tom_eg_28_property_sale_age_63_irmaa",
+            "headline": "Selling a home or rental at 63 can spike Medicare at 65.",
+            "lead": "That two-year lookback surprises downsizers every fall. Married primary sales get $500K exempt, singles $250K, rentals zero. Did you factor Medicare into your sale year?",
+            "go_t_slug": "/go/t-irmaa63",
+            "reply_note": "Model how an age-63 home or rental sale hits Medicare IRMAA at 65 here: https://truthofmarket.com/go/t-irmaa63 Educational study only, not financial advice.",
+        },
+        {
+            "id": "tom_eg_29_ss_62_vs_67_breakeven",
+            "headline": "I ran our Social Security breakeven for 62 vs 67 last night.",
+            "lead": "Waiting lifts the check roughly 43%, and breakeven landed near age 79. Still, claiming early can spare stocks during an age-63 slump. Which age feels right for you?",
+            "go_t_slug": "/go/t-ss2",
+            "reply_note": "Run your own age 62 vs 67 Social Security breakeven math here: https://truthofmarket.com/go/t-ss2 Educational study only, not financial advice.",
+        },
+        {
+            "id": "tom_eg_30_ss_62_vs_67_vs_70_survivor",
+            "headline": "Waiting from 62 to 70 lifts the higher check by 76%.",
+            "lead": "For married couples, that bigger check acts like longevity insurance for whoever lives longest. A T-Bill bridge made the wait feel realistic. Checked the survivor payout?",
+            "go_t_slug": "/go/t-ss3",
+            "reply_note": "Compare age 62, 67, and 70 checks alongside survivor income here: https://truthofmarket.com/go/t-ss3 Educational study only, not financial advice.",
+        },
+        {
+            "id": "tom_eg_31_roth_12_vs_22_headroom",
+            "headline": "Converting $15K too much in December hits taxes and IRMAA.",
+            "lead": "The step from 12% to 22% is ten full points. I leave at least $2,000 below the cliff for surprise year-end fund dividends. Do you check dividends before converting?",
+            "go_t_slug": "/go/t-rothb",
+            "reply_note": "Estimate your exact 12% vs 22% Roth conversion headroom and IRMAA buffer here: https://truthofmarket.com/go/t-rothb Educational tax math only, not financial advice.",
+        },
+        {
+            "id": "tom_eg_32_retire_62_bridge_300k",
+            "headline": "Spending $60K/yr from 62 to 67 takes $300K of bridge cash.",
+            "lead": "Writing that figure down changed how we ordered our accounts. Blending taxable cash with 401(k) draws kept brackets flat while Social Security grew. How long is your bridge?",
+            "go_t_slug": "/go/t-r62",
+            "reply_note": "Model your age-62 to 67 401(k) and bridge cash withdrawal order here: https://truthofmarket.com/go/t-r62 Educational study only, not financial advice.",
+        },
+        {
+            "id": "tom_eg_33_pension_lump_sum_vs_annuity",
+            "headline": "Pension lump sum vs monthly check gave me sleepless nights.",
+            "lead": "The lump sum looks huge until you price what a 100% spousal survivor check replaces at age 85. Checking the implied rate settled our debate fast. Which way did you lean?",
+            "go_t_slug": "/go/t-pension",
+            "reply_note": "Compare a pension lump sum against monthly lifetime and survivor checks here: https://truthofmarket.com/go/t-pension Educational study only, not financial advice.",
+        },
+        {
+            "id": "tom_eg_34_medicare_not_zero_10k",
+            "headline": "Medicare starts at 65, not at zero dollars a year.",
+            "lead": "Add Part B, Part D, Medigap, dental, and vision, and a couple easily spends $10K a year right away. Leaving healthcare blank creates a shock. What is your yearly estimate?",
+            "go_t_slug": "/go/t-health",
+            "reply_note": "Project your post-65 couple healthcare budget over 20 years here: https://truthofmarket.com/go/t-health Educational study only, not financial advice.",
+        },
+        {
+            "id": "tom_eg_35_rmd_divisor_73_to_85",
+            "headline": "IRS RMD rates nearly double between age 73 and age 85.",
+            "lead": "At 73 the divisor sits at 26.5, roughly 3.77%. By 85 it drops to 16.0, pushing forced draws to 6.25%. Trimming a big IRA in your 60s softens that jump. Projected age 85 yet?",
+            "go_t_slug": "/go/t-rmd",
+            "reply_note": "Project age 73 to 85 RMD streams and Treasury buffers on this free page: https://truthofmarket.com/go/t-rmd Educational IRS math only, not financial advice.",
+        },
+        {
+            "id": "tom_eg_36_aca_same_65k_different_magi",
+            "headline": "Same $65K spending at 60. Totally different health bills.",
+            "lead": "Pulling all $65K from a pre-tax IRA pushes MAGI sky-high. Mixing taxable cash basis and Roth principal protects ACA subsidies until 65. Built a taxable bridge yet?",
+            "go_t_slug": "/go/t-aca58",
+            "reply_note": "Compare how account draw order shifts ACA MAGI before age 65 here: https://truthofmarket.com/go/t-aca58 Educational study only, not financial advice.",
+        },
+        {
+            "id": "tom_eg_37_rule55_partial_check",
+            "headline": "Before retiring at 56, I asked our 401(k) plan one question.",
+            "lead": "Does it allow partial monthly Rule of 55 draws, or lump-sum only? Some plans force an all-or-nothing payout, wrecking the tax math. Always check in writing first. Have you asked?",
+            "go_t_slug": "/go/t-rule55",
+            "reply_note": "Run the Rule of 55 bridge checklist and withdrawal math here: https://truthofmarket.com/go/t-rule55 Educational study only, not financial advice.",
+        },
+        {
+            "id": "tom_eg_38_one_pct_fee_28pct_drag",
+            "headline": "A 1% annual fee sounds tiny until you run it 25 years.",
+            "lead": "Compounded out, that single percent can eat roughly a quarter of a retiree's ending nest egg. Knowing every basis point beats hoping returns cover it. Added up your fees lately?",
+            "go_t_slug": "/go/t-swr",
+            "reply_note": "Test how annual fees and bear-market withdrawals affect your 30-year runway here: https://truthofmarket.com/go/t-swr Educational study only, not financial advice.",
+        },
+        {
+            "id": "tom_eg_39_limit_orders_930am",
+            "headline": "I never place an ETF trade right after the 9:30 AM open.",
+            "lead": "Overnight orders collide for fifteen minutes and sector bid-ask spreads widen fast. Waiting until 9:45 AM with a calm limit order costs nothing. Do you use limit orders?",
+            "go_t_slug": "/go/t-smhxlv",
+            "reply_note": "See the 25-year SMH, XLV, and T-Bill rebalance study we follow here: https://truthofmarket.com/go/t-smhxlv Educational historical study only, not financial advice.",
+        },
+        {
+            "id": "tom_eg_40_downsizing_two_year_widow_window",
+            "headline": "The $500K married home exclusion shrinks after two years.",
+            "lead": "A surviving spouse keeps the full $500K only if the house sells within two years of the loss. Later it drops to $250K, and excess gains can hit IRMAA. Worth noting down early?",
+            "go_t_slug": "/go/t-irmaa63",
+            "reply_note": "Check the $500K vs $250K home sale exclusion and Medicare IRMAA timing here: https://truthofmarket.com/go/t-irmaa63 Educational study only, not financial advice.",
+        },
+        {
+            "id": "tom_eg_41_lost_decade_2000_2010",
+            "headline": "US large stocks sat nearly flat for ten years after 2000.",
+            "lead": "Anyone retiring in 2000 with zero cash cushion learned that long averages do not pay Tuesday's bills. Short T-Bills plus healthcare kept withdrawals alive. Tested a 2000 start?",
+            "go_t_slug": "/go/t-4pct",
+            "reply_note": "Stress-test a Year-1 bear market start like 2000 on this free 4% rule page: https://truthofmarket.com/go/t-4pct Educational historical study only, not financial advice.",
+        },
+        {
+            "id": "tom_eg_42_widow_rmd_same_ira_half_bracket",
+            "headline": "The quietest tax trap in retirement is the widow penalty.",
+            "lead": "The IRA stays almost the same size after one spouse passes, so RMDs stay high while 12% and 22% brackets get cut in half. Joint Roth conversions in our 60s help. Planning for it?",
+            "go_t_slug": "/go/t-couple",
+            "reply_note": "Run the married vs single survivor tax bracket squeeze sheet here: https://truthofmarket.com/go/t-couple Educational study only, not financial advice.",
+        },
+        {
+            "id": "tom_eg_43_pay_roth_tax_from_outside_cash",
+            "headline": "Withholding tax from a Roth conversion shrinks compounding.",
+            "lead": "I keep taxable cash ready each fall so 100% of converted IRA dollars land inside the Roth. Small habit, big difference twenty years later. Paying tax from outside cash?",
+            "go_t_slug": "/go/t-rothb",
+            "reply_note": "Check your annual Roth conversion headroom and outside-cash tax estimate here: https://truthofmarket.com/go/t-rothb Educational tax math only, not financial advice.",
+        },
+        {
+            "id": "tom_eg_44_target_date_fund_single_bucket",
+            "headline": "Target-date funds are handy at 45, tricky during withdrawals.",
+            "lead": "Selling a blended fund during a crash automatically sells stocks and bonds together at the bottom. A separate 24-month T-Bill sleeve lets you pull cash cleanly. Still using one?",
+            "go_t_slug": "/go/t-crash",
+            "reply_note": "Compare blended forced sales against a dedicated 24-month T-Bill sleeve here: https://truthofmarket.com/go/t-crash Educational study only, not financial advice.",
+        },
+        {
+            "id": "tom_eg_45_five_year_roth_clock_check",
+            "headline": "Each Roth conversion has its own five-year clock under 59.5.",
+            "lead": "Early retirees building a ladder need to log every annual rung so penalty rules never surprise them. One plain dated sheet in a folder works wonders. Tracking rungs by year?",
+            "go_t_slug": "/go/t-roth62",
+            "reply_note": "Map your Roth conversion ladder rungs and timing rules on this free page: https://truthofmarket.com/go/t-roth62 Educational study only, not financial advice.",
+        },
+        {
+            "id": "tom_eg_46_yield_chasing_principal_loss",
+            "headline": "A 10% yield means little when the share price drops 20%.",
+            "lead": "I watched neighbors chase covered-call funds right into shrinking principal. Total return plus two years of boring short Treasuries treats us far better. Ever regret chasing yield?",
+            "go_t_slug": "/go/t-div",
+            "reply_note": "Test dividend yield traps vs a total-return cash cushion here: https://truthofmarket.com/go/t-div Educational historical data only, not financial advice.",
+        },
+        {
+            "id": "tom_eg_47_year_end_mutual_fund_cap_gains",
+            "headline": "December mutual fund payouts can quietly bust an IRMAA line.",
+            "lead": "Even without selling a share, taxable capital-gain payouts count toward MAGI. Checking November estimates saved us from a surcharge last winter. Check yours before Thanksgiving?",
+            "go_t_slug": "/go/t-irmaa",
+            "reply_note": "Check your remaining 2026 Medicare IRMAA MAGI headroom here: https://truthofmarket.com/go/t-irmaa Educational tax math only, not financial advice.",
+        },
+        {
+            "id": "tom_eg_48_couple_ten_year_solo_horizon",
+            "headline": "One spouse in a retired couple often lives ten years alone.",
+            "lead": "That fact convinced me to simplify our accounts while we are both sharp. Plain T-Bill buffer, few tickers, written steps in one binder. Could your partner run yours calmly?",
+            "go_t_slug": "/go/t-couple",
+            "reply_note": "Stress-test a 10-year surviving spouse cash-flow horizon here: https://truthofmarket.com/go/t-couple Educational study only, not financial advice.",
         },
     ],
     "KFG": [
@@ -1698,7 +1939,17 @@ def build_social_post_spec(
         seen_norm_heads.add(k)
         candidates.append((str(tid), h_s, l_s))
 
-    if div_u == "GBA" and is_direct_tools_track:
+    tom_human_meta_by_id: Dict[str, Dict[str, str]] = {
+        str(it["id"]): it for it in (BLUESKY_EVERGREEN_TOPIC_BANK.get("TOM") or [])
+    }
+
+    if div_u == "TOM" and plat_l == "bsky":
+        # Prioritize the 48-item human-voice first-person retirement notebook pool (48 > 42 14-day window!)
+        tom_pool = BLUESKY_EVERGREEN_TOPIC_BANK.get("TOM") or []
+        for shift in range(len(tom_pool)):
+            it = tom_pool[(seed_eff + shift) % len(tom_pool)]
+            _add_candidate(str(it["id"]), str(it["headline"]), str(it["lead"]))
+    elif div_u == "GBA" and is_direct_tools_track:
         # Prioritize @fuyuko_money S-class retirement withdrawal topics on GBA `/jp/tools/` cards (still 14d dedupe-safe!)
         fuyuko_pool = [
             it for it in (BLUESKY_EVERGREEN_TOPIC_BANK.get("GBA") or [])
@@ -1708,36 +1959,37 @@ def build_social_post_spec(
             it = fuyuko_pool[(seed_eff + shift) % len(fuyuko_pool)]
             _add_candidate(str(it["id"]), str(it["headline"]), str(it["lead"]))
 
-    if is_december_seasonal_window(today) and DECEMBER_SEASONAL_TOPICS.get(div_u):
-        pool = DECEMBER_SEASONAL_TOPICS[div_u]
-        for shift in range(len(pool)):
-            it = pool[(seed_eff + shift) % len(pool)]
-            _add_candidate(str(it["id"]), str(it["headline"]), str(it["lead"]))
-    db = matrix_db if matrix_db is not None else (json.loads(MATRIX_PATH.read_text(encoding="utf-8")) if MATRIX_PATH.exists() else None)
-    if db is not None:
-        for shift in range(8):
-            try:
-                arm_a, arm_b = select_article_ab_pair(db, div_u, week_seed=seed_eff + shift)
-                _add_candidate(str(arm_a["id"]), str(arm_a["hook_line"]), str(arm_a["slide_script_body"]))
-                if isinstance(arm_b, dict) and arm_b.get("hook_line"):
-                    _add_candidate(str(arm_b["id"]), str(arm_b["hook_line"]), str(arm_b["slide_script_body"]))
-            except Exception:
-                break
-        # Include ALL active non-archived matrix cells for this division (not only Stage 3-4 subset)
-        div_cells = [
-            c for c in (((db.get("divisions") or {}).get(div_u) or {}).get("matrix") or [])
-            if isinstance(c, dict) and str(c.get("status") or "").lower() != "archived"
-        ]
-        if div_cells:
-            for shift in range(len(div_cells)):
-                cell = div_cells[(seed_eff + shift) % len(div_cells)]
-                _add_candidate(str(cell.get("id") or f"mat_{shift}"), str(cell.get("hook_line") or ""), str(cell.get("slide_script_body") or ""))
+    if not (div_u == "TOM" and plat_l == "bsky"):
+        if is_december_seasonal_window(today) and DECEMBER_SEASONAL_TOPICS.get(div_u):
+            pool = DECEMBER_SEASONAL_TOPICS[div_u]
+            for shift in range(len(pool)):
+                it = pool[(seed_eff + shift) % len(pool)]
+                _add_candidate(str(it["id"]), str(it["headline"]), str(it["lead"]))
+        db = matrix_db if matrix_db is not None else (json.loads(MATRIX_PATH.read_text(encoding="utf-8")) if MATRIX_PATH.exists() else None)
+        if db is not None:
+            for shift in range(8):
+                try:
+                    arm_a, arm_b = select_article_ab_pair(db, div_u, week_seed=seed_eff + shift)
+                    _add_candidate(str(arm_a["id"]), str(arm_a["hook_line"]), str(arm_a["slide_script_body"]))
+                    if isinstance(arm_b, dict) and arm_b.get("hook_line"):
+                        _add_candidate(str(arm_b["id"]), str(arm_b["hook_line"]), str(arm_b["slide_script_body"]))
+                except Exception:
+                    break
+            # Include ALL active non-archived matrix cells for this division (not only Stage 3-4 subset)
+            div_cells = [
+                c for c in (((db.get("divisions") or {}).get(div_u) or {}).get("matrix") or [])
+                if isinstance(c, dict) and str(c.get("status") or "").lower() != "archived"
+            ]
+            if div_cells:
+                for shift in range(len(div_cells)):
+                    cell = div_cells[(seed_eff + shift) % len(div_cells)]
+                    _add_candidate(str(cell.get("id") or f"mat_{shift}"), str(cell.get("hook_line") or ""), str(cell.get("slide_script_body") or ""))
 
-    eg_pool = BLUESKY_EVERGREEN_TOPIC_BANK.get(div_u) or []
-    if eg_pool:
-        for shift in range(len(eg_pool)):
-            it = eg_pool[(seed_eff + shift) % len(eg_pool)]
-            _add_candidate(str(it["id"]), str(it["headline"]), str(it["lead"]))
+        eg_pool = BLUESKY_EVERGREEN_TOPIC_BANK.get(div_u) or []
+        if eg_pool:
+            for shift in range(len(eg_pool)):
+                it = eg_pool[(seed_eff + shift) % len(eg_pool)]
+                _add_candidate(str(it["id"]), str(it["headline"]), str(it["lead"]))
 
     if not candidates:
         raise BlueskyDuplicateBlockedError(
@@ -1795,6 +2047,12 @@ def build_social_post_spec(
     )
 
     if plat_l == "bsky":
+        tom_meta = tom_human_meta_by_id.get(topic_id, {}) if div_u == "TOM" else {}
+        deep_link_url = (
+            f"https://truthofmarket.com{tom_meta['go_t_slug']}"
+            if (div_u == "TOM" and tom_meta.get("go_t_slug"))
+            else ("https://truthofmarket.com/go/t-tools" if div_u == "TOM" else "")
+        )
         if is_direct_tools_track:
             go_slug = "tools-direct"
             go_link = DIV_SOCIAL_DIRECT_TOOLS_LINKS[div_u]
@@ -1803,15 +2061,19 @@ def build_social_post_spec(
             go_link = DIV_SOCIAL_GO_LINKS[div_u]["bsky_card" if is_card_track else "bsky_reply"]
         single_tag = _pick_single_bsky_tag(div_u, seed_eff)
 
-        raw_q = str(pick_rotating_comment_question(div_u, seed_eff) or "").strip()
-        raw_q, _ = scrub_ai_slop(raw_q, lang=lang, max_em_dashes=0, is_html=False)
-        raw_q = FORBIDDEN_LINK_RE.sub("", raw_q.replace("—", " - ")).strip()
-        raw_q = HASHTAG_RE.sub("", raw_q).replace("…", "").replace("...", "").strip()
-        raw_q = re.sub(r"[\U0001F300-\U0001FAFF\U00002600-\U000027BF]", "", raw_q).strip()
-        if len(raw_q) > 95:
-            # Cut cleanly at word boundary without ellipsis
-            q_cut = raw_q[:92].rsplit(" ", 1)[0] if (lang != "ja" and " " in raw_q[:92]) else raw_q[:92]
-            raw_q = q_cut.rstrip(" ,.;:-?？") + ("？" if lang == "ja" else "?")
+        if div_u == "TOM":
+            # TOM human-voice entries carry their own natural conversational question (ZERO 1)/2) polls!)
+            raw_q = ""
+        else:
+            raw_q = str(pick_rotating_comment_question(div_u, seed_eff) or "").strip()
+            raw_q, _ = scrub_ai_slop(raw_q, lang=lang, max_em_dashes=0, is_html=False)
+            raw_q = FORBIDDEN_LINK_RE.sub("", raw_q.replace("—", " - ")).strip()
+            raw_q = HASHTAG_RE.sub("", raw_q).replace("…", "").replace("...", "").strip()
+            raw_q = re.sub(r"[\U0001F300-\U0001FAFF\U00002600-\U000027BF]", "", raw_q).strip()
+            if len(raw_q) > 95:
+                # Cut cleanly at word boundary without ellipsis
+                q_cut = raw_q[:92].rsplit(" ", 1)[0] if (lang != "ja" and " " in raw_q[:92]) else raw_q[:92]
+                raw_q = q_cut.rstrip(" ,.;:-?？") + ("？" if lang == "ja" else "?")
 
         def _complete_sentence_fit(txt: str, lim: int) -> str:
             """Fits complete sentence(s) strictly <= lim chars with ZERO decimal breaks (`0.01%`, `3.5`) & ZERO '…' truncation!"""
@@ -1857,8 +2119,8 @@ def build_social_post_spec(
                 return f"{body}\n\n{reply_ptr}\n{single_tag}".strip()
             return f"{body}\n\n{single_tag}".strip()
 
-        text = _compose_bsky(95, 165, 95)
-        for hl, ll, ql in ((95, 130, 95), (90, 110, 95), (90, 95, 95), (95, 0, 95), (85, 0, 80), (85, 0, 0)):
+        text = _compose_bsky(95, 220 if div_u == "TOM" else 165, 95)
+        for hl, ll, ql in ((95, 195, 95), (95, 165, 95), (95, 130, 95), (90, 110, 95), (90, 95, 95), (95, 0, 95), (85, 0, 80), (85, 0, 0)):
             if count_bsky_graphemes(text) <= BLUESKY_SAFE_GRAPHEME_CAP and len(text) <= 296 and "…" not in text and "..." not in text:
                 break
             text = _compose_bsky(hl, ll, ql)
@@ -1870,7 +2132,7 @@ def build_social_post_spec(
 
         card_title = f"{wcfg['brand']}: {head[:68]}"
         card_desc = (
-            "Free 60s 2000-2025 ETF stress-test + 2-Page Crisis Summary PDF (educational only, not financial advice)."
+            "Independent 2000 to 2025 US retirement worksheets with zero login walls. Educational historical study only, not financial advice."
             if div_u == "TOM"
             else (
                 "Before a $300 X-Ray: Free 30s US CDC 2000 percentile check + 2-Page Sample PDF (not medical advice)."
@@ -1878,15 +2140,29 @@ def build_social_post_spec(
                 else "暴落時に狼狽売りしない新NISA×個人向け国債比率を25年データ30秒確認＋無料2p要約PDF（投資助言ではありません）。"
             )
         )
-        reply_text = build_contextual_bsky_reply_text(div_u, head, lead, seed_eff, ledger=active_ledger)
+        reply_text = build_contextual_bsky_reply_text(
+            div_u,
+            head,
+            lead,
+            seed_eff,
+            ledger=active_ledger,
+            topic_reply_note=str(tom_meta.get("reply_note") or ""),
+        )
         reply_text = fit_bsky_complete_sentences_grapheme_safe(reply_text, lang=lang, max_graphemes=BLUESKY_SAFE_GRAPHEME_CAP)
         assert_bsky_current_law_facts(div_u, reply_text)
         assert_bsky_no_truncation(reply_text)
+        reply_facets = compute_utf8_link_facets(reply_text) if div_u == "TOM" else []
+        if reply_facets:
+            assert_utf8_facets_valid(reply_text, reply_facets)
+        if div_u == "TOM":
+            assert_tom_bsky_human_voice(text, reply_text)
         if count_bsky_graphemes(reply_text) > BLUESKY_SAFE_GRAPHEME_CAP:
             raise RuntimeError(
                 f"[BLUESKY REPLY LENGTH BLOCKED] {div_u}: graphemes={count_bsky_graphemes(reply_text)} > {BLUESKY_SAFE_GRAPHEME_CAP}"
             )
     else:
+        deep_link_url = ""
+        reply_facets = []
         go_slug = "x"
         go_link = DIV_SOCIAL_GO_LINKS[div_u]["x"]  # Bio profile link reference ONLY (NEVER inside tweet text!)
         single_tag = ""
@@ -1936,9 +2212,11 @@ def build_social_post_spec(
         "text": text,
         "single_hashtag": single_tag,
         "link": go_link,
+        "deep_link": deep_link_url,
         "embed_title": card_title,
         "embed_description": card_desc,
         "reply_text": reply_text,
+        "reply_facets": reply_facets,
         "card_png_path": str(card_path),
         "card_png_bytes": card_bytes,
         "facets": facets,
@@ -2254,6 +2532,8 @@ def publish_bluesky_post(
     if spec.get("reply_text"):
         assert_bsky_current_law_facts(div_u, spec["reply_text"])
         assert_bsky_no_truncation(spec["reply_text"])
+    if div_u == "TOM":
+        assert_tom_bsky_human_voice(spec["text"], spec.get("reply_text") or "")
     ledger = load_social_ledger(ledger_path)
 
     is_dup_14d, dup_reason = is_bsky_duplicate_within_14d(
@@ -2306,6 +2586,10 @@ def publish_bluesky_post(
             "facets": spec["facets"],
             "embed_preview": embed_preview,
             "link": spec["link"],
+            "deep_link": spec.get("deep_link", ""),
+            "text": spec["text"],
+            "reply_text": spec.get("reply_text", ""),
+            "reply_facets": spec.get("reply_facets", []),
             "endpoint": BLUESKY_CREATE_RECORD_URL,
         }
 
@@ -2428,6 +2712,9 @@ def publish_bluesky_post(
                 )
             if reply_delay_used > 0.0:
                 time.sleep(reply_delay_used)
+            reply_facets = spec.get("reply_facets") or compute_utf8_link_facets(spec["reply_text"])
+            if reply_facets:
+                assert_utf8_facets_valid(spec["reply_text"], reply_facets)
             reply_record = {
                 "$type": "app.bsky.feed.post",
                 "text": spec["reply_text"],
@@ -2447,6 +2734,8 @@ def publish_bluesky_post(
                 },
                 "createdAt": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"),
             }
+            if reply_facets:
+                reply_record["facets"] = reply_facets
             reply_req_bytes = json.dumps(
                 {"repo": did, "collection": "app.bsky.feed.post", "record": reply_record},
                 ensure_ascii=False,
@@ -3280,21 +3569,18 @@ def build_bsky_whitelist_reply_text(div: str, author_handle: str, parent_text: s
     if div_u == "TOM":
         if any(k in low for k in ("cash", "sweep", "sgov", "t-bill", "treasury", "tips", "yield")):
             reply = (
-                "Across 2000-2025 US ETF data, holding 24 months of short Treasuries (SGOV 3.32% as of Dec 2026) "
-                "cut balanced drawdown recovery from 56 months to 17 months.\n"
-                "We track the live SMH/XLV/SGOV historical stress-test daily at @truthofmarket.com (educational data, not advice)."
+                "Checking 2000 to 2025 US ETF data changed how I treat cash. Holding 24 months of short T-Bills cut balanced recovery from 56 months down to 17.\n"
+                "We keep the plain historical tables open at @truthofmarket.com. Educational data only, not financial advice."
             )
         elif any(k in low for k in ("semiconductor", "chip", "smh", "tech", "nasdaq", "drawdown", "crash")):
             reply = (
-                "In 2000-2025 backtests, an unbuffered semiconductor tilt hit -50.9% max drawdown (89-month recovery), "
-                "vs -27.8% (17 months) when paired with healthcare and a 24-month Treasury cushion.\n"
-                "Full 25-year drawdown tables are open at @truthofmarket.com (educational statistics only)."
+                "In 2000 to 2025 numbers, an unbuffered chip sleeve took an 89-month wait after a -50.9% drop. Adding healthcare ballast and two years of T-Bills trimmed that to 17 months.\n"
+                "Full drawdown tables live on @truthofmarket.com. Educational statistics only, not financial advice."
             )
         else:
             reply = (
-                "The sequence-of-returns gap is stark: one -25% year at age 60 stretches an unbuffered recovery to 56 months, "
-                "versus 17 months with a 24-month Treasury buffer (2000-2025 ETF data).\n"
-                "Free historical stress-test benchmarks live on @truthofmarket.com (non-advisory)."
+                "One early -25% bear year at age 60 stretches an unbuffered recovery out to 56 months, while 24 months of short Treasuries brought it down to 17 in past ETF data.\n"
+                "We share those public retirement math tables at @truthofmarket.com. Educational study only, not financial advice."
             )
     elif div_u == "KFG":
         if any(k in low for k in ("sleep", "bedtime")):
