@@ -120,7 +120,7 @@
         </div>
 
         <div class="pw-primary-cta-wrap pw-above-fold-cta">
-          <p id="tomScreen0ValueLead" style="margin:0 0 12px;font-size:0.95rem;line-height:1.58;color:#334155;">Selling shares during a 20% drop turns a temporary drawdown into permanent capital loss. Pick your stage below for a free stress-test summary matched to your portfolio and monthly draw.</p>
+          <p id="tomScreen0ValueLead" style="margin:0 0 12px;font-size:0.95rem;line-height:1.58;color:#334155;">Selling shares during a 20% drop turns a temporary drawdown into permanent capital loss. Pick your stage below to run our 4-step stress-test matched to your portfolio and monthly draw.</p>
           <div id="tom-screen0-quick-chips" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px;" role="group" aria-label="One-tap retirement stress-test start">
             <button type="button" id="btnTomChip50s" data-tom-quick-chip="balanced" style="min-height:56px;padding:10px 12px;border-radius:10px;border:1.5px solid #0F2C22;background:#FFFFFF;color:#0F2C22;font-weight:800;font-size:0.89rem;line-height:1.3;text-align:left;cursor:pointer;">50s: Pre-Retirement<span style="display:block;font-size:0.74rem;font-weight:600;color:#475569;margin-top:2px;">Balanced cash-flow check</span></button>
             <button type="button" id="btnTomChip60s" data-tom-quick-chip="preservation" style="min-height:56px;padding:10px 12px;border-radius:10px;border:1.5px solid #0F2C22;background:#FFFFFF;color:#0F2C22;font-weight:800;font-size:0.89rem;line-height:1.3;text-align:left;cursor:pointer;">60s+: Drawing Income<span style="display:block;font-size:0.74rem;font-weight:600;color:#475569;margin-top:2px;">Protect monthly withdrawals</span></button>
@@ -128,27 +128,12 @@
             <button type="button" id="btnTomChipCash" data-tom-quick-chip="balanced" style="min-height:56px;padding:10px 12px;border-radius:10px;border:1.5px solid #0F2C22;background:#FFFFFF;color:#0F2C22;font-weight:800;font-size:0.89rem;line-height:1.3;text-align:left;cursor:pointer;">401(k) / Cash Reserve<span style="display:block;font-size:0.74rem;font-weight:600;color:#475569;margin-top:2px;">Check 24-mo T-Bill buffer</span></button>
           </div>
           <button type="button" class="pw-btn-primary pw-btn-emerald" id="btnStartPwStepUp" data-pw-start-stepup="1">
-            Test My Cash Cushion (Free) &rarr;
+            Start 4-Step Crash Stress-Test &rarr;
           </button>
-          <span class="pw-cta-caption">Four brief questions, instant 2000&ndash;2025 crash comparison, no login required.</span>
+          <span class="pw-cta-caption">Four brief questions, instant 2000&ndash;2025 crash comparison, no login or card required.</span>
         </div>
 
-        <section id="tom-landing-quick-signup" aria-label="Free 2-Page Crisis Sample PDF and Morning Signal" style="margin:18px 0 18px;padding:18px 18px 16px;background:#F5F8F6;border:1px solid #C6D8CF;border-radius:10px;">
-          <div style="font-size:0.74rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#065F46;margin-bottom:6px;">FREE 2-PAGE CRISIS SUMMARY PDF | WEEKDAY SMH NOTE</div>
-          <h2 style="margin:0 0 6px;font-family:Georgia,'Times New Roman',serif;font-size:1.18rem;line-height:1.35;color:#0F172A;">Read the 2-Page 2000&ndash;2025 Crisis Drawdown Summary PDF (Free)</h2>
-          <p style="margin:0 0 12px;font-size:0.88rem;line-height:1.58;color:#334155;">Short on time? Enter your email to open the 2000&ndash;2025 drawdown and brokerage limit-order reference PDF now, plus our brief weekday pre-market SMH reading.</p>
-          <form id="tomLandingQuickForm" class="pw-email-form" novalidate style="margin:0;">
-            <input type="text" name="website_hp" id="tomLandingQuickHp" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none;" />
-            <input type="email" id="tomLandingQuickEmail" class="pw-email-input" required autocomplete="email" placeholder="you@example.com" aria-label="Email address for free 2-page PDF and morning signal" />
-            <button type="submit" class="pw-btn-primary pw-btn-emerald" id="btnTomLandingQuickSubmit">
-              Email Me the 2-Page PDF + Weekday Note &rarr;
-            </button>
-          </form>
-          <div id="tomLandingQuickStatus" role="status" aria-live="polite" style="display:none;margin-top:10px;font-size:0.88rem;color:#065F46;font-weight:700;"></div>
-          <div style="margin-top:8px;font-size:0.78rem;color:#475569;">No password or ads. Instant 2-page PDF link, one-click unsubscribe anytime.</div>
-        </section>
-
-        <a href="/smh-fear-greed" id="tomMiniFgGaugeCard" aria-label="Live SMH Fear and Greed Index Details" style="display:block;margin:0 0 18px;padding:16px 18px;background:#FFFFFF;border:1px solid #CBD5E1;border-radius:10px;text-decoration:none;color:#0F172A;">
+        <a href="/smh-fear-greed" id="tomMiniFgGaugeCard" aria-label="Live SMH Fear and Greed Index Details" style="display:block;margin:16px 0 18px;padding:16px 18px;background:#FFFFFF;border:1px solid #CBD5E1;border-radius:10px;text-decoration:none;color:#0F172A;">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
             <span style="font-size:0.75rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#0F2C22;">LIVE SMH FEAR &amp; GREED GAUGE</span>
             <span id="tomMiniFgDate" style="font-size:0.8rem;font-weight:600;color:#475569;font-variant-numeric:tabular-nums;">US Close 2026-12-18</span>
@@ -255,19 +240,46 @@
 
         <div class="pw-primary-cta-wrap">
           <button type="button" class="pw-btn-primary pw-btn-emerald" data-pw-start-stepup="1">
-            Check My Calm Retirement Mix (Free, 4 Steps) &rarr;
+            Run the 4-Step Crash Stress-Test &rarr;
           </button>
           <span class="pw-cta-caption">Four brief inputs, instant baseline summary, no brokerage login required.</span>
         </div>
 
-        <div id="tomScreen0ToolsStrip" style="margin:18px 0 4px;padding:15px 18px;background:#FFFFFF;border:1.5px solid #CBD5E1;border-radius:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
-          <div style="flex:1 1 260px;">
-            <div style="font-size:0.74rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#0F2C22;margin-bottom:3px;">20 FREE RETIREMENT CALCULATORS &middot; $12 OFFLINE SIMULATOR</div>
-            <div style="font-size:0.95rem;font-weight:700;color:#0F172A;line-height:1.45;">Explore RMD, Social Security 62/67/70, Roth Ladder &amp; SGOV Cash-Buffer Tools</div>
+        <section id="tom-landing-quick-signup" aria-label="2-Page Crisis Reference PDF and Weekday Note" style="margin:18px 0 18px;padding:16px 18px 15px;background:#FAF8F4;border:1px solid #DCD6C8;border-left:3px solid #0F2C22;border-radius:4px 10px 10px 4px;box-sizing:border-box;">
+          <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#0F2C22;margin-bottom:6px;">RESEARCH BRIEF | 2-PAGE REFERENCE PDF</div>
+          <h2 style="margin:0 0 6px;font-family:Georgia,'Times New Roman',serif;font-size:1.14rem;line-height:1.38;color:#0F172A;">Prefer to read the 2000&ndash;2025 crisis summary on paper first?</h2>
+          <p style="margin:0 0 11px;font-size:0.88rem;line-height:1.58;color:#334155;">Enter your email to open the 2-page drawdown and brokerage limit-order reference sheet now, alongside our brief weekday pre-market SMH reading.</p>
+          <form id="tomLandingQuickForm" class="pw-email-form" novalidate style="margin:0;">
+            <input type="text" name="website_hp" id="tomLandingQuickHp" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none;" />
+            <input type="email" id="tomLandingQuickEmail" class="pw-email-input" required autocomplete="email" placeholder="you@example.com" aria-label="Email address for 2-page reference PDF and weekday note" />
+            <button type="submit" class="pw-btn-primary pw-btn-emerald" id="btnTomLandingQuickSubmit">
+              Send 2-Page Reference PDF &rarr;
+            </button>
+          </form>
+          <div id="tomLandingQuickStatus" role="status" aria-live="polite" style="display:none;margin-top:10px;font-size:0.88rem;color:#065F46;font-weight:700;"></div>
+          <div style="margin-top:8px;font-size:0.78rem;color:#64748B;">Independent educational research only. No password or card required; unsubscribe in one click.</div>
+        </section>
+
+        <div id="tomScreen0ToolsStrip" style="margin:18px 0 4px;padding:16px 18px;background:#FFFFFF;border:1px solid #DCD6C8;border-radius:10px;box-sizing:border-box;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+            <div style="flex:1 1 260px;">
+              <div style="font-size:0.72rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#0F2C22;margin-bottom:3px;">20 RETIREMENT CALCULATORS | $12 OFFLINE SIMULATOR</div>
+              <div style="font-size:0.95rem;font-weight:700;color:#0F172A;line-height:1.45;">Explore RMD, Social Security 62/67/70, Roth Ladder &amp; SGOV Cash-Buffer Tools</div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <a href="/tools/" style="display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;border-radius:8px;border:1.5px solid #0F2C22;color:#0F2C22;background:#FFFFFF;font-size:0.86rem;font-weight:800;text-decoration:none;">Browse Calculators &rarr;</a>
+              <a href="https://whop.com/checkout/plan_hCBWEBBRq7WwD?utm_source=tom_main&amp;utm_medium=screen0_strip&amp;utm_campaign=tom_offline_sim_12" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;border-radius:8px;background:#0F2C22;color:#FFFFFF;font-size:0.86rem;font-weight:800;text-decoration:none;">Offline Simulator ($12) &rarr;</a>
+            </div>
           </div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <a href="/tools/" style="display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;border-radius:8px;border:1.5px solid #0F2C22;color:#0F2C22;background:#FFFFFF;font-size:0.86rem;font-weight:800;text-decoration:none;">Browse Free Tools &rarr;</a>
-            <a href="https://whop.com/checkout/plan_hCBWEBBRq7WwD?utm_source=tom_main&amp;utm_medium=screen0_strip&amp;utm_campaign=tom_offline_sim_12" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;border-radius:8px;background:#0F2C22;color:#FFFFFF;font-size:0.86rem;font-weight:800;text-decoration:none;">Offline Simulator ($12) &rarr;</a>
+          <div class="dc-sim12-preview-grid" data-dc-sim12-previews="1" aria-label="Actual screens from the $12 Offline Retirement Withdrawal Simulator HTML file" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px;">
+            <figure style="margin:0;background:#FAF8F4;border:1px solid #DCD6C8;border-radius:8px;overflow:hidden;">
+              <img src="/assets/previews/tom-sim12-inputs.webp" alt="Actual $12 Offline Simulator screen showing 2000, 2008, 2022 crash tabs, portfolio inputs, and 24-month SGOV reserve KPIs" width="760" height="489" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;aspect-ratio:760/489;object-fit:cover;" />
+              <figcaption style="padding:6px 8px;font-size:0.76rem;font-weight:700;color:#334155;border-top:1px solid #E5E0D5;">Offline HTML App: Crash Tabs &amp; 24-Mo Cash Runway</figcaption>
+            </figure>
+            <figure style="margin:0;background:#FAF8F4;border:1px solid #DCD6C8;border-radius:8px;overflow:hidden;">
+              <img src="/assets/previews/tom-sim12-chart.webp" alt="Actual $12 Offline Simulator screen showing 10-year 3-Bucket vs unbuffered equity crash chart and year-by-year SGOV reserve table" width="760" height="489" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;aspect-ratio:760/489;object-fit:cover;" />
+              <figcaption style="padding:6px 8px;font-size:0.76rem;font-weight:700;color:#334155;border-top:1px solid #E5E0D5;">10-Year Crash Curve &amp; Year-by-Year Reserve Table</figcaption>
+            </figure>
           </div>
         </div>
       </section>
@@ -514,15 +526,27 @@
               </div>
             </div>
 
-            <div id="tomStandaloneSim12Card" style="margin:14px 0 6px;padding:15px 18px;background:#F3F7F5;border:1.5px solid #0F2C22;border-radius:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
-              <div style="flex:1 1 280px;">
-                <div style="font-size:0.74rem;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;color:#065F46;margin-bottom:3px;">STANDALONE OFFLINE HTML TOOL (ZERO SUBSCRIPTION)</div>
-                <div style="font-size:1rem;font-weight:800;color:#0F172A;line-height:1.4;">Offline Retirement Withdrawal Simulator (HTML App, $12 one-time)</div>
-                <p style="margin:4px 0 0;font-size:0.86rem;color:#334155;line-height:1.5;">Save a 100% private, browser-local HTML simulator to your PC or tablet. Stress-test 30-year withdrawals, RMD divisors, and 24-month SGOV buffers offline anytime.</p>
+            <div id="tomStandaloneSim12Card" style="margin:14px 0 6px;padding:16px 18px;background:#FAF8F4;border:1px solid #DCD6C8;border-left:3px solid #0F2C22;border-radius:4px 10px 10px 4px;box-sizing:border-box;">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+                <div style="flex:1 1 280px;">
+                  <div style="font-size:0.74rem;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;color:#065F46;margin-bottom:3px;">STANDALONE OFFLINE HTML TOOL (ZERO SUBSCRIPTION)</div>
+                  <div style="font-size:1rem;font-weight:800;color:#0F172A;line-height:1.4;">Offline Retirement Withdrawal Simulator (HTML App, $12 one-time)</div>
+                  <p style="margin:4px 0 0;font-size:0.86rem;color:#334155;line-height:1.5;">Save a 100% private, browser-local HTML simulator to your PC or tablet. Stress-test 30-year withdrawals, RMD divisors, and 24-month SGOV buffers offline anytime.</p>
+                </div>
+                <a href="https://whop.com/checkout/plan_hCBWEBBRq7WwD?utm_source=tom_main&amp;utm_medium=pricing_card&amp;utm_campaign=tom_offline_sim_12" target="_blank" rel="noopener" id="btnTomOfflineSim12" class="pw-btn-primary pw-btn-emerald" style="min-height:46px;padding:10px 18px;font-size:0.9rem;font-weight:800;text-decoration:none;white-space:nowrap;">
+                  Get Offline Simulator ($12) &rarr;
+                </a>
               </div>
-              <a href="https://whop.com/checkout/plan_hCBWEBBRq7WwD?utm_source=tom_main&amp;utm_medium=pricing_card&amp;utm_campaign=tom_offline_sim_12" target="_blank" rel="noopener" id="btnTomOfflineSim12" class="pw-btn-primary pw-btn-emerald" style="min-height:46px;padding:10px 18px;font-size:0.9rem;font-weight:800;text-decoration:none;white-space:nowrap;">
-                Get Offline Simulator ($12) &rarr;
-              </a>
+              <div class="dc-sim12-preview-grid" data-dc-sim12-previews="1" aria-label="Actual screens from the $12 Offline Retirement Withdrawal Simulator HTML file" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;">
+                <figure style="margin:0;background:#FFFFFF;border:1px solid #DCD6C8;border-radius:8px;overflow:hidden;">
+                  <img src="/assets/previews/tom-sim12-inputs.webp" alt="Actual $12 Offline Simulator inputs and 24-month SGOV cash runway dashboard" width="760" height="489" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;aspect-ratio:760/489;object-fit:cover;" />
+                  <figcaption style="padding:5px 8px;font-size:0.75rem;font-weight:700;color:#334155;border-top:1px solid #E5E0D5;">Interactive Crash Tabs &amp; KPIs</figcaption>
+                </figure>
+                <figure style="margin:0;background:#FFFFFF;border:1px solid #DCD6C8;border-radius:8px;overflow:hidden;">
+                  <img src="/assets/previews/tom-sim12-chart.webp" alt="Actual $12 Offline Simulator 10-year 3-Bucket vs unbuffered balance chart and annual reserve schedule" width="760" height="489" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;aspect-ratio:760/489;object-fit:cover;" />
+                  <figcaption style="padding:5px 8px;font-size:0.75rem;font-weight:700;color:#334155;border-top:1px solid #E5E0D5;">10-Year Crash Curve &amp; Reserve Schedule</figcaption>
+                </figure>
+              </div>
             </div>
           </div>
         </details>
@@ -659,7 +683,7 @@
     </div>
   </div>
   <script defer src="/assets/smh-fg-sync.js?v=20261220care1"></script>
-  <script defer src="/assets/dc-ux-addons.js?v=20261218cro1"></script>
+  <script defer src="/assets/dc-ux-addons.js?v=20261220pol1"></script>
   <script defer src="/assets/dc-prescription-funnel.js?v=20261218cro1"></script>
   <script defer src="/assets/dc-vault-ui-wrapper.js?v=20261204hq46"></script>
   <script defer src="/assets/dc-share-card.js?v=20261125"></script>
