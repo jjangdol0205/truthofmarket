@@ -1,7 +1,7 @@
 {
   "schema_version": "flow-clip-permanent-exclusions-v1",
-  "updated_at_kst": "2026-12-20T17:58:00+09:00",
-  "directive_id": "PROMO-SAMPLE-PILOT-03-REV",
+  "updated_at_kst": "2026-12-20T23:39:00+09:00",
+  "directive_id": "PROMO-V3-2-QUEUE-7D-01-FLOW",
   "policy": "Any clip listed here is permanently banned from all KFK/TOM/global video assemblies (Fail-Closed).",
   "excluded_clips": [
     {
@@ -12,6 +12,15 @@
       "banned_at_kst": "2026-12-20T17:58:00+09:00",
       "reason": "AI-generated awkward digits ('50 5216') rendered on white adult sneaker tongues — permanently banned per PROMO-SAMPLE-PILOT-03-REV.",
       "approved_replacement": "flow_vault/div_5/W3_KFK_Q007.mp4"
+    },
+    {
+      "clip_id": "W3_KFK_V101",
+      "filename": "W3_KFK_V101.mp4",
+      "division": "KFK",
+      "relative_path": "flow_vault/div_5/W3_KFK_V101.mp4",
+      "banned_at_kst": "2026-12-20T23:39:00+09:00",
+      "reason": "Tiny '7/16' corner text artifact caught on visual QA during PROMO-V3-2-QUEUE-7D-01-FLOW.",
+      "approved_replacement": "flow_vault/div_5/W3_KFK_V113.mp4"
     }
   ]
 }

@@ -1,0 +1,412 @@
+{
+  "schema_version": "daily-reels-shorts-manifest-v1",
+  "creative_standard": "v3.2",
+  "directive_id": "PROMO-V3-2-QUEUE-7D-01-FLOW",
+  "date": "2026-12-28",
+  "generated_at_kst": "2026-12-21 00:24:05 KST",
+  "r2_base_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev",
+  "delivery_profile": "v3_2_font_locked_2026-12-28__kfk_tom_only__yt_ig_split",
+  "active_units": [
+    "KFK",
+    "TOM"
+  ],
+  "frozen_units": [
+    "KFG",
+    "GBA",
+    "HERO"
+  ],
+  "units": {
+    "TOM": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-28/tom_truthofmarket_2026-12-28.mp4",
+      "mp4_filename": "tom_truthofmarket_2026-12-28.mp4",
+      "mp4_bytes": 3002712,
+      "source_episode_id": "tom_v3_2_20261228_yt_widow_tax_penalty_bracket_squeeze",
+      "v3_2_spec": {
+        "standard_version": "v3.2",
+        "opaque_card_boxes": 0,
+        "fake_pill_ctas": 0,
+        "middle_dots": 0,
+        "locked_body_font_px": 42,
+        "locked_domain_font_px": 34,
+        "observed_all_cuts_body_font_sizes": [
+          42
+        ],
+        "max_line_width_px": 756,
+        "max_lr_diff_px": 1,
+        "disclaimer_cuts": [
+          6
+        ],
+        "de_ai_score": 0,
+        "clips_used": [
+          "W3_TOM_V107.mp4",
+          "W3_TOM_V108.mp4",
+          "W1_TOM_F002.mp4",
+          "W1_TOM_Q001.mp4",
+          "W1_TOM_Q001_Q2.mp4"
+        ],
+        "subtitle_lines": [
+          "Most couples plan RMDs assuming",
+          "joint tax brackets last forever.",
+          "After one spouse passes, the IRA",
+          "balance stays almost the same.",
+          "Single filing kicks in fast.",
+          "12% and 22% bands cut in half.",
+          "Check joint vs single tax math",
+          "while both spouses can plan.",
+          "Test survivor tax brackets free",
+          "truthofmarket.com/tools"
+        ],
+        "sha256_16": "0d614d48d06e5c36",
+        "measured_lufs": -24.3,
+        "actual_duration_sec": 14.6,
+        "tom_cut4_chart": {
+          "duration_sec": 2.7,
+          "paper_bg": "#FAF8F4",
+          "x_bounds": [
+            110,
+            970
+          ],
+          "lr_diff_px": 2,
+          "tb_diff_px": 1,
+          "source_pin": "tom_w2_p17_widow-tax-penalty-bracket-squeeze.png"
+        }
+      },
+      "ig": {
+        "enabled": true,
+        "mode": "reels",
+        "scheduled_kst": "09:13",
+        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-28_ig/tom_truthofmarket_2026-12-28_ig.mp4",
+        "mp4_filename": "tom_truthofmarket_2026-12-28_ig.mp4",
+        "mp4_bytes": 2978353,
+        "source_episode_id": "tom_v3_2_20261228_ig_aca_65k_spending_account_order",
+        "is_ai_generated": true,
+        "v3_2_spec": {
+          "standard_version": "v3.2",
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0,
+          "middle_dots": 0,
+          "locked_body_font_px": 42,
+          "locked_domain_font_px": 34,
+          "observed_all_cuts_body_font_sizes": [
+            42
+          ],
+          "max_line_width_px": 709,
+          "max_lr_diff_px": 1,
+          "disclaimer_cuts": [
+            6
+          ],
+          "de_ai_score": 0,
+          "clips_used": [
+            "W3_TOM_V109.mp4",
+            "W3_TOM_V110.mp4",
+            "W1_TOM_Q002.mp4",
+            "W1_TOM_Q004.mp4",
+            "W2_TOM_Q001.mp4"
+          ],
+          "subtitle_lines": [
+            "Two early retirees spend $65K",
+            "at age 60 before Medicare starts.",
+            "One pulls 100% from an IRA.",
+            "Full ACA bills hit right away.",
+            "The other blends taxable cash",
+            "and keeps reported MAGI calm.",
+            "Map your taxable and Roth mix",
+            "before leaving work early.",
+            "Compare ACA draw orders free",
+            "truthofmarket.com/tools"
+          ],
+          "sha256_16": "5c5df77202fa1079",
+          "measured_lufs": -24.3,
+          "actual_duration_sec": 14.6,
+          "tom_cut4_chart": {
+            "duration_sec": 2.7,
+            "paper_bg": "#FAF8F4",
+            "x_bounds": [
+              110,
+              970
+            ],
+            "lr_diff_px": 2,
+            "tb_diff_px": 1,
+            "source_pin": "tom_w2_p16_aca-bridge-taxable-vs-ira-order.png"
+          }
+        },
+        "caption": "Two early retirees can both spend $65,000 at age 60 and pay vastly different ACA healthcare premiums.\n\nPulling 100% from a pre-tax IRA lifts reported MAGI, while blending taxable cash basis and Roth principal keeps marketplace costs calm.\n\nHow are you planning to bridge healthcare before age 65? Comment below.\n\nCompare draw orders free via @truthofmarket profile link (truthofmarket.com, no login).\n\nEducational historical study only, not financial advice.\n\nComment 'check' below for the free 60s retirement stress-test link (sent right away).\n\n#EarlyRetirement #ACAHealthcare #TaxPlanning #RetirementPlanning"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "17:23",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+      },
+      "yt": {
+        "enabled": true,
+        "channel_handle": "@TruthOfMarketUS",
+        "go_url": "https://truthofmarket.com/go/yt-b",
+        "fallback_url": "https://truthofmarket.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "en",
+        "tags": [
+          "RetirementPlanning",
+          "CashBuffer",
+          "SequenceRisk",
+          "TreasuryBills",
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "The widow tax penalty: same RMD, half the tax bracket #Shorts",
+        "description": "After one spouse passes, the household IRA balance barely changes while federal 12% and 22% brackets shrink to single widths.\n\nTesting survivor tax brackets early shows why joint-filing Roth room can matter years before age 73.\n\nFree survivor tax-squeeze worksheet (no login):\nhttps://truthofmarket.com/go/yt-b\n\nEducational historical study only, not financial advice.\n\n#Shorts #WidowTaxPenalty #RetirementTaxes #RetirementPlanning",
+        "first_comment": "Test married joint vs single survivor tax brackets free here (no login): https://truthofmarket.com/go/yt-b\n\nDid you factor single tax brackets into your long-term RMD plan? Share below. (Educational study only, not financial advice.)",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false
+      }
+    },
+    "KFG": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "10:03",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@kisfitglobal",
+        "go_url": "https://kisfitglobal.com/go/yt-b",
+        "fallback_url": "https://kisfitglobal.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "en",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "GBA": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "10:53",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@GetBreakAI",
+        "go_url": "https://getbreakai.com/go/yt-b",
+        "fallback_url": "https://getbreakai.com/jp/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "ja",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "HERO": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "11:43",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@김쌤의영웅라디오",
+        "go_url": "https://paradise-hero.com/go/yt",
+        "fallback_url": "https://paradise-hero.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "10",
+        "lang": "ko",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": true,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "KFK": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-28/kfk_kidsfit_2026-12-28.mp4",
+      "mp4_filename": "kfk_kidsfit_2026-12-28.mp4",
+      "mp4_bytes": 2821391,
+      "source_episode_id": "kfk_v3_2_20261228_yt_winter_sunlight_20min",
+      "v3_2_spec": {
+        "standard_version": "v3.2",
+        "opaque_card_boxes": 0,
+        "fake_pill_ctas": 0,
+        "middle_dots": 0,
+        "locked_body_font_px": 46,
+        "locked_domain_font_px": 38,
+        "observed_all_cuts_body_font_sizes": [
+          46
+        ],
+        "max_line_width_px": 770,
+        "max_lr_diff_px": 1,
+        "disclaimer_cuts": [
+          6
+        ],
+        "de_ai_score": 0,
+        "clips_used": [
+          "W3_KFK_V105.mp4",
+          "W3_KFK_V106.mp4",
+          "KFK_Q24.mp4",
+          "KFK_Q25.mp4",
+          "KFK_Q27.mp4",
+          "KFK_Q28.mp4"
+        ],
+        "subtitle_lines": [
+          "해가 짧은 겨울철엔 아이가 하루 종일",
+          "실내 불빛 아래만 있기 쉬워요",
+          "낮에 자연 햇볕을 20분만 쬐어도",
+          "밤에 잠오는 생체 시계가 또렷해져요",
+          "주말이나 하교 뒤 해 지기 전에",
+          "동네 한 바퀴 산책만 다녀와 보세요",
+          "겨울 실내 생활이 길어질수록",
+          "낮 햇볕과 밤 어둠 대비가 중요해요",
+          "올겨울 산책 루틴과 함께",
+          "우리 아이 성장 흐름도 체크해 봐요",
+          "우리 아이 성장 흐름 무료 확인",
+          "kidsfit.co.kr"
+        ],
+        "sha256_16": "7785829245e0c4d6",
+        "measured_lufs": -24.2,
+        "actual_duration_sec": 14.0
+      },
+      "ig": {
+        "enabled": true,
+        "mode": "reels",
+        "scheduled_kst": "12:33",
+        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-28_ig/kfk_kidsfit_2026-12-28_ig.mp4",
+        "mp4_filename": "kfk_kidsfit_2026-12-28_ig.mp4",
+        "mp4_bytes": 2917232,
+        "source_episode_id": "kfk_v3_2_20261228_ig_three_posture_checks_measure",
+        "is_ai_generated": true,
+        "v3_2_spec": {
+          "standard_version": "v3.2",
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0,
+          "middle_dots": 0,
+          "locked_body_font_px": 46,
+          "locked_domain_font_px": 38,
+          "observed_all_cuts_body_font_sizes": [
+            46
+          ],
+          "max_line_width_px": 786,
+          "max_lr_diff_px": 1,
+          "disclaimer_cuts": [
+            6
+          ],
+          "de_ai_score": 0,
+          "clips_used": [
+            "W3_KFK_V107.mp4",
+            "W3_KFK_V108.mp4",
+            "KFK_Q29.mp4",
+            "KFK_Q30.mp4",
+            "W1_KFK_Q003.mp4",
+            "W1_KFK_Q007.mp4"
+          ],
+          "subtitle_lines": [
+            "집에서 키를 잴 때 고개만 살짝 들어도",
+            "0.5cm 넘게 차이가 벌어져요",
+            "정확한 기록을 남기려면 맨발로 서서",
+            "뒤꿈치와 엉덩이를 벽에 붙이세요",
+            "턱은 당기고 시선은 정면을 본 채",
+            "두꺼운 책을 수평으로 올려 재요",
+            "항상 같은 벽 같은 아침에 재야",
+            "1년 성장 속도가 깔끔하게 나와요",
+            "오늘 잰 정확한 아침 키 숫자로",
+            "백분위부터 확인해 보세요",
+            "우리 아이 정확한 백분위 무료 확인",
+            "kidsfit.co.kr"
+          ],
+          "sha256_16": "3c2944f518aa6476",
+          "measured_lufs": -24.2,
+          "actual_duration_sec": 14.0
+        },
+        "caption": "집에서 아이 키를 잴 때 턱만 살짝 치켜들어도 0.5cm 이상 오차가 생겨요.\n\n맨발로 뒤꿈치와 엉덩이를 벽에 붙이고 시선을 정면으로 맞춘 뒤, 매달 같은 아침 시간에 재 두면 연간 성장 속도가 깔끔하게 보여요.\n\n집에 아이 키를 표시해 두는 전용 벽면이나 기록장이 있으신가요? 댓글로 남겨 주세요.\n\n상업성 영양제 광고 없이 질병관리청 2017 백분위는 @kids_fit1 프로필 링크 (kidsfit.co.kr)에서 1분 만에 무료로 확인하실 수 있어요.\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n댓글에 '링크' 남겨주시면 질병관리청 2017 무료 1분 예상키 참고를 바로 보내드립니다.\n\n#집에서키재기 #아이키성장 #질병관리청성장도표 #초등키측정"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "20:47",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+      },
+      "yt": {
+        "enabled": true,
+        "channel_handle": "@kidsfit01",
+        "go_url": "https://kidsfit.co.kr/go/yt-b",
+        "fallback_url": "https://kidsfit.co.kr/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "ko",
+        "tags": [
+          "아이키성장",
+          "질병관리청성장도표",
+          "초등키성장",
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "해 짧은 겨울철, 낮 20분 햇볕 산책이 밤잠을 돕는 이유 #Shorts",
+        "description": "겨울철에는 해가 빨리 지다 보니 아이가 하루 종일 실내 조명 아래만 머물기 쉬워요.\n\n하교 뒤 해 지기 전 20분만 동네를 걸으며 낮 햇볕을 쬐어 주면 밤에 잠오는 리듬이 한결 부드럽게 잡혀요.\n\n상업성 영양제 광고 없이 질병관리청 2017 백분위 무료 확인:\nhttps://kidsfit.co.kr/go/yt-b\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#Shorts #겨울철아이생활 #아이키성장 #질병관리청성장도표",
+        "first_comment": "겨울방학 우리 아이 백분위 무료 확인 (광고 0건): https://kidsfit.co.kr/go/yt-b\n\n추운 겨울에 아이와 바깥 활동은 주로 어떻게 챙기시나요? 댓글로 팁을 나눠 주세요. (질병관리청 2017 기준 비의료 교육 정보입니다.)",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false
+      }
+    }
+  }
+}

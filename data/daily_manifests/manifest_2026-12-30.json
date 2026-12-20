@@ -1,0 +1,412 @@
+{
+  "schema_version": "daily-reels-shorts-manifest-v1",
+  "creative_standard": "v3.2",
+  "directive_id": "PROMO-V3-2-QUEUE-7D-01-FLOW",
+  "date": "2026-12-30",
+  "generated_at_kst": "2026-12-21 00:24:53 KST",
+  "r2_base_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev",
+  "delivery_profile": "v3_2_font_locked_2026-12-30__kfk_tom_only__yt_ig_split",
+  "active_units": [
+    "KFK",
+    "TOM"
+  ],
+  "frozen_units": [
+    "KFG",
+    "GBA",
+    "HERO"
+  ],
+  "units": {
+    "TOM": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-30/tom_truthofmarket_2026-12-30.mp4",
+      "mp4_filename": "tom_truthofmarket_2026-12-30.mp4",
+      "mp4_bytes": 2962763,
+      "source_episode_id": "tom_v3_2_20261230_yt_smh_temperature_discipline_map",
+      "v3_2_spec": {
+        "standard_version": "v3.2",
+        "opaque_card_boxes": 0,
+        "fake_pill_ctas": 0,
+        "middle_dots": 0,
+        "locked_body_font_px": 42,
+        "locked_domain_font_px": 34,
+        "observed_all_cuts_body_font_sizes": [
+          42
+        ],
+        "max_line_width_px": 744,
+        "max_lr_diff_px": 1,
+        "disclaimer_cuts": [
+          6
+        ],
+        "de_ai_score": 0,
+        "clips_used": [
+          "W3_TOM_V115.mp4",
+          "W3_TOM_V116.mp4",
+          "W3_TOM_Q004.mp4",
+          "W3_TOM_Q005.mp4",
+          "W3_TOM_Q006.mp4"
+        ],
+        "subtitle_lines": [
+          "Market headlines shout every day,",
+          "yet retirement lasts thirty years.",
+          "Reacting to afternoon red screens",
+          "wrecks solid long-term math.",
+          "Written rebalance bands replace",
+          "gut feelings with clear rules.",
+          "Check today's calm temperature",
+          "before touching any holding.",
+          "View live SMH temperature free",
+          "truthofmarket.com/smh-fear-greed"
+        ],
+        "sha256_16": "1009a8d2567d4202",
+        "measured_lufs": -24.3,
+        "actual_duration_sec": 14.6,
+        "tom_cut4_chart": {
+          "duration_sec": 2.7,
+          "paper_bg": "#FAF8F4",
+          "x_bounds": [
+            110,
+            970
+          ],
+          "lr_diff_px": 2,
+          "tb_diff_px": 1,
+          "source_pin": "tom_w2_p12_smh-fear-greed-discipline-map.png"
+        }
+      },
+      "ig": {
+        "enabled": true,
+        "mode": "reels",
+        "scheduled_kst": "09:13",
+        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-30_ig/tom_truthofmarket_2026-12-30_ig.mp4",
+        "mp4_filename": "tom_truthofmarket_2026-12-30_ig.mp4",
+        "mp4_bytes": 2981479,
+        "source_episode_id": "tom_v3_2_20261230_ig_home_downsizing_500k_2yr_window",
+        "is_ai_generated": true,
+        "v3_2_spec": {
+          "standard_version": "v3.2",
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0,
+          "middle_dots": 0,
+          "locked_body_font_px": 42,
+          "locked_domain_font_px": 34,
+          "observed_all_cuts_body_font_sizes": [
+            42
+          ],
+          "max_line_width_px": 701,
+          "max_lr_diff_px": 1,
+          "disclaimer_cuts": [
+            6
+          ],
+          "de_ai_score": 0,
+          "clips_used": [
+            "W3_TOM_V101.mp4",
+            "W3_TOM_V102.mp4",
+            "W3_TOM_Q007.mp4",
+            "W3_TOM_Q008.mp4",
+            "W3_TOM_Q009.mp4"
+          ],
+          "subtitle_lines": [
+            "Married couples exclude $500K",
+            "of gain on a primary home sale.",
+            "Single filers exclude $250K.",
+            "Surviving spouses get two years.",
+            "Waiting into year three cuts",
+            "that shelter straight in half.",
+            "Review home-sale timing calmly",
+            "before listing your property.",
+            "Check downsizing tax math free",
+            "truthofmarket.com/tools"
+          ],
+          "sha256_16": "6ec77a25b2bc646e",
+          "measured_lufs": -24.3,
+          "actual_duration_sec": 14.6,
+          "tom_cut4_chart": {
+            "duration_sec": 2.7,
+            "paper_bg": "#FAF8F4",
+            "x_bounds": [
+              110,
+              970
+            ],
+            "lr_diff_px": 2,
+            "tb_diff_px": 1,
+            "source_pin": "tom_w2_p19_downsizing-capital-gain-exclusion-table.png"
+          }
+        },
+        "caption": "Primary home sales generally qualify for a $500,000 married gain exclusion or $250,000 for single filers.\n\nSurviving spouses usually keep the $500,000 shelter only if they sell within two years, and excess taxable gains can also lift Medicare IRMAA two years later.\n\nAre you planning to downsize in retirement or stay in your current home? Comment below.\n\nCheck downsizing gain and IRMAA timing free via @truthofmarket profile link (truthofmarket.com, no login).\n\nEducational historical study only, not financial advice.\n\nComment 'check' below for the free 60s retirement stress-test link (sent right away).\n\n#Downsizing #HomeEquity #MedicareIRMAA #RetirementPlanning"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "17:23",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+      },
+      "yt": {
+        "enabled": true,
+        "channel_handle": "@TruthOfMarketUS",
+        "go_url": "https://truthofmarket.com/go/yt-b",
+        "fallback_url": "https://truthofmarket.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "en",
+        "tags": [
+          "RetirementPlanning",
+          "CashBuffer",
+          "SequenceRisk",
+          "TreasuryBills",
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "Why written rebalance bands beat daily market headlines #Shorts",
+        "description": "Headlines shout every afternoon, yet retirement portfolios need to hold steady for thirty years.\n\nPairing a daily 0-to-100 SMH market temperature gauge with written SMH x XLV rebalance bands and 24 months of T-Bills removes guesswork.\n\nCheck today's live market temperature free (no login):\nhttps://truthofmarket.com/go/yt-b\n\nEducational historical study only, not financial advice.\n\n#Shorts #PortfolioDiscipline #RetirementPlanning #SMH",
+        "first_comment": "Check today's free SMH 0-to-100 temperature scale and retirement tools here (no login): https://truthofmarket.com/go/yt-b\n\nDo you rebalance on a fixed calendar date or by preset band triggers? Share below. (Educational study only, not financial advice.)",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false
+      }
+    },
+    "KFG": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "10:03",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@kisfitglobal",
+        "go_url": "https://kisfitglobal.com/go/yt-b",
+        "fallback_url": "https://kisfitglobal.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "en",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "GBA": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "10:53",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@GetBreakAI",
+        "go_url": "https://getbreakai.com/go/yt-b",
+        "fallback_url": "https://getbreakai.com/jp/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "ja",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "HERO": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "11:43",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@김쌤의영웅라디오",
+        "go_url": "https://paradise-hero.com/go/yt",
+        "fallback_url": "https://paradise-hero.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "10",
+        "lang": "ko",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": true,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "KFK": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-30/kfk_kidsfit_2026-12-30.mp4",
+      "mp4_filename": "kfk_kidsfit_2026-12-30.mp4",
+      "mp4_bytes": 2550204,
+      "source_episode_id": "kfk_v3_2_20261230_yt_year_end_12month_height_review",
+      "v3_2_spec": {
+        "standard_version": "v3.2",
+        "opaque_card_boxes": 0,
+        "fake_pill_ctas": 0,
+        "middle_dots": 0,
+        "locked_body_font_px": 46,
+        "locked_domain_font_px": 38,
+        "observed_all_cuts_body_font_sizes": [
+          46
+        ],
+        "max_line_width_px": 799,
+        "max_lr_diff_px": 1,
+        "disclaimer_cuts": [
+          6
+        ],
+        "de_ai_score": 0,
+        "clips_used": [
+          "W3_KFK_V113.mp4",
+          "W3_KFK_V114.mp4",
+          "W2_KFK_Q006.mp4",
+          "W2_KFK_Q007.mp4",
+          "W3_KFK_Q001.mp4",
+          "W3_KFK_Q003.mp4"
+        ],
+        "subtitle_lines": [
+          "올해가 끝나기 전 딱 1분만 내서",
+          "작년 12월 아이 키를 찾아 보세요",
+          "올해 12월 아침 키에서 작년 키를 빼면",
+          "우리 아이 1년 성장 속도가 나와요",
+          "사춘기 전 초등 아이가 한 해에",
+          "5cm 안팎 자랐다면 꾸준한 흐름이에요",
+          "연말마다 숫자 하나씩 모아 두면",
+          "내년 새 학기에도 든든한 기준이 돼요",
+          "오늘 연말 기록과 현재 백분위까지",
+          "한 번에 정리해 보시는 건 어때요",
+          "올해 마무리 성장 속도 무료 확인",
+          "kidsfit.co.kr"
+        ],
+        "sha256_16": "0bdd7c5b2089cca7",
+        "measured_lufs": -24.2,
+        "actual_duration_sec": 14.0
+      },
+      "ig": {
+        "enabled": true,
+        "mode": "reels",
+        "scheduled_kst": "12:33",
+        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-30_ig/kfk_kidsfit_2026-12-30_ig.mp4",
+        "mp4_filename": "kfk_kidsfit_2026-12-30_ig.mp4",
+        "mp4_bytes": 2512448,
+        "source_episode_id": "kfk_v3_2_20261230_ig_four_notes_before_pediatric_visit",
+        "is_ai_generated": true,
+        "v3_2_spec": {
+          "standard_version": "v3.2",
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0,
+          "middle_dots": 0,
+          "locked_body_font_px": 46,
+          "locked_domain_font_px": 38,
+          "observed_all_cuts_body_font_sizes": [
+            46
+          ],
+          "max_line_width_px": 770,
+          "max_lr_diff_px": 1,
+          "disclaimer_cuts": [
+            6
+          ],
+          "de_ai_score": 0,
+          "clips_used": [
+            "W3_KFK_V115.mp4",
+            "W3_KFK_V118.mp4",
+            "W3_KFK_Q007.mp4",
+            "W3_KFK_Q012.mp4",
+            "W3_KFK_Q015.mp4",
+            "W3_KFK_Q020.mp4"
+          ],
+          "subtitle_lines": [
+            "소아청소년과 상담을 앞두고 가면",
+            "막상 진료실에서 말이 잘 안 나와요",
+            "방문 전에 최근 6개월 키 변화와",
+            "부모님 키를 메모해 가면 훨씬 편해요",
+            "평소 잠드는 시간과 최근 신발 치수",
+            "변화까지 네 줄만 적어 두세요",
+            "감이 아니라 날짜별 숫자가 있으면",
+            "아이 흐름을 설명하기가 참 쉬워져요",
+            "미리 개월 수 백분위부터 정리해 두고",
+            "차분하게 준비해 보시는 건 어때요",
+            "상담 전 백분위 정리 무료 확인",
+            "kidsfit.co.kr"
+          ],
+          "sha256_16": "f0c28cb01ab7424a",
+          "measured_lufs": -24.2,
+          "actual_duration_sec": 14.0
+        },
+        "caption": "소아청소년과 방문을 앞두고 막상 진료실에 들어가면 묻고 싶었던 질문이 잘 떠오르지 않잖아요.\n\n최근 6개월 키 변화, 부모님 키, 평소 취침 시간, 신발 치수 변화 네 줄만 메모해 가시면 아이 흐름을 훨씬 또렷하게 나누실 수 있어요.\n\n평소 아이 키 기록은 휴대폰 메모에 적으시나요, 달력에 적으시나요? 댓글로 알려 주세요.\n\n상업성 영양제 광고 없이 질병관리청 2017 백분위는 @kids_fit1 프로필 링크 (kidsfit.co.kr)에서 1분 만에 무료로 보실 수 있어요.\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n댓글에 '링크' 남겨주시면 질병관리청 2017 무료 1분 예상키 참고를 바로 보내드립니다.\n\n#소아청소년과준비 #아이키성장 #질병관리청성장도표 #성장메모"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "20:47",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+      },
+      "yt": {
+        "enabled": true,
+        "channel_handle": "@kidsfit01",
+        "go_url": "https://kidsfit.co.kr/go/yt-b",
+        "fallback_url": "https://kidsfit.co.kr/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "ko",
+        "tags": [
+          "아이키성장",
+          "질병관리청성장도표",
+          "초등키성장",
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "12월 말 딱 1분, 올해 우리 아이 1년 성장 속도 정리하는 법 #Shorts",
+        "description": "한 해가 지나가기 전에 작년 12월 키와 올해 12월 아침 키를 나란히 빼 보면 우리 아이 1년 성장 속도가 깔끔하게 보여요.\n\n연말마다 개월 수 백분위와 함께 기록해 두면 내년 새 학기에도 흔들리지 않는 든든한 기준이 돼요.\n\n상업성 영양제 광고 없이 질병관리청 2017 공식 백분위 무료 확인:\nhttps://kidsfit.co.kr/go/yt-b\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#Shorts #연말성장기록 #아이키성장 #질병관리청성장도표",
+        "first_comment": "올 한 해 마무리 우리 아이 백분위 무료 확인 (광고 0건): https://kidsfit.co.kr/go/yt-b\n\n우리 아이 올해 1년 동안 몇 cm쯤 자랐나요? 댓글로 축하 기록 남겨 보세요. (질병관리청 2017 기준 비의료 교육 정보입니다.)",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false
+      }
+    }
+  }
+}

@@ -1,0 +1,412 @@
+{
+  "schema_version": "daily-reels-shorts-manifest-v1",
+  "creative_standard": "v3.2",
+  "directive_id": "PROMO-V3-2-QUEUE-7D-01-FLOW",
+  "date": "2026-12-24",
+  "generated_at_kst": "2026-12-21 00:22:33 KST",
+  "r2_base_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev",
+  "delivery_profile": "v3_2_font_locked_2026-12-24__kfk_tom_only__yt_ig_split",
+  "active_units": [
+    "KFK",
+    "TOM"
+  ],
+  "frozen_units": [
+    "KFG",
+    "GBA",
+    "HERO"
+  ],
+  "units": {
+    "TOM": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-24/tom_truthofmarket_2026-12-24.mp4",
+      "mp4_filename": "tom_truthofmarket_2026-12-24.mp4",
+      "mp4_bytes": 2906395,
+      "source_episode_id": "tom_v3_2_20261224_yt_couple_longevity_survivor_gap",
+      "v3_2_spec": {
+        "standard_version": "v3.2",
+        "opaque_card_boxes": 0,
+        "fake_pill_ctas": 0,
+        "middle_dots": 0,
+        "locked_body_font_px": 42,
+        "locked_domain_font_px": 34,
+        "observed_all_cuts_body_font_sizes": [
+          42
+        ],
+        "max_line_width_px": 727,
+        "max_lr_diff_px": 1,
+        "disclaimer_cuts": [
+          6
+        ],
+        "de_ai_score": 0,
+        "clips_used": [
+          "W3_TOM_V101.mp4",
+          "W3_TOM_V102.mp4",
+          "W3_TOM_V103.mp4",
+          "W3_TOM_V104.mp4",
+          "W3_TOM_V105.mp4"
+        ],
+        "subtitle_lines": [
+          "One spouse often lives ten years",
+          "after the first spouse passes.",
+          "The smaller Social Security check",
+          "stops right as taxes climb.",
+          "Filing shifts from joint to single.",
+          "Federal brackets shrink in half.",
+          "Stress-test the solo tax year",
+          "long before it arrives.",
+          "Run survivor cash-flow math free",
+          "truthofmarket.com/tools"
+        ],
+        "sha256_16": "3e0b5bbb4e17c928",
+        "measured_lufs": -24.3,
+        "actual_duration_sec": 14.6,
+        "tom_cut4_chart": {
+          "duration_sec": 2.7,
+          "paper_bg": "#FAF8F4",
+          "x_bounds": [
+            110,
+            970
+          ],
+          "lr_diff_px": 2,
+          "tb_diff_px": 1,
+          "source_pin": "tom_w2_p01_couple-retirement-longevity-gap-planner.png"
+        }
+      },
+      "ig": {
+        "enabled": true,
+        "mode": "reels",
+        "scheduled_kst": "09:13",
+        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-24_ig/tom_truthofmarket_2026-12-24_ig.mp4",
+        "mp4_filename": "tom_truthofmarket_2026-12-24_ig.mp4",
+        "mp4_bytes": 2950907,
+        "source_episode_id": "tom_v3_2_20261224_ig_age58_aca_84month_bridge",
+        "is_ai_generated": true,
+        "v3_2_spec": {
+          "standard_version": "v3.2",
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0,
+          "middle_dots": 0,
+          "locked_body_font_px": 42,
+          "locked_domain_font_px": 34,
+          "observed_all_cuts_body_font_sizes": [
+            42
+          ],
+          "max_line_width_px": 739,
+          "max_lr_diff_px": 1,
+          "disclaimer_cuts": [
+            6
+          ],
+          "de_ai_score": 0,
+          "clips_used": [
+            "W3_TOM_V106.mp4",
+            "W3_TOM_V107.mp4",
+            "W3_TOM_V108.mp4",
+            "W3_TOM_V109.mp4",
+            "W3_TOM_V110.mp4"
+          ],
+          "subtitle_lines": [
+            "Retiring at 58 leaves 84 months",
+            "before Medicare starts at 65.",
+            "Draw order sets your ACA bill.",
+            "Cash basis keeps MAGI quiet.",
+            "Tap taxable principal first.",
+            "Skip heavy pre-tax IRA pulls.",
+            "Check December MAGI headroom",
+            "before year-end dividends hit.",
+            "Run age-58 ACA bridge math free",
+            "truthofmarket.com/tools"
+          ],
+          "sha256_16": "be17de8907b452c5",
+          "measured_lufs": -24.3,
+          "actual_duration_sec": 14.6,
+          "tom_cut4_chart": {
+            "duration_sec": 2.7,
+            "paper_bg": "#FAF8F4",
+            "x_bounds": [
+              110,
+              970
+            ],
+            "lr_diff_px": 2,
+            "tb_diff_px": 1,
+            "source_pin": "tom_w2_p04_retire-at-58-aca-subsidy-bridge.png"
+          }
+        },
+        "caption": "Retiring at age 58 leaves 84 full months to fund healthcare before Medicare starts at 65.\n\nDrawing taxable cash basis and Roth principal before tapping pre-tax IRAs keeps ACA marketplace MAGI predictable year after year.\n\nWhat age are you targeting for your early retirement bridge? Share below.\n\nRun the free pre-Medicare bridge worksheet via @truthofmarket profile link (truthofmarket.com, no login).\n\nEducational historical study only, not financial advice.\n\nComment 'check' below for the free 60s retirement stress-test link (sent right away).\n\n#EarlyRetirement #ACASubsidies #RetirementPlanning #TaxPlanning"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "17:23",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+      },
+      "yt": {
+        "enabled": true,
+        "channel_handle": "@TruthOfMarketUS",
+        "go_url": "https://truthofmarket.com/go/yt-b",
+        "fallback_url": "https://truthofmarket.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "en",
+        "tags": [
+          "RetirementPlanning",
+          "CashBuffer",
+          "SequenceRisk",
+          "TreasuryBills",
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "One spouse often lives ten years alone: the survivor tax shift #Shorts",
+        "description": "When one spouse passes away, the smaller Social Security check stops while federal tax brackets shrink roughly in half.\n\nModeling a solo survivor tax return early lets couples plan Roth headroom and a calm 24-month T-Bill cushion ahead of time.\n\nFree couple survivor cash-flow worksheet (no login):\nhttps://truthofmarket.com/go/yt-b\n\nEducational historical study only, not financial advice.\n\n#Shorts #RetirementPlanning #SurvivorIncome #TaxPlanning",
+        "first_comment": "Run the free couple longevity gap worksheet here (no login): https://truthofmarket.com/go/yt-b\n\nHave you ever modeled your retirement budget on single tax brackets? Share below. (Educational study only, not financial advice.)",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false
+      }
+    },
+    "KFG": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "10:03",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@kisfitglobal",
+        "go_url": "https://kisfitglobal.com/go/yt-b",
+        "fallback_url": "https://kisfitglobal.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "en",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "GBA": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "10:53",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@GetBreakAI",
+        "go_url": "https://getbreakai.com/go/yt-b",
+        "fallback_url": "https://getbreakai.com/jp/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "ja",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "HERO": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "11:43",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@김쌤의영웅라디오",
+        "go_url": "https://paradise-hero.com/go/yt",
+        "fallback_url": "https://paradise-hero.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "10",
+        "lang": "ko",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": true,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "KFK": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-24/kfk_kidsfit_2026-12-24.mp4",
+      "mp4_filename": "kfk_kidsfit_2026-12-24.mp4",
+      "mp4_bytes": 2476705,
+      "source_episode_id": "kfk_v3_2_20261224_yt_boys_late_growth_spurt",
+      "v3_2_spec": {
+        "standard_version": "v3.2",
+        "opaque_card_boxes": 0,
+        "fake_pill_ctas": 0,
+        "middle_dots": 0,
+        "locked_body_font_px": 46,
+        "locked_domain_font_px": 38,
+        "observed_all_cuts_body_font_sizes": [
+          46
+        ],
+        "max_line_width_px": 740,
+        "max_lr_diff_px": 1,
+        "disclaimer_cuts": [
+          6
+        ],
+        "de_ai_score": 0,
+        "clips_used": [
+          "W3_KFK_V102.mp4",
+          "W3_KFK_V103.mp4",
+          "W3_KFK_V104.mp4",
+          "W3_KFK_V105.mp4",
+          "W3_KFK_V106.mp4",
+          "W3_KFK_V107.mp4"
+        ],
+        "subtitle_lines": [
+          "초등 고학년 남자아이가 작다고",
+          "벌써 마음 졸이는 집이 많아요",
+          "그런데 남자아이는 보통 중1에서",
+          "중3 사이에 급성장기가 늦게 와요",
+          "여자아이보다 두 해 가까이 늦어서",
+          "초등 키만 보면 헷갈리기 쉬워요",
+          "아빠가 중학교 때 쑥 컸다면",
+          "아이 시계도 늦게 열릴 수 있어요",
+          "오늘 우리 아이 개월 수 백분위와",
+          "최근 6개월 폭부터 확인해 봐요",
+          "우리 아이 개월 수 백분위 무료 확인",
+          "kidsfit.co.kr"
+        ],
+        "sha256_16": "3f66ad3720384b7b",
+        "measured_lufs": -24.2,
+        "actual_duration_sec": 14.0
+      },
+      "ig": {
+        "enabled": true,
+        "mode": "reels",
+        "scheduled_kst": "12:33",
+        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-24_ig/kfk_kidsfit_2026-12-24_ig.mp4",
+        "mp4_filename": "kfk_kidsfit_2026-12-24_ig.mp4",
+        "mp4_bytes": 2891758,
+        "source_episode_id": "kfk_v3_2_20261224_ig_late_snack_sleep_rhythm",
+        "is_ai_generated": true,
+        "v3_2_spec": {
+          "standard_version": "v3.2",
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0,
+          "middle_dots": 0,
+          "locked_body_font_px": 46,
+          "locked_domain_font_px": 38,
+          "observed_all_cuts_body_font_sizes": [
+            46
+          ],
+          "max_line_width_px": 740,
+          "max_lr_diff_px": 1,
+          "disclaimer_cuts": [
+            6
+          ],
+          "de_ai_score": 0,
+          "clips_used": [
+            "W3_KFK_V108.mp4",
+            "W3_KFK_V109.mp4",
+            "W3_KFK_V110.mp4",
+            "W3_KFK_V111.mp4",
+            "W3_KFK_V112.mp4",
+            "W3_KFK_V113.mp4"
+          ],
+          "subtitle_lines": [
+            "밤 9시 넘어 간식을 먹고 자면",
+            "아이 깊은 잠이 뒤로 밀려요",
+            "속이 소화를 계속하느라",
+            "밤 초반 수면 리듬이 얕아져요",
+            "저녁 식사를 조금 든든히 챙기고",
+            "잠들기 2시간 전엔 비워 두세요",
+            "물 한 모금 정도로 마무리하면",
+            "아침에 일어나는 표정도 달라져요",
+            "오늘 밤부터 취침 전 2시간",
+            "공복 리듬으로 바꿔 보세요",
+            "우리 아이 수면 성장 흐름 무료 확인",
+            "kidsfit.co.kr"
+          ],
+          "sha256_16": "4e9fc22088cd2155",
+          "measured_lufs": -24.2,
+          "actual_duration_sec": 14.0
+        },
+        "caption": "밤 9시 넘어 간식을 먹고 자면 아이가 깊은 잠에 드는 시간이 뒤로 밀려요.\n\n저녁 식사를 조금 든든하게 챙기고 잠들기 2시간 전부터는 속을 편하게 비워 두는 습관이 밤잠 리듬을 지키는 데 도움이 돼요.\n\n우리 집은 보통 몇 시에 저녁 식사를 마치시나요? 댓글로 나눠 주세요.\n\n상업성 영양제 광고 없이 질병관리청 2017 성장 백분위는 @kids_fit1 프로필 링크 (kidsfit.co.kr)에서 1분 만에 무료로 보실 수 있어요.\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n댓글에 '링크' 남겨주시면 질병관리청 2017 무료 1분 예상키 참고를 바로 보내드립니다.\n\n#아이키성장 #아이수면습관 #질병관리청성장도표 #초등키성장"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "20:47",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+      },
+      "yt": {
+        "enabled": true,
+        "channel_handle": "@kidsfit01",
+        "go_url": "https://kidsfit.co.kr/go/yt-b",
+        "fallback_url": "https://kidsfit.co.kr/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "ko",
+        "tags": [
+          "아이키성장",
+          "질병관리청성장도표",
+          "초등키성장",
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "초등 고학년 남자아이, 중학교 급성장기 전에 꼭 볼 기준 #Shorts",
+        "description": "남자아이는 여자아이보다 사춘기 급성장기가 보통 두 해 가까이 늦게 찾아와요.\n\n초등 고학년 키만 보고 미리 걱정하기보다 최근 여섯 달 동안 얼마나 꾸준히 크는지 기록해 두는 게 훨씬 정확해요.\n\n상업성 영양제 광고 없이 질병관리청 2017 공식 백분위 무료 확인:\nhttps://kidsfit.co.kr/go/yt-b\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#Shorts #아이키성장 #남자아이키성장 #질병관리청성장도표",
+        "first_comment": "우리 아이 개월 수 백분위와 6개월 성장 속도 무료 확인 (광고 0건): https://kidsfit.co.kr/go/yt-b\n\n혹시 아빠나 엄마 중에 중학교 때 늦게 크신 분 계신가요? 댓글로 나눠 보세요. (질병관리청 2017 기준 비의료 교육 정보입니다.)",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false
+      }
+    }
+  }
+}

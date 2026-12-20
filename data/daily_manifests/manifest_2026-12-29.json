@@ -1,0 +1,412 @@
+{
+  "schema_version": "daily-reels-shorts-manifest-v1",
+  "creative_standard": "v3.2",
+  "directive_id": "PROMO-V3-2-QUEUE-7D-01-FLOW",
+  "date": "2026-12-29",
+  "generated_at_kst": "2026-12-21 00:24:28 KST",
+  "r2_base_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev",
+  "delivery_profile": "v3_2_font_locked_2026-12-29__kfk_tom_only__yt_ig_split",
+  "active_units": [
+    "KFK",
+    "TOM"
+  ],
+  "frozen_units": [
+    "KFG",
+    "GBA",
+    "HERO"
+  ],
+  "units": {
+    "TOM": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-29/tom_truthofmarket_2026-12-29.mp4",
+      "mp4_filename": "tom_truthofmarket_2026-12-29.mp4",
+      "mp4_bytes": 2946949,
+      "source_episode_id": "tom_v3_2_20261229_yt_medicare_not_zero_10k_couple",
+      "v3_2_spec": {
+        "standard_version": "v3.2",
+        "opaque_card_boxes": 0,
+        "fake_pill_ctas": 0,
+        "middle_dots": 0,
+        "locked_body_font_px": 42,
+        "locked_domain_font_px": 34,
+        "observed_all_cuts_body_font_sizes": [
+          42
+        ],
+        "max_line_width_px": 733,
+        "max_lr_diff_px": 1,
+        "disclaimer_cuts": [
+          6
+        ],
+        "de_ai_score": 0,
+        "clips_used": [
+          "W3_TOM_V111.mp4",
+          "W3_TOM_V112.mp4",
+          "W2_TOM_Q002.mp4",
+          "W2_TOM_Q005.mp4",
+          "W2_TOM_Q006.mp4"
+        ],
+        "subtitle_lines": [
+          "Many budgets assume healthcare",
+          "drops near zero at age 65.",
+          "Medicare Part A is usually $0,",
+          "yet Part B and Medigap add up.",
+          "Add Part D, dental, and vision.",
+          "Couples often start near $10K.",
+          "Put real Part B and Medigap math",
+          "into your age-65 budget today.",
+          "Model age-65 medical math free",
+          "truthofmarket.com/tools"
+        ],
+        "sha256_16": "ddc7b5e581e5784c",
+        "measured_lufs": -24.3,
+        "actual_duration_sec": 14.6,
+        "tom_cut4_chart": {
+          "duration_sec": 2.7,
+          "paper_bg": "#FAF8F4",
+          "x_bounds": [
+            110,
+            970
+          ],
+          "lr_diff_px": 2,
+          "tb_diff_px": 1,
+          "source_pin": "tom_w2_p18_medicare-not-zero-10k-annual-couple.png"
+        }
+      },
+      "ig": {
+        "enabled": true,
+        "mode": "reels",
+        "scheduled_kst": "09:13",
+        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-29_ig/tom_truthofmarket_2026-12-29_ig.mp4",
+        "mp4_filename": "tom_truthofmarket_2026-12-29_ig.mp4",
+        "mp4_bytes": 2996783,
+        "source_episode_id": "tom_v3_2_20261229_ig_rule55_three_hr_checks",
+        "is_ai_generated": true,
+        "v3_2_spec": {
+          "standard_version": "v3.2",
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0,
+          "middle_dots": 0,
+          "locked_body_font_px": 42,
+          "locked_domain_font_px": 34,
+          "observed_all_cuts_body_font_sizes": [
+            42
+          ],
+          "max_line_width_px": 749,
+          "max_lr_diff_px": 1,
+          "disclaimer_cuts": [
+            6
+          ],
+          "de_ai_score": 0,
+          "clips_used": [
+            "W3_TOM_V113.mp4",
+            "W3_TOM_V114.mp4",
+            "W3_TOM_Q001.mp4",
+            "W3_TOM_Q002.mp4",
+            "W3_TOM_Q003.mp4"
+          ],
+          "subtitle_lines": [
+            "Planning a Rule of 55 exit?",
+            "Check three HR plan rules first.",
+            "Some employer 401(k) plans block",
+            "partial withdrawals after exit.",
+            "Only your final employer plan",
+            "qualifies under the age-55 rule.",
+            "Email HR for the summary plan",
+            "before turning in your notice.",
+            "Check Rule of 55 bridge math free",
+            "truthofmarket.com/tools"
+          ],
+          "sha256_16": "f6c0e4bf1f8688f6",
+          "measured_lufs": -24.3,
+          "actual_duration_sec": 14.6,
+          "tom_cut4_chart": {
+            "duration_sec": 2.7,
+            "paper_bg": "#FAF8F4",
+            "x_bounds": [
+              110,
+              970
+            ],
+            "lr_diff_px": 2,
+            "tb_diff_px": 1,
+            "source_pin": "tom_w2_p15_rule-55-partial-withdrawal-checklist.png"
+          }
+        },
+        "caption": "Leaving work between ages 55 and 58 takes three quick 401(k) plan checks before you turn in notice.\n\nVerify partial withdrawal access in your Summary Plan Description, skip early IRA rollovers, and check how older employer plans are handled.\n\nHave you checked whether your current 401(k) allows partial draws after leaving? Comment below.\n\nRun the free Rule of 55 worksheet via @truthofmarket profile link (truthofmarket.com, no login).\n\nEducational historical study only, not financial advice.\n\nComment 'check' below for the free 60s retirement stress-test link (sent right away).\n\n#RuleOf55 #401k #EarlyRetirement #RetirementChecklist"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "17:23",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+      },
+      "yt": {
+        "enabled": true,
+        "channel_handle": "@TruthOfMarketUS",
+        "go_url": "https://truthofmarket.com/go/yt-b",
+        "fallback_url": "https://truthofmarket.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "en",
+        "tags": [
+          "RetirementPlanning",
+          "CashBuffer",
+          "SequenceRisk",
+          "TreasuryBills",
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "Medicare is not $0: why couples often budget $10K at 65 #Shorts",
+        "description": "Many retirees assume healthcare drops to almost zero at age 65, yet Part B premiums, Medigap, Part D, dental, and vision add up quickly.\n\nBuilding a realistic $10,000 starting couple line keeps late-retirement cash flow steady.\n\nFree post-60 healthcare inflation worksheet (no login):\nhttps://truthofmarket.com/go/yt-b\n\nEducational historical study only, not financial advice.\n\n#Shorts #MedicarePlanning #RetirementBudget #HealthcareCosts",
+        "first_comment": "Project your age-65 Medicare and dental budget free here (no login): https://truthofmarket.com/go/yt-b\n\nHow much per year do you budget for healthcare after age 65? Share below. (Educational study only, not financial advice.)",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false
+      }
+    },
+    "KFG": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "10:03",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@kisfitglobal",
+        "go_url": "https://kisfitglobal.com/go/yt-b",
+        "fallback_url": "https://kisfitglobal.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "en",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "GBA": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "10:53",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@GetBreakAI",
+        "go_url": "https://getbreakai.com/go/yt-b",
+        "fallback_url": "https://getbreakai.com/jp/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "ja",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "HERO": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "11:43",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@김쌤의영웅라디오",
+        "go_url": "https://paradise-hero.com/go/yt",
+        "fallback_url": "https://paradise-hero.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "10",
+        "lang": "ko",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": true,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "KFK": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-29/kfk_kidsfit_2026-12-29.mp4",
+      "mp4_filename": "kfk_kidsfit_2026-12-29.mp4",
+      "mp4_bytes": 2793522,
+      "source_episode_id": "kfk_v3_2_20261229_yt_three_daily_pillars_before_ads",
+      "v3_2_spec": {
+        "standard_version": "v3.2",
+        "opaque_card_boxes": 0,
+        "fake_pill_ctas": 0,
+        "middle_dots": 0,
+        "locked_body_font_px": 46,
+        "locked_domain_font_px": 38,
+        "observed_all_cuts_body_font_sizes": [
+          46
+        ],
+        "max_line_width_px": 764,
+        "max_lr_diff_px": 1,
+        "disclaimer_cuts": [
+          6
+        ],
+        "de_ai_score": 0,
+        "clips_used": [
+          "W3_KFK_V109.mp4",
+          "W3_KFK_V110.mp4",
+          "W1_KFK_Q008.mp4",
+          "W2_KFK_Q008.mp4",
+          "W2_KFK_Q011.mp4",
+          "W2_KFK_Q013.mp4"
+        ],
+        "subtitle_lines": [
+          "아이 키가 걱정되면 제일 먼저",
+          "비싼 영양제 광고부터 보게 돼요",
+          "그런데 기본 생활 세 축이 흔들리면",
+          "어떤 보조제도 힘을 쓰기 어려워요",
+          "밤 10시 전후 깊은 잠과 세 끼 단백질",
+          "매일 20분 뛰기가 먼저예요",
+          "광고 문구에 흔들리기 전에 우리 집",
+          "일주일 생활 리듬부터 적어 보세요",
+          "광고 없는 공식 성장도표 기준으로",
+          "현재 백분위부터 가볍게 확인해요",
+          "광고 0건 공식 백분위 무료 확인",
+          "kidsfit.co.kr"
+        ],
+        "sha256_16": "d32be8a1c4fcd098",
+        "measured_lufs": -24.2,
+        "actual_duration_sec": 14.0
+      },
+      "ig": {
+        "enabled": true,
+        "mode": "reels",
+        "scheduled_kst": "12:33",
+        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-29_ig/kfk_kidsfit_2026-12-29_ig.mp4",
+        "mp4_filename": "kfk_kidsfit_2026-12-29_ig.mp4",
+        "mp4_bytes": 2533905,
+        "source_episode_id": "kfk_v3_2_20261229_ig_siblings_different_growth_clock",
+        "is_ai_generated": true,
+        "v3_2_spec": {
+          "standard_version": "v3.2",
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0,
+          "middle_dots": 0,
+          "locked_body_font_px": 46,
+          "locked_domain_font_px": 38,
+          "observed_all_cuts_body_font_sizes": [
+            46
+          ],
+          "max_line_width_px": 800,
+          "max_lr_diff_px": 1,
+          "disclaimer_cuts": [
+            6
+          ],
+          "de_ai_score": 0,
+          "clips_used": [
+            "W3_KFK_V111.mp4",
+            "W3_KFK_V112.mp4",
+            "W2_KFK_Q014.mp4",
+            "W2_KFK_Q001.mp4",
+            "W2_KFK_Q003.mp4",
+            "W2_KFK_Q004.mp4"
+          ],
+          "subtitle_lines": [
+            "같은 부모 밑에서 자란 형제라도",
+            "키 크는 시계는 서로 다를 수 있어요",
+            "첫째는 초등 저학년부터 쭉 컸는데",
+            "둘째는 중학년 지나 확 크기도 해요",
+            "형이나 언니의 같은 학년 사진과",
+            "둘째를 자꾸 비교하면 마음이 조급해요",
+            "형제끼리 비교하기보다 아이 각자의",
+            "연간 성장 속도를 따로 적어 보세요",
+            "오늘 첫째와 둘째 개월 수 백분위를",
+            "각각 차분하게 기록해 두세요",
+            "형제자매 백분위 각각 무료 확인",
+            "kidsfit.co.kr"
+          ],
+          "sha256_16": "48678f8569ccfaef",
+          "measured_lufs": -24.2,
+          "actual_duration_sec": 14.0
+        },
+        "caption": "같은 부모 밑에서 자란 형제나 자매라도 키가 크는 시계는 제각각 다르게 움직여요.\n\n첫째의 같은 학년 때 사진과 둘째를 비교하며 조급해하기보다, 아이마다 각자의 개월 수 백분위와 연간 성장 속도를 따로 기록해 보세요.\n\n형제자매 키 흐름이 서로 다르게 나타난 경험이 있으신가요? 댓글로 나눠 주세요.\n\n상업성 영양제 광고 없이 질병관리청 2017 백분위는 @kids_fit1 프로필 링크 (kidsfit.co.kr)에서 1분 만에 무료로 보실 수 있어요.\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n댓글에 '링크' 남겨주시면 질병관리청 2017 무료 1분 예상키 참고를 바로 보내드립니다.\n\n#형제자매성장 #아이키성장 #질병관리청성장도표 #초등맘기록"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "20:47",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+      },
+      "yt": {
+        "enabled": true,
+        "channel_handle": "@kidsfit01",
+        "go_url": "https://kidsfit.co.kr/go/yt-b",
+        "fallback_url": "https://kidsfit.co.kr/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "ko",
+        "tags": [
+          "아이키성장",
+          "질병관리청성장도표",
+          "초등키성장",
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "아이 키 영양제 검색하기 전에 꼭 점검할 생활 리듬 3가지 #Shorts",
+        "description": "아이 키가 신경 쓰일수록 광고 문구에 마음이 먼저 끌리기 쉬워요.\n\n비싼 보조제를 찾기 전에 밤잠 시간, 세 끼 단백질 반찬, 하루 20분 바깥 움직임 세 가지 기본 리듬과 공식 백분위부터 차분히 살펴보세요.\n\n상업성 영양제 광고 없이 질병관리청 2017 공식 백분위 무료 확인:\nhttps://kidsfit.co.kr/go/yt-b\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#Shorts #아이키성장 #생활리듬 #질병관리청성장도표",
+        "first_comment": "영양제 광고 0건 질병관리청 2017 공식 백분위 무료 확인: https://kidsfit.co.kr/go/yt-b\n\n잠, 식사, 움직임 세 가지 중에 우리 집에서 제일 챙기기 어려운 건 무엇인가요? 댓글로 나눠 보세요. (질병관리청 2017 기준 비의료 교육 정보입니다.)",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false
+      }
+    }
+  }
+}

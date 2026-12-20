@@ -1,0 +1,412 @@
+{
+  "schema_version": "daily-reels-shorts-manifest-v1",
+  "creative_standard": "v3.2",
+  "directive_id": "PROMO-V3-2-QUEUE-7D-01-FLOW",
+  "date": "2026-12-27",
+  "generated_at_kst": "2026-12-21 00:23:44 KST",
+  "r2_base_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev",
+  "delivery_profile": "v3_2_font_locked_2026-12-27__kfk_tom_only__yt_ig_split",
+  "active_units": [
+    "KFK",
+    "TOM"
+  ],
+  "frozen_units": [
+    "KFG",
+    "GBA",
+    "HERO"
+  ],
+  "units": {
+    "TOM": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-27/tom_truthofmarket_2026-12-27.mp4",
+      "mp4_filename": "tom_truthofmarket_2026-12-27.mp4",
+      "mp4_bytes": 3011619,
+      "source_episode_id": "tom_v3_2_20261227_yt_minus25_needs_plus33_math",
+      "v3_2_spec": {
+        "standard_version": "v3.2",
+        "opaque_card_boxes": 0,
+        "fake_pill_ctas": 0,
+        "middle_dots": 0,
+        "locked_body_font_px": 42,
+        "locked_domain_font_px": 34,
+        "observed_all_cuts_body_font_sizes": [
+          42
+        ],
+        "max_line_width_px": 734,
+        "max_lr_diff_px": 1,
+        "disclaimer_cuts": [
+          6
+        ],
+        "de_ai_score": 0,
+        "clips_used": [
+          "W3_TOM_V103.mp4",
+          "W3_TOM_V104.mp4",
+          "TOM_Q20.mp4",
+          "TOM_Q22.mp4",
+          "TOM_Q25.mp4"
+        ],
+        "subtitle_lines": [
+          "Selling stocks down 25% hurts",
+          "twice as hard as it looks.",
+          "Your remaining shares must gain",
+          "33% just to get back to even.",
+          "Pulling rent money out in a slump",
+          "makes that climb even steeper.",
+          "Hold two years of bills in cash.",
+          "Let equities recover untouched.",
+          "Compare crash-buffer math free",
+          "truthofmarket.com/tools"
+        ],
+        "sha256_16": "c326c991bf12641c",
+        "measured_lufs": -24.3,
+        "actual_duration_sec": 14.6,
+        "tom_cut4_chart": {
+          "duration_sec": 2.7,
+          "paper_bg": "#FAF8F4",
+          "x_bounds": [
+            110,
+            970
+          ],
+          "lr_diff_px": 2,
+          "tb_diff_px": 1,
+          "source_pin": "tom_w2_p14_tbills-24mo-vs-selling-minus25.png"
+        }
+      },
+      "ig": {
+        "enabled": true,
+        "mode": "reels",
+        "scheduled_kst": "09:13",
+        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-27_ig/tom_truthofmarket_2026-12-27_ig.mp4",
+        "mp4_filename": "tom_truthofmarket_2026-12-27_ig.mp4",
+        "mp4_bytes": 3025871,
+        "source_episode_id": "tom_v3_2_20261227_ig_three_bucket_calm_retirement_map",
+        "is_ai_generated": true,
+        "v3_2_spec": {
+          "standard_version": "v3.2",
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0,
+          "middle_dots": 0,
+          "locked_body_font_px": 42,
+          "locked_domain_font_px": 34,
+          "observed_all_cuts_body_font_sizes": [
+            42
+          ],
+          "max_line_width_px": 854,
+          "max_lr_diff_px": 1,
+          "disclaimer_cuts": [
+            6
+          ],
+          "de_ai_score": 0,
+          "clips_used": [
+            "W3_TOM_V105.mp4",
+            "W3_TOM_V106.mp4",
+            "TOM_Q27.mp4",
+            "TOM_Q29.mp4",
+            "TOM_Q30.mp4"
+          ],
+          "subtitle_lines": [
+            "One mixed portfolio makes red weeks",
+            "feel chaotic in retirement.",
+            "Give every dollar one clear job",
+            "across three simple buckets.",
+            "Short T-Bills pay the next 24 months.",
+            "Defensive healthcare adds calm ballast.",
+            "Write your three bucket numbers",
+            "on a single sheet this Sunday.",
+            "Build your 3-bucket map free",
+            "truthofmarket.com/tools"
+          ],
+          "sha256_16": "6bf2f51113aae378",
+          "measured_lufs": -24.3,
+          "actual_duration_sec": 14.6,
+          "tom_cut4_chart": {
+            "duration_sec": 2.7,
+            "paper_bg": "#FAF8F4",
+            "x_bounds": [
+              110,
+              970
+            ],
+            "lr_diff_px": 2,
+            "tb_diff_px": 1,
+            "source_pin": "tom_w2_p20_sunday-10min-3bucket-retirement-map.png"
+          }
+        },
+        "caption": "Splitting retirement savings into three clear jobs takes the panic out of red market weeks.\n\nKeep 24 months of bills in short T-Bills, pair defensive healthcare as ballast, and let long-term growth compound untouched.\n\nDo you organize your retirement accounts by buckets or one single blend? Comment below.\n\nExplore all 20 free worksheets via @truthofmarket profile link (truthofmarket.com, no login).\n\nEducational historical study only, not financial advice.\n\nComment 'check' below for the free 60s retirement stress-test link (sent right away).\n\n#ThreeBucketStrategy #RetirementPlanning #TreasuryBills #PortfolioDiscipline"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "17:23",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+      },
+      "yt": {
+        "enabled": true,
+        "channel_handle": "@TruthOfMarketUS",
+        "go_url": "https://truthofmarket.com/go/yt-b",
+        "fallback_url": "https://truthofmarket.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "en",
+        "tags": [
+          "RetirementPlanning",
+          "CashBuffer",
+          "SequenceRisk",
+          "TreasuryBills",
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "Why selling stocks down 25% requires a 33% rebound #Shorts",
+        "description": "A 25% market drop takes a 33.3% gain just to get back to even, and selling shares to pay monthly bills makes recovery much harder.\n\nKeeping 24 months of spending in short Treasury bills lets your equity sleeve recover untouched.\n\nFree first-year crash worksheet (no login):\nhttps://truthofmarket.com/go/yt-b\n\nEducational historical study only, not financial advice.\n\n#Shorts #SequenceRisk #TreasuryBills #RetirementPlanning",
+        "first_comment": "Compare 24 months of T-Bills against forced stock sales free here (no login): https://truthofmarket.com/go/yt-b\n\nHow many months of living expenses do you keep outside equities? Share below. (Educational study only, not financial advice.)",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false
+      }
+    },
+    "KFG": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "10:03",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@kisfitglobal",
+        "go_url": "https://kisfitglobal.com/go/yt-b",
+        "fallback_url": "https://kisfitglobal.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "en",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "GBA": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "10:53",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@GetBreakAI",
+        "go_url": "https://getbreakai.com/go/yt-b",
+        "fallback_url": "https://getbreakai.com/jp/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "ja",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "HERO": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "11:43",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@김쌤의영웅라디오",
+        "go_url": "https://paradise-hero.com/go/yt",
+        "fallback_url": "https://paradise-hero.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "10",
+        "lang": "ko",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": true,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "KFK": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-27/kfk_kidsfit_2026-12-27.mp4",
+      "mp4_filename": "kfk_kidsfit_2026-12-27.mp4",
+      "mp4_bytes": 2730015,
+      "source_episode_id": "kfk_v3_2_20261227_yt_grade4_5_puberty_watch",
+      "v3_2_spec": {
+        "standard_version": "v3.2",
+        "opaque_card_boxes": 0,
+        "fake_pill_ctas": 0,
+        "middle_dots": 0,
+        "locked_body_font_px": 46,
+        "locked_domain_font_px": 38,
+        "observed_all_cuts_body_font_sizes": [
+          46
+        ],
+        "max_line_width_px": 800,
+        "max_lr_diff_px": 1,
+        "disclaimer_cuts": [
+          6
+        ],
+        "de_ai_score": 0,
+        "clips_used": [
+          "W3_KFK_V120.mp4",
+          "W3_KFK_V102.mp4",
+          "KFK_Q09.mp4",
+          "KFK_Q11.mp4",
+          "KFK_Q13.mp4",
+          "KFK_Q14.mp4"
+        ],
+        "subtitle_lines": [
+          "초등 4학년이나 5학년 무렵에",
+          "6개월 새 4cm 넘게 클 때가 있어요",
+          "평소보다 신발이 빨리 작아지면",
+          "급성장기가 열렸다는 신호일 수 있어요",
+          "이 시기에는 1년에 한 번 재던 키를",
+          "두세 달 간격으로 좁혀 적어 보세요",
+          "어느 구간에서 속도가 붙는지 알면",
+          "잠과 식사 챙기는 타이밍이 보여요",
+          "오늘 우리 아이 현재 위치부터",
+          "개월 수 기준으로 확인해 두세요",
+          "우리 아이 성장 곡선 무료 확인",
+          "kidsfit.co.kr"
+        ],
+        "sha256_16": "d8926cf7f617428b",
+        "measured_lufs": -24.2,
+        "actual_duration_sec": 14.0
+      },
+      "ig": {
+        "enabled": true,
+        "mode": "reels",
+        "scheduled_kst": "12:33",
+        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-27_ig/kfk_kidsfit_2026-12-27_ig.mp4",
+        "mp4_filename": "kfk_kidsfit_2026-12-27_ig.mp4",
+        "mp4_bytes": 2904939,
+        "source_episode_id": "kfk_v3_2_20261227_ig_percentile_slope_matters",
+        "is_ai_generated": true,
+        "v3_2_spec": {
+          "standard_version": "v3.2",
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0,
+          "middle_dots": 0,
+          "locked_body_font_px": 46,
+          "locked_domain_font_px": 38,
+          "observed_all_cuts_body_font_sizes": [
+            46
+          ],
+          "max_line_width_px": 770,
+          "max_lr_diff_px": 1,
+          "disclaimer_cuts": [
+            6
+          ],
+          "de_ai_score": 0,
+          "clips_used": [
+            "W3_KFK_V103.mp4",
+            "W3_KFK_V104.mp4",
+            "KFK_Q16.mp4",
+            "KFK_Q18.mp4",
+            "KFK_Q20.mp4",
+            "KFK_Q21.mp4"
+          ],
+          "subtitle_lines": [
+            "같은 50백분위 아이 둘이 있어도",
+            "6개월 뒤 그림은 완전히 달라요",
+            "한 아이는 40에서 올라온 선이고",
+            "다른 아이는 65에서 내려온 선이에요",
+            "그래서 오늘 하루 백분위 점 하나보다",
+            "선 기울기가 유지되는지가 중요해요",
+            "내 아이만의 곡선을 따라가는지",
+            "반년 단위로 점을 이어 보세요",
+            "오늘 첫 점 하나만 찍어 두면",
+            "여섯 달 뒤 기울기가 바로 보여요",
+            "우리 아이 백분위 곡선 무료 확인",
+            "kidsfit.co.kr"
+          ],
+          "sha256_16": "bb13268c142935de",
+          "measured_lufs": -24.2,
+          "actual_duration_sec": 14.0
+        },
+        "caption": "같은 50백분위라도 40에서 올라온 흐름과 65에서 내려온 흐름은 전혀 다른 이야기예요.\n\n오늘 하루 백분위 숫자 하나에 일희일비하기보다, 6개월마다 점을 찍어 우리 아이 곡선 기울기가 안정적으로 이어지는지 살펴보세요.\n\n올해 아이 키 기록을 몇 번 정도 적어 두셨나요? 댓글로 알려 주세요.\n\n상업성 영양제 광고 없이 질병관리청 2017 백분위는 @kids_fit1 프로필 링크 (kidsfit.co.kr)에서 1분 만에 무료로 확인하실 수 있어요.\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n댓글에 '링크' 남겨주시면 질병관리청 2017 무료 1분 예상키 참고를 바로 보내드립니다.\n\n#성장곡선 #아이키성장 #질병관리청성장도표 #초등키기록"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "20:47",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+      },
+      "yt": {
+        "enabled": true,
+        "channel_handle": "@kidsfit01",
+        "go_url": "https://kidsfit.co.kr/go/yt-b",
+        "fallback_url": "https://kidsfit.co.kr/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "ko",
+        "tags": [
+          "아이키성장",
+          "질병관리청성장도표",
+          "초등키성장",
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "초등 4~5학년 신발이 갑자기 작아질 때 기록 간격 바꾸는 법 #Shorts",
+        "description": "초등 중학년 무렵 6개월 사이 4cm 가까이 훌쩍 크거나 신발이 유난히 빨리 작아지면 급성장 구간이 시작됐을 수 있어요.\n\n이때부터는 두세 달 간격으로 아침 키를 기록해 두면 우리 아이 성장 곡선 변화를 놓치지 않고 살필 수 있어요.\n\n상업성 영양제 광고 없이 질병관리청 2017 성장 곡선 무료 확인:\nhttps://kidsfit.co.kr/go/yt-b\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#Shorts #초등고학년성장 #아이키성장 #질병관리청성장도표",
+        "first_comment": "우리 아이 개월 수 백분위와 성장 곡선 무료 확인 (광고 0건): https://kidsfit.co.kr/go/yt-b\n\n최근 6개월 사이 아이 신발 치수가 바뀐 적 있으신가요? 댓글로 나눠 보세요. (질병관리청 2017 기준 비의료 교육 정보입니다.)",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false
+      }
+    }
+  }
+}

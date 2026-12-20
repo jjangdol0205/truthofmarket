@@ -1,0 +1,412 @@
+{
+  "schema_version": "daily-reels-shorts-manifest-v1",
+  "creative_standard": "v3.2",
+  "directive_id": "PROMO-V3-2-QUEUE-7D-01-FLOW",
+  "date": "2026-12-25",
+  "generated_at_kst": "2026-12-21 00:22:57 KST",
+  "r2_base_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev",
+  "delivery_profile": "v3_2_font_locked_2026-12-25__kfk_tom_only__yt_ig_split",
+  "active_units": [
+    "KFK",
+    "TOM"
+  ],
+  "frozen_units": [
+    "KFG",
+    "GBA",
+    "HERO"
+  ],
+  "units": {
+    "TOM": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-25/tom_truthofmarket_2026-12-25.mp4",
+      "mp4_filename": "tom_truthofmarket_2026-12-25.mp4",
+      "mp4_bytes": 3019481,
+      "source_episode_id": "tom_v3_2_20261225_yt_december_roth_conversion_headroom",
+      "v3_2_spec": {
+        "standard_version": "v3.2",
+        "opaque_card_boxes": 0,
+        "fake_pill_ctas": 0,
+        "middle_dots": 0,
+        "locked_body_font_px": 42,
+        "locked_domain_font_px": 34,
+        "observed_all_cuts_body_font_sizes": [
+          42
+        ],
+        "max_line_width_px": 861,
+        "max_lr_diff_px": 1,
+        "disclaimer_cuts": [
+          6
+        ],
+        "de_ai_score": 0,
+        "clips_used": [
+          "W3_TOM_V108.mp4",
+          "W3_TOM_V109.mp4",
+          "W3_TOM_V111.mp4",
+          "W3_TOM_V112.mp4",
+          "W3_TOM_V113.mp4"
+        ],
+        "subtitle_lines": [
+          "Converting $15K too much in December",
+          "can trigger two tax cliffs.",
+          "You step from 12% into 22% tax.",
+          "Medicare IRMAA can jump too.",
+          "Year-end mutual fund payouts",
+          "often arrive right in December.",
+          "Measure your remaining room",
+          "before submitting any Roth trade.",
+          "Check Roth bracket headroom free",
+          "truthofmarket.com/tools"
+        ],
+        "sha256_16": "78b4a751908d960c",
+        "measured_lufs": -24.3,
+        "actual_duration_sec": 14.6,
+        "tom_cut4_chart": {
+          "duration_sec": 2.7,
+          "paper_bg": "#FAF8F4",
+          "x_bounds": [
+            110,
+            970
+          ],
+          "lr_diff_px": 2,
+          "tb_diff_px": 1,
+          "source_pin": "tom_w2_p08_roth-conversion-ladder-bracket-estimator.png"
+        }
+      },
+      "ig": {
+        "enabled": true,
+        "mode": "reels",
+        "scheduled_kst": "09:13",
+        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-25_ig/tom_truthofmarket_2026-12-25_ig.mp4",
+        "mp4_filename": "tom_truthofmarket_2026-12-25_ig.mp4",
+        "mp4_bytes": 3039345,
+        "source_episode_id": "tom_v3_2_20261225_ig_rule_of_55_ira_rollover_trap",
+        "is_ai_generated": true,
+        "v3_2_spec": {
+          "standard_version": "v3.2",
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0,
+          "middle_dots": 0,
+          "locked_body_font_px": 42,
+          "locked_domain_font_px": 34,
+          "observed_all_cuts_body_font_sizes": [
+            42
+          ],
+          "max_line_width_px": 719,
+          "max_lr_diff_px": 1,
+          "disclaimer_cuts": [
+            6
+          ],
+          "de_ai_score": 0,
+          "clips_used": [
+            "W3_TOM_V110.mp4",
+            "W3_TOM_V114.mp4",
+            "W3_TOM_V115.mp4",
+            "W3_TOM_V116.mp4",
+            "TOM_AB10_PROOF_B.mp4"
+          ],
+          "subtitle_lines": [
+            "Leaving work at 55 lets you tap",
+            "your current 401(k) penalty-free.",
+            "Roll that plan into an IRA early,",
+            "and the Rule of 55 vanishes.",
+            "That single rollover paperwork",
+            "triggers a 10% early penalty.",
+            "Verify plan withdrawal rules",
+            "before signing any rollover form.",
+            "Run Rule of 55 bridge math free",
+            "truthofmarket.com/tools"
+          ],
+          "sha256_16": "c7ee02138113659a",
+          "measured_lufs": -24.3,
+          "actual_duration_sec": 14.6,
+          "tom_cut4_chart": {
+            "duration_sec": 2.7,
+            "paper_bg": "#FAF8F4",
+            "x_bounds": [
+              110,
+              970
+            ],
+            "lr_diff_px": 2,
+            "tb_diff_px": 1,
+            "source_pin": "tom_w2_p09_rule-of-55-401k-bridge.png"
+          }
+        },
+        "caption": "Leaving work in the calendar year you turn 55 opens penalty-free withdrawals from your current employer 401(k).\n\nRolling that balance into a personal IRA too soon cancels Rule of 55 access and brings back the 10% early penalty until age 59.5.\n\nAre you planning to leave work before age 59.5? Share below.\n\nRun the free Rule of 55 bridge worksheet via @truthofmarket profile link (truthofmarket.com, no login).\n\nEducational historical study only, not financial advice.\n\nComment 'check' below for the free 60s retirement stress-test link (sent right away).\n\n#RuleOf55 #401k #EarlyRetirement #RetirementPlanning"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "17:23",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+      },
+      "yt": {
+        "enabled": true,
+        "channel_handle": "@TruthOfMarketUS",
+        "go_url": "https://truthofmarket.com/go/yt-b",
+        "fallback_url": "https://truthofmarket.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "en",
+        "tags": [
+          "RetirementPlanning",
+          "CashBuffer",
+          "SequenceRisk",
+          "TreasuryBills",
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "Convert $15K too much in December and hit two tax cliffs #Shorts",
+        "description": "Overshooting a year-end Roth conversion by $15,000 can push a retiree across both the 12% to 22% federal bracket step and a Medicare IRMAA cliff.\n\nEstimate December fund distributions first and leave a clean margin below the next threshold.\n\nFree Roth bracket headroom worksheet (no login):\nhttps://truthofmarket.com/go/yt-b\n\nEducational historical study only, not financial advice.\n\n#Shorts #RothConversion #TaxPlanning #MedicareIRMAA",
+        "first_comment": "Measure your remaining 12% and IRMAA headroom free here (no login): https://truthofmarket.com/go/yt-b\n\nDo you run your Roth conversions in November or wait until mid-December? Share below. (Educational study only, not financial advice.)",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false
+      }
+    },
+    "KFG": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "10:03",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@kisfitglobal",
+        "go_url": "https://kisfitglobal.com/go/yt-b",
+        "fallback_url": "https://kisfitglobal.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "en",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "GBA": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "10:53",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@GetBreakAI",
+        "go_url": "https://getbreakai.com/go/yt-b",
+        "fallback_url": "https://getbreakai.com/jp/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "ja",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "HERO": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "11:43",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@김쌤의영웅라디오",
+        "go_url": "https://paradise-hero.com/go/yt",
+        "fallback_url": "https://paradise-hero.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "10",
+        "lang": "ko",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": true,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "KFK": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-25/kfk_kidsfit_2026-12-25.mp4",
+      "mp4_filename": "kfk_kidsfit_2026-12-25.mp4",
+      "mp4_bytes": 2837219,
+      "source_episode_id": "kfk_v3_2_20261225_yt_vacation_sleep_drift",
+      "v3_2_spec": {
+        "standard_version": "v3.2",
+        "opaque_card_boxes": 0,
+        "fake_pill_ctas": 0,
+        "middle_dots": 0,
+        "locked_body_font_px": 46,
+        "locked_domain_font_px": 38,
+        "observed_all_cuts_body_font_sizes": [
+          46
+        ],
+        "max_line_width_px": 740,
+        "max_lr_diff_px": 1,
+        "disclaimer_cuts": [
+          6
+        ],
+        "de_ai_score": 0,
+        "clips_used": [
+          "W3_KFK_V110.mp4",
+          "W3_KFK_V111.mp4",
+          "W3_KFK_V114.mp4",
+          "W3_KFK_V115.mp4",
+          "W3_KFK_V118.mp4",
+          "W3_KFK_V119.mp4"
+        ],
+        "subtitle_lines": [
+          "겨울방학 시작하고 며칠만 지나도",
+          "아이 자는 시간이 훅 늦어져요",
+          "아침에 늦잠으로 채우는 잠은",
+          "밤 10시 전후 깊은 잠과 달라요",
+          "두 달 방학 동안 리듬이 깨지면",
+          "새 학기 키 기록도 들쭉날쭉해요",
+          "방학이어도 기상과 취침 시간은",
+          "평소와 30분 안쪽으로 지켜 주세요",
+          "이번 방학 시작 키를 오늘 적어 두고",
+          "개학날 변화 폭을 비교해 봐요",
+          "방학 전 우리 아이 백분위 무료 확인",
+          "kidsfit.co.kr"
+        ],
+        "sha256_16": "0eeb1556cad00471",
+        "measured_lufs": -24.2,
+        "actual_duration_sec": 14.0
+      },
+      "ig": {
+        "enabled": true,
+        "mode": "reels",
+        "scheduled_kst": "12:33",
+        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-25_ig/kfk_kidsfit_2026-12-25_ig.mp4",
+        "mp4_filename": "kfk_kidsfit_2026-12-25_ig.mp4",
+        "mp4_bytes": 2902032,
+        "source_episode_id": "kfk_v3_2_20261225_ig_bone_age_fast_vs_slow",
+        "is_ai_generated": true,
+        "v3_2_spec": {
+          "standard_version": "v3.2",
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0,
+          "middle_dots": 0,
+          "locked_body_font_px": 46,
+          "locked_domain_font_px": 38,
+          "observed_all_cuts_body_font_sizes": [
+            46
+          ],
+          "max_line_width_px": 770,
+          "max_lr_diff_px": 1,
+          "disclaimer_cuts": [
+            6
+          ],
+          "de_ai_score": 0,
+          "clips_used": [
+            "W3_KFK_V112.mp4",
+            "W3_KFK_V113.mp4",
+            "W3_KFK_V120.mp4",
+            "KFK_AB05_SELF_A.mp4",
+            "KFK_AB06_SELF_B.mp4",
+            "KFK_AB07_PATTERN_A.mp4"
+          ],
+          "subtitle_lines": [
+            "뼈나이가 제 나이보다 빠르다고",
+            "무조건 겁부터 먹을 일은 아니에요",
+            "현재 키 백분위가 함께 높으면",
+            "원래 앞서 자라는 흐름일 수 있어요",
+            "반대로 키는 작은데 뼈나이가 빠르면",
+            "남은 성장 기간을 잘 살펴야 해요",
+            "그래서 뼈나이 숫자 하나만 보지 말고",
+            "현재 백분위와 나란히 봐야 해요",
+            "오늘 아이 개월 수 백분위부터",
+            "차분하게 확인해 두세요",
+            "우리 아이 백분위 흐름 무료 확인",
+            "kidsfit.co.kr"
+          ],
+          "sha256_16": "43747a827141b39a",
+          "measured_lufs": -24.2,
+          "actual_duration_sec": 14.0
+        },
+        "caption": "뼈나이가 제 나이보다 빠르다는 말만 듣고 마음이 철렁 내려앉는 부모님이 많아요.\n\n뼈나이 숫자 하나만 따로 떼어 보기보다 지금 아이의 개월 수 키 백분위와 최근 여섯 달 성장 폭을 나란히 놓고 살펴보는 게 중요해요.\n\n아이 뼈나이 검사를 받아 보신 적이 있으신가요? 댓글로 경험을 나눠 주세요.\n\n상업성 영양제 광고 없이 질병관리청 2017 기준 참고는 @kids_fit1 프로필 링크 (kidsfit.co.kr)에서 1분 만에 무료로 확인하실 수 있어요.\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n댓글에 '링크' 남겨주시면 질병관리청 2017 무료 1분 예상키 참고를 바로 보내드립니다.\n\n#아이키성장 #뼈나이해석 #질병관리청성장도표 #초등성장기록"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "20:47",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+      },
+      "yt": {
+        "enabled": true,
+        "channel_handle": "@kidsfit01",
+        "go_url": "https://kidsfit.co.kr/go/yt-b",
+        "fallback_url": "https://kidsfit.co.kr/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "ko",
+        "tags": [
+          "아이키성장",
+          "질병관리청성장도표",
+          "초등키성장",
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "겨울방학 때 아이 취침 시간이 밀리면 생기는 성장 기록 차이 #Shorts",
+        "description": "방학이 시작되면 밤늦게까지 깨어 있고 아침에 늦잠 자는 패턴이 금세 굳어져요.\n\n방학이어도 기상과 취침 시간을 평소와 30분 안쪽으로 지키면서 개학날까지 키 변화 폭을 기록해 두면 흐름이 한눈에 보여요.\n\n상업성 영양제 광고 없이 질병관리청 2017 공식 백분위 무료 확인:\nhttps://kidsfit.co.kr/go/yt-b\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#Shorts #겨울방학루틴 #아이키성장 #질병관리청성장도표",
+        "first_comment": "방학 시작 전 우리 아이 현재 백분위 기록해 두기 (광고 0건): https://kidsfit.co.kr/go/yt-b\n\n겨울방학에 아이 취침 목표 시간은 몇 시로 정하셨나요? 댓글로 적어 보세요. (질병관리청 2017 기준 비의료 교육 정보입니다.)",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false
+      }
+    }
+  }
+}
