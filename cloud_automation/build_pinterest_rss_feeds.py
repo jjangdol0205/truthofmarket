@@ -1338,6 +1338,22 @@ def build_all(catalog: Dict[str, List[Dict[str, Any]]], divs: List[str] | None =
                 print(f"[RSS {div}] wrote {rp} ({len(catalog[div])} items, {len(rss_xml):,}B)")
 
 
+def _is_tom_curated_wave2_rss_locked() -> bool:
+    """Protect curated TOM Wave 2 RSS feed (tom-w2- / assets/pins/wave2/) from legacy --append-daily overwrite."""
+    tom_meta = SITE_META.get("TOM") or {}
+    for rp in tom_meta.get("rss_paths", []):
+        p = pathlib.Path(rp)
+        if not p.exists():
+            continue
+        try:
+            txt = p.read_text(encoding="utf-8", errors="ignore")
+        except Exception:
+            continue
+        if "tom-w2-" in txt or "assets/pins/wave2/" in txt:
+            return True
+    return False
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build Pinterest Official RSS 2.0 XML + 1000x1500 PNG pins")
     parser.add_argument("--repo-root", type=str, default="", help="Override workspace or standalone division repo root (cross-platform CI)")
@@ -1349,11 +1365,24 @@ def main() -> None:
     if args.repo_root:
         configure_repo_root(pathlib.Path(args.repo_root))
 
+    target_divs = list(ALL_DIVS) if args.div == "ALL" else [args.div]
+    if args.append_daily and "TOM" in target_divs and _is_tom_curated_wave2_rss_locked():
+        print("[SKIP TOM] Curated Wave 2 Pinterest RSS detected (tom-w2- / assets/pins/wave2/); skipping --append-daily overwrite.")
+        target_divs = [d for d in target_divs if d != "TOM"]
+
+    active_divs = [
+        d for d in target_divs
+        if SITE_META[d].get("base_dir") is None or pathlib.Path(SITE_META[d]["base_dir"]).exists()
+    ]
+    if not active_divs:
+        print("[OK] No unlocked division targets to update; exiting cleanly.")
+        return
+
     catalog = load_or_init_catalog()
     if args.append_daily:
-        append_daily_items(catalog, args.div, max(1, min(2, args.count)))
-    target_divs = list(ALL_DIVS) if args.div == "ALL" else [args.div]
-    build_all(catalog, divs=target_divs)
+        for d in active_divs:
+            append_daily_items(catalog, d, max(1, min(2, args.count)))
+    build_all(catalog, divs=active_divs)
     print("[OK] Pinterest RSS 2.0 XML + 1000x1500 editorial PNG build complete!")
 
 
