@@ -2933,10 +2933,31 @@
       "link": "https://kisfitglobal.com/tools/",
       "status": "published_live",
       "published_at_kst": "2026-12-21T06:30:53.704757+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-21",
+      "topic_id": "gba_eg_24_retirement_house_repair_reserve",
+      "headline": "60代以降の住宅修繕費を別枠で確保すると新NISAの長期運用が崩れません",
+      "first_sentence": "60代以降の住宅修繕費を別枠で確保すると新NISAの長期運用が崩れません",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n553sb3kqp27",
+      "post_cid": "bafyreigs3ngqyqe7jx7o3hw657ouezqe3jij53bjlcanangpckcmvrutvu",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-21T07:41:17.714728+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-21 06:30:53 KST",
+  "updated_at_kst": "2026-12-21 07:41:17 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
