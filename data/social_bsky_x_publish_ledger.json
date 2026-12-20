@@ -2894,7 +2894,7 @@
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-21 03:15:59 KST",
+  "updated_at_kst": "2026-12-21 04:25:20 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
@@ -3011,6 +3011,15 @@
       "parent_uri": "at://did:plc:pu76nca4whbkwubc5kokvil6/app.bsky.feed.post/3n4umtjghock6",
       "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n527lypibl2y",
       "replied_at_utc": "2026-12-19T19:11:20Z",
+      "status": "published_live"
+    },
+    {
+      "division": "TOM",
+      "author_handle": "tker.co",
+      "topic_key": "tom:animportantcaveataboutthesp500sslowi",
+      "parent_uri": "at://did:plc:4uj45xam3nbjkighr4sw3v4n/app.bsky.feed.post/3n4xkknahg22u",
+      "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n54qtvkge72v",
+      "replied_at_utc": "2026-12-20T19:25:19Z",
       "status": "published_live"
     }
   ]
