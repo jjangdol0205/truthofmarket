@@ -2828,10 +2828,31 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-20T07:41:19.701268+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-21",
+      "topic_id": "gba_eg_23_semi_annual_calm_review",
+      "headline": "老後資産の点検は毎日の値動きではなく「年2回の比率確認」で十分です",
+      "first_sentence": "老後資産の点検は毎日の値動きではなく「年2回の比率確認」で十分です",
+      "reply_text": "暴落時に狼狽売りしないための24ヶ月分安全クッション比率（-27.8% vs -50.9%の過去統計）を静かに確認したい方はこちらからご覧いただけます：",
+      "reply_delay_sec": 31.15,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n54gfw5odl27",
+      "post_cid": "bafyreigdbjuo3nzd226s5rhbrz6zkxpxb4cetpym2cn2iveo2nj6f2ij7y",
+      "reply_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n54ggujtpc2y",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-21T01:19:06.266345+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-20 07:41:19 KST",
+  "updated_at_kst": "2026-12-21 01:19:06 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
