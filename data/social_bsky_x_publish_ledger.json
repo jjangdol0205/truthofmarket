@@ -2912,10 +2912,31 @@
       "link": "https://truthofmarket.com/tools/",
       "status": "published_live",
       "published_at_kst": "2026-12-21T05:43:25.661817+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "card_direct_tools",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "tools-direct",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-21",
+      "topic_id": "kfg_eg_23_sports_recovery_rest_days",
+      "headline": "Youth athletes need full rest days and 9 to 10 hours of sleep to recover well",
+      "first_sentence": "Youth athletes need full rest days and 9 to 10 hours of sleep to recover well",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n54xueuwok2u",
+      "post_cid": "bafyreihrs5kds7fg745cl2pelgbtqbys3lgq73jqcpqrittvxngz3jy5mq",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/tools/",
+      "status": "published_live",
+      "published_at_kst": "2026-12-21T06:30:53.704757+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-21 05:43:25 KST",
+  "updated_at_kst": "2026-12-21 06:30:53 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
