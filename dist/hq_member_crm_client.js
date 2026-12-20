@@ -443,8 +443,44 @@
 
     var maxScrollY = 0;
     var wasHidden = false;
-    global.addEventListener('scroll', function () {
+    var eligibleSinceMs = 0;
+    var armTimer = null;
+
+    function isArmed() {
       if (!isEligible()) {
+        eligibleSinceMs = 0;
+        maxScrollY = 0;
+        return false;
+      }
+      var now = Date.now();
+      if (!eligibleSinceMs) {
+        eligibleSinceMs = now;
+        maxScrollY = 0;
+        return false;
+      }
+      return (now - eligibleSinceMs) >= 1500;
+    }
+
+    function showBarGuarded() {
+      if (!isArmed()) return;
+      if (armTimer) {
+        clearInterval(armTimer);
+        armTimer = null;
+      }
+      showBar();
+    }
+
+    armTimer = setInterval(function () {
+      if (sessionStorage.getItem(shownKey) === '1' || getSavedMemberEmail(d)) {
+        clearInterval(armTimer);
+        armTimer = null;
+        return;
+      }
+      isArmed();
+    }, 400);
+
+    global.addEventListener('scroll', function () {
+      if (!isArmed()) {
         maxScrollY = 0;
         return;
       }
@@ -452,23 +488,23 @@
       if (curY > maxScrollY) {
         maxScrollY = curY;
       } else if (maxScrollY >= 180 && (maxScrollY - curY) >= 100) {
-        showBar();
+        showBarGuarded();
       }
     }, { passive: true });
 
     global.document.addEventListener('visibilitychange', function () {
       if (global.document.visibilityState === 'hidden') {
-        if (isEligible()) wasHidden = true;
+        if (isArmed()) wasHidden = true;
       } else if (global.document.visibilityState === 'visible' && wasHidden) {
         wasHidden = false;
-        showBar();
+        showBarGuarded();
       }
     });
 
     if (global.document.documentElement) {
       global.document.documentElement.addEventListener('mouseleave', function (ev) {
         if (ev && typeof ev.clientY === 'number' && ev.clientY <= 12) {
-          showBar();
+          showBarGuarded();
         }
       });
     }
@@ -478,10 +514,34 @@
         var f = ev.target;
         var inp = f && f.querySelector ? f.querySelector('input[type="email"]') : null;
         if (inp && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(inp.value || '').trim())) {
+          if (armTimer) { clearInterval(armTimer); armTimer = null; }
           dismissExitSaveBar(d, true);
         }
       } catch (_) {}
     }, true);
+  }
+
+  function handleCheckoutClickCapture(ev) {
+    try {
+      if (!ev || ev.__dcCheckoutTracked) return;
+      var a = ev.target && ev.target.closest ? ev.target.closest('a,button') : null;
+      if (!a) return;
+      var href = String(a.getAttribute('href') || '');
+      if (!/whop\.com|buy\.polar\.sh|latpeed\.com/i.test(href)) return;
+      ev.__dcCheckoutTracked = true;
+      var div = detectDivFromHost();
+      var stepTag = classifyCheckoutStepFromHref(href, a);
+      trackFunnelEvent(div, 'checkout_click', { event_meta: stepTag || 'pg_click' });
+      var prodCode = extractCheckoutProductCode(div, href);
+      if (prodCode) {
+        sendCheckoutAbandonTrack(div, prodCode, new Date().toISOString());
+      }
+    } catch (_) {}
+  }
+
+  if (global.addEventListener && !global.__dcSyncCheckoutCaptureBound) {
+    global.__dcSyncCheckoutCaptureBound = true;
+    global.addEventListener('click', handleCheckoutClickCapture, true);
   }
 
   /* ==========================================================================
@@ -2032,14 +2092,9 @@
             trackFunnelEvent(div, 'affiliate_click', { event_meta: affMeta });
             return;
           }
-          // 4. Paid PG Checkout Click with Value-Ladder step tag (step2_low / step3_core / step4_premium)
+          // 4. Paid PG Checkout Click with Value-Ladder step tag (fallback if window capture skipped)
           if (/whop\.com|buy\.polar\.sh|latpeed\.com/i.test(href)) {
-            var stepTag = classifyCheckoutStepFromHref(href, a);
-            trackFunnelEvent(div, 'checkout_click', { event_meta: stepTag || 'pg_click' });
-            var prodCode = extractCheckoutProductCode(div, href);
-            if (prodCode) {
-              sendCheckoutAbandonTrack(div, prodCode, new Date().toISOString());
-            }
+            handleCheckoutClickCapture(ev);
           }
         }, true);
       }
