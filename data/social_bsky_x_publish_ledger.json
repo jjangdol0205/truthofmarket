@@ -2849,10 +2849,31 @@
       "link": "https://getbreakai.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-21T01:19:06.266345+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#FinSky",
+      "date": "2026-12-21",
+      "topic_id": "tom_eg_20_cash_ladder_maturity_spacing",
+      "headline": "Staggering 3-month and 6-month T-Bills made cash feel routine.",
+      "first_sentence": "Staggering 3-month and 6-month T-Bills made cash feel routine.",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n54lsgnivy2i",
+      "post_cid": "bafyreieh2hwkeg7y4c24rd6ux74hxedccm5yed5yhd6qbzjkfwewrh37ei",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-21T02:55:03.082282+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-21 01:19:06 KST",
+  "updated_at_kst": "2026-12-21 02:55:03 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
