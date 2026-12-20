@@ -2891,10 +2891,31 @@
       "link": "https://kisfitglobal.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-21T03:15:59.898422+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "card_direct_tools",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "tools-direct",
+      "single_hashtag": "#EconSky",
+      "date": "2026-12-21",
+      "topic_id": "tom_eg_23_emergency_home_repair_sleeve",
+      "headline": "Replacing an $18,000 roof in a 25% slump hurts twice.",
+      "first_sentence": "Replacing an $18,000 roof in a 25% slump hurts twice.",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n54v7j7z4423",
+      "post_cid": "bafyreigklg3dommw2tmawxskbdn7e6osw4yq6eufzfc3mcnsic45zjc2km",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/tools/",
+      "status": "published_live",
+      "published_at_kst": "2026-12-21T05:43:25.661817+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-21 05:11:55 KST",
+  "updated_at_kst": "2026-12-21 05:43:25 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
