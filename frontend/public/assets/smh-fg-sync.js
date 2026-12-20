@@ -35,7 +35,7 @@
     if (elLabel) elLabel.textContent = lbl;
     if (elDate && dt) elDate.textContent = 'US Close ' + dt;
     if (elPrice && smhP && xlvP) {
-      elPrice.textContent = 'SMH ' + smhP + ' \u00b7 XLV ' + xlvP + (sgovP ? (' \u00b7 SGOV ' + sgovP + sgovY) : '');
+      elPrice.textContent = 'SMH ' + smhP + ' | XLV ' + xlvP + (sgovP ? (' | SGOV ' + sgovP + sgovY) : '');
     }
     if (elMarker) elMarker.style.left = scNum.toFixed(1) + '%';
   }
@@ -56,7 +56,7 @@
           sgov_yield_12m_pct: typeof d.sgov_yield_12m_pct === 'number' ? d.sgov_yield_12m_pct : null
         };
         var sc = Number(d.score).toFixed(1);
-        canonicalTom = 'Data As Of: ' + d.as_of_date + ' \u00b7 SMH Fear & Greed: ' + sc + ' / 100 (' + String(d.label_en || 'Extreme Fear') + ') \u2192';
+        canonicalTom = 'Data As Of: ' + d.as_of_date + ' | SMH Fear & Greed: ' + sc + ' / 100 (' + String(d.label_en || 'Extreme Fear') + ') \u2192';
         canonicalGba = '\u6700\u65b0\u30c7\u30fc\u30bf\u57fa\u6e96\u65e5\uff1a' + d.as_of_date + ' \u30fb SMH\u6050\u6016\u3068\u5f37\u6b32\u6307\u6570\uff1a' + sc + ' / 100\uff08' + String(d.label_ja || '\u6975\u5ea6\u306e\u6050\u6016') + '\u570f\uff09 \u2192';
         enforceText();
         hydrateMiniGauge(d);
@@ -226,12 +226,12 @@
   function syncTomPersonalizedCopy() {
     try {
       var s0Lead = document.getElementById('tomScreen0ValueLead') || document.querySelector('#pwScreen0 .pw-above-fold-cta p');
-      if (s0Lead && s0Lead.innerHTML.indexOf('stress-test summary matched') < 0) {
-        s0Lead.innerHTML = 'Selling stocks during a -20% drop locks in permanent loss. Pick your stage below for a free <strong>stress-test summary matched to your portfolio and monthly draw</strong> in 45 seconds.';
+      if (s0Lead && s0Lead.textContent.indexOf('stress-test summary matched') < 0) {
+        s0Lead.textContent = 'Selling shares during a 20% drop turns a temporary drawdown into permanent capital loss. Pick your stage below for a free stress-test summary matched to your portfolio and monthly draw.';
       }
       var h1 = document.querySelector('#pwScreen0 h1.pw-serif-h1');
       if (h1 && h1.textContent.indexOf('\u2014') >= 0) {
-        h1.textContent = "Don\u2019t Let a 5-Year Crash Wreck Retirement. Test Your Cash Cushion.";
+        h1.textContent = 'See How Long Your Cash Cushion Lasts in a Multi-Year Bear Market.';
       }
 
       var box = document.getElementById('tom-passwordless-club-signup');
