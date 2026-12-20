@@ -132,10 +132,10 @@ ENDING_CTA_SINGLE_PATH_BY_LANG: Dict[str, str] = {
     "ja": "下の丸いチャンネルアイコンをタップ → 一番上の青いリンクをタップ！",
 }
 
-# 2026-12-07 Chairman Mandate (Div 5 KFK Explicit End-Card & No Vague Brand-Name Search Guard):
-KFK_ENDCARD_CTA_YT = "설명란 첫 줄 · 고정 댓글 링크에서 1분 무료 확인 (kidsfit.co.kr)"
-KFK_ENDCARD_CTA_IG = "@kids_fit1 프로필 링크 터치 → 1분 무료 예상키 확인"
-KFK_IG_LINE1_CTA = "@kids_fit1 프로필 링크에서 무료 1분 예상키·백분위 확인"
+# 2026-12-07 Chairman Mandate + 2026-12-20 [PROMO-PERSONALIZED-HOOK-01] (Personalized Summary CTA, zero kfk_1to1 violation):
+KFK_ENDCARD_CTA_YT = "설명란 첫 줄 · 고정 댓글 링크에서 우리 아이 전용 맞춤 성장 요약 받기 (kidsfit.co.kr)"
+KFK_ENDCARD_CTA_IG = "@kids_fit1 프로필 링크 터치 → 우리 아이 전용 맞춤 성장 요약 받기"
+KFK_IG_LINE1_CTA = "@kids_fit1 프로필 링크에서 우리 아이 조건 입력하고 맞춤 성장 요약 받기"
 
 # Fail-Closed Regex blocking vague "search Kidsfit on Naver" prompts (competitors own generic '키즈핏' SERP!)
 KFK_VAGUE_BRAND_SEARCH_RE = re.compile(
@@ -1677,11 +1677,11 @@ def assert_ig_overlay_text_clean(text: str, context: str = "ig_overlay") -> None
 
 
 IG_VO8_DEFAULT_HOOK_BY_DIV: Dict[str, str] = {
-    "TOM": "Save this before a -30% drop forces you to sell 401(k) shares at the bottom.",
+    "TOM": "Save this and enter your retirement portfolio and monthly draw for a 1-to-1 crash stress-test summary.",
     "KFG": "Before a $300 bone-age X-ray, save this 30s US CDC height percentile check (3 fields, ft/in).",
     "GBA": "暴落時に狼狽売りしない新NISAと個人向け国債の比率（-27.8% vs -50.9%）、25年データで保存。",
     "HERO": "광고 0초·로그인 없음 — 새벽 부엌 어머니 사연과 백운호 2분 45초 무료 완곡 라디오 먼저 저장하세요.",
-    "KFK": "소아과 가기 전 꼭 꺼내 보실 수 있게, 오늘 밤 키성장 체크 포인트부터 확인해 보세요.",
+    "KFK": "공통 자료 대신 우리 아이 나이, 키, 생활습관을 넣어 1분 만에 우리 아이 전용 맞춤 성장 요약을 확인해 보세요.",
 }
 
 
@@ -1726,16 +1726,17 @@ def build_ig_caption_with_line1_cta(
         line1 = raw_hook
 
     if div_u == "KFK":
-        # 2026-12-07 Chairman Mandate: Fix Line 1 to explicit @kids_fit1 profile-link CTA (zero URLs on Line 1,
+        # 2026-12-07 Chairman Mandate + 2026-12-20 [PROMO-PERSONALIZED-HOOK-01]:
+        # Fix Line 1 to explicit @kids_fit1 profile-link personalized CTA (zero URLs on Line 1,
         # zero vague '네이버에 키즈핏 검색', single /go/ig at end CTA, episode title & body preserved!)
         line1 = KFK_IG_LINE1_CTA
-        final_cta = f"@kids_fit1 프로필 링크 → 1분 무료 예상키·소아과 질문 2p 확인 ({short_link})"
+        final_cta = f"@kids_fit1 프로필 링크 → 우리 아이 나이, 키, 생활습관 입력하고 맞춤 성장 요약 받기 ({short_link})"
     elif div_u == "HERO":
         final_cta = f"@paradise_hero1 프로필 링크 → 광고 0초·백운호 2분 45초 무료 완곡 & 큰글씨 꽃카드 ({short_link})"
     elif div_u == "GBA":
         final_cta = f"@getbreakai プロフィールリンク → 25年データ(-27.8% vs -50.9%)で新NISA×国債比率を30秒無料確認＋2p見本PDF（{short_link}）"
     elif div_u == "TOM":
-        final_cta = f"@truthofmarket profile link → No-password 60s crash check + free 2p sample PDF ({short_link})"
+        final_cta = f"@truthofmarket profile link → Enter your retirement portfolio and monthly draw for a 1-to-1 stress-test summary ({short_link})"
     else:  # KFG
         final_cta = f"@kisfitglobal profile link → Show my child's US CDC percentile (Free · 30s, ft/in, no email) + 2p PDF ({short_link})"
 
@@ -2439,8 +2440,8 @@ def build_clean_social_comment(
     if div_u == "TOM":
         sample_go = build_clean_go_link("TOM", "yt_sample")
         lead = (
-            f"Free 60-second 2000-2025 retirement crash stress-test: {go_url}\n"
-            f"Free 2-page sample workbook PDF: {sample_go}\n"
+            f"Enter your retirement portfolio and monthly draw for a 1-to-1 2000-2025 stress-test summary (not financial advice): {go_url}\n"
+            f"Preview the 2-page sample report layout before entering your numbers: {sample_go}\n"
             f"Full 16:9 guide: {guide_url}\n\n"
             f"{q}"
         )
@@ -2471,8 +2472,8 @@ def build_clean_social_comment(
     else:  # KFK
         sample_go = build_clean_go_link("KFK", "yt_sample")
         lead = (
-            f"상업성 광고 없는 1분 무료 질병관리청 예상키·뼈나이 시차 확인: {go_url}\n"
-            f"결제 전 2p 무료 샘플 PDF (연령별 연간 성장속도 기준표 + 소아과 진료실 질문 3선): {sample_go}\n"
+            f"상업성 광고 0건, 우리 아이 나이, 키, 생활습관을 넣으면 1분 만에 나오는 우리 아이 전용 맞춤 성장 요약 (질병관리청 2017 비의료): {go_url}\n"
+            f"입력 전 미리 보는 2페이지 맞춤 성장 요약 구성 예시: {sample_go}\n"
             f"16:9 전체 가이드: {guide_url}\n\n"
             f"{q}"
         )
@@ -2515,10 +2516,10 @@ def select_youtube_go_bridge(
 
     if use_sample:
         sample_labels = {
-            "TOM": "Free 2-Page 2000-2025 Retirement Crash Sample PDF (17mo vs 56mo Study, No Login)",
+            "TOM": "Preview the 2-page 2000-2025 stress-test report layout (educational data, no login)",
             "KFG": "Free 2-Page US CDC Growth Velocity & Pediatric Checklist Sample PDF (Zero Supplements)",
             "GBA": "無料2ページ・新NISA 25年暴落回復サンプルPDF（登録不要・教育データ）",
-            "KFK": "1분 무료 질병관리청 예상키 확인 + 결제 전 2p 무료 샘플 PDF (성장속도 기준표·소아과 질문 3선)",
+            "KFK": "입력 전 미리 보는 2페이지 우리 아이 전용 맞춤 성장 요약 구성 예시 (연간 성장속도 기준표, 소아과 질문 3선)",
         }
         return {
             "route_kind": "yt_sample",
@@ -2527,10 +2528,10 @@ def select_youtube_go_bridge(
         }
 
     tool_labels = {
-        "TOM": "Free 4-Step 2000-2025 Retirement Crash Stress Test (SMH x XLV + 24-Mo SGOV)",
+        "TOM": "Enter your retirement portfolio and monthly draw for a 1-to-1 2000-2025 stress-test summary (SMH x XLV + 24-Mo SGOV)",
         "KFG": "Free 30-Second US CDC Height Percentile Check (Zero Supplements, No Email Wall)",
         "GBA": "無料30秒・50代からの新NISA 25年暴落統計＆安全クッション確認（教育目的）",
-        "KFK": "영양제 광고 0건 · 1분 무료 질병관리청 예상키·뼈나이 시차 확인",
+        "KFK": "상업성 광고 0건, 우리 아이 나이, 키, 생활습관을 넣으면 1분 만에 나오는 우리 아이 전용 맞춤 성장 요약",
     }
     return {
         "route_kind": "yt",
