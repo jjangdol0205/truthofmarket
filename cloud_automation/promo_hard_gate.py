@@ -132,10 +132,10 @@ ENDING_CTA_SINGLE_PATH_BY_LANG: Dict[str, str] = {
     "ja": "下の丸いチャンネルアイコンをタップ → 一番上の青いリンクをタップ！",
 }
 
-# 2026-12-07 Chairman Mandate + 2026-12-20 [PROMO-PERSONALIZED-HOOK-01] (Personalized Summary CTA, zero kfk_1to1 violation):
-KFK_ENDCARD_CTA_YT = "설명란 첫 줄 · 고정 댓글 링크에서 우리 아이 전용 맞춤 성장 요약 받기 (kidsfit.co.kr)"
-KFK_ENDCARD_CTA_IG = "@kids_fit1 프로필 링크 터치 → 우리 아이 전용 맞춤 성장 요약 받기"
-KFK_IG_LINE1_CTA = "@kids_fit1 프로필 링크에서 우리 아이 조건 입력하고 맞춤 성장 요약 받기"
+# 2026-12-07 Chairman Mandate + 2026-12-20 [PROMO-PRECISION-ENGINE-01] (Gap-Fill CTA, zero 1:1 / 1대1):
+KFK_ENDCARD_CTA_YT = "영상 속 기준표에서 우리 아이 수치만 비어 있어요. 설명란 첫 줄 링크에서 맞춤 성장 요약 받기 (kidsfit.co.kr)"
+KFK_ENDCARD_CTA_IG = "@kids_fit1 프로필 링크 터치 → 기준표 빈칸 채우고 우리 아이 전용 맞춤 성장 요약 받기"
+KFK_IG_LINE1_CTA = "@kids_fit1 프로필 링크에서 기준표 속 우리 아이 수치 채우고 맞춤 성장 요약 받기"
 
 # Fail-Closed Regex blocking vague "search Kidsfit on Naver" prompts (competitors own generic '키즈핏' SERP!)
 KFK_VAGUE_BRAND_SEARCH_RE = re.compile(
@@ -1101,6 +1101,7 @@ DIV_BANNED_REGEXES: Dict[str, Tuple[Tuple[str, str], ...]] = {
         ("guaranteed_return", r"guaranteed\s+return"),
         ("legacy_tickers", r"\b(SOXL|TQQQ|SQQQ|NVDA|SCHD|JEPI|VOO)\b"),
         ("one_to_one", r"\b1:1\b"),
+        ("tom_korean_isa_forbidden", r"\bISA\b"),
     ),
     "KFG": (
         ("polar_medical", r"\b(clinical|diagnosis|diagnose|prescription|prescribe|disease|disorder|cure)\b"),
@@ -1677,11 +1678,11 @@ def assert_ig_overlay_text_clean(text: str, context: str = "ig_overlay") -> None
 
 
 IG_VO8_DEFAULT_HOOK_BY_DIV: Dict[str, str] = {
-    "TOM": "Save this and enter your retirement portfolio and monthly draw for a 1-to-1 crash stress-test summary.",
+    "TOM": "Before Dec 31 RMD & Year-End 401(k)/IRA Rebalancing: save this SGOV cash cushion table and fill in your portfolio.",
     "KFG": "Before a $300 bone-age X-ray, save this 30s US CDC height percentile check (3 fields, ft/in).",
     "GBA": "暴落時に狼狽売りしない新NISAと個人向け国債の比率（-27.8% vs -50.9%）、25年データで保存。",
     "HERO": "광고 0초·로그인 없음 — 새벽 부엌 어머니 사연과 백운호 2분 45초 무료 완곡 라디오 먼저 저장하세요.",
-    "KFK": "공통 자료 대신 우리 아이 나이, 키, 생활습관을 넣어 1분 만에 우리 아이 전용 맞춤 성장 요약을 확인해 보세요.",
+    "KFK": "겨울방학 끝나기 전 저장해 두세요. 기준표에서 우리 아이 수치만 비어 있어요.",
 }
 
 
@@ -1693,6 +1694,7 @@ def build_ig_caption_with_line1_cta(
     go_ig_url: str,
     disclosure_footer: str = "",
     voice_of_8_hook: str = "",
+    topic_or_slug: str = "",
 ) -> str:
     """
     Standing Directive #65 (P1-4) Topic-Matched Clean IG Reels Caption Standard:
@@ -1705,6 +1707,12 @@ def build_ig_caption_with_line1_cta(
     """
     div_u = div.upper()
     raw_go = str(go_ig_url or "").strip()
+    if topic_or_slug and div_u in ("KFK", "TOM"):
+        try:
+            from promo_precision_engine import resolve_topic_deep_link
+            raw_go = resolve_topic_deep_link(div_u, topic_or_slug, channel="instagram")["url"]
+        except Exception:
+            pass
     if (not raw_go) or ("/go/yt" in raw_go.lower()):
         raw_go = build_clean_go_link(div_u, "ig")
     short_link = raw_go.replace("https://", "").replace("http://", "")
@@ -1726,17 +1734,16 @@ def build_ig_caption_with_line1_cta(
         line1 = raw_hook
 
     if div_u == "KFK":
-        # 2026-12-07 Chairman Mandate + 2026-12-20 [PROMO-PERSONALIZED-HOOK-01]:
-        # Fix Line 1 to explicit @kids_fit1 profile-link personalized CTA (zero URLs on Line 1,
-        # zero vague '네이버에 키즈핏 검색', single /go/ig at end CTA, episode title & body preserved!)
+        # 2026-12-07 Chairman Mandate + 2026-12-20 [PROMO-PRECISION-ENGINE-01]:
+        # Gap-Fill CTA + topic deep link (/go/ig-sleep..bone), zero URLs on Line 1, zero '1:1 / 1대1'
         line1 = KFK_IG_LINE1_CTA
-        final_cta = f"@kids_fit1 프로필 링크 → 우리 아이 나이, 키, 생활습관 입력하고 맞춤 성장 요약 받기 ({short_link})"
+        final_cta = f"@kids_fit1 프로필 링크 → 영상 속 기준표에서 '우리 아이 수치'만 비어 있어요. 1분 입력하고 우리 아이 전용 맞춤 성장 요약 받아 보세요 ({short_link})"
     elif div_u == "HERO":
         final_cta = f"@paradise_hero1 프로필 링크 → 광고 0초·백운호 2분 45초 무료 완곡 & 큰글씨 꽃카드 ({short_link})"
     elif div_u == "GBA":
         final_cta = f"@getbreakai プロフィールリンク → 25年データ(-27.8% vs -50.9%)で新NISA×国債比率を30秒無料確認＋2p見本PDF（{short_link}）"
     elif div_u == "TOM":
-        final_cta = f"@truthofmarket profile link → Enter your retirement portfolio and monthly draw for a 1-to-1 stress-test summary ({short_link})"
+        final_cta = f"@truthofmarket profile link → The only number missing from this table is your own portfolio. Enter yours in 60 seconds for a scenario-matched summary ({short_link})"
     else:  # KFG
         final_cta = f"@kisfitglobal profile link → Show my child's US CDC percentile (Free · 30s, ft/in, no email) + 2p PDF ({short_link})"
 
@@ -2431,16 +2438,24 @@ def build_clean_social_comment(
     is_longform: bool = False,
     go_url_override: str = "",
     song_title: str = "어머니의 봄날",
+    topic_or_slug: str = "",
 ) -> str:
-    """Builds a clean human-tone comment using ONLY short `/go/yt` (or `/go/yt-a` / `/go/yt-b`) links and 20-pattern questions."""
+    """Builds a clean human-tone comment using ONLY short `/go/*` topic deep links and 20-pattern questions."""
     div_u = div.upper()
-    go_url = go_url_override or build_clean_go_link(div_u, "yt")
+    go_url = go_url_override
+    if not go_url and topic_or_slug and div_u in ("KFK", "TOM"):
+        try:
+            from promo_precision_engine import resolve_topic_deep_link
+            go_url = resolve_topic_deep_link(div_u, topic_or_slug, channel="youtube")["url"]
+        except Exception:
+            go_url = ""
+    go_url = go_url or build_clean_go_link(div_u, "yt")
     q = pick_rotating_comment_question(div_u, index_seed)
     guide_url = (FLAGSHIP_16X9_GUIDE_BY_DIV.get(div_u) or {}).get("url", "")
     if div_u == "TOM":
         sample_go = build_clean_go_link("TOM", "yt_sample")
         lead = (
-            f"Enter your retirement portfolio and monthly draw for a 1-to-1 2000-2025 stress-test summary (not financial advice): {go_url}\n"
+            f"The only number missing from this table is your own portfolio. Enter yours in 60 seconds for a scenario-matched stress-test summary (not financial advice): {go_url}\n"
             f"Preview the 2-page sample report layout before entering your numbers: {sample_go}\n"
             f"Full 16:9 guide: {guide_url}\n\n"
             f"{q}"
@@ -2472,7 +2487,7 @@ def build_clean_social_comment(
     else:  # KFK
         sample_go = build_clean_go_link("KFK", "yt_sample")
         lead = (
-            f"상업성 광고 0건, 우리 아이 나이, 키, 생활습관을 넣으면 1분 만에 나오는 우리 아이 전용 맞춤 성장 요약 (질병관리청 2017 비의료): {go_url}\n"
+            f"영상 속 기준표에서 '우리 아이 수치'만 비어 있어요. 1분 입력하고 우리 아이 전용 맞춤 성장 요약 받아 보세요 (질병관리청 2017 비의료): {go_url}\n"
             f"입력 전 미리 보는 2페이지 맞춤 성장 요약 구성 예시: {sample_go}\n"
             f"16:9 전체 가이드: {guide_url}\n\n"
             f"{q}"
@@ -2487,6 +2502,7 @@ def select_youtube_go_bridge(
     div: str,
     episode_seed: int,
     slot_id: str = "SLOT_B",
+    topic_or_slug: str = "",
 ) -> Dict[str, str]:
     """
     2026-12-06 Supreme Kaizen Council Ruling (PSC-02/04/06/08):
@@ -2528,11 +2544,22 @@ def select_youtube_go_bridge(
         }
 
     tool_labels = {
-        "TOM": "Enter your retirement portfolio and monthly draw for a 1-to-1 2000-2025 stress-test summary (SMH x XLV + 24-Mo SGOV)",
+        "TOM": "The only number missing from this table is your own portfolio. Enter yours in 60 seconds for a scenario-matched stress-test summary",
         "KFG": "Free 30-Second US CDC Height Percentile Check (Zero Supplements, No Email Wall)",
         "GBA": "無料30秒・50代からの新NISA 25年暴落統計＆安全クッション確認（教育目的）",
-        "KFK": "상업성 광고 0건, 우리 아이 나이, 키, 생활습관을 넣으면 1분 만에 나오는 우리 아이 전용 맞춤 성장 요약",
+        "KFK": "영상 속 기준표에서 '우리 아이 수치'만 비어 있어요. 1분 입력하고 우리 아이 전용 맞춤 성장 요약 받아 보세요",
     }
+    if topic_or_slug and div_u in ("KFK", "TOM"):
+        try:
+            from promo_precision_engine import resolve_topic_deep_link
+            dl = resolve_topic_deep_link(div_u, topic_or_slug, channel="youtube")
+            return {
+                "route_kind": dl["go_path"].lstrip("/").replace("/", "_"),
+                "go_url": dl["url"],
+                "label": tool_labels.get(div_u, "Free Interactive Check"),
+            }
+        except Exception:
+            pass
     return {
         "route_kind": "yt",
         "go_url": build_clean_go_link(div_u, "yt"),
