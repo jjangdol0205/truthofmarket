@@ -172,7 +172,34 @@ def load_cf_env() -> dict[str, str]:
 
 
 def validate_static_bundle_before_deploy(project: str, cwd: Path, out_dir: str) -> str:
-    """Fail-Closed pre-deploy gate (2026-12-13 d03e5914 prevention): blocks deploy if any critical JS/XML/HTML/Functions asset is missing or SPA-corrupted."""
+    """Fail-Closed pre-deploy gate (2026-12-13 d03e5914 + 2026-12-21 stale-local prevention): blocks deploy if local HEAD is behind origin/main or any critical JS/XML/HTML/Functions asset is missing or SPA-corrupted."""
+    try:
+        fetch_r = subprocess.run(
+            ["git", "-C", str(cwd), "fetch", "origin", "main"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=25,
+        )
+        if fetch_r.returncode != 0:
+            return f"ABORT_STALE_LOCAL(fetch_failed:rc={fetch_r.returncode})"
+        behind_r = subprocess.run(
+            ["git", "-C", str(cwd), "rev-list", "--count", "HEAD..origin/main"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=15,
+        )
+        if behind_r.returncode != 0:
+            return f"ABORT_STALE_LOCAL(rev_list_failed:rc={behind_r.returncode})"
+        behind_cnt = int((behind_r.stdout or "0").strip())
+        if behind_cnt != 0:
+            return f"ABORT_STALE_LOCAL(behind={behind_cnt})"
+    except (subprocess.TimeoutExpired, OSError, ValueError) as exc:
+        return f"ABORT_STALE_LOCAL(git_check_error:{type(exc).__name__})"
+
     bundle = cwd / out_dir
     if not bundle.is_dir():
         return f"ABORT_MISSING_BUNDLE_DIR({out_dir})"
@@ -196,8 +223,8 @@ def validate_static_bundle_before_deploy(project: str, cwd: Path, out_dir: str) 
         js_rels = ["hq_member_crm_client.js", "jp/hq_member_crm_client.js"]
         success_rel = "jp/success.html"
         tools_dir = bundle / "jp" / "tools"
-        min_tools = 4
-        required_tools = ["jp/tools/nisa-taxable-withdrawal-order.html"]
+        min_tools = 10
+        required_tools = ["jp/tools/index.html", "jp/tools/nisa-35pct-vs-4pct-withdrawal-rule.html"]
         sitemap_must_have = "https://getbreakai.com/jp/"
         sitemap_forbid = "/index.html</loc>"
     else:
