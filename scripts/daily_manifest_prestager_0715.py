@@ -488,6 +488,107 @@ def _resolve_source_items_for_date(
 
 
 YT_IG_SPLIT_START_DATE = "2026-12-16"
+V3_2_ENFORCE_FROM_DATE = "2026-12-21"
+
+
+def _refresh_v3_2_manifest_r2_from_local(
+    target_date: str,
+    manifest: Dict[str, Any],
+    local_manifest_path: Path,
+    *,
+    dry_run: bool = False,
+) -> Dict[str, Any]:
+    """
+    Protects staged v3.2 manifests (2026-12-21+):
+      - NEVER overwrites a v3.2 manifest with legacy pre-v3.2 evergreen queues.
+      - Validates Fail-Closed against v3.2 Hard Gate + `/go/` GET 302->200.
+      - If Cloudflare R2 `auto-expire-reels-24h` expired any enabled YT/IG v3.2 MP4,
+        automatically re-uploads the exact local v3.2 MP4s (`reels_<date>/` & `reels_<date>_ig/`)
+        and verifies `HEAD 200` exact byte length!
+    """
+    dmm.validate_manifest_fail_closed(manifest, check_r2_head=False, check_go_links_get=True, fetch_live_market=False)
+
+    enabled_assets: List[Tuple[str, str, Path, str, str]] = []
+    for div in DIV_ORDER:
+        ent = manifest["units"][div]
+        yt_en = bool((ent.get("yt") or {}).get("enabled", True))
+        ig_en = bool((ent.get("ig") or {}).get("enabled", True))
+        if yt_en:
+            fn = str(ent.get("mp4_filename") or "")
+            local_p = HQ_ROOT / "deliverables" / f"reels_{target_date}" / fn
+            r2_key = f"reels_{target_date}/{fn}"
+            enabled_assets.append((div, "yt", local_p, r2_key, str(ent.get("mp4_r2_url") or "")))
+        if ig_en:
+            ig_blk = ent.get("ig") or {}
+            ig_fn = str(ig_blk.get("mp4_filename") or "")
+            ig_local_p = HQ_ROOT / "deliverables" / f"reels_{target_date}_ig" / ig_fn
+            ig_r2_key = f"reels_{target_date}_ig/{ig_fn}"
+            enabled_assets.append((div, "ig", ig_local_p, ig_r2_key, str(ig_blk.get("mp4_r2_url") or "")))
+
+    missing_r2: List[Tuple[str, str, Path, str, str]] = []
+    checked_assets: List[Dict[str, Any]] = []
+    for div, plat, lp, r2_key, r2_url in enabled_assets:
+        assert lp.is_file() and lp.stat().st_size > 100_000, f"[{div}/{plat}] Missing local v3.2 MP4: {lp}"
+        local_sz = lp.stat().st_size
+        r2_ok = False
+        r2_st, r2_len = 0, 0
+        try:
+            r2_st, r2_len = igp.http_head_ok(r2_url, timeout=20)
+            r2_ok = (r2_st == 200 and r2_len == local_sz)
+        except Exception:
+            r2_ok = False
+        checked_assets.append({
+            "div": div, "platform": plat, "local_bytes": local_sz,
+            "r2_status": r2_st, "r2_bytes": r2_len, "r2_ok": r2_ok,
+        })
+        if not r2_ok:
+            missing_r2.append((div, plat, lp, r2_key, r2_url))
+
+    if not missing_r2:
+        return {
+            "ok": True,
+            "date": target_date,
+            "creative_standard": "v3.2",
+            "status": "DRY_RUN_V3_2_READY_ALL_R2_OK" if dry_run else "ALREADY_STAGED_AND_VERIFIED_IDEMPOTENT",
+            "manifest_path": str(local_manifest_path),
+            "checked_assets": checked_assets,
+        }
+
+    if dry_run:
+        return {
+            "ok": True,
+            "date": target_date,
+            "creative_standard": "v3.2",
+            "status": "DRY_RUN_V3_2_WOULD_REFRESH_R2",
+            "manifest_path": str(local_manifest_path),
+            "needs_r2_refresh_count": len(missing_r2),
+            "checked_assets": checked_assets,
+        }
+
+    env = _load_env()
+    acc_id = env.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
+    api_tok = env.get("CLOUDFLARE_API_TOKEN", "").strip()
+    assert acc_id and api_tok, "Missing CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN for v3.2 R2 refresh"
+
+    refreshed = []
+    for div, plat, lp, r2_key, r2_url in missing_r2:
+        raw = lp.read_bytes()
+        st = _r2_put(acc_id, api_tok, r2_key, raw, "video/mp4")
+        hst, hlen = igp.http_head_ok(r2_url, timeout=20)
+        assert st in (200, 201) and hst == 200 and hlen == len(raw), f"[{div}/{plat}] v3.2 R2 refresh failed: {r2_key}"
+        refreshed.append({"div": div, "platform": plat, "r2_key": r2_key, "bytes": len(raw)})
+
+    m_bytes = local_manifest_path.read_bytes()
+    _r2_put(acc_id, api_tok, f"reels_{target_date}/manifest_{target_date}.json", m_bytes, "application/json; charset=utf-8")
+    dmm.validate_manifest_fail_closed(manifest, check_r2_head=True, check_go_links_get=True, fetch_live_market=False)
+    return {
+        "ok": True,
+        "date": target_date,
+        "creative_standard": "v3.2",
+        "status": "V3_2_R2_REFRESHED_FROM_LOCAL",
+        "manifest_path": str(local_manifest_path),
+        "refreshed": refreshed,
+    }
 
 
 def _collect_recent_used_episodes_7d(
@@ -771,19 +872,31 @@ def _push_manifest_isolated_worktree(target_date: str, manifest_local: Path) -> 
 
 def run_prestage(target_date: str, *, dry_run: bool = False) -> Dict[str, Any]:
     local_manifest_path = dmm.get_manifest_path(target_date)
-    if not dry_run and local_manifest_path.is_file():
-        # Idempotency guard: if already staged & R2 5/5 HEAD 200, exit cleanly (0B untouched!)
+    if local_manifest_path.is_file():
         existing = json.loads(local_manifest_path.read_text(encoding="utf-8"))
-        try:
-            dmm.validate_manifest_fail_closed(existing, check_r2_head=True, check_go_links_get=True, fetch_live_market=False)
-            return {
-                "ok": True,
-                "date": target_date,
-                "status": "ALREADY_STAGED_AND_VERIFIED_IDEMPOTENT",
-                "manifest_path": str(local_manifest_path),
-            }
-        except Exception:
-            pass
+        if str(existing.get("creative_standard") or "").strip() == "v3.2":
+            return _refresh_v3_2_manifest_r2_from_local(target_date, existing, local_manifest_path, dry_run=dry_run)
+        if not dry_run:
+            # Idempotency guard for historical pre-v3.2 manifests
+            try:
+                dmm.validate_manifest_fail_closed(existing, check_r2_head=True, check_go_links_get=True, fetch_live_market=False)
+                return {
+                    "ok": True,
+                    "date": target_date,
+                    "status": "ALREADY_STAGED_AND_VERIFIED_IDEMPOTENT",
+                    "manifest_path": str(local_manifest_path),
+                }
+            except Exception:
+                pass
+
+    # [PROMO-V3-2-FINAL-GO-01] Permanent Fail-Closed Legacy Quarantine Block (2026-12-21+):
+    # Never auto-generate or fall back to pre-v3.2 legacy evergreen queues!
+    if target_date >= V3_2_ENFORCE_FROM_DATE:
+        raise dmm.ManifestValidationError(
+            f"LEGACY_QUEUE_BLOCKED_V3_2_REQUIRED: No v3.2 manifest staged for {target_date} "
+            f"(expected {local_manifest_path} with creative_standard='v3.2'). "
+            "Legacy pre-v3.2 evergreen fallback is permanently disabled."
+        )
 
     manifest, src_mp4s, ig_src_mp4s = build_manifest_with_split_mp4s(target_date)
 

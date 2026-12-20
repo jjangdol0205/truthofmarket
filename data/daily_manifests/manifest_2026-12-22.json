@@ -1,0 +1,412 @@
+{
+  "schema_version": "daily-reels-shorts-manifest-v1",
+  "creative_standard": "v3.2",
+  "directive_id": "PROMO-V3-2-FINAL-GO-01",
+  "date": "2026-12-22",
+  "generated_at_kst": "2026-12-20 20:52:46 KST",
+  "r2_base_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev",
+  "delivery_profile": "v3_2_font_locked_2026-12-22__kfk_tom_only__yt_ig_split",
+  "active_units": [
+    "KFK",
+    "TOM"
+  ],
+  "frozen_units": [
+    "KFG",
+    "GBA",
+    "HERO"
+  ],
+  "units": {
+    "TOM": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-22/tom_truthofmarket_2026-12-22.mp4",
+      "mp4_filename": "tom_truthofmarket_2026-12-22.mp4",
+      "mp4_bytes": 2894166,
+      "source_episode_id": "tom_v3_2_20261222_yt_healthcare_6pct_math",
+      "v3_2_spec": {
+        "standard_version": "v3.2",
+        "opaque_card_boxes": 0,
+        "fake_pill_ctas": 0,
+        "middle_dots": 0,
+        "locked_body_font_px": 42,
+        "locked_domain_font_px": 34,
+        "observed_all_cuts_body_font_sizes": [
+          42
+        ],
+        "max_line_width_px": 738,
+        "max_lr_diff_px": 1,
+        "disclaimer_cuts": [
+          6
+        ],
+        "de_ai_score": 0,
+        "clips_used": [
+          "W3_TOM_Q007.mp4",
+          "W3_TOM_Q008.mp4",
+          "W3_TOM_Q009.mp4",
+          "W3_TOM_Q010.mp4",
+          "W3_TOM_Q011.mp4"
+        ],
+        "subtitle_lines": [
+          "Budgeting medical bills at 2.5%",
+          "breaks down fast after age 60.",
+          "Part B, Medigap, and dental bills",
+          "compound faster than groceries.",
+          "At 6% medical inflation, $10K",
+          "climbs past $32K in twenty years.",
+          "Separate healthcare cash early.",
+          "Do not lump it in with groceries.",
+          "Project post-60 medical math free",
+          "truthofmarket.com/tools"
+        ],
+        "sha256_16": "dfaa09e0565f2451",
+        "measured_lufs": -24.3,
+        "actual_duration_sec": 14.6,
+        "tom_cut4_chart": {
+          "duration_sec": 2.7,
+          "paper_bg": "#FAF8F4",
+          "x_bounds": [
+            110,
+            970
+          ],
+          "lr_diff_px": 2,
+          "tb_diff_px": 1,
+          "source_pin": "tom_w2_p06_retirement-healthcare-inflation-after-60.png"
+        }
+      },
+      "ig": {
+        "enabled": true,
+        "mode": "reels",
+        "scheduled_kst": "09:13",
+        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-22_ig/tom_truthofmarket_2026-12-22_ig.mp4",
+        "mp4_filename": "tom_truthofmarket_2026-12-22_ig.mp4",
+        "mp4_bytes": 3011083,
+        "source_episode_id": "tom_v3_2_20261222_ig_ss_62_67_70_math",
+        "is_ai_generated": true,
+        "v3_2_spec": {
+          "standard_version": "v3.2",
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0,
+          "middle_dots": 0,
+          "locked_body_font_px": 42,
+          "locked_domain_font_px": 34,
+          "observed_all_cuts_body_font_sizes": [
+            42
+          ],
+          "max_line_width_px": 725,
+          "max_lr_diff_px": 1,
+          "disclaimer_cuts": [
+            6
+          ],
+          "de_ai_score": 0,
+          "clips_used": [
+            "W3_TOM_Q013.mp4",
+            "W3_TOM_Q014.mp4",
+            "W3_TOM_Q015.mp4",
+            "W3_TOM_Q016.mp4",
+            "tom_05_TOM_AB09_PROOF_A.mp4"
+          ],
+          "subtitle_lines": [
+            "Claiming Social Security at 62",
+            "cuts your monthly check by 30%.",
+            "Waiting until 70 lifts that check",
+            "roughly 76% higher for life.",
+            "For couples, the higher check",
+            "stays on for the surviving spouse.",
+            "Bridge early years with T-Bills.",
+            "Protect the bigger lifetime check.",
+            "Run 62 vs 67 vs 70 math free",
+            "truthofmarket.com/tools"
+          ],
+          "sha256_16": "3f39f0b518235221",
+          "measured_lufs": -24.3,
+          "actual_duration_sec": 14.6,
+          "tom_cut4_chart": {
+            "duration_sec": 2.7,
+            "paper_bg": "#FAF8F4",
+            "x_bounds": [
+              110,
+              970
+            ],
+            "lr_diff_px": 2,
+            "tb_diff_px": 1,
+            "source_pin": "tom_w2_p10_social-security-62-vs-67-vs-70-breakeven.png"
+          }
+        },
+        "caption": "Claiming Social Security at 62 cuts your monthly check by 30%.\n\nWaiting until 70 lifts that inflation-adjusted check roughly 76% higher for life. For married couples, that bigger benefit also carries on for the surviving spouse.\n\nAre you planning to claim at 62, 67, or hold out to 70? Comment below.\n\nCompare 62 vs 67 vs 70 breakeven math free via @truthofmarket profile link (truthofmarket.com, no login).\n\nEducational historical study only, not financial advice.\n\nComment 'check' below for the free 60s retirement stress-test link (sent right away).\n\n#SocialSecurity #RetirementPlanning #TreasuryBills #RetirementIncome"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "17:23",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+      },
+      "yt": {
+        "enabled": true,
+        "channel_handle": "@TruthOfMarketUS",
+        "go_url": "https://truthofmarket.com/go/yt-b",
+        "fallback_url": "https://truthofmarket.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "en",
+        "tags": [
+          "RetirementPlanning",
+          "CashBuffer",
+          "SequenceRisk",
+          "TreasuryBills",
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "Budgeting medical bills at 2.5% breaks down fast after age 60 #Shorts",
+        "description": "Part B premiums, Medigap, and dental bills compound much faster than groceries.\n\nAt 6% medical inflation, $10,000 a year of post-60 care climbs past $32,000 in twenty years. Separating healthcare cash from everyday spending keeps late-retirement budgets realistic.\n\nFree post-60 healthcare math worksheet (no login):\nhttps://truthofmarket.com/go/yt-b\n\nEducational historical study only, not financial advice.\n\n#Shorts #RetirementPlanning #HealthcareCosts #MedicarePlanning",
+        "first_comment": "Project your own 20-year post-60 medical bills free here (no login): https://truthofmarket.com/go/yt-b\n\nWhat inflation rate do you model for retiree healthcare? Share below. (Educational study only, not financial advice.)",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false
+      }
+    },
+    "KFG": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "10:03",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@kisfitglobal",
+        "go_url": "https://kisfitglobal.com/go/yt-b",
+        "fallback_url": "https://kisfitglobal.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "en",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "GBA": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "10:53",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@GetBreakAI",
+        "go_url": "https://getbreakai.com/go/yt-b",
+        "fallback_url": "https://getbreakai.com/jp/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "ja",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "HERO": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "11:43",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@김쌤의영웅라디오",
+        "go_url": "https://paradise-hero.com/go/yt",
+        "fallback_url": "https://paradise-hero.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "10",
+        "lang": "ko",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": true,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "KFK": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-22/kfk_kidsfit_2026-12-22.mp4",
+      "mp4_filename": "kfk_kidsfit_2026-12-22.mp4",
+      "mp4_bytes": 2636313,
+      "source_episode_id": "kfk_v3_2_20261222_yt_morning_vs_evening_1cm",
+      "v3_2_spec": {
+        "standard_version": "v3.2",
+        "opaque_card_boxes": 0,
+        "fake_pill_ctas": 0,
+        "middle_dots": 0,
+        "locked_body_font_px": 46,
+        "locked_domain_font_px": 38,
+        "observed_all_cuts_body_font_sizes": [
+          46
+        ],
+        "max_line_width_px": 754,
+        "max_lr_diff_px": 1,
+        "disclaimer_cuts": [
+          6
+        ],
+        "de_ai_score": 0,
+        "clips_used": [
+          "W2_KFK_Q001.mp4",
+          "W3_KFK_Q007.mp4",
+          "W2_KFK_Q004.mp4",
+          "kfk_01_KFK_AB01_LOSS_A.mp4",
+          "W3_KFK_Q020.mp4",
+          "kfk_06_KFK_AB02_LOSS_B.mp4"
+        ],
+        "subtitle_lines": [
+          "어제 저녁에 잰 아이 키가",
+          "오늘 아침보다 1cm 작게 나와요",
+          "낮 동안 서서 뛰어놀다 보면",
+          "척추 사이가 살짝 눌리기 때문이에요",
+          "그래서 잴 때마다 시간대가 다르면",
+          "자란 폭을 헷갈리기 쉬워요",
+          "항상 같은 아침 시간에 맨발로",
+          "벽에 대고 재는 게 가장 깔끔해요",
+          "매달 같은 날 기록만 모아 봐도",
+          "우리 아이 성장 속도가 보여요",
+          "우리 아이 성장 속도 무료 확인",
+          "kidsfit.co.kr"
+        ],
+        "sha256_16": "f07d7b52341322a7",
+        "measured_lufs": -24.2,
+        "actual_duration_sec": 14.0
+      },
+      "ig": {
+        "enabled": true,
+        "mode": "reels",
+        "scheduled_kst": "12:33",
+        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-22_ig/kfk_kidsfit_2026-12-22_ig.mp4",
+        "mp4_filename": "kfk_kidsfit_2026-12-22_ig.mp4",
+        "mp4_bytes": 2550297,
+        "source_episode_id": "kfk_v3_2_20261222_ig_bone_age_elapsed_gap",
+        "is_ai_generated": true,
+        "v3_2_spec": {
+          "standard_version": "v3.2",
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0,
+          "middle_dots": 0,
+          "locked_body_font_px": 46,
+          "locked_domain_font_px": 38,
+          "observed_all_cuts_body_font_sizes": [
+            46
+          ],
+          "max_line_width_px": 767,
+          "max_lr_diff_px": 0,
+          "disclaimer_cuts": [
+            6
+          ],
+          "de_ai_score": 0,
+          "clips_used": [
+            "W3_KFK_Q012.mp4",
+            "W3_KFK_Q003.mp4",
+            "W2_KFK_Q006.mp4",
+            "W3_KFK_Q015.mp4",
+            "kfk_07_KFK_AB04_CURIOSITY_B.mp4",
+            "W2_KFK_Q003.mp4"
+          ],
+          "subtitle_lines": [
+            "작년에 찍은 뼈나이 결과지를",
+            "올해 그대로 쓰면 오차가 커져요",
+            "그사이 지나간 개월 수만큼",
+            "아이 성장 시계도 같이 움직여요",
+            "예전 결과 숫자 하나에 묶여서",
+            "지금 흐름을 놓치기 쉬워요",
+            "지난 검사 뒤 얼마나 자랐는지",
+            "최근 6개월 폭을 같이 봐야 해요",
+            "오늘 현재 키와 경과 개월 수로",
+            "우리 아이 흐름부터 체크해 봐요",
+            "우리 아이 6개월 성장 흐름 무료 확인",
+            "kidsfit.co.kr"
+          ],
+          "sha256_16": "843b8581df5e9674",
+          "measured_lufs": -24.2,
+          "actual_duration_sec": 14.0
+        },
+        "caption": "작년에 찍은 뼈나이 결과지를 올해 그대로 쓰면 오차가 커져요.\n\n그사이 지나간 개월 수만큼 아이의 성장 시계도 함께 움직여요. 예전 숫자 하나에 묶여 있기보다 지난 검사 뒤 최근 여섯 달 동안 얼마나 자랐는지 같이 살펴보세요.\n\n최근 6개월 사이 우리 아이 키 변화가 눈에 띄셨나요? 댓글로 나눠 주세요.\n\n상업성 영양제 광고 없이 질병관리청 2017 성장 흐름은 @kids_fit1 프로필 링크 (kidsfit.co.kr)에서 무료로 확인하실 수 있어요.\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n댓글에 '링크' 남겨주시면 질병관리청 2017 무료 1분 예상키 참고를 바로 보내드립니다.\n\n#아이키성장 #뼈나이시차 #질병관리청성장도표 #초등키성장"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "20:47",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+      },
+      "yt": {
+        "enabled": true,
+        "channel_handle": "@kidsfit01",
+        "go_url": "https://kidsfit.co.kr/go/yt-b",
+        "fallback_url": "https://kidsfit.co.kr/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "ko",
+        "tags": [
+          "아이키성장",
+          "질병관리청성장도표",
+          "초등키성장",
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "어제 저녁에 잰 아이 키가 오늘 아침보다 1cm 작게 나와요 #Shorts",
+        "description": "낮 동안 서서 뛰어놀다 보면 척추 사이가 살짝 눌려 저녁 키가 1cm가량 작게 나와요.\n\n잴 때마다 시간대가 다르면 자란 폭을 헷갈리기 쉬워요. 항상 같은 아침 시간에 맨발로 벽에 대고 매달 기록해 두면 성장 속도가 또렷하게 보여요.\n\n상업성 영양제 광고 없이 질병관리청 2017 성장 속도 무료 확인:\nhttps://kidsfit.co.kr/go/yt-b\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#Shorts #아이키성장 #질병관리청성장도표 #아침키측정",
+        "first_comment": "우리 아이 성장 속도와 질병관리청 2017 백분위 무료 확인 (광고 0건): https://kidsfit.co.kr/go/yt-b\n\n집에서 아이 키는 주로 아침에 재시나요, 저녁에 재시나요? 댓글로 알려 주세요. (질병관리청 2017 기준 비의료 교육 정보입니다.)",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false
+      }
+    }
+  }
+}

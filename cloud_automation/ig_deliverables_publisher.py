@@ -1291,7 +1291,7 @@ def main(argv: Optional[List[str]] = None) -> None:
         if manifest is not None:
             for u in UNIT_ORDER:
                 u_entry = manifest["units"][u]
-                reels_caps[u] = str(u_entry["ig"]["caption"])
+                reels_caps[u] = str((u_entry.get("ig") or {}).get("caption") or "")
                 reels_mp4_overrides[u] = resolve_ig_reel_mp4_url(u_entry)
         else:
             reels_caps = parse_reels_captions_from_r2(target_date=target_date, local_dir=args.local_dir)
@@ -1322,6 +1322,17 @@ def main(argv: Optional[List[str]] = None) -> None:
     for u in units:
         try:
             if args.mode == "reels":
+                if manifest is not None and not bool((manifest["units"][u].get("ig") or {}).get("enabled", True)):
+                    skip_reason = str((manifest["units"][u].get("ig") or {}).get("skip_reason") or "ig_disabled_in_manifest")
+                    print(f"[{u}] [SKIP_IG_DISABLED] {skip_reason}", flush=True)
+                    results.append({
+                        "unit": u,
+                        "date": target_date,
+                        "mode": "reels",
+                        "status": "SKIPPED_IG_DISABLED",
+                        "reason": skip_reason,
+                    })
+                    continue
                 results.append(
                     publish_reel_unit(
                         u,

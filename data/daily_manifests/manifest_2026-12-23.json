@@ -1,0 +1,412 @@
+{
+  "schema_version": "daily-reels-shorts-manifest-v1",
+  "creative_standard": "v3.2",
+  "directive_id": "PROMO-V3-2-FINAL-GO-01",
+  "date": "2026-12-23",
+  "generated_at_kst": "2026-12-20 20:53:05 KST",
+  "r2_base_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev",
+  "delivery_profile": "v3_2_font_locked_2026-12-23__kfk_tom_only__yt_ig_split",
+  "active_units": [
+    "KFK",
+    "TOM"
+  ],
+  "frozen_units": [
+    "KFG",
+    "GBA",
+    "HERO"
+  ],
+  "units": {
+    "TOM": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-23/tom_truthofmarket_2026-12-23.mp4",
+      "mp4_filename": "tom_truthofmarket_2026-12-23.mp4",
+      "mp4_bytes": 2985671,
+      "source_episode_id": "tom_v3_2_20261223_yt_age62_300k_bridge_order",
+      "v3_2_spec": {
+        "standard_version": "v3.2",
+        "opaque_card_boxes": 0,
+        "fake_pill_ctas": 0,
+        "middle_dots": 0,
+        "locked_body_font_px": 42,
+        "locked_domain_font_px": 34,
+        "observed_all_cuts_body_font_sizes": [
+          42
+        ],
+        "max_line_width_px": 775,
+        "max_lr_diff_px": 1,
+        "disclaimer_cuts": [
+          6
+        ],
+        "de_ai_score": 0,
+        "clips_used": [
+          "W3_TOM_Q002.mp4",
+          "W3_TOM_Q005.mp4",
+          "W3_TOM_Q001.mp4",
+          "W3_TOM_Q017.mp4",
+          "W3_TOM_Q018.mp4"
+        ],
+        "subtitle_lines": [
+          "Spending $60K a year from 62 to 67",
+          "takes $300K of bridge cash.",
+          "The wrong withdrawal order",
+          "spikes your tax bill fast.",
+          "Mix taxable cash and 401(k) draws.",
+          "Brackets stay calm until 67.",
+          "Write out your five-year order",
+          "before turning in your badge.",
+          "Check your age-62 bridge math free",
+          "truthofmarket.com/tools"
+        ],
+        "sha256_16": "e6db04d4f8bd52de",
+        "measured_lufs": -24.3,
+        "actual_duration_sec": 14.6,
+        "tom_cut4_chart": {
+          "duration_sec": 2.7,
+          "paper_bg": "#FAF8F4",
+          "x_bounds": [
+            110,
+            970
+          ],
+          "lr_diff_px": 2,
+          "tb_diff_px": 1,
+          "source_pin": "tom_w2_p05_retire-at-62-401k-withdrawal.png"
+        }
+      },
+      "ig": {
+        "enabled": true,
+        "mode": "reels",
+        "scheduled_kst": "09:13",
+        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-23_ig/tom_truthofmarket_2026-12-23_ig.mp4",
+        "mp4_filename": "tom_truthofmarket_2026-12-23_ig.mp4",
+        "mp4_bytes": 2988740,
+        "source_episode_id": "tom_v3_2_20261223_ig_home_sale_63_irmaa_65",
+        "is_ai_generated": true,
+        "v3_2_spec": {
+          "standard_version": "v3.2",
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0,
+          "middle_dots": 0,
+          "locked_body_font_px": 42,
+          "locked_domain_font_px": 34,
+          "observed_all_cuts_body_font_sizes": [
+            42
+          ],
+          "max_line_width_px": 692,
+          "max_lr_diff_px": 1,
+          "disclaimer_cuts": [
+            6
+          ],
+          "de_ai_score": 0,
+          "clips_used": [
+            "W3_TOM_Q006.mp4",
+            "W3_TOM_Q008.mp4",
+            "W3_TOM_Q014.mp4",
+            "W3_TOM_Q019.mp4",
+            "W3_TOM_Q016.mp4"
+          ],
+          "subtitle_lines": [
+            "Selling a home at age 63",
+            "can raise Medicare bills at 65.",
+            "IRMAA looks back two years.",
+            "Your 63 return sets age-65 bills.",
+            "Gains past the home exclusion",
+            "count toward Medicare MAGI.",
+            "Check your sale-year headroom",
+            "two full years before Medicare.",
+            "Check age-63 IRMAA math free",
+            "truthofmarket.com/tools"
+          ],
+          "sha256_16": "55f27d759fe7e9b7",
+          "measured_lufs": -24.3,
+          "actual_duration_sec": 14.6,
+          "tom_cut4_chart": {
+            "duration_sec": 2.7,
+            "paper_bg": "#FAF8F4",
+            "x_bounds": [
+              110,
+              970
+            ],
+            "lr_diff_px": 2,
+            "tb_diff_px": 1,
+            "source_pin": "tom_w2_p03_medicare-irmaa-property-sale-63.png"
+          }
+        },
+        "caption": "Selling a home at age 63 can raise your Medicare bills at age 65.\n\nMedicare IRMAA looks back two full years at your prior federal tax return. Taxable gains above the married $500K or single $250K exclusion count directly toward Medicare MAGI.\n\nAre you planning a downsizing sale before age 65? Share your timeline below.\n\nCheck age-63 IRMAA headroom free via @truthofmarket profile link (truthofmarket.com, no login).\n\nEducational historical study only, not financial advice.\n\nComment 'check' below for the free 60s retirement stress-test link (sent right away).\n\n#MedicareIRMAA #Downsizing #RetirementPlanning #TaxPlanning"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "17:23",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+      },
+      "yt": {
+        "enabled": true,
+        "channel_handle": "@TruthOfMarketUS",
+        "go_url": "https://truthofmarket.com/go/yt-b",
+        "fallback_url": "https://truthofmarket.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "en",
+        "tags": [
+          "RetirementPlanning",
+          "CashBuffer",
+          "SequenceRisk",
+          "TreasuryBills",
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "Spending $60K a year from 62 to 67 takes $300K of bridge cash #Shorts",
+        "description": "Leaving work at age 62 means funding five full years before full Social Security starts.\n\nTapping accounts in the wrong sequence can spike your tax bill right away. Mixing taxable cash basis with modest 401(k) withdrawals and 24 months of T-Bills keeps brackets calm.\n\nFree age-62 bridge cash worksheet (no login):\nhttps://truthofmarket.com/go/yt-b\n\nEducational historical study only, not financial advice.\n\n#Shorts #EarlyRetirement #401kWithdrawal #RetirementPlanning",
+        "first_comment": "Check your five-year age-62 bridge order free here (no login): https://truthofmarket.com/go/yt-b\n\nWhich account do you plan to draw first at retirement? Drop a comment below. (Educational study only, not financial advice.)",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false
+      }
+    },
+    "KFG": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "10:03",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@kisfitglobal",
+        "go_url": "https://kisfitglobal.com/go/yt-b",
+        "fallback_url": "https://kisfitglobal.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "en",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "GBA": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "10:53",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@GetBreakAI",
+        "go_url": "https://getbreakai.com/go/yt-b",
+        "fallback_url": "https://getbreakai.com/jp/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "ja",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "HERO": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "11:43",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@김쌤의영웅라디오",
+        "go_url": "https://paradise-hero.com/go/yt",
+        "fallback_url": "https://paradise-hero.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "10",
+        "lang": "ko",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": true,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "KFK": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-23/kfk_kidsfit_2026-12-23.mp4",
+      "mp4_filename": "kfk_kidsfit_2026-12-23.mp4",
+      "mp4_bytes": 2318553,
+      "source_episode_id": "kfk_v3_2_20261223_yt_girls_puberty_curve",
+      "v3_2_spec": {
+        "standard_version": "v3.2",
+        "opaque_card_boxes": 0,
+        "fake_pill_ctas": 0,
+        "middle_dots": 0,
+        "locked_body_font_px": 46,
+        "locked_domain_font_px": 38,
+        "observed_all_cuts_body_font_sizes": [
+          46
+        ],
+        "max_line_width_px": 770,
+        "max_lr_diff_px": 1,
+        "disclaimer_cuts": [
+          6
+        ],
+        "de_ai_score": 0,
+        "clips_used": [
+          "W3_KFK_Q003.mp4",
+          "W2_KFK_Q007.mp4",
+          "W3_KFK_Q001.mp4",
+          "W2_KFK_Q004.mp4",
+          "W3_KFK_Q007.mp4",
+          "W3_KFK_Q020.mp4"
+        ],
+        "subtitle_lines": [
+          "여자아이는 초경이 시작되기 직전",
+          "키가 가장 빠르게 자라는 시기가 와요",
+          "반대로 초경이 지나고 나면",
+          "성장 속도가 차츰 완만해져요",
+          "그래서 초등학교 중학년 무렵부터",
+          "6개월 간격 기록이 꼭 필요해요",
+          "갑자기 훅 크는 시점을 미리 알면",
+          "잠과 식사 리듬도 챙기기 쉬워요",
+          "오늘 우리 아이 현재 백분위부터",
+          "차분하게 확인해 보세요",
+          "우리 아이 성장 곡선 무료 확인",
+          "kidsfit.co.kr"
+        ],
+        "sha256_16": "31f419dcd6f21432",
+        "measured_lufs": -24.2,
+        "actual_duration_sec": 14.0
+      },
+      "ig": {
+        "enabled": true,
+        "mode": "reels",
+        "scheduled_kst": "12:33",
+        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-23_ig/kfk_kidsfit_2026-12-23_ig.mp4",
+        "mp4_filename": "kfk_kidsfit_2026-12-23_ig.mp4",
+        "mp4_bytes": 2832660,
+        "source_episode_id": "kfk_v3_2_20261223_ig_annual_velocity_5cm",
+        "is_ai_generated": true,
+        "v3_2_spec": {
+          "standard_version": "v3.2",
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0,
+          "middle_dots": 0,
+          "locked_body_font_px": 46,
+          "locked_domain_font_px": 38,
+          "observed_all_cuts_body_font_sizes": [
+            46
+          ],
+          "max_line_width_px": 769,
+          "max_lr_diff_px": 1,
+          "disclaimer_cuts": [
+            6
+          ],
+          "de_ai_score": 0,
+          "clips_used": [
+            "W2_KFK_Q003.mp4",
+            "W2_KFK_Q001.mp4",
+            "kfk_06_KFK_AB02_LOSS_B.mp4",
+            "W3_KFK_Q015.mp4",
+            "kfk_01_KFK_AB01_LOSS_A.mp4",
+            "W3_KFK_Q012.mp4"
+          ],
+          "subtitle_lines": [
+            "새 학기 반 번호가 앞쪽이라고",
+            "마음이 철렁 내려앉을 때 있잖아요",
+            "그런데 반 친구들은 생일 달이",
+            "최대 열한 달이나 차이 나요",
+            "남들과 한 번 줄 세워 보기보다",
+            "1년에 몇 cm 크는지가 훨씬 중요해요",
+            "사춘기 전엔 1년에 5cm 안팎으로",
+            "꾸준히 크는지부터 살피면 돼요",
+            "오늘부터 반 번호 대신 우리 아이",
+            "6개월 변화 폭을 기록해 봐요",
+            "우리 아이 연간 성장 속도 무료 확인",
+            "kidsfit.co.kr"
+          ],
+          "sha256_16": "243c26284d461663",
+          "measured_lufs": -24.2,
+          "actual_duration_sec": 14.0
+        },
+        "caption": "새 학기 반 번호가 앞쪽이라고 마음이 철렁 내려앉을 때 있잖아요.\n\n그런데 같은 반 친구들도 생일 달이 최대 열한 달이나 차이 나요. 남들과 한 번 줄 세워 보기보다 사춘기 전 1년에 5cm 안팎으로 꾸준히 크는지부터 살피는 게 먼저예요.\n\n우리 아이 지난 1년 키는 몇 cm쯤 자랐나요? 댓글로 나눠 주세요.\n\n상업성 영양제 광고 없이 질병관리청 2017 성장 속도는 @kids_fit1 프로필 링크 (kidsfit.co.kr)에서 1분 만에 무료로 보실 수 있어요.\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n댓글에 '링크' 남겨주시면 질병관리청 2017 무료 1분 예상키 참고를 바로 보내드립니다.\n\n#아이키성장 #연간성장속도 #질병관리청성장도표 #초등키성장"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "20:47",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+      },
+      "yt": {
+        "enabled": true,
+        "channel_handle": "@kidsfit01",
+        "go_url": "https://kidsfit.co.kr/go/yt-b",
+        "fallback_url": "https://kidsfit.co.kr/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "ko",
+        "tags": [
+          "아이키성장",
+          "질병관리청성장도표",
+          "초등키성장",
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "여자아이는 초경 직전 키가 가장 빠르게 자라는 시기가 와요 #Shorts",
+        "description": "여자아이는 초경이 시작되기 직전에 키가 가장 빠르게 크고, 그 뒤로는 성장 속도가 차츰 완만해져요.\n\n그래서 초등학교 중학년 무렵부터 6개월 간격으로 키를 기록해 두는 게 정말 든든해요. 갑자기 크는 시점을 미리 알면 잠과 식사 리듬도 챙기기 수월해요.\n\n상업성 영양제 광고 없이 질병관리청 2017 성장 곡선 무료 확인:\nhttps://kidsfit.co.kr/go/yt-b\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#Shorts #아이키성장 #초등여아성장 #질병관리청성장도표",
+        "first_comment": "우리 아이 현재 백분위와 성장 곡선 무료 확인 (광고 0건): https://kidsfit.co.kr/go/yt-b\n\n따님은 현재 몇 학년인가요? 6개월 기록 습관을 댓글로 남겨 보세요. (질병관리청 2017 기준 비의료 교육 정보입니다.)",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false
+      }
+    }
+  }
+}

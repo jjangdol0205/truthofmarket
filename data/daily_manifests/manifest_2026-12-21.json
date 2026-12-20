@@ -1,0 +1,412 @@
+{
+  "schema_version": "daily-reels-shorts-manifest-v1",
+  "creative_standard": "v3.2",
+  "directive_id": "PROMO-V3-2-FINAL-GO-01",
+  "date": "2026-12-21",
+  "generated_at_kst": "2026-12-20 20:52:28 KST",
+  "r2_base_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev",
+  "delivery_profile": "v3_2_font_locked_2026-12-21__kfk_tom_only__yt_ig_split",
+  "active_units": [
+    "KFK",
+    "TOM"
+  ],
+  "frozen_units": [
+    "KFG",
+    "GBA",
+    "HERO"
+  ],
+  "units": {
+    "TOM": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-21/tom_truthofmarket_2026-12-21.mp4",
+      "mp4_filename": "tom_truthofmarket_2026-12-21.mp4",
+      "mp4_bytes": 3014296,
+      "source_episode_id": "tom_v3_2_20261221_yt_year1_crash_24m_tbills",
+      "v3_2_spec": {
+        "standard_version": "v3.2",
+        "opaque_card_boxes": 0,
+        "fake_pill_ctas": 0,
+        "middle_dots": 0,
+        "locked_body_font_px": 42,
+        "locked_domain_font_px": 34,
+        "observed_all_cuts_body_font_sizes": [
+          42
+        ],
+        "max_line_width_px": 780,
+        "max_lr_diff_px": 1,
+        "disclaimer_cuts": [
+          6
+        ],
+        "de_ai_score": 0,
+        "clips_used": [
+          "W3_TOM_Q001.mp4",
+          "W3_TOM_Q002.mp4",
+          "W3_TOM_Q005.mp4",
+          "W3_TOM_Q018.mp4",
+          "W3_TOM_Q017.mp4"
+        ],
+        "subtitle_lines": [
+          "Your 401(k) assumes 7% every year.",
+          "Real bear markets don't.",
+          "Take a 25% hit in Year 1,",
+          "and the next 25 years change fast.",
+          "Monthly bills still come due,",
+          "forcing stock sales at the bottom.",
+          "Park 24 months of bills in T-Bills.",
+          "Red weeks stay calm as stocks heal.",
+          "Run your Year-1 crash math free",
+          "truthofmarket.com/tools"
+        ],
+        "sha256_16": "4236e025e0713fa9",
+        "measured_lufs": -24.2,
+        "actual_duration_sec": 14.9,
+        "tom_cut4_chart": {
+          "duration_sec": 2.7,
+          "paper_bg": "#FAF8F4",
+          "x_bounds": [
+            110,
+            970
+          ],
+          "lr_diff_px": 2,
+          "tb_diff_px": 1,
+          "source_pin": "tom_w2_p02_first-year-crash-survival.png"
+        }
+      },
+      "ig": {
+        "enabled": true,
+        "mode": "reels",
+        "scheduled_kst": "09:13",
+        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-21_ig/tom_truthofmarket_2026-12-21_ig.mp4",
+        "mp4_filename": "tom_truthofmarket_2026-12-21_ig.mp4",
+        "mp4_bytes": 2939618,
+        "source_episode_id": "tom_v3_2_20261221_ig_rmd_tbill_sleeve",
+        "is_ai_generated": true,
+        "v3_2_spec": {
+          "standard_version": "v3.2",
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0,
+          "middle_dots": 0,
+          "locked_body_font_px": 42,
+          "locked_domain_font_px": 34,
+          "observed_all_cuts_body_font_sizes": [
+            42
+          ],
+          "max_line_width_px": 750,
+          "max_lr_diff_px": 1,
+          "disclaimer_cuts": [
+            6
+          ],
+          "de_ai_score": 0,
+          "clips_used": [
+            "W3_TOM_Q003.mp4",
+            "W3_TOM_Q004.mp4",
+            "W3_TOM_Q006.mp4",
+            "W3_TOM_Q019.mp4",
+            "W3_TOM_Q020.mp4"
+          ],
+          "subtitle_lines": [
+            "An age-73 RMD does not pause",
+            "when stocks sit down 25%.",
+            "Under SECURE 2.0, the IRS still",
+            "wants that yearly payout on time.",
+            "Selling equities in a slump",
+            "locks in losses for good.",
+            "Keep two years of RMDs in T-Bills.",
+            "Let equities heal before refilling.",
+            "Size your RMD T-Bill sleeve free",
+            "truthofmarket.com/tools"
+          ],
+          "sha256_16": "d985a2fae27a0fc0",
+          "measured_lufs": -24.3,
+          "actual_duration_sec": 14.6,
+          "tom_cut4_chart": {
+            "duration_sec": 2.7,
+            "paper_bg": "#FAF8F4",
+            "x_bounds": [
+              110,
+              970
+            ],
+            "lr_diff_px": 2,
+            "tb_diff_px": 1,
+            "source_pin": "tom_w2_p07_rmd-sgov-buffer.png"
+          }
+        },
+        "caption": "An age-73 RMD does not pause when stocks sit down 25%.\n\nUnder SECURE 2.0, the IRS still expects that yearly distribution on time. Keeping two years of expected RMDs inside short Treasury bills lets equities recover before you refill.\n\nHow many years of upcoming RMDs do you hold in short Treasuries? Share below.\n\nSize your RMD T-Bill sleeve free via @truthofmarket profile link (truthofmarket.com, no login).\n\nEducational historical study only, not financial advice.\n\nComment 'check' below for the free 60s retirement stress-test link (sent right away).\n\n#RetirementPlanning #RMD #TreasuryBills #SequenceRisk"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "17:23",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+      },
+      "yt": {
+        "enabled": true,
+        "channel_handle": "@TruthOfMarketUS",
+        "go_url": "https://truthofmarket.com/go/yt-b",
+        "fallback_url": "https://truthofmarket.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "en",
+        "tags": [
+          "RetirementPlanning",
+          "CashBuffer",
+          "SequenceRisk",
+          "TreasuryBills",
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "Your 401(k) assumes 7% every year. Real bear markets don't #Shorts",
+        "description": "Two retirees can earn the same 7% average return and still end up worlds apart.\n\nA 25% bear market in Year 1 forces stock sales right at the bottom while monthly bills keep coming due. Keeping 24 months of living costs in short T-Bills turns forced selling into patience.\n\nFree Year-1 crash cushion worksheet (no login):\nhttps://truthofmarket.com/go/yt-b\n\nEducational historical study only, not financial advice.\n\n#Shorts #RetirementPlanning #CashBuffer #SequenceRisk #TreasuryBills",
+        "first_comment": "Check your own Year-1 crash runway free here (no login): https://truthofmarket.com/go/yt-b\n\nHow many months of spending do you keep outside stocks? Drop your number below. (Educational study only, not financial advice.)",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false
+      }
+    },
+    "KFG": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "10:03",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@kisfitglobal",
+        "go_url": "https://kisfitglobal.com/go/yt-b",
+        "fallback_url": "https://kisfitglobal.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "en",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "GBA": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "10:53",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@GetBreakAI",
+        "go_url": "https://getbreakai.com/go/yt-b",
+        "fallback_url": "https://getbreakai.com/jp/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "ja",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "HERO": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "11:43",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@김쌤의영웅라디오",
+        "go_url": "https://paradise-hero.com/go/yt",
+        "fallback_url": "https://paradise-hero.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "10",
+        "lang": "ko",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": true,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "KFK": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-21/kfk_kidsfit_2026-12-21.mp4",
+      "mp4_filename": "kfk_kidsfit_2026-12-21.mp4",
+      "mp4_bytes": 2871732,
+      "source_episode_id": "kfk_v3_2_20261221_yt_sleep_screen_6m_flow",
+      "v3_2_spec": {
+        "standard_version": "v3.2",
+        "opaque_card_boxes": 0,
+        "fake_pill_ctas": 0,
+        "middle_dots": 0,
+        "locked_body_font_px": 46,
+        "locked_domain_font_px": 38,
+        "observed_all_cuts_body_font_sizes": [
+          46
+        ],
+        "max_line_width_px": 767,
+        "max_lr_diff_px": 1,
+        "disclaimer_cuts": [
+          6
+        ],
+        "de_ai_score": 0,
+        "clips_used": [
+          "W3_KFK_Q003.mp4",
+          "kfk_01_KFK_AB01_LOSS_A.mp4",
+          "W3_KFK_Q007.mp4",
+          "kfk_06_KFK_AB02_LOSS_B.mp4",
+          "W3_KFK_Q020.mp4",
+          "kfk_07_KFK_AB04_CURIOSITY_B.mp4"
+        ],
+        "subtitle_lines": [
+          "밤 10시 넘은 아이 방 문틈으로",
+          "파란 불빛이 새어 나올 때 있잖아요",
+          "잠들기 1시간 전 화면만 치워도",
+          "아이 밤잠이 훨씬 깊어져요",
+          "옆집 아이랑 키 비교하기보다",
+          "우리 아이 6개월 흐름이 먼저예요",
+          "오늘 하루 잰 숫자는 잠깐이에요",
+          "여섯 달 사이 자란 폭이 진짜예요",
+          "오늘 밤은 불만 30분 일찍 끄고",
+          "6개월 성장 속도부터 체크해 봐요",
+          "우리 아이 6개월 성장 속도 무료 확인",
+          "kidsfit.co.kr"
+        ],
+        "sha256_16": "b56664aea78ad27e",
+        "measured_lufs": -24.2,
+        "actual_duration_sec": 14.2
+      },
+      "ig": {
+        "enabled": true,
+        "mode": "reels",
+        "scheduled_kst": "12:33",
+        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-21_ig/kfk_kidsfit_2026-12-21_ig.mp4",
+        "mp4_filename": "kfk_kidsfit_2026-12-21_ig.mp4",
+        "mp4_bytes": 2488742,
+        "source_episode_id": "kfk_v3_2_20261221_ig_parent_avg_spread",
+        "is_ai_generated": true,
+        "v3_2_spec": {
+          "standard_version": "v3.2",
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0,
+          "middle_dots": 0,
+          "locked_body_font_px": 46,
+          "locked_domain_font_px": 38,
+          "observed_all_cuts_body_font_sizes": [
+            46
+          ],
+          "max_line_width_px": 740,
+          "max_lr_diff_px": 1,
+          "disclaimer_cuts": [
+            6
+          ],
+          "de_ai_score": 0,
+          "clips_used": [
+            "W3_KFK_Q001.mp4",
+            "W2_KFK_Q003.mp4",
+            "W3_KFK_Q012.mp4",
+            "W2_KFK_Q006.mp4",
+            "W3_KFK_Q015.mp4",
+            "W2_KFK_Q007.mp4"
+          ],
+          "subtitle_lines": [
+            "아빠 엄마 키 평균으로 계산하면",
+            "아이 예상 키가 꽤 크게 흔들려요",
+            "부모 키 공식은 원래 위아래로",
+            "8.5cm나 벌어지는 참고선이에요",
+            "그래서 평균 숫자 하나만 보고",
+            "미리 걱정할 필요는 없어요",
+            "같은 학년이라도 생일 달이 달라서",
+            "개월 수 기준부터 봐야 정확해요",
+            "오늘 우리 아이 개월 수 백분위부터",
+            "가볍게 확인해 보세요",
+            "우리 아이 개월 수 백분위 무료 확인",
+            "kidsfit.co.kr"
+          ],
+          "sha256_16": "3fae991c65c1eab1",
+          "measured_lufs": -24.2,
+          "actual_duration_sec": 14.0
+        },
+        "caption": "아빠 엄마 키 평균으로 계산하면 아이 예상 키가 꽤 크게 흔들려요.\n\n부모 키 공식은 원래 위아래로 8.5cm나 벌어지는 참고선이에요. 같은 학년이어도 생일 달 차이가 커서 개월 수 기준 백분위부터 확인해 보는 게 훨씬 정확해요.\n\n우리 아이는 몇 월생이고 지금 몇 학년인가요? 댓글로 남겨 주세요.\n\n상업성 영양제 광고 없이 질병관리청 2017 개월 수 백분위는 @kids_fit1 프로필 링크 (kidsfit.co.kr)에서 1분 만에 무료로 보실 수 있어요.\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n댓글에 '링크' 남겨주시면 질병관리청 2017 무료 1분 예상키 참고를 바로 보내드립니다.\n\n#아이키성장 #질병관리청성장도표 #예상키확인 #초등키성장"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "20:47",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+      },
+      "yt": {
+        "enabled": true,
+        "channel_handle": "@kidsfit01",
+        "go_url": "https://kidsfit.co.kr/go/yt-b",
+        "fallback_url": "https://kidsfit.co.kr/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "ko",
+        "tags": [
+          "아이키성장",
+          "질병관리청성장도표",
+          "초등키성장",
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "잠들기 1시간 전 화면만 치워도 아이 밤잠이 달라져요 #Shorts",
+        "description": "밤 10시 넘은 아이 방 문틈으로 파란 불빛이 새어 나올 때 있잖아요.\n\n잠들기 한 시간 전에 화면만 치워도 아이 밤잠이 훨씬 깊어져요. 오늘 하루 잰 숫자보다 여섯 달 사이 자란 폭이 우리 아이의 진짜 흐름이에요.\n\n상업성 영양제 광고 없이 질병관리청 2017 공식 백분위 무료 확인:\nhttps://kidsfit.co.kr/go/yt-b\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#Shorts #아이키성장 #질병관리청성장도표 #초등키성장",
+        "first_comment": "질병관리청 2017 공식 백분위와 6개월 성장 속도 무료 확인 (광고 0건): https://kidsfit.co.kr/go/yt-b\n\n우리 아이는 평소 몇 시쯤 잠자리에 드나요? 댓글로 편하게 나눠 보세요. (질병관리청 2017 기준 비의료 교육 정보입니다.)",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false
+      }
+    }
+  }
+}

@@ -1,20 +1,19 @@
 name: Dream Company Instagram Deliverables Publisher (Reels & Carousels)
 
 on:
-  # [PAUSED 2026-12-20 PROMO-QUALITY-GATE-01] Legacy YT/IG video auto-publish paused until v2 pilot approval
-  # schedule:
-  #     # Daily repeating Morning Reels slots (7 days/week, non-congested prime minutes, >=50m cross-account Meta safety!)
-  #     - cron: "13 0 * * *"    # 09:13 KST -> TOM Reels (today KST, --skip-if-no-manifest)
-  #     - cron: "3 1 * * *"     # 10:03 KST -> KFG Reels (today KST, --skip-if-no-manifest)
-  #     - cron: "53 1 * * *"    # 10:53 KST -> GBA Reels (today KST, --skip-if-no-manifest)
-  #     - cron: "43 2 * * *"    # 11:43 KST -> HERO Reels (today KST, --skip-if-no-manifest)
-  #     - cron: "33 3 * * *"    # 12:33 KST -> KFK Reels (today KST, 50m after HERO, --skip-if-no-manifest)
-  #     # Weekend (Sat/Sun) Evening 5-Slide Carousel slots (fires ONLY when manifest ig_carousel.enabled=true, +8h10m~16m vs morning Reels!)
-  #     - cron: "23 8 * * 0,6"  # Sat/Sun 17:23 KST -> TOM Carousel (+8h 10m vs 09:13 Reels)
-  #     - cron: "13 9 * * 0,6"  # Sat/Sun 18:13 KST -> KFG Carousel (+8h 10m vs 10:03 Reels)
-  #     - cron: "7 10 * * 0,6"  # Sat/Sun 19:07 KST -> GBA Carousel (+8h 14m vs 10:53 Reels)
-  #     - cron: "59 10 * * 0,6" # Sat/Sun 19:59 KST -> HERO Carousel (+8h 16m vs 11:43 Reels; skipped when enabled=false)
-  #     - cron: "47 11 * * 0,6" # Sat/Sun 20:47 KST -> KFK Carousel (+8h 14m vs 12:33 Reels)
+  # [PROMO-V3-2-FINAL-GO-01] Selectively resumed ONLY KFK & TOM v3.2 Reels (FOCUS-2-BIZ-01: KFG/GBA/HERO & Carousels PAUSED!)
+  schedule:
+    - cron: "13 0 * * *"    # 09:13 KST -> TOM Reels v3.2 (today KST, --skip-if-no-manifest)
+    # [FROZEN FOCUS-2-BIZ-01] - cron: "3 1 * * *"     # 10:03 KST -> KFG Reels (FROZEN)
+    # [FROZEN FOCUS-2-BIZ-01] - cron: "53 1 * * *"    # 10:53 KST -> GBA Reels (FROZEN)
+    # [FROZEN FOCUS-2-BIZ-01] - cron: "43 2 * * *"    # 11:43 KST -> HERO Reels (FROZEN)
+    - cron: "33 3 * * *"    # 12:33 KST -> KFK Reels v3.2 (today KST, 3h20m after TOM, --skip-if-no-manifest)
+    # [PAUSED PROMO-V3-2-FINAL-GO-01] Weekend Carousel slots remain PAUSED:
+    # - cron: "23 8 * * 0,6"  # Sat/Sun 17:23 KST -> TOM Carousel (PAUSED)
+    # - cron: "13 9 * * 0,6"  # Sat/Sun 18:13 KST -> KFG Carousel (FROZEN)
+    # - cron: "7 10 * * 0,6"  # Sat/Sun 19:07 KST -> GBA Carousel (FROZEN)
+    # - cron: "59 10 * * 0,6" # Sat/Sun 19:59 KST -> HERO Carousel (FROZEN)
+    # - cron: "47 11 * * 0,6" # Sat/Sun 20:47 KST -> KFK Carousel (PAUSED)
   workflow_dispatch:
     inputs:
       mode:

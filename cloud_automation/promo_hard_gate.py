@@ -23,9 +23,11 @@ import datetime as dt
 import difflib
 import hashlib
 import html as _html_lib
+import json
 import random
 import re
 import urllib.parse
+from pathlib import Path
 from typing import Any, Dict, FrozenSet, List, Optional, Set, Tuple
 
 KST = dt.timezone(dt.timedelta(hours=9))
@@ -2921,6 +2923,179 @@ def check_hero_lyric_sync_catalog_gate(catalog: Dict[str, Any]) -> Tuple[bool, L
     return len(errs) == 0, errs
 
 
+# ==============================================================================
+# [PROMO-V3-2-FINAL-GO-01] Permanent v3.2 Video & Copy Production Hard Gate Lock
+# ==============================================================================
+V3_2_STANDARD_VERSION = "v3.2"
+V3_2_ACTIVE_FOCUS_DIVISIONS: Tuple[str, ...] = ("KFK", "TOM")
+V3_2_FROZEN_DIVISIONS: Tuple[str, ...] = ("KFG", "GBA", "HERO")
+V3_2_LOCKED_BODY_FONT_PX: Dict[str, int] = {"KFK": 46, "TOM": 42}
+V3_2_LOCKED_DOMAIN_FONT_PX: Dict[str, int] = {"KFK": 38, "TOM": 34}
+V3_2_SAFE_MAX_WIDTH_PX = 880
+V3_2_MAX_CENTER_DRIFT_PX = 2
+V3_2_TOM_CUT4_DURATION_SEC = 2.7
+V3_2_TOM_CUT4_PAPER_BG_HEX = "#FAF8F4"
+V3_2_TOM_CUT4_X_BOUNDS: Tuple[int, int] = (110, 970)
+V3_2_MAX_SINGLE_MP4_BYTES = 3_200_000
+V3_2_ENFORCE_FROM_DATE = "2026-12-21"
+
+V3_2_PERMANENTLY_EXCLUDED_CLIPS_BUILTIN: FrozenSet[str] = frozenset({
+    "w3_kfk_q002",
+    "w3_kfk_q002.mp4",
+    "flow_vault/div_5/w3_kfk_q002.mp4",
+})
+
+V3_2_FORBIDDEN_EDITORIAL_RE = re.compile(
+    r"(?:·|\u2014|\s--\s|(?:^|\s)[1-9]\)|[①②③④⑤]|\bISA\b|1:1|1-to-1|1대1)",
+    re.IGNORECASE,
+)
+
+
+def get_permanently_excluded_flow_clips(exclusion_json_path: Optional[Path] = None) -> FrozenSet[str]:
+    """
+    Returns lowercase permanent exclusion identifiers (clip_id, filename, relative_path)
+    combining built-in SSOT fallback (`W3_KFK_Q002.mp4`) and `data/flow_clip_permanent_exclusions.json`.
+    """
+    banned: Set[str] = set(V3_2_PERMANENTLY_EXCLUDED_CLIPS_BUILTIN)
+    p = exclusion_json_path or (Path(__file__).resolve().parent.parent / "data" / "flow_clip_permanent_exclusions.json")
+    if p.is_file():
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+            for row in data.get("excluded_clips") or []:
+                if not isinstance(row, dict):
+                    continue
+                for k in ("clip_id", "filename", "relative_path"):
+                    v = str(row.get(k) or "").strip().replace("\\", "/").lower()
+                    if v:
+                        banned.add(v)
+        except Exception:
+            pass
+    return frozenset(banned)
+
+
+def is_flow_clip_permanently_excluded(clip_ref: str, exclusion_json_path: Optional[Path] = None) -> bool:
+    """Fail-Closed clip check against permanent Flow exclusion SSOT (`W3_KFK_Q002.mp4` etc.)."""
+    raw = str(clip_ref or "").strip().replace("\\", "/").lower()
+    if not raw:
+        return False
+    banned = get_permanently_excluded_flow_clips(exclusion_json_path=exclusion_json_path)
+    base = raw.rsplit("/", 1)[-1]
+    stem = base.rsplit(".", 1)[0] if "." in base else base
+    return raw in banned or base in banned or stem in banned
+
+
+def check_v3_2_copy_hard_gate(div: str, text: str, surface: str = "youtube_desc") -> Tuple[bool, List[str]]:
+    """
+    v3.2 Editorial Copy Hard Gate:
+      - Inherits full `check_promo_hard_gate(div, text, surface=surface)`
+      - Strictly bans middle dots (`·`), em-dashes (`—`), double hyphens (` -- `),
+        numbered list markers (`1)`, `①`), `1:1`/`1대1`, and Hangul leaks on TOM.
+    """
+    div_u = str(div or "").upper().strip()
+    s = str(text or "")
+    ok_base, errs = check_promo_hard_gate(div_u, s, surface=surface)
+    out_errs = list(errs)
+    m_forb = V3_2_FORBIDDEN_EDITORIAL_RE.search(s)
+    if m_forb:
+        out_errs.append(f"v3_2_forbidden_editorial_token:{m_forb.group(0)!r}")
+    if div_u == "TOM" and re.search(r"[가-힣ㄱ-ㅎㅏ-ㅣ]", s):
+        out_errs.append("v3_2_tom_hangul_leak")
+    return (len(out_errs) == 0), out_errs
+
+
+def validate_v3_2_video_spec(
+    div: str,
+    spec_meta: Dict[str, Any],
+    *,
+    exclusion_json_path: Optional[Path] = None,
+) -> Tuple[bool, List[str]]:
+    """
+    Fail-Closed v3.2 Production Video Standard Validator ([PROMO-V3-2-FINAL-GO-01]):
+      (1) Zero opaque card boxes, zero fake pill CTA buttons, zero middle dots (`·`).
+      (2) Single locked body font size across ALL cuts (KFK=46px, TOM=42px), ZERO auto-shrinking,
+          and every line width <= 880px.
+      (3) Individual-line true horizontal centering (`|left - right| <= 2px`).
+      (4) Zero disclaimers on Cuts 1-5; single quiet centered disclaimer on Cut 6 ONLY (`[6]`).
+      (5) TOM Cut 4 Wave 2 `#FAF8F4` editorial paper chart (`x0=110, x1=970`,
+          `|L-R| <= 2px`, `|T-B| <= 2px`, `2.7s`).
+      (6) Permanent Flow clip exclusion SSOT (`W3_KFK_Q002.mp4`) strictly blocked.
+      (7) `de_ai_score == 0`, Zero-Hangul on TOM, clean subtitle copy.
+    """
+    div_u = str(div or "").upper().strip()
+    errs: List[str] = []
+    if not isinstance(spec_meta, dict):
+        return False, ["v3_2_spec_missing_or_invalid"]
+
+    if str(spec_meta.get("standard_version") or "").strip() != V3_2_STANDARD_VERSION:
+        errs.append(f"v3_2_wrong_standard_version:{spec_meta.get('standard_version')!r}")
+
+    if int(spec_meta.get("opaque_card_boxes", -1)) != 0:
+        errs.append(f"v3_2_opaque_card_boxes_nonzero:{spec_meta.get('opaque_card_boxes')}")
+    if int(spec_meta.get("fake_pill_ctas", -1)) != 0:
+        errs.append(f"v3_2_fake_pill_ctas_nonzero:{spec_meta.get('fake_pill_ctas')}")
+    if int(spec_meta.get("middle_dots", -1)) != 0:
+        errs.append(f"v3_2_middle_dots_nonzero:{spec_meta.get('middle_dots')}")
+
+    expected_body_px = V3_2_LOCKED_BODY_FONT_PX.get(div_u)
+    if expected_body_px is None:
+        errs.append(f"v3_2_non_active_focus_division:{div_u}")
+    else:
+        locked_px = spec_meta.get("locked_body_font_px")
+        obs_sizes = spec_meta.get("observed_all_cuts_body_font_sizes")
+        if locked_px != expected_body_px:
+            errs.append(f"v3_2_locked_font_mismatch:expected={expected_body_px},got={locked_px}")
+        if not isinstance(obs_sizes, list) or sorted(set(int(x) for x in obs_sizes)) != [expected_body_px]:
+            errs.append(f"v3_2_variable_or_wrong_cut_font_sizes:expected={[expected_body_px]},got={obs_sizes}")
+
+    max_w = spec_meta.get("max_line_width_px")
+    if max_w is None or int(max_w) > V3_2_SAFE_MAX_WIDTH_PX:
+        errs.append(f"v3_2_line_width_exceeded:max={V3_2_SAFE_MAX_WIDTH_PX},got={max_w}")
+
+    max_lr = spec_meta.get("max_lr_diff_px")
+    if max_lr is None or int(max_lr) > V3_2_MAX_CENTER_DRIFT_PX:
+        errs.append(f"v3_2_horizontal_center_drift:max={V3_2_MAX_CENTER_DRIFT_PX},got={max_lr}")
+
+    disc_cuts = spec_meta.get("disclaimer_cuts")
+    if disc_cuts != [6]:
+        errs.append(f"v3_2_disclaimer_must_be_cut6_only:got={disc_cuts}")
+
+    if spec_meta.get("de_ai_score") is None or int(spec_meta.get("de_ai_score")) != 0:
+        errs.append(f"v3_2_de_ai_score_nonzero:{spec_meta.get('de_ai_score')}")
+
+    clips_used = spec_meta.get("clips_used")
+    if not isinstance(clips_used, list) or not clips_used:
+        errs.append("v3_2_clips_used_missing")
+    else:
+        for clip_ref in clips_used:
+            if is_flow_clip_permanently_excluded(str(clip_ref), exclusion_json_path=exclusion_json_path):
+                errs.append(f"v3_2_permanently_excluded_clip_blocked:{clip_ref}")
+
+    if div_u == "TOM":
+        c4 = spec_meta.get("tom_cut4_chart")
+        if not isinstance(c4, dict):
+            errs.append("v3_2_tom_cut4_chart_missing")
+        else:
+            if abs(float(c4.get("duration_sec", 0.0)) - V3_2_TOM_CUT4_DURATION_SEC) > 1e-6:
+                errs.append(f"v3_2_tom_cut4_duration_mismatch:{c4.get('duration_sec')}")
+            if str(c4.get("paper_bg") or "").upper() != V3_2_TOM_CUT4_PAPER_BG_HEX:
+                errs.append(f"v3_2_tom_cut4_paper_bg_mismatch:{c4.get('paper_bg')}")
+            if list(c4.get("x_bounds") or []) != list(V3_2_TOM_CUT4_X_BOUNDS):
+                errs.append(f"v3_2_tom_cut4_x_bounds_mismatch:{c4.get('x_bounds')}")
+            if int(c4.get("lr_diff_px", 99)) > V3_2_MAX_CENTER_DRIFT_PX:
+                errs.append(f"v3_2_tom_cut4_lr_drift:{c4.get('lr_diff_px')}")
+            if int(c4.get("tb_diff_px", 99)) > V3_2_MAX_CENTER_DRIFT_PX:
+                errs.append(f"v3_2_tom_cut4_tb_drift:{c4.get('tb_diff_px')}")
+
+    sub_lines = spec_meta.get("subtitle_lines")
+    if isinstance(sub_lines, list) and sub_lines:
+        joined = "\n".join(str(x) for x in sub_lines)
+        ok_cp, cp_errs = check_v3_2_copy_hard_gate(div_u, joined, surface="youtube_desc")
+        if not ok_cp:
+            errs.extend(cp_errs)
+
+    return (len(errs) == 0), errs
+
+
 if __name__ == "__main__":
     # Self-test all 100 comment questions & Hard Gate fail-closed checks
     passed_q = 0
@@ -3055,4 +3230,49 @@ if __name__ == "__main__":
         assert validate_hero_commerce_promo_copy(post_ok, hook_key=hk)[0]
     assert not validate_hero_commerce_promo_copy(HERO_COMMERCE_SAFE_HOOKS_3["gift_compare"])[0], "Missing FTC disclosure must fail"
 
-    print(f"PROMO_HARD_GATE SELF-TEST PASS: {passed_q}/100 comments verified, {len(bad_cases)}/{len(bad_cases)} text + sync bad cases + JA/KO TTS & decimal + Directive #74 HERO MFDS tests PASS.")
+    # [PROMO-V3-2-FINAL-GO-01] Permanent v3.2 Hard Gate positive + negative self-tests
+    assert is_flow_clip_permanently_excluded("W3_KFK_Q002.mp4")
+    assert is_flow_clip_permanently_excluded("flow_vault/div_5/W3_KFK_Q002.mp4")
+    assert not is_flow_clip_permanently_excluded("W3_KFK_Q007.mp4")
+    good_kfk_v32 = {
+        "standard_version": "v3.2",
+        "opaque_card_boxes": 0,
+        "fake_pill_ctas": 0,
+        "middle_dots": 0,
+        "locked_body_font_px": 46,
+        "observed_all_cuts_body_font_sizes": [46],
+        "max_line_width_px": 768,
+        "max_lr_diff_px": 1,
+        "disclaimer_cuts": [6],
+        "de_ai_score": 0,
+        "clips_used": ["W3_KFK_Q003.mp4", "W3_KFK_Q007.mp4"],
+        "subtitle_lines": ["밤 10시 넘은 아이 방 문틈으로", "우리 아이 6개월 성장 속도 무료 확인"],
+    }
+    assert validate_v3_2_video_spec("KFK", good_kfk_v32)[0], "Valid KFK v3.2 spec must pass"
+    bad_kfk_var_font = {**good_kfk_v32, "observed_all_cuts_body_font_sizes": [43, 46, 50]}
+    assert not validate_v3_2_video_spec("KFK", bad_kfk_var_font)[0], "Variable font sizes must fail v3.2"
+    bad_kfk_q002 = {**good_kfk_v32, "clips_used": ["W3_KFK_Q002.mp4"]}
+    assert not validate_v3_2_video_spec("KFK", bad_kfk_q002)[0], "Banned W3_KFK_Q002.mp4 must fail v3.2"
+    bad_kfk_box = {**good_kfk_v32, "opaque_card_boxes": 1}
+    assert not validate_v3_2_video_spec("KFK", bad_kfk_box)[0], "Opaque card box must fail v3.2"
+    bad_kfk_disc = {**good_kfk_v32, "disclaimer_cuts": [1, 2, 3, 4, 5, 6]}
+    assert not validate_v3_2_video_spec("KFK", bad_kfk_disc)[0], "Cuts 1-5 disclaimer must fail v3.2"
+    good_tom_v32 = {
+        "standard_version": "v3.2",
+        "opaque_card_boxes": 0,
+        "fake_pill_ctas": 0,
+        "middle_dots": 0,
+        "locked_body_font_px": 42,
+        "observed_all_cuts_body_font_sizes": [42],
+        "max_line_width_px": 790,
+        "max_lr_diff_px": 1,
+        "disclaimer_cuts": [6],
+        "de_ai_score": 0,
+        "clips_used": ["W3_TOM_Q001.mp4", "W3_TOM_Q002.mp4"],
+        "tom_cut4_chart": {"duration_sec": 2.7, "paper_bg": "#FAF8F4", "x_bounds": [110, 970], "lr_diff_px": 0, "tb_diff_px": 1},
+        "subtitle_lines": ["Your 401(k) assumes 7% every year.", "Real bear markets don't."],
+    }
+    assert validate_v3_2_video_spec("TOM", good_tom_v32)[0], "Valid TOM v3.2 spec must pass"
+    assert not check_v3_2_copy_hard_gate("KFK", "부모 키 평균 · 뼈나이")[0], "Middle dot must fail v3.2 copy gate"
+
+    print(f"PROMO_HARD_GATE SELF-TEST PASS: {passed_q}/100 comments verified, {len(bad_cases)}/{len(bad_cases)} text + sync bad cases + JA/KO TTS & decimal + Directive #74 HERO MFDS + v3.2 hard lock tests PASS.")

@@ -1,11 +1,10 @@
 name: Dream Company YouTube Shorts Deliverables Publisher (Official Data API v3)
 
 on:
-  # [PAUSED 2026-12-20 PROMO-QUALITY-GATE-01] Legacy YT/IG video auto-publish paused until v2 pilot approval
-  # schedule:
-  #     # Daily repeating 7 days/week on non-congested prime minutes (08:23 KST primary + 08:41 KST idempotent backup!)
-  #     - cron: "23 23 * * *"
-  #     - cron: "41 23 * * *"
+  # [PROMO-V3-2-FINAL-GO-01] Selectively resumed ONLY KFK & TOM v3.2 Shorts (08:23 KST primary + 08:41 KST backup)
+  schedule:
+    - cron: "23 23 * * *"
+    - cron: "41 23 * * *"
   workflow_dispatch:
     inputs:
       unit:
@@ -70,14 +69,17 @@ jobs:
           if [ -z "$DATE" ]; then
             DATE="$TODAY_KST"
           fi
+          UNITS_LIST=""
           if [ "${{ github.event_name }}" = "schedule" ]; then
             UNIT="ALL"
+            UNITS_LIST="KFK,TOM"
             DATE="$TODAY_KST"
             DRY="false"
             SKIP_MANIFEST="true"
           fi
 
           echo "unit=$UNIT" >> "$GITHUB_OUTPUT"
+          echo "units_list=$UNITS_LIST" >> "$GITHUB_OUTPUT"
           echo "date=$DATE" >> "$GITHUB_OUTPUT"
           echo "dry_run=$DRY" >> "$GITHUB_OUTPUT"
           echo "skip_manifest=$SKIP_MANIFEST" >> "$GITHUB_OUTPUT"
@@ -102,6 +104,9 @@ jobs:
           fi
           if [ "${{ steps.route.outputs.skip_manifest }}" = "true" ]; then
             EXTRA_FLAGS="$EXTRA_FLAGS --skip-if-no-manifest"
+          fi
+          if [ -n "${{ steps.route.outputs.units_list }}" ]; then
+            EXTRA_FLAGS="$EXTRA_FLAGS --units ${{ steps.route.outputs.units_list }}"
           fi
           python -u -X utf8 cloud_automation/yt_deliverables_publisher.py \
             --unit "${{ steps.route.outputs.unit }}" \

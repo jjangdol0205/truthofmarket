@@ -44,7 +44,12 @@ if str(CLOUD_DIR) not in sys.path:
     sys.path.insert(0, str(CLOUD_DIR))
 
 import ig_deliverables_publisher as igp  # noqa: E402
-from promo_hard_gate import check_promo_hard_gate  # noqa: E402
+from promo_hard_gate import (  # noqa: E402
+    V3_2_STANDARD_VERSION,
+    check_promo_hard_gate,
+    check_v3_2_copy_hard_gate,
+    validate_v3_2_video_spec,
+)
 from pythonw_safe_io import ensure_pythonw_safe_stdio  # noqa: E402
 
 ensure_pythonw_safe_stdio()
@@ -533,7 +538,10 @@ def validate_hero_consecutive_dedup(
     yt_blk = hero_entry.get("yt") if isinstance(hero_entry.get("yt"), dict) else {}
     ig_blk = hero_entry.get("ig") if isinstance(hero_entry.get("ig"), dict) else {}
     yt_enabled = bool(yt_blk.get("enabled", True))
-    ig_reels = str(ig_blk.get("mode") or "") == "reels"
+    ig_enabled = bool(ig_blk.get("enabled", True))
+    ig_reels = ig_enabled and str(ig_blk.get("mode") or "") == "reels"
+    if not yt_enabled and not ig_reels:
+        return {"enforced": False, "date": date_s, "reason": "hero_frozen_disabled", "ok": True}
 
     curr_yt = extract_hero_song_and_clips(hero_entry, track="yt")
     curr_ig = extract_hero_song_and_clips(hero_entry, track="ig")
@@ -704,24 +712,45 @@ def validate_manifest_fail_closed(
     if missing_units:
         raise ManifestValidationError(f"Manifest missing required divisions: {missing_units}")
 
+    creative_standard = str(manifest.get("creative_standard") or "").strip()
+    is_v3_2_manifest = (creative_standard == V3_2_STANDARD_VERSION)
+
     summary_units: Dict[str, Any] = {}
     for u in REQUIRED_UNITS:
         entry = units[u]
         if not isinstance(entry, dict):
             raise ManifestValidationError(f"[{u}] Unit entry must be an object")
 
-        # 1. IG block validation (supports both 'reels' MP4 and 'carousel' 5-slide PNGs!)
+        # 1. IG block validation (supports 'reels', 'carousel', and explicit frozen `ig.enabled=False`)
         ig_block = entry.get("ig")
         if not isinstance(ig_block, dict):
             raise ManifestValidationError(f"[{u}] Missing 'ig' metadata block")
+        ig_enabled = bool(ig_block.get("enabled", True))
         ig_mode = ig_block.get("mode")
         if ig_mode not in ("reels", "carousel"):
             raise ManifestValidationError(f"[{u}] Invalid ig.mode: {ig_mode!r}")
         sched = str(ig_block.get("scheduled_kst") or "")
         if not re.fullmatch(r"\d{2}:\d{2}", sched):
             raise ManifestValidationError(f"[{u}] Invalid ig.scheduled_kst: {sched!r}")
+
+        yt_block = entry.get("yt")
+        if not isinstance(yt_block, dict):
+            raise ManifestValidationError(f"[{u}] Missing 'yt' metadata block")
+        yt_enabled = bool(yt_block.get("enabled", True))
+
+        if not ig_enabled and not yt_enabled:
+            summary_units[u] = {
+                "ig_enabled": False,
+                "ig_mode": ig_mode,
+                "ig_scheduled_kst": sched,
+                "yt_enabled": False,
+                "frozen_disabled": True,
+                "skip_reason": str(ig_block.get("skip_reason") or yt_block.get("skip_reason") or "frozen_maintenance"),
+            }
+            continue
+
         raw_cap = str(ig_block.get("caption") or "")
-        if not raw_cap.strip():
+        if ig_enabled and not raw_cap.strip():
             raise ManifestValidationError(f"[{u}] Empty ig.caption")
 
         mp4_url = str(entry.get("mp4_r2_url") or "").strip()
@@ -733,12 +762,7 @@ def validate_manifest_fail_closed(
         ig_r2_bytes = int(ig_block.get("mp4_bytes") or r2_bytes or 0)
         slides_verified = 0
 
-        yt_block = entry.get("yt")
-        if not isinstance(yt_block, dict):
-            raise ManifestValidationError(f"[{u}] Missing 'yt' metadata block")
-        yt_enabled = bool(yt_block.get("enabled", True))
-
-        if ig_mode == "reels" or yt_enabled:
+        if (ig_enabled and ig_mode == "reels") or yt_enabled:
             if not mp4_url.startswith("https://") or not mp4_url.endswith(".mp4"):
                 raise ManifestValidationError(f"[{u}] Invalid mp4_r2_url: {mp4_url!r}")
             if not mp4_fn.endswith(".mp4"):
@@ -749,7 +773,7 @@ def validate_manifest_fail_closed(
                     raise ManifestValidationError(f"[{u}] R2 MP4 HEAD check failed: status={st} bytes={clen}")
                 r2_bytes = clen
 
-        if ig_mode == "reels" and ig_explicit_mp4_url:
+        if ig_enabled and ig_mode == "reels" and ig_explicit_mp4_url:
             if not ig_explicit_mp4_url.startswith("https://") or not ig_explicit_mp4_url.endswith(".mp4"):
                 raise ManifestValidationError(f"[{u}] Invalid ig.mp4_r2_url: {ig_explicit_mp4_url!r}")
             if yt_enabled and ig_explicit_mp4_url == mp4_url:
@@ -771,14 +795,14 @@ def validate_manifest_fail_closed(
                 ig_r2_bytes = ig_clen
 
         # Permanent 2026-12-17+ Fail-Closed Rule: IG Reels MP4 MUST be distinct from YT Shorts MP4
-        if date_s >= YT_IG_SPLIT_ENFORCE_FROM_DATE and ig_mode == "reels" and yt_enabled:
+        if date_s >= YT_IG_SPLIT_ENFORCE_FROM_DATE and ig_enabled and ig_mode == "reels" and yt_enabled:
             if not ig_explicit_mp4_url or ig_mp4_url == mp4_url:
                 raise ManifestValidationError(
                     f"[{u}] Permanent YT/IG split required from {YT_IG_SPLIT_ENFORCE_FROM_DATE}+: "
                     f"ig.mp4_r2_url must be explicitly set and distinct from YT mp4_r2_url ({mp4_url!r})"
                 )
 
-        if ig_mode == "carousel":
+        if ig_enabled and ig_mode == "carousel":
             if len(slide_urls) != 5 or not all(isinstance(s, str) and s.startswith("https://") and s.endswith(".png") for s in slide_urls):
                 raise ManifestValidationError(f"[{u}] Carousel mode requires exact 5 https://...png carousel_slide_urls")
             if check_r2_head:
@@ -788,14 +812,23 @@ def validate_manifest_fail_closed(
                         raise ManifestValidationError(f"[{u}] R2 carousel slide HEAD failed: {su} (status={st} bytes={clen})")
                     slides_verified += 1
 
-        assert_allowed_market_placeholders(u, raw_cap, surface="ig.caption")
-        hydrated_cap, hydrate_src = igp.hydrate_dynamic_market_placeholders(
-            u, raw_cap, snapshot=market_snapshot_override, fetch_live=fetch_live_market
-        )
-        try:
-            igp.assert_caption_compliance(u, hydrated_cap)
-        except AssertionError as e:
-            raise ManifestValidationError(f"[{u}] IG compliance failed: {e}") from e
+        hydrate_src = "disabled"
+        if ig_enabled:
+            assert_allowed_market_placeholders(u, raw_cap, surface="ig.caption")
+            hydrated_cap, hydrate_src = igp.hydrate_dynamic_market_placeholders(
+                u, raw_cap, snapshot=market_snapshot_override, fetch_live=fetch_live_market
+            )
+            try:
+                igp.assert_caption_compliance(u, hydrated_cap)
+            except AssertionError as e:
+                raise ManifestValidationError(f"[{u}] IG compliance failed: {e}") from e
+            if is_v3_2_manifest:
+                ok_ig_c, ig_c_errs = check_v3_2_copy_hard_gate(u, hydrated_cap, surface="instagram_caption")
+                if not ok_ig_c:
+                    raise ManifestValidationError(f"[{u}] v3.2 IG copy gate failed: {ig_c_errs}")
+                ok_ig_v, ig_v_errs = validate_v3_2_video_spec(u, ig_block.get("v3_2_spec") or {})
+                if not ok_ig_v:
+                    raise ManifestValidationError(f"[{u}] v3.2 IG video spec gate failed: {ig_v_errs}")
 
         # 1b. Optional same-day afternoon IG Carousel block (`ig_carousel`, e.g., Saturday 17:20~20:40 KST)
         ig_carousel_block = entry.get("ig_carousel")
@@ -834,6 +867,14 @@ def validate_manifest_fail_closed(
                 u, yt_block, snapshot=market_snapshot_override, fetch_live=fetch_live_market
             )
             assert_yt_unit_compliance(u, hydrated_yt)
+            if is_v3_2_manifest:
+                for fld_name, surf in (("title", "youtube_title"), ("description", "youtube_description"), ("first_comment", "youtube_comment")):
+                    ok_yc, yc_errs = check_v3_2_copy_hard_gate(u, str(hydrated_yt.get(fld_name) or ""), surface=surf)
+                    if not ok_yc:
+                        raise ManifestValidationError(f"[{u}] v3.2 YT {fld_name} gate failed: {yc_errs}")
+                ok_yt_v, yt_v_errs = validate_v3_2_video_spec(u, entry.get("v3_2_spec") or {})
+                if not ok_yt_v:
+                    raise ManifestValidationError(f"[{u}] v3.2 YT video spec gate failed: {yt_v_errs}")
         else:
             go_u = str(yt_block.get("go_url") or "").strip()
             if not go_u.startswith("https://") or "/go/yt" not in go_u:
@@ -852,6 +893,7 @@ def validate_manifest_fail_closed(
             resolved_go = str(hydrated_yt["go_url"])
 
         summary_units[u] = {
+            "ig_enabled": ig_enabled,
             "ig_mode": ig_mode,
             "mp4_r2_url": mp4_url,
             "mp4_bytes": r2_bytes,
@@ -871,6 +913,7 @@ def validate_manifest_fail_closed(
             "yt_kids": bool(hydrated_yt.get("selfDeclaredMadeForKids", False)),
             "go_url": resolved_go,
             "go_check": go_detail,
+            "creative_standard": creative_standard or "legacy",
         }
 
     hero_dedup_report: Dict[str, Any] = {"enforced": False, "reason": "disabled"}

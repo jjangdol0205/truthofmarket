@@ -978,17 +978,38 @@ def build_omnichannel_ledger_for_date(
 
     entries: List[Dict[str, Any]] = []
 
-    # 1. YT Shorts (5 divisions — GHA yt_shorts_deliverables_publish.yml @ 08:23 KST + 08:41 KST backup)
+    # 1. YT Shorts (GHA yt_shorts_deliverables_publish.yml @ 08:23 KST + 08:41 KST backup)
     yt_slots = {"HERO": "08:23", "TOM": "08:23", "GBA": "08:23", "KFG": "08:23", "KFK": "08:23"}
     for div in ("TOM", "KFG", "GBA", "HERO", "KFK"):
         u = m["units"][div]
+        yt_en = bool((u.get("yt") or {}).get("enabled", True))
+        if not yt_en:
+            entries.append({
+                "entry_id": f"{target_date}_{div}_YT_SHORTS",
+                "날짜": target_date,
+                "사업부": div,
+                "채널": "YT 쇼츠",
+                "콘텐츠 종류": "동결 (FOCUS-2-BIZ-01)",
+                "예정 시각(KST)": "-",
+                "파일 경로": "",
+                "캡션/제목 경로": str(m_path),
+                "상태": "동결",
+                "실제 URL": "",
+                "비고": str((u.get("yt") or {}).get("skip_reason") or "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"),
+                "r2_urls": [],
+                "caption_preview": "",
+                "scheduler_type": "frozen",
+                "scheduler_ref": "FROZEN",
+                "deferred": False,
+            })
+            continue
         local_mp4 = reels_dir / u["mp4_filename"]
         entries.append({
             "entry_id": f"{target_date}_{div}_YT_SHORTS",
             "날짜": target_date,
             "사업부": div,
             "채널": "YT 쇼츠",
-            "콘텐츠 종류": f"안 C 쇼츠 ({u['yt']['title'][:28]})",
+            "콘텐츠 종류": f"v3.2 쇼츠 ({u['yt']['title'][:28]})",
             "예정 시각(KST)": yt_slots[div],
             "파일 경로": str(local_mp4),
             "캡션/제목 경로": str(m_path),
@@ -1003,7 +1024,7 @@ def build_omnichannel_ledger_for_date(
             "deferred": False,
         })
 
-    # 2. IG Reels (5 divisions — GHA ig_publish.yml @ 09:13~12:33 KST, 50m staggered)
+    # 2. IG Reels (GHA ig_publish.yml @ 09:13~12:33 KST, >=50m staggered)
     ig_reel_crons = {
         "TOM": ("09:13", "13 0 * * *"),
         "KFG": ("10:03", "3 1 * * *"),
@@ -1011,24 +1032,49 @@ def build_omnichannel_ledger_for_date(
         "HERO": ("11:43", "43 2 * * *"),
         "KFK": ("12:33", "33 3 * * *"),
     }
+    ig_reels_dir = HQ_ROOT / "deliverables" / f"reels_{target_date}_ig"
     for div in ("TOM", "KFG", "GBA", "HERO", "KFK"):
         u = m["units"][div]
+        ig_blk = u.get("ig") or {}
+        ig_en = bool(ig_blk.get("enabled", True))
         hhmm, cron_s = ig_reel_crons[div]
-        local_mp4 = reels_dir / u["mp4_filename"]
+        if not ig_en:
+            entries.append({
+                "entry_id": f"{target_date}_{div}_IG_REELS",
+                "날짜": target_date,
+                "사업부": div,
+                "채널": "IG 릴스",
+                "콘텐츠 종류": "동결 (FOCUS-2-BIZ-01)",
+                "예정 시각(KST)": "-",
+                "파일 경로": "",
+                "캡션/제목 경로": str(m_path),
+                "상태": "동결",
+                "실제 URL": "",
+                "비고": str(ig_blk.get("skip_reason") or "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"),
+                "r2_urls": [],
+                "caption_preview": "",
+                "scheduler_type": "frozen",
+                "scheduler_ref": "FROZEN",
+                "deferred": False,
+            })
+            continue
+        ig_fname = str(ig_blk.get("mp4_filename") or "")
+        local_mp4 = (ig_reels_dir / ig_fname) if (ig_fname and (ig_reels_dir / ig_fname).is_file()) else (reels_dir / u["mp4_filename"])
+        ig_r2_url = dmm.resolve_ig_mp4_r2_url(u)
         entries.append({
             "entry_id": f"{target_date}_{div}_IG_REELS",
             "날짜": target_date,
             "사업부": div,
             "채널": "IG 릴스",
-            "콘텐츠 종류": "안 C 릴스 (무TTS/실보컬)",
+            "콘텐츠 종류": "v3.2 릴스 (단일폰트·실사)",
             "예정 시각(KST)": hhmm,
             "파일 경로": str(local_mp4),
             "캡션/제목 경로": str(cap_md if cap_md.is_file() else m_path),
             "상태": "예정",
             "실제 URL": "",
-            "비고": "GHA 50분 간격 + 13:15 패리티",
-            "r2_urls": [u["mp4_r2_url"]],
-            "caption_preview": u["ig"]["caption"],
+            "비고": "GHA 분리 슬롯 + 13:15 패리티",
+            "r2_urls": [ig_r2_url],
+            "caption_preview": ig_blk["caption"],
             "scheduler_type": "gha_workflow",
             "scheduler_ref": "ig_publish.yml",
             "gha_cron": cron_s,

@@ -477,9 +477,11 @@ def run_daily_parity_check(
     check_gha_in_flight: bool = True,
     send_alert_email: bool = True,
     now_utc: Optional[dt.datetime] = None,
+    units_filter: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     now_u = now_utc or dt.datetime.now(dmm.UTC)
     now_kst = now_u.astimezone(dmm.KST)
+    scoped_units = {u.strip().upper() for u in (units_filter or []) if u.strip()} or set(dmm.REQUIRED_UNITS)
 
     manifest = dmm.load_daily_manifest(target_date, manifests_dir=manifests_dir, r2_base=igp.R2_BASE)
     if manifest is None:
@@ -513,7 +515,7 @@ def run_daily_parity_check(
 
     missing_yt = [
         u for u in pre_state["missing_yt"]
-        if bool((manifest["units"][u].get("yt") or {}).get("enabled", True))
+        if u in scoped_units and bool((manifest["units"][u].get("yt") or {}).get("enabled", True))
     ]
     missing_ig_due: List[str] = []
     deferred_ig: List[Dict[str, Any]] = []
@@ -523,6 +525,8 @@ def run_daily_parity_check(
     same_account_ages: Dict[str, float] = {}
 
     for u in pre_state["missing_ig"]:
+        if u not in scoped_units or not bool((manifest["units"][u].get("ig") or {}).get("enabled", True)):
+            continue
         sched_kst = str((manifest["units"][u].get("ig") or {}).get("scheduled_kst") or "09:10")
         if not _is_scheduled_due(target_date, sched_kst, now_kst):
             deferred_ig.append({
@@ -536,6 +540,8 @@ def run_daily_parity_check(
 
     missing_ig_carousel_due: List[str] = []
     for u in pre_state.get("missing_ig_carousel") or []:
+        if u not in scoped_units:
+            continue
         ig_c = manifest["units"][u].get("ig_carousel")
         if isinstance(ig_c, dict) and bool(ig_c.get("enabled", False)):
             c_sched = str(ig_c.get("scheduled_kst") or "17:23")
@@ -670,14 +676,20 @@ def run_daily_parity_check(
     post_state = dmm.compute_parity_state(post_ledger, now_utc=now_u)
     remaining_zero_yt = [
         u for u in post_state["missing_yt"]
-        if bool((manifest["units"][u].get("yt") or {}).get("enabled", True))
+        if u in scoped_units and bool((manifest["units"][u].get("yt") or {}).get("enabled", True))
     ]
     not_due_ig_units = {d["unit"] for d in deferred_ig if d.get("reason") == "IG_NOT_YET_DUE"}
-    remaining_zero_ig = [u for u in post_state["missing_ig"] if u not in not_due_ig_units]
+    remaining_zero_ig = [
+        u for u in post_state["missing_ig"]
+        if u in scoped_units
+        and bool((manifest["units"][u].get("ig") or {}).get("enabled", True))
+        and u not in not_due_ig_units
+    ]
     not_due_carousel_units = {d["unit"] for d in deferred_ig_carousel if d.get("reason") == "IG_CAROUSEL_NOT_YET_DUE"}
     remaining_zero_ig_carousel = [
         u for u in (post_state.get("missing_ig_carousel") or [])
-        if bool((manifest["units"][u].get("ig_carousel") or {}).get("enabled", False))
+        if u in scoped_units
+        and bool((manifest["units"][u].get("ig_carousel") or {}).get("enabled", False))
         and u not in not_due_carousel_units
     ]
 
@@ -752,6 +764,7 @@ def run_daily_parity_check(
 def main() -> int:
     ap = argparse.ArgumentParser(description="Dream Company 13:15 KST Self-Healing IG/YT Parity Checker")
     ap.add_argument("--date", default="", help="Target YYYY-MM-DD (defaults to today KST)")
+    ap.add_argument("--units", default="", help="Optional comma-separated subset of units to check/recover (e.g. KFK,TOM)")
     ap.add_argument("--dry-run", action="store_true", help="Inspect parity & recovery plan without live publishing")
     ap.add_argument("--skip-r2-head", action="store_true", help="Skip live R2 HEAD check (offline unit tests only)")
     ap.add_argument("--skip-go-check", action="store_true", help="Skip live GET 302->200 check (offline unit tests only)")
@@ -759,6 +772,7 @@ def main() -> int:
     ap.add_argument("--no-email-alert", action="store_true", help="Disable email alert dispatch")
     args = ap.parse_args()
 
+    units_filter = [x.strip().upper() for x in args.units.split(",") if x.strip()] if args.units.strip() else None
     target_date = args.date.strip() or dmm.today_kst_str()
     report = run_daily_parity_check(
         target_date,
@@ -767,6 +781,7 @@ def main() -> int:
         check_go_links_get=(not args.skip_go_check),
         check_gha_in_flight=(not args.skip_gha_probe),
         send_alert_email=(not args.no_email_alert),
+        units_filter=units_filter,
     )
     print(json.dumps(report, ensure_ascii=False, indent=2), flush=True)
     return 0

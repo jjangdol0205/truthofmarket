@@ -360,6 +360,7 @@ def publish_yt_unit_from_manifest(
 def main() -> int:
     ap = argparse.ArgumentParser(description="Dream Company YouTube Shorts Manifest Publisher (Official Data API v3)")
     ap.add_argument("--unit", choices=["HERO", "TOM", "GBA", "KFG", "KFK", "ALL"], default="ALL")
+    ap.add_argument("--units", default="", help="Optional comma-separated subset of units (e.g. KFK,TOM); overrides --unit when set")
     ap.add_argument("--date", default="", help="Deliverable date YYYY-MM-DD (defaults to today KST)")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--preflight", action="store_true", help="Alias for non-publishing preflight check (schtasks_safe_register)")
@@ -386,7 +387,14 @@ def main() -> int:
         fetch_live_market=False,
     )
 
-    units = list(dmm.YT_PUBLISH_ORDER) if args.unit == "ALL" else [args.unit]
+    if args.units.strip():
+        requested = [x.strip().upper() for x in args.units.split(",") if x.strip()]
+        invalid = [x for x in requested if x not in dmm.REQUIRED_UNITS]
+        if invalid:
+            raise SystemExit(f"[FAIL_CLOSED] Invalid units in --units: {invalid}")
+        units = requested
+    else:
+        units = list(dmm.YT_PUBLISH_ORDER) if args.unit == "ALL" else [args.unit]
     results = []
     for u in units:
         results.append(
