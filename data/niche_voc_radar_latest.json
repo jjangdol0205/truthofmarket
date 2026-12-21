@@ -1,13 +1,13 @@
 {
   "ok": true,
   "ran": true,
-  "run_date_kst": "2026-12-18",
+  "run_date_kst": "2026-12-21",
   "quota_units_used": 18,
   "quota_hard_cap": 25,
-  "total_comments_scanned": 138,
-  "s_grade_total": 13,
-  "a_grade_total": 38,
-  "c_grade_discarded": 87,
+  "total_comments_scanned": 127,
+  "s_grade_total": 6,
+  "a_grade_total": 33,
+  "c_grade_discarded": 88,
   "by_div": {
     "TOM": [
       {
@@ -22,78 +22,78 @@
       {
         "div": "TOM",
         "grade": "S",
-        "video_id": "4sHuaMFwp3c",
+        "video_id": "yC4TconxA14",
         "source_handle": "@AzulWells",
-        "like_count": 7,
-        "text": "Did you record this 9 months ago?",
-        "published_at": "2026-12-17T13:46:33Z"
+        "like_count": 2,
+        "text": "How much is enough? It's human nature to compare ourselves to others, and to always want more. But we could just accept that we can only do the best we can, and choose to be conten",
+        "published_at": "2026-12-20T13:58:27Z"
       },
       {
         "div": "TOM",
         "grade": "S",
-        "video_id": "4sHuaMFwp3c",
+        "video_id": "yC4TconxA14",
         "source_handle": "@AzulWells",
-        "like_count": 4,
-        "text": "a better question is: *will they keep printing money in the future?* (because US equities are priced in dollars)",
-        "published_at": "2026-12-17T13:18:40Z"
+        "like_count": 0,
+        "text": "Google says that two Democrats have proposed forcing withdrawals on IRA balances above $10 million and a lesser amount on balances above $5 million. I did also read this week that ",
+        "published_at": "2026-12-20T19:14:58Z"
       }
     ],
     "KFG": [
       {
         "div": "KFG",
         "grade": "S",
-        "video_id": "2NXNdewLntk",
+        "video_id": "FGACqW2VvFA",
         "source_handle": "@DoctorMike",
-        "like_count": 201,
-        "text": "14:58 The reason it’s impressive is because Odysseus did not have a traditional bow- it was from a foreign land (can’t remember where exactly) that had a different way of stringing",
-        "published_at": "2026-12-16T16:28:45Z"
+        "like_count": 12,
+        "text": "The UK had a tv series call 'Secret eaters' and it shows very well how people don't notice how much they eat. It opened my eyes. (you can find episodes online)",
+        "published_at": "2026-12-20T17:50:45Z"
+      },
+      {
+        "div": "KFG",
+        "grade": "S",
+        "video_id": "FGACqW2VvFA",
+        "source_handle": "@DoctorMike",
+        "like_count": 1,
+        "text": "As someone who’s been on a weight loss journey for the last 8 months, this was exactly the kind of talk I needed to hear. Alot of good info to help get me to the goal. Coworker was",
+        "published_at": "2026-12-21T00:52:55Z"
       },
       {
         "div": "KFG",
         "grade": "A",
-        "video_id": "2NXNdewLntk",
+        "video_id": "FGACqW2VvFA",
         "source_handle": "@DoctorMike",
-        "like_count": 621,
-        "text": "How's Mike so oblivious to anything in the Odyssey?",
-        "published_at": "2026-12-16T16:11:00Z"
-      },
-      {
-        "div": "KFG",
-        "grade": "A",
-        "video_id": "2NXNdewLntk",
-        "source_handle": "@DoctorMike",
-        "like_count": 266,
-        "text": "15:05 It wasn't that Odysseus could only string the bow because of his strength, the bow was made in such a way that there was a special technique to string it that Odysseus only k",
-        "published_at": "2026-12-16T16:33:22Z"
+        "like_count": 10,
+        "text": "I really hope Eric Helms makes it onto the podcast. He’s one of the best when it comes to bodybuilding.",
+        "published_at": "2026-12-20T18:33:59Z"
       }
     ],
     "GBA": [
       {
         "div": "GBA",
         "grade": "S",
-        "video_id": "_kqCEj1Uzko",
-        "source_handle": "@bankacademy",
-        "like_count": 5,
-        "text": "いつも拝見させてもらってます。 子供の大学費用(県外１人暮らし想定)を見据えたゴールライン版も知りたいです！",
-        "published_at": "2026-12-16T22:42:07Z"
+        "video_id": "XsuIoNeAnRg",
+        "source_handle": "@fuyuko_money",
+        "like_count": 7,
+        "text": "院生の息子がいる母です。ふゆこさんのおっしゃる通り若い研究者は本当に金銭的に困窮しています。年齢的には25、26歳になりまわりも立派な社会人。比較するといつまでも勉強ばっかりして、と批判的に見られることもふえました。 でもこの動画を拝見して、こんなに頑張ってる若者を応援しない選択肢なんかないだろ！と強く思いました。 これからも息子をしっかりサポートしようと思",
+        "published_at": "2026-12-19T03:25:47Z"
       },
       {
         "div": "GBA",
-        "grade": "S",
-        "video_id": "_kqCEj1Uzko",
-        "source_handle": "@bankacademy",
-        "like_count": 4,
-        "text": "私の目標は「60歳で」3000万ですね なぜなら年金の繰り上げ受給をしたいから 年金繰上げ受給+資産取り崩しで働かなくても生活できる状態を作った上で、ゆる～く働くのが理想の老後ですw",
-        "published_at": "2026-12-16T22:49:58Z"
+        "grade": "A",
+        "video_id": "XsuIoNeAnRg",
+        "source_handle": "@fuyuko_money",
+        "like_count": 10,
+        "text": "なんか、ミッドライフクライシス？みたいな、人生を悟ってますねw 人って、誰かの為に頑張る時って普段以上の力が出ますもんね。",
+        "published_at": "2026-12-18T16:59:20Z"
       },
       {
         "div": "GBA",
-        "grade": "S",
-        "video_id": "_kqCEj1Uzko",
-        "source_handle": "@bankacademy",
-        "like_count": 2,
-        "text": "あくまで老後資金として、ということでいいですよね。 私の場合はiDeCoで準備をしているので、まだまだ到達しなさそうです。 子供がいて、進学費用等での用途を考えて積み立てしている場合は別に考えた方がいいということですよね？",
-        "published_at": "2026-12-16T12:54:55Z"
+        "grade": "A",
+        "video_id": "XsuIoNeAnRg",
+        "source_handle": "@fuyuko_money",
+        "like_count": 10,
+        "text": "お二人がコラボする日が来るなんて！ どちらも昔から応援してました🎉",
+        "published_at": "2026-12-18T12:36:10Z"
       }
     ],
     "HERO": [],

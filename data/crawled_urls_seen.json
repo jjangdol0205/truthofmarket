@@ -1,5 +1,5 @@
 {
-  "updated_at_kst": "2026-12-18T10:44:25+09:00",
+  "updated_at_kst": "2026-12-21T10:32:38+09:00",
   "urls": {
     "https://baymard.com/blog/cart-abandonment-rate": {
       "id": "INS-20261203-01",
@@ -215,6 +215,33 @@
       "bottleneck_mode": "MODE_SIGNUP",
       "title": "Here's how Grok Bot runs my business",
       "original_url": "https://www.youtube.com/shorts/sQtye43eyTs",
+      "status": "PENDING"
+    },
+    "https://baymard.com/blog/roi-of-good-ux": {
+      "id": "INS-20261221-01",
+      "first_seen_kst": "2026-12-21T10:32:38+09:00",
+      "source": "source_b_baymard",
+      "bottleneck_mode": "MODE_CHECKOUT",
+      "title": "The ROI of Good UX: How to Evaluate Revenue & Savings",
+      "original_url": "https://baymard.com/blog/roi-of-good-ux",
+      "status": "PENDING"
+    },
+    "https://youtube.com/shorts/ZithiWI0IbM": {
+      "id": "INS-20261221-02",
+      "first_seen_kst": "2026-12-21T10:32:38+09:00",
+      "source": "source_d_greg_isenberg_yt",
+      "bottleneck_mode": "MODE_SIGNUP",
+      "title": "Better cash flowing asset: real estate or micro businesses?",
+      "original_url": "https://www.youtube.com/shorts/ZithiWI0IbM",
+      "status": "PENDING"
+    },
+    "https://youtube.com/shorts/ei66ioxvD6s": {
+      "id": "INS-20261221-03",
+      "first_seen_kst": "2026-12-21T10:32:38+09:00",
+      "source": "source_d_greg_isenberg_yt",
+      "bottleneck_mode": "MODE_SIGNUP",
+      "title": "Does your business get better with AI?",
+      "original_url": "https://www.youtube.com/shorts/ei66ioxvD6s",
       "status": "PENDING"
     }
   }
