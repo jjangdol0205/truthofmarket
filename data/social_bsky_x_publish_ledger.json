@@ -2954,10 +2954,31 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-21T07:41:17.714728+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#EconSky",
+      "date": "2026-12-21",
+      "topic_id": "tom_eg_21_volatility_drag_math",
+      "headline": "Two funds averaging 8% can still finish decades apart.",
+      "first_sentence": "Two funds averaging 8% can still finish decades apart.",
+      "reply_text": "You can check 25-year drawdown depth and recovery months side by side here: https://truthofmarket.com/go/t-smhxlv Educational historical study only, not financial advice.",
+      "reply_delay_sec": 67.03,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n55cjmrual2g",
+      "post_cid": "bafyreiel7yozfs3ck667vefaka7wzur47z5y6qqk4vrxre5ecvdcho6e7e",
+      "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n55cln4piz2v",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-21T09:42:51.077762+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-21 07:41:17 KST",
+  "updated_at_kst": "2026-12-21 09:42:51 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
