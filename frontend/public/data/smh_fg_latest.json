@@ -1,7 +1,7 @@
 {
   "schema_v": "1.0",
   "as_of_date": "2026-12-21",
-  "generated_utc": "2026-12-21T21:30:09Z",
+  "generated_utc": "2026-12-21T21:32:30Z",
   "score": 39.8,
   "zone_key": "fear",
   "label_en": "Fear",
@@ -13,13 +13,13 @@
   },
   "prices": {
     "SMH": 465.93,
-    "XLV": 178.08,
+    "XLV": 178.06,
     "QQQ": 677.99,
     "SGOV": 100.3
   },
   "changes_pct": {
     "SMH": -0.99,
-    "XLV": 0.02,
+    "XLV": 0.01,
     "QQQ": 0.01,
     "SGOV": 0.01
   },
@@ -1175,7 +1175,7 @@
       "date": "2026-12-21",
       "score": 39.8,
       "smh": 465.93,
-      "xlv": 178.08
+      "xlv": 178.06
     }
   ],
   "historical_regimes": [
