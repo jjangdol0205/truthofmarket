@@ -2975,10 +2975,31 @@
       "link": "https://truthofmarket.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-21T09:42:51.077762+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-21",
+      "topic_id": "kfg_eg_24_percentile_not_school_grade",
+      "headline": "A 30th percentile child is not failing a test; steady curve tracking is what counts",
+      "first_sentence": "A 30th percentile child is not failing a test; steady curve tracking is what counts",
+      "reply_text": "To see how your child's 6-to-12 month inches-per-year pace lines up on official US CDC curves without supplement ads, check the free reference here:",
+      "reply_delay_sec": 32.8,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n55fuabjjg2n",
+      "post_cid": "bafyreihy6oqhfhjhkyshibjwj5qbsbr6efyef3aufhb5ayqwkmdkise4na",
+      "reply_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n55fva7fth22",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-21T10:41:54.291213+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-21 09:42:51 KST",
+  "updated_at_kst": "2026-12-21 10:41:54 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
