@@ -3059,10 +3059,31 @@
       "link": "https://truthofmarket.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-22T06:49:48.560573+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-22",
+      "topic_id": "kfg_eg_25_before_300_xray_cdc2000",
+      "headline": "Before a $300 X-Ray: Your Child's CDC 2000 Percentile?",
+      "first_sentence": "Before a $300 X-Ray: Your Child's CDC 2000 Percentile?",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n57jz5zuyy26",
+      "post_cid": "bafyreihuemucc52jja7pdg3cla67lxqpsujgy4s3foo4qvudg5a5qoseki",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-22T07:01:01.289043+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-22 06:49:48 KST",
+  "updated_at_kst": "2026-12-22 07:01:01 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
