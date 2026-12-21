@@ -3083,7 +3083,7 @@
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-22 07:01:01 KST",
+  "updated_at_kst": "2026-12-22 07:40:55 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
@@ -3218,6 +3218,15 @@
       "parent_uri": "at://did:plc:dtgy62tymnpbnzozbpgnov56/app.bsky.feed.post/3n54ckfxabs2z",
       "reply_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n54th6t4gr2u",
       "replied_at_utc": "2026-12-20T20:11:54Z",
+      "status": "published_live"
+    },
+    {
+      "division": "TOM",
+      "author_handle": "bencarlson007.bsky.social",
+      "topic_key": "tom:inthepast100yearsofusstockmarketdata",
+      "parent_uri": "at://did:plc:bgfbfmm3bpt7ddtp6w23q4qs/app.bsky.feed.post/3n4x5nuc5is2v",
+      "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n57majhwzt2c",
+      "replied_at_utc": "2026-12-21T22:40:54Z",
       "status": "published_live"
     }
   ]
