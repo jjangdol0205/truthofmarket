@@ -2996,10 +2996,31 @@
       "link": "https://kisfitglobal.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-21T10:41:54.291213+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card_midday",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-21",
+      "topic_id": "gba_eg_25_fuyuko_3_35pct_rule",
+      "headline": "65歳出口: 定額vs定率、差は?",
+      "first_sentence": "65歳出口: 定額vs定率、差は?",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n55lgxigqs2h",
+      "post_cid": "bafyreielk3pke7ce3ph5udxzoybnpgq7c6vzhih5gwq6fdgdtecsx3ijye",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-21T12:21:18.319328+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-21 10:41:54 KST",
+  "updated_at_kst": "2026-12-21 12:21:18 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
