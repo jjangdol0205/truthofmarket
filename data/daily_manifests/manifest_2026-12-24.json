@@ -77,8 +77,8 @@
         "scheduled_kst": "09:13",
         "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-24_ig/tom_truthofmarket_2026-12-24_ig.mp4",
         "mp4_filename": "tom_truthofmarket_2026-12-24_ig.mp4",
-        "mp4_bytes": 2950907,
-        "source_episode_id": "tom_v3_2_20261224_ig_age58_aca_84month_bridge",
+        "mp4_bytes": 2685779,
+        "source_episode_id": "tom_v3_2_ig_test_20261224_2000_2010_flat_decade_50k_draw",
         "is_ai_generated": true,
         "v3_2_spec": {
           "standard_version": "v3.2",
@@ -90,34 +90,32 @@
           "observed_all_cuts_body_font_sizes": [
             42
           ],
-          "max_line_width_px": 739,
+          "max_line_width_px": 805,
           "max_lr_diff_px": 1,
           "disclaimer_cuts": [
             6
           ],
           "de_ai_score": 0,
           "clips_used": [
-            "W3_TOM_V106.mp4",
-            "W3_TOM_V107.mp4",
-            "W3_TOM_V108.mp4",
-            "W3_TOM_V109.mp4",
-            "W3_TOM_V110.mp4"
+            "W3_TOM_V111.mp4",
+            "W3_TOM_V112.mp4",
+            "W3_TOM_V113.mp4",
+            "W3_TOM_V114.mp4",
+            "W3_TOM_V115.mp4"
           ],
           "subtitle_lines": [
-            "Retiring at 58 leaves 84 months",
-            "before Medicare starts at 65.",
-            "Draw order sets your ACA bill.",
-            "Cash basis keeps MAGI quiet.",
-            "Tap taxable principal first.",
-            "Skip heavy pre-tax IRA pulls.",
-            "Check December MAGI headroom",
-            "before year-end dividends hit.",
-            "Run age-58 ACA bridge math free",
-            "truthofmarket.com/tools"
+            "From 2000 to 2010, the S&P 500",
+            "returned 0% for ten straight years.",
+            "Pulling $50K a year from $1M",
+            "cut that nest egg in half. Brutal math.",
+            "Every flat or red month forced",
+            "selling twice as many shares.",
+            "Keep 24 months of bills in T-Bills",
+            "so flat decades never drain shares.",
+            "Test the 2000-2010 math free",
+            "truthofmarket.com/go/ig"
           ],
-          "sha256_16": "be17de8907b452c5",
-          "measured_lufs": -24.3,
-          "actual_duration_sec": 14.6,
+          "sha256_16": "bb22afed17056a4b",
           "tom_cut4_chart": {
             "duration_sec": 2.7,
             "paper_bg": "#FAF8F4",
@@ -125,12 +123,11 @@
               110,
               970
             ],
-            "lr_diff_px": 2,
-            "tb_diff_px": 1,
-            "source_pin": "tom_w2_p04_retire-at-58-aca-subsidy-bridge.png"
+            "lr_diff_px": 1,
+            "tb_diff_px": 1
           }
         },
-        "caption": "Retiring at age 58 leaves 84 full months to fund healthcare before Medicare starts at 65.\n\nDrawing taxable cash basis and Roth principal before tapping pre-tax IRAs keeps ACA marketplace MAGI predictable year after year.\n\nWhat age are you targeting for your early retirement bridge? Share below.\n\nRun the free pre-Medicare bridge worksheet via @truthofmarket profile link (truthofmarket.com, no login).\n\nEducational historical study only, not financial advice.\n\nComment 'check' below for the free 60s retirement stress-test link (sent right away).\n\n#EarlyRetirement #ACASubsidies #RetirementPlanning #TaxPlanning"
+        "caption": "From 2000 to 2010, the S&P 500 went sideways for ten years, and pulling $50,000 a year cut a $1,000,000 nest egg nearly in half.\n\nAccumulators can wait out a flat decade, but retirees paying monthly bills have to liquidate shares at depressed prices unless they hold dedicated short-term cash outside equities. Save the 2000-2010 table on Cut 4 as a reminder of why a 24-month Treasury buffer matters.\n\nDrop your target retirement age (e.g. 62) below. I'll reply with the 24-month cash buffer math for your bracket. Free math in bio: truthofmarket.com/go/ig\n\nEducational historical study only, not financial advice.\n\n#LostDecade #SequenceRisk #RetirementPlanning #TreasuryBills #SP500"
       },
       "ig_carousel": {
         "enabled": false,
@@ -332,8 +329,8 @@
         "scheduled_kst": "12:33",
         "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-24_ig/kfk_kidsfit_2026-12-24_ig.mp4",
         "mp4_filename": "kfk_kidsfit_2026-12-24_ig.mp4",
-        "mp4_bytes": 2891758,
-        "source_episode_id": "kfk_v3_2_20261224_ig_late_snack_sleep_rhythm",
+        "mp4_bytes": 2456424,
+        "source_episode_id": "kfk_v3_2_ig_boost_20261224_winter_break_8wk_bedtime",
         "is_ai_generated": true,
         "v3_2_spec": {
           "standard_version": "v3.2",
@@ -345,39 +342,44 @@
           "observed_all_cuts_body_font_sizes": [
             46
           ],
-          "max_line_width_px": 740,
+          "max_line_width_px": 762,
           "max_lr_diff_px": 1,
           "disclaimer_cuts": [
             6
           ],
           "de_ai_score": 0,
           "clips_used": [
-            "W3_KFK_V108.mp4",
-            "W3_KFK_V109.mp4",
-            "W3_KFK_V110.mp4",
-            "W3_KFK_V111.mp4",
             "W3_KFK_V112.mp4",
-            "W3_KFK_V113.mp4"
+            "W3_KFK_V113.mp4",
+            "W3_KFK_V114.mp4",
+            "W3_KFK_V115.mp4",
+            "W3_KFK_V118.mp4"
           ],
           "subtitle_lines": [
-            "밤 9시 넘어 간식을 먹고 자면",
-            "아이 깊은 잠이 뒤로 밀려요",
-            "속이 소화를 계속하느라",
-            "밤 초반 수면 리듬이 얕아져요",
-            "저녁 식사를 조금 든든히 챙기고",
-            "잠들기 2시간 전엔 비워 두세요",
-            "물 한 모금 정도로 마무리하면",
-            "아침에 일어나는 표정도 달라져요",
-            "오늘 밤부터 취침 전 2시간",
-            "공복 리듬으로 바꿔 보세요",
-            "우리 아이 수면 성장 흐름 무료 확인",
-            "kidsfit.co.kr"
+            "겨울방학 8주, 취침 1시간 밀리면",
+            "아이 키 흐름이 확 꺾여요",
+            "방학이라 밤 11시에 재우기 시작하면",
+            "56일 내내 깊은 잠이 줄어들어요",
+            "새 학기 키를 다시 쟀을 때",
+            "두 달 차이를 되돌리기 어려워요",
+            "방학 첫 주부터 9시 반 취침만",
+            "지켜도 새 학기 키가 달라져요",
+            "겨울방학 전 우리 아이 백분위 확인",
+            "kidsfit.co.kr/go/ig"
           ],
-          "sha256_16": "4e9fc22088cd2155",
-          "measured_lufs": -24.2,
-          "actual_duration_sec": 14.0
+          "sha256_16": "217fe7f897741b23",
+          "kfk_cut4_chart": {
+            "duration_sec": 2.7,
+            "paper_bg": "#FAF8F4",
+            "x_bounds": [
+              110,
+              970
+            ],
+            "lr_diff_px": 1,
+            "tb_diff_px": 2
+          }
         },
-        "caption": "밤 9시 넘어 간식을 먹고 자면 아이가 깊은 잠에 드는 시간이 뒤로 밀려요.\n\n저녁 식사를 조금 든든하게 챙기고 잠들기 2시간 전부터는 속을 편하게 비워 두는 습관이 밤잠 리듬을 지키는 데 도움이 돼요.\n\n우리 집은 보통 몇 시에 저녁 식사를 마치시나요? 댓글로 나눠 주세요.\n\n상업성 영양제 광고 없이 질병관리청 2017 성장 백분위는 @kids_fit1 프로필 링크 (kidsfit.co.kr)에서 1분 만에 무료로 보실 수 있어요.\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n댓글에 '링크' 남겨주시면 질병관리청 2017 무료 1분 예상키 참고를 바로 보내드립니다.\n\n#아이키성장 #아이수면습관 #질병관리청성장도표 #초등키성장"
+        "caption": "겨울방학 8주 동안 취침 시각이 1시간만 밀려도 56일 내내 아이의 깊은 잠 구간이 깎여 나갑니다.\n\n내일 학교 안 가니까 조금만 더 놀자고 넘긴 밤 11시 취침이 두 달 쌓이면 새 학기 키 측정에서 차이가 크게 벌어집니다. 이번 겨울방학은 첫 주부터 밤 9시 30분 소등만 지켜도 수면과 식욕 리듬이 안정됩니다. 4컷 체크표를 저장해서 방학 생활표 옆에 꼭 붙여 두세요.\n\n아이 만 나이/키 숫자만 댓글로 남기시면 또래 백분위 구간 알려드릴게요! 직접 확인은 프로필 링크 kidsfit.co.kr/go/ig\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#겨울방학루틴 #아이키성장 #초등수면 #질병관리청성장도표 #키즈핏"
       },
       "ig_carousel": {
         "enabled": false,

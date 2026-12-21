@@ -77,8 +77,8 @@
         "scheduled_kst": "09:13",
         "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-25_ig/tom_truthofmarket_2026-12-25_ig.mp4",
         "mp4_filename": "tom_truthofmarket_2026-12-25_ig.mp4",
-        "mp4_bytes": 3039345,
-        "source_episode_id": "tom_v3_2_20261225_ig_rule_of_55_ira_rollover_trap",
+        "mp4_bytes": 2671040,
+        "source_episode_id": "tom_v3_2_ig_test_20261225_100k_bank_sweep_vs_sgov_4190",
         "is_ai_generated": true,
         "v3_2_spec": {
           "standard_version": "v3.2",
@@ -90,34 +90,32 @@
           "observed_all_cuts_body_font_sizes": [
             42
           ],
-          "max_line_width_px": 719,
+          "max_line_width_px": 853,
           "max_lr_diff_px": 1,
           "disclaimer_cuts": [
             6
           ],
           "de_ai_score": 0,
           "clips_used": [
-            "W3_TOM_V110.mp4",
-            "W3_TOM_V114.mp4",
-            "W3_TOM_V115.mp4",
             "W3_TOM_V116.mp4",
-            "TOM_AB10_PROOF_B.mp4"
+            "TOM_AB10_PROOF_B.mp4",
+            "TOM_Q06.mp4",
+            "TOM_Q09.mp4",
+            "TOM_Q10.mp4"
           ],
           "subtitle_lines": [
-            "Leaving work at 55 lets you tap",
-            "your current 401(k) penalty-free.",
-            "Roll that plan into an IRA early,",
-            "and the Rule of 55 vanishes.",
-            "That single rollover paperwork",
-            "triggers a 10% early penalty.",
-            "Verify plan withdrawal rules",
-            "before signing any rollover form.",
-            "Run Rule of 55 bridge math free",
-            "truthofmarket.com/tools"
+            "$100K in a 0.01% bank sweep",
+            "loses $4,190 every single year.",
+            "Big bank sweep accounts pay $10",
+            "a year on $100,000 of safety cash.",
+            "Short US Treasury ETFs like SGOV",
+            "yield near $4,200 with daily access.",
+            "Leave one month in checking and move",
+            "your 24-month buffer to T-Bills.",
+            "Compare your cash buffer free",
+            "truthofmarket.com/go/ig"
           ],
-          "sha256_16": "c7ee02138113659a",
-          "measured_lufs": -24.3,
-          "actual_duration_sec": 14.6,
+          "sha256_16": "2fc48b376e7541be",
           "tom_cut4_chart": {
             "duration_sec": 2.7,
             "paper_bg": "#FAF8F4",
@@ -125,12 +123,11 @@
               110,
               970
             ],
-            "lr_diff_px": 2,
-            "tb_diff_px": 1,
-            "source_pin": "tom_w2_p09_rule-of-55-401k-bridge.png"
+            "lr_diff_px": 1,
+            "tb_diff_px": 1
           }
         },
-        "caption": "Leaving work in the calendar year you turn 55 opens penalty-free withdrawals from your current employer 401(k).\n\nRolling that balance into a personal IRA too soon cancels Rule of 55 access and brings back the 10% early penalty until age 59.5.\n\nAre you planning to leave work before age 59.5? Share below.\n\nRun the free Rule of 55 bridge worksheet via @truthofmarket profile link (truthofmarket.com, no login).\n\nEducational historical study only, not financial advice.\n\nComment 'check' below for the free 60s retirement stress-test link (sent right away).\n\n#RuleOf55 #401k #EarlyRetirement #RetirementPlanning"
+        "caption": "Leaving $100,000 of retirement safety cash in a 0.01% bank sweep pays $10 a year while short US T-Bills pay roughly $4,200.\n\nThat silent $4,190 yearly leak adds up to over $40,000 across a decade of retirement without taking equity risk. Keep one month of expenses in checking and park the rest of your 24-month buffer in short Treasuries. Save Cut 4 and check your sweep rate today.\n\nDrop your target retirement age (e.g. 62) below. I'll reply with the 24-month cash buffer math for your bracket. Free math in bio: truthofmarket.com/go/ig\n\nEducational historical study only, not financial advice.\n\n#TreasuryBills #SGOV #CashBuffer #RetirementIncome #RetirementPlanning"
       },
       "ig_carousel": {
         "enabled": false,
@@ -332,8 +329,8 @@
         "scheduled_kst": "12:33",
         "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-25_ig/kfk_kidsfit_2026-12-25_ig.mp4",
         "mp4_filename": "kfk_kidsfit_2026-12-25_ig.mp4",
-        "mp4_bytes": 2902032,
-        "source_episode_id": "kfk_v3_2_20261225_ig_bone_age_fast_vs_slow",
+        "mp4_bytes": 2672327,
+        "source_episode_id": "kfk_v3_2_ig_boost_20261225_prebed_30m_light_screen",
         "is_ai_generated": true,
         "v3_2_spec": {
           "standard_version": "v3.2",
@@ -345,39 +342,44 @@
           "observed_all_cuts_body_font_sizes": [
             46
           ],
-          "max_line_width_px": 770,
+          "max_line_width_px": 724,
           "max_lr_diff_px": 1,
           "disclaimer_cuts": [
             6
           ],
           "de_ai_score": 0,
           "clips_used": [
-            "W3_KFK_V112.mp4",
-            "W3_KFK_V113.mp4",
             "W3_KFK_V120.mp4",
             "KFK_AB05_SELF_A.mp4",
             "KFK_AB06_SELF_B.mp4",
-            "KFK_AB07_PATTERN_A.mp4"
+            "KFK_AB07_PATTERN_A.mp4",
+            "KFK_AB08_PATTERN_B.mp4"
           ],
           "subtitle_lines": [
-            "뼈나이가 제 나이보다 빠르다고",
-            "무조건 겁부터 먹을 일은 아니에요",
-            "현재 키 백분위가 함께 높으면",
-            "원래 앞서 자라는 흐름일 수 있어요",
-            "반대로 키는 작은데 뼈나이가 빠르면",
-            "남은 성장 기간을 잘 살펴야 해요",
-            "그래서 뼈나이 숫자 하나만 보지 말고",
-            "현재 백분위와 나란히 봐야 해요",
-            "오늘 아이 개월 수 백분위부터",
-            "차분하게 확인해 두세요",
-            "우리 아이 백분위 흐름 무료 확인",
-            "kidsfit.co.kr"
+            "잠들기 30분 전 환한 거실 불빛,",
+            "깊은 잠을 1시간 늦춰요",
+            "스마트폰만 치우고 거실 천장등이",
+            "환하면 멜라토닌이 안 나와요",
+            "눈은 감아도 얕은 잠에 머물러",
+            "밤 성장호르몬 구간을 놓쳐요",
+            "오늘 밤 9시엔 거실 큰 불부터 끄고",
+            "따뜻한 스탠드만 켜 두세요",
+            "우리 아이 수면 습관과 백분위 확인",
+            "kidsfit.co.kr/go/ig"
           ],
-          "sha256_16": "43747a827141b39a",
-          "measured_lufs": -24.2,
-          "actual_duration_sec": 14.0
+          "sha256_16": "00d8310d5ad88546",
+          "kfk_cut4_chart": {
+            "duration_sec": 2.7,
+            "paper_bg": "#FAF8F4",
+            "x_bounds": [
+              110,
+              970
+            ],
+            "lr_diff_px": 1,
+            "tb_diff_px": 2
+          }
         },
-        "caption": "뼈나이가 제 나이보다 빠르다는 말만 듣고 마음이 철렁 내려앉는 부모님이 많아요.\n\n뼈나이 숫자 하나만 따로 떼어 보기보다 지금 아이의 개월 수 키 백분위와 최근 여섯 달 성장 폭을 나란히 놓고 살펴보는 게 중요해요.\n\n아이 뼈나이 검사를 받아 보신 적이 있으신가요? 댓글로 경험을 나눠 주세요.\n\n상업성 영양제 광고 없이 질병관리청 2017 기준 참고는 @kids_fit1 프로필 링크 (kidsfit.co.kr)에서 1분 만에 무료로 확인하실 수 있어요.\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n댓글에 '링크' 남겨주시면 질병관리청 2017 무료 1분 예상키 참고를 바로 보내드립니다.\n\n#아이키성장 #뼈나이해석 #질병관리청성장도표 #초등성장기록"
+        "caption": "스마트폰만 치웠는데도 아이가 침대에서 한 시간씩 뒤척인다면 환한 거실 천장등이 원인일 때가 많아요.\n\n잠들기 30분 전까지 백색 LED 불빛과 화면 빛을 쬐면 수면 호르몬인 멜라토닌 분비가 늦어져 깊은 잠 시작이 1시간 가까이 밀립니다. 오늘 밤 9시부터는 거실 큰 불을 끄고 따뜻한 간접등만 켜 두세요. 4컷 체크표를 저장해 두셨다가 오늘 저녁 바로 실천해 보세요.\n\n아이 만 나이/키 숫자만 댓글로 남기시면 또래 백분위 구간 알려드릴게요! 직접 확인은 프로필 링크 kidsfit.co.kr/go/ig\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#어린이숙면 #아이키성장 #초등생활습관 #질병관리청성장도표 #키즈핏"
       },
       "ig_carousel": {
         "enabled": false,

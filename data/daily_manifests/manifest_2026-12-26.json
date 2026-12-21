@@ -77,8 +77,8 @@
         "scheduled_kst": "09:13",
         "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-26_ig/tom_truthofmarket_2026-12-26_ig.mp4",
         "mp4_filename": "tom_truthofmarket_2026-12-26_ig.mp4",
-        "mp4_bytes": 2965999,
-        "source_episode_id": "tom_v3_2_20261226_ig_rmd_rate_jump_73_to_85",
+        "mp4_bytes": 2631418,
+        "source_episode_id": "tom_v3_2_ig_test_20261226_age63_irmaa_2yr_lookback_cliff",
         "is_ai_generated": true,
         "v3_2_spec": {
           "standard_version": "v3.2",
@@ -90,34 +90,32 @@
           "observed_all_cuts_body_font_sizes": [
             42
           ],
-          "max_line_width_px": 729,
+          "max_line_width_px": 795,
           "max_lr_diff_px": 1,
           "disclaimer_cuts": [
             6
           ],
           "de_ai_score": 0,
           "clips_used": [
-            "W3_TOM_V101.mp4",
-            "W3_TOM_V102.mp4",
             "TOM_Q14.mp4",
             "TOM_Q15.mp4",
-            "TOM_Q19.mp4"
+            "TOM_Q19.mp4",
+            "TOM_Q20.mp4",
+            "TOM_Q22.mp4"
           ],
           "subtitle_lines": [
-            "At age 73, your first IRS RMD",
-            "starts near 3.77% of your IRA.",
-            "By age 85, that required rate",
-            "climbs past 6.25% every year.",
-            "An untouched pre-tax IRA keeps",
-            "pushing later-life tax bills up.",
-            "Map your age-73 to 85 RMD curve",
-            "while you still control brackets.",
-            "Project your RMD curve free",
-            "truthofmarket.com/tools"
+            "Earn $1 over the age-63 cliff,",
+            "and pay $2,400+ more for Medicare.",
+            "Medicare checks your tax return",
+            "from two full years before age 65.",
+            "IRMAA is a hard cliff, not gradual.",
+            "One extra dollar hits both spouses.",
+            "Review your age-63 income each fall",
+            "before selling stock or converting.",
+            "Review your cash buffer math free",
+            "truthofmarket.com/go/ig"
           ],
-          "sha256_16": "6d97f370b088dc4f",
-          "measured_lufs": -24.3,
-          "actual_duration_sec": 14.6,
+          "sha256_16": "fa411733840e6e0e",
           "tom_cut4_chart": {
             "duration_sec": 2.7,
             "paper_bg": "#FAF8F4",
@@ -125,12 +123,11 @@
               110,
               970
             ],
-            "lr_diff_px": 2,
-            "tb_diff_px": 1,
-            "source_pin": "tom_w2_p13_rmd-divisor-73-vs-85-jump.png"
+            "lr_diff_px": 1,
+            "tb_diff_px": 1
           }
         },
-        "caption": "Under the IRS Uniform Lifetime Table, required IRA withdrawal rates climb from 3.77% at age 73 to 6.25% by age 85.\n\nMapping that curve in your early 60s helps you size Roth conversions and a short T-Bill RMD sleeve long before tax brackets get tight.\n\nHave you projected your age-73 and age-85 RMD numbers yet? Share below.\n\nRun the free RMD buffer worksheet via @truthofmarket profile link (truthofmarket.com, no login).\n\nEducational historical study only, not financial advice.\n\nComment 'check' below for the free 60s retirement stress-test link (sent right away).\n\n#RMD #RetirementTaxes #TreasuryBills #RetirementPlanning"
+        "caption": "Crossing the age-63 Medicare IRMAA income line by a single dollar can trigger $2,400+ in extra annual Part B and Part D surcharges for a couple.\n\nMedicare uses a strict two-year lookback, meaning your age-63 capital gains, bonuses, or Roth conversions decide what you pay at age 65. Unlike tax brackets, IRMAA is a cliff, not a gradual curve. Save Cut 4 so you check your MAGI headroom before every December 31.\n\nDrop your target retirement age (e.g. 62) below. I'll reply with the 24-month cash buffer math for your bracket. Free math in bio: truthofmarket.com/go/ig\n\nEducational historical study only, not financial advice.\n\n#MedicareIRMAA #Age63Planning #RetirementTaxes #MedicarePlanning #RetirementPlanning"
       },
       "ig_carousel": {
         "enabled": false,
@@ -332,8 +329,8 @@
         "scheduled_kst": "12:33",
         "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-26_ig/kfk_kidsfit_2026-12-26_ig.mp4",
         "mp4_filename": "kfk_kidsfit_2026-12-26_ig.mp4",
-        "mp4_bytes": 2829827,
-        "source_episode_id": "kfk_v3_2_20261226_ig_morning_protein_one_side",
+        "mp4_bytes": 2210719,
+        "source_episode_id": "kfk_v3_2_ig_boost_20261226_daily_10m_jump_vs_weekend",
         "is_ai_generated": true,
         "v3_2_spec": {
           "standard_version": "v3.2",
@@ -352,32 +349,37 @@
           ],
           "de_ai_score": 0,
           "clips_used": [
-            "W3_KFK_V118.mp4",
             "W3_KFK_V119.mp4",
             "KFK_Q04.mp4",
             "KFK_Q05.mp4",
             "KFK_Q06.mp4",
-            "KFK_Q08.mp4"
+            "W3_KFK_Q003.mp4"
           ],
           "subtitle_lines": [
-            "바쁜 아침에 빵이나 시리얼만 먹고",
-            "등교하는 날이 은근히 많잖아요",
-            "여기에 삶은 달걀이나 두부 한 조각만",
-            "더해도 오전 에너지가 달라져요",
-            "거창한 식단을 따로 차릴 필요 없이",
-            "단백질 반찬 한 가지만 챙기면 돼요",
-            "점심 전까지 군것질도 줄어들고",
-            "하루 세 끼 리듬이 편안히 잡혀요",
-            "오늘 아침 식탁에 작은 단백질 하나",
-            "가볍게 올려 보시는 건 어때요",
-            "우리 아이 현재 백분위 무료 확인",
-            "kidsfit.co.kr"
+            "주말 2시간 몰아 운동보다",
+            "매일 10분 점프가 키에 유리해요",
+            "성장판은 일주일에 한 번 지칠 때보다",
+            "짧고 잦은 세로 자극에 반응해요",
+            "주말에 무리하면 무릎만 피곤하고",
+            "평일 5일은 자극이 0분이 돼요",
+            "저녁 먹기 전 거실 매트 위에서",
+            "딱 10분 점프 루틴을 시작하세요",
+            "우리 아이 성장 속도와 백분위 확인",
+            "kidsfit.co.kr/go/ig"
           ],
-          "sha256_16": "691e54141123dc1c",
-          "measured_lufs": -24.2,
-          "actual_duration_sec": 14.0
+          "sha256_16": "e7a05d98fc8afe6f",
+          "kfk_cut4_chart": {
+            "duration_sec": 2.7,
+            "paper_bg": "#FAF8F4",
+            "x_bounds": [
+              110,
+              970
+            ],
+            "lr_diff_px": 1,
+            "tb_diff_px": 2
+          }
         },
-        "caption": "바쁜 등교 시간에 빵이나 시리얼만으로 아침을 때우는 날이 은근히 많잖아요.\n\n거창한 반찬을 새로 만들지 않아도 삶은 달걀 하나나 두부 한 조각, 우유 한 잔처럼 단백질 한 가지만 곁들이면 오전 컨디션이 훨씬 든든해져요.\n\n우리 집 초등 아이 아침 단골 메뉴는 무엇인가요? 댓글로 공유해 주세요.\n\n상업성 영양제 광고 없이 질병관리청 2017 백분위는 @kids_fit1 프로필 링크 (kidsfit.co.kr)에서 1분 만에 무료로 보실 수 있어요.\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n댓글에 '링크' 남겨주시면 질병관리청 2017 무료 1분 예상키 참고를 바로 보내드립니다.\n\n#아이아침식사 #아이키성장 #질병관리청성장도표 #초등맘기록"
+        "caption": "주말에 2시간 몰아서 운동시키는 것보다 평일 매일 10분 점프가 아이 성장판에 훨씬 유리해요.\n\n성장판은 일주일에 한 번 무리해서 지칠 때보다 짧더라도 매일 반복되는 수직 자극에 더 잘 반응합니다. 주말에 한 번 크게 뛰고 평일 5일을 책상에만 앉아 있으면 자극 공백이 너무 길어집니다. 4컷 체크표를 저장해 두셨다가 오늘 저녁 10분 점프 루틴으로 바꿔 보세요.\n\n아이 만 나이/키 숫자만 댓글로 남기시면 또래 백분위 구간 알려드릴게요! 직접 확인은 프로필 링크 kidsfit.co.kr/go/ig\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#초등키성장운동 #줄넘기키성장 #아이키성장 #질병관리청성장도표 #키즈핏"
       },
       "ig_carousel": {
         "enabled": false,

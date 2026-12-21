@@ -77,8 +77,8 @@
         "scheduled_kst": "09:13",
         "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-22_ig/tom_truthofmarket_2026-12-22_ig.mp4",
         "mp4_filename": "tom_truthofmarket_2026-12-22_ig.mp4",
-        "mp4_bytes": 3011083,
-        "source_episode_id": "tom_v3_2_20261222_ig_ss_62_67_70_math",
+        "mp4_bytes": 2637522,
+        "source_episode_id": "tom_v3_2_ig_test_20261222_dec31_rmd_5000_penalty",
         "is_ai_generated": true,
         "v3_2_spec": {
           "standard_version": "v3.2",
@@ -90,34 +90,32 @@
           "observed_all_cuts_body_font_sizes": [
             42
           ],
-          "max_line_width_px": 725,
+          "max_line_width_px": 799,
           "max_lr_diff_px": 1,
           "disclaimer_cuts": [
             6
           ],
           "de_ai_score": 0,
           "clips_used": [
-            "W3_TOM_Q013.mp4",
-            "W3_TOM_Q014.mp4",
-            "W3_TOM_Q015.mp4",
-            "W3_TOM_Q016.mp4",
-            "tom_05_TOM_AB09_PROOF_A.mp4"
+            "W3_TOM_V101.mp4",
+            "W3_TOM_V102.mp4",
+            "W3_TOM_V103.mp4",
+            "W3_TOM_V104.mp4",
+            "W3_TOM_V105.mp4"
           ],
           "subtitle_lines": [
-            "Claiming Social Security at 62",
-            "cuts your monthly check by 30%.",
-            "Waiting until 70 lifts that check",
-            "roughly 76% higher for life.",
-            "For couples, the higher check",
-            "stays on for the surviving spouse.",
-            "Bridge early years with T-Bills.",
-            "Protect the bigger lifetime check.",
-            "Run 62 vs 67 vs 70 math free",
-            "truthofmarket.com/tools"
+            "Miss Dec 31 on a $20K RMD,",
+            "and the IRS takes $5,000 fast.",
+            "A missed Required Minimum Payout",
+            "triggers a 25% IRS fine. No warning.",
+            "Wait until late December in a slump,",
+            "and forced stock sales hurt twice.",
+            "Automate your payout before Dec 15",
+            "from a dedicated short T-Bill sleeve.",
+            "Check your cash buffer math free",
+            "truthofmarket.com/go/ig"
           ],
-          "sha256_16": "3f39f0b518235221",
-          "measured_lufs": -24.3,
-          "actual_duration_sec": 14.6,
+          "sha256_16": "664950f5d2ff219f",
           "tom_cut4_chart": {
             "duration_sec": 2.7,
             "paper_bg": "#FAF8F4",
@@ -125,12 +123,11 @@
               110,
               970
             ],
-            "lr_diff_px": 2,
-            "tb_diff_px": 1,
-            "source_pin": "tom_w2_p10_social-security-62-vs-67-vs-70-breakeven.png"
+            "lr_diff_px": 1,
+            "tb_diff_px": 1
           }
         },
-        "caption": "Claiming Social Security at 62 cuts your monthly check by 30%.\n\nWaiting until 70 lifts that inflation-adjusted check roughly 76% higher for life. For married couples, that bigger benefit also carries on for the surviving spouse.\n\nAre you planning to claim at 62, 67, or hold out to 70? Comment below.\n\nCompare 62 vs 67 vs 70 breakeven math free via @truthofmarket profile link (truthofmarket.com, no login).\n\nEducational historical study only, not financial advice.\n\nComment 'check' below for the free 60s retirement stress-test link (sent right away).\n\n#SocialSecurity #RetirementPlanning #TreasuryBills #RetirementIncome"
+        "caption": "Miss the December 31 deadline on a $20,000 RMD and the IRS charges a 25% excise penalty: $5,000 gone.\n\nEven worse, scrambling in late December during a market dip forces you to sell beaten-down equities just to satisfy IRS paperwork. Keeping two years of expected RMDs inside a short Treasury bill sleeve removes both deadline stress and forced stock sales. Save the 3-row check table on Cut 4 before year-end.\n\nDrop your target retirement age (e.g. 62) below. I'll reply with the 24-month cash buffer math for your bracket. Free math in bio: truthofmarket.com/go/ig\n\nEducational historical study only, not financial advice.\n\n#RetirementPlanning #RMD #Dec31Deadline #TreasuryBills #WealthPreservation"
       },
       "ig_carousel": {
         "enabled": false,
@@ -332,8 +329,8 @@
         "scheduled_kst": "12:33",
         "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-22_ig/kfk_kidsfit_2026-12-22_ig.mp4",
         "mp4_filename": "kfk_kidsfit_2026-12-22_ig.mp4",
-        "mp4_bytes": 2550297,
-        "source_episode_id": "kfk_v3_2_20261222_ig_bone_age_elapsed_gap",
+        "mp4_bytes": 2154760,
+        "source_episode_id": "kfk_v3_2_ig_boost_20261222_night_fruit_reversal",
         "is_ai_generated": true,
         "v3_2_spec": {
           "standard_version": "v3.2",
@@ -346,38 +343,43 @@
             46
           ],
           "max_line_width_px": 767,
-          "max_lr_diff_px": 0,
+          "max_lr_diff_px": 1,
           "disclaimer_cuts": [
             6
           ],
           "de_ai_score": 0,
           "clips_used": [
-            "W3_KFK_Q012.mp4",
-            "W3_KFK_Q003.mp4",
-            "W2_KFK_Q006.mp4",
-            "W3_KFK_Q015.mp4",
-            "kfk_07_KFK_AB04_CURIOSITY_B.mp4",
-            "W2_KFK_Q003.mp4"
+            "W3_KFK_V102.mp4",
+            "W3_KFK_V103.mp4",
+            "W3_KFK_V104.mp4",
+            "W3_KFK_V105.mp4",
+            "W3_KFK_V106.mp4"
           ],
           "subtitle_lines": [
-            "작년에 찍은 뼈나이 결과지를",
-            "올해 그대로 쓰면 오차가 커져요",
-            "그사이 지나간 개월 수만큼",
-            "아이 성장 시계도 같이 움직여요",
-            "예전 결과 숫자 하나에 묶여서",
-            "지금 흐름을 놓치기 쉬워요",
-            "지난 검사 뒤 얼마나 자랐는지",
-            "최근 6개월 폭을 같이 봐야 해요",
-            "오늘 현재 키와 경과 개월 수로",
-            "우리 아이 흐름부터 체크해 봐요",
-            "우리 아이 6개월 성장 흐름 무료 확인",
-            "kidsfit.co.kr"
+            "밤 9시 과일 한 접시가",
+            "아이 밤 성장호르몬을 막아요",
+            "몸에 좋은 줄 알고 챙긴 과당이",
+            "잠들기 직전 혈당을 확 올려요",
+            "인슐린이 올라간 밤 11시에는",
+            "성장호르몬 분비가 뚝 떨어져요",
+            "오늘부터 과일은 오후 4시 전,",
+            "저녁 뒤엔 미지근한 물만 챙겨요",
+            "우리 아이 또래 백분위 1분 무료 확인",
+            "kidsfit.co.kr/go/ig"
           ],
-          "sha256_16": "843b8581df5e9674",
-          "measured_lufs": -24.2,
-          "actual_duration_sec": 14.0
+          "sha256_16": "877f32f099f0e9a5",
+          "kfk_cut4_chart": {
+            "duration_sec": 2.7,
+            "paper_bg": "#FAF8F4",
+            "x_bounds": [
+              110,
+              970
+            ],
+            "lr_diff_px": 1,
+            "tb_diff_px": 2
+          }
         },
-        "caption": "작년에 찍은 뼈나이 결과지를 올해 그대로 쓰면 오차가 커져요.\n\n그사이 지나간 개월 수만큼 아이의 성장 시계도 함께 움직여요. 예전 숫자 하나에 묶여 있기보다 지난 검사 뒤 최근 여섯 달 동안 얼마나 자랐는지 같이 살펴보세요.\n\n최근 6개월 사이 우리 아이 키 변화가 눈에 띄셨나요? 댓글로 나눠 주세요.\n\n상업성 영양제 광고 없이 질병관리청 2017 성장 흐름은 @kids_fit1 프로필 링크 (kidsfit.co.kr)에서 무료로 확인하실 수 있어요.\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n댓글에 '링크' 남겨주시면 질병관리청 2017 무료 1분 예상키 참고를 바로 보내드립니다.\n\n#아이키성장 #뼈나이시차 #질병관리청성장도표 #초등키성장"
+        "caption": "밤 9시 달콤한 과일 한 접시가 아이 밤 성장호르몬을 막고 있었어요.\n\n몸에 좋은 간식이라 챙겨 준 과일이 잠들기 직전 혈당과 인슐린을 확 올려 놓습니다. 밤 11시 깊은 잠 구간에 성장호르몬이 잘 나오려면 과일은 오후 4시 전에 마감하고 잠들기 3시간 전부터는 물만 마시게 해 주세요. 오늘 밤 4컷 체크표 저장해 두셨다가 저녁 식탁에서 바로 바꿔 보세요.\n\n아이 만 나이/키 숫자만 댓글로 남기시면 또래 백분위 구간 알려드릴게요! 직접 확인은 프로필 링크 kidsfit.co.kr/go/ig\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#아이키성장 #초등키성장 #질병관리청성장도표 #어린이수면습관 #키즈핏"
       },
       "ig_carousel": {
         "enabled": false,

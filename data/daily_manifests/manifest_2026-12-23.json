@@ -77,8 +77,8 @@
         "scheduled_kst": "09:13",
         "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-23_ig/tom_truthofmarket_2026-12-23_ig.mp4",
         "mp4_filename": "tom_truthofmarket_2026-12-23_ig.mp4",
-        "mp4_bytes": 2988740,
-        "source_episode_id": "tom_v3_2_20261223_ig_home_sale_63_irmaa_65",
+        "mp4_bytes": 2672254,
+        "source_episode_id": "tom_v3_2_ig_test_20261223_dec31_roth_12_vs_22_gap",
         "is_ai_generated": true,
         "v3_2_spec": {
           "standard_version": "v3.2",
@@ -90,34 +90,32 @@
           "observed_all_cuts_body_font_sizes": [
             42
           ],
-          "max_line_width_px": 692,
+          "max_line_width_px": 819,
           "max_lr_diff_px": 1,
           "disclaimer_cuts": [
             6
           ],
           "de_ai_score": 0,
           "clips_used": [
-            "W3_TOM_Q006.mp4",
-            "W3_TOM_Q008.mp4",
-            "W3_TOM_Q014.mp4",
-            "W3_TOM_Q019.mp4",
-            "W3_TOM_Q016.mp4"
+            "W3_TOM_V106.mp4",
+            "W3_TOM_V107.mp4",
+            "W3_TOM_V108.mp4",
+            "W3_TOM_V109.mp4",
+            "W3_TOM_V110.mp4"
           ],
           "subtitle_lines": [
-            "Selling a home at age 63",
-            "can raise Medicare bills at 65.",
-            "IRMAA looks back two years.",
-            "Your 63 return sets age-65 bills.",
-            "Gains past the home exclusion",
-            "count toward Medicare MAGI.",
-            "Check your sale-year headroom",
-            "two full years before Medicare.",
-            "Check age-63 IRMAA math free",
-            "truthofmarket.com/tools"
+            "Skip Dec 31 Roth math, and pay",
+            "$10,000 extra tax per $100K.",
+            "Between retirement and age 73,",
+            "your 12% tax bracket sits open. Use it.",
+            "Once RMDs hit, stacked payouts",
+            "jump straight to the 22% bracket.",
+            "Fill your 12% bracket before Dec 31",
+            "while RMDs are still years away.",
+            "Model your bracket runway free",
+            "truthofmarket.com/go/ig"
           ],
-          "sha256_16": "55f27d759fe7e9b7",
-          "measured_lufs": -24.3,
-          "actual_duration_sec": 14.6,
+          "sha256_16": "2a005a39e16783a8",
           "tom_cut4_chart": {
             "duration_sec": 2.7,
             "paper_bg": "#FAF8F4",
@@ -125,12 +123,11 @@
               110,
               970
             ],
-            "lr_diff_px": 2,
-            "tb_diff_px": 1,
-            "source_pin": "tom_w2_p03_medicare-irmaa-property-sale-63.png"
+            "lr_diff_px": 1,
+            "tb_diff_px": 1
           }
         },
-        "caption": "Selling a home at age 63 can raise your Medicare bills at age 65.\n\nMedicare IRMAA looks back two full years at your prior federal tax return. Taxable gains above the married $500K or single $250K exclusion count directly toward Medicare MAGI.\n\nAre you planning a downsizing sale before age 65? Share your timeline below.\n\nCheck age-63 IRMAA headroom free via @truthofmarket profile link (truthofmarket.com, no login).\n\nEducational historical study only, not financial advice.\n\nComment 'check' below for the free 60s retirement stress-test link (sent right away).\n\n#MedicareIRMAA #Downsizing #RetirementPlanning #TaxPlanning"
+        "caption": "Letting the December 31 Roth window close unused can add $10,000 in extra federal tax per $100,000 later.\n\nThe years between your last paycheck and age-73 RMDs often leave generous room inside the 12% bracket. Once mandatory distributions stack on top of Social Security, that same $100,000 easily jumps to 22%. Save Cut 4 to review your bracket headroom before December 31.\n\nDrop your target retirement age (e.g. 62) below. I'll reply with the 24-month cash buffer math for your bracket. Free math in bio: truthofmarket.com/go/ig\n\nEducational historical study only, not financial advice.\n\n#RothConversion #RetirementTaxes #Dec31Deadline #TaxPlanning #RetirementPlanning"
       },
       "ig_carousel": {
         "enabled": false,
@@ -332,8 +329,8 @@
         "scheduled_kst": "12:33",
         "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-23_ig/kfk_kidsfit_2026-12-23_ig.mp4",
         "mp4_filename": "kfk_kidsfit_2026-12-23_ig.mp4",
-        "mp4_bytes": 2832660,
-        "source_episode_id": "kfk_v3_2_20261223_ig_annual_velocity_5cm",
+        "mp4_bytes": 2536666,
+        "source_episode_id": "kfk_v3_2_ig_boost_20261223_milk_3_4_cups_reversal",
         "is_ai_generated": true,
         "v3_2_spec": {
           "standard_version": "v3.2",
@@ -345,39 +342,44 @@
           "observed_all_cuts_body_font_sizes": [
             46
           ],
-          "max_line_width_px": 769,
+          "max_line_width_px": 767,
           "max_lr_diff_px": 1,
           "disclaimer_cuts": [
             6
           ],
           "de_ai_score": 0,
           "clips_used": [
-            "W2_KFK_Q003.mp4",
-            "W2_KFK_Q001.mp4",
-            "kfk_06_KFK_AB02_LOSS_B.mp4",
-            "W3_KFK_Q015.mp4",
-            "kfk_01_KFK_AB01_LOSS_A.mp4",
-            "W3_KFK_Q012.mp4"
+            "W3_KFK_V107.mp4",
+            "W3_KFK_V108.mp4",
+            "W3_KFK_V109.mp4",
+            "W3_KFK_V110.mp4",
+            "W3_KFK_V111.mp4"
           ],
           "subtitle_lines": [
-            "새 학기 반 번호가 앞쪽이라고",
-            "마음이 철렁 내려앉을 때 있잖아요",
-            "그런데 반 친구들은 생일 달이",
-            "최대 열한 달이나 차이 나요",
-            "남들과 한 번 줄 세워 보기보다",
-            "1년에 몇 cm 크는지가 훨씬 중요해요",
-            "사춘기 전엔 1년에 5cm 안팎으로",
-            "꾸준히 크는지부터 살피면 돼요",
-            "오늘부터 반 번호 대신 우리 아이",
-            "6개월 변화 폭을 기록해 봐요",
-            "우리 아이 연간 성장 속도 무료 확인",
-            "kidsfit.co.kr"
+            "하루 우유 4잔 마시는 아이,",
+            "오히려 키가 덜 클 수 있어요",
+            "우유 칼슘이 너무 많이 쌓이면",
+            "장 속 철분 흡수를 꽉 막아요",
+            "배가 불러 밥과 고기를 안 먹어",
+            "단백질이 매일 비기 쉬워요",
+            "내일부터 우유는 하루 2잔까지,",
+            "꼭 식사 사이 간식으로만 주세요",
+            "우리 아이 또래 백분위 1분 무료 확인",
+            "kidsfit.co.kr/go/ig"
           ],
-          "sha256_16": "243c26284d461663",
-          "measured_lufs": -24.2,
-          "actual_duration_sec": 14.0
+          "sha256_16": "90c05225cd2febf7",
+          "kfk_cut4_chart": {
+            "duration_sec": 2.7,
+            "paper_bg": "#FAF8F4",
+            "x_bounds": [
+              110,
+              970
+            ],
+            "lr_diff_px": 1,
+            "tb_diff_px": 2
+          }
         },
-        "caption": "새 학기 반 번호가 앞쪽이라고 마음이 철렁 내려앉을 때 있잖아요.\n\n그런데 같은 반 친구들도 생일 달이 최대 열한 달이나 차이 나요. 남들과 한 번 줄 세워 보기보다 사춘기 전 1년에 5cm 안팎으로 꾸준히 크는지부터 살피는 게 먼저예요.\n\n우리 아이 지난 1년 키는 몇 cm쯤 자랐나요? 댓글로 나눠 주세요.\n\n상업성 영양제 광고 없이 질병관리청 2017 성장 속도는 @kids_fit1 프로필 링크 (kidsfit.co.kr)에서 1분 만에 무료로 보실 수 있어요.\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n댓글에 '링크' 남겨주시면 질병관리청 2017 무료 1분 예상키 참고를 바로 보내드립니다.\n\n#아이키성장 #연간성장속도 #질병관리청성장도표 #초등키성장"
+        "caption": "하루 우유 3~4잔 꼬박꼬박 마시는데도 밥맛이 떨어지고 키가 더디다면 우유 양부터 줄여야 해요.\n\n우유를 700ml 넘게 마시면 칼슘이 철분 흡수를 방해하고 배만 불러서 정작 뼈와 근육을 키우는 밥과 단백질 섭취가 줄어듭니다. 하루 1~2잔(400ml 안쪽)으로 줄이고 식사 사이 간식으로만 챙겨 주세요. 4컷 체크표를 저장해 두셨다가 내일 냉장고 앞에서 바로 적용해 보세요.\n\n아이 만 나이/키 숫자만 댓글로 남기시면 또래 백분위 구간 알려드릴게요! 직접 확인은 프로필 링크 kidsfit.co.kr/go/ig\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#아이키성장 #우유적정량 #초등영양습관 #질병관리청성장도표 #키즈핏"
       },
       "ig_carousel": {
         "enabled": false,

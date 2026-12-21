@@ -77,8 +77,8 @@
         "scheduled_kst": "09:13",
         "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-28_ig/tom_truthofmarket_2026-12-28_ig.mp4",
         "mp4_filename": "tom_truthofmarket_2026-12-28_ig.mp4",
-        "mp4_bytes": 2978353,
-        "source_episode_id": "tom_v3_2_20261228_ig_aca_65k_spending_account_order",
+        "mp4_bytes": 2631094,
+        "source_episode_id": "tom_v3_2_ig_test_20261228_dec31_rebalance_6040_to_78pct",
         "is_ai_generated": true,
         "v3_2_spec": {
           "standard_version": "v3.2",
@@ -90,34 +90,32 @@
           "observed_all_cuts_body_font_sizes": [
             42
           ],
-          "max_line_width_px": 709,
+          "max_line_width_px": 786,
           "max_lr_diff_px": 1,
           "disclaimer_cuts": [
             6
           ],
           "de_ai_score": 0,
           "clips_used": [
-            "W3_TOM_V109.mp4",
-            "W3_TOM_V110.mp4",
+            "TOM_Q25.mp4",
             "W1_TOM_Q002.mp4",
             "W1_TOM_Q004.mp4",
-            "W2_TOM_Q001.mp4"
+            "W2_TOM_Q001.mp4",
+            "W2_TOM_Q002.mp4"
           ],
           "subtitle_lines": [
-            "Two early retirees spend $65K",
-            "at age 60 before Medicare starts.",
-            "One pulls 100% from an IRA.",
-            "Full ACA bills hit right away.",
-            "The other blends taxable cash",
-            "and keeps reported MAGI calm.",
-            "Map your taxable and Roth mix",
-            "before leaving work early.",
-            "Compare ACA draw orders free",
-            "truthofmarket.com/tools"
+            "Skip Dec 31 rebalancing, and 60/40",
+            "drifts to 78% stocks fast.",
+            "After strong tech rallies, your safe",
+            "mix drifts fast. Risk jumps quietly.",
+            "In the next bear market, that drift",
+            "makes your drawdown 40% deeper.",
+            "Rebalance inside your IRA by Dec 31",
+            "to lock gains back into safety cash.",
+            "Check your portfolio cushion free",
+            "truthofmarket.com/go/ig"
           ],
-          "sha256_16": "5c5df77202fa1079",
-          "measured_lufs": -24.3,
-          "actual_duration_sec": 14.6,
+          "sha256_16": "f3e92842260b95f2",
           "tom_cut4_chart": {
             "duration_sec": 2.7,
             "paper_bg": "#FAF8F4",
@@ -125,12 +123,11 @@
               110,
               970
             ],
-            "lr_diff_px": 2,
-            "tb_diff_px": 1,
-            "source_pin": "tom_w2_p16_aca-bridge-taxable-vs-ira-order.png"
+            "lr_diff_px": 1,
+            "tb_diff_px": 1
           }
         },
-        "caption": "Two early retirees can both spend $65,000 at age 60 and pay vastly different ACA healthcare premiums.\n\nPulling 100% from a pre-tax IRA lifts reported MAGI, while blending taxable cash basis and Roth principal keeps marketplace costs calm.\n\nHow are you planning to bridge healthcare before age 65? Comment below.\n\nCompare draw orders free via @truthofmarket profile link (truthofmarket.com, no login).\n\nEducational historical study only, not financial advice.\n\nComment 'check' below for the free 60s retirement stress-test link (sent right away).\n\n#EarlyRetirement #ACAHealthcare #TaxPlanning #RetirementPlanning"
+        "caption": "An unrebalanced 60/40 retirement portfolio can quietly drift to 78% stocks after strong tech years, making the next crash drawdown 40% deeper.\n\nMost retirees think they own a moderate mix until a bear market exposes how oversized their equity slice became. Trimming winners inside a tax-deferred IRA before December 31 triggers zero capital gains tax and refills your safety sleeve. Save Cut 4 for your year-end portfolio check.\n\nDrop your target retirement age (e.g. 62) below. I'll reply with the 24-month cash buffer math for your bracket. Free math in bio: truthofmarket.com/go/ig\n\nEducational historical study only, not financial advice.\n\n#PortfolioRebalancing #6040Portfolio #RetirementPlanning #RiskManagement #TreasuryBills"
       },
       "ig_carousel": {
         "enabled": false,
@@ -332,8 +329,8 @@
         "scheduled_kst": "12:33",
         "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-28_ig/kfk_kidsfit_2026-12-28_ig.mp4",
         "mp4_filename": "kfk_kidsfit_2026-12-28_ig.mp4",
-        "mp4_bytes": 2917232,
-        "source_episode_id": "kfk_v3_2_20261228_ig_three_posture_checks_measure",
+        "mp4_bytes": 2186140,
+        "source_episode_id": "kfk_v3_2_ig_boost_20261228_same_grade_11m_birthday_illusion",
         "is_ai_generated": true,
         "v3_2_spec": {
           "standard_version": "v3.2",
@@ -345,39 +342,44 @@
           "observed_all_cuts_body_font_sizes": [
             46
           ],
-          "max_line_width_px": 786,
+          "max_line_width_px": 772,
           "max_lr_diff_px": 1,
           "disclaimer_cuts": [
             6
           ],
           "de_ai_score": 0,
           "clips_used": [
-            "W3_KFK_V107.mp4",
-            "W3_KFK_V108.mp4",
-            "KFK_Q29.mp4",
-            "KFK_Q30.mp4",
-            "W1_KFK_Q003.mp4",
-            "W1_KFK_Q007.mp4"
+            "KFK_Q09.mp4",
+            "KFK_Q11.mp4",
+            "KFK_Q13.mp4",
+            "KFK_Q14.mp4",
+            "KFK_Q20.mp4"
           ],
           "subtitle_lines": [
-            "집에서 키를 잴 때 고개만 살짝 들어도",
-            "0.5cm 넘게 차이가 벌어져요",
-            "정확한 기록을 남기려면 맨발로 서서",
-            "뒤꿈치와 엉덩이를 벽에 붙이세요",
-            "턱은 당기고 시선은 정면을 본 채",
-            "두꺼운 책을 수평으로 올려 재요",
-            "항상 같은 벽 같은 아침에 재야",
-            "1년 성장 속도가 깔끔하게 나와요",
-            "오늘 잰 정확한 아침 키 숫자로",
-            "백분위부터 확인해 보세요",
-            "우리 아이 정확한 백분위 무료 확인",
-            "kidsfit.co.kr"
+            "같은 반 친구랑 키 비교하면",
+            "11개월 생일 착시에 속아요",
+            "1월생과 12월생은 같은 학년이어도",
+            "평균 키가 5cm 넘게 차이 나요",
+            "늦은 생일 아이를 학년 평균과",
+            "비교하면 멀쩡한 키도 작아 보여요",
+            "반 친구 키 말고 우리 아이 만 개월 수",
+            "백분위 구간부터 바로 확인해 보세요",
+            "만 개월 수 또래 백분위 무료 확인",
+            "kidsfit.co.kr/go/ig"
           ],
-          "sha256_16": "3c2944f518aa6476",
-          "measured_lufs": -24.2,
-          "actual_duration_sec": 14.0
+          "sha256_16": "175ab96175c45b20",
+          "kfk_cut4_chart": {
+            "duration_sec": 2.7,
+            "paper_bg": "#FAF8F4",
+            "x_bounds": [
+              110,
+              970
+            ],
+            "lr_diff_px": 1,
+            "tb_diff_px": 2
+          }
         },
-        "caption": "집에서 아이 키를 잴 때 턱만 살짝 치켜들어도 0.5cm 이상 오차가 생겨요.\n\n맨발로 뒤꿈치와 엉덩이를 벽에 붙이고 시선을 정면으로 맞춘 뒤, 매달 같은 아침 시간에 재 두면 연간 성장 속도가 깔끔하게 보여요.\n\n집에 아이 키를 표시해 두는 전용 벽면이나 기록장이 있으신가요? 댓글로 남겨 주세요.\n\n상업성 영양제 광고 없이 질병관리청 2017 백분위는 @kids_fit1 프로필 링크 (kidsfit.co.kr)에서 1분 만에 무료로 확인하실 수 있어요.\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n댓글에 '링크' 남겨주시면 질병관리청 2017 무료 1분 예상키 참고를 바로 보내드립니다.\n\n#집에서키재기 #아이키성장 #질병관리청성장도표 #초등키측정"
+        "caption": "같은 반 친구 옆에 세워 보고 우리 아이가 작다고 걱정하셨다면 11개월 생일 착시일 가능성이 커요.\n\n1월생과 12월생은 같은 학년이어도 평균 키 차이가 5cm 넘게 납니다. 늦은 생일 아이를 학년 평균과 비교하면 정상 구간인데도 괜히 작아 보이기 쉽습니다. 4컷 체크표를 저장해 두셨다가 반 친구 비교 대신 우리 아이 만 개월 수 기준 백분위부터 확인해 보세요.\n\n아이 만 나이/키 숫자만 댓글로 남기시면 또래 백분위 구간 알려드릴게요! 직접 확인은 프로필 링크 kidsfit.co.kr/go/ig\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#만개월수백분위 #아이키성장 #초등키성장 #질병관리청성장도표 #키즈핏"
       },
       "ig_carousel": {
         "enabled": false,

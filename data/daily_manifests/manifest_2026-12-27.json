@@ -77,8 +77,8 @@
         "scheduled_kst": "09:13",
         "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-27_ig/tom_truthofmarket_2026-12-27_ig.mp4",
         "mp4_filename": "tom_truthofmarket_2026-12-27_ig.mp4",
-        "mp4_bytes": 3025871,
-        "source_episode_id": "tom_v3_2_20261227_ig_three_bucket_calm_retirement_map",
+        "mp4_bytes": 2685432,
+        "source_episode_id": "tom_v3_2_ig_test_20261227_year1_crash_drains_9yrs_early",
         "is_ai_generated": true,
         "v3_2_spec": {
           "standard_version": "v3.2",
@@ -90,34 +90,32 @@
           "observed_all_cuts_body_font_sizes": [
             42
           ],
-          "max_line_width_px": 854,
+          "max_line_width_px": 787,
           "max_lr_diff_px": 1,
           "disclaimer_cuts": [
             6
           ],
           "de_ai_score": 0,
           "clips_used": [
-            "W3_TOM_V105.mp4",
-            "W3_TOM_V106.mp4",
             "TOM_Q27.mp4",
             "TOM_Q29.mp4",
-            "TOM_Q30.mp4"
+            "TOM_Q30.mp4",
+            "W1_TOM_F002.mp4",
+            "W1_TOM_Q001.mp4"
           ],
           "subtitle_lines": [
-            "One mixed portfolio makes red weeks",
-            "feel chaotic in retirement.",
-            "Give every dollar one clear job",
-            "across three simple buckets.",
-            "Short T-Bills pay the next 24 months.",
-            "Defensive healthcare adds calm ballast.",
-            "Write your three bucket numbers",
-            "on a single sheet this Sunday.",
-            "Build your 3-bucket map free",
-            "truthofmarket.com/tools"
+            "A -25% crash in Year 1 drains",
+            "your 401(k) nine years early.",
+            "Two retirees earn the exact same",
+            "7% average. Only the timing differs.",
+            "Selling shares for bills during",
+            "an early drop breaks recovery math.",
+            "Fund 24 months of bills in T-Bills",
+            "before your final paycheck arrives.",
+            "Run your Year-1 crash math free",
+            "truthofmarket.com/go/ig"
           ],
-          "sha256_16": "6bf2f51113aae378",
-          "measured_lufs": -24.3,
-          "actual_duration_sec": 14.6,
+          "sha256_16": "fa990a77f7216dd7",
           "tom_cut4_chart": {
             "duration_sec": 2.7,
             "paper_bg": "#FAF8F4",
@@ -125,12 +123,11 @@
               110,
               970
             ],
-            "lr_diff_px": 2,
-            "tb_diff_px": 1,
-            "source_pin": "tom_w2_p20_sunday-10min-3bucket-retirement-map.png"
+            "lr_diff_px": 1,
+            "tb_diff_px": 1
           }
         },
-        "caption": "Splitting retirement savings into three clear jobs takes the panic out of red market weeks.\n\nKeep 24 months of bills in short T-Bills, pair defensive healthcare as ballast, and let long-term growth compound untouched.\n\nDo you organize your retirement accounts by buckets or one single blend? Comment below.\n\nExplore all 20 free worksheets via @truthofmarket profile link (truthofmarket.com, no login).\n\nEducational historical study only, not financial advice.\n\nComment 'check' below for the free 60s retirement stress-test link (sent right away).\n\n#ThreeBucketStrategy #RetirementPlanning #TreasuryBills #PortfolioDiscipline"
+        "caption": "Two retirees can earn the exact same 7% average return, yet a -25% crash in Year 1 can drain a 401(k) nine years earlier.\n\nWhen monthly expenses force you to liquidate equity shares right at the bottom, fewer shares remain to capture the rebound. Building a 24-month short Treasury cushion before your last paycheck turns forced selling into patience. Save the Cut 4 table to pressure-test your sequence risk.\n\nDrop your target retirement age (e.g. 62) below. I'll reply with the 24-month cash buffer math for your bracket. Free math in bio: truthofmarket.com/go/ig\n\nEducational historical study only, not financial advice.\n\n#SequenceRisk #401kRetirement #CashBuffer #TreasuryBills #RetirementPlanning"
       },
       "ig_carousel": {
         "enabled": false,
@@ -332,8 +329,8 @@
         "scheduled_kst": "12:33",
         "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-27_ig/kfk_kidsfit_2026-12-27_ig.mp4",
         "mp4_filename": "kfk_kidsfit_2026-12-27_ig.mp4",
-        "mp4_bytes": 2904939,
-        "source_episode_id": "kfk_v3_2_20261227_ig_percentile_slope_matters",
+        "mp4_bytes": 2559619,
+        "source_episode_id": "kfk_v3_2_ig_boost_20261227_skip_breakfast_protein_gap",
         "is_ai_generated": true,
         "v3_2_spec": {
           "standard_version": "v3.2",
@@ -345,39 +342,44 @@
           "observed_all_cuts_body_font_sizes": [
             46
           ],
-          "max_line_width_px": 770,
+          "max_line_width_px": 708,
           "max_lr_diff_px": 1,
           "disclaimer_cuts": [
             6
           ],
           "de_ai_score": 0,
           "clips_used": [
-            "W3_KFK_V103.mp4",
-            "W3_KFK_V104.mp4",
+            "W3_KFK_Q020.mp4",
+            "KFK_AB10_PROOF_B.mp4",
+            "KFK_Q02.mp4",
             "KFK_Q16.mp4",
-            "KFK_Q18.mp4",
-            "KFK_Q20.mp4",
-            "KFK_Q21.mp4"
+            "KFK_Q18.mp4"
           ],
           "subtitle_lines": [
-            "같은 50백분위 아이 둘이 있어도",
-            "6개월 뒤 그림은 완전히 달라요",
-            "한 아이는 40에서 올라온 선이고",
-            "다른 아이는 65에서 내려온 선이에요",
-            "그래서 오늘 하루 백분위 점 하나보다",
-            "선 기울기가 유지되는지가 중요해요",
-            "내 아이만의 곡선을 따라가는지",
-            "반년 단위로 점을 이어 보세요",
-            "오늘 첫 점 하나만 찍어 두면",
-            "여섯 달 뒤 기울기가 바로 보여요",
-            "우리 아이 백분위 곡선 무료 확인",
-            "kidsfit.co.kr"
+            "아침 거르고 간식 몰아먹으면",
+            "연간 성장속도가 뚝 떨어져요",
+            "오전 내내 단백질이 비어 있으면",
+            "몸이 뼈를 키울 재료가 모자라요",
+            "하교 뒤 빵과 과자로 배를 채우면",
+            "저녁 밥상 단백질까지 놓쳐요",
+            "바쁜 아침에도 삶은 달걀 하나,",
+            "오후 간식은 견과류로 바꿔 보세요",
+            "우리 아이 연간 성장속도 1분 확인",
+            "kidsfit.co.kr/go/ig"
           ],
-          "sha256_16": "bb13268c142935de",
-          "measured_lufs": -24.2,
-          "actual_duration_sec": 14.0
+          "sha256_16": "ae1cb5acc34d30c7",
+          "kfk_cut4_chart": {
+            "duration_sec": 2.7,
+            "paper_bg": "#FAF8F4",
+            "x_bounds": [
+              110,
+              970
+            ],
+            "lr_diff_px": 1,
+            "tb_diff_px": 2
+          }
         },
-        "caption": "같은 50백분위라도 40에서 올라온 흐름과 65에서 내려온 흐름은 전혀 다른 이야기예요.\n\n오늘 하루 백분위 숫자 하나에 일희일비하기보다, 6개월마다 점을 찍어 우리 아이 곡선 기울기가 안정적으로 이어지는지 살펴보세요.\n\n올해 아이 키 기록을 몇 번 정도 적어 두셨나요? 댓글로 알려 주세요.\n\n상업성 영양제 광고 없이 질병관리청 2017 백분위는 @kids_fit1 프로필 링크 (kidsfit.co.kr)에서 1분 만에 무료로 확인하실 수 있어요.\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n댓글에 '링크' 남겨주시면 질병관리청 2017 무료 1분 예상키 참고를 바로 보내드립니다.\n\n#성장곡선 #아이키성장 #질병관리청성장도표 #초등키기록"
+        "caption": "아침을 거르고 하교 뒤 빵과 과자로 배를 채우는 습관이 아이 연간 성장속도(cm/yr)를 깎아먹어요.\n\n오전 내내 단백질 공급이 비어 있고 오후엔 당류 간식으로 배가 차면, 저녁 식탁에서 정작 뼈와 근육을 만드는 단백질을 먹지 못합니다. 초등 아이는 1년에 5~6cm 안팎 자라는지 살피면서 아침에 삶은 달걀 하나라도 꼭 챙겨 주세요. 4컷 체크표를 저장해 두셨다가 내일 아침 식탁부터 바로 써 보세요.\n\n아이 만 나이/키 숫자만 댓글로 남기시면 또래 백분위 구간 알려드릴게요! 직접 확인은 프로필 링크 kidsfit.co.kr/go/ig\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#초등아침식사 #연간성장속도 #아이키성장 #질병관리청성장도표 #키즈핏"
       },
       "ig_carousel": {
         "enabled": false,
