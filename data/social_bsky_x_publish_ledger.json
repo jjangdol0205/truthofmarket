@@ -3017,10 +3017,31 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-21T12:21:18.319328+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-22",
+      "topic_id": "GBA_DEC_DRAWDOWN_27VS50",
+      "headline": "最大下落率 -27.8% vs -50.9%：50代・60代の資産寿命を分ける暴落時の下げ幅",
+      "first_sentence": "最大下落率 -27.8% vs -50.9%：50代・60代の資産寿命を分ける暴落時の下げ幅",
+      "reply_text": "成長投資枠1,200万円・つみたて投資枠600万円の配分を、過去25年の回復期間データとあわせて整理した教育用ページはこちらです：",
+      "reply_delay_sec": 37.24,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n57epuye5g2c",
+      "post_cid": "bafyreigdrz6ap6zmj77g34lshxfnkguaq2krtzuxjx7prsolere6h7hqxy",
+      "reply_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n57eqyq6zt2x",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-22T05:26:57.964475+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-21 12:21:18 KST",
+  "updated_at_kst": "2026-12-22 05:26:57 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
