@@ -3122,10 +3122,31 @@
       "link": "https://kisfitglobal.com/tools/",
       "status": "published_live",
       "published_at_kst": "2026-12-22T09:26:44.541058+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#FinSky",
+      "date": "2026-12-22",
+      "topic_id": "tom_eg_25_azulwells_40k_cash_buffer",
+      "headline": "On $40K/yr retired: is two years of cash enough, or five?",
+      "first_sentence": "On $40K/yr retired: is two years of cash enough, or five?",
+      "reply_text": "Here is the cash-buffer sizing and sweep-drag worksheet I used: https://truthofmarket.com/go/t-sweep Educational study only, not financial advice.",
+      "reply_delay_sec": 50.25,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n57syuwdya2q",
+      "post_cid": "bafyreif3jpwjxedoktetjdaqgbwrdlmta3w4rr6pbyg2x7ezp2325quxbm",
+      "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n57t2f4btz2v",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-22T09:42:45.310503+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-22 09:26:44 KST",
+  "updated_at_kst": "2026-12-22 09:42:45 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
