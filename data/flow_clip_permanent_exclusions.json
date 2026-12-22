@@ -1,8 +1,14 @@
 {
-  "schema_version": "flow-clip-permanent-exclusions-v1",
-  "updated_at_kst": "2026-12-20T23:39:00+09:00",
-  "directive_id": "PROMO-V3-2-QUEUE-7D-01-FLOW",
-  "policy": "Any clip listed here is permanently banned from all KFK/TOM/global video assemblies (Fail-Closed).",
+  "schema_version": "flow-clip-permanent-exclusions-v1.1",
+  "updated_at_kst": "2026-12-22T12:58:00+09:00",
+  "directive_id": "PROMO-FLOW-QA-VISUAL-LOCK-01",
+  "policy": "Any clip listed here is permanently banned from all new KFK/TOM/global video assemblies (Fail-Closed). Entries carrying `effective_from_date` enforce Fail-Closed blocking on all new builds (`manifest_date=None`) and manifests dated >= `effective_from_date`, while preserving frozen pre-existing 2026-12-21..30 manifests 0B untouched.",
+  "visual_qa_hard_rules": [
+    "RULE_1_PROP_NUMBER_TICK_CLOCK_LABEL_BLUR: Immediately reject & permanently ban any clip with blurred/garbled AI numbers, ruler ticks, wall clocks, compass dials, or product/book labels.",
+    "RULE_2_UNREALISTIC_PLACEMENT_OR_HYBRID_MATERIAL: Immediately reject & permanently ban any clip with unnatural object placement (e.g., glowing tablet on hallway floor at door gap) or hybrid mismatched furniture materials (e.g., milled oak top joined to raw birch log legs).",
+    "RULE_3_CUT6_URL_AND_DISCLAIMER_HIGH_CONTRAST: Cut 6 URL and disclaimer must use high-contrast bright ink (#FFFFFF / #F3F4F6) + subtle dark outline/shadow + edge-free localized gradient scrim (25-35% opacity), with ZERO opaque card boxes or fake pill buttons.",
+    "RULE_4_ALL_CUTS_SUBTITLE_CRISPNESS: Preserve locked font size (KFK 46px / TOM 42px) and individual-line centering (<=2px), upgrading to Bold weight + pure #FFFFFF + stroke_width 1-2px dark outline + tight drop shadow + localized soft bottom scrim (25-35% opacity)."
+  ],
   "excluded_clips": [
     {
       "clip_id": "W3_KFK_Q002",
@@ -11,7 +17,7 @@
       "relative_path": "flow_vault/div_5/W3_KFK_Q002.mp4",
       "banned_at_kst": "2026-12-20T17:58:00+09:00",
       "reason": "AI-generated awkward digits ('50 5216') rendered on white adult sneaker tongues — permanently banned per PROMO-SAMPLE-PILOT-03-REV.",
-      "approved_replacement": "flow_vault/div_5/W3_KFK_Q007.mp4"
+      "approved_replacement": "flow_vault/div_5/W3_KFK_V104.mp4"
     },
     {
       "clip_id": "W3_KFK_V101",
@@ -21,6 +27,39 @@
       "banned_at_kst": "2026-12-20T23:39:00+09:00",
       "reason": "Tiny '7/16' corner text artifact caught on visual QA during PROMO-V3-2-QUEUE-7D-01-FLOW.",
       "approved_replacement": "flow_vault/div_5/W3_KFK_V113.mp4"
+    },
+    {
+      "clip_id": "kfk_06_KFK_AB02_LOSS_B",
+      "filename": "kfk_06_KFK_AB02_LOSS_B.mp4",
+      "division": "KFK",
+      "relative_path": "cloud_automation/assets/flow_clips/kfk/kfk_06_KFK_AB02_LOSS_B.mp4",
+      "banned_at_kst": "2026-12-22T12:58:00+09:00",
+      "effective_from_date": "2026-12-31",
+      "qa_rule": "RULE_1_PROP_NUMBER_TICK_CLOCK_LABEL_BLUR",
+      "reason": "Blurred garbled AI numbers ('1426-25' style) on wooden height-chart ruler prop — permanently banned per PROMO-FLOW-QA-VISUAL-LOCK-01.",
+      "approved_replacement": "flow_vault/div_5/W3_KFK_V105.mp4"
+    },
+    {
+      "clip_id": "W3_KFK_Q003",
+      "filename": "W3_KFK_Q003.mp4",
+      "division": "KFK",
+      "relative_path": "flow_vault/div_5/W3_KFK_Q003.mp4",
+      "banned_at_kst": "2026-12-22T12:58:00+09:00",
+      "effective_from_date": "2026-12-31",
+      "qa_rule": "RULE_2_UNREALISTIC_PLACEMENT_OR_HYBRID_MATERIAL",
+      "reason": "Unrealistic glowing tablet placed on hallway floor at door crack — permanently banned per PROMO-FLOW-QA-VISUAL-LOCK-01.",
+      "approved_replacement": "flow_vault/div_5/W3_KFK_V102.mp4"
+    },
+    {
+      "clip_id": "W3_KFK_Q007",
+      "filename": "W3_KFK_Q007.mp4",
+      "division": "KFK",
+      "relative_path": "flow_vault/div_5/W3_KFK_Q007.mp4",
+      "banned_at_kst": "2026-12-22T12:58:00+09:00",
+      "effective_from_date": "2026-12-31",
+      "qa_rule": "RULE_2_UNREALISTIC_PLACEMENT_OR_HYBRID_MATERIAL",
+      "reason": "Unnatural hybrid material synthesis (milled solid-wood bench top joined with raw birch log legs) — permanently banned per PROMO-FLOW-QA-VISUAL-LOCK-01.",
+      "approved_replacement": "flow_vault/div_5/W3_KFK_V103.mp4"
     }
   ]
 }

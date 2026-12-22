@@ -713,7 +713,7 @@ def validate_manifest_fail_closed(
         raise ManifestValidationError(f"Manifest missing required divisions: {missing_units}")
 
     creative_standard = str(manifest.get("creative_standard") or "").strip()
-    is_v3_2_manifest = (creative_standard == V3_2_STANDARD_VERSION)
+    is_v3_2_manifest = (creative_standard in (V3_2_STANDARD_VERSION, "v3.2.1"))
 
     summary_units: Dict[str, Any] = {}
     for u in REQUIRED_UNITS:
@@ -826,7 +826,9 @@ def validate_manifest_fail_closed(
                 ok_ig_c, ig_c_errs = check_v3_2_copy_hard_gate(u, hydrated_cap, surface="instagram_caption")
                 if not ok_ig_c:
                     raise ManifestValidationError(f"[{u}] v3.2 IG copy gate failed: {ig_c_errs}")
-                ok_ig_v, ig_v_errs = validate_v3_2_video_spec(u, ig_block.get("v3_2_spec") or {})
+                ok_ig_v, ig_v_errs = validate_v3_2_video_spec(
+                    u, ig_block.get("v3_2_spec") or {}, manifest_date=date_s
+                )
                 if not ok_ig_v:
                     raise ManifestValidationError(f"[{u}] v3.2 IG video spec gate failed: {ig_v_errs}")
 
@@ -872,7 +874,9 @@ def validate_manifest_fail_closed(
                     ok_yc, yc_errs = check_v3_2_copy_hard_gate(u, str(hydrated_yt.get(fld_name) or ""), surface=surf)
                     if not ok_yc:
                         raise ManifestValidationError(f"[{u}] v3.2 YT {fld_name} gate failed: {yc_errs}")
-                ok_yt_v, yt_v_errs = validate_v3_2_video_spec(u, entry.get("v3_2_spec") or {})
+                ok_yt_v, yt_v_errs = validate_v3_2_video_spec(
+                    u, entry.get("v3_2_spec") or {}, manifest_date=date_s
+                )
                 if not ok_yt_v:
                     raise ManifestValidationError(f"[{u}] v3.2 YT video spec gate failed: {yt_v_errs}")
         else:

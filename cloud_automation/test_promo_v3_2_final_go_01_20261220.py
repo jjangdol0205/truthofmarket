@@ -48,7 +48,7 @@ def _sample_v3_2_kfk_spec() -> Dict[str, Any]:
         "max_lr_diff_px": 1,
         "disclaimer_cuts": [6],
         "de_ai_score": 0,
-        "clips_used": ["W3_KFK_Q003.mp4", "W3_KFK_Q007.mp4"],
+        "clips_used": ["W3_KFK_V102.mp4", "W3_KFK_V103.mp4"],
         "subtitle_lines": ["밤 10시 넘은 아이 방 문틈으로", "우리 아이 6개월 성장 속도 무료 확인"],
     }
 
@@ -332,4 +332,4 @@ def test_yt_publisher_and_parity_strictly_skip_frozen_units(tmp_path: Path):
 def test_prestager_blocks_legacy_evergreen_fallback_from_20261221():
     import daily_manifest_prestager_0715 as pre
     with pytest.raises(dmm.ManifestValidationError, match="LEGACY_QUEUE_BLOCKED_V3_2_REQUIRED"):
-        pre.run_prestage("2026-12-29", dry_run=True)
+        pre.run_prestage("2027-01-15", dry_run=True)

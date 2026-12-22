@@ -218,6 +218,8 @@ VEO_BANNED_SUBJECT_RE = re.compile(
     r"person\s+smiling|direct\s+eye\s+contact|eye\s+contact|spoon|fork|eating\s+hand|hand\s+feeding|"
     r"utensil|ruler\s+marks?|height\s+tick\s*marks?|height\s+notches|growth\s+ruler|tape\s+measure|"
     r"measuring\s+tape|wall\s+clock|desk\s+clock|analog\s+clock|digital\s+clock|clock\s+face|"
+    r"compass\s+dial|directional\s+compass|label\s+close[- ]?up|dial\s+close[- ]?up|ledger\s+numbers?|"
+    r"birch\s+log\s+legs?|hybrid\s+wood\s+legs?|tablet\s+on\s+(?:the\s+)?floor|floor\s+tablet|door\s+gap\s+tablet|"
     r"text\s+close[- ]?up|letters\s+close[- ]?up|giant\s+object|oversized\s+object|colossal|gigantic|"
     r"black\s+silhouette|singer\s+silhouette|human\s+silhouette|figure\s+silhouette|"
     r"clay|claymation|pixar|cartoon|anime|doyun|3d\s+(?:character|animation|render|model|style|cartoon|boy|girl|child|mother|family))(?:$|[^a-zA-Z0-9])",
@@ -2924,9 +2926,12 @@ def check_hero_lyric_sync_catalog_gate(catalog: Dict[str, Any]) -> Tuple[bool, L
 
 
 # ==============================================================================
-# [PROMO-V3-2-FINAL-GO-01] Permanent v3.2 Video & Copy Production Hard Gate Lock
+# [PROMO-V3-2-FINAL-GO-01 & PROMO-FLOW-QA-VISUAL-LOCK-01]
+# Permanent v3.2 / v3.2.1 Video & Copy Production Hard Gate Lock
 # ==============================================================================
 V3_2_STANDARD_VERSION = "v3.2"
+V3_2_1_STANDARD_VERSION = "v3.2.1"
+V3_2_ALLOWED_STANDARD_VERSIONS: Tuple[str, ...] = (V3_2_STANDARD_VERSION, V3_2_1_STANDARD_VERSION)
 V3_2_ACTIVE_FOCUS_DIVISIONS: Tuple[str, ...] = ("KFK", "TOM")
 V3_2_FROZEN_DIVISIONS: Tuple[str, ...] = ("KFG", "GBA", "HERO")
 V3_2_LOCKED_BODY_FONT_PX: Dict[str, int] = {"KFK": 46, "TOM": 42}
@@ -2939,11 +2944,39 @@ V3_2_TOM_CUT4_X_BOUNDS: Tuple[int, int] = (110, 970)
 V3_2_MAX_SINGLE_MP4_BYTES = 3_200_000
 V3_2_ENFORCE_FROM_DATE = "2026-12-21"
 
+# [PROMO-FLOW-QA-VISUAL-LOCK-01] v3.2.1 Visual Readability & QA Hard Lock Parameters
+V3_2_1_BODY_TEXT_HEX = "#FFFFFF"
+V3_2_1_CUT6_ALLOWED_BRIGHT_HEX: FrozenSet[str] = frozenset({"#FFFFFF", "#F3F4F6"})
+V3_2_1_STROKE_WIDTH_RANGE_PX: Tuple[int, int] = (1, 2)
+V3_2_1_SCRIM_OPACITY_RANGE: Tuple[float, float] = (0.25, 0.35)
+V3_2_1_VISUAL_QA_HARD_RULES: Tuple[str, ...] = (
+    "NO_PROP_NUMBER_TICK_CLOCK_LABEL_BLUR",
+    "NO_UNREALISTIC_OBJECT_PLACEMENT_OR_HYBRID_MATERIAL",
+    "CUT6_URL_AND_DISCLAIMER_HIGH_CONTRAST",
+    "ALL_CUTS_CRISP_WHITE_OUTLINE_SHADOW_SOFT_SCRIM_25_35PCT",
+)
+
 V3_2_PERMANENTLY_EXCLUDED_CLIPS_BUILTIN: FrozenSet[str] = frozenset({
     "w3_kfk_q002",
     "w3_kfk_q002.mp4",
     "flow_vault/div_5/w3_kfk_q002.mp4",
+    "w3_kfk_v101",
+    "w3_kfk_v101.mp4",
+    "flow_vault/div_5/w3_kfk_v101.mp4",
 })
+
+V3_2_1_NEW_BUILD_EXCLUDED_CLIPS_BUILTIN: FrozenSet[str] = frozenset({
+    "kfk_06_kfk_ab02_loss_b",
+    "kfk_06_kfk_ab02_loss_b.mp4",
+    "cloud_automation/assets/flow_clips/kfk/kfk_06_kfk_ab02_loss_b.mp4",
+    "w3_kfk_q003",
+    "w3_kfk_q003.mp4",
+    "flow_vault/div_5/w3_kfk_q003.mp4",
+    "w3_kfk_q007",
+    "w3_kfk_q007.mp4",
+    "flow_vault/div_5/w3_kfk_q007.mp4",
+})
+V3_2_1_NEW_EXCLUSIONS_EFFECTIVE_FROM_DATE = "2026-12-31"
 
 V3_2_FORBIDDEN_EDITORIAL_RE = re.compile(
     r"(?:·|\u2014|\s--\s|(?:^|\s)[1-9]\)|[①②③④⑤]|\bISA\b|1:1|1-to-1|1대1)",
@@ -2951,18 +2984,31 @@ V3_2_FORBIDDEN_EDITORIAL_RE = re.compile(
 )
 
 
-def get_permanently_excluded_flow_clips(exclusion_json_path: Optional[Path] = None) -> FrozenSet[str]:
+def get_permanently_excluded_flow_clips(
+    exclusion_json_path: Optional[Path] = None,
+    *,
+    manifest_date: Optional[str] = None,
+) -> FrozenSet[str]:
     """
     Returns lowercase permanent exclusion identifiers (clip_id, filename, relative_path)
-    combining built-in SSOT fallback (`W3_KFK_Q002.mp4`) and `data/flow_clip_permanent_exclusions.json`.
+    combining built-in SSOT fallbacks and `data/flow_clip_permanent_exclusions.json`.
+    When `manifest_date` is None (all new builds/renders/selectors) or >= an entry's
+    `effective_from_date`, that entry is strictly enforced Fail-Closed. Pre-existing
+    frozen manifests strictly earlier than `effective_from_date` remain 0B compatible.
     """
+    m_date = str(manifest_date or "").strip()
     banned: Set[str] = set(V3_2_PERMANENTLY_EXCLUDED_CLIPS_BUILTIN)
+    if not m_date or m_date >= V3_2_1_NEW_EXCLUSIONS_EFFECTIVE_FROM_DATE:
+        banned.update(V3_2_1_NEW_BUILD_EXCLUDED_CLIPS_BUILTIN)
     p = exclusion_json_path or (Path(__file__).resolve().parent.parent / "data" / "flow_clip_permanent_exclusions.json")
     if p.is_file():
         try:
             data = json.loads(p.read_text(encoding="utf-8"))
             for row in data.get("excluded_clips") or []:
                 if not isinstance(row, dict):
+                    continue
+                eff_from = str(row.get("effective_from_date") or "").strip()
+                if m_date and eff_from and m_date < eff_from:
                     continue
                 for k in ("clip_id", "filename", "relative_path"):
                     v = str(row.get(k) or "").strip().replace("\\", "/").lower()
@@ -2973,12 +3019,20 @@ def get_permanently_excluded_flow_clips(exclusion_json_path: Optional[Path] = No
     return frozenset(banned)
 
 
-def is_flow_clip_permanently_excluded(clip_ref: str, exclusion_json_path: Optional[Path] = None) -> bool:
-    """Fail-Closed clip check against permanent Flow exclusion SSOT (`W3_KFK_Q002.mp4` etc.)."""
+def is_flow_clip_permanently_excluded(
+    clip_ref: str,
+    exclusion_json_path: Optional[Path] = None,
+    *,
+    manifest_date: Optional[str] = None,
+) -> bool:
+    """Fail-Closed clip check against permanent Flow exclusion SSOT (`W3_KFK_Q002.mp4`, etc.)."""
     raw = str(clip_ref or "").strip().replace("\\", "/").lower()
     if not raw:
         return False
-    banned = get_permanently_excluded_flow_clips(exclusion_json_path=exclusion_json_path)
+    banned = get_permanently_excluded_flow_clips(
+        exclusion_json_path=exclusion_json_path,
+        manifest_date=manifest_date,
+    )
     base = raw.rsplit("/", 1)[-1]
     stem = base.rsplit(".", 1)[0] if "." in base else base
     return raw in banned or base in banned or stem in banned
@@ -3008,9 +3062,11 @@ def validate_v3_2_video_spec(
     spec_meta: Dict[str, Any],
     *,
     exclusion_json_path: Optional[Path] = None,
+    manifest_date: Optional[str] = None,
 ) -> Tuple[bool, List[str]]:
     """
-    Fail-Closed v3.2 Production Video Standard Validator ([PROMO-V3-2-FINAL-GO-01]):
+    Fail-Closed v3.2 / v3.2.1 Production Video Standard Validator
+    ([PROMO-V3-2-FINAL-GO-01] + [PROMO-FLOW-QA-VISUAL-LOCK-01]):
       (1) Zero opaque card boxes, zero fake pill CTA buttons, zero middle dots (`·`).
       (2) Single locked body font size across ALL cuts (KFK=46px, TOM=42px), ZERO auto-shrinking,
           and every line width <= 880px.
@@ -3018,16 +3074,22 @@ def validate_v3_2_video_spec(
       (4) Zero disclaimers on Cuts 1-5; single quiet centered disclaimer on Cut 6 ONLY (`[6]`).
       (5) TOM Cut 4 Wave 2 `#FAF8F4` editorial paper chart (`x0=110, x1=970`,
           `|L-R| <= 2px`, `|T-B| <= 2px`, `2.7s`).
-      (6) Permanent Flow clip exclusion SSOT (`W3_KFK_Q002.mp4`) strictly blocked.
+      (6) Permanent Flow clip exclusion SSOT (`W3_KFK_Q002.mp4`, `W3_KFK_V101.mp4`, and for
+          all new builds / >= 2026-12-31 `kfk_06_KFK_AB02_LOSS_B.mp4`, `W3_KFK_Q003.mp4`,
+          `W3_KFK_Q007.mp4`) strictly blocked.
       (7) `de_ai_score == 0`, Zero-Hangul on TOM, clean subtitle copy.
+      (8) When `standard_version == "v3.2.1"`, enforces visual_lock readability gates:
+          pure #FFFFFF body text, Bold weight, stroke_width 1..2px, localized edge-free
+          scrim opacity 0.25..0.35, and bright high-contrast Cut 6 URL & disclaimer (#FFFFFF/#F3F4F6).
     """
     div_u = str(div or "").upper().strip()
     errs: List[str] = []
     if not isinstance(spec_meta, dict):
         return False, ["v3_2_spec_missing_or_invalid"]
 
-    if str(spec_meta.get("standard_version") or "").strip() != V3_2_STANDARD_VERSION:
-        errs.append(f"v3_2_wrong_standard_version:{spec_meta.get('standard_version')!r}")
+    std_ver = str(spec_meta.get("standard_version") or "").strip()
+    if std_ver not in V3_2_ALLOWED_STANDARD_VERSIONS:
+        errs.append(f"v3_2_wrong_standard_version:{std_ver!r}")
 
     if int(spec_meta.get("opaque_card_boxes", -1)) != 0:
         errs.append(f"v3_2_opaque_card_boxes_nonzero:{spec_meta.get('opaque_card_boxes')}")
@@ -3067,8 +3129,32 @@ def validate_v3_2_video_spec(
         errs.append("v3_2_clips_used_missing")
     else:
         for clip_ref in clips_used:
-            if is_flow_clip_permanently_excluded(str(clip_ref), exclusion_json_path=exclusion_json_path):
+            if is_flow_clip_permanently_excluded(
+                str(clip_ref),
+                exclusion_json_path=exclusion_json_path,
+                manifest_date=manifest_date,
+            ):
                 errs.append(f"v3_2_permanently_excluded_clip_blocked:{clip_ref}")
+
+    if std_ver == V3_2_1_STANDARD_VERSION:
+        vl = spec_meta.get("visual_lock")
+        if not isinstance(vl, dict):
+            errs.append("v3_2_1_visual_lock_missing")
+        else:
+            if str(vl.get("body_text_hex") or "").upper() != V3_2_1_BODY_TEXT_HEX:
+                errs.append(f"v3_2_1_body_text_hex_not_white:{vl.get('body_text_hex')!r}")
+            sw = int(vl.get("stroke_width_px", -1))
+            if not (V3_2_1_STROKE_WIDTH_RANGE_PX[0] <= sw <= V3_2_1_STROKE_WIDTH_RANGE_PX[1]):
+                errs.append(f"v3_2_1_stroke_width_out_of_range:{sw}")
+            sc_op = float(vl.get("scrim_max_opacity", -1.0))
+            if not (V3_2_1_SCRIM_OPACITY_RANGE[0] <= sc_op <= V3_2_1_SCRIM_OPACITY_RANGE[1]):
+                errs.append(f"v3_2_1_scrim_opacity_out_of_range:{sc_op}")
+            if str(vl.get("cut6_url_hex") or "").upper() not in V3_2_1_CUT6_ALLOWED_BRIGHT_HEX:
+                errs.append(f"v3_2_1_cut6_url_low_contrast:{vl.get('cut6_url_hex')!r}")
+            if str(vl.get("cut6_disclaimer_hex") or "").upper() not in V3_2_1_CUT6_ALLOWED_BRIGHT_HEX:
+                errs.append(f"v3_2_1_cut6_disclaimer_low_contrast:{vl.get('cut6_disclaimer_hex')!r}")
+            if not str(vl.get("font_weight") or "").strip():
+                errs.append("v3_2_1_font_weight_missing")
 
     if div_u == "TOM":
         c4 = spec_meta.get("tom_cut4_chart")
