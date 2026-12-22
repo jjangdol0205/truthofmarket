@@ -1,7 +1,7 @@
 {
   "schema_version": "promo-viral-playbook-v1",
-  "generated_at_kst": "2026-12-21 09:40:30 KST",
-  "date_kst": "2026-12-21",
+  "generated_at_kst": "2026-12-22 11:50:34 KST",
+  "date_kst": "2026-12-22",
   "offline_mode": false,
   "total_forbidden_hits": 0,
   "total_plagiarism_hits": 0,
@@ -14,7 +14,7 @@
     "external_voc_comments_found": 0
   },
   "external_voc_alerts": {
-    "updated_at_kst": "2026-12-21 09:40:30 KST",
+    "updated_at_kst": "2026-12-22 11:50:34 KST",
     "offline_mode": false,
     "yt_quota_units_used": 20,
     "yt_quota_hard_cap": 25,
@@ -301,42 +301,42 @@
       "videos_scanned": 31,
       "channel_medians": {
         "@RobBerger": 336.0,
-        "@AzulWells": 4344.0,
-        "@JosephCarlsonShow": 163523.0
+        "@AzulWells": 5160.0,
+        "@JosephCarlsonShow": 163527.0
       },
       "youtube_outliers": [
         {
-          "video_id": "iGb03siw5Cs",
+          "video_id": "yC4TconxA14",
           "channel_handle": "@AzulWells",
           "channel_name": "Azul Wells",
-          "views": 258290,
-          "channel_median": 4344.0,
-          "outlier_ratio": 59.46,
-          "age_days": 6.49,
+          "views": 34746,
+          "channel_median": 5160.0,
+          "outlier_ratio": 6.73,
+          "age_days": 1.58,
           "within_7d": true,
-          "likes": 2458,
-          "comments": 359,
+          "likes": 321,
+          "comments": 25,
           "structure": {
             "title_pattern": "number_loss_contrast",
-            "hook_3s_archetype": "pattern_interrupt",
+            "hook_3s_archetype": "numeric_contrast",
             "duration_bucket": "longform_185s_plus",
-            "duration_sec": 727,
+            "duration_sec": 859,
             "desc_question_style": "explicit_question_prompt",
-            "has_number": false,
+            "has_number": true,
             "has_question": false
           },
-          "reference_len_chars": 49
+          "reference_len_chars": 34
         },
         {
           "video_id": "4sHuaMFwp3c",
           "channel_handle": "@AzulWells",
           "channel_name": "Azul Wells",
-          "views": 30725,
-          "channel_median": 4344.0,
-          "outlier_ratio": 7.07,
-          "age_days": 3.49,
+          "views": 30904,
+          "channel_median": 5160.0,
+          "outlier_ratio": 5.99,
+          "age_days": 4.58,
           "within_7d": true,
-          "likes": 228,
+          "likes": 231,
           "comments": 31,
           "structure": {
             "title_pattern": "warning_before_action",
@@ -353,12 +353,12 @@
           "video_id": "qxmVebVTSBE",
           "channel_handle": "@AzulWells",
           "channel_name": "Azul Wells",
-          "views": 17877,
-          "channel_median": 4344.0,
-          "outlier_ratio": 4.12,
-          "age_days": 4.49,
+          "views": 18370,
+          "channel_median": 5160.0,
+          "outlier_ratio": 3.56,
+          "age_days": 5.58,
           "within_7d": true,
-          "likes": 186,
+          "likes": 188,
           "comments": 34,
           "structure": {
             "title_pattern": "number_loss_contrast",
@@ -372,38 +372,38 @@
           "reference_len_chars": 54
         },
         {
-          "video_id": "yC4TconxA14",
+          "video_id": "YQ8kv8KhpmI",
           "channel_handle": "@AzulWells",
           "channel_name": "Azul Wells",
-          "views": 13672,
-          "channel_median": 4344.0,
-          "outlier_ratio": 3.15,
-          "age_days": 0.49,
+          "views": 11190,
+          "channel_median": 5160.0,
+          "outlier_ratio": 2.17,
+          "age_days": 0.4,
           "within_7d": true,
-          "likes": 206,
-          "comments": 36,
+          "likes": 152,
+          "comments": 14,
           "structure": {
             "title_pattern": "number_loss_contrast",
             "hook_3s_archetype": "numeric_contrast",
             "duration_bucket": "longform_185s_plus",
-            "duration_sec": 859,
-            "desc_question_style": "explicit_question_prompt",
+            "duration_sec": 725,
+            "desc_question_style": "clean_link_minimal_desc",
             "has_number": true,
             "has_question": false
           },
-          "reference_len_chars": 34
+          "reference_len_chars": 54
         },
         {
           "video_id": "AkOJ2CFLFPI",
           "channel_handle": "@AzulWells",
           "channel_name": "Azul Wells",
-          "views": 10206,
-          "channel_median": 4344.0,
-          "outlier_ratio": 2.35,
-          "age_days": 1.49,
+          "views": 11015,
+          "channel_median": 5160.0,
+          "outlier_ratio": 2.13,
+          "age_days": 2.58,
           "within_7d": true,
-          "likes": 92,
-          "comments": 18,
+          "likes": 108,
+          "comments": 5,
           "structure": {
             "title_pattern": "number_loss_contrast",
             "hook_3s_archetype": "numeric_contrast",
@@ -417,18 +417,6 @@
         }
       ],
       "bluesky_signals": [
-        {
-          "actor": "did:plc:qzzvybbcdhui4dvtafrb4ibe",
-          "engagement_score": 4,
-          "likes": 0,
-          "reposts": 0,
-          "replies": 2,
-          "char_len": 263,
-          "title_pattern": "number_loss_contrast",
-          "hook_3s_archetype": "numeric_contrast",
-          "has_question": true,
-          "has_number": true
-        },
         {
           "actor": "morningstar.com",
           "engagement_score": 4,
@@ -459,10 +447,22 @@
           "likes": 0,
           "reposts": 0,
           "replies": 1,
-          "char_len": 263,
+          "char_len": 259,
           "title_pattern": "number_loss_contrast",
           "hook_3s_archetype": "numeric_contrast",
           "has_question": true,
+          "has_number": true
+        },
+        {
+          "actor": "did:plc:qzzvybbcdhui4dvtafrb4ibe",
+          "engagement_score": 2,
+          "likes": 0,
+          "reposts": 0,
+          "replies": 1,
+          "char_len": 256,
+          "title_pattern": "number_loss_contrast",
+          "hook_3s_archetype": "numeric_contrast",
+          "has_question": false,
           "has_number": true
         },
         {
@@ -480,7 +480,7 @@
       ],
       "today_challenger": {
         "div_code": "TOM",
-        "experiment_tag": "chl_tom_number_loss_contrast_20261221",
+        "experiment_tag": "chl_tom_number_loss_contrast_20261222",
         "pattern_key": "number_loss_contrast",
         "formula_name": "Age-Threshold Dollar Contrast + 24-Mo Buffer Proof",
         "format_tag": "yt-b",
@@ -494,10 +494,10 @@
         "kfk_priority_niche": "",
         "evidence_outlier": {
           "channel_handle": "@AzulWells",
-          "views": 258290,
-          "channel_median": 4344.0,
-          "outlier_ratio": 59.46,
-          "duration_sec": 727,
+          "views": 34746,
+          "channel_median": 5160.0,
+          "outlier_ratio": 6.73,
+          "duration_sec": 859,
           "title_pattern": "number_loss_contrast"
         },
         "sanctuary_ok": true,
@@ -509,40 +509,18 @@
       "channels_scanned": 2,
       "videos_scanned": 16,
       "channel_medians": {
-        "@Beachgem10": 2375.0,
-        "@PedsDocTalk": 2084.0
+        "@Beachgem10": 2389.0,
+        "@PedsDocTalk": 2023.0
       },
       "youtube_outliers": [
-        {
-          "video_id": "5ieGF5XVswc",
-          "channel_handle": "@PedsDocTalk",
-          "channel_name": "Dr. Mona Amin",
-          "views": 11797,
-          "channel_median": 2084.0,
-          "outlier_ratio": 5.66,
-          "age_days": 7.01,
-          "within_7d": true,
-          "likes": 482,
-          "comments": 15,
-          "structure": {
-            "title_pattern": "warning_before_action",
-            "hook_3s_archetype": "self_check_question",
-            "duration_bucket": "extended_short_76_185s",
-            "duration_sec": 179,
-            "desc_question_style": "clean_link_minimal_desc",
-            "has_number": false,
-            "has_question": true
-          },
-          "reference_len_chars": 68
-        },
         {
           "video_id": "kvm-BA_Jz90",
           "channel_handle": "@PedsDocTalk",
           "channel_name": "Dr. Mona Amin",
-          "views": 59248,
-          "channel_median": 2084.0,
-          "outlier_ratio": 28.43,
-          "age_days": 18.4,
+          "views": 59263,
+          "channel_median": 2023.0,
+          "outlier_ratio": 29.29,
+          "age_days": 19.49,
           "within_7d": false,
           "likes": 1552,
           "comments": 29,
@@ -558,37 +536,37 @@
           "reference_len_chars": 34
         },
         {
-          "video_id": "gv1ZVJoCB1Y",
+          "video_id": "5ieGF5XVswc",
           "channel_handle": "@PedsDocTalk",
           "channel_name": "Dr. Mona Amin",
-          "views": 16651,
-          "channel_median": 2084.0,
-          "outlier_ratio": 7.99,
-          "age_days": 18.44,
+          "views": 12283,
+          "channel_median": 2023.0,
+          "outlier_ratio": 6.07,
+          "age_days": 8.1,
           "within_7d": false,
-          "likes": 216,
-          "comments": 6,
+          "likes": 504,
+          "comments": 15,
           "structure": {
-            "title_pattern": "number_loss_contrast",
-            "hook_3s_archetype": "pattern_interrupt",
-            "duration_bucket": "short_under_45s",
-            "duration_sec": 7,
+            "title_pattern": "warning_before_action",
+            "hook_3s_archetype": "self_check_question",
+            "duration_bucket": "extended_short_76_185s",
+            "duration_sec": 179,
             "desc_question_style": "clean_link_minimal_desc",
             "has_number": false,
-            "has_question": false
+            "has_question": true
           },
-          "reference_len_chars": 59
+          "reference_len_chars": 68
         },
         {
           "video_id": "uCR9vIrCWlw",
           "channel_handle": "@PedsDocTalk",
           "channel_name": "Dr. Mona Amin",
-          "views": 6525,
-          "channel_median": 2084.0,
-          "outlier_ratio": 3.13,
-          "age_days": 8.44,
+          "views": 6676,
+          "channel_median": 2023.0,
+          "outlier_ratio": 3.3,
+          "age_days": 9.53,
           "within_7d": false,
-          "likes": 257,
+          "likes": 259,
           "comments": 10,
           "structure": {
             "title_pattern": "warning_before_action",
@@ -605,35 +583,11 @@
       "bluesky_signals": [
         {
           "actor": "did:plc:myf3zgmkoe4yxdzwi6sathb5",
-          "engagement_score": 3,
-          "likes": 1,
-          "reposts": 0,
-          "replies": 1,
-          "char_len": 207,
-          "title_pattern": "number_loss_contrast",
-          "hook_3s_archetype": "pattern_interrupt",
-          "has_question": false,
-          "has_number": false
-        },
-        {
-          "actor": "did:plc:myf3zgmkoe4yxdzwi6sathb5",
-          "engagement_score": 3,
-          "likes": 1,
-          "reposts": 0,
-          "replies": 1,
-          "char_len": 281,
-          "title_pattern": "number_loss_contrast",
-          "hook_3s_archetype": "pattern_interrupt",
-          "has_question": false,
-          "has_number": false
-        },
-        {
-          "actor": "did:plc:myf3zgmkoe4yxdzwi6sathb5",
           "engagement_score": 2,
           "likes": 0,
           "reposts": 0,
           "replies": 1,
-          "char_len": 199,
+          "char_len": 294,
           "title_pattern": "number_loss_contrast",
           "hook_3s_archetype": "numeric_contrast",
           "has_question": false,
@@ -645,10 +599,22 @@
           "likes": 0,
           "reposts": 0,
           "replies": 1,
-          "char_len": 199,
+          "char_len": 217,
           "title_pattern": "number_loss_contrast",
           "hook_3s_archetype": "numeric_contrast",
           "has_question": false,
+          "has_number": true
+        },
+        {
+          "actor": "did:plc:myf3zgmkoe4yxdzwi6sathb5",
+          "engagement_score": 1,
+          "likes": 1,
+          "reposts": 0,
+          "replies": 0,
+          "char_len": 288,
+          "title_pattern": "number_loss_contrast",
+          "hook_3s_archetype": "numeric_contrast",
+          "has_question": true,
           "has_number": true
         },
         {
@@ -662,11 +628,23 @@
           "hook_3s_archetype": "loss_aversion",
           "has_question": false,
           "has_number": true
+        },
+        {
+          "actor": "did:plc:myf3zgmkoe4yxdzwi6sathb5",
+          "engagement_score": 0,
+          "likes": 0,
+          "reposts": 0,
+          "replies": 0,
+          "char_len": 131,
+          "title_pattern": "number_loss_contrast",
+          "hook_3s_archetype": "numeric_contrast",
+          "has_question": false,
+          "has_number": true
         }
       ],
       "today_challenger": {
         "div_code": "KFG",
-        "experiment_tag": "chl_kfg_warning_before_action_20261221",
+        "experiment_tag": "chl_kfg_warning_before_action_20261222",
         "pattern_key": "warning_before_action",
         "formula_name": "Before-$300-Bone-Age-X-Ray 30s US CDC Percentile Check (2026-12-05 Kaizen Locked H1 Sync)",
         "format_tag": "yt-a",
@@ -680,10 +658,10 @@
         "kfk_priority_niche": "",
         "evidence_outlier": {
           "channel_handle": "@PedsDocTalk",
-          "views": 11797,
-          "channel_median": 2084.0,
-          "outlier_ratio": 5.66,
-          "duration_sec": 179,
+          "views": 59263,
+          "channel_median": 2023.0,
+          "outlier_ratio": 29.29,
+          "duration_sec": 46,
           "title_pattern": "warning_before_action"
         },
         "sanctuary_ok": true,
@@ -695,22 +673,22 @@
       "channels_scanned": 3,
       "videos_scanned": 45,
       "channel_medians": {
-        "@bankacademy": 85182.0,
-        "@fuyuko_money": 165017.0,
-        "@ryogakucho": 114715.0
+        "@bankacademy": 85714.0,
+        "@fuyuko_money": 166352.0,
+        "@ryogakucho": 154182.5
       },
       "youtube_outliers": [
         {
           "video_id": "_kqCEj1Uzko",
           "channel_handle": "@bankacademy",
           "channel_name": "BANK ACADEMY",
-          "views": 220594,
-          "channel_median": 85182.0,
-          "outlier_ratio": 2.59,
-          "age_days": 4.57,
+          "views": 232823,
+          "channel_median": 85714.0,
+          "outlier_ratio": 2.72,
+          "age_days": 5.66,
           "within_7d": true,
-          "likes": 659,
-          "comments": 60,
+          "likes": 689,
+          "comments": 64,
           "structure": {
             "title_pattern": "number_loss_contrast",
             "hook_3s_archetype": "numeric_contrast",
@@ -723,79 +701,13 @@
           "reference_len_chars": 49
         },
         {
-          "video_id": "JlyhOv-V-_4",
-          "channel_handle": "@ryogakucho",
-          "channel_name": "両学長 リベ大",
-          "views": 262571,
-          "channel_median": 114715.0,
-          "outlier_ratio": 2.29,
-          "age_days": 4.02,
-          "within_7d": true,
-          "likes": 2343,
-          "comments": 34,
-          "structure": {
-            "title_pattern": "number_loss_contrast",
-            "hook_3s_archetype": "numeric_contrast",
-            "duration_bucket": "longform_185s_plus",
-            "duration_sec": 8202,
-            "desc_question_style": "explicit_question_prompt",
-            "has_number": true,
-            "has_question": true
-          },
-          "reference_len_chars": 100
-        },
-        {
-          "video_id": "8Iad6CkzQ8o",
-          "channel_handle": "@ryogakucho",
-          "channel_name": "両学長 リベ大",
-          "views": 256446,
-          "channel_median": 114715.0,
-          "outlier_ratio": 2.24,
-          "age_days": 2.03,
-          "within_7d": true,
-          "likes": 2104,
-          "comments": 52,
-          "structure": {
-            "title_pattern": "number_loss_contrast",
-            "hook_3s_archetype": "numeric_contrast",
-            "duration_bucket": "longform_185s_plus",
-            "duration_sec": 7693,
-            "desc_question_style": "explicit_question_prompt",
-            "has_number": true,
-            "has_question": true
-          },
-          "reference_len_chars": 90
-        },
-        {
-          "video_id": "GZYEPFpNsbs",
-          "channel_handle": "@ryogakucho",
-          "channel_name": "両学長 リベ大",
-          "views": 245546,
-          "channel_median": 114715.0,
-          "outlier_ratio": 2.14,
-          "age_days": 3.03,
-          "within_7d": true,
-          "likes": 2309,
-          "comments": 71,
-          "structure": {
-            "title_pattern": "number_loss_contrast",
-            "hook_3s_archetype": "numeric_contrast",
-            "duration_bucket": "longform_185s_plus",
-            "duration_sec": 7398,
-            "desc_question_style": "explicit_question_prompt",
-            "has_number": true,
-            "has_question": true
-          },
-          "reference_len_chars": 73
-        },
-        {
           "video_id": "_WzFeOQWYIs",
           "channel_handle": "@fuyuko_money",
           "channel_name": "節約オタクふゆこ",
-          "views": 498381,
-          "channel_median": 165017.0,
-          "outlier_ratio": 3.02,
-          "age_days": 211.61,
+          "views": 498468,
+          "channel_median": 166352.0,
+          "outlier_ratio": 3.0,
+          "age_days": 212.7,
           "within_7d": false,
           "likes": 4079,
           "comments": 185,
@@ -814,12 +726,12 @@
           "video_id": "snEWfFSAJU8",
           "channel_handle": "@fuyuko_money",
           "channel_name": "節約オタクふゆこ",
-          "views": 476012,
-          "channel_median": 165017.0,
-          "outlier_ratio": 2.88,
-          "age_days": 106.61,
+          "views": 476189,
+          "channel_median": 166352.0,
+          "outlier_ratio": 2.86,
+          "age_days": 107.7,
           "within_7d": false,
-          "likes": 2125,
+          "likes": 2127,
           "comments": 119,
           "structure": {
             "title_pattern": "number_loss_contrast",
@@ -831,27 +743,81 @@
             "has_question": false
           },
           "reference_len_chars": 36
+        },
+        {
+          "video_id": "8RgW_ySpgoI",
+          "channel_handle": "@bankacademy",
+          "channel_name": "BANK ACADEMY",
+          "views": 225223,
+          "channel_median": 85714.0,
+          "outlier_ratio": 2.63,
+          "age_days": 10.66,
+          "within_7d": false,
+          "likes": 884,
+          "comments": 53,
+          "structure": {
+            "title_pattern": "number_loss_contrast",
+            "hook_3s_archetype": "numeric_contrast",
+            "duration_bucket": "longform_185s_plus",
+            "duration_sec": 1046,
+            "desc_question_style": "explicit_question_prompt",
+            "has_number": true,
+            "has_question": false
+          },
+          "reference_len_chars": 44
+        },
+        {
+          "video_id": "qH-1KhSYtLQ",
+          "channel_handle": "@bankacademy",
+          "channel_name": "BANK ACADEMY",
+          "views": 217171,
+          "channel_median": 85714.0,
+          "outlier_ratio": 2.53,
+          "age_days": 12.66,
+          "within_7d": false,
+          "likes": 923,
+          "comments": 24,
+          "structure": {
+            "title_pattern": "number_loss_contrast",
+            "hook_3s_archetype": "pattern_interrupt",
+            "duration_bucket": "short_46_75s",
+            "duration_sec": 59,
+            "desc_question_style": "clean_link_minimal_desc",
+            "has_number": false,
+            "has_question": false
+          },
+          "reference_len_chars": 26
+        },
+        {
+          "video_id": "xrgTjIbGuAM",
+          "channel_handle": "@bankacademy",
+          "channel_name": "BANK ACADEMY",
+          "views": 198074,
+          "channel_median": 85714.0,
+          "outlier_ratio": 2.31,
+          "age_days": 13.66,
+          "within_7d": false,
+          "likes": 908,
+          "comments": 44,
+          "structure": {
+            "title_pattern": "number_loss_contrast",
+            "hook_3s_archetype": "numeric_contrast",
+            "duration_bucket": "longform_185s_plus",
+            "duration_sec": 696,
+            "desc_question_style": "explicit_question_prompt",
+            "has_number": true,
+            "has_question": true
+          },
+          "reference_len_chars": 42
         }
       ],
       "bluesky_signals": [
         {
           "actor": "nikkei.com",
-          "engagement_score": 61,
-          "likes": 9,
-          "reposts": 19,
-          "replies": 0,
-          "char_len": 148,
-          "title_pattern": "number_loss_contrast",
-          "hook_3s_archetype": "pattern_interrupt",
-          "has_question": false,
-          "has_number": false
-        },
-        {
-          "actor": "nikkei.com",
-          "engagement_score": 57,
-          "likes": 19,
-          "reposts": 14,
-          "replies": 0,
+          "engagement_score": 151,
+          "likes": 35,
+          "reposts": 44,
+          "replies": 1,
           "char_len": 150,
           "title_pattern": "number_loss_contrast",
           "hook_3s_archetype": "pattern_interrupt",
@@ -860,11 +826,11 @@
         },
         {
           "actor": "nikkei.com",
-          "engagement_score": 45,
-          "likes": 21,
-          "reposts": 12,
+          "engagement_score": 47,
+          "likes": 11,
+          "reposts": 16,
           "replies": 0,
-          "char_len": 235,
+          "char_len": 198,
           "title_pattern": "number_loss_contrast",
           "hook_3s_archetype": "pattern_interrupt",
           "has_question": false,
@@ -872,11 +838,11 @@
         },
         {
           "actor": "nikkei.com",
-          "engagement_score": 40,
-          "likes": 20,
-          "reposts": 9,
+          "engagement_score": 38,
+          "likes": 8,
+          "reposts": 14,
           "replies": 0,
-          "char_len": 142,
+          "char_len": 85,
           "title_pattern": "number_loss_contrast",
           "hook_3s_archetype": "numeric_contrast",
           "has_question": false,
@@ -884,11 +850,23 @@
         },
         {
           "actor": "nikkei.com",
-          "engagement_score": 31,
-          "likes": 15,
+          "engagement_score": 33,
+          "likes": 9,
+          "reposts": 11,
+          "replies": 0,
+          "char_len": 202,
+          "title_pattern": "number_loss_contrast",
+          "hook_3s_archetype": "pattern_interrupt",
+          "has_question": false,
+          "has_number": false
+        },
+        {
+          "actor": "nikkei.com",
+          "engagement_score": 30,
+          "likes": 14,
           "reposts": 7,
           "replies": 0,
-          "char_len": 147,
+          "char_len": 149,
           "title_pattern": "number_loss_contrast",
           "hook_3s_archetype": "pattern_interrupt",
           "has_question": false,
@@ -897,7 +875,7 @@
       ],
       "today_challenger": {
         "div_code": "GBA",
-        "experiment_tag": "chl_gba_number_loss_contrast_20261221",
+        "experiment_tag": "chl_gba_number_loss_contrast_20261222",
         "pattern_key": "number_loss_contrast",
         "formula_name": "50代・60代 暴落時の狼狽売り回避（25年データ -27.8% vs -50.9% · 2026-12-05 Kaizen H1同期）",
         "format_tag": "yt-b",
@@ -911,9 +889,9 @@
         "kfk_priority_niche": "",
         "evidence_outlier": {
           "channel_handle": "@bankacademy",
-          "views": 220594,
-          "channel_median": 85182.0,
-          "outlier_ratio": 2.59,
+          "views": 232823,
+          "channel_median": 85714.0,
+          "outlier_ratio": 2.72,
           "duration_sec": 745,
           "title_pattern": "number_loss_contrast"
         },
@@ -926,36 +904,80 @@
       "channels_scanned": 1,
       "videos_scanned": 15,
       "channel_medians": {
-        "@EBSDocumentary": 19512.0
+        "@EBSDocumentary": 12507.0
       },
       "youtube_outliers": [
         {
-          "video_id": "el_Dblk9uOQ",
+          "video_id": "cB2p5do8cNc",
           "channel_handle": "@EBSDocumentary",
           "channel_name": "EBS 다큐",
-          "views": 48639,
-          "channel_median": 19512.0,
-          "outlier_ratio": 2.49,
-          "age_days": 0.64,
+          "views": 54615,
+          "channel_median": 12507.0,
+          "outlier_ratio": 4.37,
+          "age_days": 0.69,
           "within_7d": true,
-          "likes": 334,
-          "comments": 6,
+          "likes": 182,
+          "comments": 0,
           "structure": {
             "title_pattern": "number_loss_contrast",
             "hook_3s_archetype": "pattern_interrupt",
             "duration_bucket": "longform_185s_plus",
-            "duration_sec": 3561,
+            "duration_sec": 2592,
             "desc_question_style": "clean_link_minimal_desc",
             "has_number": false,
             "has_question": false
           },
-          "reference_len_chars": 96
+          "reference_len_chars": 78
+        },
+        {
+          "video_id": "kNF257DujiE",
+          "channel_handle": "@EBSDocumentary",
+          "channel_name": "EBS 다큐",
+          "views": 50014,
+          "channel_median": 12507.0,
+          "outlier_ratio": 4.0,
+          "age_days": 0.67,
+          "within_7d": true,
+          "likes": 148,
+          "comments": 4,
+          "structure": {
+            "title_pattern": "number_loss_contrast",
+            "hook_3s_archetype": "pattern_interrupt",
+            "duration_bucket": "longform_185s_plus",
+            "duration_sec": 2860,
+            "desc_question_style": "clean_link_minimal_desc",
+            "has_number": false,
+            "has_question": false
+          },
+          "reference_len_chars": 43
+        },
+        {
+          "video_id": "hDxKQrtmtdE",
+          "channel_handle": "@EBSDocumentary",
+          "channel_name": "EBS 다큐",
+          "views": 47117,
+          "channel_median": 12507.0,
+          "outlier_ratio": 3.77,
+          "age_days": 0.66,
+          "within_7d": true,
+          "likes": 46,
+          "comments": 5,
+          "structure": {
+            "title_pattern": "number_loss_contrast",
+            "hook_3s_archetype": "pattern_interrupt",
+            "duration_bucket": "longform_185s_plus",
+            "duration_sec": 1981,
+            "desc_question_style": "clean_link_minimal_desc",
+            "has_number": false,
+            "has_question": false
+          },
+          "reference_len_chars": 99
         }
       ],
       "bluesky_signals": [],
       "today_challenger": {
         "div_code": "HERO",
-        "experiment_tag": "chl_hero_story_emotion_opening_20261221",
+        "experiment_tag": "chl_hero_story_emotion_opening_20261222",
         "pattern_key": "story_emotion_opening",
         "formula_name": "새벽 부엌 어머니 사연 + 백운호 2분 45초 완곡 직결형 (2026-12-05 Kaizen H1 동기화)",
         "format_tag": "yt-a",
@@ -969,10 +991,10 @@
         "kfk_priority_niche": "",
         "evidence_outlier": {
           "channel_handle": "@EBSDocumentary",
-          "views": 48639,
-          "channel_median": 19512.0,
-          "outlier_ratio": 2.49,
-          "duration_sec": 3561,
+          "views": 54615,
+          "channel_median": 12507.0,
+          "outlier_ratio": 4.37,
+          "duration_sec": 2592,
           "title_pattern": "number_loss_contrast"
         },
         "sanctuary_ok": true,
@@ -984,36 +1006,80 @@
       "channels_scanned": 1,
       "videos_scanned": 15,
       "channel_medians": {
-        "@EBSDocumentary": 19512.0
+        "@EBSDocumentary": 12507.0
       },
       "youtube_outliers": [
         {
-          "video_id": "el_Dblk9uOQ",
+          "video_id": "cB2p5do8cNc",
           "channel_handle": "@EBSDocumentary",
           "channel_name": "EBS 다큐",
-          "views": 48639,
-          "channel_median": 19512.0,
-          "outlier_ratio": 2.49,
-          "age_days": 0.64,
+          "views": 54615,
+          "channel_median": 12507.0,
+          "outlier_ratio": 4.37,
+          "age_days": 0.69,
           "within_7d": true,
-          "likes": 334,
-          "comments": 6,
+          "likes": 182,
+          "comments": 0,
           "structure": {
             "title_pattern": "number_loss_contrast",
             "hook_3s_archetype": "pattern_interrupt",
             "duration_bucket": "longform_185s_plus",
-            "duration_sec": 3561,
+            "duration_sec": 2592,
             "desc_question_style": "clean_link_minimal_desc",
             "has_number": false,
             "has_question": false
           },
-          "reference_len_chars": 96
+          "reference_len_chars": 78
+        },
+        {
+          "video_id": "kNF257DujiE",
+          "channel_handle": "@EBSDocumentary",
+          "channel_name": "EBS 다큐",
+          "views": 50014,
+          "channel_median": 12507.0,
+          "outlier_ratio": 4.0,
+          "age_days": 0.67,
+          "within_7d": true,
+          "likes": 148,
+          "comments": 4,
+          "structure": {
+            "title_pattern": "number_loss_contrast",
+            "hook_3s_archetype": "pattern_interrupt",
+            "duration_bucket": "longform_185s_plus",
+            "duration_sec": 2860,
+            "desc_question_style": "clean_link_minimal_desc",
+            "has_number": false,
+            "has_question": false
+          },
+          "reference_len_chars": 43
+        },
+        {
+          "video_id": "hDxKQrtmtdE",
+          "channel_handle": "@EBSDocumentary",
+          "channel_name": "EBS 다큐",
+          "views": 47117,
+          "channel_median": 12507.0,
+          "outlier_ratio": 3.77,
+          "age_days": 0.66,
+          "within_7d": true,
+          "likes": 46,
+          "comments": 5,
+          "structure": {
+            "title_pattern": "number_loss_contrast",
+            "hook_3s_archetype": "pattern_interrupt",
+            "duration_bucket": "longform_185s_plus",
+            "duration_sec": 1981,
+            "desc_question_style": "clean_link_minimal_desc",
+            "has_number": false,
+            "has_question": false
+          },
+          "reference_len_chars": 99
         }
       ],
       "bluesky_signals": [],
       "today_challenger": {
         "div_code": "KFK",
-        "experiment_tag": "chl_kfk_warning_before_action_20261221",
+        "experiment_tag": "chl_kfk_warning_before_action_20261222",
         "pattern_key": "warning_before_action",
         "formula_name": "성장클리닉 10~25만 원 검사 전 1분 사전 판별 (KFK 최우선 틈새)",
         "format_tag": "yt-a",
@@ -1027,10 +1093,10 @@
         "kfk_priority_niche": "성장클리닉 10~25만 원 검사 전 1분 사전 판별",
         "evidence_outlier": {
           "channel_handle": "@EBSDocumentary",
-          "views": 48639,
-          "channel_median": 19512.0,
-          "outlier_ratio": 2.49,
-          "duration_sec": 3561,
+          "views": 54615,
+          "channel_median": 12507.0,
+          "outlier_ratio": 4.37,
+          "duration_sec": 2592,
           "title_pattern": "number_loss_contrast"
         },
         "sanctuary_ok": true,
@@ -1038,6 +1104,5 @@
         "plagiarism_hits": 0
       }
     }
-  },
-  "verdicts_updated_at_kst": "2026-12-22 04:44:21 KST"
+  }
 }
