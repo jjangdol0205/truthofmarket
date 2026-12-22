@@ -1,0 +1,113 @@
+{
+  "schema_version": "daily-publish-ledger-v1",
+  "date": "2026-12-23",
+  "updated_at_kst": "2026-12-23 04:30:24 KST",
+  "last_ig_publish_utc": "",
+  "last_ig_publish_unit": "",
+  "units": {
+    "TOM": {
+      "ig_status": "PENDING",
+      "ig_media_id": "",
+      "ig_permalink": "",
+      "ig_published_at_utc": "",
+      "ig_is_ai_generated": null,
+      "ig_carousel_status": "PENDING",
+      "ig_carousel_media_id": "",
+      "ig_carousel_permalink": "",
+      "ig_carousel_published_at_utc": "",
+      "ig_carousel_is_ai_generated": null,
+      "yt_status": "PUBLISHED",
+      "yt_video_id": "ZnGLi5zUdRM",
+      "yt_comment_id": "UgxGeM4xSyNrsQqyEXd4AaABAg",
+      "yt_shorts_url": "https://youtube.com/shorts/ZnGLi5zUdRM",
+      "yt_published_at_utc": "2026-12-22T19:30:16Z"
+    },
+    "KFG": {
+      "ig_status": "PENDING",
+      "ig_media_id": "",
+      "ig_permalink": "",
+      "ig_published_at_utc": "",
+      "ig_is_ai_generated": null,
+      "ig_carousel_status": "PENDING",
+      "ig_carousel_media_id": "",
+      "ig_carousel_permalink": "",
+      "ig_carousel_published_at_utc": "",
+      "ig_carousel_is_ai_generated": null,
+      "yt_status": "PENDING",
+      "yt_video_id": "",
+      "yt_comment_id": "",
+      "yt_shorts_url": "",
+      "yt_published_at_utc": ""
+    },
+    "GBA": {
+      "ig_status": "PENDING",
+      "ig_media_id": "",
+      "ig_permalink": "",
+      "ig_published_at_utc": "",
+      "ig_is_ai_generated": null,
+      "ig_carousel_status": "PENDING",
+      "ig_carousel_media_id": "",
+      "ig_carousel_permalink": "",
+      "ig_carousel_published_at_utc": "",
+      "ig_carousel_is_ai_generated": null,
+      "yt_status": "PENDING",
+      "yt_video_id": "",
+      "yt_comment_id": "",
+      "yt_shorts_url": "",
+      "yt_published_at_utc": ""
+    },
+    "HERO": {
+      "ig_status": "PENDING",
+      "ig_media_id": "",
+      "ig_permalink": "",
+      "ig_published_at_utc": "",
+      "ig_is_ai_generated": null,
+      "ig_carousel_status": "PENDING",
+      "ig_carousel_media_id": "",
+      "ig_carousel_permalink": "",
+      "ig_carousel_published_at_utc": "",
+      "ig_carousel_is_ai_generated": null,
+      "yt_status": "PENDING",
+      "yt_video_id": "",
+      "yt_comment_id": "",
+      "yt_shorts_url": "",
+      "yt_published_at_utc": ""
+    },
+    "KFK": {
+      "ig_status": "PENDING",
+      "ig_media_id": "",
+      "ig_permalink": "",
+      "ig_published_at_utc": "",
+      "ig_is_ai_generated": null,
+      "ig_carousel_status": "PENDING",
+      "ig_carousel_media_id": "",
+      "ig_carousel_permalink": "",
+      "ig_carousel_published_at_utc": "",
+      "ig_carousel_is_ai_generated": null,
+      "yt_status": "PUBLISHED",
+      "yt_video_id": "O6Sxi4M1v90",
+      "yt_comment_id": "Ugy4AX_bAba3SIoFm914AaABAg",
+      "yt_shorts_url": "https://youtube.com/shorts/O6Sxi4M1v90",
+      "yt_published_at_utc": "2026-12-22T19:30:24Z"
+    }
+  },
+  "parity_runs": [
+    {
+      "ran_at_kst": "2026-12-23 04:30:02 KST",
+      "status": "PARITY_5_OF_5_OK",
+      "ig_in_flight": false,
+      "yt_in_flight": false,
+      "recovered_yt_units": [
+        "TOM",
+        "KFK"
+      ],
+      "recovered_ig_units": [],
+      "remaining_zero_yt": [],
+      "remaining_zero_ig": [],
+      "recovery_errors": [],
+      "email_alert_sent": false,
+      "post_ig_done": 0,
+      "post_yt_done": 2
+    }
+  ]
+}
