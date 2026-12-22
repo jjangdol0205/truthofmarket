@@ -3101,10 +3101,31 @@
       "link": "https://truthofmarket.com/tools/",
       "status": "published_live",
       "published_at_kst": "2026-12-22T08:48:16.393335+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "card_direct_tools",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "tools-direct",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-22",
+      "topic_id": "kfg_eg_26_off_33in_parent_formula",
+      "headline": "Off ±3.3 in? Where's Your Child on CDC 2000?",
+      "first_sentence": "Off ±3.3 in?",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n57s5qe5tq2u",
+      "post_cid": "bafyreibvcg7dv7jh2xk5ht62gkvcuhtc5fxq7vnuwslsal6ajb3ijukocu",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/tools/",
+      "status": "published_live",
+      "published_at_kst": "2026-12-22T09:26:44.541058+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-22 08:48:16 KST",
+  "updated_at_kst": "2026-12-22 09:26:44 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
