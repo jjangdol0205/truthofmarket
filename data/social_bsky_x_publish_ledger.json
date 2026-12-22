@@ -3290,10 +3290,31 @@
       "link": "https://truthofmarket.com/tools/",
       "status": "published_live",
       "published_at_kst": "2026-12-23T07:25:45.489465+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-23",
+      "topic_id": "GBA_DEC_TAISHOKUKIN_LUMP",
+      "headline": "退職金の一括投資リスク：50代後半〜60代が分割と安全枠を優先すべき統計的理由",
+      "first_sentence": "退職金の一括投資リスク：50代後半〜60代が分割と安全枠を優先すべき統計的理由",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n5c4qouhs427",
+      "post_cid": "bafyreiaj7sdp6j5ymwhqgli2lafxtymhdkmavbonwbskf7666g4bazmpgi",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-23T07:41:36.897260+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-23 07:25:45 KST",
+  "updated_at_kst": "2026-12-23 07:41:36 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
