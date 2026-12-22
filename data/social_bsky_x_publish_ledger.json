@@ -3143,10 +3143,31 @@
       "link": "https://truthofmarket.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-22T09:42:45.310503+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-22",
+      "topic_id": "kfg_eg_01_age_in_months_shift",
+      "headline": "Two 8-year-olds born 11 months apart belong on completely different US CDC lines",
+      "first_sentence": "Two 8-year-olds born 11 months apart belong on completely different US CDC lines",
+      "reply_text": "We put the morning barefoot measurement guide and 5 well-child checkup questions into a quick free 2-page printable reference here:",
+      "reply_delay_sec": 35.89,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n57wd2g6xh2y",
+      "post_cid": "bafyreibwlyrq3kgky3hdwiqauijjxfxxu653gpf74iu3hhvrwyus6ntrzi",
+      "reply_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n57we5d26b2d",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-22T10:41:53.927307+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-22 09:42:45 KST",
+  "updated_at_kst": "2026-12-22 10:41:53 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
