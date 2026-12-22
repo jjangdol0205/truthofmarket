@@ -3206,10 +3206,31 @@
       "link": "https://getbreakai.com/jp/tools/",
       "status": "published_live",
       "published_at_kst": "2026-12-22T19:13:28.722713+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card_midday",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-23",
+      "topic_id": "GBA_DEC_RECOVERY_17VS56",
+      "headline": "過去25年データ比較：ハイテク単独の回復56ヶ月 vs SMH×XLV＋安全資産17ヶ月",
+      "first_sentence": "過去25年データ比較：ハイテク単独の回復56ヶ月 vs SMH×XLV＋安全資産17ヶ月",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n5bnrwoaes2f",
+      "post_cid": "bafyreic35e4dfp65btjdsbavy2et7a6s4mboels477h5oxvzhvykjmnnum",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-23T03:13:52.496070+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-22 19:13:28 KST",
+  "updated_at_kst": "2026-12-23 03:13:52 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
