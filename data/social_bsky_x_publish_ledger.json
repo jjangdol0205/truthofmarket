@@ -3227,10 +3227,31 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-23T03:13:52.496070+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#FinSky",
+      "date": "2026-12-23",
+      "topic_id": "tom_eg_26_sweep_vs_sgov_cash_drag",
+      "headline": "Most retirees miss the default cash sweep on page three.",
+      "first_sentence": "Most retirees miss the default cash sweep on page three.",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n5btqduusu2c",
+      "post_cid": "bafyreiez2ukfpxq7icviz64mwxfd4ihbxykqslspslmbvkuzmniew5cone",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-23T05:00:21.723476+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-23 03:13:52 KST",
+  "updated_at_kst": "2026-12-23 05:00:21 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
