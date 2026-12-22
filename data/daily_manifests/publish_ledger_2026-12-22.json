@@ -1,7 +1,7 @@
 {
   "schema_version": "daily-publish-ledger-v1",
   "date": "2026-12-22",
-  "updated_at_kst": "2026-12-22 20:51:03 KST",
+  "updated_at_kst": "2026-12-22 21:26:06 KST",
   "last_ig_publish_utc": "2026-12-22T03:37:01Z",
   "last_ig_publish_unit": "KFK",
   "units": {
@@ -139,6 +139,20 @@
     },
     {
       "ran_at_kst": "2026-12-22 20:50:58 KST",
+      "status": "PARITY_5_OF_5_OK",
+      "ig_in_flight": false,
+      "yt_in_flight": false,
+      "recovered_yt_units": [],
+      "recovered_ig_units": [],
+      "remaining_zero_yt": [],
+      "remaining_zero_ig": [],
+      "recovery_errors": [],
+      "email_alert_sent": false,
+      "post_ig_done": 2,
+      "post_yt_done": 2
+    },
+    {
+      "ran_at_kst": "2026-12-22 21:26:01 KST",
       "status": "PARITY_5_OF_5_OK",
       "ig_in_flight": false,
       "yt_in_flight": false,
