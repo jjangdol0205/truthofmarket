@@ -3437,10 +3437,31 @@
       "link": "https://kisfitglobal.com/tools/",
       "status": "published_live",
       "published_at_kst": "2026-12-24T04:54:15.431833+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "card_direct_tools",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "tools-direct",
+      "single_hashtag": "#FinSky",
+      "date": "2026-12-24",
+      "topic_id": "tom_eg_30_ss_62_vs_67_vs_70_survivor",
+      "headline": "Waiting from 62 to 70 lifts the higher check by 76%.",
+      "first_sentence": "Waiting from 62 to 70 lifts the higher check by 76%.",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n5eleuoui22x",
+      "post_cid": "bafyreibivcu2yo3jrkhbfmshrezrxixi54hhc5urvw3eyangrit7jmibz4",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/tools/",
+      "status": "published_live",
+      "published_at_kst": "2026-12-24T07:08:46.368249+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-24 05:47:15 KST",
+  "updated_at_kst": "2026-12-24 07:08:46 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
