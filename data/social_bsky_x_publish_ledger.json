@@ -3353,10 +3353,31 @@
       "link": "https://truthofmarket.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-23T09:42:32.430643+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-23",
+      "topic_id": "KFG_DEC_MIDPARENTAL_RANGE",
+      "headline": "Mid-Parental Height Range Explained: Why Siblings Can Differ by Plus or Minus 3.5 Inches",
+      "first_sentence": "Mid-Parental Height Range Explained: Why Siblings Can Differ by Plus or Minus 3.5 Inches",
+      "reply_text": "If winter break sleep routines shifted this week, here is the calm 30-second US CDC pace check and habit checklist for parents:",
+      "reply_delay_sec": 32.6,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n5cgrvfgfx2l",
+      "post_cid": "bafyreib7yvist3tqzijnpu53wyi2bj2hz5ao6oyz656y6ld3ao4pjx5qne",
+      "reply_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n5cgsuo64h2y",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-23T10:41:47.495305+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-23 09:42:32 KST",
+  "updated_at_kst": "2026-12-23 10:41:47 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
