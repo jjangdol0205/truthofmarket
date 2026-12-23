@@ -3458,10 +3458,31 @@
       "link": "https://truthofmarket.com/tools/",
       "status": "published_live",
       "published_at_kst": "2026-12-24T07:08:46.368249+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-24",
+      "topic_id": "GBA_DEC_WITHDRAWAL_ORDER",
+      "headline": "定年後の取り崩し設計：定額取り崩しと定率取り崩し、相場急落時に強いのはどちら？",
+      "first_sentence": "定年後の取り崩し設計：定額取り崩しと定率取り崩し、相場急落時に強いのはどちら？",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n5en776v7h2f",
+      "post_cid": "bafyreia2liq242xs44cxeucqro6bbofaoauh6mou4icplbalwls5g2d43m",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-24T07:41:23.101245+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-24 07:08:46 KST",
+  "updated_at_kst": "2026-12-24 07:41:23 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
