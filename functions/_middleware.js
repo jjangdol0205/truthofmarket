@@ -47,6 +47,55 @@ const SLOT_SELECTORS_TOM = [
   ['pricing_sub', '#pwPricingSubcopy'],
 ];
 
+async function fetchLatestSmhFgJson(context, url) {
+  try {
+    if (!context || !context.env || !context.env.ASSETS || typeof context.env.ASSETS.fetch !== 'function') {
+      return null;
+    }
+    const jsonUrl = new URL('/data/smh_fg_latest.json', url);
+    const r = await context.env.ASSETS.fetch(new Request(jsonUrl.toString(), {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+    }));
+    if (!r || !r.ok) return null;
+    const d = await r.json();
+    if (!d || typeof d.score !== 'number' || !Number.isFinite(d.score) || !d.as_of_date) {
+      return null;
+    }
+    return d;
+  } catch (_) {
+    return null;
+  }
+}
+
+function buildSmhFgStrings(d) {
+  if (!d || typeof d !== 'object') return null;
+  const asOf = String(d.as_of_date || '').replace(/[^0-9\-]/g, '').slice(0, 10);
+  if (!asOf) return null;
+  const scNum = Math.max(0, Math.min(100, Number(d.score)));
+  const scStr = scNum.toFixed(1);
+  const labelEn = String(d.label_en || 'Neutral').replace(/[<>]/g, '').replace(/[\uAC00-\uD7A3]/g, '').trim() || 'Neutral';
+  const prices = (d.prices && typeof d.prices === 'object') ? d.prices : {};
+  const smhP = (typeof prices.SMH === 'number' && Number.isFinite(prices.SMH)) ? `$${prices.SMH.toFixed(2)}` : '';
+  const xlvP = (typeof prices.XLV === 'number' && Number.isFinite(prices.XLV)) ? `$${prices.XLV.toFixed(2)}` : '';
+  const sgovP = (typeof prices.SGOV === 'number' && Number.isFinite(prices.SGOV)) ? `$${prices.SGOV.toFixed(2)}` : '';
+  const sgovY = (typeof d.sgov_yield_12m_pct === 'number' && Number.isFinite(d.sgov_yield_12m_pct))
+    ? ` (${d.sgov_yield_12m_pct.toFixed(2)}%)`
+    : '';
+  const priceLine = (smhP && xlvP)
+    ? `SMH ${smhP} | XLV ${xlvP}${sgovP ? ` | SGOV ${sgovP}${sgovY}` : ''}`
+    : '';
+  return {
+    asOf,
+    liveTempText: `Data As Of: ${asOf} | SMH Fear & Greed: ${scStr} / 100 (${labelEn}) \u2192`,
+    miniDate: `US Close ${asOf}`,
+    miniScore: `${scStr} / 100`,
+    miniLabel: labelEn,
+    miniPrice: priceLine,
+    markerLeftPct: `${scStr}%`,
+  };
+}
+
 async function fetchCroSlotConfig(div, previewId, bypassCache) {
   const ctrl = new AbortController();
   const timeoutMs = (previewId || bypassCache) ? 2500 : 1200;
@@ -165,7 +214,7 @@ export async function onRequest(context) {
       .transform(resp);
   }
 
-  // Fail-Open Edge CRO Slot SSR — strictly GET / or /index.html returning 200 text/html only
+  // Fail-Open Edge Live SMH F&G HTML Sync + CRO Slot SSR — strictly GET / or /index.html returning 200 text/html only
   if (context.request.method !== 'GET' || (p !== '/' && p !== '/index.html')) {
     return resp;
   }
@@ -182,20 +231,65 @@ export async function onRequest(context) {
     String(context.request.headers.get('Cache-Control') || '').toLowerCase().includes('no-cache')
   );
 
-  const cfg = await fetchCroSlotConfig('TOM', previewId, bypassCache);
-  if (!cfg) return resp;
+  const [smhFgData, cfg] = await Promise.all([
+    fetchLatestSmhFgJson(context, url),
+    fetchCroSlotConfig('TOM', previewId, bypassCache),
+  ]);
 
-  const slots = (cfg.slots && typeof cfg.slots === 'object') ? cfg.slots : {};
-  const density = ALLOWED_DENSITY.has(String(cfg.density || '')) ? String(cfg.density) : '';
-  const expId = String(cfg.active_exp_id || '').replace(/[^A-Za-z0-9_,\-]/g, '').slice(0, 100);
+  const fgStrings = buildSmhFgStrings(smhFgData);
+  const slots = (cfg && cfg.slots && typeof cfg.slots === 'object') ? cfg.slots : {};
+  const density = (cfg && ALLOWED_DENSITY.has(String(cfg.density || ''))) ? String(cfg.density) : '';
+  const expId = cfg ? String(cfg.active_exp_id || '').replace(/[^A-Za-z0-9_,\-]/g, '').slice(0, 100) : '';
   const hasAnySlot = SLOT_SELECTORS_TOM.some(([k]) => typeof slots[k] === 'string' && slots[k].trim().length >= 3);
 
-  if (!hasAnySlot && !density) {
+  if (!fgStrings && !hasAnySlot && !density) {
     return resp;
   }
 
   try {
     let rewriter = new HTMLRewriter();
+
+    // 1) Permanent Fail-Open Live SMH Fear & Greed SSR Sync (prevents stale pre-JS HTML dates/prices)
+    if (fgStrings) {
+      rewriter = rewriter
+        .on('#tomLiveTempText', {
+          element(el) {
+            el.setInnerContent(fgStrings.liveTempText, { html: false });
+          },
+        })
+        .on('#tomMiniFgDate', {
+          element(el) {
+            el.setInnerContent(fgStrings.miniDate, { html: false });
+          },
+        })
+        .on('#tomMiniFgScore', {
+          element(el) {
+            el.setInnerContent(fgStrings.miniScore, { html: false });
+          },
+        })
+        .on('#tomMiniFgLabel', {
+          element(el) {
+            el.setInnerContent(fgStrings.miniLabel, { html: false });
+          },
+        })
+        .on('#tomMiniFgMarker', {
+          element(el) {
+            const st = String(el.getAttribute('style') || '');
+            if (/(left\s*:\s*)[\d.]+%/i.test(st)) {
+              el.setAttribute('style', st.replace(/(left\s*:\s*)[\d.]+%/i, `$1${fgStrings.markerLeftPct}`));
+            }
+          },
+        });
+      if (fgStrings.miniPrice) {
+        rewriter = rewriter.on('#tomMiniFgPrice', {
+          element(el) {
+            el.setInnerContent(fgStrings.miniPrice, { html: false });
+          },
+        });
+      }
+    }
+
+    // 2) Optional Edge CRO Slots (when R2 config is active)
     if (expId) {
       rewriter = rewriter.on('head', {
         element(el) {
@@ -222,6 +316,7 @@ export async function onRequest(context) {
     }
     const transformed = rewriter.transform(resp);
     const outHeaders = new Headers(transformed.headers);
+    if (fgStrings) outHeaders.set('X-TOM-FG-Sync', fgStrings.asOf);
     if (expId) outHeaders.set('X-DC-CRO-Exp', expId);
     if (previewId) outHeaders.set('Cache-Control', 'no-store, max-age=0');
     return new Response(transformed.body, {
