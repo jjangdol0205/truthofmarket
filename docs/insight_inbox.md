@@ -32,21 +32,24 @@
 | INS-20261221-01 | 2026-12-21 | `MODE_CHECKOUT` | https://baymard.com/blog/roi-of-good-ux | 'The ROI of Good UX: How to Evaluate Revenue & Savings' 핵심 원리(Learn how to calculate the ROI of UX, justify design budgets with revenue recovery and efficiency savings, and evaluate proposals ) -> 가격·결제벽 무변경 상태에서 결제 직전 불안·모호성을 1줄 구체 구성표와 무료 2p 선확인 동선으로 제거 (근거: voice_of_8_ledger #KFK-1(뼈나이·피검사 15~25만 원 부담 전 사전 판별) · #KFK-6(과잉진료 경계·객관 수치 선확인)) | 5사업부(KFK) 결제 전환 웹 퍼널 & 가치제안 카피 | `PENDING` |
 | INS-20261221-02 | 2026-12-21 | `MODE_SIGNUP` | https://www.youtube.com/shorts/ZithiWI0IbM | 'Better cash flowing asset: real estate or micro businesses?' 핵심 원리(Alex Finn joins me to show agentusecases.ai, a directory of AI agent use cases that his GrokBot agent builds, markets, and improve) -> 첫 방문자가 이메일을 남길 즉각적 효익(내 결과 저장·2p 요약)을 3초 가입창 상단 1문장으로 압축 제시 (근거: voice_of_8_ledger #TOM-1(은퇴 직후 5년 폭락장 SORR 공포) · #TOM-2(SGOV 현금 쿠션 몇 년치)) | 1사업부(TOM) 결과 화면 3초 정회원 웹 퍼널 & 가치제안 카피 (WIP=1 단일 사업부) | `PENDING` |
 | INS-20261221-03 | 2026-12-21 | `MODE_SIGNUP` | https://www.youtube.com/shorts/ei66ioxvD6s | 'Does your business get better with AI?' 핵심 원리(Alex Finn joins me to show agentusecases.ai, a directory of AI agent use cases that his GrokBot agent builds, markets, and improve) -> 첫 방문자가 이메일을 남길 즉각적 효익(내 결과 저장·2p 요약)을 3초 가입창 상단 1문장으로 압축 제시 (근거: voice_of_8_ledger #TOM-1(은퇴 직후 5년 폭락장 SORR 공포) · #TOM-2(SGOV 현금 쿠션 몇 년치)) | 1사업부(TOM) 결과 화면 3초 정회원 웹 퍼널 & 가치제안 카피 (WIP=1 단일 사업부) | `PENDING` |
+| INS-20261223-01 | 2026-12-23 | `MODE_CHECKOUT` | https://baymard.com/blog/premium-apparel-brand-revenue-increase | 'Premium Apparel Brand Reports $16M Revenue Lift' 핵심 원리(Find out how a premium apparel brand gained $16M in revenue from a single Baymard suggestion after conducting a full site UX audit) -> 가격·결제벽 무변경 상태에서 결제 직전 불안·모호성을 1줄 구체 구성표와 무료 2p 선확인 동선으로 제거 (근거: voice_of_8_ledger #KFK-1(뼈나이·피검사 15~25만 원 부담 전 사전 판별) · #KFK-6(과잉진료 경계·객관 수치 선확인)) | 5사업부(KFK) 결제 전환 웹 퍼널 & 가치제안 카피 | `PENDING` |
+| INS-20261223-02 | 2026-12-23 | `MODE_SIGNUP` | https://www.youtube.com/shorts/eTw5dYNW6cs | 'GPT-6.3 Astra in ChatGPT is soooo good! Paid partnership wit' 핵심 원리(Try GPT-6.3 Astra in ChatGPT 👉https://openai.com/index/introducing-gpt-6-3-astra/ I'm growing my media business and just invested ) -> 첫 방문자가 이메일을 남길 즉각적 효익(내 결과 저장·2p 요약)을 3초 가입창 상단 1문장으로 압축 제시 (근거: voice_of_8_ledger #TOM-1(은퇴 직후 5년 폭락장 SORR 공포) · #TOM-2(SGOV 현금 쿠션 몇 년치)) | 1사업부(TOM) 결과 화면 3초 정회원 웹 퍼널 & 가치제안 카피 (WIP=1 단일 사업부) | `PENDING` |
+| INS-20261223-03 | 2026-12-23 | `MODE_CHECKOUT` | https://baymard.com/blog/global-sportswear-brand-builds-clearer-ux-priorities | 'Global Sportswear Brand Builds Clearer UX Priorities With Ba' 핵심 원리(See how a global sportswear brand uses Baymard to support research, design decisions, and alignment across markets.) -> 가격·결제벽 무변경 상태에서 결제 직전 불안·모호성을 1줄 구체 구성표와 무료 2p 선확인 동선으로 제거 (근거: voice_of_8_ledger #KFK-1(뼈나이·피검사 15~25만 원 부담 전 사전 판별) · #KFK-6(과잉진료 경계·객관 수치 선확인)) | 5사업부(KFK) 결제 전환 웹 퍼널 & 가치제안 카피 | `PENDING` |
 
 <!-- DIRECTIVE64_VOC_RADAR_START -->
-## [Directive #64] 동종 니치 유튜브 S/A급 시청자 질문 VoC 레이더 (2026-12-21 · Read-Only · Quota `18/25` units)
+## [Directive #64] 동종 니치 유튜브 S/A급 시청자 질문 VoC 레이더 (2026-12-23 · Read-Only · Quota `18/25` units)
 
 > 수집 원칙: `commentThreads.list` 전용(1유닛/호출 · `search.list` `0건` · 상한 `<=30`유닛 · C급 단순칭찬/이모지/스팸 폐기 · **08:00 텔레그램 알람 0건**). 다음 쇼츠 대본·홍보 소위원회 소재 원장.
 
 | 사업부 | 등급 | 출처 니치 영상 | 정제된 S/A급 질문·고민 원문 | 반응 |
 | :---: | :---: | :--- | :--- | :---: |
 | **TOM** | `S` | `@JosephCarlsonShow` (`YlR9qkZ_AXk`) | CostCo will be the only stock left on the planet. | 👍 `119` |
-| **TOM** | `S` | `@AzulWells` (`yC4TconxA14`) | How much is enough? It's human nature to compare ourselves to others, and to always want more. But we could just accept that we can only do the best we can, and choose to be conten | 👍 `2` |
-| **TOM** | `S` | `@AzulWells` (`yC4TconxA14`) | Google says that two Democrats have proposed forcing withdrawals on IRA balances above $10 million and a lesser amount on balances above $5 million. I did also read this week that | 👍 `0` |
-| **KFG** | `S` | `@DoctorMike` (`FGACqW2VvFA`) | The UK had a tv series call 'Secret eaters' and it shows very well how people don't notice how much they eat. It opened my eyes. (you can find episodes online) | 👍 `12` |
-| **KFG** | `S` | `@DoctorMike` (`FGACqW2VvFA`) | As someone who’s been on a weight loss journey for the last 8 months, this was exactly the kind of talk I needed to hear. Alot of good info to help get me to the goal. Coworker was | 👍 `1` |
-| **KFG** | `A` | `@DoctorMike` (`FGACqW2VvFA`) | I really hope Eric Helms makes it onto the podcast. He’s one of the best when it comes to bodybuilding. | 👍 `10` |
-| **GBA** | `S` | `@fuyuko_money` (`XsuIoNeAnRg`) | 院生の息子がいる母です。ふゆこさんのおっしゃる通り若い研究者は本当に金銭的に困窮しています。年齢的には25、26歳になりまわりも立派な社会人。比較するといつまでも勉強ばっかりして、と批判的に見られることもふえました。 でもこの動画を拝見して、こんなに頑張ってる若者を応援しない選択肢なんかないだろ！と強く思いました。 これからも息子をしっかりサポートしようと思 | 👍 `7` |
-| **GBA** | `A` | `@fuyuko_money` (`XsuIoNeAnRg`) | なんか、ミッドライフクライシス？みたいな、人生を悟ってますねw 人って、誰かの為に頑張る時って普段以上の力が出ますもんね。 | 👍 `10` |
-| **GBA** | `A` | `@fuyuko_money` (`XsuIoNeAnRg`) | お二人がコラボする日が来るなんて！ どちらも昔から応援してました🎉 | 👍 `10` |
+| **TOM** | `A` | `@JosephCarlsonShow` (`YlR9qkZ_AXk`) | Leopold invested in AI without asking AI about risk management? 😂 | 👍 `122` |
+| **TOM** | `A` | `@JosephCarlsonShow` (`YlR9qkZ_AXk`) | The vision makes sense but ignores that these companies are not sitting and waiting, but evolving as technology evolves. Sure, if NVDIA or Apple stop making investments in innovati | 👍 `39` |
+| **KFG** | `S` | `@DoctorMike` (`FGACqW2VvFA`) | The UK had a tv series call 'Secret eaters' and it shows very well how people don't notice how much they eat. It opened my eyes. (you can find episodes online) | 👍 `106` |
+| **KFG** | `S` | `@DoctorMike` (`FGACqW2VvFA`) | As someone who’s been on a weight loss journey for the last 8 months, this was exactly the kind of talk I needed to hear. Alot of good info to help get me to the goal. Coworker was | 👍 `29` |
+| **KFG** | `A` | `@DoctorMike` (`FGACqW2VvFA`) | I really hope Eric Helms makes it onto the podcast. He’s one of the best when it comes to bodybuilding. | 👍 `50` |
+| **GBA** | `S` | `@fuyuko_money` (`XsuIoNeAnRg`) | 院生の息子がいる母です。ふゆこさんのおっしゃる通り若い研究者は本当に金銭的に困窮しています。年齢的には25、26歳になりまわりも立派な社会人。比較するといつまでも勉強ばっかりして、と批判的に見られることもふえました。 でもこの動画を拝見して、こんなに頑張ってる若者を応援しない選択肢なんかないだろ！と強く思いました。 これからも息子をしっかりサポートしようと思 | 👍 `8` |
+| **GBA** | `A` | `@fuyuko_money` (`31blpvqgHl8`) | 今、丁度AI半導体株が下落して しかも追い打ちをかけるように楽天証券で情報流出したりして 投資家のメンタルが試されてる時ですよね。 自分は投資信託1本ですが ふゆこ師匠に教わった考えを守りながら踏ん張ってます。 | 👍 `1` |
+| **GBA** | `A` | `@fuyuko_money` (`31blpvqgHl8`) | こんなに年をとって後悔しかなさそうで怖いです・・・ ってくらまさんがいないんですね・・・orz | 👍 `1` |
 <!-- DIRECTIVE64_VOC_RADAR_END -->

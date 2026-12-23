@@ -1,13 +1,13 @@
 {
   "ok": true,
   "ran": true,
-  "run_date_kst": "2026-12-21",
+  "run_date_kst": "2026-12-23",
   "quota_units_used": 18,
   "quota_hard_cap": 25,
-  "total_comments_scanned": 127,
-  "s_grade_total": 6,
-  "a_grade_total": 33,
-  "c_grade_discarded": 88,
+  "total_comments_scanned": 98,
+  "s_grade_total": 4,
+  "a_grade_total": 20,
+  "c_grade_discarded": 74,
   "by_div": {
     "TOM": [
       {
@@ -21,21 +21,21 @@
       },
       {
         "div": "TOM",
-        "grade": "S",
-        "video_id": "yC4TconxA14",
-        "source_handle": "@AzulWells",
-        "like_count": 2,
-        "text": "How much is enough? It's human nature to compare ourselves to others, and to always want more. But we could just accept that we can only do the best we can, and choose to be conten",
-        "published_at": "2026-12-20T13:58:27Z"
+        "grade": "A",
+        "video_id": "YlR9qkZ_AXk",
+        "source_handle": "@JosephCarlsonShow",
+        "like_count": 122,
+        "text": "Leopold invested in AI without asking AI about risk management? 😂",
+        "published_at": "2026-11-30T21:19:28Z"
       },
       {
         "div": "TOM",
-        "grade": "S",
-        "video_id": "yC4TconxA14",
-        "source_handle": "@AzulWells",
-        "like_count": 0,
-        "text": "Google says that two Democrats have proposed forcing withdrawals on IRA balances above $10 million and a lesser amount on balances above $5 million. I did also read this week that ",
-        "published_at": "2026-12-20T19:14:58Z"
+        "grade": "A",
+        "video_id": "YlR9qkZ_AXk",
+        "source_handle": "@JosephCarlsonShow",
+        "like_count": 39,
+        "text": "The vision makes sense but ignores that these companies are not sitting and waiting, but evolving as technology evolves. Sure, if NVDIA or Apple stop making investments in innovati",
+        "published_at": "2026-12-01T05:05:53Z"
       }
     ],
     "KFG": [
@@ -44,7 +44,7 @@
         "grade": "S",
         "video_id": "FGACqW2VvFA",
         "source_handle": "@DoctorMike",
-        "like_count": 12,
+        "like_count": 106,
         "text": "The UK had a tv series call 'Secret eaters' and it shows very well how people don't notice how much they eat. It opened my eyes. (you can find episodes online)",
         "published_at": "2026-12-20T17:50:45Z"
       },
@@ -53,7 +53,7 @@
         "grade": "S",
         "video_id": "FGACqW2VvFA",
         "source_handle": "@DoctorMike",
-        "like_count": 1,
+        "like_count": 29,
         "text": "As someone who’s been on a weight loss journey for the last 8 months, this was exactly the kind of talk I needed to hear. Alot of good info to help get me to the goal. Coworker was",
         "published_at": "2026-12-21T00:52:55Z"
       },
@@ -62,7 +62,7 @@
         "grade": "A",
         "video_id": "FGACqW2VvFA",
         "source_handle": "@DoctorMike",
-        "like_count": 10,
+        "like_count": 50,
         "text": "I really hope Eric Helms makes it onto the podcast. He’s one of the best when it comes to bodybuilding.",
         "published_at": "2026-12-20T18:33:59Z"
       }
@@ -73,27 +73,27 @@
         "grade": "S",
         "video_id": "XsuIoNeAnRg",
         "source_handle": "@fuyuko_money",
-        "like_count": 7,
+        "like_count": 8,
         "text": "院生の息子がいる母です。ふゆこさんのおっしゃる通り若い研究者は本当に金銭的に困窮しています。年齢的には25、26歳になりまわりも立派な社会人。比較するといつまでも勉強ばっかりして、と批判的に見られることもふえました。 でもこの動画を拝見して、こんなに頑張ってる若者を応援しない選択肢なんかないだろ！と強く思いました。 これからも息子をしっかりサポートしようと思",
         "published_at": "2026-12-19T03:25:47Z"
       },
       {
         "div": "GBA",
         "grade": "A",
-        "video_id": "XsuIoNeAnRg",
+        "video_id": "31blpvqgHl8",
         "source_handle": "@fuyuko_money",
-        "like_count": 10,
-        "text": "なんか、ミッドライフクライシス？みたいな、人生を悟ってますねw 人って、誰かの為に頑張る時って普段以上の力が出ますもんね。",
-        "published_at": "2026-12-18T16:59:20Z"
+        "like_count": 1,
+        "text": "今、丁度AI半導体株が下落して しかも追い打ちをかけるように楽天証券で情報流出したりして 投資家のメンタルが試されてる時ですよね。 自分は投資信託1本ですが ふゆこ師匠に教わった考えを守りながら踏ん張ってます。",
+        "published_at": "2026-11-29T10:55:41Z"
       },
       {
         "div": "GBA",
         "grade": "A",
-        "video_id": "XsuIoNeAnRg",
+        "video_id": "31blpvqgHl8",
         "source_handle": "@fuyuko_money",
-        "like_count": 10,
-        "text": "お二人がコラボする日が来るなんて！ どちらも昔から応援してました🎉",
-        "published_at": "2026-12-18T12:36:10Z"
+        "like_count": 1,
+        "text": "こんなに年をとって後悔しかなさそうで怖いです・・・ ってくらまさんがいないんですね・・・orz",
+        "published_at": "2026-12-01T13:24:23Z"
       }
     ],
     "HERO": [],

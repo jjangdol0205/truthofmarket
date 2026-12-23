@@ -1,5 +1,5 @@
 {
-  "updated_at_kst": "2026-12-21T10:32:38+09:00",
+  "updated_at_kst": "2026-12-23T11:54:12+09:00",
   "urls": {
     "https://baymard.com/blog/cart-abandonment-rate": {
       "id": "INS-20261203-01",
@@ -242,6 +242,33 @@
       "bottleneck_mode": "MODE_SIGNUP",
       "title": "Does your business get better with AI?",
       "original_url": "https://www.youtube.com/shorts/ei66ioxvD6s",
+      "status": "PENDING"
+    },
+    "https://baymard.com/blog/premium-apparel-brand-revenue-increase": {
+      "id": "INS-20261223-01",
+      "first_seen_kst": "2026-12-23T11:54:12+09:00",
+      "source": "source_b_baymard",
+      "bottleneck_mode": "MODE_CHECKOUT",
+      "title": "Premium Apparel Brand Reports $16M Revenue Lift",
+      "original_url": "https://baymard.com/blog/premium-apparel-brand-revenue-increase",
+      "status": "PENDING"
+    },
+    "https://youtube.com/shorts/eTw5dYNW6cs": {
+      "id": "INS-20261223-02",
+      "first_seen_kst": "2026-12-23T11:54:12+09:00",
+      "source": "source_d_svg_youtube",
+      "bottleneck_mode": "MODE_SIGNUP",
+      "title": "GPT-6.3 Astra in ChatGPT is soooo good! Paid partnership with OpenAI. @ChatGPT #ChatGPT #AI",
+      "original_url": "https://www.youtube.com/shorts/eTw5dYNW6cs",
+      "status": "PENDING"
+    },
+    "https://baymard.com/blog/global-sportswear-brand-builds-clearer-ux-priorities": {
+      "id": "INS-20261223-03",
+      "first_seen_kst": "2026-12-23T11:54:12+09:00",
+      "source": "source_b_baymard",
+      "bottleneck_mode": "MODE_CHECKOUT",
+      "title": "Global Sportswear Brand Builds Clearer UX Priorities With Baymard",
+      "original_url": "https://baymard.com/blog/global-sportswear-brand-builds-clearer-ux-priorities",
       "status": "PENDING"
     }
   }
