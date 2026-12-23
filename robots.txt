@@ -10,6 +10,55 @@ Disallow: /assets/downloads/*full*
 Disallow: /assets/downloads/*guide*
 Disallow: /jp/downloads/*full*
 
+# SNS Link Preview Crawlers (Allow /go/* OG metadata; search bots remain disallowed)
+User-agent: facebookexternalhit
+Allow: /
+Allow: /go/
+Disallow: /.git/
+Disallow: /.env
+Disallow: /api/
+Disallow: /products/
+
+User-agent: Meta-ExternalAgent
+Allow: /
+Allow: /go/
+Disallow: /.git/
+Disallow: /.env
+Disallow: /api/
+Disallow: /products/
+
+User-agent: Facebot
+Allow: /
+Allow: /go/
+Disallow: /.git/
+Disallow: /.env
+Disallow: /api/
+Disallow: /products/
+
+User-agent: Twitterbot
+Allow: /
+Allow: /go/
+Disallow: /.git/
+Disallow: /.env
+Disallow: /api/
+Disallow: /products/
+
+User-agent: LinkedInBot
+Allow: /
+Allow: /go/
+Disallow: /.git/
+Disallow: /.env
+Disallow: /api/
+Disallow: /products/
+
+User-agent: kakaotalk-scrap
+Allow: /
+Allow: /go/
+Disallow: /.git/
+Disallow: /.env
+Disallow: /api/
+Disallow: /products/
+
 # AI Crawler Boundary Governance (OWASP A06:2025)
 User-agent: CCBot
 Disallow: /

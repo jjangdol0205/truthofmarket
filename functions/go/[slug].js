@@ -1,11 +1,16 @@
 /**
  * Cloudflare Pages Function: /go/[slug] (TOM - https://truthofmarket.com)
- * 1) Immediate 302 redirect (0ms blocking latency) to fixed same-origin destination with clean internal GA4 UTM.
- * 2) Non-blocking async telemetry via context.waitUntil -> https://api.truthofmarket.com/api/track-go
+ * 1) SNS preview crawlers (facebookexternalhit, Meta-ExternalAgent, Facebot, Twitterbot, LinkedInBot, kakaotalk-scrap)
+ *    receive HTTP 200 lightweight Open Graph HTML (Cache-Control: public, max-age=300, Vary: User-Agent, no X-Robots-Tag)
+ *    without polluting real-user D1 click logs.
+ * 2) Normal visitors, Googlebot, and Bingbot receive an immediate 302 redirect (0ms blocking latency) to a fixed
+ *    same-origin destination with clean internal GA4 UTM + X-Robots-Tag: noindex, nofollow + Cache-Control: no-store.
+ * 3) Non-blocking async telemetry via context.waitUntil -> https://api.truthofmarket.com/api/track-go
  *    with explicit `is_test` guard (?internal_test=1 or X-Internal-Test: 1) & `utm_content` passthrough.
  * Security: Strict same-origin allowlist (zero open redirect).
  */
 const SITE_KEY = "TOM";
+const SNS_PREVIEW_UA_RE = /facebookexternalhit|meta-externalagent|facebot|twitterbot|linkedinbot|kakaotalk-scrap/i;
 const TOOL_ALIAS_MAP = {
   "t-4pct": "4-percent-rule-bear-market-start",
   "t-crash": "first-year-crash-survival",
@@ -112,9 +117,109 @@ function resolveDest(rawSlug, reqUrl) {
   }
 }
 
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function isSnsPreviewCrawler(request) {
+  const ua = String((request && request.headers && request.headers.get('user-agent')) || '');
+  return SNS_PREVIEW_UA_RE.test(ua);
+}
+
+function getOgMeta(slug, dest) {
+  const destStr = String(dest || '');
+  if (destStr.includes('/tools/')) {
+    let canonical = 'https://truthofmarket.com/tools/';
+    try {
+      const parsed = new URL(destStr);
+      canonical = `https://truthofmarket.com${parsed.pathname}`;
+    } catch (_) {}
+    return {
+      siteName: 'Truth of Market',
+      title: 'Retirement Crash & Sequence-Risk Calculators | TruthOfMarket',
+      description: 'Free interactive 2000-2025 retirement crash calculators covering 4% rule survival, SGOV buffers, Roth ladders, and IRMAA cliffs.',
+      image: 'https://truthofmarket.com/assets/og/og-share-tom-smh.png',
+      imageAlt: 'Truth of Market retirement crash and sequence-risk calculators',
+      canonical
+    };
+  }
+  if (destStr.includes('/smh-fear-greed')) {
+    return {
+      siteName: 'Truth of Market',
+      title: 'Daily SMH Semiconductor Fear & Greed Index | TruthOfMarket',
+      description: 'Live SMH semiconductor momentum, volatility, and historical 2000-2025 defensive regime context.',
+      image: 'https://truthofmarket.com/assets/og/og-share-tom-smh.png',
+      imageAlt: 'Truth of Market SMH Fear and Greed Index overview',
+      canonical: 'https://truthofmarket.com/smh-fear-greed'
+    };
+  }
+  return {
+    siteName: 'Truth of Market',
+    title: 'Independent Market Data & Educational Research | TruthOfMarket',
+    description: 'Free 2000-2025 retirement crash stress-test, daily SMH Fear & Greed data, and SMH, XLV, and T-Bill historical workbook.',
+    image: 'https://truthofmarket.com/assets/og/og-share-tom-smh.png',
+    imageAlt: 'Truth of Market 2000-2025 retirement crash stress-test overview',
+    canonical: 'https://truthofmarket.com/'
+  };
+}
+
+function buildOgResponse(slug, dest, method) {
+  const meta = getOgMeta(slug, dest);
+  const ogUrl = `https://truthofmarket.com/go/${encodeURIComponent(slug)}`;
+  const headers = {
+    'Content-Type': 'text/html; charset=utf-8',
+    'Cache-Control': 'public, max-age=300',
+    'Vary': 'User-Agent',
+    'X-Content-Type-Options': 'nosniff'
+  };
+  if (method === 'HEAD') {
+    return new Response(null, { status: 200, headers });
+  }
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>${escapeHtml(meta.title)}</title>
+  <meta name="description" content="${escapeHtml(meta.description)}">
+  <link rel="canonical" href="${escapeHtml(meta.canonical)}">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="${escapeHtml(meta.siteName)}">
+  <meta property="og:title" content="${escapeHtml(meta.title)}">
+  <meta property="og:description" content="${escapeHtml(meta.description)}">
+  <meta property="og:url" content="${escapeHtml(ogUrl)}">
+  <meta property="og:image" content="${escapeHtml(meta.image)}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${escapeHtml(meta.imageAlt)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${escapeHtml(meta.title)}">
+  <meta name="twitter:description" content="${escapeHtml(meta.description)}">
+  <meta name="twitter:image" content="${escapeHtml(meta.image)}">
+</head>
+<body>
+  <main>
+    <h1>${escapeHtml(meta.title)}</h1>
+    <p>${escapeHtml(meta.description)}</p>
+    <p><a href="${escapeHtml(meta.canonical)}">Open ${escapeHtml(meta.siteName)}</a></p>
+  </main>
+</body>
+</html>
+`;
+  return new Response(html, { status: 200, headers });
+}
+
 export async function onRequestHead(context) {
   const reqUrl = new URL(context.request.url);
-  const { dest } = resolveDest(context.params && context.params.slug, reqUrl);
+  const { slug, dest } = resolveDest(context.params && context.params.slug, reqUrl);
+  if (isSnsPreviewCrawler(context.request)) {
+    return buildOgResponse(slug, dest, 'HEAD');
+  }
   return new Response(null, {
     status: 302,
     headers: {
@@ -129,6 +234,9 @@ export async function onRequestHead(context) {
 export async function onRequestGet(context) {
   const reqUrl = new URL(context.request.url);
   const { slug, dest } = resolveDest(context.params && context.params.slug, reqUrl);
+  if (isSnsPreviewCrawler(context.request)) {
+    return buildOgResponse(slug, dest, 'GET');
+  }
 
   const ic = reqUrl.searchParams.get('internal_check');
   const od = reqUrl.searchParams.get('owner_device');
