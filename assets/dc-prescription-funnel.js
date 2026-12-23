@@ -202,51 +202,84 @@
       }
     }
 
-    // 2. Item 1 Revealed + Items 2-5 Frosted Personalized Prescription Card
+    // 2. Item 1 Revealed + Items 2-5 Frosted Personalized Prescription Card (or Unlocked Banner when authorized)
     var bridgeEl = document.getElementById('tom-paid-bridge-card');
     if (bridgeEl) {
+      var vaultUnlocked = isPaidVaultUnlocked();
       bridgeEl.className = 'dc-rx-card';
       bridgeEl.style.marginTop = '14px';
       bridgeEl.setAttribute('data-tom-rx-ratio', m.smh + '/' + m.xlv + '/' + m.sgov);
-      bridgeEl.innerHTML =
-        '<h3 class="dc-rx-title">Your Personalized ' + fmtUsd(m.scale) + ' Cash Cushion &amp; Playbook</h3>' +
-        '<p class="dc-rx-sub">Calculated locally from your exact <strong id="tomRxRatioText">' + m.smh + '/' + m.xlv + '/' + m.sgov + '</strong> inputs (' + m.smh + '% SMH / ' + m.xlv + '% XLV / ' + m.sgov + '% SGOV). Get exact share bands, limit-order steps, and the 185-formula Excel workbook for $9 one-time.</p>' +
-        '<ul class="dc-rx-list">' +
-          '<li class="dc-rx-row is-open">' +
-            '<div class="dc-rx-label">1. Your 24-Month SGOV Buffer Target<small>24 months &times; ' + fmtUsd(m.monthlyW) + '/mo isolated outside equities &middot; Free Preview</small></div>' +
-            '<span class="dc-rx-val-open" id="tomRxItem1Val">' + fmtUsd(m.buffer24m) + '</span>' +
-          '</li>' +
-          '<li class="dc-rx-row">' +
-            '<div class="dc-rx-label">2. Exact 3-Bucket Dollar Allocation on ' + fmtUsd(m.scale) + '<small>' + m.smh + '% SMH / ' + m.xlv + '% XLV / ' + m.sgov + '% SGOV USD splits + 401(k)/IRA/Roth tax placement</small></div>' +
-            '<span class="dc-frost-cell" aria-label="Locked dollar allocation">[LOCKED] $&#9608;&#9608;&#9608;,&#9608;&#9608;&#9608;</span>' +
-          '</li>' +
-          '<li class="dc-rx-row">' +
-            '<div class="dc-rx-label">3. SMH Fear &amp; Greed Rebalancing Share Quantities<small>Exact share bands at &le;10 Extreme Fear, Neutral &amp; &ge;80 Extreme Greed</small></div>' +
-            '<span class="dc-frost-cell" aria-label="Locked share quantities">[LOCKED] &#9608;&#9608;&#9608; sh &middot; &plusmn;5%</span>' +
-          '</li>' +
-          '<li class="dc-rx-row">' +
-            '<div class="dc-rx-label">4. Fidelity, Schwab &amp; Vanguard 5-Min Limit-Order Manual + 185-Formula .xlsx<small>Large-print execution checklist + 14-page 2000&ndash;2025 playbook PDF</small></div>' +
-            '<span class="dc-frost-cell" aria-label="Locked workbook">[LOCKED] PDF + .xlsx</span>' +
-          '</li>' +
-        '</ul>' +
-        '<div class="dc-rx-cta-stack">' +
-          '<a href="' + WHOP_STARTER + '" id="btnTomBridgeUnlock9" class="pw-btn-primary pw-btn-emerald whop-checkout-button" data-whop-checkout data-whop-plan="starter" data-tom-paid-plan="starter" style="width:100%;font-size:0.97rem;font-weight:800;min-height:52px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;">' +
-            'Get 14p Playbook + 185-Formula Excel ($9 One-Time) &rarr;' +
-          '</a>' +
-        '</div>' +
-        '<p class="dc-rx-disclaimer">' +
-          '<strong>One-Time Payment ($9) &middot; 7-Day Unopened Refund:</strong> Computed strictly from 2000&ndash;2025 public 1x ETF historical series for self-directed educational study. Independent publisher, not an SEC-registered investment advisor.' +
-        '</p>';
-      var unlockBtn = document.getElementById('btnTomBridgeUnlock9');
-      if (unlockBtn && !unlockBtn.__tomCkTracked) {
-        unlockBtn.__tomCkTracked = true;
-        unlockBtn.addEventListener('click', function () {
-          try {
-            if (window.DreamCompanyCRM && typeof window.DreamCompanyCRM.trackFunnelEvent === 'function') {
-              window.DreamCompanyCRM.trackFunnelEvent('TOM', 'checkout_click', { event_meta: 'step2_low' });
+      if (vaultUnlocked) {
+        bridgeEl.style.borderColor = '#065F46';
+        bridgeEl.style.background = '#ECFDF5';
+        bridgeEl.innerHTML =
+          '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">' +
+            '<div style="flex:1 1 280px;">' +
+              '<div style="font-size:0.76rem;font-weight:800;letter-spacing:0.06em;color:#065F46;text-transform:uppercase;margin-bottom:4px;">UNLOCKED &middot; VERIFIED RESEARCH PASS</div>' +
+              '<h3 class="dc-rx-title" style="margin:0 0 4px;color:#0F2C22;">Your Personalized ' + fmtUsd(m.scale) + ' Research Vault Is Active</h3>' +
+              '<p class="dc-rx-sub" style="margin:0;color:#064E3B;">14-Page Playbook PDF, 185-Formula Excel (.xlsx), Offline HTML Simulator, and your custom ' + m.smh + '/' + m.xlv + '/' + m.sgov + ' dollar worksheet are unlocked below.</p>' +
+            '</div>' +
+            '<a href="#tomPaidScreen4Vault" id="btnTomBridgeOpenVault" class="pw-btn-primary pw-btn-emerald" style="min-height:48px;padding:11px 20px;font-size:0.94rem;font-weight:800;text-decoration:none;white-space:nowrap;">' +
+              'Unlocked &middot; Open Vault &darr;' +
+            '</a>' +
+          '</div>';
+        var openVaultLink = document.getElementById('btnTomBridgeOpenVault');
+        if (openVaultLink) {
+          openVaultLink.addEventListener('click', function (ev) {
+            var v4 = document.getElementById('tomPaidScreen4Vault');
+            if (v4) {
+              ev.preventDefault();
+              v4.style.display = 'block';
+              if (typeof v4.scrollIntoView === 'function') {
+                v4.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }
             }
-          } catch (_) {}
-        });
+          });
+        }
+      } else {
+        bridgeEl.style.borderColor = '';
+        bridgeEl.style.background = '';
+        bridgeEl.innerHTML =
+          '<h3 class="dc-rx-title">Your Personalized ' + fmtUsd(m.scale) + ' Cash Cushion &amp; Playbook</h3>' +
+          '<p class="dc-rx-sub">Calculated locally from your exact <strong id="tomRxRatioText">' + m.smh + '/' + m.xlv + '/' + m.sgov + '</strong> inputs (' + m.smh + '% SMH / ' + m.xlv + '% XLV / ' + m.sgov + '% SGOV). Get exact share bands, limit-order steps, and the 185-formula Excel workbook for $9 one-time.</p>' +
+          '<ul class="dc-rx-list">' +
+            '<li class="dc-rx-row is-open">' +
+              '<div class="dc-rx-label">1. Your 24-Month SGOV Buffer Target<small>24 months &times; ' + fmtUsd(m.monthlyW) + '/mo isolated outside equities &middot; Free Preview</small></div>' +
+              '<span class="dc-rx-val-open" id="tomRxItem1Val">' + fmtUsd(m.buffer24m) + '</span>' +
+            '</li>' +
+            '<li class="dc-rx-row">' +
+              '<div class="dc-rx-label">2. Exact 3-Bucket Dollar Allocation on ' + fmtUsd(m.scale) + '<small>' + m.smh + '% SMH / ' + m.xlv + '% XLV / ' + m.sgov + '% SGOV USD splits + 401(k)/IRA/Roth tax placement</small></div>' +
+              '<span class="dc-frost-cell" aria-label="Locked dollar allocation">[LOCKED] $&#9608;&#9608;&#9608;,&#9608;&#9608;&#9608;</span>' +
+            '</li>' +
+            '<li class="dc-rx-row">' +
+              '<div class="dc-rx-label">3. SMH Fear &amp; Greed Rebalancing Share Quantities<small>Exact share bands at &le;10 Extreme Fear, Neutral &amp; &ge;80 Extreme Greed</small></div>' +
+              '<span class="dc-frost-cell" aria-label="Locked share quantities">[LOCKED] &#9608;&#9608;&#9608; sh &middot; &plusmn;5%</span>' +
+            '</li>' +
+            '<li class="dc-rx-row">' +
+              '<div class="dc-rx-label">4. Fidelity, Schwab &amp; Vanguard 5-Min Limit-Order Manual + 185-Formula .xlsx<small>Large-print execution checklist + 14-page 2000&ndash;2025 playbook PDF</small></div>' +
+              '<span class="dc-frost-cell" aria-label="Locked workbook">[LOCKED] PDF + .xlsx</span>' +
+            '</li>' +
+          '</ul>' +
+          '<div class="dc-rx-cta-stack">' +
+            '<a href="' + WHOP_STARTER + '" id="btnTomBridgeUnlock9" class="pw-btn-primary pw-btn-emerald whop-checkout-button" data-whop-checkout data-whop-plan="starter" data-tom-paid-plan="starter" style="width:100%;font-size:0.97rem;font-weight:800;min-height:52px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;">' +
+              'Get 14p Playbook + Editable Excel ($9 One-Time) &rarr;' +
+            '</a>' +
+            '<p style="margin:2px 0 0;font-size:0.77rem;color:#475569;text-align:center;">Secure Whop Checkout (Card &middot; Apple Pay &middot; Google Pay) &middot; 7-day refund &middot; 1-click cancel</p>' +
+          '</div>' +
+          '<p class="dc-rx-disclaimer">' +
+            'Computed from 2000&ndash;2025 public 1x ETF historical series for educational study only. Independent publisher, not an SEC-registered investment advisor. Scroll below to inspect real file previews and all 3 research tiers.' +
+          '</p>';
+        var unlockBtn = document.getElementById('btnTomBridgeUnlock9');
+        if (unlockBtn && !unlockBtn.__tomCkTracked) {
+          unlockBtn.__tomCkTracked = true;
+          unlockBtn.addEventListener('click', function () {
+            try {
+              if (window.DreamCompanyCRM && typeof window.DreamCompanyCRM.trackFunnelEvent === 'function') {
+                window.DreamCompanyCRM.trackFunnelEvent('TOM', 'checkout_click', { event_meta: 'step2_low' });
+              }
+            } catch (_) {}
+          });
+        }
       }
     }
 
@@ -261,7 +294,7 @@
     }
     var mSaveEl = document.getElementById('pwMonthlySavingLine');
     if (mSaveEl) {
-      mSaveEl.textContent = '~$0.97/day \u00b7 1-click cancel anytime';
+      mSaveEl.textContent = 'No daily noise \u00b7 1-click cancel';
     }
 
     // 3. De-cannibalize old free dollar-leak box (#pwScreen2DollarAhaBox) -> keep calm .ics habit utility only
@@ -376,6 +409,60 @@
     } catch (_) {}
   }
 
+  function isPaidVaultUnlocked() {
+    try {
+      if (localStorage.getItem('rsa_pro_unlocked') === 'true') return true;
+      if (window.DreamCompanyCRM && typeof window.DreamCompanyCRM.getPaidVault === 'function') {
+        var v = window.DreamCompanyCRM.getPaidVault('TOM');
+        if (v && v.email && (v.access_code || v.order_ref || v.verified_at)) return true;
+      }
+      var s4 = document.getElementById('tomPaidScreen4Vault');
+      if (s4 && window.getComputedStyle && window.getComputedStyle(s4).display !== 'none') return true;
+    } catch (_) {}
+    return false;
+  }
+
+  function wireVaultProtectedDownloads() {
+    var btns = document.querySelectorAll('[data-tom-protected-doc]');
+    if (!btns || !btns.length) return;
+    var statusEl = document.getElementById('tomVaultDownloadStatus');
+    var restoreModal = document.getElementById('pwRestoreModal');
+    var labels = {
+      tom_rebalance_xlsx: 'TruthOfMarket_Retirement_Rebalancing_Workbook_2026.xlsx',
+      tom_offline_simulator_html: 'TruthOfMarket_Retirement_Withdrawal_Offline_Simulator.html'
+    };
+    for (var i = 0; i < btns.length; i++) {
+      (function (btn) {
+        if (btn.__tomProtectedBound) return;
+        btn.__tomProtectedBound = true;
+        btn.addEventListener('click', function () {
+          var docKey = btn.getAttribute('data-tom-protected-doc') || '';
+          if (!docKey) return;
+          if (statusEl) {
+            statusEl.style.color = '#0F2C22';
+            statusEl.textContent = 'Preparing verified signed download: ' + (labels[docKey] || docKey) + '...';
+          }
+          if (window.DreamCompanyCRM && typeof window.DreamCompanyCRM.openProtectedPdfDownload === 'function') {
+            window.DreamCompanyCRM.openProtectedPdfDownload('TOM', docKey, function () {
+              if (statusEl) {
+                statusEl.style.color = '#991B1B';
+                statusEl.textContent = 'Please re-verify your checkout email and access code / 6-digit OTP to refresh signed links.';
+              }
+              if (restoreModal) restoreModal.classList.add('is-open');
+            }).then(function (res) {
+              if (res && res.ok && statusEl) {
+                statusEl.style.color = '#065F46';
+                statusEl.textContent = 'Download started: ' + (labels[docKey] || docKey);
+              }
+            });
+          } else if (restoreModal) {
+            restoreModal.classList.add('is-open');
+          }
+        });
+      })(btns[i]);
+    }
+  }
+
   function wireReRenderHooks() {
     var root = document.getElementById('tom-retirement-architect');
     if (!root) return;
@@ -415,7 +502,7 @@
           ssotObs.observe(node, { childList: true, characterData: true, subtree: true });
         }
       }
-      // Also observe pwScreen2 display toggle (e.g. direct #pricing or query restore)
+      // Also observe pwScreen2 and tomPaidScreen4Vault display toggles (e.g. Vault unlock or #pricing)
       var s2 = document.getElementById('tomMorningBellClub');
       if (s2) {
         var obs = new MutationObserver(function () {
@@ -425,13 +512,24 @@
         });
         obs.observe(s2, { attributes: true, attributeFilter: ['style'] });
       }
+      var s4 = document.getElementById('tomPaidScreen4Vault');
+      if (s4) {
+        var obs4 = new MutationObserver(function () {
+          scheduleSync(25);
+        });
+        obs4.observe(s4, { attributes: true, attributeFilter: ['style'] });
+      }
     }
+    window.addEventListener('tom:paid-unlocked', function () {
+      scheduleSync(30);
+    });
   }
 
   function boot() {
     injectStyles();
     wireScreen0QuickChips();
     wireEmailInstantUnlockHook();
+    wireVaultProtectedDownloads();
     renderTomWarningAndPrescription();
     mountFg10AlertBox();
     mountReturnShortcutIfPaidQuery();

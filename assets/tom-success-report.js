@@ -123,8 +123,16 @@
         if (res && res.authorized) {
           try { localStorage.setItem('rsa_pro_unlocked', 'true'); } catch (_) {}
           var dlHtml = '<strong>Vault Unlocked!</strong> ';
-          if (res.download_url) {
-            dlHtml += '<a href="' + esc(res.download_url) + '" target="_blank" rel="noopener" style="color:#065F46;font-weight:900;text-decoration:underline;">Download 14-Page Playbook PDF Now &rarr;</a> ';
+          var dls = (res && res.downloads) || {};
+          var pdfUrl = dls.tom_master_14p || res.download_url || '';
+          if (pdfUrl) {
+            dlHtml += '<a href="' + esc(pdfUrl) + '" target="_blank" rel="noopener" style="color:#065F46;font-weight:900;text-decoration:underline;">Download 14p Playbook (.pdf)</a> ';
+          }
+          if (dls.tom_rebalance_xlsx) {
+            dlHtml += '&middot; <a href="' + esc(dls.tom_rebalance_xlsx) + '" target="_blank" rel="noopener" style="color:#0F2C22;font-weight:900;text-decoration:underline;">Download 185-Formula Excel (.xlsx)</a> ';
+          }
+          if (dls.tom_offline_simulator_html) {
+            dlHtml += '&middot; <a href="' + esc(dls.tom_offline_simulator_html) + '" target="_blank" rel="noopener" style="color:#0F2C22;font-weight:900;text-decoration:underline;">Download Offline Simulator (.html)</a> ';
           }
           dlHtml += '&middot; <a href="/#tomPaidScreen4Vault" style="color:#0F2C22;font-weight:800;text-decoration:underline;">Open Full Interactive Vault &rarr;</a>';
           st.innerHTML = dlHtml;

@@ -1361,8 +1361,13 @@
     if (!signedUrl || !isAllowedExternalUrl(signedUrl)) return Promise.resolve(false);
     var fnameMap = {
       tom_master_14p: 'TruthOfMarket_Master_Workbook_2000_2025_14p.pdf',
+      tom_rebalance_xlsx: 'TruthOfMarket_Retirement_Rebalancing_Workbook_2026.xlsx',
+      tom_offline_simulator_html: 'TruthOfMarket_Retirement_Withdrawal_Offline_Simulator.html',
       kfg_cdc_guide_8p: 'KISFIT_Studio_US_CDC_Growth_Guide_8p.pdf',
+      kfg_offline_tracker_html: 'KISFIT_Studio_Pediatric_Visit_Guide_Height_Tracker_Offline.html',
       gba_jp_nisa_12p: 'GetBreakAI_JP_ShinNISA_Workbook_12p.pdf',
+      gba_jp_nisa_xlsx: 'GetBreakAI_JP_ShinNISA_Rebalancing_Workbook_2026.xlsx',
+      gba_jp_offline_simulator_html: 'GetBreakAI_JP_Retirement_Withdrawal_Offline_Simulator.html',
       kfk_tier1_masterbook: 'KidsFit_GoldenTime_Masterbook_17p.pdf',
       kfk_tier2_fullpackage: 'KidsFit_6Month_Tracker_FullPackage_20p.pdf'
     };

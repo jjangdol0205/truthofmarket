@@ -82,14 +82,14 @@
       expiryLabel: 'Access Valid Through',
       progressLabel: 'Vault Usage & Check-In Progress',
       tabs: [
-        { id: 'pdf', label: '1. Custom PDF Vault' },
+        { id: 'pdf', label: '1. Protected Downloads' },
         { id: 'checkin', label: '2. Monthly Rebalance Log' },
         { id: 'feedback', label: '3. 1-Sec Reflection' },
         { id: 'guide', label: '4. Brokerage Limit-Order Guide' }
       ],
-      pdfTitle: 'Your Verified PDF Deliverables',
-      pdfDesc: 'Your protected PDFs remain verified via server-side entitlement and signed downloads. Use the verified download buttons below.',
-      pdfAction: 'Scroll to Verified PDF Download Buttons',
+      pdfTitle: 'Your Verified Workbook Files (PDF · 185-Formula Excel · Offline Simulator)',
+      pdfDesc: 'Your 14-page playbook PDF, 185-formula Excel workbook (.xlsx), and offline HTML withdrawal simulator are protected via server-side signed downloads below.',
+      pdfAction: 'Jump to Verified Download Buttons (PDF · .xlsx · .html)',
       checkinTitle: 'Monthly / Quarterly Portfolio Drift Check-In',
       checkinPlaceholder: 'e.g., SMH 48% / XLV 36% / SGOV 16% — within +/-5% band, no action needed',
       checkinBtn: 'Save Check-In Note',
@@ -449,9 +449,9 @@
     if (jumpPdfBtn) {
       jumpPdfBtn.addEventListener('click', function () {
         markProgress('pdf');
-        var nextSibling = shell.nextElementSibling;
-        if (nextSibling && typeof nextSibling.scrollIntoView === 'function') {
-          nextSibling.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        var dlTarget = document.getElementById('tomVaultDownloadBox') || shell.nextElementSibling;
+        if (dlTarget && typeof dlTarget.scrollIntoView === 'function') {
+          dlTarget.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       });
     }

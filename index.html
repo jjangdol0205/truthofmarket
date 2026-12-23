@@ -65,7 +65,7 @@
         "offers": [
           {
             "@type": "Offer",
-            "name": "Monthly Research Pass ($29/mo)",
+            "name": "Regime Alert Insurance ($29/mo)",
             "price": "29.00",
             "priceCurrency": "USD",
             "availability": "https://schema.org/InStock",
@@ -84,10 +84,365 @@
     ]
   }
   </script>
-  <script src="/hq_member_crm_client.js?v=20261220care1" defer></script>
+  <script src="/hq_member_crm_client.js?v=20261223trust1" defer></script>
   <script src="/tom_payment_waitlist.js?v=20261218cro2" defer></script>
   <script type="module" crossorigin src="./assets/index-BIziPp23.js?v=20261208p1"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-CaOpdap3.css?v=20261208p1" />
+  <style id="tom-trust-proof-styles">
+    .tom-proof-section {
+      margin: 0 0 22px;
+      padding: 20px 20px 18px;
+      background: #FFFFFF;
+      border: 1px solid #D7D2C6;
+      border-top: 3px solid #0F2C22;
+      border-radius: 10px;
+      box-sizing: border-box;
+    }
+    .tom-proof-eyeline {
+      display: block;
+      margin: 0 0 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #0F2C22;
+    }
+    .tom-proof-title {
+      margin: 0 0 6px;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.32rem;
+      line-height: 1.32;
+      color: #0F172A;
+    }
+    .tom-proof-lead {
+      margin: 0 0 16px;
+      font-size: 0.89rem;
+      line-height: 1.58;
+      color: #475569;
+    }
+    .tom-proof-grid-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      gap: 14px;
+      margin-bottom: 14px;
+      align-items: start;
+    }
+    .tom-proof-card {
+      margin: 0;
+      background: #FAF8F4;
+      border: 1px solid #DCD6C8;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .tom-proof-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #FFFFFF;
+    }
+    .tom-proof-cap {
+      padding: 10px 12px;
+      border-top: 1px solid #E5E0D5;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: #334155;
+    }
+    .tom-proof-cap strong {
+      display: block;
+      margin-bottom: 2px;
+      color: #0F172A;
+      font-size: 0.84rem;
+    }
+    .tom-proof-sim-block {
+      padding: 14px;
+      background: #FAF8F4;
+      border: 1px solid #DCD6C8;
+      border-radius: 8px;
+    }
+    .tom-proof-sim-head {
+      margin: 0 0 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .tom-proof-sim-imgs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .tom-proof-sim-imgs figure {
+      margin: 0;
+      background: #FFFFFF;
+      border: 1px solid #DCD6C8;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .tom-proof-sim-imgs img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 760/489;
+      object-fit: cover;
+    }
+    .tom-proof-sim-imgs figcaption {
+      padding: 6px 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #334155;
+      border-top: 1px solid #E5E0D5;
+    }
+    .tom-crash-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+      background: #FFFFFF;
+      border-top: 1.5px solid #0F172A;
+      border-bottom: 1.5px solid #0F172A;
+    }
+    .tom-crash-table th,
+    .tom-crash-table td {
+      padding: 8px 9px;
+      text-align: left;
+      border-bottom: 1px solid #E2E8F0;
+      color: #1E293B;
+    }
+    .tom-crash-table th {
+      font-weight: 700;
+      color: #0F172A;
+      background: #F8FAFC;
+    }
+    .tom-crash-table tr.is-tom-hl td {
+      background: #ECFDF5;
+      font-weight: 700;
+      color: #064E3B;
+    }
+    .tom-pricing-header {
+      margin: 0 0 14px;
+    }
+    .tom-tier-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .tom-tier-bundle {
+      padding: 20px 20px 18px;
+      background: #FFFFFF;
+      border: 2px solid #0F2C22;
+      border-top: 4px solid #0F2C22;
+      border-radius: 12px;
+      box-sizing: border-box;
+    }
+    .tom-tier-subgrid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .tom-tier-card-v2 {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 18px 16px;
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 12px;
+      box-sizing: border-box;
+    }
+    .tom-tier-card-v2.is-annual-v2 {
+      border-color: #0F2C22;
+      background: #FAFDFB;
+    }
+    .tom-tier-label {
+      display: block;
+      margin: 0 0 5px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #065F46;
+    }
+    .tom-tier-h3 {
+      margin: 0 0 6px;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.22rem;
+      line-height: 1.32;
+      color: #0F172A;
+    }
+    .tom-tier-price-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 8px;
+      margin: 0 0 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #E2E8F0;
+      font-variant-numeric: tabular-nums;
+    }
+    .tom-tier-price-num {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .tom-tier-price-sub {
+      font-size: 0.84rem;
+      color: #475569;
+    }
+    .tom-tier-anchor {
+      margin: 0 0 12px;
+      padding: 8px 11px;
+      background: #F8F7F4;
+      border-left: 3px solid #0F2C22;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.83rem;
+      line-height: 1.5;
+      color: #0F2C22;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .tom-tier-bullets {
+      list-style: none;
+      margin: 0 0 14px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tom-tier-bullets li {
+      padding-left: 11px;
+      border-left: 2px solid #CBD5E1;
+      font-size: 0.86rem;
+      line-height: 1.54;
+      color: #334155;
+    }
+    .tom-bundle-bridge-note {
+      margin: 0 0 10px;
+      padding: 9px 11px;
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: #334155;
+    }
+    .tom-bundle-btn-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .tom-whop-trust-line {
+      margin: 8px 0 0;
+      font-size: 0.77rem;
+      line-height: 1.45;
+      color: #475569;
+      text-align: center;
+    }
+    /* High-contrast outline button override (fixes .pw-btn-primary color:#FFFFFF !important collision) */
+    .pw-btn-primary.pw-btn-outline,
+    #btnDownloadTomCustomPdf,
+    #btnSendTomOtp,
+    #btnTomOfflineSim12,
+    #btnDownloadTomOfflineSim {
+      background: #FAF8F4 !important;
+      color: #0F2C22 !important;
+      border: 1.5px solid #0F2C22 !important;
+      font-weight: 700 !important;
+    }
+    .pw-btn-primary.pw-btn-outline:hover,
+    #btnDownloadTomCustomPdf:hover,
+    #btnSendTomOtp:hover,
+    #btnTomOfflineSim12:hover,
+    #btnDownloadTomOfflineSim:hover {
+      background: #0F2C22 !important;
+      color: #FFFFFF !important;
+      border-color: #0F2C22 !important;
+    }
+    .pw-btn-primary.pw-btn-forest,
+    #btnDownloadTomExcelXlsx {
+      background: #0F2C22 !important;
+      color: #FFFFFF !important;
+      border: 1.5px solid #0F2C22 !important;
+      font-weight: 700 !important;
+    }
+    .pw-btn-primary.pw-btn-forest:hover,
+    #btnDownloadTomExcelXlsx:hover {
+      background: #1B4332 !important;
+      border-color: #1B4332 !important;
+    }
+    .tom-vault-dl-box {
+      padding: 16px;
+      background: #F8FAFC;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+    .tom-vault-scale-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .tom-vault-dl-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .tom-vault-dl-grid .pw-btn-primary {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 16px;
+      font-size: 0.92rem;
+      line-height: 1.35;
+      box-sizing: border-box;
+      text-align: center;
+    }
+    .tom-vault-dl-meta {
+      margin: 10px 0 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: #475569;
+    }
+    @media (max-width: 720px) {
+      .tom-proof-section { padding: 15px 14px; }
+      .tom-proof-grid-top,
+      .tom-proof-sim-imgs,
+      .tom-tier-subgrid,
+      .tom-bundle-btn-row,
+      .tom-vault-dl-grid {
+        grid-template-columns: 1fr;
+      }
+      .tom-crash-table {
+        table-layout: fixed;
+        font-size: 0.72rem;
+      }
+      .tom-crash-table th,
+      .tom-crash-table td {
+        padding: 6px 4px;
+        word-break: normal;
+        overflow-wrap: break-word;
+      }
+      .tom-crash-table th:nth-child(1),
+      .tom-crash-table td:nth-child(1) { width: 28%; }
+      .tom-crash-table th:nth-child(2),
+      .tom-crash-table td:nth-child(2) { width: 21%; white-space: nowrap; }
+      .tom-crash-table th:nth-child(3),
+      .tom-crash-table td:nth-child(3) { width: 17%; white-space: nowrap; }
+      .tom-crash-table th:nth-child(4),
+      .tom-crash-table td:nth-child(4) { width: 34%; }
+      .tom-tier-bundle,
+      .tom-tier-card-v2 {
+        padding: 16px 14px 15px;
+      }
+      .pw-legal-footer {
+        padding-bottom: 84px;
+      }
+    }
+  </style>
   <script src="/assets/csp/inline_e1d20875daf5.js?v=20261121vl2"></script>
   <script src="/assets/csp/csp-events.js?v=20261122sprint"></script>
   <meta name="naver-site-verification" content="" data-slot="naver-search-advisor" />
@@ -463,101 +818,172 @@
         </div>
       </section>
 
-      <!-- Screen 3: Collapsible All-Tiers Comparison (Zero 4,700px Wall Bloat) -->
-      <section id="pricing" class="pw-tiers-section" data-pw-screen="3" style="display:none;margin-top:14px;">
-        <details id="tom-more-plans-details" style="background:#FFFFFF;border:1.5px solid #CBD5E1;border-radius:12px;padding:14px 16px;">
-          <summary style="cursor:pointer;font-size:0.95rem;font-weight:800;color:#0F2C22;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <span>Compare All Research Plans ($9 Playbook, $12 Offline Simulator, $29/mo, $199/yr)</span>
-            <span aria-hidden="true">&#9662;</span>
-          </summary>
-          <div style="margin-top:14px;">
-            <h2 class="pw-serif-h2" id="pwPricingHeadline" style="font-size:1.45rem;margin-bottom:8px;">Check 25 Years of Crash Data Before Paying a 1% Annual Advisor Fee on Your Portfolio.</h2>
-            <p style="margin:0 0 12px;color:#475569;font-size:0.9rem;" id="pwPricingSubcopy">
-              Start with a one-time $9 14-page playbook + editable Excel or the $12 Offline HTML Withdrawal Simulator with zero subscription, or add daily pre-market 0&ndash;100 temperature briefings (~$0.97/day).
-            </p>
+      <!-- Screen 3: Real File Proofs + 3-Tier Research Plans ($19 Bundle / $29 Regime Alert Insurance / $199 Annual) -->
+      <section id="pricing" class="pw-tiers-section" data-pw-screen="3" style="display:none;margin-top:16px;">
+        <!-- 3 Real File Proofs Directly Above Pricing -->
+        <div id="tom-proof-gallery" class="tom-proof-section" role="region" aria-label="Real previews of the 14-page PDF, editable Excel workbook, and offline HTML simulator">
+          <span class="tom-proof-eyeline">Inspect the actual files before you pay</span>
+          <h2 class="tom-proof-title">Three Real Files Included in the Research Toolkit</h2>
+          <p class="tom-proof-lead">
+            Every file below is rendered directly from our 2026 release package (no stock mockups). Review the real 14-page monograph layout, editable zero-macro spreadsheet formulas, and offline withdrawal simulator before deciding.
+          </p>
 
-            <div class="pw-tier-grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));">
-              <div class="pw-tier-card is-annual" style="border:2px solid #0F2C22;background:#F8FDF9;">
-                <div>
-                  <div class="pw-tier-kicker" style="color:#065F46;">ONE-TIME PLAYBOOK + EXCEL &middot; ZERO SUBSCRIPTION</div>
-                  <h3 class="pw-tier-name">14-Page Playbook + Editable Excel</h3>
-                  <div class="pw-tier-price">$9 <span>one-time</span></div>
-                  <div class="pw-tier-saving">Zero recurring billing &middot; Instant PDF + .xlsx download</div>
-                  <ul class="pw-tier-list">
-                    <li><strong>Complete 14-Page 2000&ndash;2025 Crash &amp; Tax Allocation Playbook PDF</strong></li>
-                    <li><strong>Editable .xlsx Rebalancing Sheet</strong> (&plusmn;5% band auto-calculator) &amp; 401(k)/IRA/Roth matrix</li>
-                    <li><strong>Fidelity, Charles Schwab &amp; Vanguard Limit-Order Execution Guide</strong></li>
-                  </ul>
+          <div class="tom-proof-grid-top">
+            <figure class="tom-proof-card">
+              <img src="/assets/previews/tom-proof-pdf-14p.webp" alt="Actual Page 2 from the 14-page 2000-2025 Calm Retirement Blueprint PDF with key figures blurred in preview" width="840" height="947" loading="eager" decoding="async" />
+              <figcaption class="tom-proof-cap">
+                <strong>1. Real 14-Page 2000&ndash;2025 Playbook PDF (Page 2 Sample)</strong>
+                Covers 2000, 2008, and 2022 crash mechanics, 401(k)/IRA/Roth tax location, and Fidelity, Schwab, and Vanguard 5-minute limit-order steps.
+              </figcaption>
+            </figure>
+
+            <figure class="tom-proof-card">
+              <img src="/assets/previews/tom-proof-excel-2026.webp" alt="Actual Sheet 1 from TOM_Retirement_Rebalancing_Workbook_2026.xlsx showing blue editable inputs, SMH/XLV/SGOV target weights, and plus-or-minus 5 percent rebalance triggers" width="840" height="540" loading="eager" decoding="async" />
+              <figcaption class="tom-proof-cap">
+                <strong>2. Real Editable Excel Workbook (.xlsx, Zero Macros)</strong>
+                Three deterministic sheets (Portfolio Planner, 24-Month SGOV Crash Runway, 2000&ndash;2025 Reference). Edit the blue cells to auto-calculate exact &plusmn;5% rebalance trades and tax-bucket placement.
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="tom-proof-sim-block">
+            <div class="tom-proof-sim-head">3. Real Offline HTML Withdrawal Simulator + 2000, 2008 &amp; 2022 Crash Protection Benchmark</div>
+            <div class="tom-proof-sim-imgs" data-dc-sim12-previews="1">
+              <figure>
+                <img src="/assets/previews/tom-sim12-inputs.webp" alt="Actual Offline HTML Simulator showing 2000, 2008, and 2022 crash tabs and 24-month SGOV cash runway KPIs" width="760" height="489" loading="eager" decoding="async" />
+                <figcaption>Offline HTML App: Crash Tabs &amp; 24-Mo SGOV Runway</figcaption>
+              </figure>
+              <figure>
+                <img src="/assets/previews/tom-sim12-chart.webp" alt="Actual Offline HTML Simulator showing 10-year 3-Bucket vs unbuffered equity crash curve and reserve schedule" width="760" height="489" loading="eager" decoding="async" />
+                <figcaption>10-Year Crash Curve &amp; Annual Reserve Schedule</figcaption>
+              </figure>
+            </div>
+            <div class="pw-table-scroll">
+              <table class="tom-crash-table" aria-label="2000, 2008, and 2022 historical crash protection comparison">
+                <thead>
+                  <tr>
+                    <th>Portfolio (2000&ndash;2025)</th>
+                    <th>Max Crash</th>
+                    <th>Recovery</th>
+                    <th>Withdrawal Buffer</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>S&amp;P 500 Index Only</td>
+                    <td><strong>-50.9%</strong></td>
+                    <td>56 mos</td>
+                    <td>Forced stock sales during 2000 &amp; 2008</td>
+                  </tr>
+                  <tr>
+                    <td>Traditional 60 / 40 Benchmark</td>
+                    <td>-32.3%</td>
+                    <td>31 mos</td>
+                    <td>Long-bond drop during 2022 rate shock</td>
+                  </tr>
+                  <tr class="is-tom-hl">
+                    <td>SMH &times; XLV Balanced + 24-Mo SGOV Buffer</td>
+                    <td>-27.8%</td>
+                    <td>17 mos</td>
+                    <td>24 mos of bills isolated in 0&ndash;3m US T-Bills</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Tier Pricing Redesign -->
+        <div class="tom-pricing-header">
+          <h2 class="pw-serif-h2" id="pwPricingHeadline" style="font-size:1.45rem;margin-bottom:6px;">Check 25 Years of Crash Data Before Paying a 1% ($3,000/yr) Advisor Fee on a $300,000 Portfolio.</h2>
+          <p style="margin:0;color:#475569;font-size:0.9rem;" id="pwPricingSubcopy">
+            Choose the one-time toolkit with zero subscription, or add calm risk-zone alerts and full annual reference updates.
+          </p>
+        </div>
+
+        <div class="tom-tier-stack">
+          <!-- Tier 1: $19 One-Time Bundle (Primary Entry Offer; preserves live $9 & $12 Whop checkouts until unified $19 plan is created) -->
+          <div id="tomBundle19Card" class="tom-tier-bundle">
+            <span class="tom-tier-label">Primary One-Time Toolkit &middot; Zero Subscription</span>
+            <h3 class="tom-tier-h3">Complete Crash &amp; Withdrawal One-Time Bundle</h3>
+            <div class="tom-tier-price-line">
+              <strong class="tom-tier-price-num">$19</strong>
+              <span class="tom-tier-price-sub">Individual $21 &rarr; Bundle $19 &middot; Zero recurring billing.</span>
+            </div>
+            <ul class="tom-tier-bullets">
+              <li><strong>14-Page 2000&ndash;2025 Crash &amp; Tax Allocation Playbook PDF</strong> + Fidelity, Schwab &amp; Vanguard 5-minute limit-order guide</li>
+              <li><strong>Editable Excel (.xlsx) Rebalancing Workbook</strong> with &plusmn;5% drift orders, 24-month SGOV crash runway, and 401(k)/IRA/Roth placement</li>
+              <li><strong>Offline HTML 30-Year Withdrawal Simulator</strong> running 100% locally in your browser across 2000, 2008, and 2022 bear-market curves</li>
+            </ul>
+            <div class="tom-bundle-bridge-note">
+              <strong>Instant checkout available today:</strong> Our unified 1-click $19 Whop bundle checkout is being finalized. You can unlock either file immediately today via our two live Whop checkouts below (zero subscription):
+            </div>
+            <div class="tom-bundle-btn-row">
+              <a href="https://whop.com/checkout/plan_xIpLzFNR8SlMz" id="btnTomStarterPlaybook9" class="pw-btn-primary pw-btn-emerald whop-checkout-button" data-whop-checkout data-whop-plan="starter" data-tom-paid-plan="starter" style="width:100%;min-height:48px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;">
+                Get 14p Playbook + Excel ($9 One-Time) &rarr;
+              </a>
+              <a href="https://whop.com/checkout/plan_hCBWEBBRq7WwD?utm_source=tom_main&amp;utm_medium=pricing_card&amp;utm_campaign=tom_offline_sim_12" target="_blank" rel="noopener" id="btnTomOfflineSim12" class="pw-btn-primary pw-btn-outline" style="width:100%;min-height:48px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;">
+                Get Offline HTML Simulator ($12 One-Time) &rarr;
+              </a>
+            </div>
+            <p class="tom-whop-trust-line">Secure Whop Checkout (Card &middot; Apple Pay &middot; Google Pay) &middot; 7-day refund &middot; 1-click cancel</p>
+          </div>
+
+          <!-- Tier 2 ($29/mo Regime Alert Insurance) & Tier 3 ($199/yr Annual Suite) -->
+          <div class="tom-tier-subgrid">
+            <div id="tomMonthlyRegimeCard" class="tom-tier-card-v2">
+              <div>
+                <span class="tom-tier-label">Regime Alert Insurance &middot; Monthly</span>
+                <h3 class="tom-tier-h3">Regime Alert Insurance</h3>
+                <div class="tom-tier-price-line">
+                  <strong class="tom-tier-price-num">$29</strong>
+                  <span class="tom-tier-price-sub">/ month &middot; <span id="pwMonthlySavingLine">No daily noise &middot; 1-click cancel</span></span>
                 </div>
-                <a href="https://whop.com/checkout/plan_xIpLzFNR8SlMz" class="pw-btn-primary pw-btn-emerald whop-checkout-button" data-whop-checkout data-whop-plan="starter" data-tom-paid-plan="starter" style="width:100%;">
-                  Get 14-Page Playbook + Excel ($9 One-Time) &rarr;
-                </a>
+                <p style="margin:0 0 12px;font-size:0.86rem;line-height:1.55;color:#1E293B;font-weight:600;">
+                  No daily noise. Get alerted only when SMH&times;XLV enters a risk zone + semi-annual rebalance checklist + quarterly tax check.
+                </p>
+                <ul class="tom-tier-bullets">
+                  <li><strong>Risk-Zone Regime Alerts Only:</strong> Notified when SMH&times;XLV reaches extreme fear or greed bands, without daily market chatter</li>
+                  <li><strong>Semi-Annual Rebalance Checklist:</strong> Calm Jan &amp; Jul &plusmn;5% drift check for 401(k), IRA, and taxable sleeves</li>
+                  <li><strong>Quarterly Tax Check + Playbook &amp; Excel Included:</strong> Immediate vault access to the 14-page PDF and editable .xlsx workbook</li>
+                </ul>
               </div>
-
-              <div class="pw-tier-card" style="border:2px solid #065F46;background:#F8FDF9;">
-                <div>
-                  <div class="pw-tier-kicker" style="color:#065F46;">MONTHLY RESEARCH PASS</div>
-                  <h3 class="pw-tier-name">Monthly Research Pass</h3>
-                  <div class="pw-tier-price">$29 <span>/ month</span></div>
-                  <div class="pw-tier-saving" id="pwMonthlySavingLine">~$0.97/day, 1-click cancel anytime</div>
-                  <ul class="pw-tier-list">
-                    <li><strong>Everything in the $9 Playbook + Excel</strong> included immediately</li>
-                    <li><strong>Daily Pre-Market Educational Data Newsletter</strong> (0&ndash;100 sector temperature readings)</li>
-                    <li><strong>Monthly Reassurance Report Card</strong> &amp; ongoing 2000&ndash;2025 cohort updates</li>
-                  </ul>
-                </div>
-                <a href="https://whop.com/checkout/plan_xVJeNwyrDef8T" class="pw-btn-primary whop-checkout-button" data-whop-checkout data-whop-plan="monthly" data-tom-paid-plan="monthly" style="width:100%;">
-                  Start Monthly Pass ($29/mo) &rarr;
+              <div>
+                <a href="https://whop.com/checkout/plan_xVJeNwyrDef8T" class="pw-btn-primary whop-checkout-button" data-whop-checkout data-whop-plan="monthly" data-tom-paid-plan="monthly" style="width:100%;min-height:48px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;">
+                  Start Regime Alert Insurance ($29/mo) &rarr;
                 </a>
-              </div>
-
-              <div class="pw-tier-card is-annual">
-                <div>
-                  <div class="pw-tier-kicker">ANNUAL RESEARCH SUITE (SAVE 43%)</div>
-                  <h3 class="pw-tier-name">Annual Private Research Suite</h3>
-                  <div class="pw-tier-price">$199 <span>/ year</span></div>
-                  <div class="pw-tier-saving">Equivalent to $16.58/mo (Save 43% vs. monthly)</div>
-                  <ul class="pw-tier-list">
-                    <li><strong>Full 12 Months of Daily Market Data Newsletters</strong></li>
-                    <li><strong>Complete 2000&ndash;2025 Reference Masterbook PDF</strong> + -35% Crash Stress-Test Suite</li>
-                    <li><strong>Annual Household Cash-Flow Workbook</strong> + Cross-Device Magic Restore</li>
-                  </ul>
-                </div>
-                <a href="https://whop.com/checkout/plan_9sdgFI753ucXQ" class="pw-btn-primary pw-btn-emerald whop-checkout-button" data-whop-checkout data-whop-plan="annual" data-tom-paid-plan="annual" style="width:100%;">
-                  Get Annual Suite ($199/yr) &rarr;
-                </a>
+                <p class="tom-whop-trust-line">Secure Whop Checkout (Card &middot; Apple Pay &middot; Google Pay) &middot; 7-day refund &middot; 1-click cancel</p>
               </div>
             </div>
 
-            <div id="tomStandaloneSim12Card" style="margin:14px 0 6px;padding:16px 18px;background:#FAF8F4;border:1px solid #DCD6C8;border-left:3px solid #0F2C22;border-radius:4px 10px 10px 4px;box-sizing:border-box;">
-              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
-                <div style="flex:1 1 280px;">
-                  <div style="font-size:0.74rem;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;color:#065F46;margin-bottom:3px;">STANDALONE OFFLINE HTML TOOL (ZERO SUBSCRIPTION)</div>
-                  <div style="font-size:1rem;font-weight:800;color:#0F172A;line-height:1.4;">Offline Retirement Withdrawal Simulator (HTML App, $12 one-time)</div>
-                  <p style="margin:4px 0 0;font-size:0.86rem;color:#334155;line-height:1.5;">Save a 100% private, browser-local HTML simulator to your PC or tablet. Stress-test 30-year withdrawals, RMD divisors, and 24-month SGOV buffers offline anytime.</p>
+            <div id="tomAnnualSuiteCard" class="tom-tier-card-v2 is-annual-v2">
+              <div>
+                <span class="tom-tier-label">Annual Research Suite &middot; Save 43%</span>
+                <h3 class="tom-tier-h3">Annual Private Research Suite</h3>
+                <div class="tom-tier-price-line">
+                  <strong class="tom-tier-price-num">$199</strong>
+                  <span class="tom-tier-price-sub">/ year ($16.58/mo &middot; Save 43%)</span>
                 </div>
-                <a href="https://whop.com/checkout/plan_hCBWEBBRq7WwD?utm_source=tom_main&amp;utm_medium=pricing_card&amp;utm_campaign=tom_offline_sim_12" target="_blank" rel="noopener" id="btnTomOfflineSim12" class="pw-btn-primary pw-btn-emerald" style="min-height:46px;padding:10px 18px;font-size:0.9rem;font-weight:800;text-decoration:none;white-space:nowrap;">
-                  Get Offline Simulator ($12) &rarr;
-                </a>
+                <div class="tom-tier-anchor">
+                  $300k portfolio &times; 1% advisor fee = $3,000/yr vs. TOM $199/yr (1/15th the cost).
+                </div>
+                <ul class="tom-tier-bullets">
+                  <li><strong>Everything in Regime Alert Insurance + One-Time Toolkit</strong> for 12 full months</li>
+                  <li><strong>Complete 2000&ndash;2025 Reference Masterbook PDF</strong> + -35% deep-crash stress-test edition</li>
+                  <li><strong>Annual Household Cash-Flow Workbook</strong> + permanent cross-device Magic Restore</li>
+                </ul>
               </div>
-              <div class="dc-sim12-preview-grid" data-dc-sim12-previews="1" aria-label="Actual screens from the $12 Offline Retirement Withdrawal Simulator HTML file" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;">
-                <figure style="margin:0;background:#FFFFFF;border:1px solid #DCD6C8;border-radius:8px;overflow:hidden;">
-                  <img src="/assets/previews/tom-sim12-inputs.webp" alt="Actual $12 Offline Simulator inputs and 24-month SGOV cash runway dashboard" width="760" height="489" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;aspect-ratio:760/489;object-fit:cover;" />
-                  <figcaption style="padding:5px 8px;font-size:0.75rem;font-weight:700;color:#334155;border-top:1px solid #E5E0D5;">Interactive Crash Tabs &amp; KPIs</figcaption>
-                </figure>
-                <figure style="margin:0;background:#FFFFFF;border:1px solid #DCD6C8;border-radius:8px;overflow:hidden;">
-                  <img src="/assets/previews/tom-sim12-chart.webp" alt="Actual $12 Offline Simulator 10-year 3-Bucket vs unbuffered balance chart and annual reserve schedule" width="760" height="489" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;aspect-ratio:760/489;object-fit:cover;" />
-                  <figcaption style="padding:5px 8px;font-size:0.75rem;font-weight:700;color:#334155;border-top:1px solid #E5E0D5;">10-Year Crash Curve &amp; Reserve Schedule</figcaption>
-                </figure>
+              <div>
+                <a href="https://whop.com/checkout/plan_9sdgFI753ucXQ" class="pw-btn-primary pw-btn-emerald whop-checkout-button" data-whop-checkout data-whop-plan="annual" data-tom-paid-plan="annual" style="width:100%;min-height:48px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;">
+                  Get Annual Suite ($199/yr) &rarr;
+                </a>
+                <p class="tom-whop-trust-line">Secure Whop Checkout (Card &middot; Apple Pay &middot; Google Pay) &middot; 7-day refund &middot; 1-click cancel</p>
               </div>
             </div>
           </div>
-        </details>
+        </div>
 
-        <p style="margin:10px 0 4px;text-align:center;font-size:0.86rem;"><a href="/tools/" style="color:#0F2C22;font-weight:700;text-decoration:underline;">Free Retirement Calculators (/tools/)</a> &middot; <a href="/archive" style="color:#0F2C22;font-weight:700;text-decoration:underline;">Research Archive</a></p>
-        <p class="pw-mor-note">
-          Secure checkout via Whop.com (Card, Apple Pay, Google Pay). 7-day unopened refund &amp; 1-click cancel &mdash; <a id="tomOneClickRefundLink" href="mailto:hello@truthofmarket.com?subject=TOM%20Refund%20or%20Support" style="color:#065F46;font-weight:700;text-decoration:underline;">Digital Refund Policy &amp; 1-Click Support (hello@truthofmarket.com)</a>.
-        </p>
+        <p style="margin:14px 0 4px;text-align:center;font-size:0.86rem;"><a href="/tools/" style="color:#0F2C22;font-weight:700;text-decoration:underline;">Free Retirement Calculators (/tools/)</a> &middot; <a href="/archive" style="color:#0F2C22;font-weight:700;text-decoration:underline;">Research Archive</a> &middot; <a id="tomOneClickRefundLink" href="mailto:hello@truthofmarket.com?subject=TOM%20Refund%20or%20Support" style="color:#065F46;font-weight:700;text-decoration:underline;">Support (hello@truthofmarket.com)</a></p>
       </section>
 
       <!-- Screen 4: Paid Research Vault, Custom Dollar SMH x XLV + SGOV Workbook PDF, Stress Test, 401k/IRA Roadmap & Monthly Report Card -->
@@ -569,16 +995,30 @@
             Adjust your household sample dollar scale below to update your Self-Serve educational worksheet, -35% market-crash stress test, 401(k)/IRA tax-location study roadmap, and large-print Fidelity/Schwab/Vanguard 5-minute limit-order guide.
           </p>
 
-          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;margin-bottom:18px;">
-            <label for="tomCustomDollarInput" style="font-weight:700;font-size:0.95rem;color:#0F172A;">Household Sample Scale ($ USD):</label>
-            <input type="number" id="tomCustomDollarInput" min="10000" max="10000000" step="10000" value="300000" style="padding:10px 14px;border:1px solid #94A3B8;border-radius:6px;font-size:1.05rem;font-weight:700;width:180px;font-variant-numeric:tabular-nums;" />
-            <button type="button" class="pw-btn-primary pw-btn-emerald" id="btnDownloadTomMaster14pPdf">
-              Download Complete 14-Page Master Workbook PDF &rarr;
-            </button>
-            <button type="button" class="pw-btn-primary" id="btnDownloadTomCustomPdf" style="background:#FFFFFF;color:#0F2C22;border:1.5px solid #0F2C22;">
-              Print Custom Dollar Worksheet &rarr;
-            </button>
-            <a href="/archive" class="pw-inline-link" style="font-weight:700;">Open Member Newsletter Archive &rarr;</a>
+          <div id="tomVaultDownloadBox" class="tom-vault-dl-box">
+            <div class="tom-vault-scale-row">
+              <label for="tomCustomDollarInput" style="font-weight:700;font-size:0.95rem;color:#0F172A;">Household Sample Scale ($ USD):</label>
+              <input type="number" id="tomCustomDollarInput" min="10000" max="10000000" step="10000" value="300000" style="padding:10px 14px;border:1px solid #94A3B8;border-radius:6px;font-size:1.05rem;font-weight:700;width:180px;font-variant-numeric:tabular-nums;" />
+              <span style="font-size:0.84rem;color:#475569;">Verified Signed Downloads (PDF &middot; 185-Formula Excel &middot; Offline Simulator)</span>
+            </div>
+            <div id="tomVaultDownloadsGrid" class="tom-vault-dl-grid">
+              <button type="button" class="pw-btn-primary pw-btn-emerald" id="btnDownloadTomMaster14pPdf">
+                Download 14-Page Playbook (.pdf)&nbsp;&rarr;
+              </button>
+              <button type="button" class="pw-btn-primary pw-btn-forest" id="btnDownloadTomExcelXlsx" data-tom-protected-doc="tom_rebalance_xlsx">
+                Download 185-Formula Excel (.xlsx)&nbsp;&rarr;
+              </button>
+              <button type="button" class="pw-btn-primary pw-btn-outline" id="btnDownloadTomOfflineSim" data-tom-protected-doc="tom_offline_simulator_html">
+                Download Offline Simulator (.html)&nbsp;&rarr;
+              </button>
+              <button type="button" class="pw-btn-primary pw-btn-outline" id="btnDownloadTomCustomPdf">
+                Print Custom Dollar Worksheet&nbsp;&rarr;
+              </button>
+            </div>
+            <div class="tom-vault-dl-meta">
+              <span id="tomVaultDownloadStatus" role="status" aria-live="polite" style="font-weight:600;color:#065F46;">All 3 verified workbook files + custom dollar worksheet are ready for immediate download.</span>
+              <a href="/archive" class="pw-inline-link" style="font-weight:700;">Open Member Newsletter Archive &rarr;</a>
+            </div>
           </div>
 
           <div id="tomScreen4DollarTable" class="pw-table-card" style="margin-bottom:18px;"></div>
@@ -600,7 +1040,7 @@
           </div>
 
           <div id="tomScreen4UpgradeCard" style="padding:14px 16px;background:#FEFCE8;border:1px solid #FCD34D;border-radius:8px;margin-bottom:14px;font-size:0.9rem;color:#78350F;">
-            <strong>Ready for the Next Step on Your Research Ladder?</strong> Starter ($9) readers can add daily pre-market regime briefings with the <a href="https://whop.com/checkout/plan_xVJeNwyrDef8T" class="whop-checkout-button" data-whop-plan="monthly" style="color:#065F46;font-weight:800;text-decoration:underline;">Monthly Pass ($29/mo)</a>, or switch to the <a href="https://whop.com/checkout/plan_9sdgFI753ucXQ" class="whop-checkout-button" data-whop-plan="annual" style="color:#065F46;font-weight:800;text-decoration:underline;">Annual Premium Suite ($199/yr &middot; Save 43%) &rarr;</a>.
+            <strong>Ready for the Next Step on Your Research Ladder?</strong> One-time toolkit readers can add risk-zone alerts with <a href="https://whop.com/checkout/plan_xVJeNwyrDef8T" class="whop-checkout-button" data-whop-plan="monthly" style="color:#065F46;font-weight:800;text-decoration:underline;">Regime Alert Insurance ($29/mo)</a>, or switch to the <a href="https://whop.com/checkout/plan_9sdgFI753ucXQ" class="whop-checkout-button" data-whop-plan="annual" style="color:#065F46;font-weight:800;text-decoration:underline;">Annual Private Research Suite ($199/yr &middot; Save 43%) &rarr;</a>.
           </div>
           <div id="tomSatisfactionMount"></div>
         </div>
@@ -650,7 +1090,7 @@
           <input type="text" id="pwRestoreLicenseInput" class="pw-email-input" style="min-width:180px;width:100%;box-sizing:border-box;" placeholder="Access code, Whop receipt ID, or 6-digit email OTP" autocomplete="one-time-code" />
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="submit" class="pw-btn-primary pw-btn-emerald" style="flex:1;min-width:180px;">Verify &amp; Open Vault &rarr;</button>
-            <button type="button" id="btnSendTomOtp" class="pw-btn-primary" style="background:#FFFFFF;color:#0F2C22;border:1.5px solid #0F2C22;">Email 6-Digit Code</button>
+            <button type="button" id="btnSendTomOtp" class="pw-btn-primary pw-btn-outline">Email 6-Digit Code</button>
           </div>
         </form>
         <div id="pwRestoreStatus" role="status" aria-live="polite" style="display:none;margin-top:12px;font-size:0.88rem;color:#065F46;"></div>
@@ -684,8 +1124,8 @@
   </div>
   <script defer src="/assets/smh-fg-sync.js?v=20261220care1"></script>
   <script defer src="/assets/dc-ux-addons.js?v=20261223pol2"></script>
-  <script defer src="/assets/dc-prescription-funnel.js?v=20261218cro1"></script>
-  <script defer src="/assets/dc-vault-ui-wrapper.js?v=20261204hq46"></script>
+  <script defer src="/assets/dc-prescription-funnel.js?v=20261223trust2"></script>
+  <script defer src="/assets/dc-vault-ui-wrapper.js?v=20261223trust1"></script>
   <script defer src="/assets/dc-share-card.js?v=20261125"></script>
 </body>
 </html>
