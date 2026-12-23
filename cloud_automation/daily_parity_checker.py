@@ -500,12 +500,76 @@ def run_daily_parity_check(
             "email_alert": {"alert_needed": False, "sent": False},
         }
 
-    validation = dmm.validate_manifest_fail_closed(
-        manifest,
-        check_r2_head=check_r2_head,
-        check_go_links_get=check_go_links_get,
-        fetch_live_market=False,
-    )
+    try:
+        validation = dmm.validate_manifest_fail_closed(
+            manifest,
+            check_r2_head=check_r2_head,
+            check_go_links_get=check_go_links_get,
+            fetch_live_market=False,
+        )
+    except (dmm.ManifestValidationError, urllib.error.URLError, OSError) as val_exc:
+        err_msg = f"{type(val_exc).__name__}: {val_exc}"[:360]
+        is_predawn_r2_pending = (
+            target_date == now_kst.strftime("%Y-%m-%d")
+            and now_kst.hour < 6
+            and ("R2" in err_msg or "HEAD check failed" in err_msg or "404" in err_msg)
+        )
+        if is_predawn_r2_pending:
+            return {
+                "ok": True,
+                "date": target_date,
+                "dry_run": dry_run,
+                "status": "MANIFEST_R2_ASSETS_NOT_READY_YET",
+                "validation_error": err_msg,
+                "active_focus_units": ["KFK", "TOM"],
+                "in_flight_guard": {},
+                "recovered_yt": [],
+                "recovered_ig": [],
+                "deferred_ig": [],
+                "deferred_yt": [],
+                "recovery_errors": [],
+                "remaining_zero_yt": [],
+                "remaining_zero_ig": [],
+                "email_alert": {"alert_needed": False, "sent": False},
+            }
+        val_err_item = {
+            "unit": "ALL",
+            "platform": "MANIFEST",
+            "stage": "validate_manifest_fail_closed",
+            "error": err_msg,
+        }
+        fail_report: Dict[str, Any] = {
+            "ok": False,
+            "date": target_date,
+            "dry_run": dry_run,
+            "status": "MANIFEST_VALIDATION_FAILED",
+            "validation_error": err_msg,
+            "active_focus_ok": False,
+            "active_focus_units": ["KFK", "TOM"],
+            "frozen_maintenance_units": ["KFG", "GBA", "HERO"],
+            "in_flight_guard": {},
+            "recovered_yt": [],
+            "recovered_ig": [],
+            "deferred_ig": [],
+            "deferred_yt": [],
+            "remaining_zero_yt": [],
+            "remaining_zero_ig": [],
+            "remaining_zero_ig_carousel": [],
+            "recovery_errors": [val_err_item],
+            "email_alert": {"alert_needed": False, "sent": False},
+        }
+        if send_alert_email:
+            fail_report["email_alert"] = send_parity_failure_alert_email(fail_report, dry_run=dry_run)
+        if not dry_run:
+            post_ledger = dmm.load_publish_ledger(target_date, manifests_dir=manifests_dir)
+            post_ledger.setdefault("parity_runs", []).append({
+                "ran_at_kst": now_kst.strftime("%Y-%m-%d %H:%M:%S KST"),
+                "status": "MANIFEST_VALIDATION_FAILED",
+                "recovery_errors": [val_err_item],
+                "email_alert_sent": bool(fail_report["email_alert"].get("sent")),
+            })
+            dmm.save_publish_ledger(target_date, post_ledger, manifests_dir=manifests_dir)
+        return fail_report
 
     ig_in_flight = check_gha_workflow_in_flight(IG_WORKFLOW_FILE) if check_gha_in_flight else {"checked": False, "in_flight": False, "active_runs": []}
     yt_in_flight = check_gha_workflow_in_flight(YT_WORKFLOW_FILE) if check_gha_in_flight else {"checked": False, "in_flight": False, "active_runs": []}

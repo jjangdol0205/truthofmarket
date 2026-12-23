@@ -228,9 +228,25 @@ CAROUSEL_CAPTIONS = {unit: normalize_ig_caption(cap) for unit, cap in CAROUSEL_C
 
 def http_head_ok(url: str, timeout: int = 20) -> Tuple[int, int]:
     req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "DreamCompanyIGPublisher/1.0"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        clen = int(resp.headers.get("Content-Length") or "0")
-        return int(resp.status), clen
+    last_status = 0
+    for attempt in range(2):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                clen = int(resp.headers.get("Content-Length") or "0")
+                return int(resp.status), clen
+        except urllib.error.HTTPError as e:
+            last_status = int(e.code)
+            if last_status >= 500 and attempt == 0:
+                time.sleep(1.5)
+                continue
+            return last_status, 0
+        except (urllib.error.URLError, TimeoutError, OSError):
+            last_status = 0
+            if attempt == 0:
+                time.sleep(1.5)
+                continue
+            return 0, 0
+    return last_status, 0
 
 
 def http_get_bytes(url: str, timeout: int = 60) -> bytes:

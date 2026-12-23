@@ -50,6 +50,8 @@ jobs:
         id: route
         run: |
           TODAY_KST=$(date +%Y-%m-%d)
+          HOUR_KST=$(date +%-H)
+          YESTERDAY_KST=$(date -d "yesterday" +%Y-%m-%d)
           DATE="${{ github.event.inputs.date }}"
           DRY="${{ github.event.inputs.dry_run || 'false' }}"
           if [ -z "$DATE" ]; then
@@ -58,6 +60,10 @@ jobs:
           if [ "${{ github.event_name }}" = "schedule" ]; then
             DATE="$TODAY_KST"
             DRY="false"
+            if [ "${{ github.event.schedule }}" = "23 12 * * *" ] && [ "$HOUR_KST" -lt 12 ]; then
+              DATE="$YESTERDAY_KST"
+              echo "Delayed 21:23 KST evening cron crossed midnight (hour=${HOUR_KST} KST) -> pinning target date to YESTERDAY_KST=$DATE"
+            fi
           fi
           echo "date=$DATE" >> "$GITHUB_OUTPUT"
           echo "dry_run=$DRY" >> "$GITHUB_OUTPUT"
