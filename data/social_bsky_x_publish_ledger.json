@@ -3479,10 +3479,31 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-24T07:41:23.101245+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "reply_midday",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-24",
+      "topic_id": "KFG_DEC_PROTEIN_CALCIUM",
+      "headline": "Whole-Food Dinner Protein & Calcium: Simple Picky-Eater Swaps Without Supplements",
+      "first_sentence": "Whole-Food Dinner Protein & Calcium: Simple Picky-Eater Swaps Without Supplements",
+      "reply_text": "If you want to plot exact age-in-days US CDC 2000 percentiles and your family mid-parental range in ft/in (no email wall), the free tool is here:",
+      "reply_delay_sec": 86.89,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n5enr4jiok22",
+      "post_cid": "bafyreiasa6wdyti5c2xpvje6epi4mgzxks2fa3zqpvk5eznsr7oayc7gqm",
+      "reply_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n5entppxcq2e",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-24T07:52:51.573676+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-24 07:41:23 KST",
+  "updated_at_kst": "2026-12-24 07:52:51 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
