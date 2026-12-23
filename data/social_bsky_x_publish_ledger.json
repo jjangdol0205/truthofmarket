@@ -3395,10 +3395,31 @@
       "link": "https://getbreakai.com/jp/tools/",
       "status": "published_live",
       "published_at_kst": "2026-12-23T18:58:20.631675+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#EconSky",
+      "date": "2026-12-24",
+      "topic_id": "tom_eg_29_ss_62_vs_67_breakeven",
+      "headline": "I ran our Social Security breakeven for 62 vs 67 last night.",
+      "first_sentence": "I ran our Social Security breakeven for 62 vs 67 last night.",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n5ed6ihgcm2a",
+      "post_cid": "bafyreifmd4rjg2mhucmiwiwrzlyzmlj565izlkdouia7aa4nw5idgtv3wq",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-24T04:42:01.860120+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-23 18:58:20 KST",
+  "updated_at_kst": "2026-12-24 04:42:01 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
