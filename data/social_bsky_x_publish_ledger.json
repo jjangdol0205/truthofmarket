@@ -3416,10 +3416,31 @@
       "link": "https://truthofmarket.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-24T04:42:01.860120+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "card_direct_tools",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "tools-direct",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-24",
+      "topic_id": "KFG_DEC_PEDIATRIC_5Q",
+      "headline": "5 Calm Questions to Bring to a 15-Minute Pediatric Well-Child Growth Checkup",
+      "first_sentence": "5 Calm Questions to Bring to a 15-Minute Pediatric Well-Child Growth Checkup",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n5edudzlhc2n",
+      "post_cid": "bafyreicrlvzexhdrejb7mazvofcyxsl4ff57numzv4nolxfweuzokzqcaa",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/tools/",
+      "status": "published_live",
+      "published_at_kst": "2026-12-24T04:54:15.431833+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-24 04:42:01 KST",
+  "updated_at_kst": "2026-12-24 04:54:15 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
