@@ -65,6 +65,14 @@
         "offers": [
           {
             "@type": "Offer",
+            "name": "Complete Crash & Withdrawal One-Time Bundle ($19)",
+            "price": "19.00",
+            "priceCurrency": "USD",
+            "availability": "https://schema.org/InStock",
+            "url": "https://whop.com/checkout/plan_n93vvCfVDSFqs"
+          },
+          {
+            "@type": "Offer",
             "name": "Regime Alert Insurance ($29/mo)",
             "price": "29.00",
             "priceCurrency": "USD",
@@ -85,7 +93,7 @@
   }
   </script>
   <script src="/hq_member_crm_client.js?v=20261223trust1" defer></script>
-  <script src="/tom_payment_waitlist.js?v=20261218cro2" defer></script>
+  <script src="/tom_payment_waitlist.js?v=20261223b19" defer></script>
   <script type="module" crossorigin src="./assets/index-BIziPp23.js?v=20261208p1"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-CaOpdap3.css?v=20261208p1" />
   <style id="tom-trust-proof-styles">
@@ -313,21 +321,6 @@
       line-height: 1.54;
       color: #334155;
     }
-    .tom-bundle-bridge-note {
-      margin: 0 0 10px;
-      padding: 9px 11px;
-      background: #F8FAFC;
-      border: 1px solid #CBD5E1;
-      border-radius: 7px;
-      font-size: 0.82rem;
-      line-height: 1.5;
-      color: #334155;
-    }
-    .tom-bundle-btn-row {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
     .tom-whop-trust-line {
       margin: 8px 0 0;
       font-size: 0.77rem;
@@ -335,11 +328,26 @@
       color: #475569;
       text-align: center;
     }
+    .tom-bundle-alt-links {
+      margin: 8px 0 0;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: #64748B;
+      text-align: center;
+    }
+    .tom-bundle-alt-links a {
+      color: #0F2C22;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .tom-bundle-alt-links a:hover {
+      color: #065F46;
+    }
     /* High-contrast outline button override (fixes .pw-btn-primary color:#FFFFFF !important collision) */
     .pw-btn-primary.pw-btn-outline,
     #btnDownloadTomCustomPdf,
     #btnSendTomOtp,
-    #btnTomOfflineSim12,
     #btnDownloadTomOfflineSim {
       background: #FAF8F4 !important;
       color: #0F2C22 !important;
@@ -349,7 +357,6 @@
     .pw-btn-primary.pw-btn-outline:hover,
     #btnDownloadTomCustomPdf:hover,
     #btnSendTomOtp:hover,
-    #btnTomOfflineSim12:hover,
     #btnDownloadTomOfflineSim:hover {
       background: #0F2C22 !important;
       color: #FFFFFF !important;
@@ -902,7 +909,7 @@
         </div>
 
         <div class="tom-tier-stack">
-          <!-- Tier 1: $19 One-Time Bundle (Primary Entry Offer; preserves live $9 & $12 Whop checkouts until unified $19 plan is created) -->
+          <!-- Tier 1: $19 One-Time Bundle (Primary Entry Offer -> Unified 1-Click Whop Checkout) -->
           <div id="tomBundle19Card" class="tom-tier-bundle">
             <span class="tom-tier-label">Primary One-Time Toolkit &middot; Zero Subscription</span>
             <h3 class="tom-tier-h3">Complete Crash &amp; Withdrawal One-Time Bundle</h3>
@@ -915,18 +922,16 @@
               <li><strong>Editable Excel (.xlsx) Rebalancing Workbook</strong> with &plusmn;5% drift orders, 24-month SGOV crash runway, and 401(k)/IRA/Roth placement</li>
               <li><strong>Offline HTML 30-Year Withdrawal Simulator</strong> running 100% locally in your browser across 2000, 2008, and 2022 bear-market curves</li>
             </ul>
-            <div class="tom-bundle-bridge-note">
-              <strong>Instant checkout available today:</strong> Our unified 1-click $19 Whop bundle checkout is being finalized. You can unlock either file immediately today via our two live Whop checkouts below (zero subscription):
-            </div>
-            <div class="tom-bundle-btn-row">
-              <a href="https://whop.com/checkout/plan_xIpLzFNR8SlMz" id="btnTomStarterPlaybook9" class="pw-btn-primary pw-btn-emerald whop-checkout-button" data-whop-checkout data-whop-plan="starter" data-tom-paid-plan="starter" style="width:100%;min-height:48px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;">
-                Get 14p Playbook + Excel ($9 One-Time) &rarr;
-              </a>
-              <a href="https://whop.com/checkout/plan_hCBWEBBRq7WwD?utm_source=tom_main&amp;utm_medium=pricing_card&amp;utm_campaign=tom_offline_sim_12" target="_blank" rel="noopener" id="btnTomOfflineSim12" class="pw-btn-primary pw-btn-outline" style="width:100%;min-height:48px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;">
-                Get Offline HTML Simulator ($12 One-Time) &rarr;
-              </a>
-            </div>
+            <a href="https://whop.com/checkout/plan_n93vvCfVDSFqs" id="btnTomBundle19" class="pw-btn-primary pw-btn-emerald whop-checkout-button" data-whop-checkout data-whop-plan="bundle19" data-tom-paid-plan="bundle19" style="width:100%;min-height:54px;font-size:1.02rem;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;">
+              Get Complete $19 One-Time Bundle&nbsp;&rarr;
+            </a>
             <p class="tom-whop-trust-line">Secure Whop Checkout (Card &middot; Apple Pay &middot; Google Pay) &middot; 7-day refund &middot; 1-click cancel</p>
+            <p class="tom-bundle-alt-links">
+              Or buy separately:
+              <a href="https://whop.com/checkout/plan_xIpLzFNR8SlMz" id="btnTomStarterPlaybook9" class="whop-checkout-button" data-whop-checkout data-whop-plan="starter" data-tom-paid-plan="starter">14p Playbook + Excel ($9)</a>
+              &middot;
+              <a href="https://whop.com/checkout/plan_hCBWEBBRq7WwD?utm_source=tom_main&amp;utm_medium=pricing_card&amp;utm_campaign=tom_offline_sim_12" id="btnTomOfflineSim12" class="whop-checkout-button" data-whop-checkout data-whop-plan="sim12" data-tom-paid-plan="sim12">Offline Simulator ($12)</a>
+            </p>
           </div>
 
           <!-- Tier 2 ($29/mo Regime Alert Insurance) & Tier 3 ($199/yr Annual Suite) -->

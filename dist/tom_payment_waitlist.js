@@ -1,23 +1,26 @@
 /**
  * TruthOfMarket (Division 1) — Whop (@whop/checkout) Live PAYMENT_CONFIG,
- * Direct 1-Tap Whop Checkout ($9 / $29 / $199) + Email Prefill,
- * ?payment=success&provider=whop&plan=monthly|annual Return Handler,
+ * Direct 1-Tap Whop Checkout ($19 Bundle / $9 / $12 / $29 / $199) + Email Prefill,
+ * ?payment=success&provider=whop&plan=bundle19|starter|sim12|monthly|annual Return Handler,
  * CRM Helper & 70% Scroll + 15s Dwell `read_complete` Beacon.
  */
 (function initTomUnifiedWhopCheckoutAndBeacon() {
   if (typeof window === "undefined" || window.__TOM_WHOP_WAITLIST_V3_LOADED__) return;
   window.__TOM_WHOP_WAITLIST_V3_LOADED__ = true;
 
+  var WHOP_TOM_BUNDLE19_PLAN_ID = "plan_n93vvCfVDSFqs";
   var WHOP_TOM_STARTER_PLAN_ID = "plan_xIpLzFNR8SlMz";
   var WHOP_TOM_SIM12_PLAN_ID = "plan_hCBWEBBRq7WwD";
   var WHOP_TOM_MONTHLY_PLAN_ID = "plan_xVJeNwyrDef8T";
   var WHOP_TOM_ANNUAL_PLAN_ID = "plan_9sdgFI753ucXQ";
   var WHOP_TOM_MONTHLY_CH_ID = "ch_uFPUZl9jaGdNTvH";
   var WHOP_TOM_ANNUAL_CH_ID = "ch_G3EyPgGXTTahfv7";
+  var WHOP_TOM_BUNDLE19_URL = "https://whop.com/checkout/plan_n93vvCfVDSFqs";
   var WHOP_TOM_STARTER_URL = "https://whop.com/checkout/plan_xIpLzFNR8SlMz";
   var WHOP_TOM_SIM12_URL = "https://whop.com/checkout/plan_hCBWEBBRq7WwD";
   var WHOP_TOM_MONTHLY_URL = "https://whop.com/checkout/plan_xVJeNwyrDef8T";
   var WHOP_TOM_ANNUAL_URL = "https://whop.com/checkout/plan_9sdgFI753ucXQ";
+  var WHOP_TOM_BUNDLE19_REDIRECT = "https://truthofmarket.com/?payment=success&provider=whop&plan=bundle19";
   var WHOP_TOM_STARTER_REDIRECT = "https://truthofmarket.com/?payment=success&provider=whop&plan=starter";
   var WHOP_TOM_SIM12_REDIRECT = "https://truthofmarket.com/?payment=success&provider=whop&plan=sim12";
   var WHOP_TOM_MONTHLY_REDIRECT = "https://truthofmarket.com/?payment=success&provider=whop&plan=monthly";
@@ -31,7 +34,9 @@
     COMPANY_ID: "biz_4ynqri19wFDIwm",
     STORE_NAME: "TruthOfMarket Research",
     WHOP_PLAN_IDS: {
+      bundle19: WHOP_TOM_BUNDLE19_PLAN_ID,
       starter: WHOP_TOM_STARTER_PLAN_ID,
+      sim12: WHOP_TOM_SIM12_PLAN_ID,
       monthly: WHOP_TOM_MONTHLY_PLAN_ID,
       annual: WHOP_TOM_ANNUAL_PLAN_ID,
     },
@@ -40,16 +45,22 @@
       annual: WHOP_TOM_ANNUAL_CH_ID,
     },
     WHOP_CHECKOUT_URLS: {
+      bundle19: WHOP_TOM_BUNDLE19_URL,
       starter: WHOP_TOM_STARTER_URL,
+      sim12: WHOP_TOM_SIM12_URL,
       monthly: WHOP_TOM_MONTHLY_URL,
       annual: WHOP_TOM_ANNUAL_URL,
     },
     WHOP_REDIRECT_URLS: {
+      bundle19: WHOP_TOM_BUNDLE19_REDIRECT,
       starter: WHOP_TOM_STARTER_REDIRECT,
+      sim12: WHOP_TOM_SIM12_REDIRECT,
       monthly: WHOP_TOM_MONTHLY_REDIRECT,
       annual: WHOP_TOM_ANNUAL_REDIRECT,
     },
+    WHOP_TOM_BUNDLE19_URL: WHOP_TOM_BUNDLE19_URL,
     WHOP_TOM_STARTER_URL: WHOP_TOM_STARTER_URL,
+    WHOP_TOM_SIM12_URL: WHOP_TOM_SIM12_URL,
     WHOP_TOM_MONTHLY_URL: WHOP_TOM_MONTHLY_URL,
     WHOP_TOM_ANNUAL_URL: WHOP_TOM_ANNUAL_URL,
     SUPPORT_EMAIL: "hello@truthofmarket.com",
@@ -65,7 +76,9 @@
     window.PAYMENT_CONFIG.COMPANY_ID = "biz_4ynqri19wFDIwm";
     window.PAYMENT_CONFIG.STORE_NAME = "TruthOfMarket Research";
     window.PAYMENT_CONFIG.WHOP_PLAN_IDS = {
+      bundle19: WHOP_TOM_BUNDLE19_PLAN_ID,
       starter: WHOP_TOM_STARTER_PLAN_ID,
+      sim12: WHOP_TOM_SIM12_PLAN_ID,
       monthly: WHOP_TOM_MONTHLY_PLAN_ID,
       annual: WHOP_TOM_ANNUAL_PLAN_ID,
     };
@@ -74,16 +87,22 @@
       annual: WHOP_TOM_ANNUAL_CH_ID,
     };
     window.PAYMENT_CONFIG.WHOP_CHECKOUT_URLS = {
+      bundle19: WHOP_TOM_BUNDLE19_URL,
       starter: WHOP_TOM_STARTER_URL,
+      sim12: WHOP_TOM_SIM12_URL,
       monthly: WHOP_TOM_MONTHLY_URL,
       annual: WHOP_TOM_ANNUAL_URL,
     };
     window.PAYMENT_CONFIG.WHOP_REDIRECT_URLS = {
+      bundle19: WHOP_TOM_BUNDLE19_REDIRECT,
       starter: WHOP_TOM_STARTER_REDIRECT,
+      sim12: WHOP_TOM_SIM12_REDIRECT,
       monthly: WHOP_TOM_MONTHLY_REDIRECT,
       annual: WHOP_TOM_ANNUAL_REDIRECT,
     };
+    window.PAYMENT_CONFIG.WHOP_TOM_BUNDLE19_URL = WHOP_TOM_BUNDLE19_URL;
     window.PAYMENT_CONFIG.WHOP_TOM_STARTER_URL = WHOP_TOM_STARTER_URL;
+    window.PAYMENT_CONFIG.WHOP_TOM_SIM12_URL = WHOP_TOM_SIM12_URL;
     window.PAYMENT_CONFIG.WHOP_TOM_MONTHLY_URL = WHOP_TOM_MONTHLY_URL;
     window.PAYMENT_CONFIG.WHOP_TOM_ANNUAL_URL = WHOP_TOM_ANNUAL_URL;
     window.PAYMENT_CONFIG.SUPPORT_EMAIL = window.PAYMENT_CONFIG.SUPPORT_EMAIL || "hello@truthofmarket.com";
@@ -136,6 +155,17 @@
 
   function resolveTomWhopPlanSpec(planKey) {
     var norm = String(planKey || "").toLowerCase();
+    if (norm === "bundle19" || norm === "bundle" || norm === "plan_n93vvcfvdsfqs") {
+      return {
+        key: "bundle19",
+        planId: WHOP_TOM_BUNDLE19_PLAN_ID,
+        checkoutConfigId: "",
+        purchaseUrl: WHOP_TOM_BUNDLE19_URL,
+        redirectUrl: WHOP_TOM_BUNDLE19_REDIRECT,
+        title: "Complete Crash & Withdrawal One-Time Bundle ($19 One-Time)",
+        priceLabel: "$19 one-time",
+      };
+    }
     if (norm === "sim12" || norm === "offline" || norm === "plan_hcbwebbrq7wwd") {
       return {
         key: "sim12",
@@ -175,7 +205,7 @@
           checkoutConfigId: WHOP_TOM_MONTHLY_CH_ID,
           purchaseUrl: WHOP_TOM_MONTHLY_URL,
           redirectUrl: WHOP_TOM_MONTHLY_REDIRECT,
-          title: "Monthly Research Pass",
+          title: "Regime Alert Insurance",
           priceLabel: "$29 / month",
         };
   }
@@ -294,7 +324,7 @@
 
   window.openTomWhopCheckoutModal = function (planKey) {
     var norm = String(planKey || "monthly").toLowerCase();
-    if (norm !== "starter" && norm !== "sim12" && norm !== "annual") norm = "monthly";
+    if (norm !== "bundle19" && norm !== "starter" && norm !== "sim12" && norm !== "annual") norm = "monthly";
     var targetUrl = buildDirectTomWhopUrl(norm);
     try {
       var win = window.open(targetUrl, "_blank", "noopener,noreferrer");
@@ -340,11 +370,18 @@
       if (!isPaidCta) return;
 
       var txt = String(el.innerText || el.textContent || "").toLowerCase();
+      var isBundle19 =
+        planAttr === "bundle19" ||
+        planAttr === "bundle" ||
+        href.indexOf(WHOP_TOM_BUNDLE19_PLAN_ID) !== -1 ||
+        /(?:^|[^0-9])\$19(?:\.00)?(?:[^0-9]|$)/.test(txt);
       var isSim12 =
-        planAttr === "sim12" ||
-        href.indexOf(WHOP_TOM_SIM12_PLAN_ID) !== -1 ||
-        /(?:^|[^0-9])\$12(?:\.00)?(?:[^0-9]|$)/.test(txt);
+        !isBundle19 &&
+        (planAttr === "sim12" ||
+          href.indexOf(WHOP_TOM_SIM12_PLAN_ID) !== -1 ||
+          /(?:^|[^0-9])\$12(?:\.00)?(?:[^0-9]|$)/.test(txt));
       var isStarter =
+        !isBundle19 &&
         !isSim12 &&
         (planAttr === "starter" ||
           planAttr === "low" ||
@@ -353,6 +390,7 @@
           href.indexOf("starter") !== -1 ||
           /(?:^|[^0-9])\$9(?:\.00)?(?:[^0-9]|$)/.test(txt));
       var isAnnual =
+        !isBundle19 &&
         !isSim12 &&
         !isStarter &&
         (planAttr === "annual" ||
@@ -361,8 +399,8 @@
           href.indexOf("annual") !== -1 ||
           txt.indexOf("199") !== -1 ||
           txt.indexOf("annual") !== -1);
-      var planKey = isSim12 ? "sim12" : isStarter ? "starter" : isAnnual ? "annual" : "monthly";
-      var stepTag = planKey === "sim12" ? "step2_sim12" : planKey === "starter" ? "step2_low" : planKey === "annual" ? "step4_premium" : "step3_core";
+      var planKey = isBundle19 ? "bundle19" : isSim12 ? "sim12" : isStarter ? "starter" : isAnnual ? "annual" : "monthly";
+      var stepTag = planKey === "bundle19" ? "step2_bundle19" : planKey === "sim12" ? "step2_sim12" : planKey === "starter" ? "step2_low" : planKey === "annual" ? "step4_premium" : "step3_core";
 
       if (!e.__tomPaidClickTracked) {
         e.__tomPaidClickTracked = true;
@@ -414,7 +452,16 @@
 // 3. Handle ?payment=success&provider=whop&plan=starter|monthly|annual cleanly on return
   function applyWhopCheckoutUnlock(orderRef, planSlug) {
     var rawPlan = String(planSlug || "monthly").toLowerCase();
-    var cleanPlan = rawPlan === "annual" ? "annual" : rawPlan === "starter" ? "starter" : "monthly";
+    var cleanPlan =
+      rawPlan === "annual"
+        ? "annual"
+        : rawPlan === "bundle19" || rawPlan === "bundle"
+          ? "bundle19"
+          : rawPlan === "sim12"
+            ? "sim12"
+            : rawPlan === "starter"
+              ? "starter"
+              : "monthly";
     var cleanRef = String(orderRef || ("WHOP-PASS-2026-" + cleanPlan.toUpperCase())).trim();
     try {
       localStorage.setItem("rsa_pro_unlocked", "true");
@@ -437,9 +484,13 @@
     var planLabel =
       cleanPlan === "annual"
         ? "Annual Research Pass ($199/yr)"
-        : cleanPlan === "starter"
-          ? "14-Page Historical Workbook ($9 One-Time)"
-          : "Monthly Research Pass ($29/mo)";
+        : cleanPlan === "bundle19"
+          ? "Complete Crash & Withdrawal One-Time Bundle ($19 One-Time)"
+          : cleanPlan === "sim12"
+            ? "Offline Retirement Withdrawal Simulator ($12 One-Time)"
+            : cleanPlan === "starter"
+              ? "14-Page Historical Workbook ($9 One-Time)"
+              : "Regime Alert Insurance ($29/mo)";
 
     try {
       var knownEm = getKnownTomMemberEmail();
