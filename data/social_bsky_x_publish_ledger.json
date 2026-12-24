@@ -3521,10 +3521,31 @@
       "link": "https://truthofmarket.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-24T09:42:03.389317+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-24",
+      "topic_id": "KFG_DEC_SPURT_TIMING",
+      "headline": "Girls Ages 10-12 vs Boys Ages 12-14: Why Puberty Timing Creates Temporary Height Gaps",
+      "first_sentence": "Girls Ages 10-12 vs Boys Ages 12-14: Why Puberty Timing Creates Temporary Height Gaps",
+      "reply_text": "Before booking an extra wrist X-ray, you can check elapsed-time bone-age adjustment and download our 2-page pediatrician question sheet here:",
+      "reply_delay_sec": 56.87,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n5exb4c3ac22",
+      "post_cid": "bafyreibmakykpd76bnkt46wywx7fxqqzrjqtvzpzpvnn7jujjsj57q5r4i",
+      "reply_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n5excssnfs22",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-24T10:42:21.799292+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-24 09:42:03 KST",
+  "updated_at_kst": "2026-12-24 10:42:21 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
