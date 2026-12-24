@@ -163,7 +163,12 @@
       body: bodyStr,
       keepalive: true
     }).then(function (res) {
-      return res.json().catch(function () { return { ok: res.ok, status: res.status }; });
+      return res.json().then(function (data) {
+        if (!res.ok && data && typeof data === 'object' && data.ok === undefined) {
+          data.ok = false;
+        }
+        return data;
+      }).catch(function () { return { ok: res.ok, status: res.status }; });
     }).catch(function (err) {
       if (isAnalytics && tryBeaconFallback()) {
         return { ok: true, transport: 'beacon_fallback' };

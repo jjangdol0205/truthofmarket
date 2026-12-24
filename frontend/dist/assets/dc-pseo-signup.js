@@ -74,41 +74,80 @@
         }
         var p = (crm && typeof crm.registerMember === 'function')
           ? crm.registerMember(regOpts)
-          : Promise.resolve({ ok: true, local_fallback: true });
+          : Promise.resolve({ ok: false, error: 'CRM_UNAVAILABLE' });
 
-        Promise.resolve(p).then(function () {
+        function renderPseoStatus(tone, msgText) {
+          if (!statusEl) return;
+          statusEl.style.display = 'block';
+          if (tone === 'error') {
+            statusEl.style.color = '#991B1B';
+          } else if (tone === 'delayed') {
+            statusEl.style.color = '#92400E';
+          } else if (tone === 'queued') {
+            statusEl.style.color = divCode === 'HERO' ? '#A7F3D0' : '#0F2C22';
+          } else {
+            statusEl.style.color = divCode === 'HERO' ? '#6EE7B7' : '#065F46';
+          }
+          statusEl.textContent = '';
+          var sp = document.createElement('span');
+          sp.textContent = msgText + ' ';
+          var a = document.createElement('a');
+          a.href = rewardUrl;
+          if (/\.pdf$/i.test(rewardUrl)) {
+            a.target = '_blank';
+            a.rel = 'noopener';
+          }
+          a.style.textDecoration = 'underline';
+          a.style.fontWeight = '800';
+          a.style.color = divCode === 'HERO' ? '#FDE68A' : '#0F2C22';
+          a.textContent = rewardLabel;
+          statusEl.appendChild(sp);
+          statusEl.appendChild(a);
+        }
+
+        function handleResult(res) {
+          var isTom = String(divCode).toUpperCase() === 'TOM';
+          var confirmed = Boolean(res && res.ok === true && !res.queued_for_sync && !res.local_fallback);
+          var wStatus = confirmed && res.welcome_status ? String(res.welcome_status).toLowerCase() : '';
+          var deliveryFailed = Boolean(confirmed && (res.email_delivery_failed || wStatus === 'retry_queued' || wStatus === 'failed'));
+
+          if (!confirmed) {
+            renderPseoStatus('error', 'Could not confirm signup right now. Please try again in a moment, or open the free 2-page PDF directly below.');
+            if (btn) {
+              btn.disabled = false;
+              btn.textContent = origBtnText;
+            }
+            return;
+          }
+
           if (crm && typeof crm.trackFunnelEvent === 'function') {
             try { crm.trackFunnelEvent(divCode, 'email_signup', { event_meta: seg + ':' + slug }); } catch (_) {}
           }
-          if (statusEl) {
-            statusEl.style.display = 'block';
-            statusEl.style.color = divCode === 'HERO' ? '#6EE7B7' : '#065F46';
-            statusEl.textContent = '';
-            var sp = document.createElement('span');
-            sp.textContent = email + ' - ' + msgOk + ' ';
-            var a = document.createElement('a');
-            a.href = rewardUrl;
-            if (/\.pdf$/i.test(rewardUrl)) {
-              a.target = '_blank';
-              a.rel = 'noopener';
+
+          if (deliveryFailed) {
+            renderPseoStatus('delayed', 'Your email is saved, but email delivery is temporarily delayed (auto-retry scheduled). Open the free 2-page PDF directly below.');
+          } else if (wStatus === 'queued' || wStatus === 'deferred_cap') {
+            renderPseoStatus('queued', 'Saved. Your welcome email is being sent (allow 1-2 min) - you can also open the free 2-page PDF right now.');
+          } else if (wStatus === 'sent' || wStatus === 'recently_registered' || (res.welcome_sent === true && !wStatus)) {
+            if (isTom) {
+              renderPseoStatus('sent', wStatus === 'recently_registered'
+                ? 'Already registered. Your risk-zone and semi-annual check-in alerts are active.'
+                : 'Saved. Welcome email sent - risk-zone and semi-annual check-in alerts are active.');
+            } else {
+              renderPseoStatus('sent', email + ' - ' + msgOk);
             }
-            a.style.textDecoration = 'underline';
-            a.style.fontWeight = '800';
-            a.style.color = divCode === 'HERO' ? '#FDE68A' : '#0F2C22';
-            a.textContent = rewardLabel;
-            statusEl.appendChild(sp);
-            statusEl.appendChild(a);
+          } else {
+            renderPseoStatus('delayed', 'Your email is saved, but email delivery is temporarily delayed (auto-retry scheduled). Open the free 2-page PDF directly below.');
           }
-          if (btn) btn.disabled = false;
-        }).catch(function () {
-          if (statusEl) {
-            statusEl.style.display = 'block';
-            statusEl.textContent = msgOk;
-          }
+
           if (btn) {
             btn.disabled = false;
             btn.textContent = origBtnText;
           }
+        }
+
+        Promise.resolve(p).then(handleResult).catch(function () {
+          handleResult({ ok: false, error: 'NETWORK_ERROR' });
         });
       });
     });

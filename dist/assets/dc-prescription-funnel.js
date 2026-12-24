@@ -379,13 +379,10 @@
   }
 
   function wireEmailInstantUnlockHook() {
-    var gateForm = document.getElementById('pwFreeGateForm');
-    if (!gateForm || gateForm.__tomUnlockBound) return;
-    gateForm.__tomUnlockBound = true;
-    gateForm.addEventListener('submit', function () {
-      setTimeout(function () {
-        renderEmailInstantUnlockIfReady(computeMix(loadAnswers()));
-      }, 120);
+    if (window.__tomFreeSignupConfirmedBound) return;
+    window.__tomFreeSignupConfirmedBound = true;
+    window.addEventListener('tom:free-signup-confirmed', function () {
+      renderEmailInstantUnlockIfReady(computeMix(loadAnswers()));
     });
   }
 

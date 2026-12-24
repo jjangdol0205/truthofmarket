@@ -90,8 +90,8 @@
         consent_at: nowIso,
         message: 'post1218_tool:' + seg
       };
+      var btn = form.querySelector('button[type="submit"]');
       if (String(div).toUpperCase() === 'TOM') {
-        try { localStorage.setItem('tom_free_member_email', email.toLowerCase()); } catch (_) {}
         try {
           if (window.__dcTomToolsBridge && typeof window.__dcTomToolsBridge.buildCrmSummary === 'function') {
             var tomSum = window.__dcTomToolsBridge.buildCrmSummary();
@@ -99,18 +99,64 @@
           }
         } catch (_) {}
       }
+      function renderToolStatus(colorHex, textCopy) {
+        if (!status) return;
+        status.style.display = 'block';
+        status.style.color = colorHex;
+        status.textContent = '';
+        var sp = document.createElement('span');
+        sp.textContent = textCopy + ' ';
+        var a = document.createElement('a');
+        a.href = '/assets/downloads/tom_sample_2p.pdf';
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.style.color = '#0F2C22';
+        a.style.fontWeight = '700';
+        a.style.textDecoration = 'underline';
+        a.textContent = 'Open Free 2-Page Crisis PDF Now \u2192';
+        status.appendChild(sp);
+        status.appendChild(a);
+      }
+      function handleToolResult(res) {
+        if (btn) btn.disabled = false;
+        var confirmed = Boolean(res && res.ok === true && !res.queued_for_sync && !res.local_fallback);
+        var wStatus = confirmed && res.welcome_status ? String(res.welcome_status).toLowerCase() : '';
+        var deliveryFailed = Boolean(confirmed && (res.email_delivery_failed || wStatus === 'retry_queued' || wStatus === 'failed'));
+        if (!confirmed) {
+          renderToolStatus('#991B1B', 'Could not confirm signup right now. Please try again in a moment, or open the free 2-page PDF directly below.');
+          return;
+        }
+        if (String(div).toUpperCase() === 'TOM') {
+          try { localStorage.setItem('tom_free_member_email', email.toLowerCase()); } catch (_) {}
+        }
+        form.setAttribute('data-submitted', '1');
+        if (deliveryFailed) {
+          renderToolStatus('#92400E', 'Your email is saved, but email delivery is temporarily delayed (auto-retry scheduled). Open the free 2-page PDF directly below.');
+        } else if (wStatus === 'queued' || wStatus === 'deferred_cap') {
+          renderToolStatus('#0F2C22', 'Saved. Your welcome email is being sent (allow 1-2 min) - you can also open the free 2-page PDF right now.');
+        } else if (wStatus === 'sent' || wStatus === 'recently_registered' || (res.welcome_sent === true && !wStatus)) {
+          renderToolStatus(
+            '#065F46',
+            wStatus === 'recently_registered'
+              ? 'Already registered. Your risk-zone and semi-annual check-in alerts are active.'
+              : 'Saved. Welcome email sent - risk-zone and semi-annual check-in alerts are active.'
+          );
+        } else {
+          renderToolStatus('#92400E', 'Your email is saved, but email delivery is temporarily delayed (auto-retry scheduled). Open the free 2-page PDF directly below.');
+        }
+      }
+      if (btn) btn.disabled = true;
       if (window.DreamCompanyCRM && typeof window.DreamCompanyCRM.registerMember === 'function') {
-        if (status) status.textContent = form.getAttribute('data-wait-msg') || 'Saving...';
-        window.DreamCompanyCRM.registerMember(regOpts).then(function () {
-          if (status) status.textContent = okMsg;
-          form.setAttribute('data-submitted', '1');
-        }).catch(function () {
-          if (status) status.textContent = okMsg;
-          form.setAttribute('data-submitted', '1');
+        if (status) {
+          status.style.display = 'block';
+          status.style.color = '#0F2C22';
+          status.textContent = form.getAttribute('data-wait-msg') || 'Saving...';
+        }
+        window.DreamCompanyCRM.registerMember(regOpts).then(handleToolResult).catch(function () {
+          handleToolResult({ ok: false, error: 'NETWORK_ERROR' });
         });
       } else {
-        if (status) status.textContent = okMsg;
-        form.setAttribute('data-submitted', '1');
+        handleToolResult({ ok: false, error: 'CRM_UNAVAILABLE' });
       }
     });
   }

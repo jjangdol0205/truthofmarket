@@ -8766,36 +8766,88 @@ function bindPrivateWealthSingleBreathEvents(state) {
 
       const b = computePwBaseline(answers);
       const noteStr = `site=truthofmarket.com | study_ratio=${b.headline} | ${b.summaryLine}`;
-      try {
-        const kst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
-        localStorage.setItem("tom_free_member_email", email);
-        localStorage.setItem("tom_free_member_since", kst);
-        localStorage.setItem(
-          "dc_member_TOM",
-          JSON.stringify({
-            div: "TOM",
-            email,
-            nickname: "",
-            segment: "retirement_401k_ira",
-            notes: noteStr,
-            joined_at: new Date().toISOString(),
-          })
-        );
-        if (state) state.freeMemberEmail = email;
-        if (typeof window.trackTomFreeSignup === "function") {
-          window.trackTomFreeSignup(email);
-        }
-      } catch (_) {}
 
-      const finishSave = () => {
+      const renderGateMsg = (colorHex, textCopy) => {
+        if (!msg) return;
+        msg.style.display = "block";
+        msg.style.color = colorHex;
+        msg.textContent = "";
+        const sp = document.createElement("span");
+        sp.textContent = `${textCopy} `;
+        const a = document.createElement("a");
+        a.href = "/assets/downloads/tom_sample_2p.pdf";
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.style.color = "#0F2C22";
+        a.style.fontWeight = "700";
+        a.style.textDecoration = "underline";
+        a.textContent = "Open Free 2-Page Crisis PDF Now \u2192";
+        msg.appendChild(sp);
+        msg.appendChild(a);
+      };
+
+      const finishSave = (res) => {
+        const confirmed = Boolean(res && res.ok === true && !res.queued_for_sync && !res.local_fallback);
+        const wStatus = confirmed && res.welcome_status ? String(res.welcome_status).toLowerCase() : "";
+        const deliveryFailed = Boolean(confirmed && (res.email_delivery_failed || wStatus === "retry_queued" || wStatus === "failed"));
+        if (!confirmed) {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Email My Crash-Buffer Note \u2192";
+          }
+          renderGateMsg(
+            "#991B1B",
+            "Could not confirm signup right now. Please try again in a moment, or open the free 2-page PDF directly below."
+          );
+          return;
+        }
+        try {
+          const kst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+          localStorage.setItem("tom_free_member_email", email);
+          localStorage.setItem("tom_free_member_since", kst);
+          localStorage.setItem(
+            "dc_member_TOM",
+            JSON.stringify({
+              div: "TOM",
+              email,
+              nickname: "",
+              segment: "retirement_401k_ira",
+              notes: noteStr,
+              joined_at: new Date().toISOString(),
+            })
+          );
+          if (state) state.freeMemberEmail = email;
+          if (typeof window.trackTomFreeSignup === "function") {
+            window.trackTomFreeSignup(email);
+          }
+          window.dispatchEvent(new CustomEvent("tom:free-signup-confirmed", { detail: { email } }));
+        } catch (_) {}
         if (submitBtn) {
           submitBtn.disabled = false;
-          submitBtn.textContent = "Saved & Subscribed";
+          submitBtn.textContent = deliveryFailed ? "Saved \u00b7 Open PDF Below" : "Saved";
         }
-        if (msg) {
-          msg.style.display = "block";
-          msg.style.color = "#065F46";
-          msg.textContent = `Saved for ${email}. Complimentary morning research notes are now active (1-click unsubscribe anytime).`;
+        if (deliveryFailed) {
+          renderGateMsg(
+            "#92400E",
+            "Your email is saved, but email delivery is temporarily delayed (auto-retry scheduled). Open the free 2-page PDF directly below."
+          );
+        } else if (wStatus === "queued" || wStatus === "deferred_cap") {
+          renderGateMsg(
+            "#0F2C22",
+            "Saved. Your welcome email is being sent (allow 1-2 min) - you can also open the free 2-page PDF right now."
+          );
+        } else if (wStatus === "sent" || wStatus === "recently_registered" || (res.welcome_sent === true && !wStatus)) {
+          renderGateMsg(
+            "#065F46",
+            wStatus === "recently_registered"
+              ? `Already registered for ${email}. Risk-zone and semi-annual check-in alerts are active.`
+              : "Saved. Welcome email sent - risk-zone and semi-annual check-in alerts are active."
+          );
+        } else {
+          renderGateMsg(
+            "#92400E",
+            "Your email is saved, but email delivery is temporarily delayed (auto-retry scheduled). Open the free 2-page PDF directly below."
+          );
         }
       };
 
@@ -8810,7 +8862,7 @@ function bindPrivateWealthSingleBreathEvents(state) {
           message: noteStr,
         })
           .then(finishSave)
-          .catch(finishSave);
+          .catch(() => finishSave({ ok: false, error: "NETWORK_ERROR" }));
       } else if (typeof window.submitTomVipWaitlistOrManualEmail === "function") {
         window.submitTomVipWaitlistOrManualEmail({
           email,
@@ -8819,9 +8871,9 @@ function bindPrivateWealthSingleBreathEvents(state) {
           notes: noteStr,
         })
           .then(finishSave)
-          .catch(finishSave);
+          .catch(() => finishSave({ ok: false, error: "NETWORK_ERROR" }));
       } else {
-        finishSave();
+        finishSave({ ok: false, error: "CRM_UNAVAILABLE" });
       }
     });
   }

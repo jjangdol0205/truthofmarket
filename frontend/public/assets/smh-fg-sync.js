@@ -180,21 +180,15 @@
       } catch (_) {}
       var regPromise = (crm && typeof crm.registerMember === 'function')
         ? crm.registerMember(quickRegOpts)
-        : Promise.resolve({ ok: true, local_fallback: true });
+        : Promise.resolve({ ok: false, error: 'CRM_UNAVAILABLE' });
 
-      Promise.resolve(regPromise).then(function () {
-        try {
-          localStorage.setItem('tom_free_member_email', email);
-        } catch (_) {}
-        if (crm && typeof crm.trackFunnelEvent === 'function') {
-          try { crm.trackFunnelEvent('TOM', 'email_signup', { event_meta: 'tom_landing_quick_2p_pdf' }); } catch (_) {}
-        }
+      function renderQuickStatus(colorHex, textCopy, btnCopy) {
         if (statusEl) {
           statusEl.style.display = 'block';
-          statusEl.style.color = '#065F46';
+          statusEl.style.color = colorHex;
           statusEl.textContent = '';
           var span = document.createElement('span');
-          span.textContent = 'Saved for ' + email + '. Risk-zone and semi-annual check-in alerts are active. ';
+          span.textContent = textCopy + ' ';
           var link = document.createElement('a');
           link.href = '/assets/downloads/tom_sample_2p.pdf';
           link.target = '_blank';
@@ -207,18 +201,62 @@
         }
         if (btn) {
           btn.disabled = false;
-          btn.textContent = 'Saved \u2713 Open 2p PDF Above';
+          btn.textContent = btnCopy;
         }
-      }).catch(function () {
-        if (statusEl) {
-          statusEl.style.display = 'block';
-          statusEl.style.color = '#065F46';
-          statusEl.textContent = 'Saved locally. You can open /assets/downloads/tom_sample_2p.pdf right now.';
+      }
+
+      function handleQuickResult(res) {
+        var confirmed = Boolean(res && res.ok === true && !res.queued_for_sync && !res.local_fallback);
+        var wStatus = confirmed && res.welcome_status ? String(res.welcome_status).toLowerCase() : '';
+        var deliveryFailed = Boolean(confirmed && (res.email_delivery_failed || wStatus === 'retry_queued' || wStatus === 'failed'));
+
+        if (!confirmed) {
+          renderQuickStatus(
+            '#991B1B',
+            'Could not confirm signup right now. Please try again in a moment, or open the free 2-page PDF directly below.',
+            'Send Free 2-Page PDF \u2192'
+          );
+          return;
         }
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = 'Email Me the 2p Crisis PDF + Morning Signal \u2192';
+
+        try {
+          localStorage.setItem('tom_free_member_email', email);
+        } catch (_) {}
+        if (crm && typeof crm.trackFunnelEvent === 'function') {
+          try { crm.trackFunnelEvent('TOM', 'email_signup', { event_meta: 'tom_landing_quick_2p_pdf' }); } catch (_) {}
         }
+
+        if (deliveryFailed) {
+          renderQuickStatus(
+            '#92400E',
+            'Your email is saved, but email delivery is temporarily delayed (auto-retry scheduled). Open the free 2-page PDF directly below.',
+            'Saved \u00b7 Open Free 2-Page PDF Below'
+          );
+        } else if (wStatus === 'queued' || wStatus === 'deferred_cap') {
+          renderQuickStatus(
+            '#0F2C22',
+            'Saved. Your welcome email is being sent (allow 1-2 min) - you can also open the free 2-page PDF right now.',
+            'Saved \u00b7 Sending Welcome Email'
+          );
+        } else if (wStatus === 'sent' || wStatus === 'recently_registered' || (res.welcome_sent === true && !wStatus)) {
+          renderQuickStatus(
+            '#065F46',
+            wStatus === 'recently_registered'
+              ? 'Already registered for ' + email + '. Risk-zone and semi-annual check-in alerts are active.'
+              : 'Saved. Welcome email sent - risk-zone and semi-annual check-in alerts are active.',
+            'Saved \u2713 Open 2-Page PDF Below'
+          );
+        } else {
+          renderQuickStatus(
+            '#92400E',
+            'Your email is saved, but email delivery is temporarily delayed (auto-retry scheduled). Open the free 2-page PDF directly below.',
+            'Saved \u00b7 Open Free 2-Page PDF Below'
+          );
+        }
+      }
+
+      Promise.resolve(regPromise).then(handleQuickResult).catch(function () {
+        handleQuickResult({ ok: false, error: 'NETWORK_ERROR' });
       });
     });
   }

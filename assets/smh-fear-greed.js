@@ -232,6 +232,92 @@
     }
   }
 
+  function renderFgAlertStatus(stEl, colorHex, textCopy) {
+    if (!stEl) return;
+    stEl.style.display = 'block';
+    stEl.style.color = colorHex;
+    stEl.textContent = '';
+    var sp = document.createElement('span');
+    sp.textContent = textCopy;
+    stEl.appendChild(sp);
+    if (lang !== 'ja') {
+      sp.textContent = textCopy + ' ';
+      var a = document.createElement('a');
+      a.href = '/assets/downloads/tom_sample_2p.pdf';
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.style.color = '#0F2C22';
+      a.style.fontWeight = '700';
+      a.style.textDecoration = 'underline';
+      a.textContent = 'Open Free 2-Page Crisis PDF Now \u2192';
+      stEl.appendChild(a);
+    }
+  }
+
+  function handleFgAlertResult(res, stEl, btn, trackMeta) {
+    if (btn) btn.disabled = false;
+    var confirmed = Boolean(res && res.ok === true && !res.queued_for_sync && !res.local_fallback);
+    var wStatus = confirmed && res.welcome_status ? String(res.welcome_status).toLowerCase() : '';
+    var deliveryFailed = Boolean(confirmed && (res.email_delivery_failed || wStatus === 'retry_queued' || wStatus === 'failed'));
+
+    if (!confirmed) {
+      renderFgAlertStatus(
+        stEl,
+        '#991B1B',
+        lang === 'ja'
+          ? '現在登録を確認できませんでした。少し時間をおいて再度お試しください。'
+          : 'Could not confirm signup right now. Please try again in a moment, or open the free 2-page PDF directly below.'
+      );
+      return;
+    }
+
+    if (window.DreamCompanyCRM && typeof window.DreamCompanyCRM.trackFunnelEvent === 'function') {
+      try {
+        if (trackMeta) {
+          window.DreamCompanyCRM.trackFunnelEvent(divCode, 'fg_alert_signup', { event_meta: trackMeta });
+        } else {
+          window.DreamCompanyCRM.trackFunnelEvent(divCode, 'fg_alert_signup');
+        }
+      } catch (_) {}
+    }
+
+    if (deliveryFailed) {
+      renderFgAlertStatus(
+        stEl,
+        '#92400E',
+        lang === 'ja'
+          ? 'メールアドレスは保存されましたが、確認メールの送信が一時的に遅延しています（自動再送予定）。'
+          : 'Your email is saved, but email delivery is temporarily delayed (auto-retry scheduled). Open the free 2-page PDF directly below.'
+      );
+    } else if (wStatus === 'queued' || wStatus === 'deferred_cap') {
+      renderFgAlertStatus(
+        stEl,
+        '#0F2C22',
+        lang === 'ja'
+          ? '登録を保存しました。確認メールを送信中です（1〜2分ほどお待ちください）。'
+          : 'Saved. Your welcome email is being sent (allow 1-2 min) - you can also open the free 2-page PDF right now.'
+      );
+    } else if (wStatus === 'sent' || wStatus === 'recently_registered' || (res.welcome_sent === true && !wStatus)) {
+      renderFgAlertStatus(
+        stEl,
+        '#065F46',
+        lang === 'ja'
+          ? '登録が完了しました。確認メールを送信済みです。極度の恐怖（20以下）または極度の強欲（80以上）到達時に無料メールでお知らせします。'
+          : (wStatus === 'recently_registered'
+              ? 'Already registered. Your risk-zone and semi-annual check-in alerts are active.'
+              : 'Saved. Welcome email sent - risk-zone and semi-annual check-in alerts are active.')
+      );
+    } else {
+      renderFgAlertStatus(
+        stEl,
+        '#92400E',
+        lang === 'ja'
+          ? 'メールアドレスは保存されましたが、確認メールの送信が一時的に遅延しています（自動再送予定）。'
+          : 'Your email is saved, but email delivery is temporarily delayed (auto-retry scheduled). Open the free 2-page PDF directly below.'
+      );
+    }
+  }
+
   // Bind Extreme Fear/Greed Free Email Alert Form
   var alertForm = document.getElementById('smhFgAlertForm');
   if (alertForm) {
@@ -252,27 +338,20 @@
         return;
       }
       if (btn) btn.disabled = true;
-      var done = function () {
-        if (btn) btn.disabled = false;
-        if (stEl) {
-          stEl.style.display = 'block';
-          stEl.style.color = '#065F46';
-          stEl.textContent = lang === 'ja'
-            ? '登録が完了しました。極度の恐怖（20以下）または極度の強欲（80以上）到達時に無料メールでお知らせします。'
-            : 'Subscribed. We will email you automatically whenever the SMH Fear & Greed Index enters Extreme Fear (<=20) or Extreme Greed (>=80).';
-        }
-      };
       if (window.DreamCompanyCRM && typeof window.DreamCompanyCRM.registerMember === 'function') {
-        window.DreamCompanyCRM.trackFunnelEvent(divCode, 'fg_alert_signup');
         window.DreamCompanyCRM.registerMember({
           div: divCode,
           email: email,
           segment: 'TOM_fg_alert_10',
           lang: lang === 'ja' ? 'ja-JP' : 'en-US',
           notes: 'smh_fear_greed_extreme_alert'
-        }).then(done).catch(done);
+        }).then(function (res) {
+          handleFgAlertResult(res, stEl, btn, '');
+        }).catch(function () {
+          handleFgAlertResult({ ok: false, error: 'NETWORK_ERROR' }, stEl, btn, '');
+        });
       } else {
-        done();
+        handleFgAlertResult({ ok: false, error: 'CRM_UNAVAILABLE' }, stEl, btn, '');
       }
     });
   }
@@ -300,27 +379,20 @@
         return;
       }
       if (btn) btn.disabled = true;
-      var done = function () {
-        if (btn) btn.disabled = false;
-        if (stEl) {
-          stEl.style.display = 'block';
-          stEl.style.color = '#065F46';
-          stEl.textContent = lang === 'ja'
-            ? '登録が完了しました。極度の恐怖（20以下）または極度の強欲（80以上）到達時に無料メールでお知らせします。'
-            : 'Subscribed. We will email you automatically whenever the SMH Fear & Greed Index enters Extreme Fear (<=20) or Extreme Greed (>=80).';
-        }
-      };
       if (window.DreamCompanyCRM && typeof window.DreamCompanyCRM.registerMember === 'function') {
-        window.DreamCompanyCRM.trackFunnelEvent(divCode, 'fg_alert_signup', { event_meta: formId });
         window.DreamCompanyCRM.registerMember({
           div: divCode,
           email: email,
           segment: 'smh_fg_extreme_alert',
           lang: lang === 'ja' ? 'ja-JP' : 'en-US',
           notes: 'smh_fear_greed_extreme_alert_' + formId
-        }).then(done).catch(done);
+        }).then(function (res) {
+          handleFgAlertResult(res, stEl, btn, formId);
+        }).catch(function () {
+          handleFgAlertResult({ ok: false, error: 'NETWORK_ERROR' }, stEl, btn, formId);
+        });
       } else {
-        done();
+        handleFgAlertResult({ ok: false, error: 'CRM_UNAVAILABLE' }, stEl, btn, formId);
       }
     });
   }

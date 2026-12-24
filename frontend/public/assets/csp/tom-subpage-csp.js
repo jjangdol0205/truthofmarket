@@ -88,33 +88,73 @@
     var pageSlug = slug || formEl.getAttribute('data-essay-slug') || window.location.pathname;
     var req = (window.DreamCompanyCRM && typeof window.DreamCompanyCRM.registerMember === 'function')
       ? window.DreamCompanyCRM.registerMember({
-          division: 'TOM',
+          div: 'TOM',
           email: email,
-          interest: 'morning_note_essay',
-          source: 'insights_' + pageSlug
+          segment: 'morning_note_essay',
+          lang: 'en-US',
+          notes: 'insights_' + pageSlug
         })
       : fetch('https://api.truthofmarket.com/api/crm/register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            div_code: 'TOM',
+            div: 'TOM',
             email: email,
-            interest: 'morning_note_essay',
-            source: 'insights_' + pageSlug
+            segment: 'morning_note_essay',
+            lang: 'en-US',
+            notes: 'insights_' + pageSlug
           })
-        }).then(function (r) { return r.json(); });
+        }).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (d) {
+            if (!r.ok && d && typeof d === 'object' && d.ok === undefined) d.ok = false;
+            return d;
+          });
+        });
 
-    Promise.resolve(req).then(function () {
-      if (statusEl) {
-        statusEl.style.display = 'block';
-        statusEl.textContent = 'Subscribed! Check your inbox for the Morning Research Note.';
+    function renderSubStatus(colorHex, textCopy) {
+      if (!statusEl) return;
+      statusEl.style.display = 'block';
+      statusEl.style.color = colorHex;
+      statusEl.textContent = '';
+      var sp = document.createElement('span');
+      sp.textContent = textCopy + ' ';
+      var a = document.createElement('a');
+      a.href = '/assets/downloads/tom_sample_2p.pdf';
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.style.color = '#0F2C22';
+      a.style.fontWeight = '700';
+      a.style.textDecoration = 'underline';
+      a.textContent = 'Open Free 2-Page Crisis PDF Now \u2192';
+      statusEl.appendChild(sp);
+      statusEl.appendChild(a);
+    }
+
+    Promise.resolve(req).then(function (res) {
+      var confirmed = Boolean(res && res.ok === true && !res.queued_for_sync && !res.local_fallback);
+      var wStatus = confirmed && res.welcome_status ? String(res.welcome_status).toLowerCase() : '';
+      var deliveryFailed = Boolean(confirmed && (res.email_delivery_failed || wStatus === 'retry_queued' || wStatus === 'failed'));
+      if (!confirmed) {
+        renderSubStatus('#991B1B', 'Could not confirm signup right now. Please try again in a moment, or open the free 2-page PDF directly below.');
+        return;
       }
       if (input) input.value = '';
-    }).catch(function () {
-      if (statusEl) {
-        statusEl.style.display = 'block';
-        statusEl.textContent = 'Saved! Please check your inbox or email hello@truthofmarket.com if needed.';
+      if (deliveryFailed) {
+        renderSubStatus('#92400E', 'Your email is saved, but email delivery is temporarily delayed (auto-retry scheduled). Open the free 2-page PDF directly below.');
+      } else if (wStatus === 'queued' || wStatus === 'deferred_cap') {
+        renderSubStatus('#0F2C22', 'Saved. Your welcome email is being sent (allow 1-2 min) - you can also open the free 2-page PDF right now.');
+      } else if (wStatus === 'sent' || wStatus === 'recently_registered' || (res.welcome_sent === true && !wStatus)) {
+        renderSubStatus(
+          '#065F46',
+          wStatus === 'recently_registered'
+            ? 'Already registered. Your risk-zone and semi-annual check-in alerts are active.'
+            : 'Saved. Welcome email sent - risk-zone and semi-annual check-in alerts are active.'
+        );
+      } else {
+        renderSubStatus('#92400E', 'Your email is saved, but email delivery is temporarily delayed (auto-retry scheduled). Open the free 2-page PDF directly below.');
       }
+    }).catch(function () {
+      renderSubStatus('#991B1B', 'Could not confirm signup right now. Please try again in a moment, or open the free 2-page PDF directly below.');
     }).finally(function () {
       if (btn) btn.disabled = false;
     });
