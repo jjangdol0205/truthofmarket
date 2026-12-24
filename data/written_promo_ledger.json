@@ -1021,9 +1021,158 @@
         "keyLocation": "https://kidsfit.co.kr/dc7a91e4f28b4c6ea513d809b7c2f418.txt"
       },
       "winner_swapped": false
+    },
+    {
+      "division": "TOM",
+      "slug": "tom-dec-lost-decade-2026-12-24.html",
+      "canonical_url": "https://truthofmarket.com/insights/tom-dec-lost-decade-2026-12-24",
+      "date_str": "2026-12-24",
+      "matrix_id_a": "TOM_DEC_LOST_DECADE",
+      "matrix_id_b": "TOM_S2_PROOF",
+      "hook_type_a": "proof",
+      "hook_type_b": "proof",
+      "headline_a": "2000-2010 Lost Decade Math: Why Healthcare Ballast Plus Cash Beat All-Tech Chasing",
+      "headline_b": "Surviving Flat Stock Decades Without Forced Bear-Market Withdrawals",
+      "utm_content_a": "TOM_DEC_LOST_DECADE_vA",
+      "utm_content_b": "TOM_S2_PROOF_vB",
+      "visible_chars": 5734,
+      "seasonal_december": true,
+      "seasonal_tool_url": "https://truthofmarket.com/tools/rmd-sgov-buffer",
+      "written_paths": [
+        "/home/runner/work/truthofmarket/truthofmarket/insights/tom-dec-lost-decade-2026-12-24.html",
+        "/home/runner/work/truthofmarket/truthofmarket/dist/insights/tom-dec-lost-decade-2026-12-24.html"
+      ],
+      "indexnow": {
+        "ok": true,
+        "dry_run": true,
+        "host": "truthofmarket.com",
+        "urls": [
+          "https://truthofmarket.com/insights/tom-dec-lost-decade-2026-12-24",
+          "https://truthofmarket.com/tools/rmd-sgov-buffer",
+          "https://truthofmarket.com/llms.txt"
+        ],
+        "keyLocation": "https://truthofmarket.com/dc7a91e4f28b4c6ea513d809b7c2f418.txt"
+      },
+      "winner_swapped": false
+    },
+    {
+      "division": "KFG",
+      "slug": "kfg-dec-velocity-bands-2026-12-24.html",
+      "canonical_url": "https://kisfitglobal.com/qna/kfg-dec-velocity-bands-2026-12-24",
+      "date_str": "2026-12-24",
+      "matrix_id_a": "KFG_DEC_VELOCITY_BANDS",
+      "matrix_id_b": "KFG_S2_PATTERN",
+      "hook_type_a": "proof",
+      "hook_type_b": "pattern",
+      "headline_a": "2.0 to 2.6 Inches Per Year: Normal Pre-Puberty Height Velocity on US CDC Charts",
+      "headline_b": "Why Annual Growth Speed Matters More Than One Single Height Percentile",
+      "utm_content_a": "KFG_DEC_VELOCITY_BANDS_vA",
+      "utm_content_b": "KFG_S2_PATTERN_vB",
+      "visible_chars": 5520,
+      "seasonal_december": true,
+      "seasonal_tool_url": "https://kisfitglobal.com/tools/winter-growth-check",
+      "written_paths": [],
+      "indexnow": {
+        "ok": true,
+        "dry_run": true,
+        "host": "kisfitglobal.com",
+        "urls": [
+          "https://kisfitglobal.com/tools/winter-growth-check",
+          "https://kisfitglobal.com/llms.txt"
+        ],
+        "keyLocation": "https://kisfitglobal.com/dc7a91e4f28b4c6ea513d809b7c2f418.txt"
+      },
+      "winner_swapped": false
+    },
+    {
+      "division": "GBA",
+      "slug": "gba-dec-rebalance-calm-2026-12-24.html",
+      "canonical_url": "https://getbreakai.com/jp/column/gba-dec-rebalance-calm-2026-12-24",
+      "date_str": "2026-12-24",
+      "matrix_id_a": "GBA_DEC_REBALANCE_CALM",
+      "matrix_id_b": "GBA_S2_PROOF",
+      "hook_type_a": "self",
+      "hook_type_b": "proof",
+      "headline_a": "年2回の静かなリバランス：ニュースに振り回されない新NISA継続の仕組み化",
+      "headline_b": "毎日チャートを見ない50代・60代のための半年ごとの比率点検ルール",
+      "utm_content_a": "GBA_DEC_REBALANCE_CALM_vA",
+      "utm_content_b": "GBA_S2_PROOF_vB",
+      "visible_chars": 2607,
+      "seasonal_december": true,
+      "seasonal_tool_url": "https://getbreakai.com/jp/tools/nisa-year-end",
+      "written_paths": [],
+      "indexnow": {
+        "ok": true,
+        "dry_run": true,
+        "host": "getbreakai.com",
+        "urls": [
+          "https://getbreakai.com/jp/tools/nisa-year-end",
+          "https://getbreakai.com/llms.txt"
+        ],
+        "keyLocation": "https://getbreakai.com/dc7a91e4f28b4c6ea513d809b7c2f418.txt"
+      },
+      "winner_swapped": false
+    },
+    {
+      "division": "HERO",
+      "slug": "hero-dec-dongji-2027-2026-12-24.html",
+      "canonical_url": "https://paradise-hero.com/story/hero-dec-dongji-2027-2026-12-24",
+      "date_str": "2026-12-24",
+      "matrix_id_a": "HERO_DEC_DONGJI_2027",
+      "matrix_id_b": "HERO_S1_LOSS",
+      "hook_type_a": "self",
+      "hook_type_b": "loss",
+      "headline_a": "12/22 동지와 2027 정미년 새해 인사: 백운호 큰글씨 아침 꽃카드·효도 라디오 사랑방",
+      "headline_b": "밤이 가장 긴 동짓날 저녁, 백운호 대표곡과 큰글씨 새해 꽃카드로 전하는 따뜻한 안부",
+      "utm_content_a": "HERO_DEC_DONGJI_2027_vA",
+      "utm_content_b": "HERO_S1_LOSS_vB",
+      "visible_chars": 3349,
+      "seasonal_december": true,
+      "seasonal_tool_url": "https://paradise-hero.com/winter-cards",
+      "written_paths": [],
+      "indexnow": {
+        "ok": true,
+        "dry_run": true,
+        "host": "paradise-hero.com",
+        "urls": [
+          "https://paradise-hero.com/winter-cards",
+          "https://paradise-hero.com/llms.txt"
+        ],
+        "keyLocation": "https://paradise-hero.com/dc7a91e4f28b4c6ea513d809b7c2f418.txt"
+      },
+      "winner_swapped": false
+    },
+    {
+      "division": "KFK",
+      "slug": "kfk-d74-parent-reversal-170-158-2026-12-24.html",
+      "canonical_url": "https://kidsfit.co.kr/qna/kfk-d74-parent-reversal-170-158-2026-12-24",
+      "date_str": "2026-12-24",
+      "matrix_id_a": "KFK_D74_PARENT_REVERSAL_170_158",
+      "matrix_id_b": "KFK_S2_CURIOSITY",
+      "hook_type_a": "loss",
+      "hook_type_b": "curiosity",
+      "headline_a": "아빠 170·엄마 158인데 예상키 180? 부모 키 공식 오차(±8.5cm)와 질병관리청 백분위 확인",
+      "headline_b": "우리 아이 몇 백분위? 부모 키 평균만 보지 말고 뼈나이 ±2년 시차까지 1분 무료 점검",
+      "utm_content_a": "KFK_D74_PARENT_REVERSAL_170_158_vA",
+      "utm_content_b": "KFK_S2_CURIOSITY_vB",
+      "visible_chars": 3160,
+      "seasonal_december": true,
+      "seasonal_tool_url": "https://kidsfit.co.kr/tools/school-ready-growth",
+      "written_paths": [],
+      "indexnow": {
+        "ok": true,
+        "dry_run": true,
+        "host": "kidsfit.co.kr",
+        "urls": [
+          "https://kidsfit.co.kr/tools/school-ready-growth",
+          "https://kidsfit.co.kr/llms.txt"
+        ],
+        "keyLocation": "https://kidsfit.co.kr/dc7a91e4f28b4c6ea513d809b7c2f418.txt"
+      },
+      "winner_swapped": false
     }
   ],
-  "updated_at_kst": "2026-12-21 10:15:18 KST",
+  "updated_at_kst": "2026-12-24 11:36:16 KST",
   "last_written_ab_summary": {
     "evaluated_at_kst": "2026-12-24 10:28:04 KST",
     "status": "COLLECTING_SAMPLE",
