@@ -3563,10 +3563,31 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-24T12:21:24.206257+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card_direct_tools",
+      "active_handle": "getbreakai.com",
+      "go_slug": "tools-direct",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-24",
+      "topic_id": "gba_eg_01_nisa_1800_lifetime_rule",
+      "headline": "新NISA生涯1,800万円を活かす鍵は「暴落年に売らない順序」にあります",
+      "first_sentence": "新NISA生涯1,800万円を活かす鍵は「暴落年に売らない順序」にあります",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n5fuew6vyb2l",
+      "post_cid": "bafyreiama2yrfc4fzmyqft4n776f3a6itnailzrs7kjvssog4ip3fp244e",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/jp/tools/",
+      "status": "published_live",
+      "published_at_kst": "2026-12-24T19:22:31.442233+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-24 12:21:24 KST",
+  "updated_at_kst": "2026-12-24 19:22:31 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
