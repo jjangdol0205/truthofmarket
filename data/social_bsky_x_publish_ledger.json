@@ -3605,10 +3605,31 @@
       "link": "https://getbreakai.com/jp/tools/",
       "status": "published_live",
       "published_at_kst": "2026-12-25T02:55:03.866010+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#FinSky",
+      "date": "2026-12-25",
+      "topic_id": "tom_eg_32_retire_62_bridge_300k",
+      "headline": "Spending $60K/yr from 62 to 67 takes $300K of bridge cash.",
+      "first_sentence": "Spending $60K/yr from 62 to 67 takes $300K of bridge cash.",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n5gtj2hgwr2e",
+      "post_cid": "bafyreigq4c4ubj2qrqztveslqag722o5akq5wkoswzietv4zndn57iaf7a",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-25T04:39:36.507844+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-25 02:55:03 KST",
+  "updated_at_kst": "2026-12-25 04:39:36 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
