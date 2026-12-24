@@ -1,6 +1,6 @@
 {
   "schema_version": "2026.11.21-matrix-5x5-v1",
-  "updated_at_kst": "2026-12-21 09:24:16 KST",
+  "updated_at_kst": "2026-12-24 10:26:09 KST",
   "allocation_policy": {
     "shorts_reels_stage_1_2_ratio": 0.8,
     "landing_and_drip_day2_stage_3_4_ratio": 0.15,
@@ -17,21 +17,18 @@
   },
   "total_cells": 125,
   "weekly_evolution_summary": {
-    "last_evaluated_at_kst": "2026-12-21 09:24:16 KST",
+    "last_evaluated_at_kst": "2026-12-24 10:26:09 KST",
     "status": "ACTIVE_EVOLVE_DIRECTIVE45_70_30_APPLIED",
     "phase": "active_evolve",
-    "shadow_day": 27,
+    "shadow_day": 30,
     "evolution_actions": [
       {
         "div_code": "TOM",
         "winner_hook_type": "curiosity",
-        "winner_score": 34.89,
-        "runner_up_score": 30.08,
+        "winner_score": 31.94,
+        "runner_up_score": 30.71,
         "channel_median_48h_views": 2.0,
-        "culled_below_0_5x_hooks": [
-          "self",
-          "pattern"
-        ],
+        "culled_below_0_5x_hooks": [],
         "winners_2x_plus_hooks": [
           "curiosity"
         ],
@@ -41,25 +38,22 @@
         ],
         "blocked_by_hard_gate": [],
         "paused_ids": [
-          "TOM_S1_PROOF",
-          "TOM_S1_SELF",
-          "TOM_S2_SELF",
-          "TOM_S2_PATTERN"
+          "TOM_S1_PROOF"
         ],
-        "relative_gap_pct": 21.2
+        "relative_gap_pct": 11.3
       },
       {
         "div_code": "KFG",
         "winner_hook_type": "pattern",
-        "winner_score": 37.88,
-        "runner_up_score": 35.56,
-        "channel_median_48h_views": 6.0,
+        "winner_score": 36.12,
+        "runner_up_score": 33.45,
+        "channel_median_48h_views": 5.0,
         "culled_below_0_5x_hooks": [
-          "proof"
+          "loss"
         ],
         "winners_2x_plus_hooks": [
-          "curiosity",
-          "pattern"
+          "pattern",
+          "curiosity"
         ],
         "promoted_ids": [
           "KFG_S1_CURIOSITY",
@@ -69,42 +63,42 @@
         "blocked_by_hard_gate": [],
         "paused_ids": [
           "KFG_S1_LOSS",
-          "KFG_S1_PATTERN"
+          "KFG_S1_PATTERN",
+          "KFG_S2_LOSS"
         ],
-        "relative_gap_pct": 44.0
+        "relative_gap_pct": 37.7
       },
       {
         "div_code": "GBA",
         "winner_hook_type": "curiosity",
-        "winner_score": 47.37,
-        "runner_up_score": 38.32,
-        "channel_median_48h_views": 5.0,
+        "winner_score": 40.37,
+        "runner_up_score": 29.21,
+        "channel_median_48h_views": 4.0,
         "culled_below_0_5x_hooks": [],
         "winners_2x_plus_hooks": [
           "curiosity",
           "proof",
-          "loss",
-          "self"
+          "loss"
         ],
         "promoted_ids": [
           "GBA_S1_CURIOSITY",
           "GBA_S1_PROOF",
           "GBA_S2_CURIOSITY",
-          "GBA_S2_SELF",
           "GBA_S2_PROOF"
         ],
         "blocked_by_hard_gate": [],
         "paused_ids": [
-          "GBA_S1_LOSS"
+          "GBA_S1_LOSS",
+          "GBA_S2_SELF"
         ],
-        "relative_gap_pct": 29.6
+        "relative_gap_pct": 41.1
       },
       {
         "div_code": "HERO",
         "winner_hook_type": "pattern",
-        "winner_score": 51.31,
-        "runner_up_score": 39.69,
-        "channel_median_48h_views": 57.5,
+        "winner_score": 40.34,
+        "runner_up_score": 23.97,
+        "channel_median_48h_views": 61.5,
         "culled_below_0_5x_hooks": [],
         "winners_2x_plus_hooks": [
           "pattern"
@@ -115,17 +109,16 @@
         ],
         "blocked_by_hard_gate": [],
         "paused_ids": [
-          "HERO_S1_SELF",
           "HERO_S2_LOSS"
         ],
-        "relative_gap_pct": 36.3
+        "relative_gap_pct": 64.9
       },
       {
         "div_code": "KFK",
         "winner_hook_type": "loss",
-        "winner_score": 72.2,
-        "runner_up_score": 67.05,
-        "channel_median_48h_views": 32.0,
+        "winner_score": 75.38,
+        "runner_up_score": 68.62,
+        "channel_median_48h_views": 29.0,
         "culled_below_0_5x_hooks": [
           "pattern"
         ],
@@ -140,11 +133,11 @@
         "paused_ids": [
           "KFK_S1_CURIOSITY",
           "KFK_S1_SELF",
+          "KFK_S1_PATTERN",
           "KFK_S2_SELF",
-          "KFK_S2_PATTERN",
-          "KFK_S1_PATTERN"
+          "KFK_S2_PATTERN"
         ],
-        "relative_gap_pct": 32.7
+        "relative_gap_pct": 40.4
       }
     ]
   },
@@ -947,8 +940,8 @@
           "cta": "Run the free time-adjusted US CDC reference check",
           "utm_content": "KFG_S2_LOSS_v1",
           "version": 1,
-          "status": "active",
-          "weight": 1.0,
+          "status": "paused",
+          "weight": 0.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -959,7 +952,8 @@
           },
           "flow_visual_prompt": "Vertical 9:16 warm morning living room scene: a thoughtful American father reviews a clean printed growth notebook with a pencil on a linen table while his elementary child plays happily in the background. Strictly zero text, zero captions, zero watermarks, zero logos. Hand-painted matte watercolor and gouache on textured cotton paper, natural soft room light, muted editorial tones, zero plastic sheen.",
           "flow_aspect_ratio": "9:16",
-          "flow_uses_hero_refs": false
+          "flow_uses_hero_refs": false,
+          "archived_reason": "hook_below_0_5x_median_48h"
         },
         {
           "id": "KFG_S2_CURIOSITY",
@@ -1630,8 +1624,8 @@
           "cta": "ぐっすり眠れる適正比率を無料診断",
           "utm_content": "GBA_S2_SELF_v1",
           "version": 1,
-          "status": "active",
-          "weight": 2.5,
+          "status": "paused",
+          "weight": 0.0,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
@@ -1642,7 +1636,8 @@
           },
           "flow_visual_prompt": "Vertical 9:16 warm afternoon scene of a 55-year-old Japanese couple strolling calmly along a quiet stone path lined with blooming cherry blossoms in soft golden light. Strictly zero text, zero captions, zero watermarks, zero logos. Shot on 35mm Kodak Portra 400 film with 50mm lens, locked tripod, natural diffused daylight, subtle organic film grain, matte unpolished realism.",
           "flow_aspect_ratio": "9:16",
-          "flow_uses_hero_refs": false
+          "flow_uses_hero_refs": false,
+          "archived_reason": "bottom_20pct_gap_41.1pct"
         },
         {
           "id": "GBA_S2_PATTERN",
@@ -2119,7 +2114,7 @@
           "utm_content": "HERO_S1_CURIOSITY_v1",
           "version": 1,
           "status": "active",
-          "weight": 0.45,
+          "weight": 0.34,
           "variant_of": null,
           "stats_7d": {
             "impressions": 0,
