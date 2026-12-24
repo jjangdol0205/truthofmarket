@@ -3647,10 +3647,31 @@
       "link": "https://kisfitglobal.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-25T04:55:33.689073+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "card_direct_tools",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "tools-direct",
+      "single_hashtag": "#EconSky",
+      "date": "2026-12-25",
+      "topic_id": "tom_eg_33_pension_lump_sum_vs_annuity",
+      "headline": "Pension lump sum vs monthly check gave me sleepless nights.",
+      "first_sentence": "Pension lump sum vs monthly check gave me sleepless nights.",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n5h3xly7gf2x",
+      "post_cid": "bafyreifzx7qr42lmwl7hjs35sqwsghnb4p6vdzmxsuiyu3gdaawps2dlcm",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/tools/",
+      "status": "published_live",
+      "published_at_kst": "2026-12-25T07:10:53.705753+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-25 05:43:52 KST",
+  "updated_at_kst": "2026-12-25 07:10:53 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
