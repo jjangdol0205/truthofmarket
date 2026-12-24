@@ -328,6 +328,55 @@
       color: #475569;
       text-align: center;
     }
+    /* Real 2-Page PDF Page 1 editorial preview inside email capture cards (#84 HUMAN-CRAFT-01) */
+    .tom-pdf-lead-preview {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 0 0 13px;
+      padding: 10px 12px;
+      background: #FFFFFF;
+      border: 1px solid #DCD6C8;
+      border-radius: 8px;
+      box-sizing: border-box;
+    }
+    .tom-pdf-lead-preview img {
+      display: block;
+      width: 96px;
+      height: auto;
+      flex: 0 0 96px;
+      border-radius: 4px;
+      border: 1px solid #D6CEC0;
+      background: #F3EFE6;
+    }
+    .tom-pdf-lead-preview-meta {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .tom-pdf-lead-preview-meta strong {
+      display: block;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 0.94rem;
+      line-height: 1.35;
+      color: #0F172A;
+      margin-bottom: 3px;
+    }
+    .tom-pdf-lead-preview-meta span {
+      display: block;
+      font-size: 0.81rem;
+      line-height: 1.48;
+      color: #475569;
+    }
+    @media (max-width: 520px) {
+      .tom-pdf-lead-preview {
+        gap: 11px;
+        padding: 9px 10px;
+      }
+      .tom-pdf-lead-preview img {
+        width: 82px;
+        flex: 0 0 82px;
+      }
+    }
     .tom-bundle-alt-links {
       margin: 8px 0 0;
       font-size: 0.8rem;
@@ -498,6 +547,28 @@
           <span class="pw-cta-caption">Four brief questions, instant 2000&ndash;2025 crash comparison, no login or card required.</span>
         </div>
 
+        <section id="tom-landing-quick-signup" aria-label="Free 2-Page Crisis Reference PDF by Email" style="margin:16px 0 18px;padding:16px 16px 15px;background:#FAF8F4;border:1px solid #DCD6C8;border-left:3px solid #0F2C22;border-radius:4px 10px 10px 4px;box-sizing:border-box;">
+          <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#0F2C22;margin-bottom:5px;">FREE 2-PAGE READER EDITION (PDF)</div>
+          <h2 style="margin:0 0 6px;font-family:Georgia,'Times New Roman',serif;font-size:1.12rem;line-height:1.38;color:#0F172A;">Read the 2000&ndash;2025 crisis summary on paper first</h2>
+          <p style="margin:0 0 12px;font-size:0.88rem;line-height:1.58;color:#334155;">Enter your email to open this 2-page drawdown and brokerage limit-order sheet right away. No daily market chatter. We only write when SMH enters a risk zone or for calm Jan and Jul check-ins.</p>
+          <figure class="tom-pdf-lead-preview">
+            <img src="/assets/previews/tom-sample-2p-p1.webp" alt="Actual Page 1 of The Calm Retirement Blueprint 2-page free reader PDF" width="792" height="1107" loading="eager" decoding="async" />
+            <figcaption class="tom-pdf-lead-preview-meta">
+              <strong>The Calm Retirement Blueprint (Free 2-Page Excerpt)</strong>
+              <span>Actual Page 1 of the free 2-page PDF sent to your inbox. Includes 2000, 2008, and 2022 drawdown tables and a brokerage limit-order checklist.</span>
+            </figcaption>
+          </figure>
+          <form id="tomLandingQuickForm" class="pw-email-form" novalidate style="margin:0;">
+            <input type="text" name="website_hp" id="tomLandingQuickHp" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none;" />
+            <input type="email" id="tomLandingQuickEmail" class="pw-email-input" required autocomplete="email" placeholder="you@example.com" aria-label="Email address for free 2-page crisis PDF" />
+            <button type="submit" class="pw-btn-primary pw-btn-emerald" id="btnTomLandingQuickSubmit">
+              Send Free 2-Page PDF &rarr;
+            </button>
+          </form>
+          <div id="tomLandingQuickStatus" role="status" aria-live="polite" style="display:none;margin-top:10px;font-size:0.88rem;color:#065F46;font-weight:700;"></div>
+          <div style="margin-top:8px;font-size:0.78rem;color:#64748B;">Free by email. No card or password needed, and you can unsubscribe in one click.</div>
+        </section>
+
         <a href="/smh-fear-greed" id="tomMiniFgGaugeCard" aria-label="Live SMH Fear and Greed Index Details" style="display:block;margin:16px 0 18px;padding:16px 18px;background:#FFFFFF;border:1px solid #CBD5E1;border-radius:10px;text-decoration:none;color:#0F172A;">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
             <span style="font-size:0.75rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#0F2C22;">LIVE SMH FEAR &amp; GREED GAUGE</span>
@@ -609,21 +680,6 @@
           </button>
           <span class="pw-cta-caption">Four brief inputs, instant baseline summary, no brokerage login required.</span>
         </div>
-
-        <section id="tom-landing-quick-signup" aria-label="2-Page Crisis Reference PDF and Weekday Note" style="margin:18px 0 18px;padding:16px 18px 15px;background:#FAF8F4;border:1px solid #DCD6C8;border-left:3px solid #0F2C22;border-radius:4px 10px 10px 4px;box-sizing:border-box;">
-          <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#0F2C22;margin-bottom:6px;">RESEARCH BRIEF | 2-PAGE REFERENCE PDF</div>
-          <h2 style="margin:0 0 6px;font-family:Georgia,'Times New Roman',serif;font-size:1.14rem;line-height:1.38;color:#0F172A;">Prefer to read the 2000&ndash;2025 crisis summary on paper first?</h2>
-          <p style="margin:0 0 11px;font-size:0.88rem;line-height:1.58;color:#334155;">Enter your email to open the 2-page drawdown and brokerage limit-order reference sheet now, alongside our brief weekday pre-market SMH reading.</p>
-          <form id="tomLandingQuickForm" class="pw-email-form" novalidate style="margin:0;">
-            <input type="text" name="website_hp" id="tomLandingQuickHp" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none;" />
-            <input type="email" id="tomLandingQuickEmail" class="pw-email-input" required autocomplete="email" placeholder="you@example.com" aria-label="Email address for 2-page reference PDF and weekday note" />
-            <button type="submit" class="pw-btn-primary pw-btn-emerald" id="btnTomLandingQuickSubmit">
-              Send 2-Page Reference PDF &rarr;
-            </button>
-          </form>
-          <div id="tomLandingQuickStatus" role="status" aria-live="polite" style="display:none;margin-top:10px;font-size:0.88rem;color:#065F46;font-weight:700;"></div>
-          <div style="margin-top:8px;font-size:0.78rem;color:#64748B;">Free by email. No password or card required; unsubscribe in one click.</div>
-        </section>
 
         <div id="tomScreen0ToolsStrip" style="margin:18px 0 4px;padding:16px 18px;background:#FFFFFF;border:1px solid #DCD6C8;border-radius:10px;box-sizing:border-box;">
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
@@ -795,11 +851,18 @@
 
             <!-- PRIORITY 1 CONVERSION: Inline Editor-Memo Email Signup Directly Below Results -->
             <div id="tom-passwordless-club-signup" class="pw-save-summary-box" data-dc-editor-memo-form="1" style="margin-top:14px;padding:16px 15px;background:#FAF8F4;border:1px solid #DCD6C8;border-left:3px solid #0F2C22;border-radius:4px 10px 10px 4px;box-sizing:border-box;">
-              <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#0F2C22;margin-bottom:6px;">EDITOR&rsquo;S MEMO | SCENARIO SUMMARY BY EMAIL</div>
+              <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#0F2C22;margin-bottom:6px;">FREE 2-PAGE READER EDITION | SCENARIO SUMMARY BY EMAIL</div>
               <h3 class="pw-save-summary-title" id="tomScreen2EmailTitle" style="margin:0 0 6px;font-family:Georgia,'Times New Roman',serif;font-size:1.14rem;line-height:1.38;color:#0F172A;">Email yourself a 2000/2008/2022 crash-buffer note for your scenario</h3>
               <p id="tomScreen2EmailLead" style="margin:0 0 11px;color:#334155;font-size:0.89rem;line-height:1.58;">
-                Get your scenario-matched 3-crash survival note, 24-month cash buffer checklist, and 2-page crisis PDF by email (free, no card).
+                Get your scenario-matched 3-crash survival note, 24-month cash buffer checklist, and this 2-page crisis PDF by email. No daily noise; risk-zone alerts and Jan and Jul check-ins only.
               </p>
+              <figure class="tom-pdf-lead-preview">
+                <img src="/assets/previews/tom-sample-2p-p1.webp" alt="Actual Page 1 of The Calm Retirement Blueprint 2-page free reader PDF" width="792" height="1107" loading="eager" decoding="async" />
+                <figcaption class="tom-pdf-lead-preview-meta">
+                  <strong>The Calm Retirement Blueprint (Free 2-Page PDF)</strong>
+                  <span>Actual Page 1 of the free 2-page PDF sent to your inbox alongside your scenario summary.</span>
+                </figcaption>
+              </figure>
               <form class="pw-email-form" id="pwFreeGateForm" novalidate>
                 <input type="text" name="website_hp" id="pwGateHp" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none;" />
                 <input type="email" id="pwGateEmailInput" class="pw-email-input" required autocomplete="email" placeholder="you@example.com" aria-label="Email address" />
@@ -807,7 +870,7 @@
                   Email My Crash-Buffer Note &rarr;
                 </button>
               </form>
-              <p style="margin:8px 0 0;font-size:0.78rem;color:#64748B;line-height:1.45;">Free by email. No password or card required; unsubscribe in one click.</p>
+              <p style="margin:8px 0 0;font-size:0.78rem;color:#64748B;line-height:1.45;">Free by email. No card or password needed, and you can unsubscribe in one click.</p>
               <div id="pwGateStatusMsg" role="status" aria-live="polite" style="display:none;margin-top:10px;font-size:0.88rem;color:#065F46;font-weight:600;"></div>
               <div id="tom-email-instant-unlock" style="display:none;margin-top:12px;"></div>
             </div>
@@ -1127,9 +1190,9 @@
       </div>
     </div>
   </div>
-  <script defer src="/assets/smh-fg-sync.js?v=20261220care1"></script>
+  <script defer src="/assets/smh-fg-sync.js?v=20261224conv1"></script>
   <script defer src="/assets/dc-ux-addons.js?v=20261223pol2"></script>
-  <script defer src="/assets/dc-prescription-funnel.js?v=20261223trust2"></script>
+  <script defer src="/assets/dc-prescription-funnel.js?v=20261224conv1"></script>
   <script defer src="/assets/dc-vault-ui-wrapper.js?v=20261223trust1"></script>
   <script defer src="/assets/dc-share-card.js?v=20261125"></script>
 </body>

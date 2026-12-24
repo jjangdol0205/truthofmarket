@@ -140,8 +140,8 @@
         nickname: '',
         segment: 'tom_landing_quick_2p_pdf',
         lang: 'en-US',
-        notes: 'landing_below_fg_gauge',
-        message: 'landing_below_fg_gauge'
+        notes: 'landing_top_2p_pdf',
+        message: 'landing_top_2p_pdf'
       };
       try {
         var rawAns = localStorage.getItem('tom_pw_stepup_answers_v1');
@@ -194,7 +194,7 @@
           statusEl.style.color = '#065F46';
           statusEl.textContent = '';
           var span = document.createElement('span');
-          span.textContent = 'Saved for ' + email + '. Morning SMH signal active. ';
+          span.textContent = 'Saved for ' + email + '. Risk-zone and semi-annual check-in alerts are active. ';
           var link = document.createElement('a');
           link.href = '/assets/downloads/tom_sample_2p.pdf';
           link.target = '_blank';

@@ -463,15 +463,45 @@
     }
   }
 
+  var userTypedCustomScale = false;
+
+  function syncVaultScaleInput(scaleVal, forceSync) {
+    var inp = document.getElementById('tomCustomDollarInput');
+    if (!inp) return;
+    var cleanScale = Math.max(10000, Math.min(10000000, Math.round(Number(scaleVal) || 300000)));
+    if (!forceSync && userTypedCustomScale) return;
+    if (!forceSync && document.activeElement === inp) return;
+    if (String(inp.value || '').trim() !== String(cleanScale)) {
+      inp.value = String(cleanScale);
+      try {
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+      } catch (_) {}
+    }
+  }
+
+  function wireVaultScaleManualGuard() {
+    var inp = document.getElementById('tomCustomDollarInput');
+    if (!inp || inp.__tomManualGuardBound) return;
+    inp.__tomManualGuardBound = true;
+    inp.addEventListener('input', function (ev) {
+      if (ev && ev.isTrusted) {
+        userTypedCustomScale = true;
+      }
+    });
+  }
+
   function wireReRenderHooks() {
     var root = document.getElementById('tom-retirement-architect');
     if (!root) return;
+    wireVaultScaleManualGuard();
     var syncTimer = null;
     function scheduleSync(delayMs) {
       if (syncTimer) clearTimeout(syncTimer);
       syncTimer = setTimeout(function () {
         syncTimer = null;
         renderTomWarningAndPrescription();
+        var curScale = computeMix(loadAnswers()).scale;
+        syncVaultScaleInput(curScale, false);
       }, typeof delayMs === 'number' ? delayMs : 25);
     }
 
@@ -480,11 +510,21 @@
       var t = ev.target && ev.target.closest ? ev.target.closest('[data-pw-field], #btnSubmitPwAssessment, .pw-scale-btn, .pw-opt-btn, #btnEditPwInputs') : null;
       if (!t) return;
       if (t.getAttribute('data-pw-field') === 'scale') {
+        userTypedCustomScale = false;
         var newScale = Number(t.getAttribute('data-pw-val')) || 300000;
         var cur = loadAnswers();
         cur.scale = newScale;
         cur.monthlyWithdrawal = Math.max(250, Math.round((newScale * 0.04 / 12) / 50) * 50);
         saveAnswers(cur);
+        syncVaultScaleInput(newScale, true);
+      } else if (t.id === 'btnSubmitPwAssessment') {
+        userTypedCustomScale = false;
+        var activeScale = readDomScale(loadAnswers().scale);
+        var curSub = loadAnswers();
+        curSub.scale = activeScale;
+        saveAnswers(curSub);
+        syncVaultScaleInput(activeScale, true);
+        setTimeout(function () { syncVaultScaleInput(activeScale, true); }, 120);
       }
       scheduleSync(40);
       setTimeout(renderTomWarningAndPrescription, 220);
