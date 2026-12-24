@@ -3542,10 +3542,31 @@
       "link": "https://kisfitglobal.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-24T10:42:21.799292+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card_midday",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-24",
+      "topic_id": "GBA_DEC_REBALANCE_CALM",
+      "headline": "年2回の静かなリバランス：ニュースに振り回されない新NISA継続の仕組み化",
+      "first_sentence": "年2回の静かなリバランス：ニュースに振り回されない新NISA継続の仕組み化",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n5f4tvxad32l",
+      "post_cid": "bafyreieptbckez3eqbrc52dp7vqcjjwajulthci7x3446yqytvgk2fcjvq",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-24T12:21:24.206257+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-24 10:42:21 KST",
+  "updated_at_kst": "2026-12-24 12:21:24 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
