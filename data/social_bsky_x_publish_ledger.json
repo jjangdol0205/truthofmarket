@@ -3650,7 +3650,7 @@
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-25 04:55:33 KST",
+  "updated_at_kst": "2026-12-25 05:43:52 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
@@ -3812,6 +3812,15 @@
       "parent_uri": "at://did:plc:4uj45xam3nbjkighr4sw3v4n/app.bsky.feed.post/3n5dstosac22g",
       "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n5egt4tzwu2m",
       "replied_at_utc": "2026-12-23T20:47:14Z",
+      "status": "published_live"
+    },
+    {
+      "division": "TOM",
+      "author_handle": "mikezaccardi.bsky.social",
+      "topic_key": "tom:themostflatteringpceinflationtermis6",
+      "parent_uri": "at://did:plc:gftip5r3dmyojn5lat333pp5/app.bsky.feed.post/3n5gvk77hzh2p",
+      "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n5gx3yfgsg23",
+      "replied_at_utc": "2026-12-24T20:43:50Z",
       "status": "published_live"
     }
   ]
