@@ -1,11 +1,13 @@
 {
   "schema_version": "daily-reels-shorts-manifest-v1",
-  "creative_standard": "v3.2",
-  "directive_id": "PROMO-V3-2-QUEUE-7D-01-FLOW",
+  "creative_standard": "v3.2.1",
+  "directive_id": "PROMO-ACTIVATE-NOW-01-GO",
   "date": "2026-12-30",
-  "generated_at_kst": "2026-12-21 00:24:53 KST",
+  "generated_at_kst": "2026-12-24 17:38:19 KST",
+  "sgov_ssot_as_of_date": "2026-12-23",
+  "sgov_yield_12m_pct": 3.66,
   "r2_base_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev",
-  "delivery_profile": "v3_2_font_locked_2026-12-30__kfk_tom_only__yt_ig_split",
+  "delivery_profile": "v3_2_1_activate_now_01_go_2026-12-30__kfk_tom_only__reels_and_carousel",
   "active_units": [
     "KFK",
     "TOM"
@@ -19,10 +21,10 @@
     "TOM": {
       "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-30/tom_truthofmarket_2026-12-30.mp4",
       "mp4_filename": "tom_truthofmarket_2026-12-30.mp4",
-      "mp4_bytes": 2962763,
-      "source_episode_id": "tom_v3_2_20261230_yt_smh_temperature_discipline_map",
+      "mp4_bytes": 2716966,
+      "source_episode_id": "tom_go_20261230_yt_ss_62_vs_67_breakeven",
       "v3_2_spec": {
-        "standard_version": "v3.2",
+        "standard_version": "v3.2.1",
         "opaque_card_boxes": 0,
         "fake_pill_ctas": 0,
         "middle_dots": 0,
@@ -31,34 +33,60 @@
         "observed_all_cuts_body_font_sizes": [
           42
         ],
-        "max_line_width_px": 744,
+        "max_line_width_px": 741,
         "max_lr_diff_px": 1,
         "disclaimer_cuts": [
           6
         ],
         "de_ai_score": 0,
         "clips_used": [
-          "W3_TOM_V115.mp4",
-          "W3_TOM_V116.mp4",
-          "W3_TOM_Q004.mp4",
-          "W3_TOM_Q005.mp4",
-          "W3_TOM_Q006.mp4"
+          "W4_TOM_O526.mp4",
+          "W4_TOM_O525.mp4",
+          "W4_TOM_O528.mp4",
+          "W4_TOM_O519.mp4"
         ],
         "subtitle_lines": [
-          "Market headlines shout every day,",
-          "yet retirement lasts thirty years.",
-          "Reacting to afternoon red screens",
-          "wrecks solid long-term math.",
-          "Written rebalance bands replace",
-          "gut feelings with clear rules.",
-          "Check today's calm temperature",
-          "before touching any holding.",
-          "View live SMH temperature free",
-          "truthofmarket.com/smh-fear-greed"
+          "Claiming Social Security at age 62",
+          "cuts your check up to 30%.",
+          "That smaller check does not reset.",
+          "It also sets the survivor payout.",
+          "Using a short T-Bill bridge lets",
+          "the higher earner wait to 67.",
+          "Two years of short T-Bills turns a Year-1 drop from forced selling into patience.",
+          "Compare age 62 vs 67 together",
+          "as a two-life couple decision.",
+          "Send to spouse / Save this check",
+          "truthofmarket.com/tools"
         ],
-        "sha256_16": "1009a8d2567d4202",
-        "measured_lufs": -24.3,
-        "actual_duration_sec": 14.6,
+        "sha256_16": "1ffcc2c2bfb80a28",
+        "actual_duration_sec": 13.8,
+        "visual_lock": {
+          "standard_version": "v3.2.1",
+          "font_weight": "Bold (Georgia Bold / Segoe UI Bold)",
+          "body_text_hex": "#FFFFFF",
+          "stroke_width_px": 2,
+          "stroke_rgba": [
+            8,
+            12,
+            10,
+            228
+          ],
+          "drop_shadow_offsets_px": [
+            2,
+            4
+          ],
+          "drop_shadow_blur_px": 3.5,
+          "scrim_max_opacity": 0.3,
+          "scrim_peak_alpha_255": 76,
+          "scrim_edge_free_gradient": true,
+          "cut6_url_font_weight": "Bold",
+          "cut6_url_hex": "#FFFFFF",
+          "cut6_disclaimer_font_weight": "Bold",
+          "cut6_disclaimer_hex": "#F3F4F6",
+          "cut6_stroke_width_px": 1,
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0
+        },
         "tom_cut4_chart": {
           "duration_sec": 2.7,
           "paper_bg": "#FAF8F4",
@@ -66,9 +94,8 @@
             110,
             970
           ],
-          "lr_diff_px": 2,
-          "tb_diff_px": 1,
-          "source_pin": "tom_w2_p12_smh-fear-greed-discipline-map.png"
+          "lr_diff_px": 1,
+          "tb_diff_px": 1
         }
       },
       "ig": {
@@ -77,11 +104,11 @@
         "scheduled_kst": "09:13",
         "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-30_ig/tom_truthofmarket_2026-12-30_ig.mp4",
         "mp4_filename": "tom_truthofmarket_2026-12-30_ig.mp4",
-        "mp4_bytes": 2981479,
-        "source_episode_id": "tom_v3_2_20261230_ig_home_downsizing_500k_2yr_window",
+        "mp4_bytes": 2680427,
+        "source_episode_id": "tom_go_20261230_ig_ss_62_vs_67_bridge",
         "is_ai_generated": true,
         "v3_2_spec": {
-          "standard_version": "v3.2",
+          "standard_version": "v3.2.1",
           "opaque_card_boxes": 0,
           "fake_pill_ctas": 0,
           "middle_dots": 0,
@@ -90,34 +117,60 @@
           "observed_all_cuts_body_font_sizes": [
             42
           ],
-          "max_line_width_px": 701,
+          "max_line_width_px": 784,
           "max_lr_diff_px": 1,
           "disclaimer_cuts": [
             6
           ],
           "de_ai_score": 0,
           "clips_used": [
-            "W3_TOM_V101.mp4",
-            "W3_TOM_V102.mp4",
-            "W3_TOM_Q007.mp4",
-            "W3_TOM_Q008.mp4",
-            "W3_TOM_Q009.mp4"
+            "W4_TOM_O521.mp4",
+            "W4_TOM_O527.mp4",
+            "W4_TOM_O466.mp4",
+            "W4_TOM_O522.mp4"
           ],
           "subtitle_lines": [
-            "Married couples exclude $500K",
-            "of gain on a primary home sale.",
-            "Single filers exclude $250K.",
-            "Surviving spouses get two years.",
-            "Waiting into year three cuts",
-            "that shelter straight in half.",
-            "Review home-sale timing calmly",
-            "before listing your property.",
-            "Check downsizing tax math free",
+            "For couples, Social Security is",
+            "a two-lifetime income floor.",
+            "Starting at 62 locks 70% of FRA.",
+            "Waiting to 67 locks 100%.",
+            "Every annual COLA compounds on",
+            "whichever starting base you choose.",
+            "Two years of short T-Bills turns a Year-1 drop from forced selling into patience.",
+            "Check if a cash bridge lets",
+            "the higher check wait to 67.",
+            "Send to spouse / Save this check",
             "truthofmarket.com/tools"
           ],
-          "sha256_16": "6ec77a25b2bc646e",
-          "measured_lufs": -24.3,
-          "actual_duration_sec": 14.6,
+          "sha256_16": "23d1dfc457a7a16e",
+          "actual_duration_sec": 13.7,
+          "visual_lock": {
+            "standard_version": "v3.2.1",
+            "font_weight": "Bold (Georgia Bold / Segoe UI Bold)",
+            "body_text_hex": "#FFFFFF",
+            "stroke_width_px": 2,
+            "stroke_rgba": [
+              8,
+              12,
+              10,
+              228
+            ],
+            "drop_shadow_offsets_px": [
+              2,
+              4
+            ],
+            "drop_shadow_blur_px": 3.5,
+            "scrim_max_opacity": 0.3,
+            "scrim_peak_alpha_255": 76,
+            "scrim_edge_free_gradient": true,
+            "cut6_url_font_weight": "Bold",
+            "cut6_url_hex": "#FFFFFF",
+            "cut6_disclaimer_font_weight": "Bold",
+            "cut6_disclaimer_hex": "#F3F4F6",
+            "cut6_stroke_width_px": 1,
+            "opaque_card_boxes": 0,
+            "fake_pill_ctas": 0
+          },
           "tom_cut4_chart": {
             "duration_sec": 2.7,
             "paper_bg": "#FAF8F4",
@@ -125,12 +178,11 @@
               110,
               970
             ],
-            "lr_diff_px": 2,
-            "tb_diff_px": 1,
-            "source_pin": "tom_w2_p19_downsizing-capital-gain-exclusion-table.png"
+            "lr_diff_px": 1,
+            "tb_diff_px": 1
           }
         },
-        "caption": "Primary home sales generally qualify for a $500,000 married gain exclusion or $250,000 for single filers.\n\nSurviving spouses usually keep the $500,000 shelter only if they sell within two years, and excess taxable gains can also lift Medicare IRMAA two years later.\n\nAre you planning to downsize in retirement or stay in your current home? Comment below.\n\nCheck downsizing gain and IRMAA timing free via @truthofmarket profile link (truthofmarket.com, no login).\n\nEducational historical study only, not financial advice.\n\nComment 'check' below for the free 60s retirement stress-test link (sent right away).\n\n#Downsizing #HomeEquity #MedicareIRMAA #RetirementPlanning"
+        "caption": "For married couples, claiming Social Security at 62 vs 67 is a two-lifetime decision because the higher earner's check sets the surviving spouse's permanent income floor.\n\nSee how a short Treasury bridge (SGOV 3.66% as of 2026-12-23) compares against filing early via @truthofmarket bio (truthofmarket.com/tools).\n\nSave this sheet and share it with your spouse before picking a claiming date.\n\nEducational historical study only. Not financial advice.\n\n#SocialSecurity #RetirementPlanning #CouplesFinance #TreasuryBills"
       },
       "ig_carousel": {
         "enabled": false,
@@ -138,7 +190,7 @@
         "scheduled_kst": "17:23",
         "slide_urls": [],
         "caption": "",
-        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+        "defer_reason": "REELS_DAY_PROMO_ACTIVATE_NOW_01"
       },
       "yt": {
         "enabled": true,
@@ -149,15 +201,15 @@
         "lang": "en",
         "tags": [
           "RetirementPlanning",
-          "CashBuffer",
-          "SequenceRisk",
+          "SGOV",
           "TreasuryBills",
+          "SequenceRisk",
           "Shorts"
         ],
         "containsSyntheticMedia": false,
-        "title": "Why written rebalance bands beat daily market headlines #Shorts",
-        "description": "Headlines shout every afternoon, yet retirement portfolios need to hold steady for thirty years.\n\nPairing a daily 0-to-100 SMH market temperature gauge with written SMH x XLV rebalance bands and 24 months of T-Bills removes guesswork.\n\nCheck today's live market temperature free (no login):\nhttps://truthofmarket.com/go/yt-b\n\nEducational historical study only, not financial advice.\n\n#Shorts #PortfolioDiscipline #RetirementPlanning #SMH",
-        "first_comment": "Check today's free SMH 0-to-100 temperature scale and retirement tools here (no login): https://truthofmarket.com/go/yt-b\n\nDo you rebalance on a fixed calendar date or by preset band triggers? Share below. (Educational study only, not financial advice.)",
+        "title": "Claiming Social Security at 62 vs 67 | Break-Even Math for Couples #Shorts",
+        "description": "Claiming Social Security at age 62 can permanently reduce the monthly benefit by up to 30% and lower the survivor benefit for a younger spouse.\n\nCompare bridging early retirement years with a short Treasury cushion (SGOV 3.66% as of 2026-12-23) before locking age 62.\n\nFree 60-second couple retirement math:\nhttps://truthofmarket.com/go/yt-b\n\nEducational historical study only. Not financial advice.\n\n#Shorts #SocialSecurity #Age62vs67 #RetirementPlanning #CouplesFinance",
+        "first_comment": "Run your free 60-second Year-1 crash and SGOV T-Bill cushion math: https://truthofmarket.com/go/yt-b",
         "privacyStatus": "public",
         "selfDeclaredMadeForKids": false
       }
@@ -282,10 +334,10 @@
     "KFK": {
       "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-30/kfk_kidsfit_2026-12-30.mp4",
       "mp4_filename": "kfk_kidsfit_2026-12-30.mp4",
-      "mp4_bytes": 2550204,
-      "source_episode_id": "kfk_v3_2_20261230_yt_year_end_12month_height_review",
+      "mp4_bytes": 2785421,
+      "source_episode_id": "kfk_go_20261230_yt_breakfast_protein_5min",
       "v3_2_spec": {
-        "standard_version": "v3.2",
+        "standard_version": "v3.2.1",
         "opaque_card_boxes": 0,
         "fake_pill_ctas": 0,
         "middle_dots": 0,
@@ -294,37 +346,63 @@
         "observed_all_cuts_body_font_sizes": [
           46
         ],
-        "max_line_width_px": 799,
+        "max_line_width_px": 667,
         "max_lr_diff_px": 1,
         "disclaimer_cuts": [
           6
         ],
         "de_ai_score": 0,
         "clips_used": [
-          "W3_KFK_V113.mp4",
-          "W3_KFK_V114.mp4",
-          "W2_KFK_Q006.mp4",
-          "W2_KFK_Q007.mp4",
-          "W3_KFK_Q001.mp4",
-          "W3_KFK_Q003.mp4"
+          "W4_KFK_O500.mp4",
+          "W4_KFK_O506.mp4",
+          "W4_KFK_O510.mp4",
+          "W4_KFK_O508.mp4",
+          "W4_KFK_O487.mp4",
+          "W4_KFK_O481.mp4"
         ],
         "subtitle_lines": [
-          "올해가 끝나기 전 딱 1분만 내서",
-          "작년 12월 아이 키를 찾아 보세요",
-          "올해 12월 아침 키에서 작년 키를 빼면",
-          "우리 아이 1년 성장 속도가 나와요",
-          "사춘기 전 초등 아이가 한 해에",
-          "5cm 안팎 자랐다면 꾸준한 흐름이에요",
-          "연말마다 숫자 하나씩 모아 두면",
-          "내년 새 학기에도 든든한 기준이 돼요",
-          "오늘 연말 기록과 현재 백분위까지",
-          "한 번에 정리해 보시는 건 어때요",
-          "올해 마무리 성장 속도 무료 확인",
-          "kidsfit.co.kr"
+          "초등생이 주 2회 아침을 거르면",
+          "하루 단백질이 꽤 많이 비어요",
+          "거창한 국과 반찬을 매번 아침에",
+          "차려 내려고 애쓰지 마세요",
+          "주먹밥 하나에 삶은 달걀 한 알",
+          "우유 반 컵이면 5분 완성해요",
+          "전날 밤 달걀 5개만 미리 삶아",
+          "냉장고에 두면 아침이 편해요",
+          "바쁜 등교 전 5분 단백질 습관",
+          "이번 주부터 가볍게 시작해요",
+          "배우자 공유 / 병원 가기 전 저장",
+          "kidsfit.co.kr/go/yt-b"
         ],
-        "sha256_16": "0bdd7c5b2089cca7",
-        "measured_lufs": -24.2,
-        "actual_duration_sec": 14.0
+        "sha256_16": "1ecdd81b281c9389",
+        "actual_duration_sec": 13.2,
+        "visual_lock": {
+          "standard_version": "v3.2.1",
+          "font_weight": "Bold (Malgun Gothic Bold)",
+          "body_text_hex": "#FFFFFF",
+          "stroke_width_px": 2,
+          "stroke_rgba": [
+            8,
+            12,
+            10,
+            228
+          ],
+          "drop_shadow_offsets_px": [
+            2,
+            4
+          ],
+          "drop_shadow_blur_px": 3.5,
+          "scrim_max_opacity": 0.3,
+          "scrim_peak_alpha_255": 76,
+          "scrim_edge_free_gradient": true,
+          "cut6_url_font_weight": "Bold",
+          "cut6_url_hex": "#FFFFFF",
+          "cut6_disclaimer_font_weight": "Bold",
+          "cut6_disclaimer_hex": "#F3F4F6",
+          "cut6_stroke_width_px": 1,
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0
+        }
       },
       "ig": {
         "enabled": true,
@@ -332,11 +410,11 @@
         "scheduled_kst": "12:33",
         "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-30_ig/kfk_kidsfit_2026-12-30_ig.mp4",
         "mp4_filename": "kfk_kidsfit_2026-12-30_ig.mp4",
-        "mp4_bytes": 2512448,
-        "source_episode_id": "kfk_v3_2_20261230_ig_four_notes_before_pediatric_visit",
+        "mp4_bytes": 2830532,
+        "source_episode_id": "kfk_go_20261230_ig_5min_egg_morning",
         "is_ai_generated": true,
         "v3_2_spec": {
-          "standard_version": "v3.2",
+          "standard_version": "v3.2.1",
           "opaque_card_boxes": 0,
           "fake_pill_ctas": 0,
           "middle_dots": 0,
@@ -345,39 +423,65 @@
           "observed_all_cuts_body_font_sizes": [
             46
           ],
-          "max_line_width_px": 770,
+          "max_line_width_px": 667,
           "max_lr_diff_px": 1,
           "disclaimer_cuts": [
             6
           ],
           "de_ai_score": 0,
           "clips_used": [
-            "W3_KFK_V115.mp4",
-            "W3_KFK_V118.mp4",
-            "W3_KFK_Q007.mp4",
-            "W3_KFK_Q012.mp4",
-            "W3_KFK_Q015.mp4",
-            "W3_KFK_Q020.mp4"
+            "W4_KFK_O483.mp4",
+            "W4_KFK_O571.mp4",
+            "W4_KFK_O433.mp4",
+            "W4_KFK_O573.mp4",
+            "W4_KFK_O486.mp4",
+            "W4_KFK_O574.mp4"
           ],
           "subtitle_lines": [
-            "소아청소년과 상담을 앞두고 가면",
-            "막상 진료실에서 말이 잘 안 나와요",
-            "방문 전에 최근 6개월 키 변화와",
-            "부모님 키를 메모해 가면 훨씬 편해요",
-            "평소 잠드는 시간과 최근 신발 치수",
-            "변화까지 네 줄만 적어 두세요",
-            "감이 아니라 날짜별 숫자가 있으면",
-            "아이 흐름을 설명하기가 참 쉬워져요",
-            "미리 개월 수 백분위부터 정리해 두고",
-            "차분하게 준비해 보시는 건 어때요",
-            "상담 전 백분위 정리 무료 확인",
-            "kidsfit.co.kr"
+            "등교 전 10분 전쟁 치르다 보면",
+            "아침을 건너뛰기 쉽더라고요",
+            "전날 밤 달걀 5개만 삶아 두면",
+            "평일 아침이 확 가벼워져요",
+            "달걀 한 알과 주먹밥 한 개로",
+            "오전 단백질부터 채워 주세요",
+            "창가 햇빛 10분까지 더해 주면",
+            "저녁 잠드는 시간도 앞당겨져요",
+            "완벽한 식단보다 매일 지키는",
+            "5분 아침 루틴이 훨씬 커요",
+            "배우자 공유 / 병원 가기 전 저장",
+            "kidsfit.co.kr/go/ig"
           ],
-          "sha256_16": "f0c28cb01ab7424a",
-          "measured_lufs": -24.2,
-          "actual_duration_sec": 14.0
+          "sha256_16": "7f6fb2304de17109",
+          "actual_duration_sec": 13.4,
+          "visual_lock": {
+            "standard_version": "v3.2.1",
+            "font_weight": "Bold (Malgun Gothic Bold)",
+            "body_text_hex": "#FFFFFF",
+            "stroke_width_px": 2,
+            "stroke_rgba": [
+              8,
+              12,
+              10,
+              228
+            ],
+            "drop_shadow_offsets_px": [
+              2,
+              4
+            ],
+            "drop_shadow_blur_px": 3.5,
+            "scrim_max_opacity": 0.3,
+            "scrim_peak_alpha_255": 76,
+            "scrim_edge_free_gradient": true,
+            "cut6_url_font_weight": "Bold",
+            "cut6_url_hex": "#FFFFFF",
+            "cut6_disclaimer_font_weight": "Bold",
+            "cut6_disclaimer_hex": "#F3F4F6",
+            "cut6_stroke_width_px": 1,
+            "opaque_card_boxes": 0,
+            "fake_pill_ctas": 0
+          }
         },
-        "caption": "소아청소년과 방문을 앞두고 막상 진료실에 들어가면 묻고 싶었던 질문이 잘 떠오르지 않잖아요.\n\n최근 6개월 키 변화, 부모님 키, 평소 취침 시간, 신발 치수 변화 네 줄만 메모해 가시면 아이 흐름을 훨씬 또렷하게 나누실 수 있어요.\n\n평소 아이 키 기록은 휴대폰 메모에 적으시나요, 달력에 적으시나요? 댓글로 알려 주세요.\n\n상업성 영양제 광고 없이 질병관리청 2017 백분위는 @kids_fit1 프로필 링크 (kidsfit.co.kr)에서 1분 만에 무료로 보실 수 있어요.\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n댓글에 '링크' 남겨주시면 질병관리청 2017 무료 1분 예상키 참고를 바로 보내드립니다.\n\n#소아청소년과준비 #아이키성장 #질병관리청성장도표 #성장메모"
+        "caption": "바쁜 등교 아침, 거창한 국과 반찬을 차리지 못해 미안한 날이 많죠.\n\n전날 밤 달걀 5개만 미리 삶아 냉장고에 넣어 두면 주먹밥 1개와 달걀 1개, 우유 반 컵으로 5분 만에 오전 단백질을 챙길 수 있어요. 등교 전 창가 햇빛 10분까지 더하면 밤 9시 30분 취침 리듬에도 도움이 됩니다.\n\n바쁜 평일 아침 루틴으로 저장해 두고, 프로필 링크 kidsfit.co.kr/go/ig 에서 1분 무료 백분위도 확인해 보세요.\n\n질병관리청 2017 기준 참고용이며 비의료 정보입니다.\n\n#초등아침식사 #아이키성장 #예상키확인 #질병관리청성장도표"
       },
       "ig_carousel": {
         "enabled": false,
@@ -385,7 +489,7 @@
         "scheduled_kst": "20:47",
         "slide_urls": [],
         "caption": "",
-        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+        "defer_reason": "REELS_DAY_PROMO_ACTIVATE_NOW_01"
       },
       "yt": {
         "enabled": true,
@@ -397,13 +501,14 @@
         "tags": [
           "아이키성장",
           "질병관리청성장도표",
+          "예상키확인",
           "초등키성장",
           "Shorts"
         ],
         "containsSyntheticMedia": false,
-        "title": "12월 말 딱 1분, 올해 우리 아이 1년 성장 속도 정리하는 법 #Shorts",
-        "description": "한 해가 지나가기 전에 작년 12월 키와 올해 12월 아침 키를 나란히 빼 보면 우리 아이 1년 성장 속도가 깔끔하게 보여요.\n\n연말마다 개월 수 백분위와 함께 기록해 두면 내년 새 학기에도 흔들리지 않는 든든한 기준이 돼요.\n\n상업성 영양제 광고 없이 질병관리청 2017 공식 백분위 무료 확인:\nhttps://kidsfit.co.kr/go/yt-b\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#Shorts #연말성장기록 #아이키성장 #질병관리청성장도표",
-        "first_comment": "올 한 해 마무리 우리 아이 백분위 무료 확인 (광고 0건): https://kidsfit.co.kr/go/yt-b\n\n우리 아이 올해 1년 동안 몇 cm쯤 자랐나요? 댓글로 축하 기록 남겨 보세요. (질병관리청 2017 기준 비의료 교육 정보입니다.)",
+        "title": "주 2회 아침 거르는 초등생 | 5분 만에 챙기는 계란 단백질 아침 루틴 #Shorts",
+        "description": "초등생이 일주일에 두 번 이상 아침을 거르면 오전 집중력뿐 아니라 하루 단백질 섭취량도 비게 됩니다.\n\n전날 밤 삶아 둔 달걀 1개, 주먹밥 1개, 우유 반 컵으로 바쁜 평일 아침을 5분 만에 챙겨 보세요.\n\n상업성 영양제 광고 없이 1분 무료 백분위 확인:\nhttps://kidsfit.co.kr/go/yt-b\n\n질병관리청 2017 기준 참고용이며 비의료 정보입니다.\n\n#Shorts #초등아침식사 #아이키성장 #예상키확인 #질병관리청성장도표",
+        "first_comment": "질병관리청 2017 기준 우리 아이 개월 수 백분위 1분 무료 확인: https://kidsfit.co.kr/go/yt-b",
         "privacyStatus": "public",
         "selfDeclaredMadeForKids": false
       }

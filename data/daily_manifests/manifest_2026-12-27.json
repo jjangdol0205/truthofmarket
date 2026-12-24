@@ -1,11 +1,13 @@
 {
   "schema_version": "daily-reels-shorts-manifest-v1",
-  "creative_standard": "v3.2",
-  "directive_id": "PROMO-V3-2-QUEUE-7D-01-FLOW",
+  "creative_standard": "v3.2.1",
+  "directive_id": "PROMO-ACTIVATE-NOW-01-GO",
   "date": "2026-12-27",
-  "generated_at_kst": "2026-12-21 00:23:44 KST",
+  "generated_at_kst": "2026-12-24 17:37:47 KST",
+  "sgov_ssot_as_of_date": "2026-12-23",
+  "sgov_yield_12m_pct": 3.66,
   "r2_base_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev",
-  "delivery_profile": "v3_2_font_locked_2026-12-27__kfk_tom_only__yt_ig_split",
+  "delivery_profile": "v3_2_1_activate_now_01_go_2026-12-27__kfk_tom_only__reels_and_carousel",
   "active_units": [
     "KFK",
     "TOM"
@@ -19,10 +21,10 @@
     "TOM": {
       "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-27/tom_truthofmarket_2026-12-27.mp4",
       "mp4_filename": "tom_truthofmarket_2026-12-27.mp4",
-      "mp4_bytes": 3011619,
-      "source_episode_id": "tom_v3_2_20261227_yt_minus25_needs_plus33_math",
+      "mp4_bytes": 2740376,
+      "source_episode_id": "tom_go_20261227_yt_joint_survivor_pension",
       "v3_2_spec": {
-        "standard_version": "v3.2",
+        "standard_version": "v3.2.1",
         "opaque_card_boxes": 0,
         "fake_pill_ctas": 0,
         "middle_dots": 0,
@@ -31,34 +33,60 @@
         "observed_all_cuts_body_font_sizes": [
           42
         ],
-        "max_line_width_px": 734,
+        "max_line_width_px": 779,
         "max_lr_diff_px": 1,
         "disclaimer_cuts": [
           6
         ],
         "de_ai_score": 0,
         "clips_used": [
-          "W3_TOM_V103.mp4",
-          "W3_TOM_V104.mp4",
-          "TOM_Q20.mp4",
-          "TOM_Q22.mp4",
-          "TOM_Q25.mp4"
+          "W4_TOM_O526.mp4",
+          "W4_TOM_O525.mp4",
+          "W4_TOM_O520.mp4",
+          "W4_TOM_O522.mp4"
         ],
         "subtitle_lines": [
-          "Selling stocks down 25% hurts",
-          "twice as hard as it looks.",
-          "Your remaining shares must gain",
-          "33% just to get back to even.",
-          "Pulling rent money out in a slump",
-          "makes that climb even steeper.",
-          "Hold two years of bills in cash.",
-          "Let equities recover untouched.",
-          "Compare crash-buffer math free",
+          "A 100% joint-and-survivor pension",
+          "trims the first check slightly.",
+          "Single-life looks bigger on paper.",
+          "It stops cold if you pass first.",
+          "A younger spouse may need income",
+          "for twenty or thirty more years.",
+          "Two years of short T-Bills turns a Year-1 drop from forced selling into patience.",
+          "Run the survivor budget together",
+          "before signing pension forms.",
+          "Send to spouse / Save this check",
           "truthofmarket.com/tools"
         ],
-        "sha256_16": "c326c991bf12641c",
-        "measured_lufs": -24.3,
-        "actual_duration_sec": 14.6,
+        "sha256_16": "c4572702be7d8f4d",
+        "actual_duration_sec": 13.8,
+        "visual_lock": {
+          "standard_version": "v3.2.1",
+          "font_weight": "Bold (Georgia Bold / Segoe UI Bold)",
+          "body_text_hex": "#FFFFFF",
+          "stroke_width_px": 2,
+          "stroke_rgba": [
+            8,
+            12,
+            10,
+            228
+          ],
+          "drop_shadow_offsets_px": [
+            2,
+            4
+          ],
+          "drop_shadow_blur_px": 3.5,
+          "scrim_max_opacity": 0.3,
+          "scrim_peak_alpha_255": 76,
+          "scrim_edge_free_gradient": true,
+          "cut6_url_font_weight": "Bold",
+          "cut6_url_hex": "#FFFFFF",
+          "cut6_disclaimer_font_weight": "Bold",
+          "cut6_disclaimer_hex": "#F3F4F6",
+          "cut6_stroke_width_px": 1,
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0
+        },
         "tom_cut4_chart": {
           "duration_sec": 2.7,
           "paper_bg": "#FAF8F4",
@@ -66,9 +94,8 @@
             110,
             970
           ],
-          "lr_diff_px": 2,
-          "tb_diff_px": 1,
-          "source_pin": "tom_w2_p14_tbills-24mo-vs-selling-minus25.png"
+          "lr_diff_px": 1,
+          "tb_diff_px": 1
         }
       },
       "ig": {
@@ -77,11 +104,11 @@
         "scheduled_kst": "09:13",
         "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-27_ig/tom_truthofmarket_2026-12-27_ig.mp4",
         "mp4_filename": "tom_truthofmarket_2026-12-27_ig.mp4",
-        "mp4_bytes": 2685432,
-        "source_episode_id": "tom_v3_2_ig_test_20261227_year1_crash_drains_9yrs_early",
+        "mp4_bytes": 2730182,
+        "source_episode_id": "tom_go_20261227_ig_survivor_tax_widow_penalty",
         "is_ai_generated": true,
         "v3_2_spec": {
-          "standard_version": "v3.2",
+          "standard_version": "v3.2.1",
           "opaque_card_boxes": 0,
           "fake_pill_ctas": 0,
           "middle_dots": 0,
@@ -90,32 +117,60 @@
           "observed_all_cuts_body_font_sizes": [
             42
           ],
-          "max_line_width_px": 787,
+          "max_line_width_px": 859,
           "max_lr_diff_px": 1,
           "disclaimer_cuts": [
             6
           ],
           "de_ai_score": 0,
           "clips_used": [
-            "TOM_Q27.mp4",
-            "TOM_Q29.mp4",
-            "TOM_Q30.mp4",
-            "W1_TOM_F002.mp4",
-            "W1_TOM_Q001.mp4"
+            "W4_TOM_O466.mp4",
+            "W4_TOM_O496.mp4",
+            "W4_TOM_O528.mp4",
+            "W4_TOM_O507.mp4"
           ],
           "subtitle_lines": [
-            "A -25% crash in Year 1 drains",
-            "your 401(k) nine years early.",
-            "Two retirees earn the exact same",
-            "7% average. Only the timing differs.",
-            "Selling shares for bills during",
-            "an early drop breaks recovery math.",
-            "Fund 24 months of bills in T-Bills",
-            "before your final paycheck arrives.",
-            "Run your Year-1 crash math free",
-            "truthofmarket.com/go/ig"
+            "When one spouse passes first,",
+            "two income surprises hit together.",
+            "The smaller Social Security check ends.",
+            "Tax brackets also shrink.",
+            "A 100% joint pension plus 24 months",
+            "of T-Bills keeps bills calm.",
+            "Two years of short T-Bills turns a Year-1 drop from forced selling into patience.",
+            "Write down both numbers on one page.",
+            "Review it with your spouse.",
+            "Send to spouse / Save this check",
+            "truthofmarket.com/tools"
           ],
-          "sha256_16": "fa990a77f7216dd7",
+          "sha256_16": "e6c7de278ede0a15",
+          "actual_duration_sec": 13.8,
+          "visual_lock": {
+            "standard_version": "v3.2.1",
+            "font_weight": "Bold (Georgia Bold / Segoe UI Bold)",
+            "body_text_hex": "#FFFFFF",
+            "stroke_width_px": 2,
+            "stroke_rgba": [
+              8,
+              12,
+              10,
+              228
+            ],
+            "drop_shadow_offsets_px": [
+              2,
+              4
+            ],
+            "drop_shadow_blur_px": 3.5,
+            "scrim_max_opacity": 0.3,
+            "scrim_peak_alpha_255": 76,
+            "scrim_edge_free_gradient": true,
+            "cut6_url_font_weight": "Bold",
+            "cut6_url_hex": "#FFFFFF",
+            "cut6_disclaimer_font_weight": "Bold",
+            "cut6_disclaimer_hex": "#F3F4F6",
+            "cut6_stroke_width_px": 1,
+            "opaque_card_boxes": 0,
+            "fake_pill_ctas": 0
+          },
           "tom_cut4_chart": {
             "duration_sec": 2.7,
             "paper_bg": "#FAF8F4",
@@ -127,7 +182,7 @@
             "tb_diff_px": 1
           }
         },
-        "caption": "Two retirees can earn the exact same 7% average return, yet a -25% crash in Year 1 can drain a 401(k) nine years earlier.\n\nWhen monthly expenses force you to liquidate equity shares right at the bottom, fewer shares remain to capture the rebound. Building a 24-month short Treasury cushion before your last paycheck turns forced selling into patience. Save the Cut 4 table to pressure-test your sequence risk.\n\nDrop your target retirement age (e.g. 62) below. I'll reply with the 24-month cash buffer math for your bracket. Free math in bio: truthofmarket.com/go/ig\n\nEducational historical study only, not financial advice.\n\n#SequenceRisk #401kRetirement #CashBuffer #TreasuryBills #RetirementPlanning"
+        "caption": "Before signing a pension election or Social Security form, test what happens to household cash flow if one spouse lives 25 years longer.\n\nCombining a 100% joint-and-survivor check with a 24-month short Treasury cushion (SGOV 3.66% as of 2026-12-23) prevents forced stock sales during a tough year.\n\nSend this to your spouse and run the free 60-second check via @truthofmarket bio (truthofmarket.com/tools).\n\nEducational historical study only. Not financial advice.\n\n#RetirementPlanning #Pension #CouplesFinance #TreasuryBills"
       },
       "ig_carousel": {
         "enabled": false,
@@ -135,7 +190,7 @@
         "scheduled_kst": "17:23",
         "slide_urls": [],
         "caption": "",
-        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+        "defer_reason": "REELS_DAY_PROMO_ACTIVATE_NOW_01"
       },
       "yt": {
         "enabled": true,
@@ -146,15 +201,15 @@
         "lang": "en",
         "tags": [
           "RetirementPlanning",
-          "CashBuffer",
-          "SequenceRisk",
+          "SGOV",
           "TreasuryBills",
+          "SequenceRisk",
           "Shorts"
         ],
         "containsSyntheticMedia": false,
-        "title": "Why selling stocks down 25% requires a 33% rebound #Shorts",
-        "description": "A 25% market drop takes a 33.3% gain just to get back to even, and selling shares to pay monthly bills makes recovery much harder.\n\nKeeping 24 months of spending in short Treasury bills lets your equity sleeve recover untouched.\n\nFree first-year crash worksheet (no login):\nhttps://truthofmarket.com/go/yt-b\n\nEducational historical study only, not financial advice.\n\n#Shorts #SequenceRisk #TreasuryBills #RetirementPlanning",
-        "first_comment": "Compare 24 months of T-Bills against forced stock sales free here (no login): https://truthofmarket.com/go/yt-b\n\nHow many months of living expenses do you keep outside equities? Share below. (Educational study only, not financial advice.)",
+        "title": "100% Joint-and-Survivor Pension vs Single-Life | 60-Second Spouse Math #Shorts",
+        "description": "Choosing a 100% joint-and-survivor pension lowers the starting check slightly versus single-life, but keeps income intact for a younger spouse across 20 to 30 years.\n\nAlways stress-test the single-survivor budget before locking an irreversible pension election.\n\nFree 60-second couple retirement math:\nhttps://truthofmarket.com/go/yt-b\n\nEducational historical study only. Not financial advice.\n\n#Shorts #Pension #RetirementPlanning #SpouseProtection #CashBuffer",
+        "first_comment": "Run your free 60-second Year-1 crash and SGOV T-Bill cushion math: https://truthofmarket.com/go/yt-b",
         "privacyStatus": "public",
         "selfDeclaredMadeForKids": false
       }
@@ -279,10 +334,10 @@
     "KFK": {
       "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-27/kfk_kidsfit_2026-12-27.mp4",
       "mp4_filename": "kfk_kidsfit_2026-12-27.mp4",
-      "mp4_bytes": 2730015,
-      "source_episode_id": "kfk_v3_2_20261227_yt_grade4_5_puberty_watch",
+      "mp4_bytes": 2780697,
+      "source_episode_id": "kfk_go_20261227_yt_bedroom_2c_sleep_930",
       "v3_2_spec": {
-        "standard_version": "v3.2",
+        "standard_version": "v3.2.1",
         "opaque_card_boxes": 0,
         "fake_pill_ctas": 0,
         "middle_dots": 0,
@@ -291,103 +346,84 @@
         "observed_all_cuts_body_font_sizes": [
           46
         ],
-        "max_line_width_px": 800,
+        "max_line_width_px": 667,
         "max_lr_diff_px": 1,
         "disclaimer_cuts": [
           6
         ],
         "de_ai_score": 0,
         "clips_used": [
-          "W3_KFK_V120.mp4",
-          "W3_KFK_V102.mp4",
-          "KFK_Q09.mp4",
-          "KFK_Q11.mp4",
-          "KFK_Q13.mp4",
-          "KFK_Q14.mp4"
+          "W4_KFK_O482.mp4",
+          "W4_KFK_O505.mp4",
+          "W4_KFK_O492.mp4",
+          "W4_KFK_O511.mp4",
+          "W4_KFK_O445.mp4",
+          "W4_KFK_O499.mp4"
         ],
         "subtitle_lines": [
-          "초등 4학년이나 5학년 무렵에",
-          "6개월 새 4cm 넘게 클 때가 있어요",
-          "평소보다 신발이 빨리 작아지면",
-          "급성장기가 열렸다는 신호일 수 있어요",
-          "이 시기에는 1년에 한 번 재던 키를",
-          "두세 달 간격으로 좁혀 적어 보세요",
-          "어느 구간에서 속도가 붙는지 알면",
-          "잠과 식사 챙기는 타이밍이 보여요",
-          "오늘 우리 아이 현재 위치부터",
-          "개월 수 기준으로 확인해 두세요",
-          "우리 아이 성장 곡선 무료 확인",
-          "kidsfit.co.kr"
+          "오늘 밤 침실 온도 2도 낮추고",
+          "밤 9시 반 불만 일찍 꺼 주세요",
+          "방이 너무 더우면 아이가 밤새",
+          "뒤척이며 깊은 잠을 놓쳐요",
+          "잠들기 한 시간 전 형광등 대신",
+          "은은한 간접등으로 바꿔 보세요",
+          "취침 두 시간 전 달콤한 간식은",
+          "가볍게 줄이는 편이 좋아요",
+          "오늘 밤 딱 한 가지만 바꿔도",
+          "내일 아침 아이 표정이 달라요",
+          "배우자 공유 / 병원 가기 전 저장",
+          "kidsfit.co.kr/go/yt-b"
         ],
-        "sha256_16": "d8926cf7f617428b",
-        "measured_lufs": -24.2,
-        "actual_duration_sec": 14.0
+        "sha256_16": "e612ea2f7a100e1a",
+        "actual_duration_sec": 13.2,
+        "visual_lock": {
+          "standard_version": "v3.2.1",
+          "font_weight": "Bold (Malgun Gothic Bold)",
+          "body_text_hex": "#FFFFFF",
+          "stroke_width_px": 2,
+          "stroke_rgba": [
+            8,
+            12,
+            10,
+            228
+          ],
+          "drop_shadow_offsets_px": [
+            2,
+            4
+          ],
+          "drop_shadow_blur_px": 3.5,
+          "scrim_max_opacity": 0.3,
+          "scrim_peak_alpha_255": 76,
+          "scrim_edge_free_gradient": true,
+          "cut6_url_font_weight": "Bold",
+          "cut6_url_hex": "#FFFFFF",
+          "cut6_disclaimer_font_weight": "Bold",
+          "cut6_disclaimer_hex": "#F3F4F6",
+          "cut6_stroke_width_px": 1,
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0
+        }
       },
       "ig": {
-        "enabled": true,
+        "enabled": false,
         "mode": "reels",
         "scheduled_kst": "12:33",
-        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-27_ig/kfk_kidsfit_2026-12-27_ig.mp4",
-        "mp4_filename": "kfk_kidsfit_2026-12-27_ig.mp4",
-        "mp4_bytes": 2559619,
-        "source_episode_id": "kfk_v3_2_ig_boost_20261227_skip_breakfast_protein_gap",
-        "is_ai_generated": true,
-        "v3_2_spec": {
-          "standard_version": "v3.2",
-          "opaque_card_boxes": 0,
-          "fake_pill_ctas": 0,
-          "middle_dots": 0,
-          "locked_body_font_px": 46,
-          "locked_domain_font_px": 38,
-          "observed_all_cuts_body_font_sizes": [
-            46
-          ],
-          "max_line_width_px": 708,
-          "max_lr_diff_px": 1,
-          "disclaimer_cuts": [
-            6
-          ],
-          "de_ai_score": 0,
-          "clips_used": [
-            "W3_KFK_Q020.mp4",
-            "KFK_AB10_PROOF_B.mp4",
-            "KFK_Q02.mp4",
-            "KFK_Q16.mp4",
-            "KFK_Q18.mp4"
-          ],
-          "subtitle_lines": [
-            "아침 거르고 간식 몰아먹으면",
-            "연간 성장속도가 뚝 떨어져요",
-            "오전 내내 단백질이 비어 있으면",
-            "몸이 뼈를 키울 재료가 모자라요",
-            "하교 뒤 빵과 과자로 배를 채우면",
-            "저녁 밥상 단백질까지 놓쳐요",
-            "바쁜 아침에도 삶은 달걀 하나,",
-            "오후 간식은 견과류로 바꿔 보세요",
-            "우리 아이 연간 성장속도 1분 확인",
-            "kidsfit.co.kr/go/ig"
-          ],
-          "sha256_16": "ae1cb5acc34d30c7",
-          "kfk_cut4_chart": {
-            "duration_sec": 2.7,
-            "paper_bg": "#FAF8F4",
-            "x_bounds": [
-              110,
-              970
-            ],
-            "lr_diff_px": 1,
-            "tb_diff_px": 2
-          }
-        },
-        "caption": "아침을 거르고 하교 뒤 빵과 과자로 배를 채우는 습관이 아이 연간 성장속도(cm/yr)를 깎아먹어요.\n\n오전 내내 단백질 공급이 비어 있고 오후엔 당류 간식으로 배가 차면, 저녁 식탁에서 정작 뼈와 근육을 만드는 단백질을 먹지 못합니다. 초등 아이는 1년에 5~6cm 안팎 자라는지 살피면서 아침에 삶은 달걀 하나라도 꼭 챙겨 주세요. 4컷 체크표를 저장해 두셨다가 내일 아침 식탁부터 바로 써 보세요.\n\n아이 만 나이/키 숫자만 댓글로 남기시면 또래 백분위 구간 알려드릴게요! 직접 확인은 프로필 링크 kidsfit.co.kr/go/ig\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#초등아침식사 #연간성장속도 #아이키성장 #질병관리청성장도표 #키즈핏"
+        "caption": "",
+        "skip_reason": "CAROUSEL_DAY_PROMO_ACTIVATE_NOW_01"
       },
       "ig_carousel": {
-        "enabled": false,
+        "enabled": true,
         "mode": "carousel",
         "scheduled_kst": "20:47",
-        "slide_urls": [],
-        "caption": "",
-        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+        "is_ai_generated": true,
+        "slide_urls": [
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-27/kfk_carousel_2026-12-27_11m_gap_17cm_formula/slide_01.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-27/kfk_carousel_2026-12-27_11m_gap_17cm_formula/slide_02.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-27/kfk_carousel_2026-12-27_11m_gap_17cm_formula/slide_03.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-27/kfk_carousel_2026-12-27_11m_gap_17cm_formula/slide_04.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-27/kfk_carousel_2026-12-27_11m_gap_17cm_formula/slide_05.png"
+        ],
+        "caption": "같은 초등 2학년인데 1월생과 12월생은 11개월 차이, 부모 키 공식은 17cm 오차 폭이 있다는 사실 알고 계셨나요?\n\n반 키 순서표나 중간키 숫자 하나에 흔들리지 않도록 개월 수 백분위와 6개월 성장 속도 확인 기준을 5장에 담았습니다.\n\n병원 검진 전 저장해 두고 배우자와 같이 보신 뒤, 프로필 링크 kidsfit.co.kr/go/ig 에서 1분 무료 백분위를 확인해 보세요.\n\n질병관리청 2017 기준 참고용이며 비의료 정보입니다.\n\n#아이키성장 #예상키확인 #초등키성장 #질병관리청성장도표"
       },
       "yt": {
         "enabled": true,
@@ -399,13 +435,14 @@
         "tags": [
           "아이키성장",
           "질병관리청성장도표",
+          "예상키확인",
           "초등키성장",
           "Shorts"
         ],
         "containsSyntheticMedia": false,
-        "title": "초등 4~5학년 신발이 갑자기 작아질 때 기록 간격 바꾸는 법 #Shorts",
-        "description": "초등 중학년 무렵 6개월 사이 4cm 가까이 훌쩍 크거나 신발이 유난히 빨리 작아지면 급성장 구간이 시작됐을 수 있어요.\n\n이때부터는 두세 달 간격으로 아침 키를 기록해 두면 우리 아이 성장 곡선 변화를 놓치지 않고 살필 수 있어요.\n\n상업성 영양제 광고 없이 질병관리청 2017 성장 곡선 무료 확인:\nhttps://kidsfit.co.kr/go/yt-b\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#Shorts #초등고학년성장 #아이키성장 #질병관리청성장도표",
-        "first_comment": "우리 아이 개월 수 백분위와 성장 곡선 무료 확인 (광고 0건): https://kidsfit.co.kr/go/yt-b\n\n최근 6개월 사이 아이 신발 치수가 바뀐 적 있으신가요? 댓글로 나눠 보세요. (질병관리청 2017 기준 비의료 교육 정보입니다.)",
+        "title": "오늘 밤 침실 온도 2도 + 밤 9시 30분 소등 | 집에서 바꾸는 아이 숙면 루틴 #Shorts",
+        "description": "오늘 밤 침실 온도를 평소보다 2도 낮추고 밤 9시 30분 전에 조명을 줄여 보세요.\n\n거창한 영양제보다 밤 10시~새벽 2시 깊은 잠 리듬과 6개월 성장 기록이 먼저입니다.\n\n상업성 영양제 광고 없이 1분 무료 백분위 확인:\nhttps://kidsfit.co.kr/go/yt-b\n\n질병관리청 2017 기준 참고용이며 비의료 정보입니다.\n\n#Shorts #아이수면루틴 #아이키성장 #예상키확인 #질병관리청성장도표",
+        "first_comment": "질병관리청 2017 기준 우리 아이 개월 수 백분위 1분 무료 확인: https://kidsfit.co.kr/go/yt-b",
         "privacyStatus": "public",
         "selfDeclaredMadeForKids": false
       }

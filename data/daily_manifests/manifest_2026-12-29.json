@@ -1,11 +1,13 @@
 {
   "schema_version": "daily-reels-shorts-manifest-v1",
-  "creative_standard": "v3.2",
-  "directive_id": "PROMO-V3-2-QUEUE-7D-01-FLOW",
+  "creative_standard": "v3.2.1",
+  "directive_id": "PROMO-ACTIVATE-NOW-01-GO",
   "date": "2026-12-29",
-  "generated_at_kst": "2026-12-21 00:24:28 KST",
+  "generated_at_kst": "2026-12-24 17:38:06 KST",
+  "sgov_ssot_as_of_date": "2026-12-23",
+  "sgov_yield_12m_pct": 3.66,
   "r2_base_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev",
-  "delivery_profile": "v3_2_font_locked_2026-12-29__kfk_tom_only__yt_ig_split",
+  "delivery_profile": "v3_2_1_activate_now_01_go_2026-12-29__kfk_tom_only__reels_and_carousel",
   "active_units": [
     "KFK",
     "TOM"
@@ -19,10 +21,10 @@
     "TOM": {
       "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-29/tom_truthofmarket_2026-12-29.mp4",
       "mp4_filename": "tom_truthofmarket_2026-12-29.mp4",
-      "mp4_bytes": 2946949,
-      "source_episode_id": "tom_v3_2_20261229_yt_medicare_not_zero_10k_couple",
+      "mp4_bytes": 2693519,
+      "source_episode_id": "tom_go_20261229_yt_age_63_medicare_irmaa_cliff",
       "v3_2_spec": {
-        "standard_version": "v3.2",
+        "standard_version": "v3.2.1",
         "opaque_card_boxes": 0,
         "fake_pill_ctas": 0,
         "middle_dots": 0,
@@ -31,34 +33,60 @@
         "observed_all_cuts_body_font_sizes": [
           42
         ],
-        "max_line_width_px": 733,
+        "max_line_width_px": 769,
         "max_lr_diff_px": 1,
         "disclaimer_cuts": [
           6
         ],
         "de_ai_score": 0,
         "clips_used": [
-          "W3_TOM_V111.mp4",
-          "W3_TOM_V112.mp4",
-          "W2_TOM_Q002.mp4",
-          "W2_TOM_Q005.mp4",
-          "W2_TOM_Q006.mp4"
+          "W4_TOM_O496.mp4",
+          "W4_TOM_O520.mp4",
+          "W4_TOM_O529.mp4",
+          "W4_TOM_O507.mp4"
         ],
         "subtitle_lines": [
-          "Many budgets assume healthcare",
-          "drops near zero at age 65.",
-          "Medicare Part A is usually $0,",
-          "yet Part B and Medigap add up.",
-          "Add Part D, dental, and vision.",
-          "Couples often start near $10K.",
-          "Put real Part B and Medigap math",
-          "into your age-65 budget today.",
-          "Model age-65 medical math free",
+          "Medicare IRMAA catches smart retirees",
+          "off guard every December.",
+          "At age 63, one dollar over the line",
+          "raises premiums two years later.",
+          "Mutual fund year-end distributions",
+          "can push MAGI across quietly.",
+          "Two years of short T-Bills turns a Year-1 drop from forced selling into patience.",
+          "Check December MAGI room.",
+          "Skip the cliff.",
+          "Send to spouse / Save this check",
           "truthofmarket.com/tools"
         ],
-        "sha256_16": "ddc7b5e581e5784c",
-        "measured_lufs": -24.3,
-        "actual_duration_sec": 14.6,
+        "sha256_16": "8704f089981ace4a",
+        "actual_duration_sec": 13.7,
+        "visual_lock": {
+          "standard_version": "v3.2.1",
+          "font_weight": "Bold (Georgia Bold / Segoe UI Bold)",
+          "body_text_hex": "#FFFFFF",
+          "stroke_width_px": 2,
+          "stroke_rgba": [
+            8,
+            12,
+            10,
+            228
+          ],
+          "drop_shadow_offsets_px": [
+            2,
+            4
+          ],
+          "drop_shadow_blur_px": 3.5,
+          "scrim_max_opacity": 0.3,
+          "scrim_peak_alpha_255": 76,
+          "scrim_edge_free_gradient": true,
+          "cut6_url_font_weight": "Bold",
+          "cut6_url_hex": "#FFFFFF",
+          "cut6_disclaimer_font_weight": "Bold",
+          "cut6_disclaimer_hex": "#F3F4F6",
+          "cut6_stroke_width_px": 1,
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0
+        },
         "tom_cut4_chart": {
           "duration_sec": 2.7,
           "paper_bg": "#FAF8F4",
@@ -66,79 +94,30 @@
             110,
             970
           ],
-          "lr_diff_px": 2,
-          "tb_diff_px": 1,
-          "source_pin": "tom_w2_p18_medicare-not-zero-10k-annual-couple.png"
+          "lr_diff_px": 1,
+          "tb_diff_px": 1
         }
       },
       "ig": {
-        "enabled": true,
+        "enabled": false,
         "mode": "reels",
         "scheduled_kst": "09:13",
-        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-29_ig/tom_truthofmarket_2026-12-29_ig.mp4",
-        "mp4_filename": "tom_truthofmarket_2026-12-29_ig.mp4",
-        "mp4_bytes": 2996783,
-        "source_episode_id": "tom_v3_2_20261229_ig_rule55_three_hr_checks",
-        "is_ai_generated": true,
-        "v3_2_spec": {
-          "standard_version": "v3.2",
-          "opaque_card_boxes": 0,
-          "fake_pill_ctas": 0,
-          "middle_dots": 0,
-          "locked_body_font_px": 42,
-          "locked_domain_font_px": 34,
-          "observed_all_cuts_body_font_sizes": [
-            42
-          ],
-          "max_line_width_px": 749,
-          "max_lr_diff_px": 1,
-          "disclaimer_cuts": [
-            6
-          ],
-          "de_ai_score": 0,
-          "clips_used": [
-            "W3_TOM_V113.mp4",
-            "W3_TOM_V114.mp4",
-            "W3_TOM_Q001.mp4",
-            "W3_TOM_Q002.mp4",
-            "W3_TOM_Q003.mp4"
-          ],
-          "subtitle_lines": [
-            "Planning a Rule of 55 exit?",
-            "Check three HR plan rules first.",
-            "Some employer 401(k) plans block",
-            "partial withdrawals after exit.",
-            "Only your final employer plan",
-            "qualifies under the age-55 rule.",
-            "Email HR for the summary plan",
-            "before turning in your notice.",
-            "Check Rule of 55 bridge math free",
-            "truthofmarket.com/tools"
-          ],
-          "sha256_16": "f6c0e4bf1f8688f6",
-          "measured_lufs": -24.3,
-          "actual_duration_sec": 14.6,
-          "tom_cut4_chart": {
-            "duration_sec": 2.7,
-            "paper_bg": "#FAF8F4",
-            "x_bounds": [
-              110,
-              970
-            ],
-            "lr_diff_px": 2,
-            "tb_diff_px": 1,
-            "source_pin": "tom_w2_p15_rule-55-partial-withdrawal-checklist.png"
-          }
-        },
-        "caption": "Leaving work between ages 55 and 58 takes three quick 401(k) plan checks before you turn in notice.\n\nVerify partial withdrawal access in your Summary Plan Description, skip early IRA rollovers, and check how older employer plans are handled.\n\nHave you checked whether your current 401(k) allows partial draws after leaving? Comment below.\n\nRun the free Rule of 55 worksheet via @truthofmarket profile link (truthofmarket.com, no login).\n\nEducational historical study only, not financial advice.\n\nComment 'check' below for the free 60s retirement stress-test link (sent right away).\n\n#RuleOf55 #401k #EarlyRetirement #RetirementChecklist"
+        "caption": "",
+        "skip_reason": "CAROUSEL_DAY_PROMO_ACTIVATE_NOW_01"
       },
       "ig_carousel": {
-        "enabled": false,
+        "enabled": true,
         "mode": "carousel",
         "scheduled_kst": "17:23",
-        "slide_urls": [],
-        "caption": "",
-        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+        "is_ai_generated": true,
+        "slide_urls": [
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-29/tom_carousel_2026-12-29_ss_62_67_irmaa_sheet/slide_01.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-29/tom_carousel_2026-12-29_ss_62_67_irmaa_sheet/slide_02.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-29/tom_carousel_2026-12-29_ss_62_67_irmaa_sheet/slide_03.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-29/tom_carousel_2026-12-29_ss_62_67_irmaa_sheet/slide_04.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-29/tom_carousel_2026-12-29_ss_62_67_irmaa_sheet/slide_05.png"
+        ],
+        "caption": "Age 62 vs 67 Social Security plus the Age 63 Medicare IRMAA $1 cliff on one calm page. Swipe all 5 cards and save before filing or year-end moves.\n\nIncludes the 2-year IRMAA lookback, the up to 30% early-claiming cut, and how a short Treasury bridge (SGOV 3.66% as of 2026-12-23) protects couples across two lifetimes.\n\nSend this to your spouse and run the free 60-second check via @truthofmarket bio (truthofmarket.com/tools).\n\nEducational historical study only. Not financial advice.\n\n#SocialSecurity #MedicareIRMAA #RetirementPlanning #CouplesFinance"
       },
       "yt": {
         "enabled": true,
@@ -149,15 +128,15 @@
         "lang": "en",
         "tags": [
           "RetirementPlanning",
-          "CashBuffer",
-          "SequenceRisk",
+          "SGOV",
           "TreasuryBills",
+          "SequenceRisk",
           "Shorts"
         ],
         "containsSyntheticMedia": false,
-        "title": "Medicare is not $0: why couples often budget $10K at 65 #Shorts",
-        "description": "Many retirees assume healthcare drops to almost zero at age 65, yet Part B premiums, Medigap, Part D, dental, and vision add up quickly.\n\nBuilding a realistic $10,000 starting couple line keeps late-retirement cash flow steady.\n\nFree post-60 healthcare inflation worksheet (no login):\nhttps://truthofmarket.com/go/yt-b\n\nEducational historical study only, not financial advice.\n\n#Shorts #MedicarePlanning #RetirementBudget #HealthcareCosts",
-        "first_comment": "Project your age-65 Medicare and dental budget free here (no login): https://truthofmarket.com/go/yt-b\n\nHow much per year do you budget for healthcare after age 65? Share below. (Educational study only, not financial advice.)",
+        "title": "Age 63 Medicare IRMAA $1 Cliff | December MAGI Check Before Year-End #Shorts",
+        "description": "At age 63, crossing a Medicare IRMAA threshold by even $1 can raise Part B and Part D premiums for a full year at age 65.\n\nEstimate December mutual fund payouts before executing year-end IRA withdrawals or Roth conversions.\n\nFree 60-second retirement headroom worksheet:\nhttps://truthofmarket.com/go/yt-b\n\nEducational historical study only. Not financial advice.\n\n#Shorts #MedicareIRMAA #RetirementPlanning #TaxPlanning #RothConversion",
+        "first_comment": "Run your free 60-second Year-1 crash and SGOV T-Bill cushion math: https://truthofmarket.com/go/yt-b",
         "privacyStatus": "public",
         "selfDeclaredMadeForKids": false
       }
@@ -282,10 +261,10 @@
     "KFK": {
       "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-29/kfk_kidsfit_2026-12-29.mp4",
       "mp4_filename": "kfk_kidsfit_2026-12-29.mp4",
-      "mp4_bytes": 2793522,
-      "source_episode_id": "kfk_v3_2_20261229_yt_three_daily_pillars_before_ads",
+      "mp4_bytes": 2804501,
+      "source_episode_id": "kfk_go_20261229_yt_parent_formula_17cm_spread",
       "v3_2_spec": {
-        "standard_version": "v3.2",
+        "standard_version": "v3.2.1",
         "opaque_card_boxes": 0,
         "fake_pill_ctas": 0,
         "middle_dots": 0,
@@ -294,98 +273,84 @@
         "observed_all_cuts_body_font_sizes": [
           46
         ],
-        "max_line_width_px": 764,
+        "max_line_width_px": 667,
         "max_lr_diff_px": 1,
         "disclaimer_cuts": [
           6
         ],
         "de_ai_score": 0,
         "clips_used": [
-          "W3_KFK_V109.mp4",
-          "W3_KFK_V110.mp4",
-          "W1_KFK_Q008.mp4",
-          "W2_KFK_Q008.mp4",
-          "W2_KFK_Q011.mp4",
-          "W2_KFK_Q013.mp4"
+          "W4_KFK_O483.mp4",
+          "W4_KFK_O481.mp4",
+          "W4_KFK_O492.mp4",
+          "W4_KFK_O487.mp4",
+          "W4_KFK_O507.mp4",
+          "W4_KFK_O499.mp4"
         ],
         "subtitle_lines": [
-          "아이 키가 걱정되면 제일 먼저",
-          "비싼 영양제 광고부터 보게 돼요",
-          "그런데 기본 생활 세 축이 흔들리면",
-          "어떤 보조제도 힘을 쓰기 어려워요",
-          "밤 10시 전후 깊은 잠과 세 끼 단백질",
-          "매일 20분 뛰기가 먼저예요",
-          "광고 문구에 흔들리기 전에 우리 집",
-          "일주일 생활 리듬부터 적어 보세요",
-          "광고 없는 공식 성장도표 기준으로",
-          "현재 백분위부터 가볍게 확인해요",
-          "광고 0건 공식 백분위 무료 확인",
-          "kidsfit.co.kr"
+          "아빠 키랑 엄마 키 나누기 2",
+          "숫자 하나만 보고 걱정하세요",
+          "부모 중간키 공식은 원래부터",
+          "위아래 8.5cm 폭을 가져요",
+          "같은 부모라도 아이 최종 키가",
+          "17cm 가까이 벌어질 수 있어요",
+          "공식 숫자 하나에 매달리기보다",
+          "여섯 달 백분위 곡선을 보세요",
+          "우리 아이가 자기 곡선을 잘",
+          "타고 가는지 적는 게 먼저예요",
+          "배우자 공유 / 병원 가기 전 저장",
+          "kidsfit.co.kr/go/yt-b"
         ],
-        "sha256_16": "d32be8a1c4fcd098",
-        "measured_lufs": -24.2,
-        "actual_duration_sec": 14.0
+        "sha256_16": "4e50b8a22d6f7da1",
+        "actual_duration_sec": 13.3,
+        "visual_lock": {
+          "standard_version": "v3.2.1",
+          "font_weight": "Bold (Malgun Gothic Bold)",
+          "body_text_hex": "#FFFFFF",
+          "stroke_width_px": 2,
+          "stroke_rgba": [
+            8,
+            12,
+            10,
+            228
+          ],
+          "drop_shadow_offsets_px": [
+            2,
+            4
+          ],
+          "drop_shadow_blur_px": 3.5,
+          "scrim_max_opacity": 0.3,
+          "scrim_peak_alpha_255": 76,
+          "scrim_edge_free_gradient": true,
+          "cut6_url_font_weight": "Bold",
+          "cut6_url_hex": "#FFFFFF",
+          "cut6_disclaimer_font_weight": "Bold",
+          "cut6_disclaimer_hex": "#F3F4F6",
+          "cut6_stroke_width_px": 1,
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0
+        }
       },
       "ig": {
-        "enabled": true,
+        "enabled": false,
         "mode": "reels",
         "scheduled_kst": "12:33",
-        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-29_ig/kfk_kidsfit_2026-12-29_ig.mp4",
-        "mp4_filename": "kfk_kidsfit_2026-12-29_ig.mp4",
-        "mp4_bytes": 2533905,
-        "source_episode_id": "kfk_v3_2_20261229_ig_siblings_different_growth_clock",
-        "is_ai_generated": true,
-        "v3_2_spec": {
-          "standard_version": "v3.2",
-          "opaque_card_boxes": 0,
-          "fake_pill_ctas": 0,
-          "middle_dots": 0,
-          "locked_body_font_px": 46,
-          "locked_domain_font_px": 38,
-          "observed_all_cuts_body_font_sizes": [
-            46
-          ],
-          "max_line_width_px": 800,
-          "max_lr_diff_px": 1,
-          "disclaimer_cuts": [
-            6
-          ],
-          "de_ai_score": 0,
-          "clips_used": [
-            "W3_KFK_V111.mp4",
-            "W3_KFK_V112.mp4",
-            "W2_KFK_Q014.mp4",
-            "W2_KFK_Q001.mp4",
-            "W2_KFK_Q003.mp4",
-            "W2_KFK_Q004.mp4"
-          ],
-          "subtitle_lines": [
-            "같은 부모 밑에서 자란 형제라도",
-            "키 크는 시계는 서로 다를 수 있어요",
-            "첫째는 초등 저학년부터 쭉 컸는데",
-            "둘째는 중학년 지나 확 크기도 해요",
-            "형이나 언니의 같은 학년 사진과",
-            "둘째를 자꾸 비교하면 마음이 조급해요",
-            "형제끼리 비교하기보다 아이 각자의",
-            "연간 성장 속도를 따로 적어 보세요",
-            "오늘 첫째와 둘째 개월 수 백분위를",
-            "각각 차분하게 기록해 두세요",
-            "형제자매 백분위 각각 무료 확인",
-            "kidsfit.co.kr"
-          ],
-          "sha256_16": "48678f8569ccfaef",
-          "measured_lufs": -24.2,
-          "actual_duration_sec": 14.0
-        },
-        "caption": "같은 부모 밑에서 자란 형제나 자매라도 키가 크는 시계는 제각각 다르게 움직여요.\n\n첫째의 같은 학년 때 사진과 둘째를 비교하며 조급해하기보다, 아이마다 각자의 개월 수 백분위와 연간 성장 속도를 따로 기록해 보세요.\n\n형제자매 키 흐름이 서로 다르게 나타난 경험이 있으신가요? 댓글로 나눠 주세요.\n\n상업성 영양제 광고 없이 질병관리청 2017 백분위는 @kids_fit1 프로필 링크 (kidsfit.co.kr)에서 1분 만에 무료로 보실 수 있어요.\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n댓글에 '링크' 남겨주시면 질병관리청 2017 무료 1분 예상키 참고를 바로 보내드립니다.\n\n#형제자매성장 #아이키성장 #질병관리청성장도표 #초등맘기록"
+        "caption": "",
+        "skip_reason": "CAROUSEL_DAY_PROMO_ACTIVATE_NOW_01"
       },
       "ig_carousel": {
-        "enabled": false,
+        "enabled": true,
         "mode": "carousel",
         "scheduled_kst": "20:47",
-        "slide_urls": [],
-        "caption": "",
-        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+        "is_ai_generated": true,
+        "slide_urls": [
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-29/kfk_carousel_2026-12-29_8am_vs_9pm_6m_log/slide_01.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-29/kfk_carousel_2026-12-29_8am_vs_9pm_6m_log/slide_02.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-29/kfk_carousel_2026-12-29_8am_vs_9pm_6m_log/slide_03.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-29/kfk_carousel_2026-12-29_8am_vs_9pm_6m_log/slide_04.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-29/kfk_carousel_2026-12-29_8am_vs_9pm_6m_log/slide_05.png"
+        ],
+        "caption": "아침 8시에 잰 키와 밤 9시에 잰 키는 최대 1.5cm까지 차이 난다는 거 알고 계셨나요?\n\n집에서 오차 없이 키를 재는 토요일 아침 8시 규칙과 병원 검진 전 적어 갈 6개월 기록표를 5장에 정리했습니다.\n\n저장해 두고 배우자와 공유한 뒤, 프로필 링크 kidsfit.co.kr/go/ig 에서 1분 무료 백분위도 확인해 보세요.\n\n질병관리청 2017 기준 참고용이며 비의료 정보입니다.\n\n#키재는법 #아이키성장 #예상키확인 #질병관리청성장도표"
       },
       "yt": {
         "enabled": true,
@@ -397,13 +362,14 @@
         "tags": [
           "아이키성장",
           "질병관리청성장도표",
+          "예상키확인",
           "초등키성장",
           "Shorts"
         ],
         "containsSyntheticMedia": false,
-        "title": "아이 키 영양제 검색하기 전에 꼭 점검할 생활 리듬 3가지 #Shorts",
-        "description": "아이 키가 신경 쓰일수록 광고 문구에 마음이 먼저 끌리기 쉬워요.\n\n비싼 보조제를 찾기 전에 밤잠 시간, 세 끼 단백질 반찬, 하루 20분 바깥 움직임 세 가지 기본 리듬과 공식 백분위부터 차분히 살펴보세요.\n\n상업성 영양제 광고 없이 질병관리청 2017 공식 백분위 무료 확인:\nhttps://kidsfit.co.kr/go/yt-b\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#Shorts #아이키성장 #생활리듬 #질병관리청성장도표",
-        "first_comment": "영양제 광고 0건 질병관리청 2017 공식 백분위 무료 확인: https://kidsfit.co.kr/go/yt-b\n\n잠, 식사, 움직임 세 가지 중에 우리 집에서 제일 챙기기 어려운 건 무엇인가요? 댓글로 나눠 보세요. (질병관리청 2017 기준 비의료 교육 정보입니다.)",
+        "title": "아빠 키 + 엄마 키 나누기 2의 17cm 오차 | 부모 키 공식보다 6개월 기록 #Shorts",
+        "description": "아빠 키와 엄마 키를 더해 나누기 2로 구하는 중간키 공식은 원래 위아래 8.5cm(총 17cm) 폭을 가집니다.\n\n숫자 하나에 걱정하기보다 질병관리청 2017 개월 수 백분위와 6개월 성장 속도를 함께 살펴보세요.\n\n상업성 영양제 광고 없이 1분 무료 백분위 확인:\nhttps://kidsfit.co.kr/go/yt-b\n\n질병관리청 2017 기준 참고용이며 비의료 정보입니다.\n\n#Shorts #예상키확인 #부모키공식 #아이키성장 #질병관리청성장도표",
+        "first_comment": "질병관리청 2017 기준 우리 아이 개월 수 백분위 1분 무료 확인: https://kidsfit.co.kr/go/yt-b",
         "privacyStatus": "public",
         "selfDeclaredMadeForKids": false
       }

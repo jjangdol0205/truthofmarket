@@ -1,11 +1,13 @@
 {
   "schema_version": "daily-reels-shorts-manifest-v1",
-  "creative_standard": "v3.2",
-  "directive_id": "PROMO-V3-2-QUEUE-7D-01-FLOW",
+  "creative_standard": "v3.2.1",
+  "directive_id": "PROMO-ACTIVATE-NOW-01-GO",
   "date": "2026-12-25",
-  "generated_at_kst": "2026-12-21 00:22:57 KST",
+  "generated_at_kst": "2026-12-24 17:37:26 KST",
+  "sgov_ssot_as_of_date": "2026-12-23",
+  "sgov_yield_12m_pct": 3.66,
   "r2_base_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev",
-  "delivery_profile": "v3_2_font_locked_2026-12-25__kfk_tom_only__yt_ig_split",
+  "delivery_profile": "v3_2_1_activate_now_01_go_2026-12-25__kfk_tom_only__reels_and_carousel",
   "active_units": [
     "KFK",
     "TOM"
@@ -19,10 +21,10 @@
     "TOM": {
       "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-25/tom_truthofmarket_2026-12-25.mp4",
       "mp4_filename": "tom_truthofmarket_2026-12-25.mp4",
-      "mp4_bytes": 3019481,
-      "source_episode_id": "tom_v3_2_20261225_yt_december_roth_conversion_headroom",
+      "mp4_bytes": 2729594,
+      "source_episode_id": "tom_go_20261225_yt_2000_2010_sweep_vs_sgov",
       "v3_2_spec": {
-        "standard_version": "v3.2",
+        "standard_version": "v3.2.1",
         "opaque_card_boxes": 0,
         "fake_pill_ctas": 0,
         "middle_dots": 0,
@@ -31,34 +33,60 @@
         "observed_all_cuts_body_font_sizes": [
           42
         ],
-        "max_line_width_px": 861,
+        "max_line_width_px": 712,
         "max_lr_diff_px": 1,
         "disclaimer_cuts": [
           6
         ],
         "de_ai_score": 0,
         "clips_used": [
-          "W3_TOM_V108.mp4",
-          "W3_TOM_V109.mp4",
-          "W3_TOM_V111.mp4",
-          "W3_TOM_V112.mp4",
-          "W3_TOM_V113.mp4"
+          "W4_TOM_O526.mp4",
+          "W4_TOM_O527.mp4",
+          "W4_TOM_O528.mp4",
+          "W4_TOM_O522.mp4"
         ],
         "subtitle_lines": [
-          "Converting $15K too much in December",
-          "can trigger two tax cliffs.",
-          "You step from 12% into 22% tax.",
-          "Medicare IRMAA can jump too.",
-          "Year-end mutual fund payouts",
-          "often arrive right in December.",
-          "Measure your remaining room",
-          "before submitting any Roth trade.",
-          "Check Roth bracket headroom free",
+          "Ran a Year-1 bear test on $1,000,000.",
+          "The 2000 to 2010 math still stings.",
+          "Leaving $300k in a 0.01% sweep",
+          "pays $30 instead of $10,980.",
+          "SMH fell -36.8% in one stretch.",
+          "Bills still hit every month.",
+          "Two years of short T-Bills turns a Year-1 drop from forced selling into patience.",
+          "Keep 24 months in SGOV T-Bills.",
+          "Red years pass calmly.",
+          "Send to spouse / Save this check",
           "truthofmarket.com/tools"
         ],
-        "sha256_16": "78b4a751908d960c",
-        "measured_lufs": -24.3,
-        "actual_duration_sec": 14.6,
+        "sha256_16": "940ce8f01b838916",
+        "actual_duration_sec": 13.7,
+        "visual_lock": {
+          "standard_version": "v3.2.1",
+          "font_weight": "Bold (Georgia Bold / Segoe UI Bold)",
+          "body_text_hex": "#FFFFFF",
+          "stroke_width_px": 2,
+          "stroke_rgba": [
+            8,
+            12,
+            10,
+            228
+          ],
+          "drop_shadow_offsets_px": [
+            2,
+            4
+          ],
+          "drop_shadow_blur_px": 3.5,
+          "scrim_max_opacity": 0.3,
+          "scrim_peak_alpha_255": 76,
+          "scrim_edge_free_gradient": true,
+          "cut6_url_font_weight": "Bold",
+          "cut6_url_hex": "#FFFFFF",
+          "cut6_disclaimer_font_weight": "Bold",
+          "cut6_disclaimer_hex": "#F3F4F6",
+          "cut6_stroke_width_px": 1,
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0
+        },
         "tom_cut4_chart": {
           "duration_sec": 2.7,
           "paper_bg": "#FAF8F4",
@@ -66,9 +94,8 @@
             110,
             970
           ],
-          "lr_diff_px": 2,
-          "tb_diff_px": 1,
-          "source_pin": "tom_w2_p08_roth-conversion-ladder-bracket-estimator.png"
+          "lr_diff_px": 1,
+          "tb_diff_px": 1
         }
       },
       "ig": {
@@ -77,11 +104,11 @@
         "scheduled_kst": "09:13",
         "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-25_ig/tom_truthofmarket_2026-12-25_ig.mp4",
         "mp4_filename": "tom_truthofmarket_2026-12-25_ig.mp4",
-        "mp4_bytes": 2671040,
-        "source_episode_id": "tom_v3_2_ig_test_20261225_100k_bank_sweep_vs_sgov_4190",
+        "mp4_bytes": 2715460,
+        "source_episode_id": "tom_go_20261225_ig_300k_sweep_leak_sgov",
         "is_ai_generated": true,
         "v3_2_spec": {
-          "standard_version": "v3.2",
+          "standard_version": "v3.2.1",
           "opaque_card_boxes": 0,
           "fake_pill_ctas": 0,
           "middle_dots": 0,
@@ -90,32 +117,60 @@
           "observed_all_cuts_body_font_sizes": [
             42
           ],
-          "max_line_width_px": 853,
+          "max_line_width_px": 783,
           "max_lr_diff_px": 1,
           "disclaimer_cuts": [
             6
           ],
           "de_ai_score": 0,
           "clips_used": [
-            "W3_TOM_V116.mp4",
-            "TOM_AB10_PROOF_B.mp4",
-            "TOM_Q06.mp4",
-            "TOM_Q09.mp4",
-            "TOM_Q10.mp4"
+            "W4_TOM_O496.mp4",
+            "W4_TOM_O523.mp4",
+            "W4_TOM_O521.mp4",
+            "W4_TOM_O507.mp4"
           ],
           "subtitle_lines": [
-            "$100K in a 0.01% bank sweep",
-            "loses $4,190 every single year.",
-            "Big bank sweep accounts pay $10",
-            "a year on $100,000 of safety cash.",
-            "Short US Treasury ETFs like SGOV",
-            "yield near $4,200 with daily access.",
-            "Leave one month in checking and move",
-            "your 24-month buffer to T-Bills.",
-            "Compare your cash buffer free",
-            "truthofmarket.com/go/ig"
+            "Leaving $300k idle at 0.01% pays $30.",
+            "SGOV at 3.66% pays $10,980.",
+            "Check your brokerage sweep rate.",
+            "Most retirees never notice it.",
+            "That $10,950 gap repeats every year",
+            "without adding stock market risk.",
+            "Two years of short T-Bills turns a Year-1 drop from forced selling into patience.",
+            "Keep one month in checking.",
+            "Move 24 months to short T-Bills.",
+            "Send to spouse / Save this check",
+            "truthofmarket.com/tools"
           ],
-          "sha256_16": "2fc48b376e7541be",
+          "sha256_16": "f79efa17d7493b42",
+          "actual_duration_sec": 13.8,
+          "visual_lock": {
+            "standard_version": "v3.2.1",
+            "font_weight": "Bold (Georgia Bold / Segoe UI Bold)",
+            "body_text_hex": "#FFFFFF",
+            "stroke_width_px": 2,
+            "stroke_rgba": [
+              8,
+              12,
+              10,
+              228
+            ],
+            "drop_shadow_offsets_px": [
+              2,
+              4
+            ],
+            "drop_shadow_blur_px": 3.5,
+            "scrim_max_opacity": 0.3,
+            "scrim_peak_alpha_255": 76,
+            "scrim_edge_free_gradient": true,
+            "cut6_url_font_weight": "Bold",
+            "cut6_url_hex": "#FFFFFF",
+            "cut6_disclaimer_font_weight": "Bold",
+            "cut6_disclaimer_hex": "#F3F4F6",
+            "cut6_stroke_width_px": 1,
+            "opaque_card_boxes": 0,
+            "fake_pill_ctas": 0
+          },
           "tom_cut4_chart": {
             "duration_sec": 2.7,
             "paper_bg": "#FAF8F4",
@@ -127,7 +182,7 @@
             "tb_diff_px": 1
           }
         },
-        "caption": "Leaving $100,000 of retirement safety cash in a 0.01% bank sweep pays $10 a year while short US T-Bills pay roughly $4,200.\n\nThat silent $4,190 yearly leak adds up to over $40,000 across a decade of retirement without taking equity risk. Keep one month of expenses in checking and park the rest of your 24-month buffer in short Treasuries. Save Cut 4 and check your sweep rate today.\n\nDrop your target retirement age (e.g. 62) below. I'll reply with the 24-month cash buffer math for your bracket. Free math in bio: truthofmarket.com/go/ig\n\nEducational historical study only, not financial advice.\n\n#TreasuryBills #SGOV #CashBuffer #RetirementIncome #RetirementPlanning"
+        "caption": "Leaving $300,000 of retirement safety cash in a 0.01% brokerage sweep pays $30 a year, while SGOV at 3.66% (as of 2026-12-23) pays $10,980.\n\nThat $10,950 annual gap adds up fast without taking equity volatility. Keep one month of bills in checking and park 24 months of spending in short Treasury bills.\n\nSave Cut 1 before your next account review or tap @truthofmarket bio (truthofmarket.com/tools) for the free 60-second cash cushion check.\n\nEducational historical study only. Not financial advice.\n\n#TreasuryBills #SGOV #CashBuffer #RetirementPlanning"
       },
       "ig_carousel": {
         "enabled": false,
@@ -135,7 +190,7 @@
         "scheduled_kst": "17:23",
         "slide_urls": [],
         "caption": "",
-        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+        "defer_reason": "REELS_DAY_PROMO_ACTIVATE_NOW_01"
       },
       "yt": {
         "enabled": true,
@@ -146,15 +201,15 @@
         "lang": "en",
         "tags": [
           "RetirementPlanning",
-          "CashBuffer",
-          "SequenceRisk",
+          "SGOV",
           "TreasuryBills",
+          "SequenceRisk",
           "Shorts"
         ],
         "containsSyntheticMedia": false,
-        "title": "Convert $15K too much in December and hit two tax cliffs #Shorts",
-        "description": "Overshooting a year-end Roth conversion by $15,000 can push a retiree across both the 12% to 22% federal bracket step and a Medicare IRMAA cliff.\n\nEstimate December fund distributions first and leave a clean margin below the next threshold.\n\nFree Roth bracket headroom worksheet (no login):\nhttps://truthofmarket.com/go/yt-b\n\nEducational historical study only, not financial advice.\n\n#Shorts #RothConversion #TaxPlanning #MedicareIRMAA",
-        "first_comment": "Measure your remaining 12% and IRMAA headroom free here (no login): https://truthofmarket.com/go/yt-b\n\nDo you run your Roth conversions in November or wait until mid-December? Share below. (Educational study only, not financial advice.)",
+        "title": "2000-2010 S&P 500 0% Decade | $300k at 0.01% Sweep vs 3.66% SGOV #Shorts",
+        "description": "Leaving $300,000 in a 0.01% brokerage bank sweep pays $30 per year versus $10,980 at SGOV's 3.66% 12-month yield (as of 2026-12-23).\n\nPair a 24-month short T-Bill cash cushion with disciplined rebalancing so a Year-1 drop never forces bottom stock sales.\n\nFree 60-second retirement crash & cash buffer check:\nhttps://truthofmarket.com/go/yt-b\n\nEducational historical study only. Not financial advice.\n\n#Shorts #RetirementPlanning #TreasuryBills #SGOV #SequenceRisk",
+        "first_comment": "Run your free 60-second Year-1 crash and SGOV T-Bill cushion math: https://truthofmarket.com/go/yt-b",
         "privacyStatus": "public",
         "selfDeclaredMadeForKids": false
       }
@@ -279,10 +334,10 @@
     "KFK": {
       "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-25/kfk_kidsfit_2026-12-25.mp4",
       "mp4_filename": "kfk_kidsfit_2026-12-25.mp4",
-      "mp4_bytes": 2837219,
-      "source_episode_id": "kfk_v3_2_20261225_yt_vacation_sleep_drift",
+      "mp4_bytes": 2787689,
+      "source_episode_id": "kfk_go_20261225_yt_jan_vs_dec_11m_gap",
       "v3_2_spec": {
-        "standard_version": "v3.2",
+        "standard_version": "v3.2.1",
         "opaque_card_boxes": 0,
         "fake_pill_ctas": 0,
         "middle_dots": 0,
@@ -291,103 +346,84 @@
         "observed_all_cuts_body_font_sizes": [
           46
         ],
-        "max_line_width_px": 740,
+        "max_line_width_px": 667,
         "max_lr_diff_px": 1,
         "disclaimer_cuts": [
           6
         ],
         "de_ai_score": 0,
         "clips_used": [
-          "W3_KFK_V110.mp4",
-          "W3_KFK_V111.mp4",
-          "W3_KFK_V114.mp4",
-          "W3_KFK_V115.mp4",
-          "W3_KFK_V118.mp4",
-          "W3_KFK_V119.mp4"
+          "W4_KFK_O483.mp4",
+          "W4_KFK_O481.mp4",
+          "W4_KFK_O482.mp4",
+          "W4_KFK_O486.mp4",
+          "W4_KFK_O487.mp4",
+          "W4_KFK_O499.mp4"
         ],
         "subtitle_lines": [
-          "겨울방학 시작하고 며칠만 지나도",
-          "아이 자는 시간이 훅 늦어져요",
-          "아침에 늦잠으로 채우는 잠은",
-          "밤 10시 전후 깊은 잠과 달라요",
-          "두 달 방학 동안 리듬이 깨지면",
-          "새 학기 키 기록도 들쭉날쭉해요",
-          "방학이어도 기상과 취침 시간은",
-          "평소와 30분 안쪽으로 지켜 주세요",
-          "이번 방학 시작 키를 오늘 적어 두고",
-          "개학날 변화 폭을 비교해 봐요",
-          "방학 전 우리 아이 백분위 무료 확인",
-          "kidsfit.co.kr"
+          "같은 초2인데 1월생과 12월생은",
+          "11개월이나 차이 나더라고요",
+          "반 키 순서표 맨 앞줄에 섰다고",
+          "미리 밤잠 설칠 필요 없어요",
+          "학년 평균 대신 정확한 개월 수",
+          "백분위로 봐야 진짜가 보여요",
+          "아침 8시 같은 벽면에서 재서",
+          "여섯 달 흐름을 적어 두세요",
+          "주변 말에 흔들리기 전에 오늘",
+          "우리 아이 기준선부터 보세요",
+          "배우자 공유 / 병원 가기 전 저장",
+          "kidsfit.co.kr/go/yt-b"
         ],
-        "sha256_16": "0eeb1556cad00471",
-        "measured_lufs": -24.2,
-        "actual_duration_sec": 14.0
+        "sha256_16": "796f5f5b5436edf3",
+        "actual_duration_sec": 13.3,
+        "visual_lock": {
+          "standard_version": "v3.2.1",
+          "font_weight": "Bold (Malgun Gothic Bold)",
+          "body_text_hex": "#FFFFFF",
+          "stroke_width_px": 2,
+          "stroke_rgba": [
+            8,
+            12,
+            10,
+            228
+          ],
+          "drop_shadow_offsets_px": [
+            2,
+            4
+          ],
+          "drop_shadow_blur_px": 3.5,
+          "scrim_max_opacity": 0.3,
+          "scrim_peak_alpha_255": 76,
+          "scrim_edge_free_gradient": true,
+          "cut6_url_font_weight": "Bold",
+          "cut6_url_hex": "#FFFFFF",
+          "cut6_disclaimer_font_weight": "Bold",
+          "cut6_disclaimer_hex": "#F3F4F6",
+          "cut6_stroke_width_px": 1,
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0
+        }
       },
       "ig": {
-        "enabled": true,
+        "enabled": false,
         "mode": "reels",
         "scheduled_kst": "12:33",
-        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-25_ig/kfk_kidsfit_2026-12-25_ig.mp4",
-        "mp4_filename": "kfk_kidsfit_2026-12-25_ig.mp4",
-        "mp4_bytes": 2672327,
-        "source_episode_id": "kfk_v3_2_ig_boost_20261225_prebed_30m_light_screen",
-        "is_ai_generated": true,
-        "v3_2_spec": {
-          "standard_version": "v3.2",
-          "opaque_card_boxes": 0,
-          "fake_pill_ctas": 0,
-          "middle_dots": 0,
-          "locked_body_font_px": 46,
-          "locked_domain_font_px": 38,
-          "observed_all_cuts_body_font_sizes": [
-            46
-          ],
-          "max_line_width_px": 724,
-          "max_lr_diff_px": 1,
-          "disclaimer_cuts": [
-            6
-          ],
-          "de_ai_score": 0,
-          "clips_used": [
-            "W3_KFK_V120.mp4",
-            "KFK_AB05_SELF_A.mp4",
-            "KFK_AB06_SELF_B.mp4",
-            "KFK_AB07_PATTERN_A.mp4",
-            "KFK_AB08_PATTERN_B.mp4"
-          ],
-          "subtitle_lines": [
-            "잠들기 30분 전 환한 거실 불빛,",
-            "깊은 잠을 1시간 늦춰요",
-            "스마트폰만 치우고 거실 천장등이",
-            "환하면 멜라토닌이 안 나와요",
-            "눈은 감아도 얕은 잠에 머물러",
-            "밤 성장호르몬 구간을 놓쳐요",
-            "오늘 밤 9시엔 거실 큰 불부터 끄고",
-            "따뜻한 스탠드만 켜 두세요",
-            "우리 아이 수면 습관과 백분위 확인",
-            "kidsfit.co.kr/go/ig"
-          ],
-          "sha256_16": "00d8310d5ad88546",
-          "kfk_cut4_chart": {
-            "duration_sec": 2.7,
-            "paper_bg": "#FAF8F4",
-            "x_bounds": [
-              110,
-              970
-            ],
-            "lr_diff_px": 1,
-            "tb_diff_px": 2
-          }
-        },
-        "caption": "스마트폰만 치웠는데도 아이가 침대에서 한 시간씩 뒤척인다면 환한 거실 천장등이 원인일 때가 많아요.\n\n잠들기 30분 전까지 백색 LED 불빛과 화면 빛을 쬐면 수면 호르몬인 멜라토닌 분비가 늦어져 깊은 잠 시작이 1시간 가까이 밀립니다. 오늘 밤 9시부터는 거실 큰 불을 끄고 따뜻한 간접등만 켜 두세요. 4컷 체크표를 저장해 두셨다가 오늘 저녁 바로 실천해 보세요.\n\n아이 만 나이/키 숫자만 댓글로 남기시면 또래 백분위 구간 알려드릴게요! 직접 확인은 프로필 링크 kidsfit.co.kr/go/ig\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#어린이숙면 #아이키성장 #초등생활습관 #질병관리청성장도표 #키즈핏"
+        "caption": "",
+        "skip_reason": "CAROUSEL_DAY_PROMO_ACTIVATE_NOW_01"
       },
       "ig_carousel": {
-        "enabled": false,
+        "enabled": true,
         "mode": "carousel",
         "scheduled_kst": "20:47",
-        "slide_urls": [],
-        "caption": "",
-        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+        "is_ai_generated": true,
+        "slide_urls": [
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-25/kfk_carousel_2026-12-25_night_4checks/slide_01.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-25/kfk_carousel_2026-12-25_night_4checks/slide_02.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-25/kfk_carousel_2026-12-25_night_4checks/slide_03.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-25/kfk_carousel_2026-12-25_night_4checks/slide_04.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-25/kfk_carousel_2026-12-25_night_4checks/slide_05.png"
+        ],
+        "caption": "오늘 밤 집에서 바로 바꿀 수 있는 아이 키 성장 체크표 4가지를 5장에 정리했습니다.\n\n침실 온도 2도 낮추기와 밤 9시 30분 소등, 책상 높이 3cm, 등교 전 창가 햇빛 10분, 그리고 1월생과 12월생 11개월 차이까지 병원 가기 전 한 번에 확인해 보세요.\n\n배우자에게 공유하고 저장해 두신 뒤, 프로필 링크 kidsfit.co.kr/go/ig 에서 1분 무료 백분위도 확인해 보세요.\n\n질병관리청 2017 기준 참고용이며 비의료 정보입니다.\n\n#아이키성장 #초등키성장 #예상키확인 #질병관리청성장도표"
       },
       "yt": {
         "enabled": true,
@@ -399,13 +435,14 @@
         "tags": [
           "아이키성장",
           "질병관리청성장도표",
+          "예상키확인",
           "초등키성장",
           "Shorts"
         ],
         "containsSyntheticMedia": false,
-        "title": "겨울방학 때 아이 취침 시간이 밀리면 생기는 성장 기록 차이 #Shorts",
-        "description": "방학이 시작되면 밤늦게까지 깨어 있고 아침에 늦잠 자는 패턴이 금세 굳어져요.\n\n방학이어도 기상과 취침 시간을 평소와 30분 안쪽으로 지키면서 개학날까지 키 변화 폭을 기록해 두면 흐름이 한눈에 보여요.\n\n상업성 영양제 광고 없이 질병관리청 2017 공식 백분위 무료 확인:\nhttps://kidsfit.co.kr/go/yt-b\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#Shorts #겨울방학루틴 #아이키성장 #질병관리청성장도표",
-        "first_comment": "방학 시작 전 우리 아이 현재 백분위 기록해 두기 (광고 0건): https://kidsfit.co.kr/go/yt-b\n\n겨울방학에 아이 취침 목표 시간은 몇 시로 정하셨나요? 댓글로 적어 보세요. (질병관리청 2017 기준 비의료 교육 정보입니다.)",
+        "title": "초등 2학년 1월생 vs 12월생 11개월 차이 | 반 순서표보다 개월 수 백분위 #Shorts",
+        "description": "같은 초등 2학년이어도 1월생과 12월생은 11개월이나 차이가 납니다.\n\n반 키 순서표 대신 질병관리청 2017 개월 수 백분위와 6개월 성장폭을 함께 기록해 보세요.\n\n상업성 영양제 광고 없이 1분 무료 백분위 확인:\nhttps://kidsfit.co.kr/go/yt-b\n\n질병관리청 2017 기준 참고용이며 비의료 정보입니다.\n\n#Shorts #아이키성장 #초등키성장 #예상키확인 #질병관리청성장도표",
+        "first_comment": "질병관리청 2017 기준 우리 아이 개월 수 백분위 1분 무료 확인: https://kidsfit.co.kr/go/yt-b",
         "privacyStatus": "public",
         "selfDeclaredMadeForKids": false
       }

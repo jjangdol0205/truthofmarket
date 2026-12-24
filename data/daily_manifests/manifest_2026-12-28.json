@@ -1,11 +1,13 @@
 {
   "schema_version": "daily-reels-shorts-manifest-v1",
-  "creative_standard": "v3.2",
-  "directive_id": "PROMO-V3-2-QUEUE-7D-01-FLOW",
+  "creative_standard": "v3.2.1",
+  "directive_id": "PROMO-ACTIVATE-NOW-01-GO",
   "date": "2026-12-28",
-  "generated_at_kst": "2026-12-21 00:24:05 KST",
+  "generated_at_kst": "2026-12-24 17:37:57 KST",
+  "sgov_ssot_as_of_date": "2026-12-23",
+  "sgov_yield_12m_pct": 3.66,
   "r2_base_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev",
-  "delivery_profile": "v3_2_font_locked_2026-12-28__kfk_tom_only__yt_ig_split",
+  "delivery_profile": "v3_2_1_activate_now_01_go_2026-12-28__kfk_tom_only__reels_and_carousel",
   "active_units": [
     "KFK",
     "TOM"
@@ -19,10 +21,10 @@
     "TOM": {
       "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-28/tom_truthofmarket_2026-12-28.mp4",
       "mp4_filename": "tom_truthofmarket_2026-12-28.mp4",
-      "mp4_bytes": 3002712,
-      "source_episode_id": "tom_v3_2_20261228_yt_widow_tax_penalty_bracket_squeeze",
+      "mp4_bytes": 2704931,
+      "source_episode_id": "tom_go_20261228_yt_smh_minus_36_8_sgov_buffer",
       "v3_2_spec": {
-        "standard_version": "v3.2",
+        "standard_version": "v3.2.1",
         "opaque_card_boxes": 0,
         "fake_pill_ctas": 0,
         "middle_dots": 0,
@@ -31,34 +33,60 @@
         "observed_all_cuts_body_font_sizes": [
           42
         ],
-        "max_line_width_px": 756,
+        "max_line_width_px": 803,
         "max_lr_diff_px": 1,
         "disclaimer_cuts": [
           6
         ],
         "de_ai_score": 0,
         "clips_used": [
-          "W3_TOM_V107.mp4",
-          "W3_TOM_V108.mp4",
-          "W1_TOM_F002.mp4",
-          "W1_TOM_Q001.mp4",
-          "W1_TOM_Q001_Q2.mp4"
+          "W4_TOM_O527.mp4",
+          "W4_TOM_O523.mp4",
+          "W4_TOM_O528.mp4",
+          "W4_TOM_O519.mp4"
         ],
         "subtitle_lines": [
-          "Most couples plan RMDs assuming",
-          "joint tax brackets last forever.",
-          "After one spouse passes, the IRA",
-          "balance stays almost the same.",
-          "Single filing kicks in fast.",
-          "12% and 22% bands cut in half.",
-          "Check joint vs single tax math",
-          "while both spouses can plan.",
-          "Test survivor tax brackets free",
+          "Semiconductors fell -36.8% fast.",
+          "Monthly bills never pause.",
+          "Selling shares during a -36.8% slump",
+          "turns paper red into permanent loss.",
+          "Short T-Bills pay 3.66% today",
+          "while funding 24 months of bills.",
+          "Two years of short T-Bills turns a Year-1 drop from forced selling into patience.",
+          "Spend from SGOV in red years.",
+          "Let equities heal calmly.",
+          "Send to spouse / Save this check",
           "truthofmarket.com/tools"
         ],
-        "sha256_16": "0d614d48d06e5c36",
-        "measured_lufs": -24.3,
-        "actual_duration_sec": 14.6,
+        "sha256_16": "34def3e7fe69f0db",
+        "actual_duration_sec": 13.7,
+        "visual_lock": {
+          "standard_version": "v3.2.1",
+          "font_weight": "Bold (Georgia Bold / Segoe UI Bold)",
+          "body_text_hex": "#FFFFFF",
+          "stroke_width_px": 2,
+          "stroke_rgba": [
+            8,
+            12,
+            10,
+            228
+          ],
+          "drop_shadow_offsets_px": [
+            2,
+            4
+          ],
+          "drop_shadow_blur_px": 3.5,
+          "scrim_max_opacity": 0.3,
+          "scrim_peak_alpha_255": 76,
+          "scrim_edge_free_gradient": true,
+          "cut6_url_font_weight": "Bold",
+          "cut6_url_hex": "#FFFFFF",
+          "cut6_disclaimer_font_weight": "Bold",
+          "cut6_disclaimer_hex": "#F3F4F6",
+          "cut6_stroke_width_px": 1,
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0
+        },
         "tom_cut4_chart": {
           "duration_sec": 2.7,
           "paper_bg": "#FAF8F4",
@@ -66,9 +94,8 @@
             110,
             970
           ],
-          "lr_diff_px": 2,
-          "tb_diff_px": 1,
-          "source_pin": "tom_w2_p17_widow-tax-penalty-bracket-squeeze.png"
+          "lr_diff_px": 1,
+          "tb_diff_px": 1
         }
       },
       "ig": {
@@ -77,11 +104,11 @@
         "scheduled_kst": "09:13",
         "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-28_ig/tom_truthofmarket_2026-12-28_ig.mp4",
         "mp4_filename": "tom_truthofmarket_2026-12-28_ig.mp4",
-        "mp4_bytes": 2631094,
-        "source_episode_id": "tom_v3_2_ig_test_20261228_dec31_rebalance_6040_to_78pct",
+        "mp4_bytes": 2719741,
+        "source_episode_id": "tom_go_20261228_ig_barbell_smh_xlv_sgov",
         "is_ai_generated": true,
         "v3_2_spec": {
-          "standard_version": "v3.2",
+          "standard_version": "v3.2.1",
           "opaque_card_boxes": 0,
           "fake_pill_ctas": 0,
           "middle_dots": 0,
@@ -90,32 +117,60 @@
           "observed_all_cuts_body_font_sizes": [
             42
           ],
-          "max_line_width_px": 786,
+          "max_line_width_px": 835,
           "max_lr_diff_px": 1,
           "disclaimer_cuts": [
             6
           ],
           "de_ai_score": 0,
           "clips_used": [
-            "TOM_Q25.mp4",
-            "W1_TOM_Q002.mp4",
-            "W1_TOM_Q004.mp4",
-            "W2_TOM_Q001.mp4",
-            "W2_TOM_Q002.mp4"
+            "W4_TOM_O526.mp4",
+            "W4_TOM_O479.mp4",
+            "W4_TOM_O521.mp4",
+            "W4_TOM_O522.mp4"
           ],
           "subtitle_lines": [
-            "Skip Dec 31 rebalancing, and 60/40",
-            "drifts to 78% stocks fast.",
-            "After strong tech rallies, your safe",
-            "mix drifts fast. Risk jumps quietly.",
-            "In the next bear market, that drift",
-            "makes your drawdown 40% deeper.",
-            "Rebalance inside your IRA by Dec 31",
-            "to lock gains back into safety cash.",
-            "Check your portfolio cushion free",
-            "truthofmarket.com/go/ig"
+            "Growth ETFs need quiet years.",
+            "Cash buys you those years.",
+            "Put 24 months of essential bills",
+            "into short T-Bills yielding 3.66%.",
+            "Hold defensive healthcare beside tech.",
+            "Never sell growth at the trough.",
+            "Two years of short T-Bills turns a Year-1 drop from forced selling into patience.",
+            "Check your three bucket weights",
+            "before the next red month hits.",
+            "Send to spouse / Save this check",
+            "truthofmarket.com/tools"
           ],
-          "sha256_16": "f3e92842260b95f2",
+          "sha256_16": "16a1643f08e9ad5b",
+          "actual_duration_sec": 13.7,
+          "visual_lock": {
+            "standard_version": "v3.2.1",
+            "font_weight": "Bold (Georgia Bold / Segoe UI Bold)",
+            "body_text_hex": "#FFFFFF",
+            "stroke_width_px": 2,
+            "stroke_rgba": [
+              8,
+              12,
+              10,
+              228
+            ],
+            "drop_shadow_offsets_px": [
+              2,
+              4
+            ],
+            "drop_shadow_blur_px": 3.5,
+            "scrim_max_opacity": 0.3,
+            "scrim_peak_alpha_255": 76,
+            "scrim_edge_free_gradient": true,
+            "cut6_url_font_weight": "Bold",
+            "cut6_url_hex": "#FFFFFF",
+            "cut6_disclaimer_font_weight": "Bold",
+            "cut6_disclaimer_hex": "#F3F4F6",
+            "cut6_stroke_width_px": 1,
+            "opaque_card_boxes": 0,
+            "fake_pill_ctas": 0
+          },
           "tom_cut4_chart": {
             "duration_sec": 2.7,
             "paper_bg": "#FAF8F4",
@@ -127,7 +182,7 @@
             "tb_diff_px": 1
           }
         },
-        "caption": "An unrebalanced 60/40 retirement portfolio can quietly drift to 78% stocks after strong tech years, making the next crash drawdown 40% deeper.\n\nMost retirees think they own a moderate mix until a bear market exposes how oversized their equity slice became. Trimming winners inside a tax-deferred IRA before December 31 triggers zero capital gains tax and refills your safety sleeve. Save Cut 4 for your year-end portfolio check.\n\nDrop your target retirement age (e.g. 62) below. I'll reply with the 24-month cash buffer math for your bracket. Free math in bio: truthofmarket.com/go/ig\n\nEducational historical study only, not financial advice.\n\n#PortfolioRebalancing #6040Portfolio #RetirementPlanning #RiskManagement #TreasuryBills"
+        "caption": "When SMH drops -36.8%, retirees with 24 months of essential expenses parked in short Treasury bills (SGOV 3.66% as of 2026-12-23) do not have to sell a single share at the bottom.\n\nSeparate near-term spending from long-term growth so red months stay calm.\n\nSave this framework or tap @truthofmarket bio (truthofmarket.com/tools) to check your 3-bucket cushion free.\n\nEducational historical study only. Not financial advice.\n\n#RetirementPlanning #SGOV #CashBuffer #SequenceRisk"
       },
       "ig_carousel": {
         "enabled": false,
@@ -135,7 +190,7 @@
         "scheduled_kst": "17:23",
         "slide_urls": [],
         "caption": "",
-        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+        "defer_reason": "REELS_DAY_PROMO_ACTIVATE_NOW_01"
       },
       "yt": {
         "enabled": true,
@@ -146,15 +201,15 @@
         "lang": "en",
         "tags": [
           "RetirementPlanning",
-          "CashBuffer",
-          "SequenceRisk",
+          "SGOV",
           "TreasuryBills",
+          "SequenceRisk",
           "Shorts"
         ],
         "containsSyntheticMedia": false,
-        "title": "The widow tax penalty: same RMD, half the tax bracket #Shorts",
-        "description": "After one spouse passes, the household IRA balance barely changes while federal 12% and 22% brackets shrink to single widths.\n\nTesting survivor tax brackets early shows why joint-filing Roth room can matter years before age 73.\n\nFree survivor tax-squeeze worksheet (no login):\nhttps://truthofmarket.com/go/yt-b\n\nEducational historical study only, not financial advice.\n\n#Shorts #WidowTaxPenalty #RetirementTaxes #RetirementPlanning",
-        "first_comment": "Test married joint vs single survivor tax brackets free here (no login): https://truthofmarket.com/go/yt-b\n\nDid you factor single tax brackets into your long-term RMD plan? Share below. (Educational study only, not financial advice.)",
+        "title": "SMH -36.8% Drawdown vs 24 Months in SGOV (3.66%) | Stopping Forced Sales #Shorts",
+        "description": "When growth ETFs like SMH drop -36.8%, selling shares for monthly bills locks in permanent loss. Keeping 24 months of spending in short T-Bills (SGOV 3.66% as of 2026-12-23) lets stocks recover untouched.\n\nFree 60-second SMH x XLV & SGOV drawdown check:\nhttps://truthofmarket.com/go/yt-b\n\nEducational historical study only. Not financial advice.\n\n#Shorts #SMH #SGOV #SequenceRisk #RetirementPlanning",
+        "first_comment": "Run your free 60-second Year-1 crash and SGOV T-Bill cushion math: https://truthofmarket.com/go/yt-b",
         "privacyStatus": "public",
         "selfDeclaredMadeForKids": false
       }
@@ -279,10 +334,10 @@
     "KFK": {
       "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-28/kfk_kidsfit_2026-12-28.mp4",
       "mp4_filename": "kfk_kidsfit_2026-12-28.mp4",
-      "mp4_bytes": 2821391,
-      "source_episode_id": "kfk_v3_2_20261228_yt_winter_sunlight_20min",
+      "mp4_bytes": 2809779,
+      "source_episode_id": "kfk_go_20261228_yt_desk_3cm_sunlight_10m",
       "v3_2_spec": {
-        "standard_version": "v3.2",
+        "standard_version": "v3.2.1",
         "opaque_card_boxes": 0,
         "fake_pill_ctas": 0,
         "middle_dots": 0,
@@ -291,37 +346,63 @@
         "observed_all_cuts_body_font_sizes": [
           46
         ],
-        "max_line_width_px": 770,
+        "max_line_width_px": 667,
         "max_lr_diff_px": 1,
         "disclaimer_cuts": [
           6
         ],
         "de_ai_score": 0,
         "clips_used": [
-          "W3_KFK_V105.mp4",
-          "W3_KFK_V106.mp4",
-          "KFK_Q24.mp4",
-          "KFK_Q25.mp4",
-          "KFK_Q27.mp4",
-          "KFK_Q28.mp4"
+          "W4_KFK_O481.mp4",
+          "W4_KFK_O499.mp4",
+          "W4_KFK_O486.mp4",
+          "W4_KFK_O487.mp4",
+          "W4_KFK_O507.mp4",
+          "W4_KFK_O504.mp4"
         ],
         "subtitle_lines": [
-          "해가 짧은 겨울철엔 아이가 하루 종일",
-          "실내 불빛 아래만 있기 쉬워요",
-          "낮에 자연 햇볕을 20분만 쬐어도",
-          "밤에 잠오는 생체 시계가 또렷해져요",
-          "주말이나 하교 뒤 해 지기 전에",
-          "동네 한 바퀴 산책만 다녀와 보세요",
-          "겨울 실내 생활이 길어질수록",
-          "낮 햇볕과 밤 어둠 대비가 중요해요",
-          "올겨울 산책 루틴과 함께",
-          "우리 아이 성장 흐름도 체크해 봐요",
-          "우리 아이 성장 흐름 무료 확인",
-          "kidsfit.co.kr"
+          "초등 아이 발이 바닥에서 뜨면",
+          "10분 만에 허리가 C자로 굽어요",
+          "책상 높이 3cm만 맞춰 줘도",
+          "저녁 공부 자세가 바로 편해져요",
+          "등교 전 창가 햇빛 10분 쬐면",
+          "밤잠 리듬이 훨씬 잘 잡혀요",
+          "키가 5cm 자랄 때마다 의자와",
+          "발받침 높이를 1칸 조절해요",
+          "주말에 아이를 의자에 앉혀서",
+          "발바닥이 닿는지 확인해 보세요",
+          "배우자 공유 / 병원 가기 전 저장",
+          "kidsfit.co.kr/go/yt-b"
         ],
-        "sha256_16": "7785829245e0c4d6",
-        "measured_lufs": -24.2,
-        "actual_duration_sec": 14.0
+        "sha256_16": "8e38bfdc71bd61d2",
+        "actual_duration_sec": 13.3,
+        "visual_lock": {
+          "standard_version": "v3.2.1",
+          "font_weight": "Bold (Malgun Gothic Bold)",
+          "body_text_hex": "#FFFFFF",
+          "stroke_width_px": 2,
+          "stroke_rgba": [
+            8,
+            12,
+            10,
+            228
+          ],
+          "drop_shadow_offsets_px": [
+            2,
+            4
+          ],
+          "drop_shadow_blur_px": 3.5,
+          "scrim_max_opacity": 0.3,
+          "scrim_peak_alpha_255": 76,
+          "scrim_edge_free_gradient": true,
+          "cut6_url_font_weight": "Bold",
+          "cut6_url_hex": "#FFFFFF",
+          "cut6_disclaimer_font_weight": "Bold",
+          "cut6_disclaimer_hex": "#F3F4F6",
+          "cut6_stroke_width_px": 1,
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0
+        }
       },
       "ig": {
         "enabled": true,
@@ -329,11 +410,11 @@
         "scheduled_kst": "12:33",
         "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-28_ig/kfk_kidsfit_2026-12-28_ig.mp4",
         "mp4_filename": "kfk_kidsfit_2026-12-28_ig.mp4",
-        "mp4_bytes": 2186140,
-        "source_episode_id": "kfk_v3_2_ig_boost_20261228_same_grade_11m_birthday_illusion",
+        "mp4_bytes": 2780804,
+        "source_episode_id": "kfk_go_20261228_ig_desk_3cm_bedroom_2c",
         "is_ai_generated": true,
         "v3_2_spec": {
-          "standard_version": "v3.2",
+          "standard_version": "v3.2.1",
           "opaque_card_boxes": 0,
           "fake_pill_ctas": 0,
           "middle_dots": 0,
@@ -342,44 +423,65 @@
           "observed_all_cuts_body_font_sizes": [
             46
           ],
-          "max_line_width_px": 772,
+          "max_line_width_px": 706,
           "max_lr_diff_px": 1,
           "disclaimer_cuts": [
             6
           ],
           "de_ai_score": 0,
           "clips_used": [
-            "KFK_Q09.mp4",
-            "KFK_Q11.mp4",
-            "KFK_Q13.mp4",
-            "KFK_Q14.mp4",
-            "KFK_Q20.mp4"
+            "W4_KFK_O483.mp4",
+            "W4_KFK_O567.mp4",
+            "W4_KFK_O482.mp4",
+            "W4_KFK_O568.mp4",
+            "W4_KFK_O513.mp4",
+            "W4_KFK_O569.mp4"
           ],
           "subtitle_lines": [
-            "같은 반 친구랑 키 비교하면",
-            "11개월 생일 착시에 속아요",
-            "1월생과 12월생은 같은 학년이어도",
-            "평균 키가 5cm 넘게 차이 나요",
-            "늦은 생일 아이를 학년 평균과",
-            "비교하면 멀쩡한 키도 작아 보여요",
-            "반 친구 키 말고 우리 아이 만 개월 수",
-            "백분위 구간부터 바로 확인해 보세요",
-            "만 개월 수 또래 백분위 무료 확인",
+            "어제 초3 아이 책상 높이를",
+            "3cm 올려 주다 문득 멈췄어요",
+            "작년 바지는 벌써 짧아졌는데",
+            "반 친구 옆에선 작아 보이더라고요",
+            "오늘 밤 침실 온도 2도 낮추고",
+            "밤 9시 반 불만 먼저 꺼 주세요",
+            "등교 전 창가 햇빛 10분 쬐고",
+            "하루 15분만 몸을 움직여 봐요",
+            "남과 비교하기 전에 우리 아이",
+            "여섯 달 성장폭을 적어 두세요",
+            "배우자 공유 / 병원 가기 전 저장",
             "kidsfit.co.kr/go/ig"
           ],
-          "sha256_16": "175ab96175c45b20",
-          "kfk_cut4_chart": {
-            "duration_sec": 2.7,
-            "paper_bg": "#FAF8F4",
-            "x_bounds": [
-              110,
-              970
+          "sha256_16": "6039b0bdf12d2c5a",
+          "actual_duration_sec": 13.2,
+          "visual_lock": {
+            "standard_version": "v3.2.1",
+            "font_weight": "Bold (Malgun Gothic Bold)",
+            "body_text_hex": "#FFFFFF",
+            "stroke_width_px": 2,
+            "stroke_rgba": [
+              8,
+              12,
+              10,
+              228
             ],
-            "lr_diff_px": 1,
-            "tb_diff_px": 2
+            "drop_shadow_offsets_px": [
+              2,
+              4
+            ],
+            "drop_shadow_blur_px": 3.5,
+            "scrim_max_opacity": 0.3,
+            "scrim_peak_alpha_255": 76,
+            "scrim_edge_free_gradient": true,
+            "cut6_url_font_weight": "Bold",
+            "cut6_url_hex": "#FFFFFF",
+            "cut6_disclaimer_font_weight": "Bold",
+            "cut6_disclaimer_hex": "#F3F4F6",
+            "cut6_stroke_width_px": 1,
+            "opaque_card_boxes": 0,
+            "fake_pill_ctas": 0
           }
         },
-        "caption": "같은 반 친구 옆에 세워 보고 우리 아이가 작다고 걱정하셨다면 11개월 생일 착시일 가능성이 커요.\n\n1월생과 12월생은 같은 학년이어도 평균 키 차이가 5cm 넘게 납니다. 늦은 생일 아이를 학년 평균과 비교하면 정상 구간인데도 괜히 작아 보이기 쉽습니다. 4컷 체크표를 저장해 두셨다가 반 친구 비교 대신 우리 아이 만 개월 수 기준 백분위부터 확인해 보세요.\n\n아이 만 나이/키 숫자만 댓글로 남기시면 또래 백분위 구간 알려드릴게요! 직접 확인은 프로필 링크 kidsfit.co.kr/go/ig\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#만개월수백분위 #아이키성장 #초등키성장 #질병관리청성장도표 #키즈핏"
+        "caption": "어제 초3 아이 책상 높이를 3cm 올려 주다가 문득 손이 멈췄어요.\n\n작년 바지가 벌써 짧아졌는데도 반 친구들 옆에 세워 보면 자꾸 작아 보이는 게 부모 마음이더라고요. 그럴 땐 책상 발받침, 침실 온도 2도, 아침 창가 햇빛 10분부터 차분히 점검하고 최근 6개월 키 변화를 적어 두면 마음이 한결 편해집니다.\n\n오늘 밤 배우자와 같이 체크해 보려면 저장해 두고, 프로필 링크 kidsfit.co.kr/go/ig 에서 1분 무료 백분위도 확인해 보세요.\n\n질병관리청 2017 기준 참고용이며 비의료 정보입니다.\n\n#아이키성장 #초등키성장 #예상키확인 #질병관리청성장도표"
       },
       "ig_carousel": {
         "enabled": false,
@@ -387,7 +489,7 @@
         "scheduled_kst": "20:47",
         "slide_urls": [],
         "caption": "",
-        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+        "defer_reason": "REELS_DAY_PROMO_ACTIVATE_NOW_01"
       },
       "yt": {
         "enabled": true,
@@ -399,13 +501,14 @@
         "tags": [
           "아이키성장",
           "질병관리청성장도표",
+          "예상키확인",
           "초등키성장",
           "Shorts"
         ],
         "containsSyntheticMedia": false,
-        "title": "해 짧은 겨울철, 낮 20분 햇볕 산책이 밤잠을 돕는 이유 #Shorts",
-        "description": "겨울철에는 해가 빨리 지다 보니 아이가 하루 종일 실내 조명 아래만 머물기 쉬워요.\n\n하교 뒤 해 지기 전 20분만 동네를 걸으며 낮 햇볕을 쬐어 주면 밤에 잠오는 리듬이 한결 부드럽게 잡혀요.\n\n상업성 영양제 광고 없이 질병관리청 2017 백분위 무료 확인:\nhttps://kidsfit.co.kr/go/yt-b\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#Shorts #겨울철아이생활 #아이키성장 #질병관리청성장도표",
-        "first_comment": "겨울방학 우리 아이 백분위 무료 확인 (광고 0건): https://kidsfit.co.kr/go/yt-b\n\n추운 겨울에 아이와 바깥 활동은 주로 어떻게 챙기시나요? 댓글로 팁을 나눠 주세요. (질병관리청 2017 기준 비의료 교육 정보입니다.)",
+        "title": "초등 아이 책상 높이 3cm + 아침 창가 햇빛 10분 | C자 허리 막는 자세 체크 #Shorts",
+        "description": "초등 아이 발이 바닥에 닿지 않으면 10분 만에 허리가 C자로 굽기 시작해요.\n\n키가 5cm 클 때마다 책상과 발받침을 조절하고, 등교 전 창가 햇빛 10분으로 밤잠 리듬까지 함께 챙겨 보세요.\n\n상업성 영양제 광고 없이 1분 무료 백분위 확인:\nhttps://kidsfit.co.kr/go/yt-b\n\n질병관리청 2017 기준 참고용이며 비의료 정보입니다.\n\n#Shorts #초등책상높이 #아이키성장 #예상키확인 #질병관리청성장도표",
+        "first_comment": "질병관리청 2017 기준 우리 아이 개월 수 백분위 1분 무료 확인: https://kidsfit.co.kr/go/yt-b",
         "privacyStatus": "public",
         "selfDeclaredMadeForKids": false
       }

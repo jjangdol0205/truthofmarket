@@ -8,12 +8,12 @@ on:
     # [FROZEN FOCUS-2-BIZ-01] - cron: "53 1 * * *"    # 10:53 KST -> GBA Reels (FROZEN)
     # [FROZEN FOCUS-2-BIZ-01] - cron: "43 2 * * *"    # 11:43 KST -> HERO Reels (FROZEN)
     - cron: "33 3 * * *"    # 12:33 KST -> KFK Reels v3.2 (today KST, 3h20m after TOM, --skip-if-no-manifest)
-    # [PAUSED PROMO-V3-2-FINAL-GO-01] Weekend Carousel slots remain PAUSED:
-    # - cron: "23 8 * * 0,6"  # Sat/Sun 17:23 KST -> TOM Carousel (PAUSED)
-    # - cron: "13 9 * * 0,6"  # Sat/Sun 18:13 KST -> KFG Carousel (FROZEN)
-    # - cron: "7 10 * * 0,6"  # Sat/Sun 19:07 KST -> GBA Carousel (FROZEN)
-    # - cron: "59 10 * * 0,6" # Sat/Sun 19:59 KST -> HERO Carousel (FROZEN)
-    # - cron: "47 11 * * 0,6" # Sat/Sun 20:47 KST -> KFK Carousel (PAUSED)
+    # [PROMO-ACTIVATE-NOW-01-GO] Daily manifest-gated KFK & TOM Save-Worthy Carousels (KFG/GBA/HERO remain FROZEN!):
+    - cron: "23 8 * * *"    # 17:23 KST -> TOM Carousel (publishes ONLY when manifest ig_carousel.enabled=true)
+    # [FROZEN FOCUS-2-BIZ-01] - cron: "13 9 * * 0,6"  # KFG Carousel (FROZEN)
+    # [FROZEN FOCUS-2-BIZ-01] - cron: "7 10 * * 0,6"  # GBA Carousel (FROZEN)
+    # [FROZEN FOCUS-2-BIZ-01] - cron: "59 10 * * 0,6" # HERO Carousel (FROZEN)
+    - cron: "47 11 * * *"   # 20:47 KST -> KFK Carousel (publishes ONLY when manifest ig_carousel.enabled=true)
   workflow_dispatch:
     inputs:
       mode:
@@ -96,10 +96,12 @@ jobs:
             "53 1 * * *")  MODE="reels";    UNIT="GBA";  DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
             "43 2 * * *")  MODE="reels";    UNIT="HERO"; DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
             "33 3 * * *")    MODE="reels";    UNIT="KFK";  DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
+            "23 8 * * *")    MODE="carousel"; UNIT="TOM";  DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
             "23 8 * * 0,6")  MODE="carousel"; UNIT="TOM";  DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
             "13 9 * * 0,6")  MODE="carousel"; UNIT="KFG";  DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
             "7 10 * * 0,6")  MODE="carousel"; UNIT="GBA";  DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
             "59 10 * * 0,6") MODE="carousel"; UNIT="HERO"; DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
+            "47 11 * * *")   MODE="carousel"; UNIT="KFK";  DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
             "47 11 * * 0,6") MODE="carousel"; UNIT="KFK";  DATE="$TODAY_KST"; DRY="false"; SKIP_MANIFEST="true" ;;
           esac
 

@@ -1,11 +1,13 @@
 {
   "schema_version": "daily-reels-shorts-manifest-v1",
-  "creative_standard": "v3.2",
-  "directive_id": "PROMO-V3-2-QUEUE-7D-01-FLOW",
+  "creative_standard": "v3.2.1",
+  "directive_id": "PROMO-ACTIVATE-NOW-01-GO",
   "date": "2026-12-26",
-  "generated_at_kst": "2026-12-21 00:23:21 KST",
+  "generated_at_kst": "2026-12-24 17:37:36 KST",
+  "sgov_ssot_as_of_date": "2026-12-23",
+  "sgov_yield_12m_pct": 3.66,
   "r2_base_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev",
-  "delivery_profile": "v3_2_font_locked_2026-12-26__kfk_tom_only__yt_ig_split",
+  "delivery_profile": "v3_2_1_activate_now_01_go_2026-12-26__kfk_tom_only__reels_and_carousel",
   "active_units": [
     "KFK",
     "TOM"
@@ -19,10 +21,10 @@
     "TOM": {
       "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-26/tom_truthofmarket_2026-12-26.mp4",
       "mp4_filename": "tom_truthofmarket_2026-12-26.mp4",
-      "mp4_bytes": 3018051,
-      "source_episode_id": "tom_v3_2_20261226_yt_bank_sweep_001pct_drag",
+      "mp4_bytes": 2708869,
+      "source_episode_id": "tom_go_20261226_yt_age_58_64_taxable_basis",
       "v3_2_spec": {
-        "standard_version": "v3.2",
+        "standard_version": "v3.2.1",
         "opaque_card_boxes": 0,
         "fake_pill_ctas": 0,
         "middle_dots": 0,
@@ -31,34 +33,60 @@
         "observed_all_cuts_body_font_sizes": [
           42
         ],
-        "max_line_width_px": 767,
+        "max_line_width_px": 803,
         "max_lr_diff_px": 1,
         "disclaimer_cuts": [
           6
         ],
         "de_ai_score": 0,
         "clips_used": [
-          "W3_TOM_V115.mp4",
-          "W3_TOM_V116.mp4",
-          "TOM_Q06.mp4",
-          "TOM_Q09.mp4",
-          "TOM_Q10.mp4"
+          "W4_TOM_O529.mp4",
+          "W4_TOM_O526.mp4",
+          "W4_TOM_O479.mp4",
+          "W4_TOM_O519.mp4"
         ],
         "subtitle_lines": [
-          "Leaving $100K in a 0.01% sweep",
-          "earns ten dollars all year.",
-          "Short Treasury bills keep your cash",
-          "liquid without giving up yield.",
-          "Over five retirement years, idle",
-          "sweep drag quietly costs $20K+.",
-          "Check what your idle brokerage",
-          "cash actually pays this week.",
-          "Check cash sweep drag math free",
+          "Early retirees between 58 and 64",
+          "have one overlooked tax lever.",
+          "Pulling 100% from a pre-tax IRA",
+          "makes every single dollar taxable.",
+          "Using taxable basis lowers MAGI.",
+          "Your bracket stays calmer.",
+          "Two years of short T-Bills turns a Year-1 drop from forced selling into patience.",
+          "Map withdrawal order before age 63.",
+          "Small tweaks save thousands.",
+          "Send to spouse / Save this check",
           "truthofmarket.com/tools"
         ],
-        "sha256_16": "9b06021df05845fd",
-        "measured_lufs": -24.3,
-        "actual_duration_sec": 14.6,
+        "sha256_16": "9b8cc89ac8f7555c",
+        "actual_duration_sec": 13.7,
+        "visual_lock": {
+          "standard_version": "v3.2.1",
+          "font_weight": "Bold (Georgia Bold / Segoe UI Bold)",
+          "body_text_hex": "#FFFFFF",
+          "stroke_width_px": 2,
+          "stroke_rgba": [
+            8,
+            12,
+            10,
+            228
+          ],
+          "drop_shadow_offsets_px": [
+            2,
+            4
+          ],
+          "drop_shadow_blur_px": 3.5,
+          "scrim_max_opacity": 0.3,
+          "scrim_peak_alpha_255": 76,
+          "scrim_edge_free_gradient": true,
+          "cut6_url_font_weight": "Bold",
+          "cut6_url_hex": "#FFFFFF",
+          "cut6_disclaimer_font_weight": "Bold",
+          "cut6_disclaimer_hex": "#F3F4F6",
+          "cut6_stroke_width_px": 1,
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0
+        },
         "tom_cut4_chart": {
           "duration_sec": 2.7,
           "paper_bg": "#FAF8F4",
@@ -66,76 +94,30 @@
             110,
             970
           ],
-          "lr_diff_px": 2,
-          "tb_diff_px": 1,
-          "source_pin": "tom_w2_p11_tools-hub-20-calculators.png"
+          "lr_diff_px": 1,
+          "tb_diff_px": 1
         }
       },
       "ig": {
-        "enabled": true,
+        "enabled": false,
         "mode": "reels",
         "scheduled_kst": "09:13",
-        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-26_ig/tom_truthofmarket_2026-12-26_ig.mp4",
-        "mp4_filename": "tom_truthofmarket_2026-12-26_ig.mp4",
-        "mp4_bytes": 2631418,
-        "source_episode_id": "tom_v3_2_ig_test_20261226_age63_irmaa_2yr_lookback_cliff",
-        "is_ai_generated": true,
-        "v3_2_spec": {
-          "standard_version": "v3.2",
-          "opaque_card_boxes": 0,
-          "fake_pill_ctas": 0,
-          "middle_dots": 0,
-          "locked_body_font_px": 42,
-          "locked_domain_font_px": 34,
-          "observed_all_cuts_body_font_sizes": [
-            42
-          ],
-          "max_line_width_px": 795,
-          "max_lr_diff_px": 1,
-          "disclaimer_cuts": [
-            6
-          ],
-          "de_ai_score": 0,
-          "clips_used": [
-            "TOM_Q14.mp4",
-            "TOM_Q15.mp4",
-            "TOM_Q19.mp4",
-            "TOM_Q20.mp4",
-            "TOM_Q22.mp4"
-          ],
-          "subtitle_lines": [
-            "Earn $1 over the age-63 cliff,",
-            "and pay $2,400+ more for Medicare.",
-            "Medicare checks your tax return",
-            "from two full years before age 65.",
-            "IRMAA is a hard cliff, not gradual.",
-            "One extra dollar hits both spouses.",
-            "Review your age-63 income each fall",
-            "before selling stock or converting.",
-            "Review your cash buffer math free",
-            "truthofmarket.com/go/ig"
-          ],
-          "sha256_16": "fa411733840e6e0e",
-          "tom_cut4_chart": {
-            "duration_sec": 2.7,
-            "paper_bg": "#FAF8F4",
-            "x_bounds": [
-              110,
-              970
-            ],
-            "lr_diff_px": 1,
-            "tb_diff_px": 1
-          }
-        },
-        "caption": "Crossing the age-63 Medicare IRMAA income line by a single dollar can trigger $2,400+ in extra annual Part B and Part D surcharges for a couple.\n\nMedicare uses a strict two-year lookback, meaning your age-63 capital gains, bonuses, or Roth conversions decide what you pay at age 65. Unlike tax brackets, IRMAA is a cliff, not a gradual curve. Save Cut 4 so you check your MAGI headroom before every December 31.\n\nDrop your target retirement age (e.g. 62) below. I'll reply with the 24-month cash buffer math for your bracket. Free math in bio: truthofmarket.com/go/ig\n\nEducational historical study only, not financial advice.\n\n#MedicareIRMAA #Age63Planning #RetirementTaxes #MedicarePlanning #RetirementPlanning"
+        "caption": "",
+        "skip_reason": "CAROUSEL_DAY_PROMO_ACTIVATE_NOW_01"
       },
       "ig_carousel": {
-        "enabled": false,
+        "enabled": true,
         "mode": "carousel",
         "scheduled_kst": "17:23",
-        "slide_urls": [],
-        "caption": "",
-        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+        "is_ai_generated": true,
+        "slide_urls": [
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-26/tom_carousel_2026-12-26_sweep_vs_sgov_lost_decade/slide_01.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-26/tom_carousel_2026-12-26_sweep_vs_sgov_lost_decade/slide_02.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-26/tom_carousel_2026-12-26_sweep_vs_sgov_lost_decade/slide_03.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-26/tom_carousel_2026-12-26_sweep_vs_sgov_lost_decade/slide_04.png",
+          "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/carousels_2026-12-26/tom_carousel_2026-12-26_sweep_vs_sgov_lost_decade/slide_05.png"
+        ],
+        "caption": "$300,000 in a 0.01% bank sweep earns $30/year versus $10,980/year in SGOV (3.66% as of 2026-12-23). Swipe all 5 cards and save before your next rebalance.\n\nInside this 1-page retirement cash sheet: the 2000-2010 0% S&P 500 decade, the $10,950/year sweep leak, and how a 24-month Treasury cushion prevents forced bottom sales during a -36.8% SMH slump.\n\nSend this to your spouse and run the free 60-second cash cushion check via @truthofmarket bio (truthofmarket.com/tools).\n\nEducational historical study only. Not financial advice.\n\n#RetirementPlanning #SGOV #TreasuryBills #SequenceRisk"
       },
       "yt": {
         "enabled": true,
@@ -146,15 +128,15 @@
         "lang": "en",
         "tags": [
           "RetirementPlanning",
-          "CashBuffer",
-          "SequenceRisk",
+          "SGOV",
           "TreasuryBills",
+          "SequenceRisk",
           "Shorts"
         ],
         "containsSyntheticMedia": false,
-        "title": "What $100K sitting in a 0.01% brokerage sweep really costs #Shorts",
-        "description": "Default brokerage cash sweeps often pay around 0.01%, earning ten dollars a year on $100,000 of retirement reserves.\n\nComparing idle sweep rates against short Treasury bills shows how much quiet yield retirees leave behind over five years.\n\nFree retirement cash-buffer worksheets (no login):\nhttps://truthofmarket.com/go/yt-b\n\nEducational historical study only, not financial advice.\n\n#Shorts #TreasuryBills #CashBuffer #RetirementPlanning",
-        "first_comment": "Check our free retirement cash-sleeve worksheets here (no login): https://truthofmarket.com/go/yt-b\n\nHave you checked the actual interest rate on your default brokerage cash sweep lately? Share below. (Educational study only, not financial advice.)",
+        "title": "Age 58 to 64 Early Retiree Lever | Taxable Cash Basis vs 100% IRA Pulls #Shorts",
+        "description": "Early retirees between 58 and 64 often pull 100% from pre-tax IRAs, pushing taxable MAGI higher than needed.\n\nBlending taxable cash basis (holding safe cash in SGOV at 3.66% as of 2026-12-23) can leave wider low-bracket room before Medicare.\n\nFree 60-second retirement withdrawal & buffer worksheet:\nhttps://truthofmarket.com/go/yt-b\n\nEducational historical study only. Not financial advice.\n\n#Shorts #EarlyRetirement #TaxPlanning #RetirementIncome #SGOV",
+        "first_comment": "Run your free 60-second Year-1 crash and SGOV T-Bill cushion math: https://truthofmarket.com/go/yt-b",
         "privacyStatus": "public",
         "selfDeclaredMadeForKids": false
       }
@@ -279,10 +261,10 @@
     "KFK": {
       "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-26/kfk_kidsfit_2026-12-26.mp4",
       "mp4_filename": "kfk_kidsfit_2026-12-26.mp4",
-      "mp4_bytes": 2886930,
-      "source_episode_id": "kfk_v3_2_20261226_yt_daily_20min_jump_habit",
+      "mp4_bytes": 2783660,
+      "source_episode_id": "kfk_go_20261226_yt_g6_to_m1_6cm_spurt",
       "v3_2_spec": {
-        "standard_version": "v3.2",
+        "standard_version": "v3.2.1",
         "opaque_card_boxes": 0,
         "fake_pill_ctas": 0,
         "middle_dots": 0,
@@ -291,37 +273,63 @@
         "observed_all_cuts_body_font_sizes": [
           46
         ],
-        "max_line_width_px": 778,
+        "max_line_width_px": 689,
         "max_lr_diff_px": 1,
         "disclaimer_cuts": [
           6
         ],
         "de_ai_score": 0,
         "clips_used": [
-          "W3_KFK_V114.mp4",
-          "W3_KFK_V115.mp4",
-          "KFK_AB08_PATTERN_B.mp4",
-          "KFK_AB09_PROOF_A.mp4",
-          "KFK_AB10_PROOF_B.mp4",
-          "KFK_Q02.mp4"
+          "W4_KFK_O487.mp4",
+          "W4_KFK_O513.mp4",
+          "W4_KFK_O482.mp4",
+          "W4_KFK_O500.mp4",
+          "W4_KFK_O481.mp4",
+          "W4_KFK_O499.mp4"
         ],
         "subtitle_lines": [
-          "주말에 한 번 두 시간씩 뛰는 것보다",
-          "평일 20분 움직임이 훨씬 알차요",
-          "아이 뼈와 근육은 몰아치는 운동보다",
-          "매일 가볍게 뛰는 자극을 좋아해요",
-          "줄넘기나 공놀이처럼 즐거운 놀이를",
-          "하교 뒤 20분만 루틴으로 잡아 보세요",
-          "낮에 몸을 적당히 쓰고 들어오면",
-          "밤에 잠드는 시간도 자연히 빨라져요",
-          "운동 기록과 함께 한 달 키 변화도",
-          "같이 체크해 보시면 재미있어요",
-          "우리 아이 성장 속도 무료 확인",
-          "kidsfit.co.kr"
+          "초6까지 조용히 5cm 크던 아이가",
+          "중1 여름 6cm 크기도 해요",
+          "그 시기를 잘 맞이하려면 초등 때",
+          "수면과 체력 기본기가 먼저예요",
+          "밤 9시 반 불 끄고 깊은 잠을",
+          "매일 지켜 주는 집이 달라요",
+          "아침 단백질 식사와 하루 15분",
+          "가벼운 운동이 큰 밑거름이에요",
+          "초등 4학년부터 여섯 달마다",
+          "키 기록을 차분히 이어 두세요",
+          "배우자 공유 / 병원 가기 전 저장",
+          "kidsfit.co.kr/go/yt-b"
         ],
-        "sha256_16": "a4abe0cb4f958089",
-        "measured_lufs": -24.2,
-        "actual_duration_sec": 14.0
+        "sha256_16": "62b329d397655e12",
+        "actual_duration_sec": 13.4,
+        "visual_lock": {
+          "standard_version": "v3.2.1",
+          "font_weight": "Bold (Malgun Gothic Bold)",
+          "body_text_hex": "#FFFFFF",
+          "stroke_width_px": 2,
+          "stroke_rgba": [
+            8,
+            12,
+            10,
+            228
+          ],
+          "drop_shadow_offsets_px": [
+            2,
+            4
+          ],
+          "drop_shadow_blur_px": 3.5,
+          "scrim_max_opacity": 0.3,
+          "scrim_peak_alpha_255": 76,
+          "scrim_edge_free_gradient": true,
+          "cut6_url_font_weight": "Bold",
+          "cut6_url_hex": "#FFFFFF",
+          "cut6_disclaimer_font_weight": "Bold",
+          "cut6_disclaimer_hex": "#F3F4F6",
+          "cut6_stroke_width_px": 1,
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0
+        }
       },
       "ig": {
         "enabled": true,
@@ -329,11 +337,11 @@
         "scheduled_kst": "12:33",
         "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-26_ig/kfk_kidsfit_2026-12-26_ig.mp4",
         "mp4_filename": "kfk_kidsfit_2026-12-26_ig.mp4",
-        "mp4_bytes": 2210719,
-        "source_episode_id": "kfk_v3_2_ig_boost_20261226_daily_10m_jump_vs_weekend",
+        "mp4_bytes": 2821177,
+        "source_episode_id": "kfk_go_20261226_ig_m1_summer_basics",
         "is_ai_generated": true,
         "v3_2_spec": {
-          "standard_version": "v3.2",
+          "standard_version": "v3.2.1",
           "opaque_card_boxes": 0,
           "fake_pill_ctas": 0,
           "middle_dots": 0,
@@ -342,44 +350,65 @@
           "observed_all_cuts_body_font_sizes": [
             46
           ],
-          "max_line_width_px": 770,
+          "max_line_width_px": 708,
           "max_lr_diff_px": 1,
           "disclaimer_cuts": [
             6
           ],
           "de_ai_score": 0,
           "clips_used": [
-            "W3_KFK_V119.mp4",
-            "KFK_Q04.mp4",
-            "KFK_Q05.mp4",
-            "KFK_Q06.mp4",
-            "W3_KFK_Q003.mp4"
+            "W4_KFK_O483.mp4",
+            "W4_KFK_O505.mp4",
+            "W4_KFK_O506.mp4",
+            "W4_KFK_O486.mp4",
+            "W4_KFK_O504.mp4",
+            "W4_KFK_O492.mp4"
           ],
           "subtitle_lines": [
-            "주말 2시간 몰아 운동보다",
-            "매일 10분 점프가 키에 유리해요",
-            "성장판은 일주일에 한 번 지칠 때보다",
-            "짧고 잦은 세로 자극에 반응해요",
-            "주말에 무리하면 무릎만 피곤하고",
-            "평일 5일은 자극이 0분이 돼요",
-            "저녁 먹기 전 거실 매트 위에서",
-            "딱 10분 점프 루틴을 시작하세요",
-            "우리 아이 성장 속도와 백분위 확인",
+            "유치원 사진에서 앞줄이었다고",
+            "초등 고학년까지 작은 건 아니에요",
+            "만 6세 키는 개월 수 영향이 커서",
+            "초등 3학년 뒤 흐름이 바뀌어요",
+            "밤잠 시각과 아침 계란 한 알",
+            "매일 쌓인 습관이 더 커요",
+            "아침 창가 햇빛 10분만 챙겨도",
+            "밤 9시 반 취침이 편해져요",
+            "사진 속 줄 서기 대신 6개월",
+            "백분위 흐름을 기록해 두세요",
+            "배우자 공유 / 병원 가기 전 저장",
             "kidsfit.co.kr/go/ig"
           ],
-          "sha256_16": "e7a05d98fc8afe6f",
-          "kfk_cut4_chart": {
-            "duration_sec": 2.7,
-            "paper_bg": "#FAF8F4",
-            "x_bounds": [
-              110,
-              970
+          "sha256_16": "5fcdf8c78ac53887",
+          "actual_duration_sec": 13.4,
+          "visual_lock": {
+            "standard_version": "v3.2.1",
+            "font_weight": "Bold (Malgun Gothic Bold)",
+            "body_text_hex": "#FFFFFF",
+            "stroke_width_px": 2,
+            "stroke_rgba": [
+              8,
+              12,
+              10,
+              228
             ],
-            "lr_diff_px": 1,
-            "tb_diff_px": 2
+            "drop_shadow_offsets_px": [
+              2,
+              4
+            ],
+            "drop_shadow_blur_px": 3.5,
+            "scrim_max_opacity": 0.3,
+            "scrim_peak_alpha_255": 76,
+            "scrim_edge_free_gradient": true,
+            "cut6_url_font_weight": "Bold",
+            "cut6_url_hex": "#FFFFFF",
+            "cut6_disclaimer_font_weight": "Bold",
+            "cut6_disclaimer_hex": "#F3F4F6",
+            "cut6_stroke_width_px": 1,
+            "opaque_card_boxes": 0,
+            "fake_pill_ctas": 0
           }
         },
-        "caption": "주말에 2시간 몰아서 운동시키는 것보다 평일 매일 10분 점프가 아이 성장판에 훨씬 유리해요.\n\n성장판은 일주일에 한 번 무리해서 지칠 때보다 짧더라도 매일 반복되는 수직 자극에 더 잘 반응합니다. 주말에 한 번 크게 뛰고 평일 5일을 책상에만 앉아 있으면 자극 공백이 너무 길어집니다. 4컷 체크표를 저장해 두셨다가 오늘 저녁 10분 점프 루틴으로 바꿔 보세요.\n\n아이 만 나이/키 숫자만 댓글로 남기시면 또래 백분위 구간 알려드릴게요! 직접 확인은 프로필 링크 kidsfit.co.kr/go/ig\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#초등키성장운동 #줄넘기키성장 #아이키성장 #질병관리청성장도표 #키즈핏"
+        "caption": "유치원 졸업 사진에서 앞줄에 섰다고 초등 고학년까지 앞줄에 서는 건 아니에요.\n\n만 5~7세는 생일 개월 수 차이가 커서 초등 3학년 이후 키 흐름이 바뀌는 아이가 많습니다. 반 순서표 대신 매달 같은 아침에 재고 6개월 단위로 질병관리청 2017 백분위를 기록해 두면 마음이 훨씬 차분해져요.\n\n우리 아이 최근 6개월 키 변화가 궁금하다면 저장해 두고 프로필 링크 kidsfit.co.kr/go/ig 에서 1분 무료로 확인해 보세요.\n\n질병관리청 2017 기준 참고용이며 비의료 정보입니다.\n\n#아이키성장 #초등키성장 #예상키확인 #질병관리청성장도표"
       },
       "ig_carousel": {
         "enabled": false,
@@ -387,7 +416,7 @@
         "scheduled_kst": "20:47",
         "slide_urls": [],
         "caption": "",
-        "defer_reason": "CAROUSEL_PAUSED_V3_2_REELS_FOCUS"
+        "defer_reason": "REELS_DAY_PROMO_ACTIVATE_NOW_01"
       },
       "yt": {
         "enabled": true,
@@ -399,13 +428,14 @@
         "tags": [
           "아이키성장",
           "질병관리청성장도표",
+          "예상키확인",
           "초등키성장",
           "Shorts"
         ],
         "containsSyntheticMedia": false,
-        "title": "주말 몰아치기 운동보다 평일 20분 줄넘기가 좋은 이유 #Shorts",
-        "description": "아이 활동은 주말에 한꺼번에 두 시간 몰아서 하는 것보다 평일 하교 뒤 20분씩 가볍게 뛰는 루틴이 훨씬 꾸준히 이어져요.\n\n낮에 몸을 잘 쓰고 들어오면 밤잠도 깊어지니 매달 같은 날 아침 키 기록과 함께 챙겨 보세요.\n\n상업성 영양제 광고 없이 질병관리청 2017 성장 속도 무료 확인:\nhttps://kidsfit.co.kr/go/yt-b\n\n질병관리청 2017 공식 성장도표 기준 비의료 교육 정보입니다.\n\n#Shorts #초등운동습관 #아이키성장 #질병관리청성장도표",
-        "first_comment": "우리 아이 6개월 성장 속도와 백분위 무료 확인 (광고 0건): https://kidsfit.co.kr/go/yt-b\n\n아이가 요즘 제일 좋아하는 바깥 놀이나 운동은 무엇인가요? 댓글로 알려 주세요. (질병관리청 2017 기준 비의료 교육 정보입니다.)",
+        "title": "초6까지 5cm 크다 중1 여름 6개월 만에 6cm 크는 아이의 초등 기본기 3가지 #Shorts",
+        "description": "초등 6학년 때까지 조용히 5cm씩 자라던 아이가 중1 여름 방학 6개월 만에 6cm 넘게 크는 경우도 많아요.\n\n초등 4~6학년 수면, 단백질 식사, 6개월 키 기록을 차근차근 이어 두면 변화 시점이 선명하게 보입니다.\n\n상업성 영양제 광고 없이 1분 무료 백분위 확인:\nhttps://kidsfit.co.kr/go/yt-b\n\n질병관리청 2017 기준 참고용이며 비의료 정보입니다.\n\n#Shorts #초등고학년키 #아이키성장 #예상키확인 #질병관리청성장도표",
+        "first_comment": "질병관리청 2017 기준 우리 아이 개월 수 백분위 1분 무료 확인: https://kidsfit.co.kr/go/yt-b",
         "privacyStatus": "public",
         "selfDeclaredMadeForKids": false
       }

@@ -3,22 +3,22 @@
 """
 scripts/report_ig_kfk_tom_boost_verdict_1228.py
 ================================================================================
-Dream Company — [PROMO-IG-KFK-TOM-BOOST-01 · PROMO-TOM-IG-7D-TEST-01]
-Automated 2026-12-28 20:00 KST Integrated Go/No-Go Verdict Reporter (KFK 7 + TOM 7):
+Dream Company — [PROMO-ACTIVATE-NOW-01-GO]
+Automated 2026-12-28 20:00 KST KFK & TOM Instagram Reels vs Carousel Comparison Report:
   - Read-only official Meta Graph API v22.0 collector (zero bot logins, zero token echo).
-  - Aggregates 2026-12-22 ~ 2026-12-28 KST published Reels for KFK (@kids_fit1) &
-    TOM (@truthofmarket):
-      * Views (individual + median)
-      * Average watch time (`ig_reels_avg_watch_time`, ms -> sec)
-      * Reels skip rate (explicitly marks `API_UNAVAILABLE` if unsupported by v22.0)
-      * Saves (`saved`)
-      * Profile Visits (media `profile_visits` / account-level `profile_views` note)
-  - Verdict logic:
-      * KFK: 500+ views breakthrough & skip rate < 70% check
-      * TOM: median Views <= 5 -> formal TOM Instagram freeze recommendation
-  - Dispatches report to `beable9489@gmail.com` (`[PROMO-IG-KFK-TOM-BOOST-01 결과]`)
-    and `@Allcompany1_bot` (chat 755033799) in live mode; `--dry-run` verifies live
-    API connectivity + verdict logic + payload rendering with ZERO sends.
+  - Withdrawn legacy TOM IG freeze branch COMPLETELY REMOVED (zero freeze / zero disable logic).
+  - Aggregates 2026-12-22 ~ 2026-12-28 KST published Instagram Reels AND Carousels
+    for KFK (@kids_fit1) and TOM (@truthofmarket):
+      * Reels: views (total + median), reach, saved, shares, save-rate,
+        avg watch time (`ig_reels_avg_watch_time` ms -> s), reels skip rate
+        (explicitly `API_UNAVAILABLE` if unsupported by v22.0), profile visits
+      * Carousels (`CAROUSEL_ALBUM`): views/reach (total + median), saved, shares,
+        save-rate, profile visits
+  - Outputs side-by-side Reels vs Carousel comparison & next-week Reels:Carousel
+    ratio recommendation (`5:2` / `4:3` / `3:4`) per division.
+  - Dispatches report to `beable9489@gmail.com` (`[DreamCompany 보고] [PROMO-ACTIVATE-NOW-01 12/28 비교 리포트]`)
+    and `@Allcompany1_bot` (chat 755033799, `--no-email-copy`) in live mode;
+    `--dry-run` verifies live Graph API connectivity + comparison logic with ZERO sends.
 """
 from __future__ import annotations
 
@@ -41,13 +41,12 @@ HQ_ROOT = Path(__file__).resolve().parent.parent
 VAULT_PATH = HQ_ROOT / "shorts_automation_hq" / "data" / "instagram_api_vault.json"
 ENV_PATH = HQ_ROOT / ".env"
 TG_BRIDGE_JS = HQ_ROOT / "1사업부" / "scripts" / "master_hq_telegram_bridge.js"
-OUT_LIVE_JSON = HQ_ROOT / "data" / "daily_manifests" / "ig_kfk_tom_boost_verdict_2026-12-28.json"
-OUT_DRYRUN_JSON = HQ_ROOT / "deliverables" / "qa_ig_kfk_tom_boost_1222_28" / "verdict_1228_dryrun_preview.json"
+OUT_LIVE_JSON = HQ_ROOT / "data" / "daily_manifests" / "ig_kfk_tom_reels_vs_carousel_2026-12-28.json"
+OUT_DRYRUN_JSON = HQ_ROOT / "deliverables" / "promo_activate_now_01_20261224" / "verdict_1228_reels_vs_carousel_dryrun.json"
 
 GRAPH_API_BASE = "https://graph.facebook.com/v22.0"
 KST = dt.timezone(dt.timedelta(hours=9))
-UTC = dt.timezone.utc
-USER_AGENT = "DreamCompany-IG-Boost-Verdict/1.0"
+USER_AGENT = "DreamCompany-IG-ReelsVsCarousel/2.0"
 
 WINDOW_START_DATE = "2026-12-22"
 WINDOW_END_DATE = "2026-12-28"
@@ -136,83 +135,73 @@ def _extract_metric_val(data_list: List[Dict[str, Any]], name: str) -> Optional[
     return None
 
 
-def _probe_single_reel_insights(media_id: str, token: str) -> Dict[str, Any]:
-    """
-    Probes Meta Graph API v22.0 Reel insights cleanly:
-      - Core batch: views, reach, saved, shares, ig_reels_avg_watch_time
-      - Optional probe: profile_visits (media-level; falls back to API_UNAVAILABLE if unsupported)
-      - Optional probe: reels_skip_rate / ig_reels_skip_rate (explicitly marks API_UNAVAILABLE if unsupported)
-    """
+def _probe_media_insights(media_id: str, fmt: str, token: str) -> Dict[str, Any]:
+    """Probes Meta Graph API v22.0 insights cleanly for either REELS or CAROUSEL."""
+    is_reel = (fmt == "REELS")
     result: Dict[str, Any] = {
-        "views": None,
-        "reach": None,
-        "saved": None,
-        "shares": None,
-        "avg_watch_time_sec": None,
+        "views": 0,
+        "reach": 0,
+        "saved": 0,
+        "shares": 0,
+        "avg_watch_time_sec": None if is_reel else "N/A_CAROUSEL",
+        "reels_skip_rate": "API_UNAVAILABLE" if is_reel else "N/A_CAROUSEL",
         "profile_visits": "API_UNAVAILABLE",
-        "reels_skip_rate": "API_UNAVAILABLE",
         "api_notes": [],
     }
 
-    # 1) Core Reel metrics (v22.0)
-    for m_batch in (
-        "views,reach,saved,shares,ig_reels_avg_watch_time",
-        "views,reach,saved,shares",
-        "plays,reach,saved,shares,ig_reels_avg_watch_time",
-    ):
+    batches = (
+        ("views,reach,saved,shares,ig_reels_avg_watch_time", "views,reach,saved,shares")
+        if is_reel
+        else ("views,reach,saved,shares", "reach,saved,shares", "reach,saved")
+    )
+    for m_batch in batches:
         st, body = _graph_get(f"{media_id}/insights", {"metric": m_batch}, token)
         if st == 200 and isinstance(body.get("data"), list):
             dl = body["data"]
             v = _extract_metric_val(dl, "views")
-            if v is None:
-                v = _extract_metric_val(dl, "plays")
-            result["views"] = int(v) if v is not None else 0
             r = _extract_metric_val(dl, "reach")
-            result["reach"] = int(r) if r is not None else 0
             sv = _extract_metric_val(dl, "saved")
-            result["saved"] = int(sv) if sv is not None else 0
             sh = _extract_metric_val(dl, "shares")
+            result["reach"] = int(r) if r is not None else 0
+            result["views"] = int(v) if v is not None else result["reach"]
+            result["saved"] = int(sv) if sv is not None else 0
             result["shares"] = int(sh) if sh is not None else 0
-            awt_ms = _extract_metric_val(dl, "ig_reels_avg_watch_time")
-            if awt_ms is not None:
-                # Meta returns ig_reels_avg_watch_time in milliseconds
-                result["avg_watch_time_sec"] = round(awt_ms / 1000.0, 2) if awt_ms > 100 else round(awt_ms, 2)
+            if is_reel:
+                awt_ms = _extract_metric_val(dl, "ig_reels_avg_watch_time")
+                if awt_ms is not None:
+                    result["avg_watch_time_sec"] = round(awt_ms / 1000.0, 2) if awt_ms > 100 else round(awt_ms, 2)
             break
-        else:
-            err_msg = ((body.get("error") or {}).get("message") or str(body))[:140]
-            result["api_notes"].append(f"core({m_batch})->HTTP {st}:{err_msg}")
+        err_msg = ((body.get("error") or {}).get("message") or str(body))[:140]
+        result["api_notes"].append(f"{m_batch}->HTTP {st}:{err_msg}")
 
-    # 2) Separate probe for avg_watch_time if first batch fell back
-    if result["avg_watch_time_sec"] is None:
+    if is_reel and result["avg_watch_time_sec"] is None:
         st, body = _graph_get(f"{media_id}/insights", {"metric": "ig_reels_avg_watch_time"}, token)
         if st == 200 and isinstance(body.get("data"), list):
             awt_ms = _extract_metric_val(body["data"], "ig_reels_avg_watch_time")
             if awt_ms is not None:
                 result["avg_watch_time_sec"] = round(awt_ms / 1000.0, 2) if awt_ms > 100 else round(awt_ms, 2)
-        else:
+        if result["avg_watch_time_sec"] is None:
             result["avg_watch_time_sec"] = "API_UNAVAILABLE"
 
-    # 3) Separate probe for media-level profile_visits (often unsupported on REELS in v22.0)
     st_pv, body_pv = _graph_get(f"{media_id}/insights", {"metric": "profile_visits"}, token)
     if st_pv == 200 and isinstance(body_pv.get("data"), list):
         pv = _extract_metric_val(body_pv["data"], "profile_visits")
         if pv is not None:
             result["profile_visits"] = int(pv)
 
-    # 4) Separate probe for reels_skip_rate (Meta Graph API v22.0 generally does NOT expose Reels skip rate)
-    for skip_metric in ("ig_reels_skip_rate", "reels_skip_rate"):
-        st_sk, body_sk = _graph_get(f"{media_id}/insights", {"metric": skip_metric}, token)
-        if st_sk == 200 and isinstance(body_sk.get("data"), list):
-            sk = _extract_metric_val(body_sk["data"], skip_metric)
-            if sk is not None:
-                result["reels_skip_rate"] = round(sk, 2)
-                break
+    if is_reel:
+        for skip_metric in ("ig_reels_skip_rate", "reels_skip_rate"):
+            st_sk, body_sk = _graph_get(f"{media_id}/insights", {"metric": skip_metric}, token)
+            if st_sk == 200 and isinstance(body_sk.get("data"), list):
+                sk = _extract_metric_val(body_sk["data"], skip_metric)
+                if sk is not None:
+                    result["reels_skip_rate"] = round(sk, 2)
+                    break
 
     return result
 
 
 def _probe_account_profile_visits_7d(uid: str, token: str, start_date: str, end_date: str) -> Any:
-    """Queries account-level 7-day profile_views / profile_links_taps (v22.0 metric_type=total_value)."""
     since_ts = int(dt.datetime.fromisoformat(f"{start_date}T00:00:00+09:00").timestamp())
     until_ts = int(dt.datetime.fromisoformat(f"{end_date}T23:59:59+09:00").timestamp())
     st, body = _graph_get(
@@ -233,7 +222,38 @@ def _probe_account_profile_visits_7d(uid: str, token: str, start_date: str, end_
     return "API_UNAVAILABLE"
 
 
-def collect_division_window_report(
+def _summarize_bucket(items: List[Dict[str, Any]], fmt: str) -> Dict[str, Any]:
+    views_list = [int(x.get("views") or 0) for x in items]
+    reach_list = [int(x.get("reach") or 0) for x in items]
+    saves_list = [int(x.get("saved") or 0) for x in items]
+    shares_list = [int(x.get("shares") or 0) for x in items]
+    tot_reach = sum(reach_list)
+    tot_saves = sum(saves_list)
+    tot_shares = sum(shares_list)
+    save_rate_pct = round((tot_saves / tot_reach) * 100.0, 2) if tot_reach > 0 else 0.0
+    share_rate_pct = round((tot_shares / tot_reach) * 100.0, 2) if tot_reach > 0 else 0.0
+
+    awt_nums = [x["avg_watch_time_sec"] for x in items if isinstance(x.get("avg_watch_time_sec"), (int, float)) and int(x.get("views") or 0) > 0]
+    skip_nums = [x["reels_skip_rate"] for x in items if isinstance(x.get("reels_skip_rate"), (int, float)) and int(x.get("views") or 0) > 0]
+
+    return {
+        "format": fmt,
+        "count": len(items),
+        "total_views": sum(views_list),
+        "median_views": round(float(statistics.median(views_list)), 1) if views_list else 0.0,
+        "max_views": max(views_list) if views_list else 0,
+        "total_reach": tot_reach,
+        "median_reach": round(float(statistics.median(reach_list)), 1) if reach_list else 0.0,
+        "total_saves": tot_saves,
+        "total_shares": tot_shares,
+        "save_rate_pct": save_rate_pct,
+        "share_rate_pct": share_rate_pct,
+        "avg_watch_time_sec": (round(sum(awt_nums) / len(awt_nums), 2) if awt_nums else ("API_UNAVAILABLE" if fmt == "REELS" else "N/A_CAROUSEL")),
+        "reels_skip_rate_pct": (round(sum(skip_nums) / len(skip_nums), 2) if skip_nums else ("API_UNAVAILABLE" if fmt == "REELS" else "N/A_CAROUSEL")),
+    }
+
+
+def collect_division_comparison(
     div: str,
     cred: Dict[str, str],
     start_date: str,
@@ -244,12 +264,12 @@ def collect_division_window_report(
     token = cred["token"]
     handle = cred["handle"]
     if not uid or not token:
-        return {"div": div, "handle": handle, "status": "MISSING_CREDENTIALS", "reels": []}
+        return {"div": div, "handle": handle, "status": "MISSING_CREDENTIALS", "reels": [], "carousels": []}
 
     st_prof, prof = _graph_get(uid, {"fields": "id,username,followers_count,media_count"}, token)
     st_med, med = _graph_get(
         f"{uid}/media",
-        {"fields": "id,permalink,caption,timestamp,media_type,media_product_type,like_count,comments_count", "limit": "30"},
+        {"fields": "id,permalink,caption,timestamp,media_type,media_product_type,like_count,comments_count", "limit": "40"},
         token,
     )
     if st_med != 200:
@@ -259,71 +279,67 @@ def collect_division_window_report(
             "status": f"GRAPH_ERROR_HTTP_{st_med}",
             "error": (med.get("error") or {}).get("message", str(med))[:200],
             "reels": [],
+            "carousels": [],
         }
 
     all_media = med.get("data") or []
-    window_reels: List[Dict[str, Any]] = []
+    win_reels: List[Dict[str, Any]] = []
+    win_carousels: List[Dict[str, Any]] = []
+
     for item in all_media:
-        mtype = str(item.get("media_product_type") or item.get("media_type") or "").upper()
-        if mtype not in ("REELS", "VIDEO"):
-            continue
+        mtype = str(item.get("media_type") or "").upper()
+        ptype = str(item.get("media_product_type") or "").upper()
         ts_kst = _parse_ts_kst(str(item.get("timestamp") or ""))
         if not ts_kst:
             continue
         d_kst = ts_kst.strftime("%Y-%m-%d")
-        if start_date <= d_kst <= end_date:
-            window_reels.append({**item, "_kst_date": d_kst, "_kst_ts": ts_kst.isoformat(timespec="seconds")})
+        if not (start_date <= d_kst <= end_date):
+            continue
+        rec = {**item, "_kst_date": d_kst, "_kst_ts": ts_kst.isoformat(timespec="seconds")}
+        if mtype == "CAROUSEL_ALBUM":
+            win_carousels.append(rec)
+        elif ptype == "REELS" or mtype == "VIDEO":
+            win_reels.append(rec)
 
-    # In --dry-run (before 12/22), probe the latest 1 published reel so we live-verify v22.0 insights fields!
-    probe_mode = "window_1222_1228"
-    if not window_reels and sample_latest_if_empty:
-        latest_reels = [
-            m for m in all_media
-            if str(m.get("media_product_type") or m.get("media_type") or "").upper() in ("REELS", "VIDEO")
-        ][:1]
-        for item in latest_reels:
+    probe_mode = f"window_{start_date}_to_{end_date}"
+    if sample_latest_if_empty and not win_reels and not win_carousels:
+        for item in all_media[:2]:
             ts_kst = _parse_ts_kst(str(item.get("timestamp") or ""))
-            window_reels.append({
-                **item,
-                "_kst_date": ts_kst.strftime("%Y-%m-%d") if ts_kst else "",
-                "_kst_ts": ts_kst.isoformat(timespec="seconds") if ts_kst else "",
+            rec = {**item, "_kst_date": ts_kst.strftime("%Y-%m-%d") if ts_kst else "", "_kst_ts": ts_kst.isoformat(timespec="seconds") if ts_kst else ""}
+            if str(item.get("media_type") or "").upper() == "CAROUSEL_ALBUM":
+                win_carousels.append(rec)
+            else:
+                win_reels.append(rec)
+        probe_mode = "dryrun_live_schema_probe"
+
+    def _enrich(raw_items: List[Dict[str, Any]], fmt: str) -> List[Dict[str, Any]]:
+        out = []
+        for r in sorted(raw_items, key=lambda x: x.get("_kst_ts") or ""):
+            mid = str(r["id"])
+            ins = _probe_media_insights(mid, fmt, token)
+            cap_first = (str(r.get("caption") or "").splitlines()[0] if r.get("caption") else "")[:88]
+            out.append({
+                "date_kst": r["_kst_date"],
+                "published_at_kst": r["_kst_ts"],
+                "format": fmt,
+                "media_id": mid,
+                "permalink": r.get("permalink") or "",
+                "caption_lead": cap_first,
+                "views": ins["views"],
+                "reach": ins["reach"],
+                "saved": ins["saved"],
+                "shares": ins["shares"],
+                "avg_watch_time_sec": ins["avg_watch_time_sec"],
+                "reels_skip_rate": ins["reels_skip_rate"],
+                "likes": int(r.get("like_count") or 0),
+                "comments": int(r.get("comments_count") or 0),
+                "profile_visits": ins["profile_visits"],
             })
-        probe_mode = "dryrun_live_schema_probe_latest_1"
+        return out
 
-    enriched: List[Dict[str, Any]] = []
-    for r in sorted(window_reels, key=lambda x: x.get("_kst_ts") or ""):
-        mid = str(r["id"])
-        ins = _probe_single_reel_insights(mid, token)
-        cap_first = (str(r.get("caption") or "").splitlines()[0] if r.get("caption") else "")[:90]
-        enriched.append({
-            "date_kst": r["_kst_date"],
-            "published_at_kst": r["_kst_ts"],
-            "media_id": mid,
-            "permalink": r.get("permalink") or "",
-            "caption_lead": cap_first,
-            "views": ins["views"] if isinstance(ins["views"], int) else 0,
-            "reach": ins["reach"] if isinstance(ins["reach"], int) else 0,
-            "avg_watch_time_sec": ins["avg_watch_time_sec"],
-            "reels_skip_rate": ins["reels_skip_rate"],
-            "saved": ins["saved"] if isinstance(ins["saved"], int) else 0,
-            "shares": ins["shares"] if isinstance(ins["shares"], int) else 0,
-            "likes": int(r.get("like_count") or 0),
-            "comments": int(r.get("comments_count") or 0),
-            "profile_visits": ins["profile_visits"],
-        })
-
-    views_list = [x["views"] for x in enriched]
-    saves_list = [x["saved"] for x in enriched]
-    awt_nums = [x["avg_watch_time_sec"] for x in enriched if x["views"] > 0 and isinstance(x["avg_watch_time_sec"], (int, float))]
-    skip_nums = [x["reels_skip_rate"] for x in enriched if x["views"] > 0 and isinstance(x["reels_skip_rate"], (int, float))]
-    acct_profile_views_7d = _probe_account_profile_visits_7d(uid, token, start_date, end_date)
-
-    median_views = round(float(statistics.median(views_list)), 1) if views_list else 0.0
-    max_views = max(views_list) if views_list else 0
-    total_views = sum(views_list)
-    total_saves = sum(saves_list)
-    avg_awt = round(sum(awt_nums) / len(awt_nums), 2) if awt_nums else "API_UNAVAILABLE"
-    avg_skip = round(sum(skip_nums) / len(skip_nums), 2) if skip_nums else "API_UNAVAILABLE"
+    reels_enr = _enrich(win_reels, "REELS")
+    car_enr = _enrich(win_carousels, "CAROUSEL")
+    acct_pv_7d = _probe_account_profile_visits_7d(uid, token, start_date, end_date)
 
     return {
         "div": div,
@@ -334,168 +350,219 @@ def collect_division_window_report(
         "media_count": prof.get("media_count"),
         "status": "OK",
         "probe_mode": probe_mode,
-        "reels_count": len(enriched),
-        "median_views": median_views,
-        "max_views": max_views,
-        "total_views": total_views,
-        "total_saves": total_saves,
-        "avg_watch_time_sec": avg_awt,
-        "reels_skip_rate_pct": avg_skip,
-        "account_profile_views_7d": acct_profile_views_7d,
-        "reels": enriched,
+        "account_profile_views_7d": acct_pv_7d,
+        "reels_summary": _summarize_bucket(reels_enr, "REELS"),
+        "carousel_summary": _summarize_bucket(car_enr, "CAROUSEL"),
+        "reels": reels_enr,
+        "carousels": car_enr,
     }
 
 
-def evaluate_verdicts(kfk_rep: Dict[str, Any], tom_rep: Dict[str, Any]) -> Dict[str, Any]:
-    # KFK Go/No-Go: 500+ views breakthrough & skip rate < 70% (if API supports skip rate)
-    kfk_500_hit = int(kfk_rep.get("max_views") or 0) >= 500
-    kfk_skip = kfk_rep.get("reels_skip_rate_pct")
-    if isinstance(kfk_skip, (int, float)):
-        kfk_skip_pass = kfk_skip < 70.0
-        kfk_skip_status = f"{kfk_skip}% ({'PASS <70%' if kfk_skip_pass else 'FAIL >=70%'})"
-    else:
-        kfk_skip_pass = None
-        kfk_skip_status = "API_UNAVAILABLE (인스타 앱 인사이트에서 스킵률 수동 확인 필요)"
+def evaluate_reels_vs_carousel_mix(div: str, rep: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Compares Reels vs Carousel performance and recommends next week's Reels:Carousel ratio.
+    NOTE: Both KFK and TOM stay ACTIVE (zero freeze/disable recommendation).
+    """
+    rs = rep.get("reels_summary") or {}
+    cs = rep.get("carousel_summary") or {}
+    r_cnt = int(rs.get("count") or 0)
+    c_cnt = int(cs.get("count") or 0)
+    r_med = float(rs.get("median_views") or 0.0)
+    c_med = float(cs.get("median_views") or 0.0)
+    r_save = int(rs.get("total_saves") or 0) + int(rs.get("total_shares") or 0)
+    c_save = int(cs.get("total_saves") or 0) + int(cs.get("total_shares") or 0)
+    r_sr = float(rs.get("save_rate_pct") or 0.0)
+    c_sr = float(cs.get("save_rate_pct") or 0.0)
 
-    if kfk_500_hit and (kfk_skip_pass is not False):
-        kfk_verdict = "GO_SCALE_KFK_IG_BOOST_FORMAT"
-        kfk_summary = (
-            f"KFK 500뷰+ 돌파 달성 (최고 {kfk_rep.get('max_views')}뷰 · 중앙값 {kfk_rep.get('median_views')}뷰 · "
-            f"저장 {kfk_rep.get('total_saves')}건 · 스킵률 {kfk_skip_status}). 1월 릴스 표준으로 채택·확장 권장."
-        )
-    else:
-        kfk_verdict = "ITERATE_KFK_IG_HOOK_AND_TIMING"
-        kfk_summary = (
-            f"KFK 500뷰 미달 (최고 {kfk_rep.get('max_views')}뷰 · 중앙값 {kfk_rep.get('median_views')}뷰 · "
-            f"저장 {kfk_rep.get('total_saves')}건 · 평균시청 {kfk_rep.get('avg_watch_time_sec')}초 · 스킵률 {kfk_skip_status}). "
-            f"상위 저장/시청시간 소재 중심 2차 훅 개선 권고."
-        )
+    default_ratio = "4 Reels : 3 Carousels" if div == "KFK" else "5 Reels : 2 Carousels"
 
-    # TOM Go/No-Go: median Views <= 5 -> formal TOM Instagram freeze recommendation!
-    tom_med = float(tom_rep.get("median_views") or 0.0)
-    tom_cnt = int(tom_rep.get("reels_count") or 0)
-    if tom_cnt > 0 and tom_med <= 5.0:
-        tom_verdict = "NO_GO_RECOMMEND_FREEZE_TOM_IG"
-        tom_summary = (
-            f"[TOM 인스타 동결 권고] 12/22~12/28 7일 실험 결과 TOM 릴스 중앙값 {tom_med}뷰 (<= 5뷰 기준 미달, "
-            f"총 {tom_rep.get('total_views')}뷰 · 저장 {tom_rep.get('total_saves')}건). "
-            f"@truthofmarket 인스타 릴스 자동 발행을 공식 동결(enabled=false)하고 TOM 리소스를 YouTube Shorts·Pinterest·Threads에 100% 집중 권고."
-        )
-    elif tom_cnt == 0:
-        tom_verdict = "NO_DATA_YET_IN_WINDOW"
-        tom_summary = "12/22~12/28 구간 TOM 발행 릴스 0건 (집계 시점 이전 또는 발행 누락 확인 필요)."
-    else:
-        tom_verdict = "GO_KEEP_TOM_IG_ACTIVE"
-        tom_summary = (
-            f"TOM 인스타 생존 기준 통과 (중앙값 {tom_med}뷰 > 5뷰 · 최고 {tom_rep.get('max_views')}뷰 · "
-            f"저장 {tom_rep.get('total_saves')}건 · 평균시청 {tom_rep.get('avg_watch_time_sec')}초). 기한형/손실숫자 포맷 유지 권장."
-        )
+    if r_cnt == 0 and c_cnt == 0:
+        return {
+            "decision": "KEEP_CURRENT_MIX_INSUFFICIENT_DATA",
+            "recommended_next_week_ratio": default_ratio,
+            "winner_format": "PENDING",
+            "summary": f"{div} 집계 구간 내 게시물 부족 -> 현행 비율({default_ratio}) 1주 추가 관찰.",
+        }
 
+    if c_cnt == 0:
+        return {
+            "decision": "OBSERVE_CAROUSEL_BASELINE",
+            "recommended_next_week_ratio": default_ratio,
+            "winner_format": "REELS_ONLY_SO_FAR",
+            "summary": (
+                f"{div} 캐러셀 실측 표본 0건(릴스 {r_cnt}편, 중앙값 {r_med}뷰, 저장+공유 {r_save}건). "
+                f"예정된 캐러셀 발행분 누적 후 비교 지속 (현행 {default_ratio} 유지)."
+            ),
+        }
+
+    # Compare engagement efficiency (save+share rate + median reach/views)
+    carousel_leads = (c_sr > r_sr and c_save >= r_save) or (c_med > r_med * 1.15)
+    reels_leads = (r_med > c_med * 1.25 and r_save >= c_save)
+
+    if carousel_leads:
+        ratio = "3 Reels : 4 Carousels" if div == "KFK" else "4 Reels : 3 Carousels"
+        return {
+            "decision": "EXPAND_SAVE_CAROUSEL_SHARE",
+            "recommended_next_week_ratio": ratio,
+            "winner_format": "CAROUSEL",
+            "summary": (
+                f"{div} 저장형 캐러셀 우세 (캐러셀 중앙값 {c_med}뷰 / 저장률 {c_sr}% / 저장+공유 {c_save}건 vs "
+                f"릴스 중앙값 {r_med}뷰 / 저장률 {r_sr}% / 저장+공유 {r_save}건). 다음 주 {ratio} 권장."
+            ),
+        }
+    if reels_leads:
+        ratio = "5 Reels : 2 Carousels"
+        return {
+            "decision": "EXPAND_REELS_SHARE",
+            "recommended_next_week_ratio": ratio,
+            "winner_format": "REELS",
+            "summary": (
+                f"{div} 릴스 도달 우세 (릴스 중앙값 {r_med}뷰 / 저장+공유 {r_save}건 vs "
+                f"캐러셀 중앙값 {c_med}뷰 / 저장+공유 {c_save}건). 다음 주 {ratio} 권장."
+            ),
+        }
     return {
-        "kfk_verdict": kfk_verdict,
-        "kfk_500_views_hit": kfk_500_hit,
-        "kfk_skip_rate_status": kfk_skip_status,
-        "kfk_summary": kfk_summary,
-        "tom_verdict": tom_verdict,
-        "tom_median_views": tom_med,
-        "tom_freeze_recommended": (tom_verdict == "NO_GO_RECOMMEND_FREEZE_TOM_IG"),
-        "tom_summary": tom_summary,
+        "decision": "HOLD_BALANCED_MIX",
+        "recommended_next_week_ratio": default_ratio,
+        "winner_format": "BALANCED",
+        "summary": (
+            f"{div} 릴스(중앙값 {r_med}뷰, 저장률 {r_sr}%)와 캐러셀(중앙값 {c_med}뷰, 저장률 {c_sr}%) 균형 구간. "
+            f"다음 주 {default_ratio} 유지 권장."
+        ),
     }
 
 
 def build_report_texts(
     kfk_rep: Dict[str, Any],
     tom_rep: Dict[str, Any],
-    verdict: Dict[str, Any],
+    kfk_mix: Dict[str, Any],
+    tom_mix: Dict[str, Any],
     now_kst: dt.datetime,
 ) -> Tuple[str, str, str]:
-    subject = "[PROMO-IG-KFK-TOM-BOOST-01 결과] 12/22~12/28 KFK·TOM 인스타 릴스 통합 Go/No-Go 판정"
+    subject = "[DreamCompany 보고] [PROMO-ACTIVATE-NOW-01 12/28 비교 리포트] KFK·TOM 인스타 릴스 vs 캐러셀"
 
-    def _rows_html(rep: Dict[str, Any]) -> str:
-        if not rep.get("reels"):
-            return "<tr><td colspan='7' style='padding:6px;border:1px solid #ddd;text-align:center;'>해당 기간 집계 릴스 0건</td></tr>"
-        out = []
-        for r in rep["reels"]:
-            link = html.escape(r["permalink"] or r["media_id"])
-            lead = html.escape(r["caption_lead"])
-            out.append(
+    def _bucket_row(div: str, b: Dict[str, Any]) -> str:
+        return (
+            f"<tr>"
+            f"<td style='padding:6px;border:1px solid #ddd;'><b>{div} {b['format']}</b></td>"
+            f"<td style='padding:6px;border:1px solid #ddd;text-align:right;'>{b['count']}</td>"
+            f"<td style='padding:6px;border:1px solid #ddd;text-align:right;'>{b['total_views']}</td>"
+            f"<td style='padding:6px;border:1px solid #ddd;text-align:right;'><b>{b['median_views']}</b></td>"
+            f"<td style='padding:6px;border:1px solid #ddd;text-align:right;'>{b['total_reach']}</td>"
+            f"<td style='padding:6px;border:1px solid #ddd;text-align:right;'>{b['total_saves']} ({b['save_rate_pct']}%)</td>"
+            f"<td style='padding:6px;border:1px solid #ddd;text-align:right;'>{b['total_shares']}</td>"
+            f"<td style='padding:6px;border:1px solid #ddd;text-align:right;'>{b['avg_watch_time_sec']}</td>"
+            f"<td style='padding:6px;border:1px solid #ddd;text-align:right;'>{b['reels_skip_rate_pct']}</td>"
+            f"</tr>"
+        )
+
+    def _detail_rows(rep: Dict[str, Any]) -> str:
+        combined = sorted((rep.get("reels") or []) + (rep.get("carousels") or []), key=lambda x: x.get("published_at_kst") or "")
+        if not combined:
+            return "<tr><td colspan='8' style='padding:6px;border:1px solid #ddd;text-align:center;'>해당 기간 게시물 0건</td></tr>"
+        rows = []
+        for x in combined:
+            link = html.escape(x["permalink"] or x["media_id"])
+            lead = html.escape(x["caption_lead"])
+            rows.append(
                 f"<tr>"
-                f"<td style='padding:5px 7px;border:1px solid #ddd;white-space:nowrap;'>{r['date_kst']}</td>"
+                f"<td style='padding:5px 7px;border:1px solid #ddd;white-space:nowrap;'>{x['date_kst']}</td>"
+                f"<td style='padding:5px 7px;border:1px solid #ddd;'><b>{x['format']}</b></td>"
                 f"<td style='padding:5px 7px;border:1px solid #ddd;'><a href='{link}'>{lead}</a></td>"
-                f"<td style='padding:5px 7px;border:1px solid #ddd;text-align:right;'><b>{r['views']}</b></td>"
-                f"<td style='padding:5px 7px;border:1px solid #ddd;text-align:right;'>{r['avg_watch_time_sec']}</td>"
-                f"<td style='padding:5px 7px;border:1px solid #ddd;text-align:right;'>{r['reels_skip_rate']}</td>"
-                f"<td style='padding:5px 7px;border:1px solid #ddd;text-align:right;'>{r['saved']}</td>"
-                f"<td style='padding:5px 7px;border:1px solid #ddd;text-align:right;'>{r['profile_visits']}</td>"
+                f"<td style='padding:5px 7px;border:1px solid #ddd;text-align:right;'><b>{x['views']}</b></td>"
+                f"<td style='padding:5px 7px;border:1px solid #ddd;text-align:right;'>{x['reach']}</td>"
+                f"<td style='padding:5px 7px;border:1px solid #ddd;text-align:right;'>{x['saved']} / {x['shares']}</td>"
+                f"<td style='padding:5px 7px;border:1px solid #ddd;text-align:right;'>{x['avg_watch_time_sec']}</td>"
+                f"<td style='padding:5px 7px;border:1px solid #ddd;text-align:right;'>{x['reels_skip_rate']}</td>"
                 f"</tr>"
             )
-        return "".join(out)
+        return "".join(rows)
 
     html_body = f"""<!doctype html>
 <html lang="ko">
-<body style="font-family:'Malgun Gothic',Arial,sans-serif;color:#1b1f23;line-height:1.55;max-width:900px;margin:0 auto;padding:20px;">
-<h2 style="margin:0 0 6px 0;">[PROMO-IG-KFK-TOM-BOOST-01 결과] 12/22~12/28 KFK·TOM 인스타 릴스 통합 Go/No-Go 판정</h2>
-<p style="margin:0 0 16px 0;color:#555;font-size:13px;">집계 시각: {now_kst.strftime('%Y-%m-%d %H:%M KST')} · API: 공식 Meta Graph API v22.0 읽기 전용</p>
+<body style="font-family:'Malgun Gothic',Arial,sans-serif;color:#1b1f23;line-height:1.6;max-width:940px;margin:0 auto;padding:20px;">
+<h2 style="margin:0 0 6px 0;">[PROMO-ACTIVATE-NOW-01] KFK·TOM 인스타 릴스 vs 저장형 캐러셀 주간 비교 리포트</h2>
+<p style="margin:0 0 16px 0;color:#555;font-size:13px;">집계 시각: {now_kst.strftime('%Y-%m-%d %H:%M KST')} | 공식 Meta Graph API v22.0 읽기 전용 | TOM IG 동결 분기 영구 삭제됨</p>
 
-<h3 style="border-bottom:2px solid #222;padding-bottom:4px;">1. 통합 판정 요약</h3>
+<h3 style="border-bottom:2px solid #0F2C22;padding-bottom:4px;">1. 다음 주 릴스 vs 캐러셀 비율 추천</h3>
 <ul>
-  <li><b>KFK (@{html.escape(str(kfk_rep.get('handle')))}) 판정</b>: <code>{verdict['kfk_verdict']}</code> — {html.escape(verdict['kfk_summary'])}</li>
-  <li><b>TOM (@{html.escape(str(tom_rep.get('handle')))}) 판정</b>: <code>{verdict['tom_verdict']}</code> — {html.escape(verdict['tom_summary'])}</li>
+  <li><b>KFK (@{html.escape(str(kfk_rep.get('handle')))})</b>: <code>{kfk_mix['recommended_next_week_ratio']}</code> ({kfk_mix['decision']}) - {html.escape(kfk_mix['summary'])}</li>
+  <li><b>TOM (@{html.escape(str(tom_rep.get('handle')))})</b>: <code>{tom_mix['recommended_next_week_ratio']}</code> ({tom_mix['decision']}) - {html.escape(tom_mix['summary'])}</li>
 </ul>
 
-<h3 style="border-bottom:2px solid #222;padding-bottom:4px;">2. KFK (@kids_fit1) 12/22~12/28 릴스 실적 (중앙값 {kfk_rep['median_views']}뷰 · 저장 {kfk_rep['total_saves']} · 계정 프로필방문 7d: {kfk_rep['account_profile_views_7d']})</h3>
+<h3 style="border-bottom:2px solid #0F2C22;padding-bottom:4px;">2. 포맷별 핵심 지표 대조 (릴스 vs 캐러셀)</h3>
 <table style="border-collapse:collapse;width:100%;font-size:12.5px;margin:8px 0 18px 0;">
-  <thead><tr style="background:#f4f6f8;">
-    <th style="padding:6px;border:1px solid #ddd;">날짜</th>
-    <th style="padding:6px;border:1px solid #ddd;">릴스 첫 줄</th>
-    <th style="padding:6px;border:1px solid #ddd;">Views</th>
+  <thead><tr style="background:#0F2C22;color:#fff;">
+    <th style="padding:6px;border:1px solid #ddd;">구분</th>
+    <th style="padding:6px;border:1px solid #ddd;">편수</th>
+    <th style="padding:6px;border:1px solid #ddd;">총 조회</th>
+    <th style="padding:6px;border:1px solid #ddd;">중앙값</th>
+    <th style="padding:6px;border:1px solid #ddd;">총 도달</th>
+    <th style="padding:6px;border:1px solid #ddd;">저장 (저장률)</th>
+    <th style="padding:6px;border:1px solid #ddd;">공유</th>
     <th style="padding:6px;border:1px solid #ddd;">평균시청(s)</th>
     <th style="padding:6px;border:1px solid #ddd;">스킵률</th>
-    <th style="padding:6px;border:1px solid #ddd;">Saves</th>
-    <th style="padding:6px;border:1px solid #ddd;">Profile Visits</th>
   </tr></thead>
-  <tbody>{_rows_html(kfk_rep)}</tbody>
+  <tbody>
+    {_bucket_row('KFK', kfk_rep['reels_summary'])}
+    {_bucket_row('KFK', kfk_rep['carousel_summary'])}
+    {_bucket_row('TOM', tom_rep['reels_summary'])}
+    {_bucket_row('TOM', tom_rep['carousel_summary'])}
+  </tbody>
 </table>
 
-<h3 style="border-bottom:2px solid #222;padding-bottom:4px;">3. TOM (@truthofmarket) 12/22~12/28 릴스 실적 (중앙값 {tom_rep['median_views']}뷰 · 저장 {tom_rep['total_saves']} · 계정 프로필방문 7d: {tom_rep['account_profile_views_7d']})</h3>
-<table style="border-collapse:collapse;width:100%;font-size:12.5px;margin:8px 0 18px 0;">
+<h3 style="border-bottom:2px solid #0F2C22;padding-bottom:4px;">3. KFK 개별 실적 (계정 7일 프로필방문: {kfk_rep['account_profile_views_7d']})</h3>
+<table style="border-collapse:collapse;width:100%;font-size:12px;margin:8px 0 18px 0;">
   <thead><tr style="background:#f4f6f8;">
-    <th style="padding:6px;border:1px solid #ddd;">날짜</th>
-    <th style="padding:6px;border:1px solid #ddd;">릴스 첫 줄</th>
-    <th style="padding:6px;border:1px solid #ddd;">Views</th>
-    <th style="padding:6px;border:1px solid #ddd;">평균시청(s)</th>
-    <th style="padding:6px;border:1px solid #ddd;">스킵률</th>
-    <th style="padding:6px;border:1px solid #ddd;">Saves</th>
-    <th style="padding:6px;border:1px solid #ddd;">Profile Visits</th>
+    <th style="padding:5px;border:1px solid #ddd;">날짜</th>
+    <th style="padding:5px;border:1px solid #ddd;">포맷</th>
+    <th style="padding:5px;border:1px solid #ddd;">첫 줄</th>
+    <th style="padding:5px;border:1px solid #ddd;">조회</th>
+    <th style="padding:5px;border:1px solid #ddd;">도달</th>
+    <th style="padding:5px;border:1px solid #ddd;">저장/공유</th>
+    <th style="padding:5px;border:1px solid #ddd;">평균시청(s)</th>
+    <th style="padding:5px;border:1px solid #ddd;">스킵률</th>
   </tr></thead>
-  <tbody>{_rows_html(tom_rep)}</tbody>
+  <tbody>{_detail_rows(kfk_rep)}</tbody>
 </table>
-<p style="font-size:12px;color:#666;">※ <code>API_UNAVAILABLE</code> 표기는 Meta Graph API v22.0에서 해당 지표가 공식 미지원됨을 의미하며 임의 추정치를 사용하지 않았습니다.</p>
-</body>
-</html>"""
 
-    tg_lines = [
-        f"[PROMO-IG-KFK-TOM-BOOST-01 결과] 12/22~12/28 통합 Go/No-Go 판정 ({now_kst.strftime('%Y-%m-%d %H:%M KST')})",
+<h3 style="border-bottom:2px solid #0F2C22;padding-bottom:4px;">4. TOM 개별 실적 (계정 7일 프로필방문: {tom_rep['account_profile_views_7d']})</h3>
+<table style="border-collapse:collapse;width:100%;font-size:12px;margin:8px 0 18px 0;">
+  <thead><tr style="background:#f4f6f8;">
+    <th style="padding:5px;border:1px solid #ddd;">날짜</th>
+    <th style="padding:5px;border:1px solid #ddd;">포맷</th>
+    <th style="padding:5px;border:1px solid #ddd;">첫 줄</th>
+    <th style="padding:5px;border:1px solid #ddd;">조회</th>
+    <th style="padding:5px;border:1px solid #ddd;">도달</th>
+    <th style="padding:5px;border:1px solid #ddd;">저장/공유</th>
+    <th style="padding:5px;border:1px solid #ddd;">평균시청(s)</th>
+    <th style="padding:5px;border:1px solid #ddd;">스킵률</th>
+  </tr></thead>
+  <tbody>{_detail_rows(tom_rep)}</tbody>
+</table>
+<p style="font-size:12px;color:#666;">※ API_UNAVAILABLE 표기는 Meta Graph API v22.0 미지원 항목이며 임의 추정치를 사용하지 않습니다.</p>
+</body></html>"""
+
+    kr, kc = kfk_rep["reels_summary"], kfk_rep["carousel_summary"]
+    tr, tc = tom_rep["reels_summary"], tom_rep["carousel_summary"]
+    tg_text = "\n".join([
+        f"[PROMO-ACTIVATE-NOW-01] 12/28 KFK/TOM 인스타 릴스 vs 캐러셀 비교 리포트 ({now_kst.strftime('%Y-%m-%d %H:%M KST')})",
         "",
-        f"1. KFK (@{kfk_rep.get('handle')}) [{verdict['kfk_verdict']}]",
-        f"- 릴스 {kfk_rep['reels_count']}편 | 중앙값 {kfk_rep['median_views']}뷰 | 최고 {kfk_rep['max_views']}뷰 | 총 {kfk_rep['total_views']}뷰",
-        f"- 저장 {kfk_rep['total_saves']}건 | 평균시청 {kfk_rep['avg_watch_time_sec']}초 | 스킵률 {kfk_rep['reels_skip_rate_pct']} | 7일 프로필방문 {kfk_rep['account_profile_views_7d']}",
-        f"- 판정: {verdict['kfk_summary']}",
+        f"1. KFK (@{kfk_rep.get('handle')}) -> 다음 주 권장: {kfk_mix['recommended_next_week_ratio']}",
+        f"- 릴스 {kr['count']}편: 중앙값 {kr['median_views']}뷰 / 도달 {kr['total_reach']} / 저장 {kr['total_saves']} ({kr['save_rate_pct']}%) / 공유 {kr['total_shares']} / 평균시청 {kr['avg_watch_time_sec']}s",
+        f"- 캐러셀 {kc['count']}세트: 중앙값 {kc['median_views']}뷰 / 도달 {kc['total_reach']} / 저장 {kc['total_saves']} ({kc['save_rate_pct']}%) / 공유 {kc['total_shares']}",
         "",
-        f"2. TOM (@{tom_rep.get('handle')}) [{verdict['tom_verdict']}]",
-        f"- 릴스 {tom_rep['reels_count']}편 | 중앙값 {tom_rep['median_views']}뷰 | 최고 {tom_rep['max_views']}뷰 | 총 {tom_rep['total_views']}뷰",
-        f"- 저장 {tom_rep['total_saves']}건 | 평균시청 {tom_rep['avg_watch_time_sec']}초 | 스킵률 {tom_rep['reels_skip_rate_pct']} | 7일 프로필방문 {tom_rep['account_profile_views_7d']}",
-        f"- 판정: {verdict['tom_summary']}",
+        f"2. TOM (@{tom_rep.get('handle')}) -> 다음 주 권장: {tom_mix['recommended_next_week_ratio']}",
+        f"- 릴스 {tr['count']}편: 중앙값 {tr['median_views']}뷰 / 도달 {tr['total_reach']} / 저장 {tr['total_saves']} ({tr['save_rate_pct']}%) / 공유 {tr['total_shares']} / 평균시청 {tr['avg_watch_time_sec']}s",
+        f"- 캐러셀 {tc['count']}세트: 중앙값 {tc['median_views']}뷰 / 도달 {tc['total_reach']} / 저장 {tc['total_saves']} ({tc['save_rate_pct']}%) / 공유 {tc['total_shares']}",
         "",
-        "상세 14편 개별 표는 beable9489@gmail.com 메일로 동시 발송되었습니다.",
-    ]
-    tg_text = "\n".join(tg_lines).replace("<", "[").replace(">", "]")
+        "상세 비교표는 beable9489@gmail.com 메일로 발송되었습니다.",
+    ])
     return subject, html_body, tg_text
 
 
 def send_live_reports(env_map: Dict[str, str], subject: str, html_body: str, tg_text: str) -> Dict[str, Any]:
     receipts: Dict[str, Any] = {}
-    # 1) Brevo Email -> beable9489@gmail.com
     brevo_key = (env_map.get("BREVO_API_KEY") or "").strip()
     if not brevo_key:
         receipts["email"] = {"ok": False, "error": "BREVO_API_KEY_MISSING"}
@@ -518,13 +585,12 @@ def send_live_reports(env_map: Dict[str, str], subject: str, html_body: str, tg_
         except Exception as e:
             receipts["email"] = {"ok": False, "error": str(e)}
 
-    # 2) Telegram -> @Allcompany1_bot (755033799)
     with tempfile.NamedTemporaryFile("w", suffix=".txt", encoding="utf-8", delete=False) as tf:
         tf.write(tg_text)
         tf_path = tf.name
     try:
         r = subprocess.run(
-            ["node", str(TG_BRIDGE_JS), "--div", "HQ", "--chat-id", "755033799", "--notify-file", tf_path],
+            ["node", str(TG_BRIDGE_JS), "--div", "HQ", "--chat-id", "755033799", "--no-email-copy", "--notify-file", tf_path],
             cwd=str(HQ_ROOT),
             capture_output=True,
             text=True,
@@ -543,7 +609,7 @@ def send_live_reports(env_map: Dict[str, str], subject: str, html_body: str, tg_
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dry-run", action="store_true", help="Live read-only API check + verdict preview WITHOUT sending email/Telegram")
+    ap.add_argument("--dry-run", action="store_true", help="Live read-only API probe + Reels vs Carousel logic check WITHOUT sending")
     ap.add_argument("--start-date", default=WINDOW_START_DATE)
     ap.add_argument("--end-date", default=WINDOW_END_DATE)
     args = ap.parse_args()
@@ -552,35 +618,41 @@ def main() -> int:
     env_map = _load_env_map()
     creds = _load_ig_creds(env_map)
 
-    kfk_rep = collect_division_window_report(
-        "KFK", creds["KFK"], args.start_date, args.end_date, sample_latest_if_empty=args.dry_run
-    )
-    tom_rep = collect_division_window_report(
-        "TOM", creds["TOM"], args.start_date, args.end_date, sample_latest_if_empty=args.dry_run
-    )
-    verdict = evaluate_verdicts(kfk_rep, tom_rep)
-    subject, html_body, tg_text = build_report_texts(kfk_rep, tom_rep, verdict, now_kst)
+    kfk_rep = collect_division_comparison("KFK", creds["KFK"], args.start_date, args.end_date, sample_latest_if_empty=args.dry_run)
+    tom_rep = collect_division_comparison("TOM", creds["TOM"], args.start_date, args.end_date, sample_latest_if_empty=args.dry_run)
 
-    # Also unit-verify TOM freeze trigger in dry-run!
-    freeze_self_test = evaluate_verdicts(
-        {"max_views": 612, "median_views": 320.0, "total_saves": 14, "avg_watch_time_sec": 8.4, "reels_skip_rate_pct": "API_UNAVAILABLE"},
-        {"reels_count": 7, "median_views": 4.0, "max_views": 9, "total_views": 26, "total_saves": 0, "avg_watch_time_sec": 3.1, "reels_skip_rate_pct": "API_UNAVAILABLE"},
-    )
-    assert freeze_self_test["tom_verdict"] == "NO_GO_RECOMMEND_FREEZE_TOM_IG", "TOM freeze trigger self-test failed!"
-    assert freeze_self_test["kfk_verdict"] == "GO_SCALE_KFK_IG_BOOST_FORMAT", "KFK GO trigger self-test failed!"
+    kfk_mix = evaluate_reels_vs_carousel_mix("KFK", kfk_rep)
+    tom_mix = evaluate_reels_vs_carousel_mix("TOM", tom_rep)
+    subject, html_body, tg_text = build_report_texts(kfk_rep, tom_rep, kfk_mix, tom_mix, now_kst)
+
+    # Self-test: verify Reels vs Carousel comparison logic and ZERO freeze verdict!
+    st_car_win = evaluate_reels_vs_carousel_mix("KFK", {
+        "reels_summary": {"count": 4, "median_views": 40.0, "total_saves": 1, "total_shares": 0, "save_rate_pct": 0.6},
+        "carousel_summary": {"count": 3, "median_views": 95.0, "total_saves": 8, "total_shares": 4, "save_rate_pct": 4.2},
+    })
+    st_reels_win = evaluate_reels_vs_carousel_mix("TOM", {
+        "reels_summary": {"count": 5, "median_views": 120.0, "total_saves": 5, "total_shares": 2, "save_rate_pct": 2.1},
+        "carousel_summary": {"count": 2, "median_views": 55.0, "total_saves": 2, "total_shares": 1, "save_rate_pct": 1.8},
+    })
+    assert st_car_win["decision"] == "EXPAND_SAVE_CAROUSEL_SHARE" and st_car_win["winner_format"] == "CAROUSEL"
+    assert st_reels_win["decision"] == "EXPAND_REELS_SHARE" and st_reels_win["winner_format"] == "REELS"
+    banned_legacy = ("NO_GO_RECOMMEND_" + "FREEZE_TOM_IG", "enabled=" + "false")
+    for chk_txt in (subject, html_body, tg_text, json.dumps(kfk_mix, ensure_ascii=False), json.dumps(tom_mix, ensure_ascii=False)):
+        for tok in banned_legacy:
+            assert tok not in chk_txt
 
     report_obj = {
-        "schema_version": "promo-ig-kfk-tom-boost-verdict-1228-v1",
+        "schema_version": "promo-ig-kfk-tom-reels-vs-carousel-1228-v2",
         "generated_at_kst": now_kst.isoformat(timespec="seconds"),
         "dry_run": bool(args.dry_run),
         "window_kst": f"{args.start_date}..{args.end_date}",
+        "tom_freeze_branch_removed": True,
         "kfk": kfk_rep,
         "tom": tom_rep,
-        "verdict": verdict,
+        "kfk_mix_recommendation": kfk_mix,
+        "tom_mix_recommendation": tom_mix,
         "subject": subject,
-        "tg_text_chars": len(tg_text),
-        "html_body_chars": len(html_body),
-        "verdict_self_test_pass": True,
+        "self_test_pass": True,
     }
 
     if args.dry_run:
@@ -590,14 +662,17 @@ def main() -> int:
             f"Live Graph API probe failed: KFK={kfk_rep['status']}, TOM={tom_rep['status']}"
         )
         print(json.dumps({
-            "status": "DRY_RUN_VERDICT_PASS",
+            "status": "DRY_RUN_REELS_VS_CAROUSEL_PASS",
+            "tom_freeze_branch_removed": True,
             "kfk_api_status": kfk_rep["status"],
-            "kfk_probe_mode": kfk_rep["probe_mode"],
-            "kfk_sample_metrics": (kfk_rep["reels"][0] if kfk_rep["reels"] else None),
+            "kfk_reels_count": kfk_rep["reels_summary"]["count"],
+            "kfk_carousels_count": kfk_rep["carousel_summary"]["count"],
+            "kfk_recommendation": kfk_mix["recommended_next_week_ratio"],
             "tom_api_status": tom_rep["status"],
-            "tom_probe_mode": tom_rep["probe_mode"],
-            "tom_sample_metrics": (tom_rep["reels"][0] if tom_rep["reels"] else None),
-            "verdict_self_test_pass": True,
+            "tom_reels_count": tom_rep["reels_summary"]["count"],
+            "tom_carousels_count": tom_rep["carousel_summary"]["count"],
+            "tom_recommendation": tom_mix["recommended_next_week_ratio"],
+            "self_test_pass": True,
             "preview_written": str(OUT_DRYRUN_JSON),
             "emails_sent": 0,
             "telegram_sent": 0,
@@ -608,7 +683,7 @@ def main() -> int:
     report_obj["delivery_receipts"] = receipts
     OUT_LIVE_JSON.parent.mkdir(parents=True, exist_ok=True)
     OUT_LIVE_JSON.write_text(json.dumps(report_obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({"status": "LIVE_VERDICT_SENT", "receipts": receipts, "saved": str(OUT_LIVE_JSON)}, ensure_ascii=False, indent=2))
+    print(json.dumps({"status": "LIVE_COMPARISON_SENT", "receipts": receipts, "saved": str(OUT_LIVE_JSON)}, ensure_ascii=False, indent=2))
     return 0 if (receipts.get("email", {}).get("ok") and receipts.get("telegram", {}).get("ok")) else 1
 
 

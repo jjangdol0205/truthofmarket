@@ -1,0 +1,517 @@
+{
+  "schema_version": "daily-reels-shorts-manifest-v1",
+  "creative_standard": "v3.2.1",
+  "directive_id": "PROMO-ACTIVATE-NOW-01-GO",
+  "date": "2026-12-31",
+  "generated_at_kst": "2026-12-24 17:38:27 KST",
+  "sgov_ssot_as_of_date": "2026-12-23",
+  "sgov_yield_12m_pct": 3.66,
+  "r2_base_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev",
+  "delivery_profile": "v3_2_1_activate_now_01_go_2026-12-31__kfk_tom_only__reels_and_carousel",
+  "active_units": [
+    "KFK",
+    "TOM"
+  ],
+  "frozen_units": [
+    "KFG",
+    "GBA",
+    "HERO"
+  ],
+  "units": {
+    "TOM": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-31/tom_truthofmarket_2026-12-31.mp4",
+      "mp4_filename": "tom_truthofmarket_2026-12-31.mp4",
+      "mp4_bytes": 2733861,
+      "source_episode_id": "tom_go_20261231_yt_rule_of_55_401k_checks",
+      "v3_2_spec": {
+        "standard_version": "v3.2.1",
+        "opaque_card_boxes": 0,
+        "fake_pill_ctas": 0,
+        "middle_dots": 0,
+        "locked_body_font_px": 42,
+        "locked_domain_font_px": 34,
+        "observed_all_cuts_body_font_sizes": [
+          42
+        ],
+        "max_line_width_px": 768,
+        "max_lr_diff_px": 1,
+        "disclaimer_cuts": [
+          6
+        ],
+        "de_ai_score": 0,
+        "clips_used": [
+          "W4_TOM_O496.mp4",
+          "W4_TOM_O479.mp4",
+          "W4_TOM_O523.mp4",
+          "W4_TOM_O507.mp4"
+        ],
+        "subtitle_lines": [
+          "Retiring between 55 and 58?",
+          "Check two 401(k) details first.",
+          "Rolling straight into an IRA",
+          "wipes out penalty-free Rule of 55.",
+          "Confirm partial pulls are allowed",
+          "and check any company stock NUA.",
+          "Two years of short T-Bills turns a Year-1 drop from forced selling into patience.",
+          "Ask HR in writing before Friday.",
+          "Never rush a 401(k) rollover.",
+          "Send to spouse / Save this check",
+          "truthofmarket.com/tools"
+        ],
+        "sha256_16": "c5736fa23a6aa715",
+        "actual_duration_sec": 13.7,
+        "visual_lock": {
+          "standard_version": "v3.2.1",
+          "font_weight": "Bold (Georgia Bold / Segoe UI Bold)",
+          "body_text_hex": "#FFFFFF",
+          "stroke_width_px": 2,
+          "stroke_rgba": [
+            8,
+            12,
+            10,
+            228
+          ],
+          "drop_shadow_offsets_px": [
+            2,
+            4
+          ],
+          "drop_shadow_blur_px": 3.5,
+          "scrim_max_opacity": 0.3,
+          "scrim_peak_alpha_255": 76,
+          "scrim_edge_free_gradient": true,
+          "cut6_url_font_weight": "Bold",
+          "cut6_url_hex": "#FFFFFF",
+          "cut6_disclaimer_font_weight": "Bold",
+          "cut6_disclaimer_hex": "#F3F4F6",
+          "cut6_stroke_width_px": 1,
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0
+        },
+        "tom_cut4_chart": {
+          "duration_sec": 2.7,
+          "paper_bg": "#FAF8F4",
+          "x_bounds": [
+            110,
+            970
+          ],
+          "lr_diff_px": 1,
+          "tb_diff_px": 1
+        }
+      },
+      "ig": {
+        "enabled": true,
+        "mode": "reels",
+        "scheduled_kst": "09:13",
+        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-31_ig/tom_truthofmarket_2026-12-31_ig.mp4",
+        "mp4_filename": "tom_truthofmarket_2026-12-31_ig.mp4",
+        "mp4_bytes": 2712507,
+        "source_episode_id": "tom_go_20261231_ig_year_end_cash_audit",
+        "is_ai_generated": true,
+        "v3_2_spec": {
+          "standard_version": "v3.2.1",
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0,
+          "middle_dots": 0,
+          "locked_body_font_px": 42,
+          "locked_domain_font_px": 34,
+          "observed_all_cuts_body_font_sizes": [
+            42
+          ],
+          "max_line_width_px": 831,
+          "max_lr_diff_px": 1,
+          "disclaimer_cuts": [
+            6
+          ],
+          "de_ai_score": 0,
+          "clips_used": [
+            "W4_TOM_O529.mp4",
+            "W4_TOM_O520.mp4",
+            "W4_TOM_O528.mp4",
+            "W4_TOM_O519.mp4"
+          ],
+          "subtitle_lines": [
+            "Check three retirement numbers",
+            "before January trading begins.",
+            "First, compare your sweep to 3.66%.",
+            "On $300k, the gap is $10,950.",
+            "Second, count how many months",
+            "of bills sit outside stocks.",
+            "Two years of short T-Bills turns a Year-1 drop from forced selling into patience.",
+            "Third, write down your rebalance rule",
+            "while markets feel calm.",
+            "Send to spouse / Save this check",
+            "truthofmarket.com/tools"
+          ],
+          "sha256_16": "ad9a41fc02a4fe98",
+          "actual_duration_sec": 13.8,
+          "visual_lock": {
+            "standard_version": "v3.2.1",
+            "font_weight": "Bold (Georgia Bold / Segoe UI Bold)",
+            "body_text_hex": "#FFFFFF",
+            "stroke_width_px": 2,
+            "stroke_rgba": [
+              8,
+              12,
+              10,
+              228
+            ],
+            "drop_shadow_offsets_px": [
+              2,
+              4
+            ],
+            "drop_shadow_blur_px": 3.5,
+            "scrim_max_opacity": 0.3,
+            "scrim_peak_alpha_255": 76,
+            "scrim_edge_free_gradient": true,
+            "cut6_url_font_weight": "Bold",
+            "cut6_url_hex": "#FFFFFF",
+            "cut6_disclaimer_font_weight": "Bold",
+            "cut6_disclaimer_hex": "#F3F4F6",
+            "cut6_stroke_width_px": 1,
+            "opaque_card_boxes": 0,
+            "fake_pill_ctas": 0
+          },
+          "tom_cut4_chart": {
+            "duration_sec": 2.7,
+            "paper_bg": "#FAF8F4",
+            "x_bounds": [
+              110,
+              970
+            ],
+            "lr_diff_px": 1,
+            "tb_diff_px": 1
+          }
+        },
+        "caption": "Before January begins, check three numbers in 60 seconds: your cash sweep yield versus SGOV (3.66% as of 2026-12-23, $10,980/yr on $300k), your 24-month non-equity runway, and your written rebalance rule.\n\nSave this checklist and send it to your spouse before your first review of the year.\n\nFree 60-second stress test in @truthofmarket bio (truthofmarket.com/tools).\n\nEducational historical study only. Not financial advice.\n\n#RetirementPlanning #SGOV #TreasuryBills #NewYearFinance"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "17:23",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "REELS_DAY_PROMO_ACTIVATE_NOW_01"
+      },
+      "yt": {
+        "enabled": true,
+        "channel_handle": "@TruthOfMarketUS",
+        "go_url": "https://truthofmarket.com/go/yt-b",
+        "fallback_url": "https://truthofmarket.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "en",
+        "tags": [
+          "RetirementPlanning",
+          "SGOV",
+          "TreasuryBills",
+          "SequenceRisk",
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "Retiring Between 55 and 58 | Two Workplace 401(k) Rule of 55 Checks #Shorts",
+        "description": "If you leave your employer in or after the year you turn 55, rolling your 401(k) into an IRA too fast can forfeit penalty-free Rule of 55 access.\n\nConfirm partial withdrawal rules and check appreciated employer stock (NUA) before your final week.\n\nFree 60-second early retirement cash cushion check:\nhttps://truthofmarket.com/go/yt-b\n\nEducational historical study only. Not financial advice.\n\n#Shorts #RuleOf55 #401k #EarlyRetirement #RetirementPlanning",
+        "first_comment": "Run your free 60-second Year-1 crash and SGOV T-Bill cushion math: https://truthofmarket.com/go/yt-b",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false
+      }
+    },
+    "KFG": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "10:03",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@kisfitglobal",
+        "go_url": "https://kisfitglobal.com/go/yt-b",
+        "fallback_url": "https://kisfitglobal.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "en",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "GBA": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "10:53",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@GetBreakAI",
+        "go_url": "https://getbreakai.com/go/yt-b",
+        "fallback_url": "https://getbreakai.com/jp/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "ja",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "HERO": {
+      "mp4_r2_url": "",
+      "mp4_filename": "",
+      "mp4_bytes": 0,
+      "source_episode_id": "",
+      "ig": {
+        "enabled": false,
+        "mode": "reels",
+        "scheduled_kst": "11:43",
+        "caption": "",
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "18:13",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      },
+      "yt": {
+        "enabled": false,
+        "channel_handle": "@김쌤의영웅라디오",
+        "go_url": "https://paradise-hero.com/go/yt",
+        "fallback_url": "https://paradise-hero.com/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "10",
+        "lang": "ko",
+        "tags": [
+          "Shorts"
+        ],
+        "containsSyntheticMedia": true,
+        "title": "",
+        "description": "",
+        "first_comment": "",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false,
+        "skip_reason": "FROZEN_MAINTENANCE_FOCUS_2_BIZ_01"
+      }
+    },
+    "KFK": {
+      "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-31/kfk_kidsfit_2026-12-31.mp4",
+      "mp4_filename": "kfk_kidsfit_2026-12-31.mp4",
+      "mp4_bytes": 2745180,
+      "source_episode_id": "kfk_go_20261231_yt_8am_vs_9pm_1_5cm",
+      "v3_2_spec": {
+        "standard_version": "v3.2.1",
+        "opaque_card_boxes": 0,
+        "fake_pill_ctas": 0,
+        "middle_dots": 0,
+        "locked_body_font_px": 46,
+        "locked_domain_font_px": 38,
+        "observed_all_cuts_body_font_sizes": [
+          46
+        ],
+        "max_line_width_px": 674,
+        "max_lr_diff_px": 1,
+        "disclaimer_cuts": [
+          6
+        ],
+        "de_ai_score": 0,
+        "clips_used": [
+          "W4_KFK_O483.mp4",
+          "W4_KFK_O504.mp4",
+          "W4_KFK_O507.mp4",
+          "W4_KFK_O486.mp4",
+          "W4_KFK_O481.mp4",
+          "W4_KFK_O499.mp4"
+        ],
+        "subtitle_lines": [
+          "아침 8시에 잰 키와 밤 9시 키는",
+          "최대 1.5cm까지 차이 나요",
+          "지난달엔 아침에 재고 이번 달엔",
+          "밤에 쟀다 놀라는 집이 많아요",
+          "하루 종일 서서 움직이면 척추",
+          "디스크 간격이 조금 눌려요",
+          "매달 첫째 주 토요일 아침 8시",
+          "일어나자마자 같은 벽에서 재요",
+          "같은 시간 같은 벽 기록이 쌓이면",
+          "진짜 성장 속도가 또렷해져요",
+          "배우자 공유 / 병원 가기 전 저장",
+          "kidsfit.co.kr/go/yt-b"
+        ],
+        "sha256_16": "2e08b2afa4f26da8",
+        "actual_duration_sec": 13.2,
+        "visual_lock": {
+          "standard_version": "v3.2.1",
+          "font_weight": "Bold (Malgun Gothic Bold)",
+          "body_text_hex": "#FFFFFF",
+          "stroke_width_px": 2,
+          "stroke_rgba": [
+            8,
+            12,
+            10,
+            228
+          ],
+          "drop_shadow_offsets_px": [
+            2,
+            4
+          ],
+          "drop_shadow_blur_px": 3.5,
+          "scrim_max_opacity": 0.3,
+          "scrim_peak_alpha_255": 76,
+          "scrim_edge_free_gradient": true,
+          "cut6_url_font_weight": "Bold",
+          "cut6_url_hex": "#FFFFFF",
+          "cut6_disclaimer_font_weight": "Bold",
+          "cut6_disclaimer_hex": "#F3F4F6",
+          "cut6_stroke_width_px": 1,
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0
+        }
+      },
+      "ig": {
+        "enabled": true,
+        "mode": "reels",
+        "scheduled_kst": "12:33",
+        "mp4_r2_url": "https://pub-c1592ad8d860431c9bf3d4dd12c228ef.r2.dev/reels_2026-12-31_ig/kfk_kidsfit_2026-12-31_ig.mp4",
+        "mp4_filename": "kfk_kidsfit_2026-12-31_ig.mp4",
+        "mp4_bytes": 2757481,
+        "source_episode_id": "kfk_go_20261231_ig_saturday_8am_rule",
+        "is_ai_generated": true,
+        "v3_2_spec": {
+          "standard_version": "v3.2.1",
+          "opaque_card_boxes": 0,
+          "fake_pill_ctas": 0,
+          "middle_dots": 0,
+          "locked_body_font_px": 46,
+          "locked_domain_font_px": 38,
+          "observed_all_cuts_body_font_sizes": [
+            46
+          ],
+          "max_line_width_px": 667,
+          "max_lr_diff_px": 1,
+          "disclaimer_cuts": [
+            6
+          ],
+          "de_ai_score": 0,
+          "clips_used": [
+            "W4_KFK_O482.mp4",
+            "W4_KFK_O505.mp4",
+            "W4_KFK_O511.mp4",
+            "W4_KFK_O492.mp4",
+            "W4_KFK_O487.mp4",
+            "W4_KFK_O501.mp4"
+          ],
+          "subtitle_lines": [
+            "밤마다 침대에 누워 30분씩",
+            "아이 키 검색할수록 복잡해져요",
+            "검색 열 번 대신 매달 첫 토요일",
+            "아침 8시 키만 적어 두세요",
+            "아침과 밤 키는 최대 1.5cm까지",
+            "달라지니 시간 고정이 먼저예요",
+            "개월 수 백분위와 최근 여섯 달",
+            "성장폭 딱 두 줄이면 충분해요",
+            "기준이 숫자로 보이면 오늘 저녁",
+            "아이랑 웃는 시간이 늘어나요",
+            "배우자 공유 / 병원 가기 전 저장",
+            "kidsfit.co.kr/go/ig"
+          ],
+          "sha256_16": "e6b701bc6a249042",
+          "actual_duration_sec": 13.3,
+          "visual_lock": {
+            "standard_version": "v3.2.1",
+            "font_weight": "Bold (Malgun Gothic Bold)",
+            "body_text_hex": "#FFFFFF",
+            "stroke_width_px": 2,
+            "stroke_rgba": [
+              8,
+              12,
+              10,
+              228
+            ],
+            "drop_shadow_offsets_px": [
+              2,
+              4
+            ],
+            "drop_shadow_blur_px": 3.5,
+            "scrim_max_opacity": 0.3,
+            "scrim_peak_alpha_255": 76,
+            "scrim_edge_free_gradient": true,
+            "cut6_url_font_weight": "Bold",
+            "cut6_url_hex": "#FFFFFF",
+            "cut6_disclaimer_font_weight": "Bold",
+            "cut6_disclaimer_hex": "#F3F4F6",
+            "cut6_stroke_width_px": 1,
+            "opaque_card_boxes": 0,
+            "fake_pill_ctas": 0
+          }
+        },
+        "caption": "밤마다 침대에 누워 30분씩 아이 키를 검색할수록 마음만 더 복잡해지더라고요.\n\n아침 8시와 밤 9시에 잰 키는 최대 1.5cm까지 달라집니다. 매달 첫째 주 토요일 아침 8시에 같은 벽면에서 재서 개월 수 백분위와 최근 6개월 성장폭만 적어 두면 주변 말에 덜 흔들려요.\n\n새해 첫 토요일부터 같이 기록하려면 저장해 두고, 프로필 링크 kidsfit.co.kr/go/ig 에서 1분 무료 백분위도 확인해 보세요.\n\n질병관리청 2017 기준 참고용이며 비의료 정보입니다.\n\n#키재는법 #아이키성장 #예상키확인 #질병관리청성장도표"
+      },
+      "ig_carousel": {
+        "enabled": false,
+        "mode": "carousel",
+        "scheduled_kst": "20:47",
+        "slide_urls": [],
+        "caption": "",
+        "defer_reason": "REELS_DAY_PROMO_ACTIVATE_NOW_01"
+      },
+      "yt": {
+        "enabled": true,
+        "channel_handle": "@kidsfit01",
+        "go_url": "https://kidsfit.co.kr/go/yt-b",
+        "fallback_url": "https://kidsfit.co.kr/?utm_source=youtube&utm_medium=shorts",
+        "category_id": "27",
+        "lang": "ko",
+        "tags": [
+          "아이키성장",
+          "질병관리청성장도표",
+          "예상키확인",
+          "초등키성장",
+          "Shorts"
+        ],
+        "containsSyntheticMedia": false,
+        "title": "아침 8시 vs 밤 9시 키 1.5cm 차이 | 집에서 키 정확하게 재는 토요일 규칙 #Shorts",
+        "description": "아침 8시에 잰 키와 밤 9시에 잰 키는 최대 1.5cm까지 차이가 날 수 있어요.\n\n매달 첫째 주 토요일 아침 일어나자마자 같은 벽면에서 맨발로 재서 6개월 성장폭을 기록해 보세요.\n\n상업성 영양제 광고 없이 1분 무료 백분위 확인:\nhttps://kidsfit.co.kr/go/yt-b\n\n질병관리청 2017 기준 참고용이며 비의료 정보입니다.\n\n#Shorts #키재는법 #아이키성장 #예상키확인 #질병관리청성장도표",
+        "first_comment": "질병관리청 2017 기준 우리 아이 개월 수 백분위 1분 무료 확인: https://kidsfit.co.kr/go/yt-b",
+        "privacyStatus": "public",
+        "selfDeclaredMadeForKids": false
+      }
+    }
+  }
+}
