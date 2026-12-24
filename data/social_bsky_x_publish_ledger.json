@@ -3689,10 +3689,31 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-25T07:41:40.313482+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "card_direct_tools",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "tools-direct",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-25",
+      "topic_id": "KFG_DEC_POSTURE_BACKPACK",
+      "headline": "Heavy School Backpacks Over 10% Body Weight: Simple Evening Posture Reset Habits",
+      "first_sentence": "Heavy School Backpacks Over 10% Body Weight: Simple Evening Posture Reset Habits",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n5h5z6yntw23",
+      "post_cid": "bafyreihe3iw563h2gigzegbesxcc4s6gfrn7glhf7v62ccbw6aviywve7i",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/tools/",
+      "status": "published_live",
+      "published_at_kst": "2026-12-25T07:47:34.689635+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-25 07:41:40 KST",
+  "updated_at_kst": "2026-12-25 07:47:34 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
