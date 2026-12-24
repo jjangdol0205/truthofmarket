@@ -30,6 +30,7 @@ if str(CLOUD_DIR) not in sys.path:
     sys.path.insert(0, str(CLOUD_DIR))
 
 import daily_manifest_manager as dmm  # noqa: E402
+import hq_harness_guard as hhg  # noqa: E402
 import ig_deliverables_publisher as igp  # noqa: E402
 import yt_deliverables_publisher as ytp  # noqa: E402
 from pythonw_safe_io import ensure_pythonw_safe_stdio  # noqa: E402
@@ -361,12 +362,34 @@ def send_parity_failure_alert_email(
             str(e.get("unit") or "").upper() in ACTIVE_FOCUS_UNITS for e in errs
         )
 
+    exit_st = hhg.normalize_exit_status(str(report.get("exit_status") or (hhg.EXIT_ACCEPTED if active_focus_ok and not errs else hhg.EXIT_BLOCKED)))
+    last_err_1line = hhg.sanitize_single_line(
+        (errs[-1].get("error") if errs else "") or report.get("validation_error") or report.get("status") or "parity_gap"
+    )
+    diag = hhg.collect_runtime_diagnostics(last_error_line=last_err_1line, ports=())
+    approval_hdr = hhg.format_approval_package_text(
+        modified_files_and_web_bytes="GHA daily_parity_checker.py 자동 점검 (라이브 웹 변경 0B)",
+        before_after_metrics=(
+            f"date={t_date} | YT={report.get('post_parity', {}).get('yt_done_count', 0)}/5, "
+            f"IG={report.get('post_parity', {}).get('ig_done_count', 0)}/5, "
+            f"missing_yt={len(rem_yt)}, missing_ig={len(rem_ig)}, errors={len(errs)}"
+        ),
+        exit_status=exit_st,
+        unverified_or_manual="없음" if exit_st == hhg.EXIT_ACCEPTED else f"패리티 미발행/에러 확인 필요 ({last_err_1line[:100]})",
+    )
+
     alert_prefix = "[DreamCompany Frozen Maintenance Info]" if active_focus_ok else "[DreamCompany P1 Alert]"
-    subject = f"{alert_prefix} {t_date} IG/YT Parity Gap (YT missing={len(rem_yt)}, IG missing={len(rem_ig)}, Carousel missing={len(rem_ig_c)}, errors={len(errs)})"
+    subject = f"{alert_prefix} [{exit_st}] {t_date} IG/YT Parity Gap (YT missing={len(rem_yt)}, IG missing={len(rem_ig)}, Carousel missing={len(rem_ig_c)}, errors={len(errs)})"
     body_lines = [
+        approval_hdr,
+        "",
         f"Dream Company Self-Healing Parity Alert ({t_date})",
         "",
+        f"- Exit Status: {exit_st}",
         f"- Status: {report.get('status')}",
+        f"- Process Priority: {diag['process_priority']}",
+        f"- Port/Bridge Status: {diag['port_bridge_status']}",
+        f"- Last Error (1-line): {diag['last_error_line']}",
         f"- Active Focus (KFK/TOM) OK: {bool(active_focus_ok)}",
         f"- Remaining 0-count YT channels: {rem_yt}",
         f"- Remaining 0-count IG accounts: {rem_ig}",
@@ -485,20 +508,22 @@ def run_daily_parity_check(
 
     manifest = dmm.load_daily_manifest(target_date, manifests_dir=manifests_dir, r2_base=igp.R2_BASE)
     if manifest is None:
-        return {
-            "ok": True,
-            "date": target_date,
-            "status": "NO_MANIFEST_FOR_DATE",
-            "in_flight_guard": {},
-            "recovered_yt": [],
-            "recovered_ig": [],
-            "deferred_ig": [],
-            "deferred_yt": [],
-            "recovery_errors": [],
-            "remaining_zero_yt": [],
-            "remaining_zero_ig": [],
-            "email_alert": {"alert_needed": False, "sent": False},
-        }
+        no_man_exit = hhg.EXIT_ACCEPTED if dry_run else hhg.EXIT_BLOCKED
+        return hhg.build_harness_result(
+            no_man_exit,
+            reason="no_manifest_for_date",
+            date=target_date,
+            status="NO_MANIFEST_FOR_DATE",
+            in_flight_guard={},
+            recovered_yt=[],
+            recovered_ig=[],
+            deferred_ig=[],
+            deferred_yt=[],
+            recovery_errors=[],
+            remaining_zero_yt=[],
+            remaining_zero_ig=[],
+            email_alert={"alert_needed": False, "sent": False},
+        )
 
     try:
         validation = dmm.validate_manifest_fail_closed(
@@ -515,49 +540,51 @@ def run_daily_parity_check(
             and ("R2" in err_msg or "HEAD check failed" in err_msg or "404" in err_msg)
         )
         if is_predawn_r2_pending:
-            return {
-                "ok": True,
-                "date": target_date,
-                "dry_run": dry_run,
-                "status": "MANIFEST_R2_ASSETS_NOT_READY_YET",
-                "validation_error": err_msg,
-                "active_focus_units": ["KFK", "TOM"],
-                "in_flight_guard": {},
-                "recovered_yt": [],
-                "recovered_ig": [],
-                "deferred_ig": [],
-                "deferred_yt": [],
-                "recovery_errors": [],
-                "remaining_zero_yt": [],
-                "remaining_zero_ig": [],
-                "email_alert": {"alert_needed": False, "sent": False},
-            }
+            return hhg.build_harness_result(
+                hhg.EXIT_BLOCKED,
+                reason="manifest_r2_assets_not_ready_yet",
+                date=target_date,
+                dry_run=dry_run,
+                status="MANIFEST_R2_ASSETS_NOT_READY_YET",
+                validation_error=err_msg,
+                active_focus_units=["KFK", "TOM"],
+                in_flight_guard={},
+                recovered_yt=[],
+                recovered_ig=[],
+                deferred_ig=[],
+                deferred_yt=[],
+                recovery_errors=[],
+                remaining_zero_yt=[],
+                remaining_zero_ig=[],
+                email_alert={"alert_needed": False, "sent": False},
+            )
         val_err_item = {
             "unit": "ALL",
             "platform": "MANIFEST",
             "stage": "validate_manifest_fail_closed",
             "error": err_msg,
         }
-        fail_report: Dict[str, Any] = {
-            "ok": False,
-            "date": target_date,
-            "dry_run": dry_run,
-            "status": "MANIFEST_VALIDATION_FAILED",
-            "validation_error": err_msg,
-            "active_focus_ok": False,
-            "active_focus_units": ["KFK", "TOM"],
-            "frozen_maintenance_units": ["KFG", "GBA", "HERO"],
-            "in_flight_guard": {},
-            "recovered_yt": [],
-            "recovered_ig": [],
-            "deferred_ig": [],
-            "deferred_yt": [],
-            "remaining_zero_yt": [],
-            "remaining_zero_ig": [],
-            "remaining_zero_ig_carousel": [],
-            "recovery_errors": [val_err_item],
-            "email_alert": {"alert_needed": False, "sent": False},
-        }
+        fail_report: Dict[str, Any] = hhg.build_harness_result(
+            hhg.EXIT_BLOCKED,
+            reason="manifest_validation_failed",
+            date=target_date,
+            dry_run=dry_run,
+            status="MANIFEST_VALIDATION_FAILED",
+            validation_error=err_msg,
+            active_focus_ok=False,
+            active_focus_units=["KFK", "TOM"],
+            frozen_maintenance_units=["KFG", "GBA", "HERO"],
+            in_flight_guard={},
+            recovered_yt=[],
+            recovered_ig=[],
+            deferred_ig=[],
+            deferred_yt=[],
+            remaining_zero_yt=[],
+            remaining_zero_ig=[],
+            remaining_zero_ig_carousel=[],
+            recovery_errors=[val_err_item],
+            email_alert={"alert_needed": False, "sent": False},
+        )
         if send_alert_email:
             fail_report["email_alert"] = send_parity_failure_alert_email(fail_report, dry_run=dry_run)
         if not dry_run:
@@ -645,7 +672,9 @@ def run_daily_parity_check(
     recovered_yt: List[Dict[str, Any]] = []
     recovered_ig: List[Dict[str, Any]] = []
 
-    # 1. YouTube missing slots: skip if yt workflow in-flight; otherwise auto-recover all missing sequentially
+    # 1. YouTube missing slots: skip if yt workflow in-flight; otherwise auto-recover with 2-strike Progress Check
+    yt_progress_guard = hhg.ProgressCheckGuard(max_consec_defects=2)
+    yt_2strike_blocked_reason = ""
     if missing_yt:
         if yt_in_flight["in_flight"]:
             for u in missing_yt:
@@ -665,8 +694,14 @@ def run_daily_parity_check(
                         manifests_dir=manifests_dir,
                     )
                     recovered_yt.append(res_yt)
+                    yt_progress_guard.record_step(progress_made=True, progress_state=len(recovered_yt))
                 except Exception as e:
-                    recovery_errors.append({"unit": u, "platform": "YT", "stage": "recover_publish", "error": str(e)[:300]})
+                    err_s = hhg.sanitize_single_line(f"{type(e).__name__}: {str(e)[:280]}")
+                    recovery_errors.append({"unit": u, "platform": "YT", "stage": "recover_publish", "error": err_s})
+                    chk = yt_progress_guard.record_step(progress_made=False, error_line=err_s)
+                    if chk["should_abort"]:
+                        yt_2strike_blocked_reason = chk["reason"]
+                        break
 
     # 2. Instagram missing due slots: GHA in-flight guard + Meta 45m cross-account + Meta 8h same-account + max 1/run
     if missing_ig_due:
@@ -773,32 +808,60 @@ def run_daily_parity_check(
     parity_ok = (not remaining_zero_yt and not remaining_zero_ig and not remaining_zero_ig_carousel and not recovery_errors)
     parity_status = "PARITY_5_OF_5_OK" if parity_ok else "PARITY_PARTIAL_OR_DEFERRED"
 
-    report: Dict[str, Any] = {
-        "ok": (not recovery_errors) if not active_focus_ok else True,
-        "date": target_date,
-        "dry_run": dry_run,
-        "status": "DRY_RUN_PARITY_PASS" if dry_run else parity_status,
-        "active_focus_ok": active_focus_ok,
-        "active_focus_units": ["KFK", "TOM"],
-        "frozen_maintenance_units": ["KFG", "GBA", "HERO"],
-        "remaining_active_yt": remaining_active_yt,
-        "remaining_active_ig": remaining_active_ig,
-        "remaining_active_ig_carousel": remaining_active_ig_carousel,
-        "manifest_validated_units": validation["validated_units"],
-        "in_flight_guard": {"ig": ig_in_flight, "yt": yt_in_flight},
-        "pre_parity": pre_state,
-        "post_parity": post_state,
-        "recovered_yt": recovered_yt,
-        "recovered_ig": recovered_ig,
-        "deferred_ig": deferred_ig,
-        "deferred_ig_carousel": deferred_ig_carousel,
-        "deferred_yt": deferred_yt,
-        "remaining_zero_yt": remaining_zero_yt,
-        "remaining_zero_ig": remaining_zero_ig,
-        "remaining_zero_ig_carousel": remaining_zero_ig_carousel,
-        "recovery_errors": recovery_errors,
-        "email_alert": {"alert_needed": False, "sent": False},
-    }
+    # Strict 3-state classification (HARNESS-GUARD-01): NEVER mark Blocked or Exhausted as ok=True!
+    active_deferred_reasons = [
+        d.get("reason", "")
+        for d in (deferred_ig + deferred_ig_carousel + deferred_yt)
+        if str(d.get("unit") or "").upper() in ACTIVE_FOCUS_UNITS
+    ]
+    if yt_2strike_blocked_reason:
+        exit_status = hhg.EXIT_BLOCKED
+        exit_reason = yt_2strike_blocked_reason
+    elif active_recovery_errors:
+        joined_err = " ".join(str(e.get("error") or "") for e in active_recovery_errors).lower()
+        if any(k in joined_err for k in ("oauth", "401", "403", "404", "token", "missing", "unconfigured")):
+            exit_status = hhg.EXIT_BLOCKED
+        else:
+            exit_status = hhg.EXIT_EXHAUSTED
+        exit_reason = "active_focus_recovery_errors"
+    elif not dry_run and not active_focus_ok:
+        if active_deferred_reasons:
+            exit_status = hhg.EXIT_BLOCKED
+            exit_reason = f"active_focus_deferred({','.join(sorted(set(active_deferred_reasons)))})"
+        else:
+            exit_status = hhg.EXIT_EXHAUSTED
+            exit_reason = "active_focus_gap_unrecovered"
+    else:
+        exit_status = hhg.EXIT_ACCEPTED
+        exit_reason = "dry_run_verified" if dry_run else ("parity_5_of_5_ok" if parity_ok else "active_focus_ok")
+
+    report: Dict[str, Any] = hhg.build_harness_result(
+        exit_status,
+        reason=exit_reason,
+        date=target_date,
+        dry_run=dry_run,
+        status="DRY_RUN_PARITY_PASS" if dry_run else parity_status,
+        active_focus_ok=active_focus_ok,
+        active_focus_units=["KFK", "TOM"],
+        frozen_maintenance_units=["KFG", "GBA", "HERO"],
+        remaining_active_yt=remaining_active_yt,
+        remaining_active_ig=remaining_active_ig,
+        remaining_active_ig_carousel=remaining_active_ig_carousel,
+        manifest_validated_units=validation["validated_units"],
+        in_flight_guard={"ig": ig_in_flight, "yt": yt_in_flight},
+        pre_parity=pre_state,
+        post_parity=post_state,
+        recovered_yt=recovered_yt,
+        recovered_ig=recovered_ig,
+        deferred_ig=deferred_ig,
+        deferred_ig_carousel=deferred_ig_carousel,
+        deferred_yt=deferred_yt,
+        remaining_zero_yt=remaining_zero_yt,
+        remaining_zero_ig=remaining_zero_ig,
+        remaining_zero_ig_carousel=remaining_zero_ig_carousel,
+        recovery_errors=recovery_errors,
+        email_alert={"alert_needed": False, "sent": False},
+    )
 
     # Trigger immediate diagnostic alert to beable9489@gmail.com if any 0-count gap or API error persists!
     need_alert = bool(recovery_errors or (not dry_run and (remaining_zero_yt or remaining_zero_ig or remaining_zero_ig_carousel)))
@@ -848,7 +911,7 @@ def main() -> int:
         units_filter=units_filter,
     )
     print(json.dumps(report, ensure_ascii=False, indent=2), flush=True)
-    return 0
+    return hhg.exit_code_for_status(str(report.get("exit_status") or hhg.EXIT_BLOCKED))
 
 
 if __name__ == "__main__":

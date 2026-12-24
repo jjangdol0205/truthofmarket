@@ -33,6 +33,7 @@ if str(CLOUD_DIR) not in sys.path:
     sys.path.insert(0, str(CLOUD_DIR))
 
 import daily_manifest_manager as dmm  # noqa: E402
+import hq_harness_guard as hhg  # noqa: E402
 import ig_deliverables_publisher as igp  # noqa: E402
 from pythonw_safe_io import ensure_pythonw_safe_stdio  # noqa: E402
 
@@ -396,18 +397,48 @@ def main() -> int:
     else:
         units = list(dmm.YT_PUBLISH_ORDER) if args.unit == "ALL" else [args.unit]
     results = []
+    errors: List[Dict[str, Any]] = []
+    guard = hhg.ProgressCheckGuard(max_consec_defects=2)
+    exit_status = hhg.EXIT_ACCEPTED
+    exit_reason = "yt_publish_verified"
     for u in units:
-        results.append(
-            publish_yt_unit_from_manifest(
-                u,
-                manifest,
-                dry_run=is_dry,
-                check_r2_head=(not args.skip_r2_head),
+        try:
+            results.append(
+                publish_yt_unit_from_manifest(
+                    u,
+                    manifest,
+                    dry_run=is_dry,
+                    check_r2_head=(not args.skip_r2_head),
+                )
             )
-        )
+            guard.record_step(progress_made=True, progress_state=len(results))
+        except Exception as exc:
+            err_line = hhg.sanitize_single_line(f"{type(exc).__name__}: {str(exc)[:260]}")
+            errors.append({"unit": u, "error": err_line})
+            chk = guard.record_step(progress_made=False, error_line=err_line)
+            if chk["should_abort"]:
+                exit_status = hhg.EXIT_BLOCKED
+                exit_reason = chk["reason"]
+                break
 
-    print(json.dumps({"ok": True, "date": target_date, "results": results}, ensure_ascii=False, indent=2), flush=True)
-    return 0
+    if errors and exit_status == hhg.EXIT_ACCEPTED:
+        joined = " ".join(e["error"].lower() for e in errors)
+        exit_status = (
+            hhg.EXIT_BLOCKED
+            if any(k in joined for k in ("oauth", "401", "403", "404", "missing", "token", "manifest"))
+            else hhg.EXIT_EXHAUSTED
+        )
+        exit_reason = "yt_publish_errors"
+
+    payload = hhg.build_harness_result(
+        exit_status,
+        reason=exit_reason,
+        date=target_date,
+        results=results,
+        errors=errors,
+    )
+    print(json.dumps(payload, ensure_ascii=False, indent=2), flush=True)
+    return payload["exit_code"]
 
 
 if __name__ == "__main__":

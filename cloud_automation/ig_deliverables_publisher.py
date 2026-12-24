@@ -1402,24 +1402,28 @@ def main(argv: Optional[List[str]] = None) -> None:
                 active_failures.append(rec)
 
     overall_ok = len(active_failures) == 0
-    print(
-        json.dumps(
-            {
-                "ok": overall_ok,
-                "date": target_date,
-                "manifest_used": bool(manifest),
-                "active_focus_units": sorted(ACTIVE_FOCUS_UNITS),
-                "frozen_maintenance_units": sorted(FROZEN_MAINTENANCE_UNITS),
-                "active_failures": len(active_failures),
-                "frozen_nonblocking_failures": len(frozen_nonblocking_failures),
-                "results": results,
-            },
-            ensure_ascii=False,
-            indent=2,
-        )
+    import hq_harness_guard as hhg
+    if overall_ok:
+        exit_status = hhg.EXIT_ACCEPTED
+    else:
+        err_joined = " ".join(str(r.get("error") or "") for r in active_failures).lower()
+        if any(k in err_joined for k in ("oauth", "401", "403", "404", "missing", "token", "manifest")):
+            exit_status = hhg.EXIT_BLOCKED
+        else:
+            exit_status = hhg.EXIT_EXHAUSTED
+    out_payload = hhg.build_harness_result(
+        exit_status,
+        date=target_date,
+        manifest_used=bool(manifest),
+        active_focus_units=sorted(ACTIVE_FOCUS_UNITS),
+        frozen_maintenance_units=sorted(FROZEN_MAINTENANCE_UNITS),
+        active_failures=len(active_failures),
+        frozen_nonblocking_failures=len(frozen_nonblocking_failures),
+        results=results,
     )
-    if not overall_ok:
-        sys.exit(1)
+    print(json.dumps(out_payload, ensure_ascii=False, indent=2))
+    if not out_payload["ok"]:
+        sys.exit(out_payload["exit_code"])
 
 
 if __name__ == "__main__":
