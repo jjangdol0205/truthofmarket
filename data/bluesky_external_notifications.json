@@ -1,14 +1,15 @@
 {
-  "updated_at_kst": "2026-12-24 12:21:28 KST",
+  "updated_at_kst": "2026-12-24 15:36:54 KST",
   "sources_used": {
     "TOM": "listNotifications_auth",
     "KFG": "listNotifications_auth",
     "GBA": "listNotifications_auth"
   },
-  "total_external_events": 7,
-  "new_external_events": 0,
+  "total_external_events": 8,
+  "new_external_events": 1,
   "seen_uris": [
     "at://did:plc:dovsaze42sf4m5tyc43kefmi/app.bsky.feed.post/3n3pypl2bc32o",
+    "at://did:plc:dovsaze42sf4m5tyc43kefmi/app.bsky.feed.post/3n5f55qyut42w",
     "at://did:plc:gk5z43uirziigxsf3m5u2c3m/app.bsky.feed.post/3n4zx5ratu72r",
     "at://did:plc:jh5b3ruvk3enhysr57y4n7rq/app.bsky.feed.post/3n56du4rcn32o",
     "at://did:plc:le4l5d5l7b2ugtqbbcmkpod3/app.bsky.feed.post/3n3xtppp2wl2c",
@@ -18,6 +19,16 @@
     "at://did:plc:tszztsv6iwa2pjmtmlfbw7kd/app.bsky.feed.post/3n4go4v3rl52d"
   ],
   "events": [
+    {
+      "division": "GBA",
+      "reason": "reply",
+      "author_handle": "okane-ch.bsky.social",
+      "author_did": "did:plc:dovsaze42sf4m5tyc43kefmi",
+      "uri": "at://did:plc:dovsaze42sf4m5tyc43kefmi/app.bsky.feed.post/3n5f55qyut42w",
+      "text": "私もニュースに振り回されて失敗したことがあるよ。半年に一度のリバランス、いいよね！長期目線でコツコツやるって大事だと思って。個人的には②24ヶ月安全資金派かな♪ 投資は焦らず、じっくりいきましょう〜！",
+      "created_at": "2026-12-24T03:26:54.000Z",
+      "is_new": true
+    },
     {
       "division": "TOM",
       "reason": "reply",
