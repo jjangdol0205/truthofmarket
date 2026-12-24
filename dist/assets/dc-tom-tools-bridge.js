@@ -533,8 +533,40 @@
     }
   }
 
+  function ensureToolPdfPreviewThumb() {
+    try {
+      if (!isToolsPath()) return;
+      var form = doc.querySelector('form[data-dc-pseo-signup="1"]');
+      if (!form || !form.parentElement) return;
+      var box = form.closest('[data-dc-editor-memo-form="1"]') || form.parentElement;
+      if (box.querySelector('[data-tom-tool-pdf-preview="1"]')) return;
+      var fig = doc.createElement('figure');
+      fig.className = 'tom-tool-pdf-preview';
+      fig.setAttribute('data-tom-tool-pdf-preview', '1');
+      var img = doc.createElement('img');
+      img.src = '/assets/previews/tom-sample-2p-p1.webp';
+      img.alt = 'Actual Page 1 of The Calm Retirement Blueprint 2-page free PDF';
+      img.width = 792;
+      img.height = 1107;
+      img.loading = 'eager';
+      img.decoding = 'async';
+      var cap = doc.createElement('figcaption');
+      cap.className = 'tom-tool-pdf-preview-meta';
+      var st = doc.createElement('strong');
+      st.textContent = 'The Calm Retirement Blueprint (Free 2-Page Excerpt)';
+      var sp = doc.createElement('span');
+      sp.textContent = 'Actual Page 1 of the free 2-page PDF. Includes 2000, 2008, and 2022 drawdown tables and a brokerage limit-order checklist.';
+      cap.appendChild(st);
+      cap.appendChild(sp);
+      fig.appendChild(img);
+      fig.appendChild(cap);
+      form.parentElement.insertBefore(fig, form);
+    } catch (_pErr) {}
+  }
+
   function bindBridge() {
     if (!isToolsPath()) return;
+    ensureToolPdfPreviewThumb();
     var slug = getToolSlug();
     if (!slug) return;
 
