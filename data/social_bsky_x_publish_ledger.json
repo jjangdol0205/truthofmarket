@@ -3626,10 +3626,31 @@
       "link": "https://truthofmarket.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-25T04:39:36.507844+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-25",
+      "topic_id": "KFG_DEC_EXACT_AGE_DAYS",
+      "headline": "Why Two 9-Year-Olds Born 10 Months Apart Sit on Different US CDC Height Lines",
+      "first_sentence": "Why Two 9-Year-Olds Born 10 Months Apart Sit on Different US CDC Height Lines",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n5gufm4ys32u",
+      "post_cid": "bafyreigyfr35kz5husegzv3olmwxfupibqlvjdzicptkhu5rqhriy3htxu",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-25T04:55:33.689073+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-25 04:39:36 KST",
+  "updated_at_kst": "2026-12-25 04:55:33 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
