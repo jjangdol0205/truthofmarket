@@ -3500,10 +3500,31 @@
       "link": "https://kisfitglobal.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-24T07:52:51.573676+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#FinSky",
+      "date": "2026-12-24",
+      "topic_id": "tom_eg_31_roth_12_vs_22_headroom",
+      "headline": "Converting $15K too much in December hits taxes and IRMAA.",
+      "first_sentence": "Converting $15K too much in December hits taxes and IRMAA.",
+      "reply_text": "Estimate your exact 12% vs 22% Roth conversion headroom and IRMAA buffer here: https://truthofmarket.com/go/t-rothb Educational tax math only, not financial advice.",
+      "reply_delay_sec": 43.5,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n5etvntprt2d",
+      "post_cid": "bafyreiardimeu5hmwpd4jtmd3c3pvpz7zyonh7gp2p2bwul4ikgufxcilm",
+      "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n5etwy2ape23",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-24T09:42:03.389317+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-24 07:52:51 KST",
+  "updated_at_kst": "2026-12-24 09:42:03 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
