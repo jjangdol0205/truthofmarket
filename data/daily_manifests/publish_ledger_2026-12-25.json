@@ -1,7 +1,7 @@
 {
   "schema_version": "daily-publish-ledger-v1",
   "date": "2026-12-25",
-  "updated_at_kst": "2026-12-25 20:30:46 KST",
+  "updated_at_kst": "2026-12-25 20:40:59 KST",
   "last_ig_publish_utc": "2026-12-25T00:17:32Z",
   "last_ig_publish_unit": "TOM",
   "units": {
@@ -108,6 +108,20 @@
     },
     {
       "ran_at_kst": "2026-12-25 20:30:41 KST",
+      "status": "PARITY_5_OF_5_OK",
+      "ig_in_flight": false,
+      "yt_in_flight": false,
+      "recovered_yt_units": [],
+      "recovered_ig_units": [],
+      "remaining_zero_yt": [],
+      "remaining_zero_ig": [],
+      "recovery_errors": [],
+      "email_alert_sent": false,
+      "post_ig_done": 1,
+      "post_yt_done": 2
+    },
+    {
+      "ran_at_kst": "2026-12-25 20:40:54 KST",
       "status": "PARITY_5_OF_5_OK",
       "ig_in_flight": false,
       "yt_in_flight": false,
