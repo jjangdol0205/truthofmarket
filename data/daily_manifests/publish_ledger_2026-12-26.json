@@ -1,7 +1,7 @@
 {
   "schema_version": "daily-publish-ledger-v1",
   "date": "2026-12-26",
-  "updated_at_kst": "2026-12-26 02:57:13 KST",
+  "updated_at_kst": "2026-12-26 08:26:21 KST",
   "last_ig_publish_utc": "2026-12-25T15:48:05Z",
   "last_ig_publish_unit": "TOM",
   "units": {
@@ -16,11 +16,11 @@
       "ig_carousel_permalink": "https://www.instagram.com/p/DhYIoijpZgc/",
       "ig_carousel_published_at_utc": "2026-12-25T15:48:05Z",
       "ig_carousel_is_ai_generated": true,
-      "yt_status": "PENDING",
-      "yt_video_id": "",
-      "yt_comment_id": "",
-      "yt_shorts_url": "",
-      "yt_published_at_utc": ""
+      "yt_status": "PUBLISHED",
+      "yt_video_id": "9hE4L3oX2FI",
+      "yt_comment_id": "Ugyf-wkidpOhI4OWsgB4AaABAg",
+      "yt_shorts_url": "https://youtube.com/shorts/9hE4L3oX2FI",
+      "yt_published_at_utc": "2026-12-25T23:26:13Z"
     },
     "KFG": {
       "ig_status": "PENDING",
@@ -84,11 +84,11 @@
       "ig_carousel_permalink": "",
       "ig_carousel_published_at_utc": "",
       "ig_carousel_is_ai_generated": null,
-      "yt_status": "PENDING",
-      "yt_video_id": "",
-      "yt_comment_id": "",
-      "yt_shorts_url": "",
-      "yt_published_at_utc": ""
+      "yt_status": "PUBLISHED",
+      "yt_video_id": "f9ouYycl1SI",
+      "yt_comment_id": "Ugy9pTFg63KYXWI5srV4AaABAg",
+      "yt_shorts_url": "https://youtube.com/shorts/f9ouYycl1SI",
+      "yt_published_at_utc": "2026-12-25T23:26:20Z"
     }
   },
   "parity_runs": []
