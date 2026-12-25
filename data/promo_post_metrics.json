@@ -1,54 +1,54 @@
 {
   "schema_version": "promo-post-metrics-v2",
-  "checked_at_utc": "2026-12-24T17:07:26Z",
-  "checked_at_kst": "2026-12-25 02:07:26 KST",
+  "checked_at_utc": "2026-12-25T02:07:44Z",
+  "checked_at_kst": "2026-12-25 11:07:44 KST",
   "offline_mode": false,
-  "total_items": 251,
+  "total_items": 252,
   "summary_by_platform": {
     "youtube": {
-      "posts": 190,
-      "views": 12363,
-      "views_delta": 30,
+      "posts": 191,
+      "views": 12371,
+      "views_delta": 8,
       "likes": 83,
-      "comments": 203,
+      "comments": 204,
       "go_clicks_14d": 30
     },
     "instagram": {
       "posts": 50,
-      "views": 1932,
-      "views_delta": 55,
-      "reach": 1837,
+      "views": 1891,
+      "views_delta": 7,
+      "reach": 1797,
       "saves": 0,
       "shares": 1,
-      "go_clicks_14d": 11
+      "go_clicks_14d": 10
     },
     "bluesky": {
       "posts": 0,
       "likes": 0,
       "shares": 0,
       "comments": 0,
-      "go_clicks_14d": 207,
+      "go_clicks_14d": 191,
       "ab_tracks": {
         "card": {
           "posts": 0,
           "likes": 0,
           "shares": 0,
           "comments": 0,
-          "go_clicks_14d": 101
+          "go_clicks_14d": 97
         },
         "reply": {
           "posts": 0,
           "likes": 0,
           "shares": 0,
           "comments": 0,
-          "go_clicks_14d": 102
+          "go_clicks_14d": 91
         },
         "legacy": {
           "posts": 0,
           "likes": 0,
           "shares": 0,
           "comments": 0,
-          "go_clicks_14d": 4
+          "go_clicks_14d": 3
         }
       }
     },
@@ -87,7 +87,7 @@
         "KFK": {
           "status": "ok",
           "go_yt_clicks_14d": 8,
-          "go_ig_clicks_14d": 8,
+          "go_ig_clicks_14d": 7,
           "go_clip_clicks_14d": 0,
           "go_blog_clicks_14d": 0,
           "go_kakao_clicks_14d": 0,
@@ -98,10 +98,10 @@
   },
   "go_clicks_14d_by_channel": {
     "yt": 30,
-    "ig": 11,
-    "bsky": 207,
-    "bsky_card": 101,
-    "bsky_reply": 102,
+    "ig": 10,
+    "bsky": 191,
+    "bsky_card": 97,
+    "bsky_reply": 91,
     "x": 0,
     "pin": 0,
     "clip": 0,
@@ -109,7 +109,7 @@
     "kakao": 0
   },
   "slot_verdicts": {
-    "champions": 239,
+    "champions": 240,
     "challengers": 12,
     "promoted_to_champion": 9,
     "demoted_035x": 2
@@ -118,18 +118,18 @@
     "youtube": {
       "TOM": {
         "status": "ok",
-        "public_videos": 39,
-        "total_views": 396,
-        "views_delta_total": 3,
+        "public_videos": 40,
+        "total_views": 398,
+        "views_delta_total": 0,
         "channel_median_14d": 2.0,
         "analytics_scope": "ok"
       },
       "KFG": {
         "status": "ok",
         "public_videos": 38,
-        "total_views": 993,
-        "views_delta_total": 3,
-        "channel_median_14d": 16.5,
+        "total_views": 995,
+        "views_delta_total": 2,
+        "channel_median_14d": 17.0,
         "analytics_scope": "ok"
       },
       "GBA": {
@@ -151,9 +151,9 @@
       "KFK": {
         "status": "ok",
         "public_videos": 40,
-        "total_views": 2326,
-        "views_delta_total": 24,
-        "channel_median_14d": 14.0,
+        "total_views": 2330,
+        "views_delta_total": 6,
+        "channel_median_14d": 13.0,
         "analytics_scope": "ok"
       }
     },
@@ -161,8 +161,8 @@
       "TOM": {
         "status": "ok",
         "media_sampled": 10,
-        "total_views": 72,
-        "total_reach": 64,
+        "total_views": 74,
+        "total_reach": 66,
         "total_saves": 0,
         "total_shares": 0,
         "go_ig_clicks_14d": 3
@@ -197,11 +197,11 @@
       "KFK": {
         "status": "ok",
         "media_sampled": 10,
-        "total_views": 593,
-        "total_reach": 564,
+        "total_views": 550,
+        "total_reach": 522,
         "total_saves": 0,
         "total_shares": 0,
-        "go_ig_clicks_14d": 8
+        "go_ig_clicks_14d": 7
       }
     },
     "bluesky": {
@@ -295,7 +295,7 @@
       "KFK": {
         "status": "ok",
         "go_yt_clicks_14d": 8,
-        "go_ig_clicks_14d": 8,
+        "go_ig_clicks_14d": 7,
         "go_clip_clicks_14d": 0,
         "go_blog_clicks_14d": 0,
         "go_kakao_clicks_14d": 0,
@@ -312,17 +312,17 @@
     {
       "div_code": "GBA",
       "site": "getbreakai.com",
-      "clicks": 69
+      "clicks": 65
     },
     {
       "div_code": "KFG",
       "site": "kisfitglobal.com",
-      "clicks": 65
+      "clicks": 59
     },
     {
       "div_code": "KFK",
       "site": "kidsfit.co.kr",
-      "clicks": 37
+      "clicks": 36
     },
     {
       "div_code": "HERO",
@@ -349,8 +349,8 @@
       "format_tag": "yt-list",
       "experiment_tag": "hamster_v4_kfg_yt_list",
       "views": 59,
-      "channel_median_14d": 16.5,
-      "ratio_vs_median": 3.58,
+      "channel_median_14d": 17.0,
+      "ratio_vs_median": 3.47,
       "reason": "views>=1.5x_median_48h"
     },
     {
@@ -393,8 +393,8 @@
       "format_tag": "yt-b",
       "experiment_tag": "chl_kfk_warning_before_action_20261207",
       "views": 209,
-      "channel_median_14d": 14.0,
-      "ratio_vs_median": 14.93,
+      "channel_median_14d": 13.0,
+      "ratio_vs_median": 16.08,
       "reason": "views>=1.5x_median_48h"
     },
     {
@@ -404,8 +404,8 @@
       "format_tag": "yt-a",
       "experiment_tag": "chl_kfk_warning_before_action_20261206",
       "views": 70,
-      "channel_median_14d": 14.0,
-      "ratio_vs_median": 5.0,
+      "channel_median_14d": 13.0,
+      "ratio_vs_median": 5.38,
       "reason": "views>=1.5x_median_48h"
     },
     {
@@ -415,8 +415,8 @@
       "format_tag": "yt-a",
       "experiment_tag": "chl_kfk_warning_before_action_20261205",
       "views": 128,
-      "channel_median_14d": 14.0,
-      "ratio_vs_median": 9.14,
+      "channel_median_14d": 13.0,
+      "ratio_vs_median": 9.85,
       "reason": "views>=1.5x_median_48h"
     },
     {
@@ -426,8 +426,8 @@
       "format_tag": "yt-b",
       "experiment_tag": "slot_b_flowchar",
       "views": 27,
-      "channel_median_14d": 14.0,
-      "ratio_vs_median": 1.93,
+      "channel_median_14d": 13.0,
+      "ratio_vs_median": 2.08,
       "reason": "views>=1.5x_median_48h"
     }
   ],
@@ -482,7 +482,7 @@
       ],
       "format_tag": "yt-list",
       "experiment_tag": "hamster_v4_kfg_yt_list",
-      "ratio_vs_median": 3.58
+      "ratio_vs_median": 3.47
     },
     {
       "source_div": "GBA",
@@ -530,7 +530,7 @@
       ],
       "format_tag": "yt-b",
       "experiment_tag": "chl_kfk_warning_before_action_20261207",
-      "ratio_vs_median": 14.93
+      "ratio_vs_median": 16.08
     },
     {
       "source_div": "KFK",
@@ -542,7 +542,7 @@
       ],
       "format_tag": "yt-a",
       "experiment_tag": "chl_kfk_warning_before_action_20261206",
-      "ratio_vs_median": 5.0
+      "ratio_vs_median": 5.38
     },
     {
       "source_div": "KFK",
@@ -554,7 +554,7 @@
       ],
       "format_tag": "yt-a",
       "experiment_tag": "chl_kfk_warning_before_action_20261205",
-      "ratio_vs_median": 9.14
+      "ratio_vs_median": 9.85
     },
     {
       "source_div": "KFK",
@@ -566,7 +566,7 @@
       ],
       "format_tag": "yt-b",
       "experiment_tag": "slot_b_flowchar",
-      "ratio_vs_median": 1.93
+      "ratio_vs_median": 2.08
     }
   ],
   "flow_vault_theme_scores_summary": {
@@ -583,12 +583,36 @@
   "d1_ingest": {
     "ok": true,
     "batches": 7,
-    "upserted": 251,
-    "total_views": 14295,
-    "total_delta": 85,
+    "upserted": 252,
+    "total_views": 14262,
+    "total_delta": 15,
     "errors": []
   },
   "items": [
+    {
+      "div_code": "TOM",
+      "platform": "youtube",
+      "post_id": "4j45RfrjQOA",
+      "title": "2000-2010 S&P 500 0% Decade | $300k at 0.01% Sweep vs 3.66% SGOV #Shorts",
+      "format_tag": "yt-b",
+      "slot_role": "champion",
+      "experiment_tag": "",
+      "published_at": "2026-12-24T23:26:24Z",
+      "age_bucket": "24h",
+      "views": 2,
+      "views_delta": 0,
+      "likes": 0,
+      "comments": 1,
+      "saves": 0,
+      "shares": 0,
+      "reach": 0,
+      "engaged_views": null,
+      "avg_view_pct": null,
+      "go_slug": "/go/yt-b",
+      "go_clicks": 0,
+      "channel_median_14d": 2.0,
+      "status_verdict": "OBSERVING"
+    },
     {
       "div_code": "TOM",
       "platform": "youtube",
@@ -598,9 +622,9 @@
       "slot_role": "champion",
       "experiment_tag": "",
       "published_at": "2026-12-23T23:26:30Z",
-      "age_bucket": "24h",
+      "age_bucket": "48h",
       "views": 3,
-      "views_delta": 3,
+      "views_delta": 0,
       "likes": 0,
       "comments": 1,
       "saves": 0,
@@ -622,7 +646,7 @@
       "slot_role": "champion",
       "experiment_tag": "",
       "published_at": "2026-12-22T19:30:30Z",
-      "age_bucket": "48h",
+      "age_bucket": "7d",
       "views": 5,
       "views_delta": 0,
       "likes": 0,
@@ -630,12 +654,12 @@
       "saves": 0,
       "shares": 0,
       "reach": 0,
-      "engaged_views": null,
-      "avg_view_pct": null,
+      "engaged_views": 0,
+      "avg_view_pct": 0.0,
       "go_slug": "/go/yt-b",
       "go_clicks": 1,
       "channel_median_14d": 2.0,
-      "status_verdict": "OBSERVING"
+      "status_verdict": "CHAMPION_HOLD"
     },
     {
       "div_code": "TOM",
@@ -766,7 +790,7 @@
       "slot_role": "champion",
       "experiment_tag": "",
       "published_at": "2026-12-17T23:26:44Z",
-      "age_bucket": "7d",
+      "age_bucket": "older",
       "views": 2,
       "views_delta": 0,
       "likes": 1,
@@ -1398,8 +1422,8 @@
       "saves": 0,
       "shares": 0,
       "reach": 0,
-      "engaged_views": 0,
-      "avg_view_pct": 0.0,
+      "engaged_views": null,
+      "avg_view_pct": null,
       "go_slug": "/go/yt",
       "go_clicks": 0,
       "channel_median_14d": 2.0,
@@ -1546,7 +1570,7 @@
       "avg_view_pct": 140.31,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -1559,8 +1583,8 @@
       "experiment_tag": "",
       "published_at": "2026-12-18T23:27:04Z",
       "age_bucket": "7d",
-      "views": 25,
-      "views_delta": 2,
+      "views": 26,
+      "views_delta": 1,
       "likes": 0,
       "comments": 1,
       "saves": 0,
@@ -1570,7 +1594,7 @@
       "avg_view_pct": 45.16,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -1582,9 +1606,9 @@
       "slot_role": "champion",
       "experiment_tag": "",
       "published_at": "2026-12-17T23:26:54Z",
-      "age_bucket": "7d",
-      "views": 11,
-      "views_delta": 0,
+      "age_bucket": "older",
+      "views": 12,
+      "views_delta": 1,
       "likes": 0,
       "comments": 1,
       "saves": 0,
@@ -1594,7 +1618,7 @@
       "avg_view_pct": 93.06,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -1608,7 +1632,7 @@
       "published_at": "2026-12-16T23:26:56Z",
       "age_bucket": "older",
       "views": 5,
-      "views_delta": 1,
+      "views_delta": 0,
       "likes": 0,
       "comments": 1,
       "saves": 0,
@@ -1618,7 +1642,7 @@
       "avg_view_pct": 66.7,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -1642,7 +1666,7 @@
       "avg_view_pct": 71.33,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -1666,7 +1690,7 @@
       "avg_view_pct": 72.67,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -1690,7 +1714,7 @@
       "avg_view_pct": 69.85,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -1714,7 +1738,7 @@
       "avg_view_pct": 0.0,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -1738,7 +1762,7 @@
       "avg_view_pct": 75.86,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -1758,11 +1782,11 @@
       "saves": 0,
       "shares": 0,
       "reach": 0,
-      "engaged_views": 10,
-      "avg_view_pct": 62.23,
+      "engaged_views": 9,
+      "avg_view_pct": 68.48,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -1782,11 +1806,11 @@
       "saves": 0,
       "shares": 0,
       "reach": 0,
-      "engaged_views": 1,
-      "avg_view_pct": 73.33,
+      "engaged_views": null,
+      "avg_view_pct": null,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "OBSERVING"
     },
     {
@@ -1806,11 +1830,11 @@
       "saves": 0,
       "shares": 0,
       "reach": 0,
-      "engaged_views": 1,
-      "avg_view_pct": 82.42,
+      "engaged_views": 0,
+      "avg_view_pct": 0.0,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -1834,7 +1858,7 @@
       "avg_view_pct": 0.0,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -1858,7 +1882,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/yt-a",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -1878,11 +1902,11 @@
       "saves": 0,
       "shares": 0,
       "reach": 0,
-      "engaged_views": 3,
-      "avg_view_pct": 85.06,
+      "engaged_views": 2,
+      "avg_view_pct": 97.02,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -1906,7 +1930,7 @@
       "avg_view_pct": 94.69,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -1930,7 +1954,7 @@
       "avg_view_pct": 28.0,
       "go_slug": "/go/yt-a",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -1954,7 +1978,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/yt-a",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -1978,7 +2002,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/yt-list",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "PROMOTED_CHAMPION"
     },
     {
@@ -2002,7 +2026,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/yt-a",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -2026,7 +2050,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/yt-a",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -2050,7 +2074,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/yt-a",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -2074,7 +2098,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/yt-a",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -2098,7 +2122,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/yt-a",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -2122,7 +2146,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/yt",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -2146,7 +2170,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/yt-a",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -2170,7 +2194,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/yt",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -2194,7 +2218,7 @@
       "avg_view_pct": 0.0,
       "go_slug": "/go/yt-a",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -2218,7 +2242,7 @@
       "avg_view_pct": 0.0,
       "go_slug": "/go/yt",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -2242,7 +2266,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/yt-sample",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -2266,7 +2290,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/yt",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -2290,7 +2314,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/yt-sample",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -2314,7 +2338,7 @@
       "avg_view_pct": 0.0,
       "go_slug": "/go/yt",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -2338,7 +2362,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/yt-sample",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -2362,7 +2386,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/yt",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -2386,7 +2410,7 @@
       "avg_view_pct": 77.75,
       "go_slug": "/go/yt",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -2410,7 +2434,7 @@
       "avg_view_pct": 0.0,
       "go_slug": "/go/yt",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -2434,7 +2458,7 @@
       "avg_view_pct": 0.0,
       "go_slug": "/go/yt",
       "go_clicks": 0,
-      "channel_median_14d": 16.5,
+      "channel_median_14d": 17.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -2494,7 +2518,7 @@
       "slot_role": "champion",
       "experiment_tag": "",
       "published_at": "2026-12-17T23:26:40Z",
-      "age_bucket": "7d",
+      "age_bucket": "older",
       "views": 3,
       "views_delta": 0,
       "likes": 0,
@@ -2670,8 +2694,8 @@
       "saves": 0,
       "shares": 0,
       "reach": 0,
-      "engaged_views": 95,
-      "avg_view_pct": 49.16,
+      "engaged_views": 74,
+      "avg_view_pct": 48.12,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
       "channel_median_14d": 68.5,
@@ -2694,8 +2718,8 @@
       "saves": 0,
       "shares": 0,
       "reach": 0,
-      "engaged_views": 4,
-      "avg_view_pct": 49.26,
+      "engaged_views": 2,
+      "avg_view_pct": 70.23,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
       "channel_median_14d": 68.5,
@@ -2766,8 +2790,8 @@
       "saves": 0,
       "shares": 0,
       "reach": 0,
-      "engaged_views": null,
-      "avg_view_pct": null,
+      "engaged_views": 0,
+      "avg_view_pct": 0.0,
       "go_slug": "/go/yt-a",
       "go_clicks": 0,
       "channel_median_14d": 68.5,
@@ -3246,8 +3270,8 @@
       "saves": 0,
       "shares": 0,
       "reach": 0,
-      "engaged_views": 0,
-      "avg_view_pct": 0.0,
+      "engaged_views": null,
+      "avg_view_pct": null,
       "go_slug": "/go/yt",
       "go_clicks": 0,
       "channel_median_14d": 68.5,
@@ -3414,7 +3438,7 @@
       "saves": 0,
       "shares": 0,
       "reach": 0,
-      "engaged_views": 16,
+      "engaged_views": 15,
       "avg_view_pct": 42.65,
       "go_slug": "/go/yt",
       "go_clicks": 1,
@@ -3454,7 +3478,7 @@
       "slot_role": "champion",
       "experiment_tag": "",
       "published_at": "2026-12-17T23:26:30Z",
-      "age_bucket": "7d",
+      "age_bucket": "older",
       "views": 67,
       "views_delta": 0,
       "likes": 1,
@@ -3654,8 +3678,8 @@
       "saves": 0,
       "shares": 0,
       "reach": 0,
-      "engaged_views": 79,
-      "avg_view_pct": 57.26,
+      "engaged_views": 18,
+      "avg_view_pct": 73.13,
       "go_slug": "/go/yt",
       "go_clicks": 2,
       "channel_median_14d": 47.0,
@@ -3678,8 +3702,8 @@
       "saves": 0,
       "shares": 0,
       "reach": 0,
-      "engaged_views": 7,
-      "avg_view_pct": 31.47,
+      "engaged_views": 1,
+      "avg_view_pct": 17.3,
       "go_slug": "/go/yt-a",
       "go_clicks": 0,
       "channel_median_14d": 47.0,
@@ -4192,15 +4216,15 @@
     {
       "div_code": "KFK",
       "platform": "youtube",
-      "post_id": "wOhS0XmUn_A",
-      "title": "초등 고학년 남자아이, 중학교 급성장기 전에 꼭 볼 기준 #Shorts",
+      "post_id": "62-ZDZHdwlk",
+      "title": "초등 2학년 1월생 vs 12월생 11개월 차이 | 반 순서표보다 개월 수 백분위 #Shorts",
       "format_tag": "yt-b",
       "slot_role": "champion",
       "experiment_tag": "",
-      "published_at": "2026-12-23T23:26:43Z",
+      "published_at": "2026-12-24T23:26:45Z",
       "age_bucket": "24h",
-      "views": 15,
-      "views_delta": 15,
+      "views": 0,
+      "views_delta": 0,
       "likes": 0,
       "comments": 1,
       "saves": 0,
@@ -4210,7 +4234,31 @@
       "avg_view_pct": null,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
+      "status_verdict": "OBSERVING"
+    },
+    {
+      "div_code": "KFK",
+      "platform": "youtube",
+      "post_id": "wOhS0XmUn_A",
+      "title": "초등 고학년 남자아이, 중학교 급성장기 전에 꼭 볼 기준 #Shorts",
+      "format_tag": "yt-b",
+      "slot_role": "champion",
+      "experiment_tag": "",
+      "published_at": "2026-12-23T23:26:43Z",
+      "age_bucket": "48h",
+      "views": 21,
+      "views_delta": 6,
+      "likes": 0,
+      "comments": 1,
+      "saves": 0,
+      "shares": 0,
+      "reach": 0,
+      "engaged_views": null,
+      "avg_view_pct": null,
+      "go_slug": "/go/yt-b",
+      "go_clicks": 0,
+      "channel_median_14d": 13.0,
       "status_verdict": "OBSERVING"
     },
     {
@@ -4222,20 +4270,20 @@
       "slot_role": "champion",
       "experiment_tag": "",
       "published_at": "2026-12-22T19:30:42Z",
-      "age_bucket": "48h",
+      "age_bucket": "7d",
       "views": 77,
-      "views_delta": 4,
+      "views_delta": 0,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "reach": 0,
-      "engaged_views": null,
-      "avg_view_pct": null,
+      "engaged_views": 8,
+      "avg_view_pct": 82.38,
       "go_slug": "/go/yt-b",
       "go_clicks": 1,
-      "channel_median_14d": 14.0,
-      "status_verdict": "OBSERVING"
+      "channel_median_14d": 13.0,
+      "status_verdict": "CHAMPION_HOLD"
     },
     {
       "div_code": "KFK",
@@ -4258,7 +4306,7 @@
       "avg_view_pct": 60.07,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -4282,7 +4330,7 @@
       "avg_view_pct": 38.94,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -4306,7 +4354,7 @@
       "avg_view_pct": 29.1,
       "go_slug": "/go/yt-a",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -4330,7 +4378,7 @@
       "avg_view_pct": 112.0,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -4354,7 +4402,7 @@
       "avg_view_pct": 57.2,
       "go_slug": "/go/yt-b",
       "go_clicks": 1,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -4366,7 +4414,7 @@
       "slot_role": "champion",
       "experiment_tag": "",
       "published_at": "2026-12-17T23:27:06Z",
-      "age_bucket": "7d",
+      "age_bucket": "older",
       "views": 29,
       "views_delta": 0,
       "likes": 0,
@@ -4378,7 +4426,7 @@
       "avg_view_pct": 34.16,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -4392,7 +4440,7 @@
       "published_at": "2026-12-16T23:26:55Z",
       "age_bucket": "older",
       "views": 7,
-      "views_delta": 1,
+      "views_delta": 0,
       "likes": 0,
       "comments": 1,
       "saves": 0,
@@ -4402,7 +4450,7 @@
       "avg_view_pct": 63.33,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -4426,7 +4474,7 @@
       "avg_view_pct": 33.33,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -4450,7 +4498,7 @@
       "avg_view_pct": 79.64,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -4474,7 +4522,7 @@
       "avg_view_pct": 30.0,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -4498,7 +4546,7 @@
       "avg_view_pct": 0.0,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -4512,7 +4560,7 @@
       "published_at": "2026-12-12T05:00:53Z",
       "age_bucket": "older",
       "views": 67,
-      "views_delta": 1,
+      "views_delta": 0,
       "likes": 1,
       "comments": 1,
       "saves": 0,
@@ -4522,7 +4570,7 @@
       "avg_view_pct": 32.42,
       "go_slug": "/go/yt-b",
       "go_clicks": 1,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -4546,7 +4594,7 @@
       "avg_view_pct": 42.99,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -4566,11 +4614,11 @@
       "saves": 0,
       "shares": 0,
       "reach": 0,
-      "engaged_views": 5,
-      "avg_view_pct": 26.71,
+      "engaged_views": 3,
+      "avg_view_pct": 12.0,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -4594,7 +4642,7 @@
       "avg_view_pct": 0.0,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "PROMOTED_CHAMPION"
     },
     {
@@ -4614,11 +4662,11 @@
       "saves": 0,
       "shares": 0,
       "reach": 0,
-      "engaged_views": 1,
-      "avg_view_pct": 68.67,
+      "engaged_views": 0,
+      "avg_view_pct": 0.0,
       "go_slug": "/go/yt-a",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -4642,7 +4690,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -4662,11 +4710,11 @@
       "saves": 0,
       "shares": 0,
       "reach": 0,
-      "engaged_views": 0,
-      "avg_view_pct": 0.0,
+      "engaged_views": null,
+      "avg_view_pct": null,
       "go_slug": "/go/yt-a",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "PROMOTED_CHAMPION"
     },
     {
@@ -4690,7 +4738,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -4714,7 +4762,7 @@
       "avg_view_pct": 0.0,
       "go_slug": "/go/yt-a",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "PROMOTED_CHAMPION"
     },
     {
@@ -4738,7 +4786,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -4758,11 +4806,11 @@
       "saves": 0,
       "shares": 0,
       "reach": 0,
-      "engaged_views": 0,
-      "avg_view_pct": 0.0,
+      "engaged_views": null,
+      "avg_view_pct": null,
       "go_slug": "/go/yt-a",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -4786,7 +4834,7 @@
       "avg_view_pct": 0.0,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -4806,11 +4854,11 @@
       "saves": 0,
       "shares": 0,
       "reach": 0,
-      "engaged_views": 1,
-      "avg_view_pct": 69.73,
+      "engaged_views": 0,
+      "avg_view_pct": 0.0,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "PROMOTED_CHAMPION"
     },
     {
@@ -4834,7 +4882,7 @@
       "avg_view_pct": 23.27,
       "go_slug": "/go/yt-a",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -4858,7 +4906,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -4882,7 +4930,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/yt-a",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -4896,17 +4944,17 @@
       "published_at": "2026-11-30T12:27:14Z",
       "age_bucket": "older",
       "views": 7,
-      "views_delta": 1,
+      "views_delta": 0,
       "likes": 0,
       "comments": 1,
       "saves": 0,
       "shares": 0,
       "reach": 0,
-      "engaged_views": 1,
-      "avg_view_pct": 21.92,
+      "engaged_views": 0,
+      "avg_view_pct": 0.0,
       "go_slug": "/go/yt-a",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -4930,7 +4978,7 @@
       "avg_view_pct": 23.78,
       "go_slug": "/go/yt-sample",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -4954,7 +5002,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/yt-sample",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -4978,7 +5026,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/yt-b",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -4992,7 +5040,7 @@
       "published_at": "2026-11-30T01:04:24Z",
       "age_bucket": "older",
       "views": 2,
-      "views_delta": 1,
+      "views_delta": 0,
       "likes": 0,
       "comments": 1,
       "saves": 0,
@@ -5002,7 +5050,7 @@
       "avg_view_pct": 0.0,
       "go_slug": "/go/yt-sample",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -5026,7 +5074,7 @@
       "avg_view_pct": 2.56,
       "go_slug": "/go/yt",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -5050,7 +5098,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/yt-a",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -5074,7 +5122,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/yt",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -5098,7 +5146,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/yt-a",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -5112,7 +5160,7 @@
       "published_at": "2026-11-27T18:57:06Z",
       "age_bucket": "older",
       "views": 12,
-      "views_delta": 1,
+      "views_delta": 0,
       "likes": 0,
       "comments": 2,
       "saves": 0,
@@ -5122,67 +5170,19 @@
       "avg_view_pct": null,
       "go_slug": "/go/yt",
       "go_clicks": 0,
-      "channel_median_14d": 14.0,
-      "status_verdict": "CHAMPION_HOLD"
-    },
-    {
-      "div_code": "KFK",
-      "platform": "youtube",
-      "post_id": "jhQBCaXV0NM",
-      "title": "아침마다 입술이 바짝 마르고 물부터 찾는 초등 아이, 오늘 밤 30분 뒤에 확인하세요. #Shorts",
-      "format_tag": "yt-sample",
-      "slot_role": "champion",
-      "experiment_tag": "",
-      "published_at": "2026-11-27T01:12:42Z",
-      "age_bucket": "older",
-      "views": 2,
-      "views_delta": 0,
-      "likes": 0,
-      "comments": 1,
-      "saves": 0,
-      "shares": 0,
-      "reach": 0,
-      "engaged_views": null,
-      "avg_view_pct": null,
-      "go_slug": "/go/yt-sample",
-      "go_clicks": 0,
-      "channel_median_14d": 14.0,
+      "channel_median_14d": 13.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
       "div_code": "TOM",
       "platform": "instagram",
-      "post_id": "18041082527855589",
-      "title": "From 2000 to 2010, the S&P 500 went sideways for ten years, and pulling $50,000 a year cut a $1,000,000 nest egg nearly in half.",
+      "post_id": "18154998490561802",
+      "title": "Leaving $300,000 of retirement safety cash in a 0.01% brokerage sweep pays $30 a year, while SGOV at 3.66% (as of 2026-12-23) pays $10,980.",
       "format_tag": "ig-reel",
       "slot_role": "champion",
       "experiment_tag": "",
-      "published_at": "2026-12-24T00:16:58+0000",
+      "published_at": "2026-12-25T00:17:25+0000",
       "age_bucket": "24h",
-      "views": 61,
-      "views_delta": 54,
-      "likes": 1,
-      "comments": 0,
-      "saves": 0,
-      "shares": 0,
-      "reach": 54,
-      "engaged_views": null,
-      "avg_view_pct": null,
-      "go_slug": "/go/ig",
-      "go_clicks": 3,
-      "channel_median_14d": 3.0,
-      "status_verdict": "OBSERVING"
-    },
-    {
-      "div_code": "TOM",
-      "platform": "instagram",
-      "post_id": "18041180249903778",
-      "title": "Letting the December 31 Roth window close unused can add $10,000 in extra federal tax per $100,000 later.",
-      "format_tag": "ig-reel",
-      "slot_role": "champion",
-      "experiment_tag": "",
-      "published_at": "2026-12-23T00:17:38+0000",
-      "age_bucket": "48h",
       "views": 0,
       "views_delta": 0,
       "likes": 0,
@@ -5194,8 +5194,56 @@
       "avg_view_pct": null,
       "go_slug": "/go/ig",
       "go_clicks": 0,
-      "channel_median_14d": 3.0,
+      "channel_median_14d": 2.5,
       "status_verdict": "OBSERVING"
+    },
+    {
+      "div_code": "TOM",
+      "platform": "instagram",
+      "post_id": "18041082527855589",
+      "title": "From 2000 to 2010, the S&P 500 went sideways for ten years, and pulling $50,000 a year cut a $1,000,000 nest egg nearly in half.",
+      "format_tag": "ig-reel",
+      "slot_role": "champion",
+      "experiment_tag": "",
+      "published_at": "2026-12-24T00:16:58+0000",
+      "age_bucket": "48h",
+      "views": 62,
+      "views_delta": 1,
+      "likes": 1,
+      "comments": 0,
+      "saves": 0,
+      "shares": 0,
+      "reach": 55,
+      "engaged_views": null,
+      "avg_view_pct": null,
+      "go_slug": "/go/ig",
+      "go_clicks": 3,
+      "channel_median_14d": 2.5,
+      "status_verdict": "OBSERVING"
+    },
+    {
+      "div_code": "TOM",
+      "platform": "instagram",
+      "post_id": "18041180249903778",
+      "title": "Letting the December 31 Roth window close unused can add $10,000 in extra federal tax per $100,000 later.",
+      "format_tag": "ig-reel",
+      "slot_role": "champion",
+      "experiment_tag": "",
+      "published_at": "2026-12-23T00:17:38+0000",
+      "age_bucket": "7d",
+      "views": 1,
+      "views_delta": 1,
+      "likes": 0,
+      "comments": 0,
+      "saves": 0,
+      "shares": 0,
+      "reach": 1,
+      "engaged_views": null,
+      "avg_view_pct": null,
+      "go_slug": "/go/ig",
+      "go_clicks": 0,
+      "channel_median_14d": 2.5,
+      "status_verdict": "CHAMPION_HOLD"
     },
     {
       "div_code": "TOM",
@@ -5218,7 +5266,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/ig",
       "go_clicks": 0,
-      "channel_median_14d": 3.0,
+      "channel_median_14d": 2.5,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -5242,7 +5290,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/ig",
       "go_clicks": 0,
-      "channel_median_14d": 3.0,
+      "channel_median_14d": 2.5,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -5266,7 +5314,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/ig",
       "go_clicks": 0,
-      "channel_median_14d": 3.0,
+      "channel_median_14d": 2.5,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -5290,7 +5338,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/ig",
       "go_clicks": 0,
-      "channel_median_14d": 3.0,
+      "channel_median_14d": 2.5,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -5302,7 +5350,7 @@
       "slot_role": "champion",
       "experiment_tag": "",
       "published_at": "2026-12-18T00:16:36+0000",
-      "age_bucket": "7d",
+      "age_bucket": "older",
       "views": 0,
       "views_delta": 0,
       "likes": 0,
@@ -5314,7 +5362,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/ig",
       "go_clicks": 0,
-      "channel_median_14d": 3.0,
+      "channel_median_14d": 2.5,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -5338,7 +5386,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/ig",
       "go_clicks": 0,
-      "channel_median_14d": 3.0,
+      "channel_median_14d": 2.5,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -5362,31 +5410,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/ig",
       "go_clicks": 0,
-      "channel_median_14d": 3.0,
-      "status_verdict": "CHAMPION_HOLD"
-    },
-    {
-      "div_code": "TOM",
-      "platform": "instagram",
-      "post_id": "18101993660673671",
-      "title": "24 months of T-bills vs selling at -25%",
-      "format_tag": "ig-reel",
-      "slot_role": "champion",
-      "experiment_tag": "",
-      "published_at": "2026-12-15T00:16:36+0000",
-      "age_bucket": "older",
-      "views": 0,
-      "views_delta": 0,
-      "likes": 1,
-      "comments": 0,
-      "saves": 0,
-      "shares": 0,
-      "reach": 0,
-      "engaged_views": null,
-      "avg_view_pct": null,
-      "go_slug": "/go/ig",
-      "go_clicks": 0,
-      "channel_median_14d": 3.0,
+      "channel_median_14d": 2.5,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -5446,7 +5470,7 @@
       "slot_role": "champion",
       "experiment_tag": "",
       "published_at": "2026-12-18T01:06:58+0000",
-      "age_bucket": "7d",
+      "age_bucket": "older",
       "views": 6,
       "views_delta": 0,
       "likes": 0,
@@ -5686,7 +5710,7 @@
       "slot_role": "champion",
       "experiment_tag": "",
       "published_at": "2026-12-18T01:56:31+0000",
-      "age_bucket": "7d",
+      "age_bucket": "older",
       "views": 5,
       "views_delta": 0,
       "likes": 0,
@@ -6112,6 +6136,30 @@
     {
       "div_code": "KFK",
       "platform": "instagram",
+      "post_id": "18176110996467723",
+      "title": "오늘 밤 집에서 바로 바꿀 수 있는 아이 키 성장 체크표 4가지를 5장에 정리했습니다.",
+      "format_tag": "ig-reel",
+      "slot_role": "champion",
+      "experiment_tag": "",
+      "published_at": "2026-12-24T17:57:13+0000",
+      "age_bucket": "24h",
+      "views": 0,
+      "views_delta": 0,
+      "likes": 1,
+      "comments": 0,
+      "saves": 0,
+      "shares": 0,
+      "reach": 0,
+      "engaged_views": null,
+      "avg_view_pct": null,
+      "go_slug": "/go/ig",
+      "go_clicks": 0,
+      "channel_median_14d": 72.0,
+      "status_verdict": "OBSERVING"
+    },
+    {
+      "div_code": "KFK",
+      "platform": "instagram",
       "post_id": "17964261189290147",
       "title": "겨울방학 8주 동안 취침 시각이 1시간만 밀려도 56일 내내 아이의 깊은 잠 구간이 깎여 나갑니다.",
       "format_tag": "ig-reel",
@@ -6119,18 +6167,18 @@
       "experiment_tag": "",
       "published_at": "2026-12-24T03:36:31+0000",
       "age_bucket": "24h",
-      "views": 13,
-      "views_delta": 0,
+      "views": 18,
+      "views_delta": 5,
       "likes": 0,
       "comments": 0,
       "saves": 0,
       "shares": 0,
-      "reach": 13,
+      "reach": 15,
       "engaged_views": null,
       "avg_view_pct": null,
       "go_slug": "/go/ig",
       "go_clicks": 0,
-      "channel_median_14d": 48.0,
+      "channel_median_14d": 72.0,
       "status_verdict": "OBSERVING"
     },
     {
@@ -6144,7 +6192,7 @@
       "published_at": "2026-12-23T03:36:34+0000",
       "age_bucket": "48h",
       "views": 13,
-      "views_delta": 1,
+      "views_delta": 0,
       "likes": 0,
       "comments": 0,
       "saves": 0,
@@ -6154,7 +6202,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/ig",
       "go_clicks": 0,
-      "channel_median_14d": 48.0,
+      "channel_median_14d": 72.0,
       "status_verdict": "OBSERVING"
     },
     {
@@ -6178,7 +6226,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/ig",
       "go_clicks": 1,
-      "channel_median_14d": 48.0,
+      "channel_median_14d": 72.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -6202,7 +6250,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/ig",
       "go_clicks": 1,
-      "channel_median_14d": 48.0,
+      "channel_median_14d": 72.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -6226,7 +6274,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/ig",
       "go_clicks": 1,
-      "channel_median_14d": 48.0,
+      "channel_median_14d": 72.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -6250,7 +6298,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/ig",
       "go_clicks": 1,
-      "channel_median_14d": 48.0,
+      "channel_median_14d": 72.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -6274,7 +6322,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/ig",
       "go_clicks": 2,
-      "channel_median_14d": 48.0,
+      "channel_median_14d": 72.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -6286,7 +6334,7 @@
       "slot_role": "champion",
       "experiment_tag": "",
       "published_at": "2026-12-17T23:43:50+0000",
-      "age_bucket": "7d",
+      "age_bucket": "older",
       "views": 0,
       "views_delta": 0,
       "likes": 1,
@@ -6298,7 +6346,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/ig",
       "go_clicks": 0,
-      "channel_median_14d": 48.0,
+      "channel_median_14d": 72.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -6322,31 +6370,7 @@
       "avg_view_pct": null,
       "go_slug": "/go/ig",
       "go_clicks": 1,
-      "channel_median_14d": 48.0,
-      "status_verdict": "CHAMPION_HOLD"
-    },
-    {
-      "div_code": "KFK",
-      "platform": "instagram",
-      "post_id": "18141948968497618",
-      "title": "초등 책가방, 체중의 10% 넘으면 무리입니다",
-      "format_tag": "ig-reel",
-      "slot_role": "champion",
-      "experiment_tag": "",
-      "published_at": "2026-12-15T23:42:22+0000",
-      "age_bucket": "older",
-      "views": 48,
-      "views_delta": 0,
-      "likes": 2,
-      "comments": 0,
-      "saves": 0,
-      "shares": 0,
-      "reach": 44,
-      "engaged_views": null,
-      "avg_view_pct": null,
-      "go_slug": "/go/ig",
-      "go_clicks": 1,
-      "channel_median_14d": 48.0,
+      "channel_median_14d": 72.0,
       "status_verdict": "CHAMPION_HOLD"
     },
     {
@@ -6357,7 +6381,7 @@
       "format_tag": "pin-rss",
       "slot_role": "champion",
       "experiment_tag": "pinterest_rss_autopublish",
-      "published_at": "2026-12-24T17:07:26Z",
+      "published_at": "2026-12-25T02:07:44Z",
       "age_bucket": "24h",
       "views": 0,
       "views_delta": 0,
@@ -6381,7 +6405,7 @@
       "format_tag": "pin-rss",
       "slot_role": "champion",
       "experiment_tag": "pinterest_rss_autopublish",
-      "published_at": "2026-12-24T17:07:26Z",
+      "published_at": "2026-12-25T02:07:44Z",
       "age_bucket": "24h",
       "views": 0,
       "views_delta": 0,
@@ -6405,7 +6429,7 @@
       "format_tag": "pin-rss",
       "slot_role": "champion",
       "experiment_tag": "pinterest_rss_autopublish",
-      "published_at": "2026-12-24T17:07:26Z",
+      "published_at": "2026-12-25T02:07:44Z",
       "age_bucket": "24h",
       "views": 0,
       "views_delta": 0,
@@ -6429,7 +6453,7 @@
       "format_tag": "naver-clip",
       "slot_role": "champion",
       "experiment_tag": "domestic_go_clip",
-      "published_at": "2026-12-24T17:07:26Z",
+      "published_at": "2026-12-25T02:07:44Z",
       "age_bucket": "14d",
       "views": 0,
       "views_delta": 0,
@@ -6453,7 +6477,7 @@
       "format_tag": "naver-blog",
       "slot_role": "champion",
       "experiment_tag": "domestic_go_blog",
-      "published_at": "2026-12-24T17:07:26Z",
+      "published_at": "2026-12-25T02:07:44Z",
       "age_bucket": "14d",
       "views": 0,
       "views_delta": 0,
@@ -6477,7 +6501,7 @@
       "format_tag": "kakao-share",
       "slot_role": "champion",
       "experiment_tag": "domestic_go_kakao",
-      "published_at": "2026-12-24T17:07:26Z",
+      "published_at": "2026-12-25T02:07:44Z",
       "age_bucket": "14d",
       "views": 0,
       "views_delta": 0,
@@ -6501,7 +6525,7 @@
       "format_tag": "yt-go-remainder",
       "slot_role": "champion",
       "experiment_tag": "domestic_go_yt",
-      "published_at": "2026-12-24T17:07:26Z",
+      "published_at": "2026-12-25T02:07:44Z",
       "age_bucket": "14d",
       "views": 0,
       "views_delta": 0,
@@ -6525,7 +6549,7 @@
       "format_tag": "naver-clip",
       "slot_role": "champion",
       "experiment_tag": "domestic_go_clip",
-      "published_at": "2026-12-24T17:07:26Z",
+      "published_at": "2026-12-25T02:07:44Z",
       "age_bucket": "14d",
       "views": 0,
       "views_delta": 0,
@@ -6549,7 +6573,7 @@
       "format_tag": "naver-blog",
       "slot_role": "champion",
       "experiment_tag": "domestic_go_blog",
-      "published_at": "2026-12-24T17:07:26Z",
+      "published_at": "2026-12-25T02:07:44Z",
       "age_bucket": "14d",
       "views": 0,
       "views_delta": 0,
@@ -6573,7 +6597,7 @@
       "format_tag": "kakao-share",
       "slot_role": "champion",
       "experiment_tag": "domestic_go_kakao",
-      "published_at": "2026-12-24T17:07:26Z",
+      "published_at": "2026-12-25T02:07:44Z",
       "age_bucket": "14d",
       "views": 0,
       "views_delta": 0,
@@ -6597,7 +6621,7 @@
       "format_tag": "yt-go-remainder",
       "slot_role": "champion",
       "experiment_tag": "domestic_go_yt",
-      "published_at": "2026-12-24T17:07:26Z",
+      "published_at": "2026-12-25T02:07:44Z",
       "age_bucket": "14d",
       "views": 0,
       "views_delta": 0,
