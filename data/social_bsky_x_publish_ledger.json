@@ -3710,10 +3710,31 @@
       "link": "https://kisfitglobal.com/tools/",
       "status": "published_live",
       "published_at_kst": "2026-12-25T07:47:34.689635+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#EconSky",
+      "date": "2026-12-25",
+      "topic_id": "tom_eg_34_medicare_not_zero_10k",
+      "headline": "Medicare starts at 65, not at zero dollars a year.",
+      "first_sentence": "Medicare starts at 65, not at zero dollars a year.",
+      "reply_text": "Project your post-65 couple healthcare budget over 20 years here: https://truthofmarket.com/go/t-health Educational study only, not financial advice.",
+      "reply_delay_sec": 75.99,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n5heei54rv2t",
+      "post_cid": "bafyreifkp2xe6rulx6fof5m2q3yoy74h5s4rl4nn7jcvoldmhqeugmapli",
+      "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n5hegrdwhz2n",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-25T09:42:32.592991+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-25 07:47:34 KST",
+  "updated_at_kst": "2026-12-25 09:42:32 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
