@@ -3839,7 +3839,7 @@
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-26 04:44:12 KST",
+  "updated_at_kst": "2026-12-26 05:41:04 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
@@ -4010,6 +4010,15 @@
       "parent_uri": "at://did:plc:gftip5r3dmyojn5lat333pp5/app.bsky.feed.post/3n5gvk77hzh2p",
       "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n5gx3yfgsg23",
       "replied_at_utc": "2026-12-24T20:43:50Z",
+      "status": "published_live"
+    },
+    {
+      "division": "TOM",
+      "author_handle": "bencarlson007.bsky.social",
+      "topic_key": "tom:animalspiritsshouldcreditcardratesbe",
+      "parent_uri": "at://did:plc:bgfbfmm3bpt7ddtp6w23q4qs/app.bsky.feed.post/3n5dohpl3ok2y",
+      "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n5jhfvyull2r",
+      "replied_at_utc": "2026-12-25T20:41:03Z",
       "status": "published_live"
     }
   ]
