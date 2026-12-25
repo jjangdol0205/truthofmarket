@@ -3815,10 +3815,31 @@
       "link": "https://truthofmarket.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-26T04:27:12.358409+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-26",
+      "topic_id": "KFG_DEC_BONE_AGE_LAG",
+      "headline": "Before a $300 Wrist X-Ray: How Bone-Age Delta-t Shifts Adult Height Estimates",
+      "first_sentence": "Before a $300 Wrist X-Ray: How Bone-Age Delta-t Shifts Adult Height Estimates",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n5jea7ywse2y",
+      "post_cid": "bafyreicp4fmjeg5j6mz66ywycfltjpewkameudkvfwi7jcfjhenhmqjrsi",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-26T04:44:12.549497+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-26 04:27:12 KST",
+  "updated_at_kst": "2026-12-26 04:44:12 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
