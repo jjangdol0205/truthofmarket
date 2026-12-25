@@ -3773,10 +3773,31 @@
       "link": "https://getbreakai.com/go/bsky-card",
       "status": "published_live",
       "published_at_kst": "2026-12-25T12:21:52.367683+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-26",
+      "topic_id": "GBA_DEC_NISA_360M",
+      "headline": "新NISA 年間360万円枠の年末駆け込み点検と暴落耐性（2000〜2025年統計）",
+      "first_sentence": "新NISA 年間360万円枠の年末駆け込み点検と暴落耐性（2000〜2025年統計）",
+      "reply_text": "暴落時に狼狽売りしないための24ヶ月分安全クッション比率（-27.8% vs -50.9%の過去統計）を静かに確認したい方はこちらからご覧いただけます：",
+      "reply_delay_sec": 66.3,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n5j65jyj6g27",
+      "post_cid": "bafyreiee3f4cdal6one6zcv23smkea3a4yfza43jjxsz4gbjpuinio2p5u",
+      "reply_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n5j67jitva2v",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-26T02:56:26.489594+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-25 12:21:52 KST",
+  "updated_at_kst": "2026-12-26 02:56:26 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
