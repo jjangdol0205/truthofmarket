@@ -3857,10 +3857,31 @@
       "link": "https://truthofmarket.com/tools/",
       "status": "published_live",
       "published_at_kst": "2026-12-26T07:10:18.713916+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-26",
+      "topic_id": "GBA_DEC_NISA_1800M_SPLIT",
+      "headline": "新NISA 生涯1,800万円（成長1,200万円・つみたて600万円）と個人向け国債の役割分担",
+      "first_sentence": "新NISA 生涯1,800万円（成長1,200万円・つみたて600万円）と個人向け国債の役割分担",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n5jo5fcomd2a",
+      "post_cid": "bafyreiae2fv2uvn7csv7gzqfvbp3sxbzvg4q4pr6abny3um4k76jxx5lzu",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-26T07:41:34.857028+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-26 07:10:18 KST",
+  "updated_at_kst": "2026-12-26 07:41:34 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
