@@ -1,102 +1,130 @@
 {
   "ok": true,
   "ran": true,
-  "run_date_kst": "2026-12-23",
-  "quota_units_used": 18,
+  "run_date_kst": "2026-12-25",
+  "quota_units_used": 17,
   "quota_hard_cap": 25,
-  "total_comments_scanned": 98,
-  "s_grade_total": 4,
-  "a_grade_total": 20,
-  "c_grade_discarded": 74,
+  "total_comments_scanned": 186,
+  "s_grade_total": 11,
+  "a_grade_total": 43,
+  "c_grade_discarded": 132,
   "by_div": {
     "TOM": [
       {
         "div": "TOM",
         "grade": "S",
-        "video_id": "YlR9qkZ_AXk",
-        "source_handle": "@JosephCarlsonShow",
-        "like_count": 119,
-        "text": "CostCo will be the only stock left on the planet.",
-        "published_at": "2026-12-01T00:08:23Z"
+        "video_id": "33LRlUT1oVk",
+        "source_handle": "@AzulWells",
+        "like_count": 32,
+        "text": "My sister and I are both retired but have a different outlook about traveling. She recently flew from Los Angeles to Buenos Aires, because she wanted to see Iguazu Falls. She compl",
+        "published_at": "2026-12-24T14:46:19Z"
       },
       {
         "div": "TOM",
         "grade": "A",
-        "video_id": "YlR9qkZ_AXk",
-        "source_handle": "@JosephCarlsonShow",
-        "like_count": 122,
-        "text": "Leopold invested in AI without asking AI about risk management? 😂",
-        "published_at": "2026-11-30T21:19:28Z"
+        "video_id": "33LRlUT1oVk",
+        "source_handle": "@AzulWells",
+        "like_count": 12,
+        "text": "I have no interest in travel or golf. I guess I won't fit into the cliques when I retire, no surprise, I never did.",
+        "published_at": "2026-12-24T14:04:39Z"
       },
       {
         "div": "TOM",
         "grade": "A",
-        "video_id": "YlR9qkZ_AXk",
-        "source_handle": "@JosephCarlsonShow",
-        "like_count": 39,
-        "text": "The vision makes sense but ignores that these companies are not sitting and waiting, but evolving as technology evolves. Sure, if NVDIA or Apple stop making investments in innovati",
-        "published_at": "2026-12-01T05:05:53Z"
+        "video_id": "33LRlUT1oVk",
+        "source_handle": "@AzulWells",
+        "like_count": 9,
+        "text": "I retired four years ago. We went to Europe two years ago for just over two weeks. Ireland, mostly in Italy, and finally two days in London. It was a great trip, but I have ZERO de",
+        "published_at": "2026-12-24T17:44:56Z"
       }
     ],
     "KFG": [
       {
         "div": "KFG",
         "grade": "S",
-        "video_id": "FGACqW2VvFA",
-        "source_handle": "@DoctorMike",
-        "like_count": 106,
-        "text": "The UK had a tv series call 'Secret eaters' and it shows very well how people don't notice how much they eat. It opened my eyes. (you can find episodes online)",
-        "published_at": "2026-12-20T17:50:45Z"
+        "video_id": "mLqG9piSnJc",
+        "source_handle": "KFG_curated_niche",
+        "like_count": 16609,
+        "text": "About 3 months ago I found a tiny kitten under my house with a botfly in its neck. We put Vaseline over the hole and when it poked its head out I pulled it out with tweezers. It wa",
+        "published_at": "2026-09-25T16:18:48Z"
+      },
+      {
+        "div": "KFG",
+        "grade": "S",
+        "video_id": "mLqG9piSnJc",
+        "source_handle": "KFG_curated_niche",
+        "like_count": 1798,
+        "text": "I’d prefer the quick sharp pain of a punch hole vs the whack a maggot method. If I was ever in that situation, which is unlikely! It just seems weird that the guest was like ‘eh bo",
+        "published_at": "2026-09-25T15:42:19Z"
       },
       {
         "div": "KFG",
         "grade": "S",
         "video_id": "FGACqW2VvFA",
         "source_handle": "@DoctorMike",
-        "like_count": 29,
-        "text": "As someone who’s been on a weight loss journey for the last 8 months, this was exactly the kind of talk I needed to hear. Alot of good info to help get me to the goal. Coworker was",
-        "published_at": "2026-12-21T00:52:55Z"
-      },
-      {
-        "div": "KFG",
-        "grade": "A",
-        "video_id": "FGACqW2VvFA",
-        "source_handle": "@DoctorMike",
-        "like_count": 50,
-        "text": "I really hope Eric Helms makes it onto the podcast. He’s one of the best when it comes to bodybuilding.",
-        "published_at": "2026-12-20T18:33:59Z"
+        "like_count": 139,
+        "text": "The UK had a tv series call 'Secret eaters' and it shows very well how people don't notice how much they eat. It opened my eyes. (you can find episodes online)",
+        "published_at": "2026-12-20T17:50:45Z"
       }
     ],
     "GBA": [
       {
         "div": "GBA",
         "grade": "S",
-        "video_id": "XsuIoNeAnRg",
-        "source_handle": "@fuyuko_money",
-        "like_count": 8,
-        "text": "院生の息子がいる母です。ふゆこさんのおっしゃる通り若い研究者は本当に金銭的に困窮しています。年齢的には25、26歳になりまわりも立派な社会人。比較するといつまでも勉強ばっかりして、と批判的に見られることもふえました。 でもこの動画を拝見して、こんなに頑張ってる若者を応援しない選択肢なんかないだろ！と強く思いました。 これからも息子をしっかりサポートしようと思",
-        "published_at": "2026-12-19T03:25:47Z"
+        "video_id": "IhT5nmHhUps",
+        "source_handle": "GBA_curated_niche",
+        "like_count": 13,
+        "text": "暴落は30%以上下ってからだわな。 個人的にAI関連と半導体関連の動向が気になる。 今後、上がることはあるんだろうか？",
+        "published_at": "2026-11-06T18:16:59Z"
       },
       {
         "div": "GBA",
-        "grade": "A",
-        "video_id": "31blpvqgHl8",
-        "source_handle": "@fuyuko_money",
-        "like_count": 1,
-        "text": "今、丁度AI半導体株が下落して しかも追い打ちをかけるように楽天証券で情報流出したりして 投資家のメンタルが試されてる時ですよね。 自分は投資信託1本ですが ふゆこ師匠に教わった考えを守りながら踏ん張ってます。",
-        "published_at": "2026-11-29T10:55:41Z"
+        "grade": "S",
+        "video_id": "DeB6Lvr7afM",
+        "source_handle": "@ryogakucho",
+        "like_count": 5,
+        "text": "メリークリスマス！今朝も楽しいライブありがとうございました！ 0:00:00 オープニング 0:06:04 子供に初めてのMacBook、何を学ばせる？タイピングやプログラミングは今後いらなくなる？ 0:07:12 もうすぐ3歳の息子が今年サンタ初認識、ひめめちゃんの初サンタはどうだった？ 0:09:32 無料会員のときのニックネームを忘れて入会できない、ど",
+        "published_at": "2026-12-25T01:11:38Z"
       },
       {
         "div": "GBA",
-        "grade": "A",
-        "video_id": "31blpvqgHl8",
-        "source_handle": "@fuyuko_money",
-        "like_count": 1,
-        "text": "こんなに年をとって後悔しかなさそうで怖いです・・・ ってくらまさんがいないんですね・・・orz",
-        "published_at": "2026-12-01T13:24:23Z"
+        "grade": "S",
+        "video_id": "IhT5nmHhUps",
+        "source_handle": "GBA_curated_niche",
+        "like_count": 2,
+        "text": "1年低迷すれば２年後は倍増？ 積立バンザイ",
+        "published_at": "2026-11-06T21:59:15Z"
       }
     ],
     "HERO": [],
-    "KFK": []
+    "KFK": [
+      {
+        "div": "KFK",
+        "grade": "A",
+        "video_id": "09AKmOICM1w",
+        "source_handle": "KFK_curated_niche",
+        "like_count": 3,
+        "text": "진짜 맞아요 ㅋㅋㅋ 저도 주사기,청진기 ㅋㅋ 진짜로되는걸루 사서 해주고 키웠는데 주사 무서워 하지않는 어린이가 되었습니다 진짜 현실적인거 꼭 해주세요!!! 너무 재미있게 놀이할수있어요!!",
+        "published_at": "2026-08-18T12:39:33Z"
+      },
+      {
+        "div": "KFK",
+        "grade": "A",
+        "video_id": "09AKmOICM1w",
+        "source_handle": "KFK_curated_niche",
+        "like_count": 1,
+        "text": "우리아들은 여전히 주사기 무서워하는데 진짜 주사기 사서 해봐야겠습니다❤",
+        "published_at": "2026-08-18T13:09:35Z"
+      },
+      {
+        "div": "KFK",
+        "grade": "A",
+        "video_id": "09AKmOICM1w",
+        "source_handle": "KFK_curated_niche",
+        "like_count": 0,
+        "text": "그 병원놀이 패키지보면..이경,압설자는 알겠는데.. 둥근원형으로생긴 막대기는 어떤용도인가요? 무릎 무조건반사할때 두드리는걸로 그냥 제가 임의로 보여주긴했는데요😂😂😂😂",
+        "published_at": "2026-08-18T14:52:12Z"
+      }
+    ]
   }
 }

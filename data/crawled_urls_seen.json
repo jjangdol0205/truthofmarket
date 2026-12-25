@@ -1,5 +1,5 @@
 {
-  "updated_at_kst": "2026-12-23T11:54:12+09:00",
+  "updated_at_kst": "2026-12-25T11:45:51+09:00",
   "urls": {
     "https://baymard.com/blog/cart-abandonment-rate": {
       "id": "INS-20261203-01",
@@ -269,6 +269,33 @@
       "bottleneck_mode": "MODE_CHECKOUT",
       "title": "Global Sportswear Brand Builds Clearer UX Priorities With Baymard",
       "original_url": "https://baymard.com/blog/global-sportswear-brand-builds-clearer-ux-priorities",
+      "status": "PENDING"
+    },
+    "https://baymard.com/blog/global-restaurant-brand-app-downloads": {
+      "id": "INS-20261225-01",
+      "first_seen_kst": "2026-12-25T11:45:51+09:00",
+      "source": "source_b_baymard",
+      "bottleneck_mode": "MODE_CHECKOUT",
+      "title": "Global Restaurant Drives 40% Increase in Digital Membership",
+      "original_url": "https://baymard.com/blog/global-restaurant-brand-app-downloads",
+      "status": "PENDING"
+    },
+    "https://marketingexamples.com/landing-page/blinkist": {
+      "id": "INS-20261225-02",
+      "first_seen_kst": "2026-12-25T11:45:51+09:00",
+      "source": "source_a_marketingexamples",
+      "bottleneck_mode": "MODE_SIGNUP",
+      "title": "I love Blinkist's free trial paywall",
+      "original_url": "https://marketingexamples.com/landing-page/blinkist",
+      "status": "PENDING"
+    },
+    "https://baymard.com/blog/ux-awards-2026": {
+      "id": "INS-20261225-03",
+      "first_seen_kst": "2026-12-25T11:45:51+09:00",
+      "source": "source_b_baymard",
+      "bottleneck_mode": "MODE_CHECKOUT",
+      "title": "The Baymard Ecommerce UX Awards 2026 - Recognizing the Top 1% of Sites",
+      "original_url": "https://baymard.com/blog/ux-awards-2026",
       "status": "PENDING"
     }
   }

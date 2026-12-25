@@ -35,21 +35,27 @@
 | INS-20261223-01 | 2026-12-23 | `MODE_CHECKOUT` | https://baymard.com/blog/premium-apparel-brand-revenue-increase | 'Premium Apparel Brand Reports $16M Revenue Lift' 핵심 원리(Find out how a premium apparel brand gained $16M in revenue from a single Baymard suggestion after conducting a full site UX audit) -> 가격·결제벽 무변경 상태에서 결제 직전 불안·모호성을 1줄 구체 구성표와 무료 2p 선확인 동선으로 제거 (근거: voice_of_8_ledger #KFK-1(뼈나이·피검사 15~25만 원 부담 전 사전 판별) · #KFK-6(과잉진료 경계·객관 수치 선확인)) | 5사업부(KFK) 결제 전환 웹 퍼널 & 가치제안 카피 | `PENDING` |
 | INS-20261223-02 | 2026-12-23 | `MODE_SIGNUP` | https://www.youtube.com/shorts/eTw5dYNW6cs | 'GPT-6.3 Astra in ChatGPT is soooo good! Paid partnership wit' 핵심 원리(Try GPT-6.3 Astra in ChatGPT 👉https://openai.com/index/introducing-gpt-6-3-astra/ I'm growing my media business and just invested ) -> 첫 방문자가 이메일을 남길 즉각적 효익(내 결과 저장·2p 요약)을 3초 가입창 상단 1문장으로 압축 제시 (근거: voice_of_8_ledger #TOM-1(은퇴 직후 5년 폭락장 SORR 공포) · #TOM-2(SGOV 현금 쿠션 몇 년치)) | 1사업부(TOM) 결과 화면 3초 정회원 웹 퍼널 & 가치제안 카피 (WIP=1 단일 사업부) | `PENDING` |
 | INS-20261223-03 | 2026-12-23 | `MODE_CHECKOUT` | https://baymard.com/blog/global-sportswear-brand-builds-clearer-ux-priorities | 'Global Sportswear Brand Builds Clearer UX Priorities With Ba' 핵심 원리(See how a global sportswear brand uses Baymard to support research, design decisions, and alignment across markets.) -> 가격·결제벽 무변경 상태에서 결제 직전 불안·모호성을 1줄 구체 구성표와 무료 2p 선확인 동선으로 제거 (근거: voice_of_8_ledger #KFK-1(뼈나이·피검사 15~25만 원 부담 전 사전 판별) · #KFK-6(과잉진료 경계·객관 수치 선확인)) | 5사업부(KFK) 결제 전환 웹 퍼널 & 가치제안 카피 | `PENDING` |
+| INS-20261225-01 | 2026-12-25 | `MODE_CHECKOUT` | https://baymard.com/blog/global-restaurant-brand-app-downloads | 'Global Restaurant Drives 40% Increase in Digital Membership' 핵심 원리(Find out how a global restaurant drove a 40% increase in digital app membership, aided by better UX decision-making with Baymard.) (원문 근거: 40%) -> 가격·결제벽 무변경 상태에서 결제 직전 불안·모호성을 1줄 구체 구성표와 무료 2p 선확인 동선으로 제거 (근거: voice_of_8_ledger #KFK-1(뼈나이·피검사 15~25만 원 부담 전 사전 판별) · #KFK-6(과잉진료 경계·객관 수치 선확인)) | 5사업부(KFK) 결제 전환 웹 퍼널 & 가치제안 카피 | `PENDING` |
+| INS-20261225-02 | 2026-12-25 | `MODE_SIGNUP` | https://marketingexamples.com/landing-page/blinkist | 'I love Blinkist's free trial paywall' 핵심 원리(What) (원문 근거: 99%) -> 첫 방문자가 이메일을 남길 즉각적 효익(내 결과 저장·2p 요약)을 3초 가입창 상단 1문장으로 압축 제시 (근거: voice_of_8_ledger #TOM-1(은퇴 직후 5년 폭락장 SORR 공포) · #TOM-2(SGOV 현금 쿠션 몇 년치)) | 1사업부(TOM) 결과 화면 3초 정회원 웹 퍼널 & 가치제안 카피 (WIP=1 단일 사업부) | `PENDING` |
+| INS-20261225-03 | 2026-12-25 | `MODE_CHECKOUT` | https://baymard.com/blog/ux-awards-2026 | 'The Baymard Ecommerce UX Awards 2026 - Recognizing the Top 1' 핵심 원리(As 2026 comes to a close, we’re showcasing the top 1% of ecommerce sites in the Baymard Ecommerce UX Awards 2026. View the list of) (원문 근거: 1%) -> 가격·결제벽 무변경 상태에서 결제 직전 불안·모호성을 1줄 구체 구성표와 무료 2p 선확인 동선으로 제거 (근거: voice_of_8_ledger #KFK-1(뼈나이·피검사 15~25만 원 부담 전 사전 판별) · #KFK-6(과잉진료 경계·객관 수치 선확인)) | 5사업부(KFK) 결제 전환 웹 퍼널 & 가치제안 카피 | `PENDING` |
 
 <!-- DIRECTIVE64_VOC_RADAR_START -->
-## [Directive #64] 동종 니치 유튜브 S/A급 시청자 질문 VoC 레이더 (2026-12-23 · Read-Only · Quota `18/25` units)
+## [Directive #64] 동종 니치 유튜브 S/A급 시청자 질문 VoC 레이더 (2026-12-25 · Read-Only · Quota `17/25` units)
 
 > 수집 원칙: `commentThreads.list` 전용(1유닛/호출 · `search.list` `0건` · 상한 `<=30`유닛 · C급 단순칭찬/이모지/스팸 폐기 · **08:00 텔레그램 알람 0건**). 다음 쇼츠 대본·홍보 소위원회 소재 원장.
 
 | 사업부 | 등급 | 출처 니치 영상 | 정제된 S/A급 질문·고민 원문 | 반응 |
 | :---: | :---: | :--- | :--- | :---: |
-| **TOM** | `S` | `@JosephCarlsonShow` (`YlR9qkZ_AXk`) | CostCo will be the only stock left on the planet. | 👍 `119` |
-| **TOM** | `A` | `@JosephCarlsonShow` (`YlR9qkZ_AXk`) | Leopold invested in AI without asking AI about risk management? 😂 | 👍 `122` |
-| **TOM** | `A` | `@JosephCarlsonShow` (`YlR9qkZ_AXk`) | The vision makes sense but ignores that these companies are not sitting and waiting, but evolving as technology evolves. Sure, if NVDIA or Apple stop making investments in innovati | 👍 `39` |
-| **KFG** | `S` | `@DoctorMike` (`FGACqW2VvFA`) | The UK had a tv series call 'Secret eaters' and it shows very well how people don't notice how much they eat. It opened my eyes. (you can find episodes online) | 👍 `106` |
-| **KFG** | `S` | `@DoctorMike` (`FGACqW2VvFA`) | As someone who’s been on a weight loss journey for the last 8 months, this was exactly the kind of talk I needed to hear. Alot of good info to help get me to the goal. Coworker was | 👍 `29` |
-| **KFG** | `A` | `@DoctorMike` (`FGACqW2VvFA`) | I really hope Eric Helms makes it onto the podcast. He’s one of the best when it comes to bodybuilding. | 👍 `50` |
-| **GBA** | `S` | `@fuyuko_money` (`XsuIoNeAnRg`) | 院生の息子がいる母です。ふゆこさんのおっしゃる通り若い研究者は本当に金銭的に困窮しています。年齢的には25、26歳になりまわりも立派な社会人。比較するといつまでも勉強ばっかりして、と批判的に見られることもふえました。 でもこの動画を拝見して、こんなに頑張ってる若者を応援しない選択肢なんかないだろ！と強く思いました。 これからも息子をしっかりサポートしようと思 | 👍 `8` |
-| **GBA** | `A` | `@fuyuko_money` (`31blpvqgHl8`) | 今、丁度AI半導体株が下落して しかも追い打ちをかけるように楽天証券で情報流出したりして 投資家のメンタルが試されてる時ですよね。 自分は投資信託1本ですが ふゆこ師匠に教わった考えを守りながら踏ん張ってます。 | 👍 `1` |
-| **GBA** | `A` | `@fuyuko_money` (`31blpvqgHl8`) | こんなに年をとって後悔しかなさそうで怖いです・・・ ってくらまさんがいないんですね・・・orz | 👍 `1` |
+| **TOM** | `S` | `@AzulWells` (`33LRlUT1oVk`) | My sister and I are both retired but have a different outlook about traveling. She recently flew from Los Angeles to Buenos Aires, because she wanted to see Iguazu Falls. She compl | 👍 `32` |
+| **TOM** | `A` | `@AzulWells` (`33LRlUT1oVk`) | I have no interest in travel or golf. I guess I won't fit into the cliques when I retire, no surprise, I never did. | 👍 `12` |
+| **TOM** | `A` | `@AzulWells` (`33LRlUT1oVk`) | I retired four years ago. We went to Europe two years ago for just over two weeks. Ireland, mostly in Italy, and finally two days in London. It was a great trip, but I have ZERO de | 👍 `9` |
+| **KFG** | `S` | `KFG_curated_niche` (`mLqG9piSnJc`) | About 3 months ago I found a tiny kitten under my house with a botfly in its neck. We put Vaseline over the hole and when it poked its head out I pulled it out with tweezers. It wa | 👍 `16609` |
+| **KFG** | `S` | `KFG_curated_niche` (`mLqG9piSnJc`) | I’d prefer the quick sharp pain of a punch hole vs the whack a maggot method. If I was ever in that situation, which is unlikely! It just seems weird that the guest was like ‘eh bo | 👍 `1798` |
+| **KFG** | `S` | `@DoctorMike` (`FGACqW2VvFA`) | The UK had a tv series call 'Secret eaters' and it shows very well how people don't notice how much they eat. It opened my eyes. (you can find episodes online) | 👍 `139` |
+| **GBA** | `S` | `GBA_curated_niche` (`IhT5nmHhUps`) | 暴落は30%以上下ってからだわな。 個人的にAI関連と半導体関連の動向が気になる。 今後、上がることはあるんだろうか？ | 👍 `13` |
+| **GBA** | `S` | `@ryogakucho` (`DeB6Lvr7afM`) | メリークリスマス！今朝も楽しいライブありがとうございました！ 0:00:00 オープニング 0:06:04 子供に初めてのMacBook、何を学ばせる？タイピングやプログラミングは今後いらなくなる？ 0:07:12 もうすぐ3歳の息子が今年サンタ初認識、ひめめちゃんの初サンタはどうだった？ 0:09:32 無料会員のときのニックネームを忘れて入会できない、ど | 👍 `5` |
+| **GBA** | `S` | `GBA_curated_niche` (`IhT5nmHhUps`) | 1年低迷すれば２年後は倍増？ 積立バンザイ | 👍 `2` |
+| **KFK** | `A` | `KFK_curated_niche` (`09AKmOICM1w`) | 진짜 맞아요 ㅋㅋㅋ 저도 주사기,청진기 ㅋㅋ 진짜로되는걸루 사서 해주고 키웠는데 주사 무서워 하지않는 어린이가 되었습니다 진짜 현실적인거 꼭 해주세요!!! 너무 재미있게 놀이할수있어요!! | 👍 `3` |
+| **KFK** | `A` | `KFK_curated_niche` (`09AKmOICM1w`) | 우리아들은 여전히 주사기 무서워하는데 진짜 주사기 사서 해봐야겠습니다❤ | 👍 `1` |
+| **KFK** | `A` | `KFK_curated_niche` (`09AKmOICM1w`) | 그 병원놀이 패키지보면..이경,압설자는 알겠는데.. 둥근원형으로생긴 막대기는 어떤용도인가요? 무릎 무조건반사할때 두드리는걸로 그냥 제가 임의로 보여주긴했는데요😂😂😂😂 | 👍 `0` |
 <!-- DIRECTIVE64_VOC_RADAR_END -->
