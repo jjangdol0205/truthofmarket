@@ -3752,10 +3752,31 @@
       "link": "https://kisfitglobal.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-25T10:42:45.561909+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card_midday",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-25",
+      "topic_id": "GBA_DEC_MARKET_OPEN_15M",
+      "headline": "米国市場の寄り付き15分を避ける理由：成行注文のスプレッド拡大を防ぐ基本衛生",
+      "first_sentence": "米国市場の寄り付き15分を避ける理由：成行注文のスプレッド拡大を防ぐ基本衛生",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n5hndobooz2y",
+      "post_cid": "bafyreico5jwn4gmtoem4tl3v2fyoohkjwmx6kwf5enizyxh6ozkxa4qowq",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-25T12:21:52.367683+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-25 10:42:45 KST",
+  "updated_at_kst": "2026-12-25 12:21:52 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
