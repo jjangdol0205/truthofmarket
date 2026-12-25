@@ -1,15 +1,15 @@
 {
   "schema_version": "daily-publish-ledger-v1",
   "date": "2026-12-25",
-  "updated_at_kst": "2026-12-25 13:16:36 KST",
+  "updated_at_kst": "2026-12-25 14:50:14 KST",
   "last_ig_publish_utc": "2026-12-25T00:17:32Z",
   "last_ig_publish_unit": "TOM",
   "units": {
     "TOM": {
-      "ig_status": "PUBLISHED",
+      "ig_status": "ALREADY_PUBLISHED_RECENT",
       "ig_media_id": "18154998490561802",
       "ig_permalink": "https://www.instagram.com/reel/DhWeFc0itnC/",
-      "ig_published_at_utc": "2026-12-25T00:17:32Z",
+      "ig_published_at_utc": "2026-12-25T00:17:25+0000",
       "ig_is_ai_generated": true,
       "ig_carousel_status": "PENDING",
       "ig_carousel_media_id": "",
