@@ -52,8 +52,8 @@
       "format_tag": "yt-list",
       "experiment_tag": "hamster_v4_kfg_yt_list",
       "views": 59,
-      "channel_median_14d": 17.0,
-      "ratio_vs_median": 3.47,
+      "channel_median_14d": 12.0,
+      "ratio_vs_median": 4.92,
       "reason": "views>=1.5x_median_48h"
     },
     {
@@ -63,8 +63,8 @@
       "format_tag": "yt-a",
       "experiment_tag": "chl_gba_number_loss_contrast_20261207",
       "views": 231,
-      "channel_median_14d": 68.5,
-      "ratio_vs_median": 3.37,
+      "channel_median_14d": 25.0,
+      "ratio_vs_median": 9.24,
       "reason": "views>=1.5x_median_48h"
     },
     {
@@ -74,8 +74,8 @@
       "format_tag": "yt-list",
       "experiment_tag": "hamster_v4_gba_yt_list",
       "views": 116,
-      "channel_median_14d": 68.5,
-      "ratio_vs_median": 1.69,
+      "channel_median_14d": 25.0,
+      "ratio_vs_median": 4.64,
       "reason": "views>=1.5x_median_48h"
     },
     {
@@ -96,8 +96,8 @@
       "format_tag": "yt-b",
       "experiment_tag": "chl_kfk_warning_before_action_20261207",
       "views": 209,
-      "channel_median_14d": 13.0,
-      "ratio_vs_median": 16.08,
+      "channel_median_14d": 18.0,
+      "ratio_vs_median": 11.61,
       "reason": "views>=1.5x_median_48h"
     },
     {
@@ -107,8 +107,8 @@
       "format_tag": "yt-a",
       "experiment_tag": "chl_kfk_warning_before_action_20261206",
       "views": 70,
-      "channel_median_14d": 13.0,
-      "ratio_vs_median": 5.38,
+      "channel_median_14d": 18.0,
+      "ratio_vs_median": 3.89,
       "reason": "views>=1.5x_median_48h"
     },
     {
@@ -118,8 +118,8 @@
       "format_tag": "yt-a",
       "experiment_tag": "chl_kfk_warning_before_action_20261205",
       "views": 128,
-      "channel_median_14d": 13.0,
-      "ratio_vs_median": 9.85,
+      "channel_median_14d": 18.0,
+      "ratio_vs_median": 7.11,
       "reason": "views>=1.5x_median_48h"
     },
     {
@@ -129,8 +129,8 @@
       "format_tag": "yt-b",
       "experiment_tag": "slot_b_flowchar",
       "views": 27,
-      "channel_median_14d": 13.0,
-      "ratio_vs_median": 2.08,
+      "channel_median_14d": 18.0,
+      "ratio_vs_median": 1.5,
       "reason": "views>=1.5x_median_48h"
     }
   ],
@@ -145,7 +145,7 @@
         3,
         7
       ],
-      "channel_median_14d": 68.5,
+      "channel_median_14d": 25.0,
       "reason": "3_consecutive_below_50pct_median"
     },
     {
@@ -185,7 +185,7 @@
       ],
       "format_tag": "yt-list",
       "experiment_tag": "hamster_v4_kfg_yt_list",
-      "ratio_vs_median": 3.47
+      "ratio_vs_median": 4.92
     },
     {
       "source_div": "GBA",
@@ -197,7 +197,7 @@
       ],
       "format_tag": "yt-a",
       "experiment_tag": "chl_gba_number_loss_contrast_20261207",
-      "ratio_vs_median": 3.37
+      "ratio_vs_median": 9.24
     },
     {
       "source_div": "GBA",
@@ -209,7 +209,7 @@
       ],
       "format_tag": "yt-list",
       "experiment_tag": "hamster_v4_gba_yt_list",
-      "ratio_vs_median": 1.69
+      "ratio_vs_median": 4.64
     },
     {
       "source_div": "HERO",
@@ -233,7 +233,7 @@
       ],
       "format_tag": "yt-b",
       "experiment_tag": "chl_kfk_warning_before_action_20261207",
-      "ratio_vs_median": 16.08
+      "ratio_vs_median": 11.61
     },
     {
       "source_div": "KFK",
@@ -245,7 +245,7 @@
       ],
       "format_tag": "yt-a",
       "experiment_tag": "chl_kfk_warning_before_action_20261206",
-      "ratio_vs_median": 5.38
+      "ratio_vs_median": 3.89
     },
     {
       "source_div": "KFK",
@@ -257,7 +257,7 @@
       ],
       "format_tag": "yt-a",
       "experiment_tag": "chl_kfk_warning_before_action_20261205",
-      "ratio_vs_median": 9.85
+      "ratio_vs_median": 7.11
     },
     {
       "source_div": "KFK",
@@ -269,7 +269,7 @@
       ],
       "format_tag": "yt-b",
       "experiment_tag": "slot_b_flowchar",
-      "ratio_vs_median": 2.08
+      "ratio_vs_median": 1.5
     }
   ],
   "divisions": {
@@ -1016,5 +1016,5 @@
       }
     }
   },
-  "verdicts_updated_at_kst": "2026-12-25 11:07:44 KST"
+  "verdicts_updated_at_kst": "2026-12-26 02:09:07 KST"
 }
