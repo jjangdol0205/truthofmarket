@@ -3731,10 +3731,31 @@
       "link": "https://truthofmarket.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-25T09:42:32.592991+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-25",
+      "topic_id": "KFG_D74_PARENT_FORMULA_33IN",
+      "headline": "Parent Height Formula (Dad + Mom ± 5\") ÷ 2 Can Miss by ±3.3 Inches (±8.5 cm)",
+      "first_sentence": "Parent Height Formula (Dad + Mom ± 5\") ÷ 2 Can Miss by ±3.3 Inches (±8.5 cm)",
+      "reply_text": "To see how your child's 6-to-12 month inches-per-year pace lines up on official US CDC curves without supplement ads, check the free reference here:",
+      "reply_delay_sec": 78.56,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n5hhq3n5zw2l",
+      "post_cid": "bafyreigb2qweiwjfk4phgqaupat2phvb5b3cdfqahewenhbdsamqdvixnq",
+      "reply_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n5hhsgwlis2u",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-25T10:42:45.561909+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-25 09:42:32 KST",
+  "updated_at_kst": "2026-12-25 10:42:45 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
