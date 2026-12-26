@@ -3899,10 +3899,31 @@
       "link": "https://kisfitglobal.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-26T07:47:44.269617+09:00"
+    },
+    {
+      "division": "TOM",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "truthofmarket.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#FinSky",
+      "date": "2026-12-26",
+      "topic_id": "tom_eg_37_rule55_partial_check",
+      "headline": "Before retiring at 56, I asked our 401(k) plan one question.",
+      "first_sentence": "Before retiring at 56, I asked our 401(k) plan one question.",
+      "reply_text": "Run the Rule of 55 bridge checklist and withdrawal math here: https://truthofmarket.com/go/t-rule55 Educational study only, not financial advice.",
+      "reply_delay_sec": 30.15,
+      "post_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n5juthd7mo23",
+      "post_cid": "bafyreigh6jthg57ghq455wv6bz2c76hpzxqqt6fwp2zqbzyjuhvcg2ucoa",
+      "reply_uri": "at://did:plc:qzzvybbcdhui4dvtafrb4ibe/app.bsky.feed.post/3n5juuepfjd2r",
+      "recovered_orphan_parent": false,
+      "link": "https://truthofmarket.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-26T09:41:48.443397+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-26 07:47:44 KST",
+  "updated_at_kst": "2026-12-26 09:41:48 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
