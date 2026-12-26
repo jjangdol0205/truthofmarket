@@ -6640,23 +6640,46 @@
     }
   ],
   "external_voc_alerts": {
-    "updated_at_kst": "2026-12-25 10:41:20 KST",
+    "updated_at_kst": "2026-12-26 10:35:08 KST",
     "offline_mode": false,
     "yt_quota_units_used": 20,
     "yt_quota_hard_cap": 25,
-    "total_external_comments": 0,
+    "total_external_comments": 2,
     "s_grade_count": 0,
-    "a_grade_count": 0,
+    "a_grade_count": 2,
     "poll_votes_count": 0,
     "filtered_out_count": 30,
     "by_div": {
-      "TOM": 0,
-      "KFG": 0,
+      "TOM": 1,
+      "KFG": 1,
       "GBA": 0,
       "HERO": 0,
       "KFK": 0
     },
-    "alerts": [],
-    "briefing_line": ""
+    "alerts": [
+      {
+        "div": "TOM",
+        "platform": "bluesky",
+        "grade": "A",
+        "post_id": "3n5jdbsqzca2t",
+        "author": "bustedupskier.bsky.social",
+        "likes": 0,
+        "published_at": "2026-12-25T20:38:12.439Z",
+        "summary": "[TOM/BLUESKY/A] What really hurts is when the RMD forces one into IRMAA territory. The best solution then is bigger QCDs.",
+        "text": "What really hurts is when the RMD forces one into IRMAA territory. The best solution then is bigger QCDs."
+      },
+      {
+        "div": "KFG",
+        "platform": "bluesky",
+        "grade": "A",
+        "post_id": "3n5h5z6yntw23",
+        "author": "coachchron.com",
+        "likes": 0,
+        "published_at": "2026-12-25T05:32:13.262508+00:00",
+        "summary": "[KFG/BLUESKY/A] Posture resets work best when stacked with the habits kids already have. Link the reset to backpack drop time.",
+        "text": "Posture resets work best when stacked with the habits kids already have. Link the reset to backpack drop time."
+      }
+    ],
+    "briefing_line": "💬 순수 외부 시청자 댓글 2건 (S 0·A 2): [TOM/BLUESKY/A] What really hurts is when the RMD forces one into IRMAA territory. The best solution then is bigger QCDs. | [KFG/BLUESKY/A] Posture resets work best when stacked with the habits kids already have. Link the reset to backpack drop time."
   }
 }
