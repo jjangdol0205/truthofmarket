@@ -3920,10 +3920,31 @@
       "link": "https://truthofmarket.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-26T09:41:48.443397+09:00"
+    },
+    {
+      "division": "KFG",
+      "platform": "bsky",
+      "bsky_track": "reply",
+      "active_handle": "kisfitglobal.com",
+      "go_slug": "bsky-reply",
+      "single_hashtag": "#Parenting",
+      "date": "2026-12-26",
+      "topic_id": "KFG_S1_CURIOSITY",
+      "headline": "Same mom and dad, yet two siblings end up 4 inches apart, why?",
+      "first_sentence": "Same mom and dad, yet two siblings end up 4 inches apart, why?",
+      "reply_text": "If you want to plot exact age-in-days US CDC 2000 percentiles and your family mid-parental range in ft/in (no email wall), the free tool is here:",
+      "reply_delay_sec": 61.32,
+      "post_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n5jy6t3p5s2y",
+      "post_cid": "bafyreigphbihtngahejrkwemlrklqzilqfstyihm5mqhlficep2fhph34e",
+      "reply_uri": "at://did:plc:myf3zgmkoe4yxdzwi6sathb5/app.bsky.feed.post/3n5jyanvamp2b",
+      "recovered_orphan_parent": false,
+      "link": "https://kisfitglobal.com/go/bsky-reply",
+      "status": "published_live",
+      "published_at_kst": "2026-12-26T10:42:21.950649+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-26 09:41:48 KST",
+  "updated_at_kst": "2026-12-26 10:42:21 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
