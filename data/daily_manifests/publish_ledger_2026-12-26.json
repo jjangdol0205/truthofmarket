@@ -1,7 +1,7 @@
 {
   "schema_version": "daily-publish-ledger-v1",
   "date": "2026-12-26",
-  "updated_at_kst": "2026-12-26 14:43:18 KST",
+  "updated_at_kst": "2026-12-26 17:26:38 KST",
   "last_ig_publish_utc": "2026-12-26T03:36:48Z",
   "last_ig_publish_unit": "KFK",
   "units": {
@@ -11,10 +11,10 @@
       "ig_permalink": "",
       "ig_published_at_utc": "",
       "ig_is_ai_generated": null,
-      "ig_carousel_status": "PUBLISHED",
+      "ig_carousel_status": "ALREADY_PUBLISHED_RECENT",
       "ig_carousel_media_id": "18135900181835178",
       "ig_carousel_permalink": "https://www.instagram.com/p/DhYIoijpZgc/",
-      "ig_carousel_published_at_utc": "2026-12-25T15:48:05Z",
+      "ig_carousel_published_at_utc": "2026-12-25T15:48:01+0000",
       "ig_carousel_is_ai_generated": true,
       "yt_status": "PUBLISHED",
       "yt_video_id": "9hE4L3oX2FI",
