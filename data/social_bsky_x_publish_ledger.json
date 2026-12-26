@@ -3941,10 +3941,31 @@
       "link": "https://kisfitglobal.com/go/bsky-reply",
       "status": "published_live",
       "published_at_kst": "2026-12-26T10:42:21.950649+09:00"
+    },
+    {
+      "division": "GBA",
+      "platform": "bsky",
+      "bsky_track": "card_midday",
+      "active_handle": "getbreakai.com",
+      "go_slug": "bsky-card",
+      "single_hashtag": "#新NISA",
+      "date": "2026-12-26",
+      "topic_id": "GBA_S1_SELF",
+      "headline": "定年まであと5〜10年の50代の方へ：今夜だけ確認してほしい老後設計の盲点1つ。",
+      "first_sentence": "定年まであと5〜10年の50代の方へ：今夜だけ確認してほしい老後設計の盲点1つ。",
+      "reply_text": "",
+      "reply_delay_sec": 0.0,
+      "post_uri": "at://did:plc:hzcmv5sidoxqd6tyicfx5tzr/app.bsky.feed.post/3n5k5rnyyx52f",
+      "post_cid": "bafyreiee7mnep4psifrxx3w75iums4l7zpnha3knakc7l34spgl5og5q3i",
+      "reply_uri": "",
+      "recovered_orphan_parent": false,
+      "link": "https://getbreakai.com/go/bsky-card",
+      "status": "published_live",
+      "published_at_kst": "2026-12-26T12:21:21.175412+09:00"
     }
   ],
   "cooldowns": {},
-  "updated_at_kst": "2026-12-26 10:42:21 KST",
+  "updated_at_kst": "2026-12-26 12:21:21 KST",
   "whitelist_replies": [
     {
       "division": "TOM",
